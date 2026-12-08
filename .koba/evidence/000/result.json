@@ -1,0 +1,99 @@
+{
+  "spec": "000",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-08T04:58:58.226Z",
+  "duration_ms": 11691,
+  "koba": {
+    "version": "0.2.0",
+    "rev": "unknown"
+  },
+  "branch": null,
+  "head": null,
+  "changed_files": [
+    ".claude/settings.json",
+    ".gitignore",
+    ".koba/config.json",
+    ".koba/log/2026-12-08-01.md",
+    ".koba/log/2026-12-08-02.md",
+    ".koba/log/_template.md",
+    ".koba/setup.sh",
+    ".koba/verify.sh",
+    ".oxlintrc.json",
+    "CLAUDE.md",
+    "README.md",
+    "e2e/evidence.ts",
+    "e2e/smoke.spec.ts",
+    "index.html",
+    "package-lock.json",
+    "package.json",
+    "playwright.config.ts",
+    "public/favicon.svg",
+    "public/icons.svg",
+    "specs/001-register-and-list.md",
+    "specs/_template.md",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/index.css",
+    "src/main.tsx",
+    "src/test/setup.ts",
+    "tsconfig.app.json",
+    "tsconfig.json",
+    "tsconfig.node.json",
+    "vite.config.ts",
+    "work-items/001-register-and-list.md"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".claude/settings.json",
+        "rule": ".claude/**"
+      },
+      {
+        "path": ".koba/config.json",
+        "rule": ".koba/config.json"
+      },
+      {
+        "path": ".koba/setup.sh",
+        "rule": ".koba/setup.sh"
+      },
+      {
+        "path": ".koba/verify.sh",
+        "rule": ".koba/verify.sh"
+      },
+      {
+        "path": ".oxlintrc.json",
+        "rule": ".oxlintrc.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      },
+      {
+        "path": "playwright.config.ts",
+        "rule": "playwright.config.ts"
+      },
+      {
+        "path": "tsconfig.app.json",
+        "rule": "tsconfig*.json"
+      },
+      {
+        "path": "tsconfig.json",
+        "rule": "tsconfig*.json"
+      },
+      {
+        "path": "tsconfig.node.json",
+        "rule": "tsconfig*.json"
+      },
+      {
+        "path": "vite.config.ts",
+        "rule": "vite.config.ts"
+      }
+    ]
+  }
+}
