@@ -1,7 +1,7 @@
 ---
 id: 003
 title: Practice records whether the phrase could be said, and the list shows the counts
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/003-record-attempts.md
 irreversible:
   - The data shape of an attempt
