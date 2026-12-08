@@ -1,7 +1,7 @@
 ---
 id: 001
 title: フレーズを 1 件登録すると一覧に出て、再読み込みしても残る
-status: draft            # draft / approved / done（approved にできるのは人だけ）
+status: approved         # draft / approved / done（approved にできるのは人だけ）
 work_item: work-items/001-register-and-list.md
 irreversible:
   - フレーズのデータの形（段階 2 でサーバーに移すときに引き継ぐ）
