@@ -1,0 +1,17 @@
+{
+  "spec": "002",
+  "branch": "koba/002-practice-timed-reveal",
+  "at": "2026-12-08T13:34:21.392Z",
+  "koba": {
+    "version": "0.3.0",
+    "rev": "v0.3.0"
+  },
+  "decision": "merged",
+  "by": "human",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

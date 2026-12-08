@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import Practice from './Practice.tsx'
 import { createPhrase, listPhrases, savePhrase, type Phrase } from './storage/phraseRepository.ts'
 
 function App() {
@@ -7,6 +8,7 @@ function App() {
   const [native, setNative] = useState('')
   const [target, setTarget] = useState('')
   const [error, setError] = useState('')
+  const [practicing, setPracticing] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -34,6 +36,15 @@ function App() {
     setTarget('')
   }
 
+  if (practicing) {
+    return (
+      <main>
+        <h1>kotonoha</h1>
+        <Practice phrases={phrases} onExit={() => setPracticing(false)} />
+      </main>
+    )
+  }
+
   return (
     <main>
       <h1>kotonoha</h1>
@@ -51,6 +62,11 @@ function App() {
         {error && <p role="alert">{error}</p>}
       </form>
       {loaded && phrases.length === 0 && <p>まだフレーズがありません</p>}
+      {phrases.length > 0 && (
+        <button type="button" onClick={() => setPracticing(true)}>
+          練習する
+        </button>
+      )}
       {phrases.length > 0 && (
         <ul>
           {phrases.map((p) => (
