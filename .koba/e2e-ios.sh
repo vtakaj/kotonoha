@@ -11,7 +11,7 @@ export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 DEVICE="${KOBA_IOS_DEVICE:-koba-iphone}"
 BUNDLE_ID="com.vtakaj.kotonoha"
 EVIDENCE="${KOBA_EVIDENCE_DIR:-$PWD/build/evidence}"
-mkdir -p "$EVIDENCE"
+mkdir -p "$EVIDENCE" build
 
 # The simulator device. Created once, from the newest iOS runtime installed and an iPhone it supports.
 udid() { xcrun simctl list devices -j | node -e '
