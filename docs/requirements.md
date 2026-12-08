@@ -80,9 +80,9 @@ These were added while planning and building. They are the assistant's proposals
 ## Gaps between the statement and the app today
 
 - **The app is a web app; the owner wants native apps and no PWA (R-11, R-12).** Everything built in specs 001 to 003 runs in a browser: the screens (React), saving (IndexedDB), and the end-to-end checks (Playwright). The native apps are built with Expo (React Native): see [decision 001](decisions/001-native-app-with-expo.md), which also says what carries over. The verification in `.koba/verify.sh` and in CI assumes a browser and will have to change with it
-- **There are no users (R-10).** Data stays on one device and belongs to nobody. Sharing and likes (R-4, R-6, R-9) need users. So does the second purpose: nothing in the app today involves another person
+- **There are no users (R-10).** Data stays on one device and belongs to nobody. Sharing and likes (R-4, R-6, R-9) need users, and users need the cloud ([decision 002](decisions/002-cloud-and-costs.md)). So does the second purpose: nothing in the app today involves another person
 - **No requirement says how study companions are found or seen.** The second purpose is stated; R-4 and R-6 to R-9 (sharing, likes, hot, standards) are the requirements closest to it. Whether they are enough is the owner's call
-- **There is no AI and no text-to-speech (R-14, R-15).** Which AI service, who pays for its use, and what is sent to it are not decided
+- **There is no AI and no text-to-speech (R-14, R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
 
 - **There is no phrase collection.** The statement speaks of collections (R-4, R-5, R-6, R-9). The app has one flat list of phrases. Nothing decides yet what a collection is
 - **Registering many phrases at once** is not possible. R-5 needs it in some form
