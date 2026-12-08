@@ -13,7 +13,7 @@ interface KotonohaDB extends DBSchema {
   phrases: { key: string; value: Phrase }
 }
 
-// 段階 2 でサーバーに移すときに引き継ぐ。名前と版数は変えない。
+// Carried over when moving to a server in stage 2. Do not change the name or version number.
 const DB_NAME = 'kotonoha'
 const DB_VERSION = 1
 const STORE = 'phrases'
@@ -26,7 +26,7 @@ function open() {
   })
 }
 
-// 同じミリ秒に続けて登録しても、登録順が createdAt で分かるように単調増加にする
+// Make it monotonically increasing so that createdAt shows the registration order even for consecutive registrations in the same millisecond
 let lastTime = 0
 
 export function createPhrase(native: string, target: string): Phrase {
@@ -50,7 +50,7 @@ export async function savePhrase(phrase: Phrase): Promise<void> {
   }
 }
 
-// 新しいものが先頭
+// Newest first
 export async function listPhrases(): Promise<Phrase[]> {
   const db = await open()
   try {

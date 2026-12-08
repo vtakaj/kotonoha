@@ -7,12 +7,12 @@ async function register(page: Page, native: string, target: string) {
   await page.getByRole('button', { name: '登録' }).click()
 }
 
-test('最初は空の案内が出る', async ({ page }) => {
+test('shows the empty-list message at first', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('まだフレーズがありません')).toBeVisible()
 })
 
-test('登録したフレーズが一覧に出る', async ({ page }) => {
+test('a registered phrase appears in the list', async ({ page }) => {
   await page.goto('/')
   await register(page, 'ありがとう', 'Thank you')
 
@@ -28,7 +28,7 @@ test('登録したフレーズが一覧に出る', async ({ page }) => {
   await evidence(page, '001-list')
 })
 
-test('再読み込みしても残る', async ({ page }) => {
+test('it remains after a reload', async ({ page }) => {
   await page.goto('/')
   await register(page, 'ありがとう', 'Thank you')
   await expect(page.getByRole('listitem')).toHaveCount(1)
@@ -41,7 +41,7 @@ test('再読み込みしても残る', async ({ page }) => {
   await expect(items.first()).toContainText('Thank you')
 })
 
-test('空の欄があると登録されない', async ({ page }) => {
+test('nothing is registered when a field is empty', async ({ page }) => {
   await page.goto('/')
   const message = page.getByText('両方の欄を入力してください')
   const items = page.getByRole('listitem')
@@ -64,7 +64,7 @@ test('空の欄があると登録されない', async ({ page }) => {
   await expect(page.getByText('まだフレーズがありません')).toBeVisible()
 })
 
-test('新しいものが上に出る', async ({ page }) => {
+test('newer phrases appear at the top', async ({ page }) => {
   await page.goto('/')
   await register(page, 'ひとつめ', 'first')
   await expect(page.getByRole('listitem')).toHaveCount(1)

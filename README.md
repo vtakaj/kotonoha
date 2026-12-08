@@ -1,8 +1,10 @@
+English | [日本語](README.ja.md)
+
 # kotonoha
 
-覚えたいフレーズを、そらで言えるまで練習するためのアプリ。
+An app for practicing the phrases you want to remember until you can say them from memory.
 
-開発は [koba](../koba)（ソフトウェアファクトリ）の上で進める。決まりは [CLAUDE.md](CLAUDE.md) にある。
+Development runs on top of [koba](../koba) (a software factory). The rules are in [CLAUDE.md](CLAUDE.md).
 
 ```bash
 npm install

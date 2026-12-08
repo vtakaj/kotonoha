@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# このプロジェクトの検証。koba-verify から呼ばれる。終了コード 0 が合格。
-# 証拠（スクリーンショットなど）は $KOBA_EVIDENCE_DIR に置く。
+# This project's verification. Called from koba-verify. Exit code 0 means pass.
+# Evidence (screenshots and so on) goes in $KOBA_EVIDENCE_DIR.
 set -euo pipefail
 
 echo "== lint"
 npm run --silent lint
 
-echo "== 単体テスト"
+echo "== unit tests"
 npm run --silent test
 
-echo "== E2E（型の検査とビルドを含む）"
+echo "== E2E (including type checking and the build)"
 npm run --silent e2e

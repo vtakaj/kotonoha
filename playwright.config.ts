@@ -14,7 +14,7 @@ export default defineConfig({
     locale: 'ja-JP',
   },
   projects: [{ name: 'chromium', use: { ...devices['Pixel 7'] } }],
-  // ビルドした成果物を配信して確かめる（開発サーバーではなく、出荷するものを見る）
+  // Serve the built output and check that (look at what ships, not the dev server)
   webServer: {
     command: `npm run build && npm run preview -- --port ${port} --strictPort`,
     url: `http://localhost:${port}`,

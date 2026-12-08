@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest'
 
-// tsconfig.app.json は node の型を持たないので、Vite の glob でソースを文字列として読む
+// tsconfig.app.json has no node types, so read the sources as strings with Vite's glob
 const sources = import.meta.glob<string>(['/src/**/*.ts', '/src/**/*.tsx'], {
   query: '?raw',
   import: 'default',
   eager: true,
 })
 
-test('画面は IndexedDB を直接使わない', () => {
+test('the screen does not use IndexedDB directly', () => {
   const outside = Object.entries(sources).filter(([path]) => !path.startsWith('/src/storage/'))
   expect(outside.length).toBeGreaterThan(0)
   const offenders = outside

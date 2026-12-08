@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { createPhrase, listPhrases, savePhrase } from './phraseRepository.ts'
 
-test('保存したフレーズを読み戻せる', async () => {
+test('a saved phrase can be read back', async () => {
   const saved = createPhrase('  おはよう  ', '\tGood morning \n')
   await savePhrase(saved)
 

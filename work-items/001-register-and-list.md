@@ -1,15 +1,15 @@
-# 作業項目 001：フレーズを 1 件登録すると一覧に出て、再読み込みしても残る
+# Work item 001: Registering one phrase shows it in the list, and it remains after a reload
 
-## 要望
+## Request
 
-母国語（日本語）と学習中の言語（英語）の組を 1 件入力して登録すると、一覧に出る。ページを再読み込みしても残っている。
+When one pair of native language (Japanese) and the language being learned (English) is entered and registered, it appears in the list. It is still there after the page is reloaded.
 
-## 背景
+## Background
 
-最初の 1 件。画面、保存、E2E が 1 本つながることを確かめるための、いちばん細い機能。
+The first item. The thinnest feature, to confirm that the screen, saving, and E2E connect end to end.
 
-## 決まっていること
+## What is already decided
 
-- データは端末の中（IndexedDB）に置く
-- 保存の処理は `src/storage/` の窓口を通す
-- 表の貼り付けによる一括登録、練習の画面、編集と削除は、この項目では作らない
+- Data stays on the device (IndexedDB)
+- Saving goes through the gateway in `src/storage/`
+- Bulk registration by pasting a table, the practice screen, and editing and deleting are not built in this item
