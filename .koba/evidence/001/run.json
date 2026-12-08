@@ -1,0 +1,129 @@
+{
+  "spec": "001",
+  "exit_code": 0,
+  "wall_ms": 60445,
+  "koba": {
+    "version": "0.2.0",
+    "rev": "v0.2.0-2-g4c65d7a"
+  },
+  "duration_api_ms": 55146,
+  "stop_reason": "end_turn",
+  "session_id": "9bceb3ad-bd3a-46a5-9494-2133feaab270",
+  "total_cost_usd": 0.399678,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 28423,
+    "cache_read_input_tokens": 459070,
+    "output_tokens": 4020,
+    "output_tokens_details": {
+      "thinking_tokens": 837
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 28423,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 20,
+      "outputTokens": 4020,
+      "cacheReadInputTokens": 459070,
+      "cacheCreationInputTokens": 28423,
+      "webSearchRequests": 0,
+      "costUSD": 0.399678,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 837,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_017HncXa4oVymw33NKWqnPC9",
+      "tool_input": {
+        "command": "koba-verify 001",
+        "timeout": 600000,
+        "description": "仕様 001 の機械検証を実行"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 11,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2732,
+  "type": "result",
+  "duration_ms": 57810,
+  "uuid": "fd6e61bb-a868-48ac-9514-acdd0f6c713c",
+  "ttft_stream_ms": 1786,
+  "time_to_request_ms": 71,
+  "time_to_request_phases_ms": {
+    "other": 11,
+    "system_prompt": 9,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 17,
+    "input_hooks": 0,
+    "transcript_persist": 14,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 1,
+    "message_prep": 0,
+    "model_config_wait": 2,
+    "autocompact": 2,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 7,
+    "message_normalization": 0,
+    "client_creation": 2,
+    "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 21,
+  "time_to_request_cpu_ms": 83,
+  "time_to_request_major_faults": 227,
+  "first_content_frame_ms": 1787,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

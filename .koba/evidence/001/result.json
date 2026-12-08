@@ -1,0 +1,40 @@
+{
+  "spec": "001",
+  "ok": false,
+  "exit_code": 1,
+  "started_at": "2026-12-08T12:58:50.828Z",
+  "duration_ms": 11475,
+  "koba": {
+    "version": "0.2.0",
+    "rev": "v0.2.0-3-gfb35db9"
+  },
+  "branch": "koba/001-register-and-list",
+  "head": "2f43044af2bbcb7b4829350c90721e7c8d760cfb",
+  "changed_files": [
+    ".koba/log/2026-12-08-04.md",
+    ".koba/log/2026-12-08-05.md",
+    ".koba/log/2026-12-08-06.md",
+    "e2e/register.spec.ts",
+    "src/App.tsx",
+    "src/storage/boundary.test.ts",
+    "src/storage/phraseRepository.test.ts",
+    "src/storage/phraseRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/boundary.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
