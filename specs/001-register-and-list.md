@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Registering one phrase shows it in the list, and it remains after a reload
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/001-register-and-list.md
 irreversible:
   - The data shape of a phrase (carried over when moving to a server in stage 2)
