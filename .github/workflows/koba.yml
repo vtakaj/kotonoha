@@ -9,9 +9,9 @@ permissions:
   contents: read
 jobs:
   koba:
-    uses: vtakaj/koba/.github/workflows/koba.yml@d8d27cba45f477f63d9c31e9701c711e9b246582
+    uses: vtakaj/koba/.github/workflows/koba.yml@v0.5.0
     with:
-      koba-ref: d8d27cba45f477f63d9c31e9701c711e9b246582
+      koba-ref: v0.5.0
       node-version: 24
       # The verification builds the app and runs it on an iOS simulator, which needs macOS.
       verify-runs-on: macos-26
