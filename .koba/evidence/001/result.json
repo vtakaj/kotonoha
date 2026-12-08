@@ -2,14 +2,14 @@
   "spec": "001",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-08T13:00:32.456Z",
-  "duration_ms": 3358,
+  "started_at": "2026-12-08T13:02:52.569Z",
+  "duration_ms": 4110,
   "koba": {
     "version": "0.2.0",
     "rev": "v0.2.0-3-gfb35db9"
   },
   "branch": "koba/001-register-and-list",
-  "head": "87f1bc5815d80c835c9749e0f4a4dbaf5c63aad7",
+  "head": "7403e2a16305c322d66b40467613b831ed4c476d",
   "changed_files": [
     ".koba/log/2026-12-08-04.md",
     ".koba/log/2026-12-08-05.md",

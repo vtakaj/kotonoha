@@ -1,13 +1,13 @@
 {
   "spec": "001",
   "branch": "koba/001-register-and-list",
-  "at": "2026-12-08T13:00:35.889Z",
+  "at": "2026-12-08T13:02:56.760Z",
   "koba": {
     "version": "0.2.0",
     "rev": "v0.2.0-3-gfb35db9"
   },
-  "decision": "waiting",
-  "waiting_for": "元に戻しにくい変更の承認",
+  "decision": "merged",
+  "by": "human",
   "eligible": true,
   "would_auto": false,
   "risk": {
