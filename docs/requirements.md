@@ -61,7 +61,7 @@ The owner's example of "today's phrases" after a ChatGPT live chat is a two-colu
 | R-8 | Standard phrases are shown | 3 | Not started |
 | R-9 | I make my own phrase collection from the phrases I liked | 3 (proposed) | Not started. Was in no stage until this document |
 | R-10 | Users register (user accounts) | Not decided | Not started |
-| R-11 | The app is a native app for Android and iPhone | All stages | Not met. The app today is a web app |
+| R-11 | The app is a native app for Android and iPhone | All stages | Not met. The app today is a web app. How: [decision 001](decisions/001-native-app-with-expo.md) |
 | R-12 | A PWA is not acceptable | All stages | Not met. `CLAUDE.md` planned a PWA |
 | R-13 | ~~AI features: explanations of example sentences~~ | — | Withdrawn by the owner: reading explanations leads to looking up grammar, and the time for output is gone |
 | R-14 | Text-to-speech. The operating system's own feature is enough | Not decided | Not started. Speech-to-text was part of this and was withdrawn by the owner |
@@ -79,7 +79,7 @@ These were added while planning and building. They are the assistant's proposals
 
 ## Gaps between the statement and the app today
 
-- **The app is a web app; the owner wants native apps and no PWA (R-11, R-12).** Everything built in specs 001 to 003 runs in a browser: the screens (React), saving (IndexedDB), and the end-to-end checks (Playwright). What to build the native apps with is not decided, and neither is how much of the existing code carries over. The verification in `.koba/verify.sh` and in CI assumes a browser and will have to change with it
+- **The app is a web app; the owner wants native apps and no PWA (R-11, R-12).** Everything built in specs 001 to 003 runs in a browser: the screens (React), saving (IndexedDB), and the end-to-end checks (Playwright). The native apps are built with Expo (React Native): see [decision 001](decisions/001-native-app-with-expo.md), which also says what carries over. The verification in `.koba/verify.sh` and in CI assumes a browser and will have to change with it
 - **There are no users (R-10).** Data stays on one device and belongs to nobody. Sharing and likes (R-4, R-6, R-9) need users. So does the second purpose: nothing in the app today involves another person
 - **No requirement says how study companions are found or seen.** The second purpose is stated; R-4 and R-6 to R-9 (sharing, likes, hot, standards) are the requirements closest to it. Whether they are enough is the owner's call
 - **There is no AI and no text-to-speech (R-14, R-15).** Which AI service, who pays for its use, and what is sent to it are not decided
