@@ -68,14 +68,14 @@ function Practice({ phrases, onExit }: Props) {
           {marked ? (
             <p>記録しました</p>
           ) : (
-            <>
+            <div>
               <button type="button" onClick={() => mark('ok')}>
                 言えた
               </button>
               <button type="button" onClick={() => mark('ng')}>
                 言えなかった
               </button>
-            </>
+            </div>
           )}
           <button type="button" onClick={next}>
             {isLast ? '終わる' : '次へ'}

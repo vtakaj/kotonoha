@@ -35,6 +35,11 @@ test('mark buttons appear with the answer', async ({ page }) => {
   await expect(page.getByText('Thank you')).toBeVisible()
   await expect(page.getByRole('button', { name: '言えた', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '言えなかった' })).toBeVisible()
+  const said = await page.getByRole('button', { name: '言えた', exact: true }).boundingBox()
+  const notSaid = await page.getByRole('button', { name: '言えなかった' }).boundingBox()
+  const finish = await page.getByRole('button', { name: '終わる' }).boundingBox()
+  expect(said!.y + said!.height).toBeLessThanOrEqual(finish!.y)
+  expect(notSaid!.y + notSaid!.height).toBeLessThanOrEqual(finish!.y)
   await evidence(page, '003-mark')
 })
 
