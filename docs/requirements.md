@@ -6,7 +6,9 @@ What the owner asked for, and where each part stands. Work items and specs are c
 
 ## The owner's statement
 
-Stated by the owner at the start of the project, in Japanese. This is the source; the table below only splits it.
+Stated by the owner in Japanese, in two parts. These are the source; the table below only splits them.
+
+At the start of the project:
 
 > フレーズ帳アプリ作ろうかと思ってる。
 > 自分の覚えたいフレーズを登録して、母国語が表示されて、何秒か後に、学習してる言語を表示する。そのまえに言えればOK。
@@ -17,6 +19,15 @@ Stated by the owner at the start of the project, in Japanese. This is the source
 > 定番フレーズが表示される。
 > いいねしたフレーズから自分のフレーズ集を作れる
 > chatGPTのライブチャットが終わった後に今日のフレーズ集をアプリに登録しておいてみたいな使い方ができる
+
+Added in the review of the pull request for this document (2026-12-09):
+
+> - ユーザー登録が必要
+> - Android / iPhone ネイティブアプリ
+> - PWAはだめ
+> - AI機能、例文の解説を聞ける
+> - tts, stt 機能が必要（OSの機能で良い）
+> - AIにこういうときなんて言う？を聞いて、それをそのままフレーズ集に登録できる
 
 The owner's example of "today's phrases" after a ChatGPT live chat is a two-column table: Japanese, natural English (for example 「聞き取れなかった」 and "I didn't catch that.").
 
@@ -33,17 +44,28 @@ The owner's example of "today's phrases" after a ChatGPT live chat is a two-colu
 | R-7 | Hot phrases are shown | 3 | Not started |
 | R-8 | Standard phrases are shown | 3 | Not started |
 | R-9 | I make my own phrase collection from the phrases I liked | 3 (proposed) | Not started. Was in no stage until this document |
+| R-10 | Users register (user accounts) | Not decided | Not started |
+| R-11 | The app is a native app for Android and iPhone | All stages | Not met. The app today is a web app |
+| R-12 | A PWA is not acceptable | All stages | Not met. `CLAUDE.md` planned a PWA |
+| R-13 | AI features: I can 「例文の解説を聞ける」 for an example sentence | Not decided | Not started. Whether 「聞ける」 means asking for an explanation, listening to one read aloud, or both is not decided |
+| R-14 | Text-to-speech and speech-to-text. The operating system's own features are enough | Not decided | Not started |
+| R-15 | I ask the AI "what do you say in a situation like this?" and register the answer in a phrase collection as it is | Not decided | Not started |
 
 ## What is not the owner's
 
 These were added while planning and building. They are the assistant's proposals, in use, and none of them was stated by the owner as a requirement.
 
-- **The three stages.** Stage 1: registration, practice, records, with data on the device only. Stage 2: sharing and registration from outside. Stage 3: likes, hot, standards. The split and the order are a proposal. Merging the pull request that adds this document approves them
+- **The three stages.** Stage 1: registration, practice, records, with data on the device only. Stage 2: sharing and registration from outside. Stage 3: likes, hot, standards. The split and the order are a proposal, made before R-10 to R-15 existed. Merging the pull request that adds this document approves them for R-1 to R-9 only; R-10 and R-13 to R-15 have no stage yet
+- **A web app (PWA) built with Vite and React.** Chosen while planning. The owner has since ruled it out (R-11, R-12)
 - **"An API for registering from ChatGPT"** (in `CLAUDE.md`). The statement says what the owner wants to do (R-5), not how. An API is one way; pasting the table into the app is another
 - **The order of work items 001 to 003**, and what each one left out
 - **Details fixed in specs**: 5 seconds until the answer appears; the language pair fixed to Japanese and English; newest first in the list
 
 ## Gaps between the statement and the app today
+
+- **The app is a web app; the owner wants native apps and no PWA (R-11, R-12).** Everything built in specs 001 to 003 runs in a browser: the screens (React), saving (IndexedDB), and the end-to-end checks (Playwright). What to build the native apps with is not decided, and neither is how much of the existing code carries over. The verification in `.koba/verify.sh` and in CI assumes a browser and will have to change with it
+- **There are no users (R-10).** Data stays on one device and belongs to nobody. Sharing and likes (R-4, R-6, R-9) need users
+- **There is no AI and no speech (R-13, R-14, R-15).** Which AI service, who pays for its use, and what is sent to it are not decided
 
 - **There is no phrase collection.** The statement speaks of collections (R-4, R-5, R-6, R-9). The app has one flat list of phrases. Nothing decides yet what a collection is
 - **Registering many phrases at once** is not possible. R-5 needs it in some form

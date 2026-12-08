@@ -1,6 +1,6 @@
 # kotonoha — Working rules
 
-An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone.
+An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone. The owner has since asked for native Android and iPhone apps and ruled out a PWA (R-11 and R-12 in [docs/requirements.md](docs/requirements.md)); what replaces the web app is not decided, so do not start work that depends on the platform.
 
 ## Stages
 
