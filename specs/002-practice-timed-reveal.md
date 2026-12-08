@@ -1,7 +1,7 @@
 ---
 id: 002
 title: Practice shows the native sentence, then reveals the answer after a few seconds
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/002-practice-timed-reveal.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 ---
