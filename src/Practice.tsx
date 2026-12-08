@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createAttempt, saveAttempt, type AttemptResult } from './storage/attemptRepository.ts'
 import type { Phrase } from './storage/phraseRepository.ts'
 
 const REVEAL_MS = 5000
@@ -12,6 +13,8 @@ function Practice({ phrases, onExit }: Props) {
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(false)
+  const [marked, setMarked] = useState(false)
+  const saving = useRef(false)
 
   // Re-runs on every phrase change, so each phrase gets a fresh 5 seconds.
   useEffect(() => {
@@ -40,6 +43,19 @@ function Practice({ phrases, onExit }: Props) {
     } else {
       setIndex(index + 1)
       setRevealed(false)
+      setMarked(false)
+    }
+  }
+
+  async function mark(result: AttemptResult) {
+    if (saving.current) return
+    saving.current = true
+    try {
+      // Show the confirmation only after the save, so that moving on never races the write
+      await saveAttempt(createAttempt(phrase.id, result))
+      setMarked(true)
+    } finally {
+      saving.current = false
     }
   }
 
@@ -49,6 +65,18 @@ function Practice({ phrases, onExit }: Props) {
       {revealed ? (
         <>
           <div>{phrase.target}</div>
+          {marked ? (
+            <p>記録しました</p>
+          ) : (
+            <>
+              <button type="button" onClick={() => mark('ok')}>
+                言えた
+              </button>
+              <button type="button" onClick={() => mark('ng')}>
+                言えなかった
+              </button>
+            </>
+          )}
           <button type="button" onClick={next}>
             {isLast ? '終わる' : '次へ'}
           </button>

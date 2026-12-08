@@ -1,4 +1,4 @@
-import { openDB, type DBSchema } from 'idb'
+import { open } from './db.ts'
 
 export type Phrase = {
   id: string
@@ -9,22 +9,7 @@ export type Phrase = {
   createdAt: string
 }
 
-interface KotonohaDB extends DBSchema {
-  phrases: { key: string; value: Phrase }
-}
-
-// Carried over when moving to a server in stage 2. Do not change the name or version number.
-const DB_NAME = 'kotonoha'
-const DB_VERSION = 1
 const STORE = 'phrases'
-
-function open() {
-  return openDB<KotonohaDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      db.createObjectStore(STORE, { keyPath: 'id' })
-    },
-  })
-}
 
 // Make it monotonically increasing so that createdAt shows the registration order even for consecutive registrations in the same millisecond
 let lastTime = 0
