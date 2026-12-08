@@ -23,3 +23,23 @@ dist-ssr
 *.sln
 *.sw?
 .koba/run/
+
+# Expo
+.expo/
+expo-env.d.ts
+*.tsbuildinfo
+.metro-health-check*
+
+# Native projects are generated from app.json (expo prebuild); they are not kept in git
+/ios
+/android
+/build
+
+# Signing material never goes in git
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.env*.local

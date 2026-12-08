@@ -2,7 +2,7 @@ English | [日本語](001-native-app-with-expo.ja.md)
 
 # Decision 001: Build the native apps with Expo (React Native)
 
-Status: proposed by the assistant on 2026-12-09. Merging the pull request that adds this file is the owner's approval.
+Status: approved by the owner on 2026-12-09 (the merge of the pull request that added this file). The base and the verification were moved on the same day; the features of specs 001 to 003 are rebuilt by spec 004.
 
 ## Decision
 
