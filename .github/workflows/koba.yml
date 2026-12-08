@@ -1,0 +1,15 @@
+# koba's remote gate. The two jobs (`koba / verify`, `koba / gate`) are required checks on main.
+# Tool setup for CI goes in .koba/ci-setup.sh; the verification itself is .koba/verify.sh.
+name: koba
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  koba:
+    uses: vtakaj/koba/.github/workflows/koba.yml@v0.4.0
+    with:
+      koba-ref: v0.4.0
+      node-version: 24
