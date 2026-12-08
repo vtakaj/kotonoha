@@ -1,6 +1,6 @@
 # kotonoha — Working rules
 
-An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone. The owner has since asked for native Android and iPhone apps and ruled out a PWA (R-11 and R-12 in [docs/requirements.md](docs/requirements.md)); what replaces the web app is not decided, so do not start work that depends on the platform.
+An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone. The owner has since asked for native Android and iPhone apps and ruled out a PWA (R-11 and R-12 in [docs/requirements.md](docs/requirements.md)); the web app is to be replaced by Expo (React Native) apps ([decision 001](docs/decisions/001-native-app-with-expo.md)). The Tech and Commands sections below still describe the web app, and stay true until the work item that moves it. Do not add features to the web app.
 
 ## Stages
 
