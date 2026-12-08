@@ -1,0 +1,39 @@
+{
+  "spec": "003",
+  "branch": "koba/003-record-attempts",
+  "at": "2026-12-08T14:27:23.721Z",
+  "koba": {
+    "version": "0.4.0",
+    "rev": "v0.4.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/db.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/migration.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "via": "pull request"
+}

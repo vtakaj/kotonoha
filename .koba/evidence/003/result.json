@@ -2,14 +2,14 @@
   "spec": "003",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-08T14:25:30.140Z",
-  "duration_ms": 4902,
+  "started_at": "2026-12-08T14:27:18.721Z",
+  "duration_ms": 4924,
   "koba": {
     "version": "0.4.0",
     "rev": "v0.4.0"
   },
   "branch": "koba/003-record-attempts",
-  "head": "c5f58e6d2c11be5cc34073c3677a04f431fe8308",
+  "head": "1a2a7e8dcc7b968da632d87311732d3c63db413a",
   "changed_files": [
     "e2e/attempts.spec.ts",
     "src/App.tsx",
