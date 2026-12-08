@@ -4,6 +4,7 @@
   "protected_paths": [
     ".koba/config.json",
     ".koba/verify.sh",
+    ".koba/e2e-ios.sh",
     ".claude/settings.json"
   ],
   "implementer_denied_paths": [
@@ -12,16 +13,19 @@
   "human_review_paths": [
     "package.json",
     "package-lock.json",
+    "app.json",
     ".github/**",
     ".claude/**",
     ".koba/config.json",
     ".koba/verify.sh",
+    ".koba/e2e-ios.sh",
+    ".koba/ci-setup.sh",
     ".koba/setup.sh",
     "src/storage/**",
-    "playwright.config.ts",
-    "vite.config.ts",
     ".oxlintrc.json",
-    "tsconfig*.json"
+    "tsconfig*.json",
+    "babel.config.js",
+    "metro.config.js"
   ],
   "verify_exempt": [
     "**/*.md",

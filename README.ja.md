@@ -6,8 +6,9 @@
 
 開発は [koba](../koba)（ソフトウェアファクトリ）の上で進める。決まりは [CLAUDE.md](CLAUDE.md) に、アプリが目指すものは [docs/requirements.ja.md](docs/requirements.ja.md) にある。
 
+iPhone と Android のネイティブアプリで、Expo（React Native）で作る。検証には、Xcode、CocoaPods、[Maestro](https://docs.maestro.dev/) を入れた macOS が要る。
+
 ```bash
 npm install
-PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium
 npm run verify
 ```

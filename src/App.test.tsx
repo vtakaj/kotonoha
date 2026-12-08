@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
-import App from './App.tsx'
+import { render, screen } from '@testing-library/react-native';
+import App from './App';
 
-test('the heading shows the app name', () => {
-  render(<App />)
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('kotonoha')
-})
+test('the top screen shows the app name and the tagline', async () => {
+  await render(<App />);
+  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.getByText('覚えたいフレーズを、そらで言えるまで。')).toBeTruthy();
+});

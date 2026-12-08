@@ -1,0 +1,8 @@
+# The app starts and shows its top screen.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'kotonoha'
+- assertVisible: '覚えたいフレーズを、そらで言えるまで。'
+- takeScreenshot: smoke-top

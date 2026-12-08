@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Prepares a fresh CI runner for .koba/verify.sh: install dependencies and tools here.
-# Runs before the verification in the `koba / verify` job.
+# Runs before the verification in the `koba / verify` job. The runner is macOS (the iOS simulator needs it).
 set -euo pipefail
 
 npm ci
-# The E2E browser goes inside node_modules, the same place `npm run e2e` looks for it.
-PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install --with-deps chromium
+# Maestro drives the simulator in the E2E check. Installed the way its documentation gives for macOS.
+if ! command -v maestro >/dev/null; then
+  brew tap mobile-dev-inc/tap
+  brew install mobile-dev-inc/tap/maestro
+fi
+maestro --version

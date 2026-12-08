@@ -1,6 +1,6 @@
 # kotonoha — Working rules
 
-An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone. The owner has since asked for native Android and iPhone apps and ruled out a PWA (R-11 and R-12 in [docs/requirements.md](docs/requirements.md)); the web app is to be replaced by Expo (React Native) apps ([decision 001](docs/decisions/001-native-app-with-expo.md)). The Tech and Commands sections below still describe the web app, and stay true until the work item that moves it. Do not add features to the web app.
+An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is a native app for iPhone and Android, built from one code base with Expo (React Native) ([decision 001](docs/decisions/001-native-app-with-expo.md)). A PWA is not acceptable.
 
 ## Stages
 
@@ -12,20 +12,24 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 
 ## Tech
 
-- Vite + React + TypeScript. The package manager is npm
-- Unit tests use Vitest (`src/**/*.test.ts(x)`). IndexedDB runs on fake-indexeddb
-- E2E uses Playwright (`e2e/*.spec.ts`). It serves the built output and checks that
-- E2E screenshots are kept with `evidence(page, name)` in `e2e/evidence.ts`
-- Time-dependent behavior is checked by advancing time with Playwright's `page.clock` or Vitest's fake timers. Do not wait for real time
+- Expo (React Native) + TypeScript. The package manager is npm
+- The native projects (`ios/`, `android/`) are generated from `app.json` with `expo prebuild` and are not kept in git. Do not edit them by hand; change `app.json` or add a config plugin
+- Unit tests use Jest with `jest-expo` and React Native Testing Library (`src/**/*.test.ts(x)`). `render` is async: `await render(...)`
+- E2E uses Maestro flows (`e2e/*.yaml`) against a Release build on an iOS simulator. Android is not verified yet
+- E2E screenshots are taken with `takeScreenshot: NAME` in a flow; they are copied to the evidence
+- Maestro cannot advance time. Check time-dependent behavior in unit tests with Jest's fake timers; in E2E, check only that it happens, and do not assert on the exact moment
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | Runs lint, unit tests, and E2E (including type checking and the build) together |
+| `npm run verify` | Runs lint, type check, unit tests, and the iOS E2E (including the build) together |
 | `npm run lint` | oxlint (warnings also fail) |
+| `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit tests |
-| `npm run e2e` | E2E |
+| `npm run e2e:ios` | Builds the app, installs it on the simulator `koba-iphone`, and runs the Maestro flows |
+
+The first E2E in a new folder generates the iOS project and installs pods (about 3 minutes); later runs take under a minute. It needs Xcode selected with `xcode-select`, CocoaPods, and Maestro.
 
 ## Language
 
@@ -36,7 +40,7 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 
 ## Writing
 
-- Saving does not touch IndexedDB directly from the screen; it goes through the gateway (`src/storage/`). This is so it can be swapped for a server in stage 2
+- Saving does not touch IndexedDB directly from the screen; it goes through the gateway (`src/storage/`). This is so it can be swapped for a server later
 - Write comments only where the reason for doing it that way is not clear from reading the code
 
 <!-- koba -->
