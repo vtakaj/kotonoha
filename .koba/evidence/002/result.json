@@ -1,0 +1,23 @@
+{
+  "spec": "002",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-08T13:30:36.650Z",
+  "duration_ms": 4488,
+  "koba": {
+    "version": "0.3.0",
+    "rev": "v0.3.0"
+  },
+  "branch": "koba/002-practice-timed-reveal",
+  "head": "a81a1819e10c2e71cab234b19a6800821442b562",
+  "changed_files": [
+    "e2e/practice.spec.ts",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
