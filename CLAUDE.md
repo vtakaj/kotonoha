@@ -1,8 +1,10 @@
 # kotonoha — Working rules
 
-An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone.
+An app where you register phrases you want to remember, look at the native-language side, and practice whether you can say it in the language you are learning before the answer appears. It is built as a web app (PWA) for use on a phone. The owner has since asked for native Android and iPhone apps and ruled out a PWA (R-11 and R-12 in [docs/requirements.md](docs/requirements.md)); what replaces the web app is not decided, so do not start work that depends on the platform.
 
 ## Stages
+
+The requirements, and which stage each belongs to, are in [docs/requirements.md](docs/requirements.md). A work item names the requirement it serves.
 
 1. Registration, practice with delayed reveal, saving of records (data stays on the device only)
 2. Sharing and copying of phrase collections, an API for registering from ChatGPT
