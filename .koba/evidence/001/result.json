@@ -2,18 +2,19 @@
   "spec": "001",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-08T12:59:27.140Z",
-  "duration_ms": 3498,
+  "started_at": "2026-12-08T13:00:32.456Z",
+  "duration_ms": 3358,
   "koba": {
     "version": "0.2.0",
     "rev": "v0.2.0-3-gfb35db9"
   },
   "branch": "koba/001-register-and-list",
-  "head": "8be97fb67f8ad168703572bae6adfd963b607dce",
+  "head": "87f1bc5815d80c835c9749e0f4a4dbaf5c63aad7",
   "changed_files": [
     ".koba/log/2026-12-08-04.md",
     ".koba/log/2026-12-08-05.md",
     ".koba/log/2026-12-08-06.md",
+    ".koba/log/2026-12-08-07.md",
     "e2e/register.spec.ts",
     "src/App.tsx",
     "src/storage/boundary.test.ts",
