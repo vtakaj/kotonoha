@@ -59,6 +59,8 @@ xcrun simctl install "$UDID" "$APP"
 
 echo "e2e-ios: running the flows in e2e/"
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+# Maestro's driver can take minutes to start on a cold CI runner ("iOS driver not ready in time"): wait up to 10.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT="${MAESTRO_DRIVER_STARTUP_TIMEOUT:-600000}"
 # Each run writes to its own folder, so that screenshots of an earlier run are never taken for this one's.
 OUT="build/maestro/$(date +%Y%m%d-%H%M%S)"
 STATUS=0
