@@ -23,13 +23,15 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | Runs lint, type check, unit tests, and the iOS E2E (including the build) together |
+| `npm run verify` | Runs lint, type check, unit tests, and, on macOS, the iOS E2E (including the build) |
 | `npm run lint` | oxlint (warnings also fail) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit tests |
 | `npm run e2e:ios` | Builds the app, installs it on the simulator `koba-iphone`, and runs the Maestro flows |
 
 The first E2E in a new folder generates the iOS project and installs pods (about 3 minutes); later runs take under a minute. It needs Xcode selected with `xcode-select`, CocoaPods, and Maestro.
+
+CI runs on Linux and stops after the unit tests: the E2E check runs only on a Mac, in `koba-verify`, before each pull request (record 2026-12-09-01).
 
 ## Language
 

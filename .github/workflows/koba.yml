@@ -13,6 +13,5 @@ jobs:
     with:
       koba-ref: v0.5.0
       node-version: 24
-      # The verification builds the app and runs it on an iOS simulator, which needs macOS.
-      verify-runs-on: macos-26
-      verify-timeout-minutes: 30
+      # Linux: lint, type check, and unit tests. The iOS E2E check needs macOS and runs in koba-verify on the
+      # developer's Mac before each pull request, not here (see .koba/verify.sh).

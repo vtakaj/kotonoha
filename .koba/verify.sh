@@ -12,5 +12,12 @@ npm run --silent typecheck
 echo "== unit tests"
 npm run --silent test
 
-echo "== E2E on the iOS simulator (including the build)"
-bash .koba/e2e-ios.sh
+# The iOS simulator exists only on macOS. On the developer's Mac, where koba-verify runs before every pull request,
+# the E2E check always runs. CI runs on Linux and stops after the unit tests: a macOS runner took 16 to 19 minutes
+# and failed for reasons outside the app (record 2026-12-09-01).
+if [ "$(uname -s)" = "Darwin" ]; then
+  echo "== E2E on the iOS simulator (including the build)"
+  bash .koba/e2e-ios.sh
+else
+  echo "== E2E on the iOS simulator: SKIPPED (this machine is not macOS; it runs in koba-verify on a Mac)"
+fi
