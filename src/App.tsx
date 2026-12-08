@@ -1,6 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import Practice from './Practice.tsx'
+import { listAttempts, type Attempt } from './storage/attemptRepository.ts'
 import { createPhrase, listPhrases, savePhrase, type Phrase } from './storage/phraseRepository.ts'
+
+type Counts = Record<string, { total: number; ok: number }>
+
+function tally(attempts: Attempt[]): Counts {
+  const counts: Counts = {}
+  for (const a of attempts) {
+    const c = (counts[a.phraseId] ??= { total: 0, ok: 0 })
+    c.total += 1
+    if (a.result === 'ok') c.ok += 1
+  }
+  return counts
+}
 
 function App() {
   const [phrases, setPhrases] = useState<Phrase[]>([])
@@ -9,12 +22,19 @@ function App() {
   const [target, setTarget] = useState('')
   const [error, setError] = useState('')
   const [practicing, setPracticing] = useState(false)
+  const [counts, setCounts] = useState<Counts>({})
+
+  async function leavePractice() {
+    setCounts(tally(await listAttempts()))
+    setPracticing(false)
+  }
 
   useEffect(() => {
     let active = true
-    listPhrases().then((all) => {
+    Promise.all([listPhrases(), listAttempts()]).then(([all, attempts]) => {
       if (active) {
         setPhrases(all)
+        setCounts(tally(attempts))
         setLoaded(true)
       }
     })
@@ -40,7 +60,7 @@ function App() {
     return (
       <main>
         <h1>kotonoha</h1>
-        <Practice phrases={phrases} onExit={() => setPracticing(false)} />
+        <Practice phrases={phrases} onExit={leavePractice} />
       </main>
     )
   }
@@ -73,6 +93,11 @@ function App() {
             <li key={p.id}>
               <div>{p.native}</div>
               <div>{p.target}</div>
+              {counts[p.id] && (
+                <div>
+                  練習 {counts[p.id].total} 回・言えた {counts[p.id].ok} 回
+                </div>
+              )}
             </li>
           ))}
         </ul>

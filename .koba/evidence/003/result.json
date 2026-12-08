@@ -1,0 +1,48 @@
+{
+  "spec": "003",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-08T14:27:18.721Z",
+  "duration_ms": 4924,
+  "koba": {
+    "version": "0.4.0",
+    "rev": "v0.4.0"
+  },
+  "branch": "koba/003-record-attempts",
+  "head": "1a2a7e8dcc7b968da632d87311732d3c63db413a",
+  "changed_files": [
+    "e2e/attempts.spec.ts",
+    "src/App.tsx",
+    "src/Practice.tsx",
+    "src/storage/attemptRepository.test.ts",
+    "src/storage/attemptRepository.ts",
+    "src/storage/db.ts",
+    "src/storage/migration.test.ts",
+    "src/storage/phraseRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/db.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/migration.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
