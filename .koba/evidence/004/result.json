@@ -2,16 +2,17 @@
   "spec": "004",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-09T01:42:31.203Z",
-  "duration_ms": 123148,
+  "started_at": "2026-12-09T01:47:09.608Z",
+  "duration_ms": 118182,
   "koba": {
     "version": "0.5.0",
     "rev": "v0.5.0"
   },
   "branch": "koba/004-rebuild-on-expo",
-  "head": "938dbf3f789148f62cdfca60685d7906cddbb0e3",
+  "head": "ce2639f5b0721c2c8f1824c78e611c63dada1c4f",
   "uncommitted": [],
   "changed_files": [
+    ".koba/log/2026-12-09-02.md",
     "e2e/attempts.yaml",
     "e2e/practice.yaml",
     "e2e/register.yaml",
