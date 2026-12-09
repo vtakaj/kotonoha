@@ -1,0 +1,24 @@
+# Registering a phrase, and it is still there after the app is stopped and started again.
+# ASCII test data: Maestro's text input on the simulator is not reliable for Japanese.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'まだフレーズがありません'
+- assertNotVisible: '練習する'
+- tapOn:
+    id: 'native-input'
+- inputText: 'Hello-ja'
+- tapOn:
+    id: 'target-input'
+- inputText: 'Hello-en'
+- hideKeyboard
+- tapOn: '登録'
+- assertVisible: 'Hello-ja'
+- assertVisible: 'Hello-en'
+- assertNotVisible: 'まだフレーズがありません'
+- takeScreenshot: 004-list
+- stopApp
+- launchApp
+- assertVisible: 'Hello-ja'
+- assertVisible: 'Hello-en'
