@@ -32,10 +32,15 @@ if [ -z "$(udid)" ]; then
 fi
 UDID="$(udid)"
 
-# The native project is generated from app.json; it is not kept in git.
-if [ ! -d ios ]; then
+# The native project is generated from app.json and the dependencies; it is not kept in git. It is generated again
+# whenever those change: a project generated before a native dependency was added builds an app without it, which
+# fails at launch (record 2026-12-09-03).
+STAMP="ios/.koba-generated-from"
+SOURCES="$(cat app.json package.json package-lock.json | shasum -a 256 | cut -d' ' -f1)"
+if [ ! -d ios ] || [ "$(cat "$STAMP" 2>/dev/null)" != "$SOURCES" ]; then
   echo "e2e-ios: generating the ios project (expo prebuild)"
-  npx expo prebuild --platform ios --no-install >/dev/null
+  npx expo prebuild --platform ios --clean --no-install >/dev/null
+  echo "$SOURCES" >"$STAMP"
 fi
 if [ ! -f ios/Pods/Manifest.lock ] || ! cmp -s ios/Podfile.lock ios/Pods/Manifest.lock; then
   echo "e2e-ios: installing pods"
