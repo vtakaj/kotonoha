@@ -1,0 +1,75 @@
+{
+  "spec": "004",
+  "branch": "koba/004-rebuild-on-expo",
+  "at": "2026-12-09T01:49:07.916Z",
+  "koba": {
+    "version": "0.5.0",
+    "rev": "v0.5.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      },
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/boundary.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/types.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/uuid.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "tsconfig.json",
+        "rule": "tsconfig*.json"
+      }
+    ]
+  },
+  "via": "pull request"
+}

@@ -1,7 +1,7 @@
 ---
 id: 004
 title: Registering, practising, and records work again on the Expo app
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/004-rebuild-on-expo.md
 irreversible:
   - The SQLite database file name, the table names, and the schema version number

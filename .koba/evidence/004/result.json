@@ -1,0 +1,99 @@
+{
+  "spec": "004",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-09T01:47:09.608Z",
+  "duration_ms": 118182,
+  "koba": {
+    "version": "0.5.0",
+    "rev": "v0.5.0"
+  },
+  "branch": "koba/004-rebuild-on-expo",
+  "head": "ce2639f5b0721c2c8f1824c78e611c63dada1c4f",
+  "uncommitted": [],
+  "changed_files": [
+    ".koba/log/2026-12-09-02.md",
+    "e2e/attempts.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "package-lock.json",
+    "package.json",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/storage/attemptRepository.test.ts",
+    "src/storage/attemptRepository.ts",
+    "src/storage/boundary.test.ts",
+    "src/storage/database.ts",
+    "src/storage/index.ts",
+    "src/storage/openDatabase.ts",
+    "src/storage/phraseRepository.test.ts",
+    "src/storage/phraseRepository.ts",
+    "src/storage/testDatabase.ts",
+    "src/storage/types.ts",
+    "src/storage/uuid.ts",
+    "tsconfig.json"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      },
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/boundary.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/types.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/uuid.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "tsconfig.json",
+        "rule": "tsconfig*.json"
+      }
+    ]
+  }
+}

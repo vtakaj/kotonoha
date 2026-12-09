@@ -1,0 +1,29 @@
+# Practice: the answer is hidden, then appears by itself; finishing returns to the list.
+# Maestro cannot advance time, so this only waits for the answer; the 5-second boundary is a unit test.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: 'native-input'
+- inputText: 'Hello-ja'
+- tapOn:
+    id: 'target-input'
+- inputText: 'Hello-en'
+- hideKeyboard
+- tapOn: '登録'
+- tapOn: '練習する'
+- assertVisible: 'Hello-ja'
+- assertNotVisible: 'Hello-en'
+- takeScreenshot: 004-hidden
+- extendedWaitUntil:
+    visible: 'Hello-en'
+    timeout: 10000
+- assertVisible: '言えた'
+- assertVisible: '言えなかった'
+- takeScreenshot: 004-revealed
+- tapOn: '終わる'
+- assertVisible: 'おつかれさまでした'
+- tapOn: '一覧に戻る'
+- assertVisible: '登録'
+- assertVisible: 'Hello-ja'

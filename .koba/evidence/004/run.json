@@ -1,0 +1,169 @@
+{
+  "spec": "004",
+  "exit_code": 0,
+  "wall_ms": 996418,
+  "koba": {
+    "version": "0.5.0",
+    "rev": "v0.5.0"
+  },
+  "duration_api_ms": 339739,
+  "stop_reason": "end_turn",
+  "session_id": "96f77572-8f25-4b00-b92f-92ecb9e0ae65",
+  "total_cost_usd": 1.9005064,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 63567,
+    "cache_read_input_tokens": 634727,
+    "output_tokens": 7611,
+    "output_tokens_details": {
+      "thinking_tokens": 722
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 63567,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 56,
+      "outputTokens": 14178,
+      "cacheReadInputTokens": 924742,
+      "cacheCreationInputTokens": 112675,
+      "webSearchRequests": 0,
+      "costUSD": 1.2228084,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2454,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 31781,
+      "cacheReadInputTokens": 1454360,
+      "cacheCreationInputTokens": 85744,
+      "webSearchRequests": 0,
+      "costUSD": 0.6776979999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6614,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01RGhGQgFrv5a5oQyCpG3Gig",
+      "tool_input": {
+        "command": "mkdir -p src/storage e2e && cat > src/storage/types.ts <<'EOF'\nexport type Phrase = {\n  id: string;\n  native: string;\n  target: string;\n  nativeLang: 'ja';\n  targetLang: 'en';\n  createdAt: string;\n};\n\nexport type AttemptResult = 'ok' | 'ng';\n\nexport type Attempt = {\n  id: string;\n  phraseId: string;\n  result: AttemptResult;\n  at: string;\n};\nEOF\ncat > src/storage/database.ts <<'EOF'\n// The part of expo-sqlite's SQLiteDatabase that the gateway uses. Unit tests supply the same shape on node:sqlite,\n// so the SQL below is the SQL that ships.\nexport interface Database {\n  execAsync(sql: string): Promise<void>;\n  runAsync(sql: string, params?: (string | number)[]): Promise<unknown>;\n  getAllAsync<T>(sql: string, params?: (string | number)[]): Promise<T[]>;\n}\n\nexport const DATABASE_NAME = 'kotonoha.db';\nexport const SCHEMA_VERSION = 1;\n\nconst SCHEMA_V1 = `\nCREATE TABLE phrases (\n  id TEXT PRIMARY KEY NOT NULL,\n  native TEXT NOT NULL,\n  target TEXT NOT NULL,\n  nativeLang TEXT NOT NULL,\n  targetLang TEXT NOT NULL,\n  createdAt TEXT NOT NULL\n);\nCREATE TABLE attempts (\n  id TEXT PRIMARY KEY NOT NULL,\n  phraseId TEXT NOT NULL,\n  result TEXT NOT NULL CHECK (result IN ('ok', 'ng')),\n  at TEXT NOT NULL\n);\nCREATE INDEX attempts_phraseId ON attempts (phraseId);\nPRAGMA user_version = ${SCHEMA_VERSION};\n`;\n\nexport async function migrate(db: Database): Promise<void> {\n  const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version');\n  if ((rows[0]?.user_version ?? 0) < 1) {\n    await db.execAsync(SCHEMA_V1);\n  }\n}\nEOF\ncat > src/storage/testDatabase.ts <<'EOF'\nimport { DatabaseSync } from 'node:sqlite';\nimport { migrate, type Database } from './database';\n\n// An in-memory database with the shipped schema, for unit tests (Node has no native expo-sqlite).\nexport async function createTestDatabase(): Promise<Database> {\n  const raw = new DatabaseSync(':memory:');\n  const db: Database = {\n    async execAsync(sql) {\n      raw.exec(sql);\n    },\n    async runAsync(sql, params = []) {\n      return raw.prepare(sql).run(...params);\n    },\n    async getAllAsync<T>(sql: string, params: (string | number)[] = []) {\n      return raw.prepare(sql).all(...params) as T[];\n    },\n  };\n  await migrate(db);\n  return db;\n}\nEOF\ncat > src/storage/phraseRepository.test.ts <<'EOF'\nimport { createTestDatabase } from './testDatabase';\nimport { phraseRepository } from './phraseRepository';\n\ntest('a saved phrase can be read back', async () => {\n  const repo = phraseRepository(await createTestDatabase());\n  const saved = await repo.add({ native: '  おはよう \\n', target: '\\t Good morning  ' });\n  const [read] = await repo.list();\n  expect(read).toEqual(saved);\n  expect(read).toEqual({\n    id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),\n    native: 'おはよう',\n    target: 'Good morning',\n    nativeLang: 'ja',\n    targetLang: 'en',\n    createdAt: expect.stringMatching(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/),\n  });\n});\nEOF\ncat > src/storage/attemptRepository.test.ts <<'EOF'\nimport { createTestDatabase } from './testDatabase';\nimport { attemptRepository } from './attemptRepository';\nimport type { AttemptResult } from './types';\n\ntest('a saved attempt can be read back', async () => {\n  const repo = attemptRepository(await createTestDatabase());\n  const saved = await repo.add('phrase-1', 'ok');\n  const [read] = await repo.list();\n  expect(read).toEqual(saved);\n  expect(read).toEqual({\n    id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),\n    phraseId: 'phrase-1',\n    result: 'ok',\n    at: expect.stringMatching(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/),\n  });\n});\n\ntest('an unknown result is refused', async () => {\n  const repo = attemptRepository(await createTestDatabase());\n  await expect(repo.add('phrase-1', 'maybe' as AttemptResult)).rejects.toThrow();\n  expect(await repo.list()).toEqual([]);\n});\nEOF\ncat > src/storage/boundary.test.ts <<'EOF'\nimport { readdirSync, readFileSync } from 'node:fs';\nimport { join } from 'node:path';\n\nfunction sourceFiles(dir: string): string[] {\n  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>\n    e.isDirectory() ? sourceFiles(join(dir, e.name)) : /\\.(ts|tsx)$/.test(e.name) ? [join(dir, e.name)] : [],\n  );\n}\n\nconst usesSqlite = (file: string) => /['\"]expo-sqlite(\\/[^'\"]*)?['\"]/.test(readFileSync(file, 'utf8'));\n\ntest('the screen does not use the database directly', () => {\n  const src = join(__dirname, '..');\n  const storage = __dirname;\n  const outside = sourceFiles(src).filter((f) => !f.startsWith(storage + '/'));\n  expect(outside.length).toBeGreaterThan(0);\n  expect(outside.filter(usesSqlite)).toEqual([]);\n  // The gateway itself is the one place that does use it.\n  expect(usesSqlite(join(storage, 'openDatabase.ts'))).toBe(true);\n});\nEOF\ncat > src/Practice.test.tsx <<'EOF'\nimport { act, fireEvent, render, screen } from '@testing-library/react-native';\nimport Practice from './Practice';\nimport type { Phrase } from './storage/types';\n\nconst phrases: Phrase[] = [\n  { id: 'a', native: 'おはよう', target: 'Good morning', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-12-09T00:00:00.000Z' },\n  { id: 'b', native: 'ありがとう', target: 'Thank you', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-12-09T00:00:01.000Z' },\n];\n\nconst advance = (ms: number) =>\n  act(async () => {\n    jest.advanceTimersByTime(ms);\n  });\n\nbeforeEach(() => {\n  jest.useFakeTimers();\n});\nafterEach(() => {\n  jest.useRealTimers();\n});\n\ntest('the answer appears after 5 seconds', async () => {\n  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);\n  expect(screen.getByText('おはよう')).toBeTruthy();\n  expect(screen.queryByText('Good morning')).toBeNull();\n  await advance(4900);\n  expect(screen.queryByText('Good morning')).toBeNull();\n  await advance(100);\n  expect(screen.getByText('Good morning')).toBeTruthy();\n});\n\ntest('the next phrase starts hidden with a fresh timer', async () => {\n  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);\n  await advance(5000);\n  await fireEvent.press(screen.getByText('次へ'));\n  expect(screen.getByText('ありがとう')).toBeTruthy();\n  expect(screen.queryByText('Thank you')).toBeNull();\n  await advance(4900);\n  expect(screen.queryByText('Thank you')).toBeNull();\n  await advance(100);\n  expect(screen.getByText('Thank you')).toBeTruthy();\n});\n\ntest('the answer can be revealed early', async () => {\n  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  expect(screen.getByText('Good morning')).toBeTruthy();\n});\n\ntest('the timer is cleared when the view is closed', async () => {\n  const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);\n  expect(jest.getTimerCount()).toBeGreaterThan(0);\n  await view.unmount();\n  expect(jest.getTimerCount()).toBe(0);\n});\n\ntest('mark buttons appear with the answer', async () => {\n  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);\n  expect(screen.queryByText('言えた')).toBeNull();\n  expect(screen.queryByText('言えなかった')).toBeNull();\n  await advance(5000);\n  expect(screen.getByText('言えた')).toBeTruthy();\n  expect(screen.getByText('言えなかった')).toBeTruthy();\n});\n\ntest('marking a phrase as said', async () => {\n  const onMark = jest.fn();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await advance(5000);\n  await fireEvent.press(screen.getByText('言えた'));\n  expect(onMark).toHaveBeenCalledTimes(1);\n  expect(onMark).toHaveBeenCalledWith('a', 'ok');\n  expect(screen.queryByText('言えた')).toBeNull();\n  expect(screen.queryByText('言えなかった')).toBeNull();\n  expect(screen.getByText('記録しました')).toBeTruthy();\n});\n\ntest('the last phrase ends with 終わる and 一覧に戻る closes the view', async () => {\n  const onClose = jest.fn();\n  await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={onClose} />);\n  await advance(5000);\n  expect(screen.queryByText('次へ')).toBeNull();\n  await fireEvent.press(screen.getByText('終わる'));\n  expect(screen.getByText('おつかれさまでした')).toBeTruthy();\n  await fireEvent.press(screen.getByText('一覧に戻る'));\n  expect(onClose).toHaveBeenCalledTimes(1);\n});\nEOF\ncat > src/App.test.tsx <<'EOF'\nimport { fireEvent, render, screen } from '@testing-library/react-native';\nimport App from './App';\nimport { createTestDatabase } from './storage/testDatabase';\n\n// Each App gets its own empty in-memory database; the real one needs the native module.\njest.mock('./storage/openDatabase', () => ({\n  openDatabase: () => require('./storage/testDatabase').createTestDatabase(),\n}));\n\nasync function register(native: string, target: string) {\n  await fireEvent.changeText(screen.getByLabelText('母国語'), native);\n  await fireEvent.changeText(screen.getByLabelText('学習中の言語'), target);\n  await fireEvent.press(screen.getByText('登録'));\n}\n\ntest('the top screen shows the app name and the tagline', async () => {\n  await render(<App />);\n  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();\n  expect(screen.getByText('覚えたいフレーズを、そらで言えるまで。')).toBeTruthy();\n});\n\ntest('nothing is registered when a field is empty', async () => {\n  await render(<App />);\n  await screen.findByText('まだフレーズがありません');\n  await register('おはよう', '   ');\n  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();\n  expect(screen.getByText('まだフレーズがありません')).toBeTruthy();\n  await register('', 'Good morning');\n  expect(screen.getByText('まだフレーズがありません')).toBeTruthy();\n  expect(screen.queryByText('練習する')).toBeNull();\n});\n\ntest('newer phrases appear at the top', async () => {\n  await render(<App />);\n  await screen.findByText('まだフレーズがありません');\n  await register('おはよう', 'Good morning');\n  await screen.findByText('Good morning');\n  await register('ありがとう', 'Thank you');\n  await screen.findByText('Thank you');\n  const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);\n  expect(natives).toEqual(['ありがとう', 'おはよう']);\n});\n\nasync function practiceOne(mark: '言えた' | '言えなかった' | null) {\n  await render(<App />);\n  await screen.findByText('まだフレーズがありません');\n  await register('おはよう', 'Good morning');\n  await screen.findByText('Good morning');\n  await fireEvent.press(screen.getByText('練習する'));\n  await fireEvent.press(await screen.findByText('答えを見る'));\n  if (mark) await fireEvent.press(screen.getByText(mark));\n  await fireEvent.press(screen.getByText('終わる'));\n  await fireEvent.press(await screen.findByText('一覧に戻る'));\n}\n\ntest('a phrase that could not be said', async () => {\n  await practiceOne('言えなかった');\n  expect(await screen.findByText('練習 1 回・言えた 0 回')).toBeTruthy();\n});\n\ntest('no mark, no record', async () => {\n  await practiceOne(null);\n  await screen.findByText('Good morning');\n  expect(screen.queryByText(/練習 \\d+ 回/)).toBeNull();\n});\n\ntest('a phrase that was said', async () => {\n  await practiceOne('言えた');\n  expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();\n});\n\nvoid createTestDatabase;\nEOF\nsed -i '' '/^void createTestDatabase;$/d; /^import { createTestDatabase }/d' src/App.test.tsx\nsed -i '' 's/\"types\": \\[\"jest\"\\]/\"types\": [\"jest\", \"node\"]/' tsconfig.json",
+        "description": "Write storage and test files"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01CyNaKiRV69pXpngmJMnAa5",
+      "tool_input": {
+        "command": "sed -i '' 's/params?: (string | number)\\[\\]/params: (string | number)[]/' src/storage/database.ts\nsed -i '' \"s/getAllAsync<{ user_version: number }>('PRAGMA user_version')/getAllAsync<{ user_version: number }>('PRAGMA user_version', [])/\" src/storage/database.ts\nsed -i '' 's/params: (string | number)\\[\\] = \\[\\]/params: (string | number)[]/; s/async runAsync(sql, params = \\[\\])/async runAsync(sql, params)/' src/storage/testDatabase.ts\nsed -i '' \"s/ORDER BY createdAt DESC, rowid DESC',/ORDER BY createdAt DESC, rowid DESC',\\n        [],/; \" src/storage/phraseRepository.ts\nsed -i '' \"s/ORDER BY at, rowid');/ORDER BY at, rowid', []);/\" src/storage/attemptRepository.ts\ngrep -n \"params\" src/storage/*.ts | grep -v test; ",
+        "description": "Make params required in Database interface"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01TPzPVbLfx7Zh1uTELNm4ph",
+      "tool_input": {
+        "command": "git check-ignore ios && command rm -rf ios",
+        "description": "Remove the stale generated iOS project"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EanryZXgPUWAGzKYJ4atWw",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/004; for f in e2e/*.yaml src/App.test.tsx src/Practice.test.tsx src/storage/*.ts tsconfig.json; do echo \"=== $f\"; cat -n $f; done; git diff main -- package.json tsconfig.json",
+        "description": "Dump flows, tests, storage code and config diffs"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 4782,
+  "type": "result",
+  "duration_ms": 992390,
+  "uuid": "95bd8745-c15b-4040-9ee4-44058d036caf",
+  "ttft_stream_ms": 4172,
+  "time_to_request_ms": 49,
+  "time_to_request_phases_ms": {
+    "other": 7,
+    "system_prompt": 7,
+    "resume_other": 0,
+    "process_user_input": 0,
+    "input_command": 9,
+    "input_hooks": 0,
+    "transcript_persist": 6,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
+    "message_prep": 2,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 7,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 74,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 4172,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
