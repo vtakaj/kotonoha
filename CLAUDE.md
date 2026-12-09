@@ -31,7 +31,7 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 
 The first E2E in a new folder generates the iOS project and installs pods (about 3 minutes); later runs take under a minute. It needs Xcode selected with `xcode-select`, CocoaPods, and Maestro.
 
-CI runs on Linux and stops after the unit tests: the E2E check runs only on a Mac, in `koba-verify`, before each pull request (record 2026-12-09-01).
+On pull requests CI runs on Linux and stops after the unit tests: the E2E check runs on a Mac, in `koba-verify`, before each pull request. After a merge to main, CI runs the whole verification again on macOS (`koba / after-merge`, not a required check; record 2026-12-09-01).
 
 ## Language
 
