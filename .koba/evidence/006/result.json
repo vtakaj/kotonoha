@@ -2,14 +2,14 @@
   "spec": "006",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-11T14:37:40.642Z",
-  "duration_ms": 109355,
+  "started_at": "2026-12-11T14:40:19.621Z",
+  "duration_ms": 115973,
   "koba": {
     "version": "0.7.2",
     "rev": "v0.7.2"
   },
   "branch": "koba/006-practice-flow",
-  "head": "488a8d5ca416f816f78714753a8e69b672cde20b",
+  "head": "df82f37a68532b8486c56f0f73d3a8d27d5f1d2d",
   "uncommitted": [],
   "changed_files": [
     ".koba/log/2026-12-11-02.md",
