@@ -1,5 +1,5 @@
-# A phrase marked as not said comes back; marking it as said ends practice and puts the count in the list, which
-# survives stopping and starting the app. That the answer is hidden when the phrase comes back is a unit test.
+# A phrase marked as not said comes back; marking it as said ends practice, shows the leaf that turned, and turns
+# the leaf in the list, which survives stopping and starting the app. That the answer is hidden when the phrase comes back is a unit test.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -27,11 +27,15 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'Hello-ja'
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: 'おつかれさまでした'
+    visible: '今日、色づいた葉'
     timeout: 10000
+- assertVisible: 'Hello-en'
+- takeScreenshot: 007-end
 - tapOn: '一覧に戻る'
-- assertVisible: '練習 2 回・言えた 1 回'
-- takeScreenshot: 006-count
+- assertVisible:
+    id: 'leaf-turning'
+- takeScreenshot: 007-list
 - stopApp
 - launchApp
-- assertVisible: '練習 2 回・言えた 1 回'
+- assertVisible:
+    id: 'leaf-turning'

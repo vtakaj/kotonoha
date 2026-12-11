@@ -1,0 +1,31 @@
+{
+  "spec": "007",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-11T15:47:17.168Z",
+  "duration_ms": 121695,
+  "koba": {
+    "version": "0.7.3",
+    "rev": "v0.7.3"
+  },
+  "branch": "koba/007-leaf-states",
+  "head": "389ff49bdc062ee78920a31c573d5a7e298f3266",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/register.yaml",
+    "e2e/smoke.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/leaf.test.ts",
+    "src/leafState.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

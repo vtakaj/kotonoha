@@ -1,6 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Leaf from './Leaf';
+import { leafState } from './leafState';
 import Practice from './Practice';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
 
@@ -60,13 +62,7 @@ export default function App() {
     setPractising(false);
   };
 
-  const counts = new Map<string, { total: number; ok: number }>();
-  for (const a of attempts) {
-    const c = counts.get(a.phraseId) ?? { total: 0, ok: 0 };
-    c.total += 1;
-    if (a.result === 'ok') c.ok += 1;
-    counts.set(a.phraseId, c);
-  }
+  const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
 
   return (
     <View style={styles.container}>
@@ -75,11 +71,11 @@ export default function App() {
           <Text accessibilityRole="header" style={styles.title}>
             kotonoha
           </Text>
-          <Text>覚えたいフレーズを、そらで言えるまで。</Text>
+          <Text>言えるまで、口に出す。</Text>
         </>
       )}
       {practising ? (
-        <Practice phrases={phrases} onMark={mark} onClose={() => void closePractice()} />
+        <Practice phrases={phrases} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <TextInput
@@ -108,18 +104,17 @@ export default function App() {
             </Pressable>
           ) : null}
           {loaded && phrases.length === 0 ? <Text>まだフレーズがありません</Text> : null}
-          {phrases.map((p) => {
-            const c = counts.get(p.id);
-            return (
-              <View key={p.id} style={styles.item}>
+          {phrases.map((p) => (
+            <View key={p.id} style={styles.item}>
+              <Leaf state={leafState(resultsOf(p.id))} />
+              <View style={styles.itemText}>
                 <Text testID="phrase-native" style={styles.sentence}>
                   {p.native}
                 </Text>
                 <Text style={styles.sentence}>{p.target}</Text>
-                {c ? <Text>{`練習 ${c.total} 回・言えた ${c.ok} 回`}</Text> : null}
               </View>
-            );
-          })}
+            </View>
+          ))}
         </ScrollView>
       )}
       <StatusBar style="auto" />
@@ -143,6 +138,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 8, padding: 10, backgroundColor: '#fff' },
   button: { backgroundColor: '#222', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8, alignSelf: 'flex-start' },
   buttonText: { color: '#fff', fontSize: 16 },
-  item: { gap: 2, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#ddd' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#ddd' },
+  itemText: { flex: 1, gap: 2 },
   sentence: { fontSize: 18 },
 });

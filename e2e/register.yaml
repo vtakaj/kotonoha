@@ -17,6 +17,8 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'Hello-ja'
 - assertVisible: 'Hello-en'
 - assertNotVisible: 'まだフレーズがありません'
+- assertVisible:
+    id: 'leaf-pale'
 - takeScreenshot: 004-list
 - stopApp
 - launchApp

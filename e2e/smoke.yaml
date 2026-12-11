@@ -4,5 +4,5 @@ appId: com.vtakaj.kotonoha
 - launchApp:
     clearState: true
 - assertVisible: 'kotonoha'
-- assertVisible: '覚えたいフレーズを、そらで言えるまで。'
+- assertVisible: '言えるまで、口に出す。'
 - takeScreenshot: smoke-top
