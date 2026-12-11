@@ -186,7 +186,10 @@ test('going on after a failed save', async () => {
   await settle(() => saves[2].reject(new Error('disk full')));
   await fireEvent.press(screen.getByText('次へ'));
   expect(onMark).toHaveBeenCalledTimes(3);
-  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
+  // Only ありがとう was saved as said; おはよう's save failed, so it is not listed.
+  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('Thank you')).toBeTruthy();
+  expect(screen.queryByText('Good morning')).toBeNull();
 });
 
 test('a phrase that was said does not come back', async () => {
@@ -195,8 +198,10 @@ test('a phrase that was said does not come back', async () => {
   await markAndSave(saves, '言えた');
   expect(screen.getByText('ありがとう')).toBeTruthy();
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
-  expect(screen.queryByText('おはよう')).toBeNull();
+  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(2);
+  // The phrase is not asked again; it is listed once, as a result.
+  expect(screen.getAllByText('Good morning')).toHaveLength(1);
   expect(onMark).toHaveBeenCalledTimes(2);
 });
 
@@ -231,7 +236,7 @@ test('a phrase is asked at most 3 times', async () => {
   await markAndSave(saves, '言えなかった');
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えなかった');
-  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
+  expect(screen.getByText('今日も口に出した。')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(3);
 });
 
@@ -240,10 +245,10 @@ test('practice ends when the queue is empty', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={onClose} />);
   await markAndSave(saves, '言えなかった');
-  expect(screen.queryByText('おつかれさまでした')).toBeNull();
+  expect(screen.queryByText('今日も口に出した。')).toBeNull();
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
+  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
@@ -331,6 +336,45 @@ test('the mark buttons and the sentences use the agreed colors', async () => {
   expect(native.fontWeight).toBe('600');
   expect(native.color).toBe('#5F5F5F');
   expect(flat(screen.getByText('Good morning')).fontWeight).toBe('600');
+});
+
+test('the other practice buttons and the bar use the agreed colors', async () => {
+  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
+  expect(flat(screen.getByTestId('time-left-fill')).backgroundColor).toBe('#1F6F4A');
+  const show = flat(screen.getByRole('button', { name: '答えを見る' }));
+  expect(show.backgroundColor).toBe('#FFFFFF');
+  expect(show.borderColor).toBe('#1F6F4A');
+  expect(flat(screen.getByText('答えを見る')).color).toBe('#1F6F4A');
+  await reveal();
+  const ng = flat(screen.getByRole('button', { name: '言えなかった' }));
+  expect(show.borderWidth).toBe(ng.borderWidth);
+  expect(show.borderWidth).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByText('言えた'));
+  await settle(() => saves[0].resolve());
+  const back = flat(screen.getByRole('button', { name: '一覧に戻る' }));
+  expect(back.backgroundColor).toBe('#1F6F4A');
+  expect(flat(screen.getByText('一覧に戻る')).color).toBe('#FFFFFF');
+});
+
+test('the end of practice lists only the phrases whose state rose', async () => {
+  // 'a' was said yesterday, so saying it today turns it; 'b' was said yesterday and today before, so it stays turned.
+  const day = (d: number) => new Date(2026, 5, d, 12).toISOString();
+  const attempts = [
+    { id: '1', phraseId: 'a', result: 'ok' as const, at: day(1) },
+    { id: '2', phraseId: 'b', result: 'ok' as const, at: day(1) },
+    { id: '3', phraseId: 'b', result: 'ok' as const, at: day(2) },
+  ];
+  const { onMark, saves } = controlledSaves();
+  jest.setSystemTime(new Date(2026, 5, 3, 12));
+  await render(<Practice phrases={phrases} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
+  await markAndSave(saves, '言えた');
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getAllByTestId('leaf-turned')).toHaveLength(1);
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.queryByText('Thank you')).toBeNull();
 });
 
 test('the buttons after a failed save are large enough to press', async () => {

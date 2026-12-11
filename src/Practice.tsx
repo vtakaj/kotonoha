@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { AttemptResult, Phrase } from './storage';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Leaf from './Leaf';
+import { LEAF_ORDER, leafState } from './leafState';
+import type { Attempt, AttemptResult, Phrase } from './storage';
 
 const REVEAL_MS = 5000;
 const MAX_SHOWINGS = 3;
@@ -10,6 +12,8 @@ type Entry = { phrase: Phrase; shown: number };
 
 type Props = {
   phrases: Phrase[];
+  // The saved results before practice; without them every phrase starts pale.
+  attempts?: Attempt[];
   onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
   onClose: () => void;
 };
@@ -32,7 +36,11 @@ function Button({
   );
 }
 
-export default function Practice({ phrases, onMark, onClose }: Props) {
+export default function Practice({ phrases, attempts = [], onMark, onClose }: Props) {
+  // The saved results as they were when practice began; the end screen compares against them.
+  const [before] = useState(attempts);
+  // Results of this practice whose save succeeded.
+  const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult; at: string }[]>([]);
   const [queue, setQueue] = useState<Entry[]>(() => phrases.map((phrase) => ({ phrase, shown: 1 })));
   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
   const [showKey, setShowKey] = useState(0);
@@ -59,12 +67,33 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
   }, [showKey, finished, revealed, bar]);
 
   if (finished) {
+    const turned = phrases.flatMap((p) => {
+      const mine = (a: { phraseId: string }) => a.phraseId === p.id;
+      const was = leafState(before.filter(mine));
+      const now = leafState([...before.filter(mine), ...saved.filter(mine)]);
+      return LEAF_ORDER[now] > LEAF_ORDER[was] ? [{ phrase: p, state: now }] : [];
+    });
     return (
       <View style={styles.container}>
-        <View style={styles.middle}>
-          <Text style={styles.native}>おつかれさまでした</Text>
-        </View>
-        <Button label="一覧に戻る" onPress={onClose} />
+        <ScrollView contentContainerStyle={styles.summary}>
+          {turned.length > 0 ? (
+            <>
+              <Text style={styles.native}>今日、色づいた葉</Text>
+              {turned.map(({ phrase: p, state }) => (
+                <View key={p.id} style={styles.turned}>
+                  <Leaf state={state} />
+                  <View style={styles.turnedText}>
+                    <Text style={styles.sentence}>{p.target}</Text>
+                    <Text style={styles.sentence}>{p.native}</Text>
+                  </View>
+                </View>
+              ))}
+            </>
+          ) : (
+            <Text style={styles.native}>今日も口に出した。</Text>
+          )}
+        </ScrollView>
+        <Button label="一覧に戻る" onPress={onClose} style={styles.filled} />
       </View>
     );
   }
@@ -89,7 +118,10 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
     Promise.resolve()
       .then(() => onMark(phrase.id, r))
       .then(
-        () => advance(r),
+        () => {
+          setSaved((s) => [...s, { phraseId: phrase.id, result: r, at: new Date().toISOString() }]);
+          advance(r);
+        },
         () => {
           busy.current = false;
           setSave('failed');
@@ -118,12 +150,15 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
       {revealed ? null : (
         <View accessible accessibilityRole="progressbar" testID="time-left" style={styles.track}>
           <Animated.View
+            testID="time-left-fill"
             style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
           />
         </View>
       )}
       <View style={styles.bottom}>
-        {!revealed ? <Button label="答えを見る" onPress={() => setRevealed(true)} /> : null}
+        {!revealed ? (
+          <Button label="答えを見る" onPress={() => setRevealed(true)} style={styles.outline} textStyle={styles.outlineText} />
+        ) : null}
         {revealed && save === 'none' ? (
           <View style={styles.row}>
             <Button label="言えなかった" onPress={() => mark('ng')} style={[styles.mark, styles.markNg]} textStyle={styles.markNgText} />
@@ -157,7 +192,15 @@ const styles = StyleSheet.create({
   markNg: { backgroundColor: '#FFFFFF', borderColor: '#1F6F4A' },
   markNgText: { color: '#1F6F4A' },
   track: { height: 8, borderRadius: 4, backgroundColor: '#ddd', overflow: 'hidden' },
-  fill: { height: 8, backgroundColor: '#222' },
+  fill: { height: 8, backgroundColor: '#1F6F4A' },
+  summary: { gap: 16, paddingTop: 24 },
+  turned: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  turnedText: { flex: 1, gap: 2 },
+  sentence: { fontSize: 18 },
+  filled: { backgroundColor: '#1F6F4A' },
+  // Same border width as the mark buttons, so 答えを見る and 言えなかった match.
+  outline: { backgroundColor: '#FFFFFF', borderColor: '#1F6F4A', borderWidth: 2 },
+  outlineText: { color: '#1F6F4A' },
   quit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
   quitText: { fontSize: 16 },
   button: {
