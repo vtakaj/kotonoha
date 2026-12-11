@@ -9,9 +9,9 @@ permissions:
   contents: read
 jobs:
   koba:
-    uses: vtakaj/koba/.github/workflows/koba.yml@v0.7.0
+    uses: vtakaj/koba/.github/workflows/koba.yml@v0.7.2
     with:
-      koba-ref: v0.7.0
+      koba-ref: v0.7.2
       node-version: 24
       # Linux: lint, type check, and unit tests. The iOS E2E check needs macOS and runs in koba-verify on the
       # developer's Mac before each pull request, not here (see .koba/verify.sh).

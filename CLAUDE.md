@@ -15,6 +15,7 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 - Expo (React Native) + TypeScript. The package manager is npm
 - The native projects (`ios/`, `android/`) are generated from `app.json` with `expo prebuild` and are not kept in git. Do not edit them by hand; change `app.json` or add a config plugin
 - Unit tests use Jest with `jest-expo` and React Native Testing Library (`src/**/*.test.ts(x)`). `render` is async: `await render(...)`
+- `fireEvent` ignores, without a warning, an element that is no longer mounted. A test that presses a button twice, where the first press removes the button, checks nothing with the second press: call the press handler twice inside one `act`, before the re-render (`src/Practice.test.tsx`, "asks for one save per mark"; record 2026-12-11-01)
 - E2E uses Maestro flows (`e2e/*.yaml`) against a Release build on an iOS simulator. Android is not verified yet
 - E2E screenshots are taken with `takeScreenshot: NAME` in a flow; they are copied to the evidence
 - Maestro cannot advance time. Check time-dependent behavior in unit tests with Jest's fake timers; in E2E, check only that it happens, and do not assert on the exact moment
