@@ -1,0 +1,20 @@
+{
+  "spec": "006",
+  "branch": "koba/006-practice-flow",
+  "at": "2026-12-11T14:22:35.509Z",
+  "koba": {
+    "version": "0.7.2",
+    "rev": "v0.7.2"
+  },
+  "decision": "blocked",
+  "blockers": [
+    "the verifier rejected it"
+  ],
+  "eligible": false,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}

@@ -2,16 +2,17 @@
   "spec": "006",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-11T14:16:09.535Z",
-  "duration_ms": 108495,
+  "started_at": "2026-12-11T14:20:33.434Z",
+  "duration_ms": 121983,
   "koba": {
     "version": "0.7.2",
     "rev": "v0.7.2"
   },
   "branch": "koba/006-practice-flow",
-  "head": "bc94e2b251dc3451f5c55a568e5a89235fb26004",
+  "head": "38b85ab8095aa82908a8d01595b3cc669b9668de",
   "uncommitted": [],
   "changed_files": [
+    ".koba/log/2026-12-11-02.md",
     "e2e/attempts.yaml",
     "e2e/practice.yaml",
     "src/App.test.tsx",
