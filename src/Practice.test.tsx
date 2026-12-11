@@ -112,13 +112,18 @@ test('mark buttons appear with the answer', async () => {
 test('one press saves and shows the next phrase', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await reveal();
+  await advance(5000);
   await fireEvent.press(screen.getByText('言えた'));
   expect(onMark).toHaveBeenCalledTimes(1);
   expect(onMark).toHaveBeenCalledWith('a', 'ok');
   await settle(() => saves[0].resolve());
   expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('Thank you')).toBeNull();
+  // time already passed for the first phrase must not count for the next one
+  await advance(4900);
+  expect(screen.queryByText('Thank you')).toBeNull();
+  await advance(100);
+  expect(screen.getByText('Thank you')).toBeTruthy();
   expect(screen.queryByText('記録しました')).toBeNull();
   expect(screen.queryByText('次へ')).toBeNull();
 });
@@ -198,8 +203,12 @@ test('a phrase that was said does not come back', async () => {
 test('a phrase that could not be said comes back at the end', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await markAndSave(saves, '言えなかった');
+  // the first showing is revealed by the timer, so 5 seconds have passed since practice started
+  await advance(5000);
+  await fireEvent.press(screen.getByText('言えなかった'));
+  await settle(() => saves[0].resolve());
   expect(screen.getByText('ありがとう')).toBeTruthy();
+  await advance(3000);
   await markAndSave(saves, '言えた');
   // back after the phrase that was ahead of it, hidden, with a fresh 5 seconds
   expect(screen.getByText('おはよう')).toBeTruthy();

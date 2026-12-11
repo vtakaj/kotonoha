@@ -19,11 +19,11 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 006-revealed
 - tapOn: '言えなかった'
 - assertNotVisible: '記録しました'
+# The answer appears by itself, so the flow waits for the mark button instead of tapping 答えを見る.
 - extendedWaitUntil:
-    visible: '答えを見る'
-    timeout: 10000
+    visible: '言えた'
+    timeout: 15000
 - assertVisible: 'Hello-ja'
-- tapOn: '答えを見る'
 - tapOn: '言えた'
 - extendedWaitUntil:
     visible: 'おつかれさまでした'
