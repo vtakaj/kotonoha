@@ -11,19 +11,26 @@ export default function Leaf({ state }: { state: LeafState }) {
       accessibilityLabel={LEAF_LABEL[state]}
       testID={`leaf-${state}`}
       style={[styles.leaf, { backgroundColor: FILL[state] }]}
-    />
+    >
+      <View accessible={false} testID="leaf-vein" style={styles.vein} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   leaf: {
-    width: 28,
-    height: 28,
+    width: 32,
+    height: 32,
     borderWidth: 2,
     borderColor: '#1F6F4A',
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 14,
-    borderBottomRightRadius: 2,
-    borderBottomLeftRadius: 14,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 2,
+    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
+  // The inner diagonal is about 40 points; the leaf clips what pokes past the border.
+  vein: { width: 40, height: 2, backgroundColor: '#FFFFFF', transform: [{ rotate: '-45deg' }] },
 });

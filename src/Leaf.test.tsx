@@ -35,4 +35,36 @@ test('one shape, three fills', async () => {
   expect(pale.backgroundColor).toBe('#FFFFFF');
   expect(turning.backgroundColor).toBe('#6FAF88');
   expect(turned.backgroundColor).toBe('#1F6F4A');
+
+  for (const state of ['pale', 'turning', 'turned'] as const) {
+    await render(<Leaf state={state} />);
+    expect(screen.getByTestId(`leaf-${state}`).props.accessibilityLabel).toBeTruthy();
+    expect(screen.getByTestId('leaf-vein').props.accessible).toBe(false);
+  }
+});
+
+test('the tips are at the bottom left and the top right', async () => {
+  await render(<Leaf state="pale" />);
+  const s = StyleSheet.flatten(screen.getByTestId('leaf-pale').props.style) as Record<string, number>;
+  expect(s.width).toBe(32);
+  expect(s.height).toBe(32);
+  expect(s.borderBottomLeftRadius).toBeLessThanOrEqual(2);
+  expect(s.borderTopRightRadius).toBeLessThanOrEqual(2);
+  expect(s.borderTopLeftRadius).toBeGreaterThanOrEqual(16);
+  expect(s.borderBottomRightRadius).toBeGreaterThanOrEqual(16);
+});
+
+test('a vein runs from tip to tip', async () => {
+  for (const state of ['pale', 'turning', 'turned'] as const) {
+    await render(<Leaf state={state} />);
+    const leaf = StyleSheet.flatten(screen.getByTestId(`leaf-${state}`).props.style) as Record<string, unknown>;
+    expect(leaf.alignItems).toBe('center');
+    expect(leaf.justifyContent).toBe('center');
+    const vein = StyleSheet.flatten(screen.getByTestId('leaf-vein').props.style) as Record<string, unknown>;
+    expect(vein.backgroundColor).toBe('#FFFFFF');
+    expect(vein.height).toBe(2);
+    expect(vein.width as number).toBeGreaterThanOrEqual(36);
+    expect(vein.width as number).toBeLessThanOrEqual(46);
+    expect(vein.transform).toEqual([{ rotate: '-45deg' }]);
+  }
 });
