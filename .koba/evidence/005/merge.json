@@ -1,0 +1,18 @@
+{
+  "spec": "005",
+  "branch": "koba/005-save-result-feedback",
+  "at": "2026-12-11T01:43:39.338Z",
+  "koba": {
+    "version": "0.7.0",
+    "rev": "v0.7.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}

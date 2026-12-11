@@ -2,16 +2,17 @@
   "spec": "005",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-11T01:36:51.180Z",
-  "duration_ms": 112120,
+  "started_at": "2026-12-11T01:41:03.097Z",
+  "duration_ms": 156107,
   "koba": {
     "version": "0.7.0",
     "rev": "v0.7.0"
   },
   "branch": "koba/005-save-result-feedback",
-  "head": "7826397f4f19c1669afb1c8dff07612a57f10823",
+  "head": "376fbf868090ac382cf8f838e42ffd8c6ea85259",
   "uncommitted": [],
   "changed_files": [
+    ".koba/log/2026-12-11-01.md",
     "e2e/attempts.yaml",
     "src/App.test.tsx",
     "src/App.tsx",
