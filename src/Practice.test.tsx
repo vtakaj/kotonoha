@@ -122,9 +122,16 @@ test('asks for one save per mark', async () => {
   const { onMark } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
   await fireEvent.press(screen.getByText('答えを見る'));
-  const said = screen.getByText('言えた');
-  await fireEvent.press(said);
-  await fireEvent.press(said);
+  // fireEvent ignores a press on a button that is no longer shown, so both presses must land before React
+  // re-renders. The handler is found the way fireEvent finds it, by walking up the React fiber.
+  type Fiber = { memoizedProps?: { onPress?: unknown }; return: Fiber | null };
+  let fiber: Fiber | null = (screen.getByText('言えた') as unknown as { unstable_fiber: Fiber }).unstable_fiber;
+  while (fiber && typeof fiber.memoizedProps?.onPress !== 'function') fiber = fiber.return;
+  const press = fiber!.memoizedProps!.onPress as () => void;
+  await act(async () => {
+    press();
+    press();
+  });
   expect(screen.queryByText('言えた')).toBeNull();
   expect(screen.queryByText('言えなかった')).toBeNull();
   expect(onMark).toHaveBeenCalledTimes(1);
