@@ -110,7 +110,9 @@ describe('a save that finishes after practice ended', () => {
   test('a failed save is not counted', async () => {
     const hold = holdSave();
     await practiceOne('言えた');
+    expect(screen.getByText('Good morning')).toBeTruthy(); // the list is on screen
     await act(async () => hold.fail());
+    expect(screen.getByText('Good morning')).toBeTruthy();
     expect(screen.queryByText(/練習 \d+ 回/)).toBeNull();
   });
 });

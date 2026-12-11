@@ -119,9 +119,14 @@ test('shows 記録しました only after the save succeeds', async () => {
 test('asks for one save per mark', async () => {
   const d = deferred();
   const onMark = jest.fn(() => d.promise);
-  await markWith(onMark);
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await advance(5000);
+  const button = screen.getByText('言えた');
+  await fireEvent.press(button);
+  await fireEvent.press(button); // a second press on the same button, before the save finishes
   expect(screen.queryByText('言えた')).toBeNull();
   expect(screen.queryByText('言えなかった')).toBeNull();
+  expect(onMark).toHaveBeenCalledTimes(1);
   await act(async () => d.resolve());
   expect(onMark).toHaveBeenCalledTimes(1);
 });
@@ -150,21 +155,25 @@ test('tries the same result again', async () => {
 });
 
 test('moving on never waits for the save', async () => {
-  const d = deferred();
-  await markWith(jest.fn(() => d.promise));
-  expect(screen.getByText('次へ')).toBeTruthy(); // not finished
-  await act(async () => d.resolve());
-  expect(screen.getByText('次へ')).toBeTruthy(); // saved
-  await fireEvent.press(screen.getByText('次へ'));
-  await advance(5000);
-  const f = deferred();
-  const onMark = jest.fn(() => f.promise);
-  // failed state on the last phrase of a fresh view
-  await markWith(onMark, '言えた', [phrases[0]]);
-  await act(async () => f.reject(new Error('x')));
-  expect(screen.getAllByText('終わる').length).toBeGreaterThan(0);
-  await fireEvent.press(screen.getAllByText('終わる')[0]);
-  expect(screen.getAllByText('おつかれさまでした').length).toBeGreaterThan(0);
+  const states = ['not finished', 'saved', 'failed'] as const;
+  const buttons = [
+    { label: '次へ', list: phrases, after: 'ありがとう' },
+    { label: '終わる', list: [phrases[0]], after: 'おつかれさまでした' },
+  ];
+  for (const { label, list, after } of buttons) {
+    for (const state of states) {
+      const d = deferred();
+      const view = await render(<Practice phrases={list} onMark={jest.fn(() => d.promise)} onClose={jest.fn()} />);
+      await advance(5000);
+      await fireEvent.press(screen.getByText('言えた'));
+      if (state === 'saved') await act(async () => d.resolve());
+      if (state === 'failed') await act(async () => d.reject(new Error('x')));
+      expect(screen.getByText(label)).toBeTruthy();
+      await fireEvent.press(screen.getByText(label));
+      expect(screen.getByText(after)).toBeTruthy();
+      await view.unmount();
+    }
+  }
 });
 
 test('the next phrase starts clean', async () => {
