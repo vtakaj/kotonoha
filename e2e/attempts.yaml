@@ -13,9 +13,10 @@ appId: com.vtakaj.kotonoha
 - hideKeyboard
 - tapOn: '登録'
 - tapOn: '練習する'
-- takeScreenshot: 006-hidden
-- tapOn: '答えを見る'
-- assertVisible: '言えなかった'
+# The answer appears by itself; the flow does not depend on tapping 答えを見る within the 5 seconds.
+- extendedWaitUntil:
+    visible: '言えなかった'
+    timeout: 15000
 - takeScreenshot: 006-revealed
 - tapOn: '言えなかった'
 - assertNotVisible: '記録しました'

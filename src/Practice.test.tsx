@@ -306,9 +306,31 @@ test('buttons are large enough to press', async () => {
   const ok = screen.getByRole('button', { name: '言えた' });
   expect(height(style(ng))).toBeGreaterThanOrEqual(56);
   expect(height(style(ok))).toBeGreaterThanOrEqual(56);
-  expect(style(ng)).toEqual(style(ok));
+  const size = (s: Record<string, number>) => ({ w: s.width, minW: s.minWidth, flex: s.flex, h: s.height, minH: s.minHeight, border: s.borderWidth });
+  expect(size(style(ng))).toEqual(size(style(ok)));
   const order = screen.getAllByRole('button');
   expect(order.indexOf(ng)).toBeLessThan(order.indexOf(ok));
+});
+
+test('the mark buttons and the sentences use the agreed colors', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
+  // answer hidden: the native sentence is bold
+  expect(flat(screen.getByText('おはよう')).fontWeight).toBe('600');
+
+  await reveal();
+  const ok = screen.getByRole('button', { name: '言えた' });
+  const ng = screen.getByRole('button', { name: '言えなかった' });
+  expect(flat(ok).backgroundColor).toBe('#1F6F4A');
+  expect(flat(screen.getByText('言えた')).color).toBe('#FFFFFF');
+  expect(flat(ng).backgroundColor).toBe('#FFFFFF');
+  expect(flat(ng).borderColor).toBe('#1F6F4A');
+  expect(flat(screen.getByText('言えなかった')).color).toBe('#1F6F4A');
+
+  const native = flat(screen.getByText('おはよう'));
+  expect(native.fontWeight).toBe('600');
+  expect(native.color).toBe('#5F5F5F');
+  expect(flat(screen.getByText('Good morning')).fontWeight).toBe('600');
 });
 
 test('the buttons after a failed save are large enough to press', async () => {

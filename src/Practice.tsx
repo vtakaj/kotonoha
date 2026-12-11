@@ -14,10 +14,20 @@ type Props = {
   onClose: () => void;
 };
 
-function Button({ label, onPress, style }: { label: string; onPress: () => void; style?: object }) {
+function Button({
+  label,
+  onPress,
+  style,
+  textStyle,
+}: {
+  label: string;
+  onPress: () => void;
+  style?: object;
+  textStyle?: object;
+}) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, style]}>
-      <Text style={styles.buttonText}>{label}</Text>
+      <Text style={[styles.buttonText, textStyle]}>{label}</Text>
     </Pressable>
   );
 }
@@ -116,8 +126,8 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
         {!revealed ? <Button label="答えを見る" onPress={() => setRevealed(true)} /> : null}
         {revealed && save === 'none' ? (
           <View style={styles.row}>
-            <Button label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
-            <Button label="言えた" onPress={() => mark('ok')} style={styles.mark} />
+            <Button label="言えなかった" onPress={() => mark('ng')} style={[styles.mark, styles.markNg]} textStyle={styles.markNgText} />
+            <Button label="言えた" onPress={() => mark('ok')} style={[styles.mark, styles.markOk]} />
           </View>
         ) : null}
         {save === 'failed' ? (
@@ -137,11 +147,15 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
-  native: { fontSize: 32, textAlign: 'center' },
-  nativeSecondary: { fontSize: 20, textAlign: 'center', color: '#666' },
-  target: { fontSize: 32, textAlign: 'center' },
+  native: { fontSize: 32, textAlign: 'center', fontWeight: '600' },
+  nativeSecondary: { fontSize: 20, textAlign: 'center', color: '#5F5F5F', fontWeight: '600' },
+  target: { fontSize: 32, textAlign: 'center', fontWeight: '600' },
   row: { flexDirection: 'row', gap: 12 },
-  mark: { flex: 1 },
+  // Both mark buttons carry the same border width so they stay the same size.
+  mark: { flex: 1, borderWidth: 2 },
+  markOk: { backgroundColor: '#1F6F4A', borderColor: '#1F6F4A' },
+  markNg: { backgroundColor: '#FFFFFF', borderColor: '#1F6F4A' },
+  markNgText: { color: '#1F6F4A' },
   track: { height: 8, borderRadius: 4, backgroundColor: '#ddd', overflow: 'hidden' },
   fill: { height: 8, backgroundColor: '#222' },
   quit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
@@ -154,5 +168,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonText: { color: '#fff', fontSize: 18 },
+  buttonText: { color: '#FFFFFF', fontSize: 18 },
 });
