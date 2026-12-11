@@ -1,0 +1,25 @@
+{
+  "spec": "005",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-11T01:15:04.308Z",
+  "duration_ms": 104810,
+  "koba": {
+    "version": "0.7.0",
+    "rev": "v0.7.0-1-g3eaa2cc"
+  },
+  "branch": "koba/005-save-result-feedback",
+  "head": "fc783226b9dde296e028dd2a852527a40b6a3b41",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
