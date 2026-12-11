@@ -2,14 +2,14 @@
   "spec": "007",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-11T15:42:37.163Z",
-  "duration_ms": 122777,
+  "started_at": "2026-12-11T15:47:17.168Z",
+  "duration_ms": 121695,
   "koba": {
     "version": "0.7.3",
     "rev": "v0.7.3"
   },
   "branch": "koba/007-leaf-states",
-  "head": "58d07f32282ecf0b080cb414450c361045f9552c",
+  "head": "389ff49bdc062ee78920a31c573d5a7e298f3266",
   "uncommitted": [],
   "changed_files": [
     "e2e/attempts.yaml",

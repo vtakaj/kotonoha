@@ -1,0 +1,18 @@
+{
+  "spec": "007",
+  "branch": "koba/007-leaf-states",
+  "at": "2026-12-11T15:49:18.959Z",
+  "koba": {
+    "version": "0.7.3",
+    "rev": "v0.7.3"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}
