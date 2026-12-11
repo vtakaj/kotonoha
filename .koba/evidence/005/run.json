@@ -1,0 +1,160 @@
+{
+  "spec": "005",
+  "exit_code": 0,
+  "wall_ms": 721019,
+  "koba": {
+    "version": "0.7.0",
+    "rev": "v0.7.0-1-g3eaa2cc"
+  },
+  "duration_api_ms": 394863,
+  "stop_reason": "end_turn",
+  "session_id": "777b76f5-22e9-48c7-a14a-2510d11e4797",
+  "total_cost_usd": 2.4990678000000006,
+  "usage": {
+    "input_tokens": 72,
+    "cache_creation_input_tokens": 98120,
+    "cache_read_input_tokens": 2449888,
+    "output_tokens": 24663,
+    "output_tokens_details": {
+      "thinking_tokens": 4507
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 98120,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 120,
+      "outputTokens": 39206,
+      "cacheReadInputTokens": 2954614,
+      "cacheCreationInputTokens": 165837,
+      "webSearchRequests": 0,
+      "costUSD": 2.4990678000000006,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10486,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01YAzQjcpnhT6VMHhkyRsyim",
+      "tool_input": {
+        "command": "cat >> src/Practice.test.tsx <<'EOF'\n\nfunction deferred() {\n  let resolve!: () => void;\n  let reject!: (e: Error) => void;\n  const promise = new Promise<void>((res, rej) => {\n    resolve = res;\n    reject = rej;\n  });\n  return { promise, resolve, reject };\n}\n\n// Each call to the returned onMark gets its own save, which the test settles.\nfunction controlledSaves() {\n  const saves: ReturnType<typeof deferred>[] = [];\n  const onMark = jest.fn(() => {\n    const d = deferred();\n    saves.push(d);\n    return d.promise;\n  });\n  return { onMark, saves };\n}\n\nconst settle = (f: () => void) =>\n  act(async () => {\n    f();\n  });\n\ntest('shows 記録しました only after the save succeeds', async () => {\n  const { onMark, saves } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  expect(onMark).toHaveBeenCalledWith('a', 'ok');\n  expect(screen.queryByText('記録しました')).toBeNull();\n  await settle(() => saves[0].resolve());\n  expect(screen.getByText('記録しました')).toBeTruthy();\n});\n\ntest('asks for one save per mark', async () => {\n  const { onMark } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  const said = screen.getByText('言えた');\n  await fireEvent.press(said);\n  await fireEvent.press(said);\n  expect(screen.queryByText('言えた')).toBeNull();\n  expect(screen.queryByText('言えなかった')).toBeNull();\n  expect(onMark).toHaveBeenCalledTimes(1);\n});\n\ntest('shows the failure and offers to try again', async () => {\n  const { onMark, saves } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えなかった'));\n  await settle(() => saves[0].reject(new Error('disk full')));\n  expect(screen.getByText('記録できませんでした')).toBeTruthy();\n  expect(screen.getByText('もう一度')).toBeTruthy();\n  expect(screen.queryByText('記録しました')).toBeNull();\n});\n\ntest('tries the same result again', async () => {\n  const { onMark, saves } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えなかった'));\n  await settle(() => saves[0].reject(new Error('disk full')));\n  await fireEvent.press(screen.getByText('もう一度'));\n  expect(onMark).toHaveBeenCalledTimes(2);\n  expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng');\n  await settle(() => saves[1].resolve());\n  expect(screen.getByText('記録しました')).toBeTruthy();\n  expect(screen.queryByText('記録できませんでした')).toBeNull();\n});\n\ntest('moving on never waits for the save', async () => {\n  const { onMark, saves } = controlledSaves();\n  const three = [...phrases, { ...phrases[0], id: 'c', native: 'さようなら', target: 'Goodbye' }];\n  const onClose = jest.fn();\n  await render(<Practice phrases={three} onMark={onMark} onClose={onClose} />);\n\n  // Save not finished.\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await fireEvent.press(screen.getByText('次へ'));\n  expect(screen.getByText('ありがとう')).toBeTruthy();\n\n  // Saved.\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await settle(() => saves[1].resolve());\n  expect(screen.getByText('記録しました')).toBeTruthy();\n  await fireEvent.press(screen.getByText('次へ'));\n  expect(screen.getByText('さようなら')).toBeTruthy();\n\n  // Failed, on the last phrase.\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await settle(() => saves[2].reject(new Error('disk full')));\n  expect(screen.getByText('記録できませんでした')).toBeTruthy();\n  await fireEvent.press(screen.getByText('終わる'));\n  expect(screen.getByText('おつかれさまでした')).toBeTruthy();\n  await fireEvent.press(screen.getByText('一覧に戻る'));\n  expect(onClose).toHaveBeenCalledTimes(1);\n});\n\ntest('終わる moves on while the save has not finished', async () => {\n  const { onMark } = controlledSaves();\n  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await fireEvent.press(screen.getByText('終わる'));\n  expect(screen.getByText('おつかれさまでした')).toBeTruthy();\n});\n\ntest('the next phrase starts clean', async () => {\n  const { onMark, saves } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await settle(() => saves[0].reject(new Error('disk full')));\n  expect(screen.getByText('記録できませんでした')).toBeTruthy();\n  await fireEvent.press(screen.getByText('次へ'));\n  await fireEvent.press(screen.getByText('答えを見る'));\n  expect(screen.getByText('Thank you')).toBeTruthy();\n  expect(screen.queryByText('記録できませんでした')).toBeNull();\n  expect(screen.queryByText('記録しました')).toBeNull();\n  expect(screen.getByText('言えた')).toBeTruthy();\n});\n\ntest('a save that finishes after moving on does not show on the next phrase', async () => {\n  const { onMark, saves } = controlledSaves();\n  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await fireEvent.press(screen.getByText('言えた'));\n  await fireEvent.press(screen.getByText('次へ'));\n  await fireEvent.press(screen.getByText('答えを見る'));\n  await settle(() => saves[0].resolve());\n  expect(screen.queryByText('記録しました')).toBeNull();\n  expect(screen.getByText('言えた')).toBeTruthy();\n});\nEOF",
+        "description": "Add Practice tests for AC-1 to AC-6"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01BiiA6KcbXFrMPuRaiDgF2R",
+      "tool_input": {
+        "command": "cat >> src/App.test.tsx <<'EOF'\n\ntest('the list counts a result whose save finished after practice ended', async () => {\n  let finishSave!: () => void;\n  mockBeforeAdd = () =>\n    new Promise<void>((resolve) => {\n      finishSave = resolve;\n    });\n  await practiceOne('言えた');\n  await screen.findByText('練習する');\n  expect(screen.queryByText(/練習 \\d+ 回/)).toBeNull();\n  await act(async () => {\n    finishSave();\n  });\n  expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();\n});\n\ntest('a failed save is not counted', async () => {\n  mockBeforeAdd = () => Promise.reject(new Error('disk full'));\n  await practiceOne('言えた');\n  await screen.findByText('練習する');\n  expect(screen.queryByText(/練習 \\d+ 回/)).toBeNull();\n  mockBeforeAdd = null;\n  await act(async () => {});\n  expect(screen.queryByText(/練習 \\d+ 回/)).toBeNull();\n});\nEOF",
+        "description": "Append App tests for AC-7 and AC-8"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01UgyXaZELHDE1DcWSh2PaNM",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha-lite.koba/005; S=/private/tmp/claude-502/~-projects-kotonoha-lite-koba-005/777b76f5-22e9-48c7-a14a-2510d11e4797/scratchpad/m; mkdir -p $S; rsync -a --exclude node_modules --exclude ios --exclude android --exclude .git --exclude .koba ./ $S/; ln -sfn $PWD/node_modules $S/node_modules; cd $S; sed -i '' 's/    if (marked.current) return;//' src/Practice.tsx; grep -n \"marked.current\" src/Practice.tsx; npx jest --json --outputFile=$S/j.json src/Practice.test.tsx >/dev/null 2>&1; node -e 'const j=require(process.argv[1]);for(const s of j.testResults)for(const a of s.assertionResults)console.log(a.status, \"|\", a.title)' $S/j.json"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01QQ9YuLvx5489PZzJixQRyW",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha-lite.koba/005/node_modules/@testing-library/react-native; ls; f=$(find . -name \"fire-event.js\" -not -path \"*/node_modules/*\" | head -1); echo $f; cat $f | head -170"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018mxYbDQLhbJXoTrrCTytSL",
+      "tool_input": {
+        "command": "mkdir -p $TMPDIR/probe && cp src/Practice.test.tsx $TMPDIR/probe/orig && python3 - <<'EOF'\np='src/Practice.test.tsx'\ns=open(p).read()\ns=s.replace(\"  // Both presses land before\",\"  console.log('PROPS', Object.keys(screen.getByRole('button', { name: '言えた' }).props));\\n  // Both presses land before\",1)\nopen(p,'w').write(s)\nEOF\nnpx jest src/Practice.test.tsx -t 'one save per mark' 2>&1 | grep -A3 PROPS; cp $TMPDIR/probe/orig src/Practice.test.tsx",
+        "description": "Print the button host element's prop names"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:verifier": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 54,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2216,
+  "type": "result",
+  "duration_ms": 718290,
+  "uuid": "d1b1fffb-4eef-46b3-9c1b-fb694aa9a17d",
+  "ttft_stream_ms": 1843,
+  "time_to_request_ms": 44,
+  "time_to_request_phases_ms": {
+    "other": 7,
+    "system_prompt": 7,
+    "resume_other": 0,
+    "process_user_input": 0,
+    "input_command": 9,
+    "input_hooks": 0,
+    "transcript_persist": 5,
+    "tool_pool_refresh": 1,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 68,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 1844,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

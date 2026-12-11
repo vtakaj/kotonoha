@@ -1,7 +1,7 @@
 ---
 id: 005
 title: The practice screen shows whether the result was saved
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/005-save-result-feedback.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 ---

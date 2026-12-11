@@ -1,10 +1,32 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from './App';
 
 // Each App gets its own empty in-memory database; the real one needs the native module.
 jest.mock('./storage/openDatabase', () => ({
   openDatabase: () => require('./storage/testDatabase').createTestDatabase(),
 }));
+
+// The save goes to the real repository unless a test puts something in front of it.
+let mockBeforeAdd: (() => Promise<void>) | null = null;
+jest.mock('./storage/attemptRepository', () => {
+  const actual = jest.requireActual('./storage/attemptRepository');
+  return {
+    attemptRepository: (db: unknown) => {
+      const repo = actual.attemptRepository(db);
+      return {
+        ...repo,
+        add: async (...args: unknown[]) => {
+          if (mockBeforeAdd) await mockBeforeAdd();
+          return repo.add(...args);
+        },
+      };
+    },
+  };
+});
+
+afterEach(() => {
+  mockBeforeAdd = null;
+});
 
 async function register(native: string, target: string) {
   await fireEvent.changeText(screen.getByLabelText('母国語'), native);
@@ -78,4 +100,27 @@ test('no mark, no record', async () => {
 test('a phrase that was said', async () => {
   await practiceOne('言えた');
   expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();
+});
+
+test('the list counts a result whose save finished after practice ended', async () => {
+  let finishSave!: () => void;
+  mockBeforeAdd = () =>
+    new Promise<void>((resolve) => {
+      finishSave = resolve;
+    });
+  await practiceOne('言えた');
+  await screen.findByText('練習する');
+  expect(screen.queryByText(/練習 \d+ 回/)).toBeNull();
+  await act(async () => {
+    finishSave();
+  });
+  expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();
+});
+
+test('a failed save is not counted', async () => {
+  mockBeforeAdd = () => Promise.reject(new Error('disk full'));
+  await practiceOne('言えた');
+  await screen.findByText('練習する');
+  await act(async () => {});
+  expect(screen.queryByText(/練習 \d+ 回/)).toBeNull();
 });

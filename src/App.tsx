@@ -16,9 +16,14 @@ export default function App() {
 
   const getGateway = () => (gateway.current ??= openGateway());
 
+  const reloadId = useRef(0);
+
   const reload = useCallback(async () => {
+    // Only the latest read is shown, so an older read that finishes later cannot hide a result saved in between.
+    const id = ++reloadId.current;
     const g = await getGateway();
     const [p, a] = await Promise.all([g.phrases.list(), g.attempts.list()]);
+    if (id !== reloadId.current) return;
     setPhrases(p);
     setAttempts(a);
     setLoaded(true);
@@ -46,6 +51,8 @@ export default function App() {
   const mark = async (phraseId: string, result: AttemptResult) => {
     const g = await getGateway();
     await g.attempts.add(phraseId, result);
+    // The save may finish after practice has ended and the list is already shown.
+    void reload();
   };
 
   const closePractice = async () => {
