@@ -1,0 +1,156 @@
+{
+  "spec": "005",
+  "exit_code": 0,
+  "wall_ms": 921432,
+  "koba": {
+    "version": "0.7.0",
+    "rev": "v0.7.0"
+  },
+  "duration_api_ms": 324869,
+  "stop_reason": "end_turn",
+  "session_id": "1d26ccf3-3e49-421e-bbcb-28297a7e44ef",
+  "total_cost_usd": 2.0361541,
+  "usage": {
+    "input_tokens": 38,
+    "cache_creation_input_tokens": 18340,
+    "cache_read_input_tokens": 1095294,
+    "output_tokens": 8665,
+    "output_tokens_details": {
+      "thinking_tokens": 1164
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18340,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 104,
+      "outputTokens": 23370,
+      "cacheReadInputTokens": 2061306,
+      "cacheCreationInputTokens": 111459,
+      "webSearchRequests": 0,
+      "costUSD": 1.5882212000000004,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6846,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 32,
+      "outputTokens": 10221,
+      "cacheReadInputTokens": 602164,
+      "cacheCreationInputTokens": 114177,
+      "webSearchRequests": 0,
+      "costUSD": 0.44793289999999997,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1398,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_018iv3cAt9y3xm9nQFR69HgA",
+      "tool_input": {
+        "command": "S=/private/tmp/claude-502/-Users-takahashi-projects-kotonoha-koba-005/1d26ccf3-3e49-421e-bbcb-28297a7e44ef/scratchpad/mut; mkdir -p $S && rsync -a --exclude node_modules --exclude ios --exclude android --exclude .git ~/projects/kotonoha.koba/005/ $S/ && ln -sf ~/projects/kotonoha.koba/005/node_modules $S/node_modules && cd $S && sed -i '' 's/    if (saving.current) return;//' src/Practice.tsx && grep -c \"saving.current) return\" src/Practice.tsx; npx jest src/Practice.test.tsx -t \"one save per mark\" 2>&1 | grep -E \"Tests:|✓|✕|Expected|Received\"",
+        "description": "Remove double-press guard in scratch copy and run test"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "origin": {
+    "kind": "task-notification",
+    "producer": "session-task",
+    "runId": "0mxibc2xw-5b96e486"
+  },
+  "subagent_stats": {
+    "spawned": 3,
+    "requested": {
+      "background": 0,
+      "foreground": 3,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 3,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 22,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2009,
+  "type": "result",
+  "duration_ms": 392460,
+  "uuid": "ac643c65-924b-4deb-959f-258c9d72d5e7",
+  "ttft_stream_ms": 1392,
+  "time_to_request_ms": 19,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 1,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_attachments": 3,
+    "input_hooks": 1,
+    "transcript_persist": 2,
+    "tool_pool_refresh": 1,
+    "init_message": 1,
+    "engine_pickup": 0,
+    "message_prep": 1,
+    "model_config_wait": 0,
+    "autocompact": 0,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 1,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 2,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 29,
+  "time_to_request_major_faults": 0,
+  "input_attachments_detail": {
+    "slowest_producer": "queued_commands",
+    "slowest_producer_ms": 3,
+    "cpu_ms": 4,
+    "major_faults": 0
+  },
+  "first_content_frame_ms": 1392,
+  "queued_turn_count": 0,
+  "result_index": 2
+}
