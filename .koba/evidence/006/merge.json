@@ -1,0 +1,18 @@
+{
+  "spec": "006",
+  "branch": "koba/006-practice-flow",
+  "at": "2026-12-11T14:42:15.702Z",
+  "koba": {
+    "version": "0.7.2",
+    "rev": "v0.7.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}

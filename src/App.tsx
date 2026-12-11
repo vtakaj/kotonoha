@@ -70,10 +70,14 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
-        kotonoha
-      </Text>
-      <Text>覚えたいフレーズを、そらで言えるまで。</Text>
+      {practising ? null : (
+        <>
+          <Text accessibilityRole="header" style={styles.title}>
+            kotonoha
+          </Text>
+          <Text>覚えたいフレーズを、そらで言えるまで。</Text>
+        </>
+      )}
       {practising ? (
         <Practice phrases={phrases} onMark={mark} onClose={() => void closePractice()} />
       ) : (

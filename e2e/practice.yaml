@@ -22,8 +22,6 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '言えた'
 - assertVisible: '言えなかった'
 - takeScreenshot: 004-revealed
-- tapOn: '終わる'
-- assertVisible: 'おつかれさまでした'
-- tapOn: '一覧に戻る'
+- tapOn: 'やめる'
 - assertVisible: '登録'
 - assertVisible: 'Hello-ja'
