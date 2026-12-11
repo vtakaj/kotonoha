@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AttemptResult, Phrase } from './storage';
 
 const REVEAL_MS = 5000;
+
+type SaveState = 'none' | 'saving' | 'saved' | 'failed';
 
 type Props = {
   phrases: Phrase[];
@@ -21,7 +23,12 @@ function Button({ label, onPress }: { label: string; onPress: () => void }) {
 export default function Practice({ phrases, onMark, onClose }: Props) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [marked, setMarked] = useState(false);
+  const [save, setSave] = useState<SaveState>('none');
+  const [result, setResult] = useState<AttemptResult | null>(null);
+  // Identifies the current phrase's save, so a save that finishes after moving on does not change the next phrase.
+  const saveId = useRef(0);
+  // Set at once, unlike the state, so a second press before the next render does not save twice.
+  const marked = useRef(false);
   const finished = index >= phrases.length;
 
   useEffect(() => {
@@ -42,14 +49,32 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
   const phrase = phrases[index];
   const isLast = index === phrases.length - 1;
 
-  const mark = (result: AttemptResult) => {
-    setMarked(true);
-    void onMark(phrase.id, result);
+  const startSave = (r: AttemptResult) => {
+    const id = ++saveId.current;
+    setResult(r);
+    setSave('saving');
+    Promise.resolve()
+      .then(() => onMark(phrase.id, r))
+      .then(
+        () => id === saveId.current && setSave('saved'),
+        () => id === saveId.current && setSave('failed'),
+      );
+  };
+  const mark = (r: AttemptResult) => {
+    if (marked.current) return;
+    marked.current = true;
+    startSave(r);
+  };
+  const retry = () => {
+    if (save === 'failed' && result) startSave(result);
   };
   const next = () => {
+    saveId.current++;
+    marked.current = false;
     setIndex(index + 1);
     setRevealed(false);
-    setMarked(false);
+    setSave('none');
+    setResult(null);
   };
 
   return (
@@ -58,14 +83,19 @@ export default function Practice({ phrases, onMark, onClose }: Props) {
       {revealed ? (
         <>
           <Text style={styles.sentence}>{phrase.target}</Text>
-          {marked ? (
-            <Text>記録しました</Text>
-          ) : (
+          {save === 'none' ? (
             <View style={styles.row}>
               <Button label="言えた" onPress={() => mark('ok')} />
               <Button label="言えなかった" onPress={() => mark('ng')} />
             </View>
-          )}
+          ) : null}
+          {save === 'saved' ? <Text>記録しました</Text> : null}
+          {save === 'failed' ? (
+            <>
+              <Text>記録できませんでした</Text>
+              <Button label="もう一度" onPress={retry} />
+            </>
+          ) : null}
           <Button label={isLast ? '終わる' : '次へ'} onPress={next} />
         </>
       ) : (
