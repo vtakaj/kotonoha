@@ -46,6 +46,8 @@ export default function App() {
   const mark = async (phraseId: string, result: AttemptResult) => {
     const g = await getGateway();
     await g.attempts.add(phraseId, result);
+    // The user may already be back at the list; reload so the count includes this result.
+    await reload().catch(() => undefined); // a failed re-read must not make a saved result look unsaved
   };
 
   const closePractice = async () => {

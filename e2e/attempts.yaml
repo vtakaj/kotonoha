@@ -15,6 +15,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: '答えを見る'
 - tapOn: '言えた'
 - assertVisible: '記録しました'
+- takeScreenshot: 005-recorded
 - assertNotVisible: '言えなかった'
 - tapOn: '終わる'
 - tapOn: '一覧に戻る'

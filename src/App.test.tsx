@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import App from './App';
+import * as attemptModule from './storage/attemptRepository';
 
 // Each App gets its own empty in-memory database; the real one needs the native module.
 jest.mock('./storage/openDatabase', () => ({
@@ -78,4 +79,38 @@ test('no mark, no record', async () => {
 test('a phrase that was said', async () => {
   await practiceOne('言えた');
   expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();
+});
+
+describe('a save that finishes after practice ended', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  function holdSave() {
+    const real = attemptModule.attemptRepository;
+    let release!: () => void;
+    let fail!: () => void;
+    const gate = new Promise<void>((res, rej) => {
+      release = res;
+      fail = () => rej(new Error('disk'));
+    });
+    jest.spyOn(attemptModule, 'attemptRepository').mockImplementation((db) => {
+      const repo = real(db);
+      return { ...repo, add: async (...args: Parameters<typeof repo.add>) => { await gate; return repo.add(...args); } };
+    });
+    return { release, fail };
+  }
+
+  test('the list counts a result whose save finished after practice ended', async () => {
+    const hold = holdSave();
+    await practiceOne('言えた');
+    expect(screen.queryByText(/練習 \d+ 回/)).toBeNull();
+    await act(async () => hold.release());
+    expect(await screen.findByText('練習 1 回・言えた 1 回')).toBeTruthy();
+  });
+
+  test('a failed save is not counted', async () => {
+    const hold = holdSave();
+    await practiceOne('言えた');
+    await act(async () => hold.fail());
+    expect(screen.queryByText(/練習 \d+ 回/)).toBeNull();
+  });
 });

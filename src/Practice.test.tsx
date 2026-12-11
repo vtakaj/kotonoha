@@ -91,3 +91,89 @@ test('the last phrase ends with 終わる and 一覧に戻る closes the view', 
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+function deferred() {
+  let resolve!: () => void;
+  let reject!: (e: Error) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+async function markWith(onMark: jest.Mock, label = '言えた', list = phrases) {
+  await render(<Practice phrases={list} onMark={onMark} onClose={jest.fn()} />);
+  await advance(5000);
+  await fireEvent.press(screen.getByText(label));
+}
+
+test('shows 記録しました only after the save succeeds', async () => {
+  const d = deferred();
+  await markWith(jest.fn(() => d.promise));
+  expect(screen.queryByText('記録しました')).toBeNull();
+  await act(async () => d.resolve());
+  expect(screen.getByText('記録しました')).toBeTruthy();
+});
+
+test('asks for one save per mark', async () => {
+  const d = deferred();
+  const onMark = jest.fn(() => d.promise);
+  await markWith(onMark);
+  expect(screen.queryByText('言えた')).toBeNull();
+  expect(screen.queryByText('言えなかった')).toBeNull();
+  await act(async () => d.resolve());
+  expect(onMark).toHaveBeenCalledTimes(1);
+});
+
+test('shows the failure and offers to try again', async () => {
+  const d = deferred();
+  await markWith(jest.fn(() => d.promise));
+  await act(async () => d.reject(new Error('x')));
+  expect(screen.getByText('記録できませんでした')).toBeTruthy();
+  expect(screen.getByText('もう一度')).toBeTruthy();
+  expect(screen.queryByText('記録しました')).toBeNull();
+});
+
+test('tries the same result again', async () => {
+  const first = deferred();
+  const second = deferred();
+  const onMark = jest.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+  await markWith(onMark, '言えなかった');
+  await act(async () => first.reject(new Error('x')));
+  await fireEvent.press(screen.getByText('もう一度'));
+  expect(onMark).toHaveBeenCalledTimes(2);
+  expect(onMark).toHaveBeenLastCalledWith('a', 'ng');
+  await act(async () => second.resolve());
+  expect(screen.getByText('記録しました')).toBeTruthy();
+  expect(screen.queryByText('記録できませんでした')).toBeNull();
+});
+
+test('moving on never waits for the save', async () => {
+  const d = deferred();
+  await markWith(jest.fn(() => d.promise));
+  expect(screen.getByText('次へ')).toBeTruthy(); // not finished
+  await act(async () => d.resolve());
+  expect(screen.getByText('次へ')).toBeTruthy(); // saved
+  await fireEvent.press(screen.getByText('次へ'));
+  await advance(5000);
+  const f = deferred();
+  const onMark = jest.fn(() => f.promise);
+  // failed state on the last phrase of a fresh view
+  await markWith(onMark, '言えた', [phrases[0]]);
+  await act(async () => f.reject(new Error('x')));
+  expect(screen.getAllByText('終わる').length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getAllByText('終わる')[0]);
+  expect(screen.getAllByText('おつかれさまでした').length).toBeGreaterThan(0);
+});
+
+test('the next phrase starts clean', async () => {
+  const d = deferred();
+  await markWith(jest.fn(() => d.promise));
+  await act(async () => d.reject(new Error('x')));
+  await fireEvent.press(screen.getByText('次へ'));
+  await advance(5000);
+  expect(screen.getByText('Thank you')).toBeTruthy();
+  expect(screen.queryByText('記録できませんでした')).toBeNull();
+  expect(screen.queryByText('記録しました')).toBeNull();
+});
