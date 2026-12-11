@@ -1,0 +1,18 @@
+{
+  "spec": "008",
+  "branch": "koba/008-leaf-shape",
+  "at": "2026-12-11T16:18:10.925Z",
+  "koba": {
+    "version": "0.8.0",
+    "rev": "v0.8.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}

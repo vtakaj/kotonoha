@@ -377,6 +377,27 @@ test('the end of practice lists only the phrases whose state rose', async () => 
   expect(screen.queryByText('Thank you')).toBeNull();
 });
 
+test('the buttons after a failed save use the agreed colors', async () => {
+  const { onMark, saves } = controlledSaves();
+  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await reveal();
+  const ngBorderWidth = flat(screen.getByRole('button', { name: '言えなかった' })).borderWidth;
+  await fireEvent.press(screen.getByText('言えた'));
+  await settle(() => saves[0].reject(new Error('disk full')));
+
+  const retry = flat(screen.getByRole('button', { name: 'もう一度' }));
+  expect(retry.backgroundColor).toBe('#1F6F4A');
+  expect(flat(screen.getByText('もう一度')).color).toBe('#FFFFFF');
+
+  const next = flat(screen.getByRole('button', { name: '次へ' }));
+  expect(next.backgroundColor).toBe('#FFFFFF');
+  expect(next.borderColor).toBe('#1F6F4A');
+  expect(ngBorderWidth).toBe(2);
+  expect(next.borderWidth).toBe(ngBorderWidth);
+  expect(flat(screen.getByText('次へ')).color).toBe('#1F6F4A');
+});
+
 test('the buttons after a failed save are large enough to press', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);

@@ -30,11 +30,11 @@ appId: com.vtakaj.kotonoha
     visible: '今日、色づいた葉'
     timeout: 10000
 - assertVisible: 'Hello-en'
-- takeScreenshot: 007-end
+- takeScreenshot: 008-end
 - tapOn: '一覧に戻る'
 - assertVisible:
     id: 'leaf-turning'
-- takeScreenshot: 007-list
+- takeScreenshot: 008-list
 - stopApp
 - launchApp
 - assertVisible:

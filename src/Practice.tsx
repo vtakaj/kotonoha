@@ -168,8 +168,8 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
         {save === 'failed' ? (
           <>
             <Text>記録できませんでした</Text>
-            <Button label="もう一度" onPress={retry} />
-            <Button label="次へ" onPress={() => advance(result ?? 'ok')} />
+            <Button label="もう一度" onPress={retry} style={styles.filled} />
+            <Button label="次へ" onPress={() => advance(result ?? 'ok')} style={styles.outline} textStyle={styles.outlineText} />
           </>
         ) : null}
       </View>
