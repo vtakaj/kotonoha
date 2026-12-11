@@ -1,4 +1,5 @@
-# Marking a phrase as said puts the count in the list, and it survives stopping and starting the app.
+# A phrase marked as not said comes back; marking it as said ends practice and puts the count in the list, which
+# survives stopping and starting the app. That the answer is hidden when the phrase comes back is a unit test.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -12,15 +13,24 @@ appId: com.vtakaj.kotonoha
 - hideKeyboard
 - tapOn: '登録'
 - tapOn: '練習する'
+- takeScreenshot: 006-hidden
+- tapOn: '答えを見る'
+- assertVisible: '言えなかった'
+- takeScreenshot: 006-revealed
+- tapOn: '言えなかった'
+- assertNotVisible: '記録しました'
+- extendedWaitUntil:
+    visible: '答えを見る'
+    timeout: 10000
+- assertVisible: 'Hello-ja'
 - tapOn: '答えを見る'
 - tapOn: '言えた'
-- assertVisible: '記録しました'
-- takeScreenshot: 005-recorded
-- assertNotVisible: '言えなかった'
-- tapOn: '終わる'
+- extendedWaitUntil:
+    visible: 'おつかれさまでした'
+    timeout: 10000
 - tapOn: '一覧に戻る'
-- assertVisible: '練習 1 回・言えた 1 回'
-- takeScreenshot: 004-count
+- assertVisible: '練習 2 回・言えた 1 回'
+- takeScreenshot: 006-count
 - stopApp
 - launchApp
-- assertVisible: '練習 1 回・言えた 1 回'
+- assertVisible: '練習 2 回・言えた 1 回'

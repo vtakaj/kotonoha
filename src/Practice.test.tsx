@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import Practice from './Practice';
 import type { AttemptResult, Phrase } from './storage/types';
 
@@ -18,67 +19,6 @@ beforeEach(() => {
 afterEach(() => {
   jest.restoreAllMocks();
   jest.useRealTimers();
-});
-
-test('the answer appears after 5 seconds', async () => {
-  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.getByText('おはよう')).toBeTruthy();
-  expect(screen.queryByText('Good morning')).toBeNull();
-  await advance(4900);
-  expect(screen.queryByText('Good morning')).toBeNull();
-  await advance(100);
-  expect(screen.getByText('Good morning')).toBeTruthy();
-});
-
-test('the next phrase starts hidden with a fresh timer', async () => {
-  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  await advance(5000);
-  await fireEvent.press(screen.getByText('次へ'));
-  expect(screen.getByText('ありがとう')).toBeTruthy();
-  expect(screen.queryByText('Thank you')).toBeNull();
-  await advance(4900);
-  expect(screen.queryByText('Thank you')).toBeNull();
-  await advance(100);
-  expect(screen.getByText('Thank you')).toBeTruthy();
-});
-
-test('the answer can be revealed early', async () => {
-  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
-  expect(screen.getByText('Good morning')).toBeTruthy();
-});
-
-test('the timer is cleared when the view is closed', async () => {
-  const set = jest.spyOn(globalThis, 'setTimeout');
-  const clear = jest.spyOn(globalThis, 'clearTimeout');
-  const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  const revealCall = set.mock.calls.findIndex(([, ms]) => ms === 5000);
-  expect(revealCall).toBeGreaterThanOrEqual(0);
-  const timerId = set.mock.results[revealCall].value;
-  expect(clear).not.toHaveBeenCalledWith(timerId);
-  await view.unmount();
-  expect(clear).toHaveBeenCalledWith(timerId);
-});
-
-test('mark buttons appear with the answer', async () => {
-  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.queryByText('言えた')).toBeNull();
-  expect(screen.queryByText('言えなかった')).toBeNull();
-  await advance(5000);
-  expect(screen.getByText('言えた')).toBeTruthy();
-  expect(screen.getByText('言えなかった')).toBeTruthy();
-});
-
-test('marking a phrase as said', async () => {
-  const onMark = jest.fn();
-  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await advance(5000);
-  await fireEvent.press(screen.getByText('言えた'));
-  expect(onMark).toHaveBeenCalledTimes(1);
-  expect(onMark).toHaveBeenCalledWith('a', 'ok');
-  expect(screen.queryByText('言えた')).toBeNull();
-  expect(screen.queryByText('言えなかった')).toBeNull();
-  expect(screen.getByText('記録しました')).toBeTruthy();
 });
 
 function deferred() {
@@ -107,113 +47,269 @@ const settle = (f: () => void) =>
     f();
   });
 
-test('shows 記録しました only after the save succeeds', async () => {
+// fireEvent ignores a press on a button that is no longer shown, so a double press must land before React
+// re-renders. The handler is found the way fireEvent finds it, by walking up the React fiber.
+type Fiber = { memoizedProps?: { onPress?: unknown }; return: Fiber | null };
+function pressHandler(element: unknown): () => void {
+  let fiber: Fiber | null = (element as { unstable_fiber: Fiber }).unstable_fiber;
+  while (fiber && typeof fiber.memoizedProps?.onPress !== 'function') fiber = fiber.return;
+  return fiber!.memoizedProps!.onPress as () => void;
+}
+const pressTwice = async (element: unknown) => {
+  const press = pressHandler(element);
+  await act(async () => {
+    press();
+    press();
+  });
+};
+
+const reveal = () => fireEvent.press(screen.getByText('答えを見る'));
+
+// Reveals the answer, presses a mark and lets the save succeed.
+async function markAndSave(saves: ReturnType<typeof deferred>[], mark: '言えた' | '言えなかった') {
+  await reveal();
+  await fireEvent.press(screen.getByText(mark));
+  await settle(() => saves[saves.length - 1].resolve());
+}
+
+test('the answer appears after 5 seconds', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('Good morning')).toBeNull();
+  await advance(4900);
+  expect(screen.queryByText('Good morning')).toBeNull();
+  await advance(100);
+  expect(screen.getByText('Good morning')).toBeTruthy();
+});
+
+test('the answer can be revealed early', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  await reveal();
+  expect(screen.getByText('Good morning')).toBeTruthy();
+});
+
+test('the timer is cleared when the view is closed', async () => {
+  const set = jest.spyOn(globalThis, 'setTimeout');
+  const clear = jest.spyOn(globalThis, 'clearTimeout');
+  const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  const revealCall = set.mock.calls.findIndex(([, ms]) => ms === 5000);
+  expect(revealCall).toBeGreaterThanOrEqual(0);
+  const timerId = set.mock.results[revealCall].value;
+  expect(clear).not.toHaveBeenCalledWith(timerId);
+  await view.unmount();
+  expect(clear).toHaveBeenCalledWith(timerId);
+});
+
+test('mark buttons appear with the answer', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.queryByText('言えた')).toBeNull();
+  expect(screen.queryByText('言えなかった')).toBeNull();
+  await advance(5000);
+  expect(screen.getByText('言えた')).toBeTruthy();
+  expect(screen.getByText('言えなかった')).toBeTruthy();
+});
+
+test('one press saves and shows the next phrase', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えた'));
+  expect(onMark).toHaveBeenCalledTimes(1);
   expect(onMark).toHaveBeenCalledWith('a', 'ok');
-  expect(screen.queryByText('記録しました')).toBeNull();
   await settle(() => saves[0].resolve());
-  expect(screen.getByText('記録しました')).toBeTruthy();
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  expect(screen.queryByText('Thank you')).toBeNull();
+  expect(screen.queryByText('記録しました')).toBeNull();
+  expect(screen.queryByText('次へ')).toBeNull();
 });
 
 test('asks for one save per mark', async () => {
   const { onMark } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
-  // fireEvent ignores a press on a button that is no longer shown, so both presses must land before React
-  // re-renders. The handler is found the way fireEvent finds it, by walking up the React fiber.
-  type Fiber = { memoizedProps?: { onPress?: unknown }; return: Fiber | null };
-  let fiber: Fiber | null = (screen.getByText('言えた') as unknown as { unstable_fiber: Fiber }).unstable_fiber;
-  while (fiber && typeof fiber.memoizedProps?.onPress !== 'function') fiber = fiber.return;
-  const press = fiber!.memoizedProps!.onPress as () => void;
-  await act(async () => {
-    press();
-    press();
-  });
+  await reveal();
+  await pressTwice(screen.getByText('言えた'));
   expect(screen.queryByText('言えた')).toBeNull();
   expect(screen.queryByText('言えなかった')).toBeNull();
+  expect(screen.getByText('おはよう')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(1);
 });
 
-test('shows the failure and offers to try again', async () => {
+test('a failed save stops on the phrase', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].reject(new Error('disk full')));
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('ありがとう')).toBeNull();
   expect(screen.getByText('記録できませんでした')).toBeTruthy();
   expect(screen.getByText('もう一度')).toBeTruthy();
-  expect(screen.queryByText('記録しました')).toBeNull();
+  expect(screen.getByText('次へ')).toBeTruthy();
 });
 
-test('tries the same result again', async () => {
+test('trying again saves the same result and goes on', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].reject(new Error('disk full')));
-  await fireEvent.press(screen.getByText('もう一度'));
+  await pressTwice(screen.getByText('もう一度'));
   expect(onMark).toHaveBeenCalledTimes(2);
   expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng');
   await settle(() => saves[1].resolve());
-  expect(screen.getByText('記録しました')).toBeTruthy();
+  expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('記録できませんでした')).toBeNull();
 });
 
-test('moving on never waits for the save', async () => {
-  const states = ['not finished', 'saved', 'failed'] as const;
-  for (const state of states) {
-    for (const button of ['次へ', '終わる'] as const) {
-      const { onMark, saves } = controlledSaves();
-      const list = button === '次へ' ? phrases : [phrases[0]];
-      const view = await render(<Practice phrases={list} onMark={onMark} onClose={jest.fn()} />);
-      await fireEvent.press(screen.getByText('答えを見る'));
-      await fireEvent.press(screen.getByText('言えた'));
-      if (state === 'saved') await settle(() => saves[0].resolve());
-      if (state === 'failed') await settle(() => saves[0].reject(new Error('disk full')));
-      await fireEvent.press(screen.getByText(button));
-      expect(screen.getByText(button === '次へ' ? 'ありがとう' : 'おつかれさまでした')).toBeTruthy();
-      await view.unmount();
-    }
-  }
-});
-
-test('the next phrase starts clean', async () => {
+test('going on after a failed save', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
-  await fireEvent.press(screen.getByText('言えた'));
+  // 言えなかった: nothing is saved, but the phrase still comes back at the end
+  await reveal();
+  await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].reject(new Error('disk full')));
-  expect(screen.getByText('記録できませんでした')).toBeTruthy();
   await fireEvent.press(screen.getByText('次へ'));
-  await fireEvent.press(screen.getByText('答えを見る'));
-  expect(screen.getByText('Thank you')).toBeTruthy();
+  expect(onMark).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('記録できませんでした')).toBeNull();
-  expect(screen.queryByText('記録しました')).toBeNull();
-  expect(screen.getByText('言えた')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('Good morning')).toBeNull();
+  // 言えた: the phrase leaves the queue
+  await reveal();
+  await fireEvent.press(screen.getByText('言えた'));
+  await settle(() => saves[2].reject(new Error('disk full')));
+  await fireEvent.press(screen.getByText('次へ'));
+  expect(onMark).toHaveBeenCalledTimes(3);
+  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
 });
 
-test('a save that finishes after moving on does not show on the next phrase', async () => {
+test('a phrase that was said does not come back', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await fireEvent.press(screen.getByText('答えを見る'));
-  await fireEvent.press(screen.getByText('言えた'));
-  await fireEvent.press(screen.getByText('次へ'));
-  await fireEvent.press(screen.getByText('答えを見る'));
-  await settle(() => saves[0].resolve());
-  expect(screen.queryByText('記録しました')).toBeNull();
-  expect(screen.getByText('言えた')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
+  expect(screen.queryByText('おはよう')).toBeNull();
+  expect(onMark).toHaveBeenCalledTimes(2);
 });
 
-test('the last phrase ends with 終わる and 一覧に戻る closes the view', async () => {
+test('a phrase that could not be said comes back at the end', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  // back after the phrase that was ahead of it, hidden, with a fresh 5 seconds
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('Good morning')).toBeNull();
+  await advance(4900);
+  expect(screen.queryByText('Good morning')).toBeNull();
+  await advance(100);
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  await fireEvent.press(screen.getByText('言えなかった'));
+  expect(onMark).toHaveBeenCalledTimes(3);
+  expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng');
+  expect(onMark).toHaveBeenNthCalledWith(3, 'a', 'ng');
+});
+
+test('a phrase is asked at most 3 times', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('おつかれさまでした')).toBeTruthy();
+  expect(onMark).toHaveBeenCalledTimes(3);
+});
+
+test('practice ends when the queue is empty', async () => {
   const onClose = jest.fn();
-  await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={onClose} />);
-  await advance(5000);
-  expect(screen.queryByText('次へ')).toBeNull();
-  await fireEvent.press(screen.getByText('終わる'));
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={onClose} />);
+  await markAndSave(saves, '言えなかった');
+  expect(screen.queryByText('おつかれさまでした')).toBeNull();
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  await markAndSave(saves, '言えた');
   expect(screen.getByText('おつかれさまでした')).toBeTruthy();
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('shows how many phrases are left', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  expect(screen.getByText('残り 2')).toBeTruthy();
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  expect(screen.getByText('残り 2')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByText('残り 1')).toBeTruthy();
+});
+
+test('the time-left bar is shown only while the answer is hidden', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  const bar = screen.getByTestId('time-left');
+  expect(bar.props.accessibilityRole).toBe('progressbar');
+  await advance(5000);
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.queryByTestId('time-left')).toBeNull();
+});
+
+test('the time-left bar goes away when the answer is shown early', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByTestId('time-left')).toBeTruthy();
+  await reveal();
+  expect(screen.queryByTestId('time-left')).toBeNull();
+});
+
+test('やめる closes practice in every state', async () => {
+  const states = ['hidden', 'revealed', 'saving', 'failed'] as const;
+  for (const state of states) {
+    const onClose = jest.fn();
+    const { onMark, saves } = controlledSaves();
+    const view = await render(<Practice phrases={phrases} onMark={onMark} onClose={onClose} />);
+    if (state !== 'hidden') await reveal();
+    if (state === 'saving' || state === 'failed') await fireEvent.press(screen.getByText('言えた'));
+    if (state === 'failed') await settle(() => saves[0].reject(new Error('disk full')));
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await view.unmount();
+  }
+});
+
+test('buttons are large enough to press', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  const style = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, number>;
+  const height = (s: Record<string, number>) => Math.max(s.height ?? 0, s.minHeight ?? 0);
+  const width = (s: Record<string, number>) => Math.max(s.width ?? 0, s.minWidth ?? 0);
+  expect(height(style(screen.getByRole('button', { name: '答えを見る' })))).toBeGreaterThanOrEqual(56);
+  const quit = style(screen.getByLabelText('やめる'));
+  expect(height(quit)).toBeGreaterThanOrEqual(44);
+  expect(width(quit)).toBeGreaterThanOrEqual(44);
+
+  await reveal();
+  const ng = screen.getByRole('button', { name: '言えなかった' });
+  const ok = screen.getByRole('button', { name: '言えた' });
+  expect(height(style(ng))).toBeGreaterThanOrEqual(56);
+  expect(height(style(ok))).toBeGreaterThanOrEqual(56);
+  expect(style(ng)).toEqual(style(ok));
+  const order = screen.getAllByRole('button');
+  expect(order.indexOf(ng)).toBeLessThan(order.indexOf(ok));
+});
+
+test('the buttons after a failed save are large enough to press', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await reveal();
+  await fireEvent.press(screen.getByText('言えた'));
+  await settle(() => saves[0].reject(new Error('disk full')));
+  for (const name of ['もう一度', '次へ']) {
+    const s = StyleSheet.flatten(screen.getByRole('button', { name }).props.style) as Record<string, number>;
+    expect(Math.max(s.height ?? 0, s.minHeight ?? 0)).toBeGreaterThanOrEqual(56);
+  }
 });

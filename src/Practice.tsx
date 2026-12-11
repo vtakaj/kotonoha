@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AttemptResult, Phrase } from './storage';
 
 const REVEAL_MS = 5000;
+const MAX_SHOWINGS = 3;
 
-type SaveState = 'none' | 'saving' | 'saved' | 'failed';
+type SaveState = 'none' | 'saving' | 'failed';
+type Entry = { phrase: Phrase; shown: number };
 
 type Props = {
   phrases: Phrase[];
@@ -12,103 +14,145 @@ type Props = {
   onClose: () => void;
 };
 
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
+function Button({ label, onPress, style }: { label: string; onPress: () => void; style?: object }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.button}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, style]}>
       <Text style={styles.buttonText}>{label}</Text>
     </Pressable>
   );
 }
 
 export default function Practice({ phrases, onMark, onClose }: Props) {
-  const [index, setIndex] = useState(0);
+  const [queue, setQueue] = useState<Entry[]>(() => phrases.map((phrase) => ({ phrase, shown: 1 })));
+  // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
+  const [showKey, setShowKey] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [save, setSave] = useState<SaveState>('none');
   const [result, setResult] = useState<AttemptResult | null>(null);
-  // Identifies the current phrase's save, so a save that finishes after moving on does not change the next phrase.
-  const saveId = useRef(0);
   // Set at once, unlike the state, so a second press before the next render does not save twice.
-  const marked = useRef(false);
-  const finished = index >= phrases.length;
+  const busy = useRef(false);
+  const [bar] = useState(() => new Animated.Value(1));
+  const finished = queue.length === 0;
 
   useEffect(() => {
-    if (finished) return;
+    if (finished || revealed) return;
     const timer = setTimeout(() => setRevealed(true), REVEAL_MS);
     return () => clearTimeout(timer);
-  }, [index, finished]);
+  }, [showKey, finished, revealed]);
+
+  useEffect(() => {
+    if (finished || revealed) return;
+    bar.setValue(1);
+    const animation = Animated.timing(bar, { toValue: 0, duration: REVEAL_MS, useNativeDriver: false });
+    animation.start();
+    return () => animation.stop();
+  }, [showKey, finished, revealed, bar]);
 
   if (finished) {
     return (
       <View style={styles.container}>
-        <Text style={styles.sentence}>おつかれさまでした</Text>
+        <View style={styles.middle}>
+          <Text style={styles.native}>おつかれさまでした</Text>
+        </View>
         <Button label="一覧に戻る" onPress={onClose} />
       </View>
     );
   }
 
-  const phrase = phrases[index];
-  const isLast = index === phrases.length - 1;
+  const { phrase } = queue[0];
 
+  const advance = (r: AttemptResult) => {
+    setQueue((q) => {
+      const [head, ...rest] = q;
+      return r === 'ng' && head.shown < MAX_SHOWINGS ? [...rest, { ...head, shown: head.shown + 1 }] : rest;
+    });
+    busy.current = false;
+    setShowKey((k) => k + 1);
+    setRevealed(false);
+    setSave('none');
+    setResult(null);
+  };
   const startSave = (r: AttemptResult) => {
-    const id = ++saveId.current;
+    busy.current = true;
     setResult(r);
     setSave('saving');
     Promise.resolve()
       .then(() => onMark(phrase.id, r))
       .then(
-        () => id === saveId.current && setSave('saved'),
-        () => id === saveId.current && setSave('failed'),
+        () => advance(r),
+        () => {
+          busy.current = false;
+          setSave('failed');
+        },
       );
   };
   const mark = (r: AttemptResult) => {
-    if (marked.current) return;
-    marked.current = true;
-    startSave(r);
+    if (!busy.current) startSave(r);
   };
   const retry = () => {
-    if (save === 'failed' && result) startSave(result);
-  };
-  const next = () => {
-    saveId.current++;
-    marked.current = false;
-    setIndex(index + 1);
-    setRevealed(false);
-    setSave('none');
-    setResult(null);
+    if (!busy.current && save === 'failed' && result) startSave(result);
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sentence}>{phrase.native}</Text>
-      {revealed ? (
-        <>
-          <Text style={styles.sentence}>{phrase.target}</Text>
-          {save === 'none' ? (
-            <View style={styles.row}>
-              <Button label="言えた" onPress={() => mark('ok')} />
-              <Button label="言えなかった" onPress={() => mark('ng')} />
-            </View>
-          ) : null}
-          {save === 'saved' ? <Text>記録しました</Text> : null}
-          {save === 'failed' ? (
-            <>
-              <Text>記録できませんでした</Text>
-              <Button label="もう一度" onPress={retry} />
-            </>
-          ) : null}
-          <Button label={isLast ? '終わる' : '次へ'} onPress={next} />
-        </>
-      ) : (
-        <Button label="答えを見る" onPress={() => setRevealed(true)} />
+      <View style={styles.top}>
+        <Text>{`残り ${queue.length}`}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="やめる" onPress={onClose} style={styles.quit}>
+          <Text style={styles.quitText}>やめる</Text>
+        </Pressable>
+      </View>
+      <View style={styles.middle}>
+        <Text style={revealed ? styles.nativeSecondary : styles.native}>{phrase.native}</Text>
+        {revealed ? <Text style={styles.target}>{phrase.target}</Text> : null}
+      </View>
+      {revealed ? null : (
+        <View accessible accessibilityRole="progressbar" testID="time-left" style={styles.track}>
+          <Animated.View
+            style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
+          />
+        </View>
       )}
+      <View style={styles.bottom}>
+        {!revealed ? <Button label="答えを見る" onPress={() => setRevealed(true)} /> : null}
+        {revealed && save === 'none' ? (
+          <View style={styles.row}>
+            <Button label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
+            <Button label="言えた" onPress={() => mark('ok')} style={styles.mark} />
+          </View>
+        ) : null}
+        {save === 'failed' ? (
+          <>
+            <Text>記録できませんでした</Text>
+            <Button label="もう一度" onPress={retry} />
+            <Button label="次へ" onPress={() => advance(result ?? 'ok')} />
+          </>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 16 },
-  sentence: { fontSize: 24 },
+  container: { flex: 1, gap: 16, paddingBottom: 32 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  middle: { flex: 1, justifyContent: 'center', gap: 16 },
+  bottom: { gap: 12 },
+  native: { fontSize: 32, textAlign: 'center' },
+  nativeSecondary: { fontSize: 20, textAlign: 'center', color: '#666' },
+  target: { fontSize: 32, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 12 },
-  button: { backgroundColor: '#222', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8 },
-  buttonText: { color: '#fff', fontSize: 16 },
+  mark: { flex: 1 },
+  track: { height: 8, borderRadius: 4, backgroundColor: '#ddd', overflow: 'hidden' },
+  fill: { height: 8, backgroundColor: '#222' },
+  quit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
+  quitText: { fontSize: 16 },
+  button: {
+    backgroundColor: '#222',
+    minHeight: 56,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: { color: '#fff', fontSize: 18 },
 });
