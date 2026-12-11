@@ -1,0 +1,25 @@
+{
+  "spec": "008",
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-11T16:12:53.092Z",
+  "duration_ms": 111798,
+  "koba": {
+    "version": "0.8.0",
+    "rev": "v0.8.0"
+  },
+  "branch": "koba/008-leaf-shape",
+  "head": "1081276c51f6812ab5704a2c4726d9bc65b3c383",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
