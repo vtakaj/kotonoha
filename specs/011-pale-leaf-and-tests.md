@@ -1,7 +1,7 @@
 ---
 id: 011
 title: A pale leaf has no vein; seven weak tests are strengthened
-status: draft            # draft / approved / done (only a human can set approved)
+status: approved         # draft / approved / done (only a human can set approved)
 work_item: work-items/011-pale-leaf-and-tests.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 human_check: [the border of the pale leaf at both corners in 011-home.png]
