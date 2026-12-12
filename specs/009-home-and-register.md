@@ -1,7 +1,7 @@
 ---
 id: 009
 title: The top screen is the list; registering is its own screen
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/009-home-and-register.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 ---
