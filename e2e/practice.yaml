@@ -6,7 +6,7 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
-- tapOn: '葉を足す'
+- tapOn: 'フレーズを足す'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
@@ -25,5 +25,5 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '言えなかった'
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
-- assertVisible: '葉を足す'
+- assertVisible: 'フレーズを足す'
 - assertVisible: 'Hello-ja'

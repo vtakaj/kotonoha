@@ -1,36 +1,78 @@
-import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { LEAF_LABEL, type LeafState } from './leafState';
+import { palette } from './theme';
 
-const FILL: Record<LeafState, string> = { pale: '#FFFFFF', turning: '#6FAF88', turned: '#1F6F4A' };
+const FILL: Record<LeafState, string> = {
+  pale: palette.leafPale,
+  turning: palette.leafTurning,
+  turned: palette.leafTurned,
+};
 
-// Drawn with a view: two opposite corners are round and two are nearly square, which reads as a leaf.
-export default function Leaf({ state }: { state: LeafState }) {
+const BODY = 'M24 9C38 9 45 22 38 33C34 39 27 44 24 46C21 44 14 39 10 33C3 22 10 9 24 9Z';
+
+const line = { stroke: palette.ground, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
+
+function Face({ state }: { state: LeafState }) {
+  if (state === 'pale') {
+    return (
+      <G testID="leaf-face">
+        <Path d="M14 23q3 3 6 0M28 23q3 3 6 0" {...line} />
+        <Path d="M21 32h6" {...line} />
+      </G>
+    );
+  }
+  if (state === 'turning') {
+    return (
+      <G testID="leaf-face">
+        <Circle cx={17} cy={24} r={2.4} fill={palette.ground} />
+        <Circle cx={31} cy={24} r={2.4} fill={palette.ground} />
+        <Path d="M20 30q4 4 8 0" {...line} />
+      </G>
+    );
+  }
   return (
-    <View
-      accessible
-      accessibilityLabel={LEAF_LABEL[state]}
-      testID={`leaf-${state}`}
-      style={[styles.leaf, { backgroundColor: FILL[state] }]}
-    >
-      {state !== 'pale' && <View accessible={false} testID="leaf-vein" style={styles.vein} />}
-    </View>
+    <G testID="leaf-face">
+      <Path d="M14 25q3-5 6 0M28 25q3-5 6 0" {...line} />
+      <Path d="M19 30h10a5 5 0 0 1-10 0z" fill={palette.ground} />
+    </G>
   );
 }
 
-const styles = StyleSheet.create({
-  leaf: {
-    width: 32,
-    height: 32,
-    borderWidth: 2,
-    borderColor: '#1F6F4A',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 2,
-    borderBottomRightRadius: 16,
-    borderBottomLeftRadius: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  // The inner diagonal is about 40 points; the leaf clips what pokes past the border.
-  vein: { width: 40, height: 2, backgroundColor: '#FFFFFF', transform: [{ rotate: '-45deg' }] },
-});
+// `size` is the width in points; a decorative leaf is only a mark and is hidden from accessibility.
+export default function Leaf({
+  state,
+  size = 48,
+  decorative = false,
+}: {
+  state: LeafState;
+  size?: number;
+  decorative?: boolean;
+}) {
+  const fill = FILL[state];
+  const common = { width: size, height: (size * 50) / 48, viewBox: '0 0 48 50' };
+  const drawing = (
+    <>
+      <Path testID="leaf-body" d={BODY} fill={fill} />
+      <Path d="M24 9V3" stroke={fill} strokeWidth={3} strokeLinecap="round" fill="none" />
+      <Face state={state} />
+    </>
+  );
+  if (decorative) {
+    return (
+      <Svg
+        {...common}
+        testID="leaf-mark"
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {drawing}
+      </Svg>
+    );
+  }
+  return (
+    <Svg {...common} accessible accessibilityLabel={LEAF_LABEL[state]} testID={`leaf-${state}`}>
+      {drawing}
+    </Svg>
+  );
+}

@@ -1,6 +1,14 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { ScrollView, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { ScrollView } from 'react-native';
 import App from './App';
+import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers';
+import { palette } from './theme';
+
+// A stand-in that shows which style the app asks for.
+jest.mock('expo-status-bar', () => {
+  const { View } = require('react-native');
+  return { StatusBar: (props: { style?: string }) => <View testID="status-bar" barStyle={props.style} /> };
+});
 
 // Each App gets its own empty in-memory database; the real one needs the native module.
 jest.mock('./storage/openDatabase', () => ({
@@ -70,24 +78,12 @@ async function register(native: string, target: string) {
 
 // From the top screen: opens the registration screen, registers one phrase and closes it again.
 async function addPhrase(native: string, target: string) {
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register(native, target);
   await screen.findByText('足しました');
   await fireEvent.press(screen.getByText('閉じる'));
 }
 
-const styleOf = (element: { props: { style?: unknown } }) =>
-  (StyleSheet.flatten(element.props.style as never) ?? {}) as Record<string, unknown>;
-
-// The button is the host view with the role; its text is the Text inside.
-function expectButton(name: string, background: string, textColor: string, border?: string) {
-  const button = screen.getByRole('button', { name });
-  const style = styleOf(button);
-  expect(style.backgroundColor).toBe(background);
-  if (border) expect(style.borderColor).toBe(border);
-  expect(Number(style.minHeight ?? style.height)).toBeGreaterThanOrEqual(56);
-  expect(styleOf(screen.getByText(name)).color).toBe(textColor);
-}
 
 // Texts and testIDs of the whole tree, in tree order.
 function treeOrder(): string[] {
@@ -127,13 +123,13 @@ test('the top screen has no form', async () => {
   expect(screen.queryByText('登録')).toBeNull();
 });
 
-test('葉を足す is always on the top screen', async () => {
+test('フレーズを足す is always on the top screen', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  expectButton('葉を足す', '#FFFFFF', '#1F6F4A', '#1F6F4A');
+  expectButton('フレーズを足す', 'secondary');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  expectButton('葉を足す', '#FFFFFF', '#1F6F4A', '#1F6F4A');
+  expectButton('フレーズを足す', 'secondary');
 });
 
 test('練習する is shown only when there are phrases', async () => {
@@ -142,9 +138,9 @@ test('練習する is shown only when there are phrases', async () => {
   expect(screen.queryByText('練習する')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  expectButton('練習する', '#1F6F4A', '#FFFFFF');
-  // The two buttons share a row, 葉を足す first.
-  const add = screen.getByRole('button', { name: '葉を足す' });
+  expectButton('練習する', 'primary');
+  // The two buttons share a row, フレーズを足す first.
+  const add = screen.getByRole('button', { name: 'フレーズを足す' });
   const practise = screen.getByRole('button', { name: '練習する' });
   const practiseAncestors = new Set<unknown>();
   for (let n = practise.parent; n; n = n.parent) practiseAncestors.add(n);
@@ -153,8 +149,8 @@ test('練習する is shown only when there are phrases', async () => {
   expect(row).toBeTruthy();
   expect(styleOf(row as never).flexDirection).toBe('row');
   const order = treeOrder();
-  expect(order.indexOf('葉を足す')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('葉を足す')).toBeLessThan(order.indexOf('練習する'));
+  expect(order.indexOf('フレーズを足す')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('フレーズを足す')).toBeLessThan(order.indexOf('練習する'));
 });
 
 test('the empty top screen', async () => {
@@ -170,7 +166,7 @@ test('the empty top screen', async () => {
 test('the registration screen', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(screen.getByText('母国語')).toBeTruthy();
   expect(screen.getByText('学習中の言語')).toBeTruthy();
@@ -183,21 +179,21 @@ test('the registration screen', async () => {
   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
   expect(screen.queryByText('kotonoha')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
-  expect(screen.queryByText('葉を足す')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'フレーズを足す' })).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
-  expectButton('登録', '#1F6F4A', '#FFFFFF');
+  expectButton('登録', 'primary');
 });
 
 test('a phrase is registered and the screen stays open', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register('おはよう', 'Good morning');
   expect(await screen.findByText('足しました')).toBeTruthy();
   expect(screen.getByTestId('native-input').props.value).toBe('');
   expect(screen.getByTestId('target-input').props.value).toBe('');
-  expect(screen.getByText('フレーズを足す')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   await fireEvent.changeText(screen.getByTestId('native-input'), 'a');
   expect(screen.queryByText('足しました')).toBeNull();
   await fireEvent.changeText(screen.getByTestId('native-input'), '');
@@ -222,15 +218,15 @@ test('the registration screen hides the list', async () => {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expect(screen.getAllByTestId('phrase-native').length).toBeGreaterThan(0);
-  await fireEvent.press(screen.getByText('葉を足す'));
-  expect(screen.getByText('フレーズを足す')).toBeTruthy();
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
 });
 
 test('several phrases in a row', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register('おはよう', 'Good morning');
   await screen.findByText('足しました');
   await fireEvent.changeText(screen.getByTestId('native-input'), 'ありがとう');
@@ -248,7 +244,7 @@ test('several phrases in a row', async () => {
 test('nothing is registered when a field is empty', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register('おはよう', '   ');
   expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
   expect(screen.queryByText('足しました')).toBeNull();
@@ -264,13 +260,13 @@ test('nothing is registered when a field is empty', async () => {
 test('the registration screen starts clean', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register('', '');
   await screen.findByText('両方の欄を入力してください');
   await fireEvent.changeText(screen.getByTestId('native-input'), 'draft');
   await fireEvent.press(screen.getByText('閉じる'));
   expect(screen.getByText('kotonoha')).toBeTruthy();
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   expect(screen.getByTestId('native-input').props.value).toBe('');
   expect(screen.getByTestId('target-input').props.value).toBe('');
   expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
@@ -278,7 +274,7 @@ test('the registration screen starts clean', async () => {
   await register('おはよう', 'Good morning');
   await screen.findByText('足しました');
   await fireEvent.press(screen.getByText('閉じる'));
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   expect(screen.queryByText('足しました')).toBeNull();
 });
 
@@ -296,7 +292,7 @@ test('newer phrases appear at the top', async () => {
 test('a registered phrase is listed with both sentences and the fields are emptied', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await register('  おはよう ', ' Good morning ');
   await screen.findByText('足しました');
   expect(screen.getByTestId('native-input').props.value).toBe('');
@@ -545,7 +541,7 @@ const THREE = [
 ].join('\n');
 
 async function openPaste() {
-  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('フレーズを足す'));
   await fireEvent.press(screen.getByText('まとめて足す'));
 }
 
@@ -567,8 +563,8 @@ const nativesOnTop = () => screen.getAllByTestId('phrase-native').map((n) => n.p
 test('the registration screen offers pasting', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByText('葉を足す'));
-  expectButton('まとめて足す', '#FFFFFF', '#1F6F4A');
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expectButton('まとめて足す', 'secondary');
   const order = treeOrder();
   expect(order.indexOf('登録')).toBeGreaterThanOrEqual(0);
   expect(order.indexOf('登録')).toBeLessThan(order.indexOf('まとめて足す'));
@@ -585,7 +581,7 @@ test('the paste screen', async () => {
   expect(input.props.multiline).toBe(true);
   const style = styleOf(input);
   expect(Number(style.maxHeight ?? style.height)).toBeLessThanOrEqual(160);
-  expectButton('読み取る', '#1F6F4A', '#FFFFFF');
+  expectButton('読み取る', 'primary');
   expect(screen.getByText('閉じる')).toBeTruthy();
   const order = treeOrder();
   expect(order.indexOf('日本語と英語を貼り付ける')).toBeLessThan(order.indexOf('#paste-input'));
@@ -767,3 +763,227 @@ test('a failed save leaves the leaf pale', async () => {
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   expect(screen.queryByTestId('leaf-turning')).toBeNull();
 });
+
+// The new look (spec 013).
+
+const FORTY = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれ';
+
+test('the top screen has the new look', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  expect(rootBackground()).toBe(palette.ground);
+  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expectText('kotonoha', 'text', 'heavy');
+  expectText('言えるまで、口に出す。', 'accent', 'body');
+  // One decorative leaf, drawn as 色づいた; it is hidden from accessibility.
+  const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(marks).toHaveLength(1);
+  expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
+  expect(screen.queryByLabelText('色づいた')).toBeNull();
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
+});
+
+test('a phrase is a card', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase(FORTY, 'Good morning');
+  await screen.findByText('Good morning');
+  const card = screen.getByTestId('phrase-card');
+  const style = styleOf(card);
+  expect(style.backgroundColor).toBe(palette.card);
+  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
+  expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
+  expect(style.height).toBeUndefined();
+  const inside = within(card);
+  expect(inside.getByTestId('leaf-pale')).toBeTruthy();
+  const native = inside.getByTestId('phrase-native');
+  expect(native.props.children).toBe(FORTY);
+  expect(native.props.numberOfLines).toBeUndefined();
+  expect(inside.getByText('Good morning').props.numberOfLines).toBeUndefined();
+});
+
+test('the registration screen has the new look', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expect(rootBackground()).toBe(palette.ground);
+  for (const id of ['native-input', 'target-input']) {
+    const style = styleOf(screen.getByTestId(id));
+    expect(style.backgroundColor).toBe(palette.card);
+    expect(style.borderColor).toBe(palette.line);
+    expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+  }
+  expect(styleOf(screen.getByRole('button', { name: '閉じる' })).marginTop).toBe(40);
+});
+
+test('the paste screen has the new look', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await openPaste();
+  expect(rootBackground()).toBe(palette.ground);
+  const style = styleOf(screen.getByTestId('paste-input'));
+  expect(style.backgroundColor).toBe(palette.card);
+  expect(style.borderColor).toBe(palette.line);
+  expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+});
+
+test('a pair is a card', async () => {
+  await previewOf(THREE);
+  expect(rootBackground()).toBe(palette.ground);
+  const cards = screen.getAllByTestId('pair-card');
+  expect(cards).toHaveLength(3);
+  for (const card of cards) {
+    const style = styleOf(card);
+    expect(style.backgroundColor).toBe(palette.card);
+    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
+    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
+    expect(style.height).toBeUndefined();
+    expect(within(card).queryByTestId('leaf-pale')).toBeNull();
+    expect(within(card).getByLabelText('外す')).toBeTruthy();
+  }
+  expect(within(cards[0]).getByText('聞き取れなかった')).toBeTruthy();
+  expect(within(cards[0]).getByText("I didn't catch that.")).toBeTruthy();
+});
+
+test('buttons of the top, registration and paste screens', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  expectButton('フレーズを足す', 'secondary');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expectButton('フレーズを足す', 'secondary');
+  expectButton('練習する', 'primary');
+  const height = (name: string) => Number(styleOf(screen.getByRole('button', { name })).minHeight);
+  expect(height('フレーズを足す')).toBe(height('練習する'));
+
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expectButton('登録', 'primary');
+  expectButton('まとめて足す', 'secondary');
+  expectButton('閉じる', 'outline');
+
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  expectButton('読み取る', 'primary');
+  expectButton('閉じる', 'outline');
+  await readText(THREE);
+  expectButton('3組を登録', 'primary');
+  expectButton('貼り直す', 'secondary');
+  expectButton('閉じる', 'outline');
+  for (const button of screen.getAllByRole('button', { name: '外す' })) {
+    const style = styleOf(button);
+    expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    expect(style.borderColor).toBe(palette.line);
+    expect(style.borderWidth).toBe(2);
+    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
+    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.textSoft);
+  }
+});
+
+test('every text has a palette colour and the typeface', async () => {
+  // The empty top screen.
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  expectEveryTextThemed();
+  expectText('kotonoha', 'text', 'heavy');
+  expectText('言えるまで、口に出す。', 'accent', 'body');
+  expectText('最初の1枚から。', 'textSoft', 'body');
+  expectText('フレーズを足す', 'text', 'heavy');
+
+  // The top screen with phrases.
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expectEveryTextThemed();
+  expectText('おはよう', 'text', 'body');
+  expectText('Good morning', 'textSoft', 'body');
+  expectText('練習する', 'ground', 'heavy');
+  expectText('フレーズを足す', 'text', 'heavy');
+
+  // The registration screen with each of its two messages.
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expectEveryTextThemed();
+  expectText('フレーズを足す', 'text', 'heavy');
+  expectText('母国語', 'textSoft', 'body');
+  expectText('学習中の言語', 'textSoft', 'body');
+  expectText('登録', 'ground', 'heavy');
+  expectText('まとめて足す', 'text', 'heavy');
+  expectText('閉じる', 'textSoft', 'body');
+  await register('', '');
+  await screen.findByText('両方の欄を入力してください');
+  expectEveryTextThemed();
+  expectText('両方の欄を入力してください', 'textSoft', 'body');
+  await fireEvent.changeText(screen.getByTestId('native-input'), '入力した文');
+  expectEveryTextThemed();
+  expect(styleOf(screen.getByTestId('native-input')).color).toBe(palette.text);
+  await register('ありがとう', 'Thank you');
+  await screen.findByText('足しました');
+  expectEveryTextThemed();
+  expectText('足しました', 'textSoft', 'body');
+
+  // The paste screen with 組を読み取れませんでした.
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  expectEveryTextThemed();
+  expectText('まとめて足す', 'text', 'heavy');
+  expectText('日本語と英語を貼り付ける', 'textSoft', 'body');
+  expectText('読み取る', 'ground', 'heavy');
+  await readText('English only.');
+  await screen.findByText('組を読み取れませんでした');
+  expectEveryTextThemed();
+  expectText('組を読み取れませんでした', 'textSoft', 'body');
+  expectText('組にできなかったもの 1件', 'textSoft', 'body');
+
+  // The list of pairs, with both count lines.
+  await fireEvent.changeText(screen.getByTestId('paste-input'), `${THREE}\nただの文\nありがとう / Thank you`);
+  await fireEvent.press(screen.getByText('読み取る'));
+  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+  expectEveryTextThemed();
+  expectText('3組を読み取りました', 'textSoft', 'body');
+  expectText('組にできなかったもの 1件', 'textSoft', 'body');
+  expectText('重複していたもの 1組', 'textSoft', 'body');
+  expectText('聞き取れなかった', 'text', 'body');
+  expectText("I didn't catch that.", 'textSoft', 'body');
+  expectText('3組を登録', 'ground', 'heavy');
+  expectText('貼り直す', 'text', 'heavy');
+  expectText('閉じる', 'textSoft', 'body');
+  for (const label of screen.getAllByRole('button', { name: '外す' })) {
+    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.textSoft);
+  }
+
+  // The same list with 登録できませんでした.
+  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+  await fireEvent.press(screen.getByText('3組を登録'));
+  await screen.findByText('登録できませんでした');
+  expectEveryTextThemed();
+  expectText('登録できませんでした', 'textSoft', 'body');
+
+  // The list with no pair left.
+  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+  expectEveryTextThemed();
+  expectText('登録する組がありません', 'textSoft', 'body');
+});
+
+test('the status bar is light', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  const bar = () => screen.getByTestId('status-bar').props.barStyle;
+  expect(bar()).toBe('light');
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  expect(bar()).toBe('light');
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  expect(bar()).toBe('light');
+  await readText(THREE);
+  expect(bar()).toBe('light');
+  await fireEvent.press(screen.getByText('閉じる'));
+  await addPhraseAndPractice();
+  expect(bar()).toBe('light');
+});
+
+async function addPhraseAndPractice() {
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  await fireEvent.press(screen.getByText('練習する'));
+  await screen.findByText('答えを見る');
+}

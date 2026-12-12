@@ -7,7 +7,7 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '最初の1枚から。'
 - assertNotVisible: '練習する'
 - takeScreenshot: 009-home-empty
-- tapOn: '葉を足す'
+- tapOn: 'フレーズを足す'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
