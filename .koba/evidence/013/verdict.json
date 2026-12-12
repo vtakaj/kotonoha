@@ -1,0 +1,12 @@
+{
+  "spec": "013",
+  "verdict": "pass",
+  "head": "61833699a65af79f3e484621df57176e118313bd",
+  "at": "2026-12-12T14:25:00Z",
+  "follow_ups": [
+    "e2e/look.yaml / 013-ask.png: the \"before the answer\" screenshot always shows the answer. The flow probably waits for the time-bar animation to settle before it shoots (not confirmed). Find a way to capture the pre-reveal state, or drop that screenshot from the spec template.",
+    "src/lookHelpers.ts: rename it as a test helper (for example a `*.testutil.ts` or `__tests__` location), so app code is not built from a file that imports `@testing-library/react-native`.",
+    "src/App.test.tsx \"the top screen has the new look\": also check that the decorative leaf's body fill is `palette.leafTurned`.",
+    "src/Practice.test.tsx \"the look before the answer\": find the 残り N pill by a testID, not by `.parent`."
+  ]
+}
