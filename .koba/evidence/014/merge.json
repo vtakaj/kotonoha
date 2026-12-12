@@ -1,0 +1,26 @@
+{
+  "spec": "014",
+  "branch": "koba/014-answer-word-by-word",
+  "at": "2026-12-12T15:06:55.702Z",
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the answer half shown in 014-hint.png (shown words",
+    "the faint word",
+    "and no trace of the words not shown yet)",
+    "the whole answer in 014-answer.png",
+    "on a device that the pace of 0.8 seconds a word feels right",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}
