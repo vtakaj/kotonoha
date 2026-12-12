@@ -1,0 +1,51 @@
+# Chunk practice (spec 015): the saying, the registered sentence, then three changed sentences.
+# Maestro cannot advance time: the saying lasts 9 seconds and the first screenshot must be taken within it;
+# 015-ask is taken as soon as the saying is gone, within the 5 seconds of waiting. If a step comes late, the
+# screenshot shows a later screen and the looks are covered by the unit tests alone.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- tapOn: 'フレーズを足す'
+- tapOn:
+    id: 'native-input'
+- inputText: 'ちょうど出かけるところです'
+- tapOn:
+    id: 'target-input'
+- inputText: "I'm about to head out."
+- hideKeyboard
+- tapOn: '登録'
+- tapOn: '閉じる'
+- tapOn: '練習する'
+- takeScreenshot: 015-say
+- assertVisible: 'まず、この型を3回、声に出そう'
+- assertVisible: "I'm about to ~"
+- extendedWaitUntil:
+    notVisible: 'まず、この型を3回、声に出そう'
+    timeout: 20000
+- takeScreenshot: 015-ask
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 30000
+- takeScreenshot: 015-answer
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '「〜」を替えて'
+    timeout: 10000
+- assertVisible: 'ちょうど電話するところです'
+- takeScreenshot: 015-changed
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 30000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 30000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 30000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '一覧に戻る'
+    timeout: 10000
