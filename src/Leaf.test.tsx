@@ -39,8 +39,24 @@ test('one shape, three fills', async () => {
   for (const state of ['pale', 'turning', 'turned'] as const) {
     await render(<Leaf state={state} />);
     expect(screen.getByTestId(`leaf-${state}`).props.accessibilityLabel).toBeTruthy();
+    if (state === 'pale') continue;
     expect(screen.getByTestId('leaf-vein').props.accessible).toBe(false);
   }
+});
+
+test('a pale leaf has no vein', async () => {
+  await render(<Leaf state="pale" />);
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByTestId('leaf-vein')).toBeNull();
+});
+
+test('the label names the state', async () => {
+  const labels = [];
+  for (const state of ['pale', 'turning', 'turned'] as const) {
+    await render(<Leaf state={state} />);
+    labels.push(screen.getByTestId(`leaf-${state}`).props.accessibilityLabel);
+  }
+  expect(labels).toEqual(['淡い', '色づき始め', '色づいた']);
 });
 
 test('the tips are at the bottom left and the top right', async () => {
@@ -60,6 +76,8 @@ test('a vein runs from tip to tip', async () => {
     const leaf = StyleSheet.flatten(screen.getByTestId(`leaf-${state}`).props.style) as Record<string, unknown>;
     expect(leaf.alignItems).toBe('center');
     expect(leaf.justifyContent).toBe('center');
+    if (state === 'pale') continue;
+    expect(screen.getAllByTestId('leaf-vein')).toHaveLength(1);
     const vein = StyleSheet.flatten(screen.getByTestId('leaf-vein').props.style) as Record<string, unknown>;
     expect(vein.backgroundColor).toBe('#FFFFFF');
     expect(vein.height).toBe(2);
