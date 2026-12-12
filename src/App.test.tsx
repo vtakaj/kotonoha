@@ -149,7 +149,7 @@ test('the registration screen', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   await fireEvent.press(screen.getByText('葉を足す'));
-  expect(screen.getByText('フレーズを足す')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(screen.getByText('母国語')).toBeTruthy();
   expect(screen.getByText('学習中の言語')).toBeTruthy();
   expect(screen.getByTestId('native-input')).toBeTruthy();
@@ -183,6 +183,26 @@ test('a phrase is registered and the screen stays open', async () => {
   await screen.findByText('足しました');
   await fireEvent.changeText(screen.getByTestId('target-input'), 'b');
   expect(screen.queryByText('足しました')).toBeNull();
+  await fireEvent.changeText(screen.getByTestId('native-input'), '未登録の文');
+  await fireEvent.changeText(screen.getByTestId('target-input'), 'not registered');
+  await fireEvent.press(screen.getByText('閉じる'));
+  await screen.findByText('Thank you');
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('未登録の文')).toBeNull();
+  expect(screen.queryByText('not registered')).toBeNull();
+});
+
+test('the registration screen hides the list', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expect(screen.getAllByTestId('phrase-native').length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByText('葉を足す'));
+  expect(screen.getByText('フレーズを足す')).toBeTruthy();
+  expect(screen.queryByTestId('phrase-native')).toBeNull();
 });
 
 test('several phrases in a row', async () => {
@@ -369,8 +389,12 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
   await screen.findByText('English 11');
   await fireEvent.press(screen.getByText('練習する'));
   expect(await screen.findByText('残り 10')).toBeTruthy();
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  const reveal = await screen.findByText('答えを見る');
   expect(screen.getByText('日本語0')).toBeTruthy();
+  expect(screen.queryByText('English 0')).toBeNull();
+  await fireEvent.press(reveal);
+  expect(screen.getByText('日本語0')).toBeTruthy();
+  expect(screen.getByText('English 0')).toBeTruthy();
 });
 
 test('what was missed comes first next time', async () => {

@@ -24,7 +24,7 @@ appId: com.vtakaj.kotonoha
 - assertNotVisible: '最初の1枚から。'
 - assertVisible:
     id: 'leaf-pale'
-- takeScreenshot: 009-home
+- takeScreenshot: 011-home
 - stopApp
 - launchApp
 - assertVisible: 'Hello-ja'

@@ -31,7 +31,12 @@ test('at most ten', () => {
     [25, 10],
   ]) {
     const phrases = Array.from({ length: count }, (_, i) => phrase(`p${String(i).padStart(2, '0')}`, registered(i)));
-    expect(selectPractice(phrases, [])).toHaveLength(expected);
+    const selected = ids(selectPractice(phrases, []));
+    expect(selected).toHaveLength(expected);
+    expect(new Set(selected).size).toBe(expected);
+    const all = ids(phrases);
+    if (count <= 10) expect([...selected].sort()).toEqual([...all].sort());
+    else for (const id of selected) expect(all).toContain(id);
   }
 });
 
@@ -116,9 +121,19 @@ test('the same inputs give the same selection', () => {
     jest.setSystemTime(new Date(2027, 3, 1));
     expect(ids(selectPractice(phrases, attempts))).toEqual(first);
 
-    const shuffledPhrases = [...phrases].reverse();
-    const shuffledAttempts = [...attempts].reverse();
-    expect(ids(selectPractice(shuffledPhrases, shuffledAttempts))).toEqual(first);
+    const reversedPhrases = [...phrases].reverse();
+    const reversedAttempts = [...attempts].reverse();
+    expect(ids(selectPractice(reversedPhrases, reversedAttempts))).toEqual(first);
+
+    // Written out: neither the given order nor its reverse.
+    const phraseOrder = [3, 0, 6, 1, 7, 4, 2, 5].map((i) => phrases[i]);
+    const attemptOrder = [2, 4, 0, 3, 1].map((i) => attempts[i]);
+    expect(ids(phraseOrder)).not.toEqual(ids(phrases));
+    expect(ids(phraseOrder)).not.toEqual(ids(reversedPhrases));
+    expect(ids(selectPractice(phraseOrder, attemptOrder))).toEqual(first);
+
+    const phraseOrder2 = [5, 2, 4, 7, 1, 6, 0, 3].map((i) => phrases[i]);
+    expect(ids(selectPractice(phraseOrder2, attempts))).toEqual(first);
   } finally {
     jest.useRealTimers();
   }

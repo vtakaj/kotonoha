@@ -1,0 +1,26 @@
+{
+  "spec": "011",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-12T06:23:27.033Z",
+  "duration_ms": 141274,
+  "koba": {
+    "version": "0.8.1",
+    "rev": "v0.8.1"
+  },
+  "branch": "koba/011-pale-leaf-and-tests",
+  "head": "b8dc174dd1fbfd1f681f073257ced30e77b3f556",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/practiceSelection.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

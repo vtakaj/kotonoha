@@ -12,7 +12,7 @@ export default function Leaf({ state }: { state: LeafState }) {
       testID={`leaf-${state}`}
       style={[styles.leaf, { backgroundColor: FILL[state] }]}
     >
-      <View accessible={false} testID="leaf-vein" style={styles.vein} />
+      {state !== 'pale' && <View accessible={false} testID="leaf-vein" style={styles.vein} />}
     </View>
   );
 }
