@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import Practice from './Practice';
+import { selectPractice } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
   const [added, setAdded] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [practising, setPractising] = useState(false);
+  const [selection, setSelection] = useState<Phrase[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   const getGateway = () => (gateway.current ??= openGateway());
@@ -59,6 +61,12 @@ export default function App() {
     await g.attempts.add(phraseId, result);
     // The save may finish after practice has ended and the list is already shown.
     void reload();
+  };
+
+  // Decided once here, so results saved during practice do not reshuffle the phrases.
+  const startPractice = () => {
+    setSelection(selectPractice(phrases, attempts));
+    setPractising(true);
   };
 
   const closePractice = async () => {
@@ -130,7 +138,7 @@ export default function App() {
         </>
       )}
       {practising ? (
-        <Practice phrases={phrases} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice phrases={selection} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           <ScrollView style={styles.list} contentContainerStyle={styles.content}>
@@ -154,7 +162,7 @@ export default function App() {
             {phrases.length > 0 ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setPractising(true)}
+                onPress={startPractice}
                 style={[styles.primary, styles.bottomButton]}
               >
                 <Text style={styles.primaryText}>練習する</Text>
