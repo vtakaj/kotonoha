@@ -2,14 +2,14 @@
   "spec": "010",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-12T01:42:04.389Z",
-  "duration_ms": 114119,
+  "started_at": "2026-12-12T01:45:56.380Z",
+  "duration_ms": 126987,
   "koba": {
     "version": "0.8.0",
     "rev": "v0.8.0"
   },
   "branch": "koba/010-practice-ten",
-  "head": "fb1f17a4292248a1f42ffc31831e412bc4c35ce4",
+  "head": "b1b6093ccba735a47bba79c87b61e905dc1a066c",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
