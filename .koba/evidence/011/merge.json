@@ -1,0 +1,18 @@
+{
+  "spec": "011",
+  "branch": "koba/011-pale-leaf-and-tests",
+  "at": "2026-12-12T06:25:48.440Z",
+  "koba": {
+    "version": "0.8.1",
+    "rev": "v0.8.1"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}
