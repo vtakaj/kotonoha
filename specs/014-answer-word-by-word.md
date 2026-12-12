@@ -1,7 +1,7 @@
 ---
 id: 014
 title: The answer appears a word at a time, from the left
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/014-answer-word-by-word.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 human_check: [the answer half shown in 014-hint.png (shown words, the faint word, and no trace of the words not shown yet), the whole answer in 014-answer.png, on a device that the pace of 0.8 seconds a word feels right, the points under Decisions for a human]
