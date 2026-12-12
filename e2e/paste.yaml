@@ -1,0 +1,31 @@
+# Pasting one line that holds several pairs: the app reads two pairs, counts one duplicate and one piece without a
+# partner, registers the two with one press, and they are still listed after the app is stopped and started again.
+# The text is typed on one line because it is not known whether inputText can enter a line break; several lines are unit tests.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- assertVisible: '最初の1枚から。'
+- tapOn: '葉を足す'
+- takeScreenshot: 012-register
+- tapOn: 'まとめて足す'
+- tapOn:
+    id: 'paste-input'
+- inputText: "聞き取れなかった | I didn't catch that. | もう一度お願いします | Could you say that again? | 聞き取れなかった | I didn't catch that. | ありがとう"
+- takeScreenshot: 012-typed
+# The keyboard is still up: 読み取る must be reachable without hiding it.
+- tapOn: '読み取る'
+- assertVisible: '2組を読み取りました'
+- assertVisible: '組にできなかったもの 1件'
+- assertVisible: '重複していたもの 1組'
+- takeScreenshot: 012-preview
+- tapOn: '2組を登録'
+- assertVisible: '練習する'
+- assertVisible: '聞き取れなかった'
+- assertVisible: 'もう一度お願いします'
+- assertNotVisible: '最初の1枚から。'
+- takeScreenshot: 012-home
+- stopApp
+- launchApp
+- assertVisible: '聞き取れなかった'
+- assertVisible: 'もう一度お願いします'

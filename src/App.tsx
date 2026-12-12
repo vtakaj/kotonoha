@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
+import { readPairs, type Pair } from './pastePairs';
 import Practice from './Practice';
 import { selectPractice } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
@@ -19,6 +20,13 @@ export default function App() {
   const [practising, setPractising] = useState(false);
   const [selection, setSelection] = useState<Phrase[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [pasting, setPasting] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const [pairs, setPairs] = useState<Pair[] | null>(null);
+  const [pasteCounts, setPasteCounts] = useState({ unpaired: 0, duplicates: 0 });
+  const [nothingRead, setNothingRead] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const savingPairs = useRef(false);
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -84,6 +92,136 @@ export default function App() {
     setRegistering(true);
   };
 
+  const openPaste = () => {
+    setPasteText('');
+    setPairs(null);
+    setPasteCounts({ unpaired: 0, duplicates: 0 });
+    setNothingRead(false);
+    setSaveFailed(false);
+    setRegistering(false);
+    setPasting(true);
+  };
+
+  const readPasted = () => {
+    const result = readPairs(pasteText, phrases);
+    setPasteCounts({ unpaired: result.unpaired, duplicates: result.duplicates });
+    setSaveFailed(false);
+    if (result.pairs.length === 0) {
+      setNothingRead(true);
+    } else {
+      setNothingRead(false);
+      setPairs(result.pairs);
+    }
+  };
+
+  const savePairs = async () => {
+    // Set before the first await, so a second press before the next render does not save again.
+    if (!pairs || pairs.length === 0 || savingPairs.current) return;
+    savingPairs.current = true;
+    setSaveFailed(false);
+    try {
+      const g = await getGateway();
+      await g.phrases.addMany(pairs);
+      await reload();
+      setPasting(false);
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      savingPairs.current = false;
+    }
+  };
+
+  const countLines = (
+    <>
+      {pasteCounts.unpaired > 0 ? <Text>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
+      {pasteCounts.duplicates > 0 ? <Text>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
+    </>
+  );
+
+  if (pasting && pairs) {
+    return (
+      <View style={styles.container}>
+        <Text accessibilityRole="header" style={styles.title}>
+          まとめて足す
+        </Text>
+        <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+          {pairs.length > 0 ? <Text>{`${pairs.length}組を読み取りました`}</Text> : null}
+          {countLines}
+          {pairs.map((p, i) => (
+            <View key={i} style={styles.item}>
+              <View style={styles.itemText}>
+                <Text style={styles.sentence}>{p.native}</Text>
+                <Text style={styles.sentence}>{p.target}</Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="外す"
+                onPress={() => setPairs(pairs.filter((_, j) => j !== i))}
+                style={styles.remove}
+              >
+                <Text style={styles.secondaryText}>外す</Text>
+              </Pressable>
+            </View>
+          ))}
+        </ScrollView>
+        <View style={styles.footer}>
+          {saveFailed ? <Text>登録できませんでした</Text> : null}
+          {pairs.length > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => void savePairs()} style={styles.primary}>
+              <Text style={styles.primaryText}>{`${pairs.length}組を登録`}</Text>
+            </Pressable>
+          ) : (
+            <Text>登録する組がありません</Text>
+          )}
+          <Pressable accessibilityRole="button" onPress={() => setPairs(null)} style={styles.secondary}>
+            <Text style={styles.secondaryText}>貼り直す</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setPasting(false)} style={styles.secondary}>
+            <Text style={styles.secondaryText}>閉じる</Text>
+          </Pressable>
+        </View>
+        <StatusBar style="auto" />
+      </View>
+    );
+  }
+
+  if (pasting) {
+    return (
+      <View style={styles.container}>
+        <Text accessibilityRole="header" style={styles.title}>
+          まとめて足す
+        </Text>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Text style={styles.label}>日本語と英語を貼り付ける</Text>
+          <TextInput
+            accessibilityLabel="日本語と英語を貼り付ける"
+            testID="paste-input"
+            multiline
+            value={pasteText}
+            onChangeText={(t) => {
+              setNothingRead(false);
+              setPasteText(t);
+            }}
+            style={[styles.input, styles.pasteInput]}
+          />
+          <Pressable accessibilityRole="button" onPress={readPasted} style={styles.primary}>
+            <Text style={styles.primaryText}>読み取る</Text>
+          </Pressable>
+          {nothingRead ? (
+            <>
+              <Text>組を読み取れませんでした</Text>
+              {countLines}
+            </>
+          ) : null}
+          <Pressable accessibilityRole="button" onPress={() => setPasting(false)} style={styles.secondary}>
+            <Text style={styles.secondaryText}>閉じる</Text>
+          </Pressable>
+        </ScrollView>
+        <StatusBar style="auto" />
+      </View>
+    );
+  }
+
   if (registering) {
     return (
       <View style={styles.container}>
@@ -118,7 +256,15 @@ export default function App() {
           </Pressable>
           {error ? <Text>両方の欄を入力してください</Text> : null}
           {added ? <Text>足しました</Text> : null}
-          <Pressable accessibilityRole="button" onPress={() => setRegistering(false)} style={styles.secondary}>
+          <Pressable accessibilityRole="button" onPress={openPaste} style={styles.secondary}>
+            <Text style={styles.secondaryText}>まとめて足す</Text>
+          </Pressable>
+          {/* The gap keeps 閉じる off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setRegistering(false)}
+            style={[styles.secondary, styles.closeApart]}
+          >
             <Text style={styles.secondaryText}>閉じる</Text>
           </Pressable>
         </ScrollView>
@@ -191,6 +337,10 @@ const styles = StyleSheet.create({
   },
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 8, padding: 10, backgroundColor: '#fff' },
   label: { fontSize: 14 },
+  pasteInput: { height: 140, textAlignVertical: 'top' },
+  closeApart: { marginTop: 40 },
+  footer: { gap: 12, paddingBottom: 24 },
+  remove: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
   list: { flex: 1 },
   bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
   bottomButton: { flex: 1 },

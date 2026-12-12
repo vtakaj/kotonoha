@@ -19,6 +19,32 @@ export function phraseRepository(db: Database) {
       );
       return phrase;
     },
+    // All or none. The batch shares one createdAt and is inserted last-first, so the first one is listed on top.
+    async addMany(inputs: { native: string; target: string }[]): Promise<Phrase[]> {
+      const createdAt = new Date().toISOString();
+      const phrases: Phrase[] = inputs.map((input) => ({
+        id: uuid(),
+        native: input.native.trim(),
+        target: input.target.trim(),
+        nativeLang: 'ja',
+        targetLang: 'en',
+        createdAt,
+      }));
+      await db.execAsync('BEGIN');
+      try {
+        for (const p of [...phrases].reverse()) {
+          await db.runAsync(
+            'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
+            [p.id, p.native, p.target, p.nativeLang, p.targetLang, p.createdAt],
+          );
+        }
+        await db.execAsync('COMMIT');
+      } catch (e) {
+        await db.execAsync('ROLLBACK');
+        throw e;
+      }
+      return phrases;
+    },
     // Newest first; rowid breaks ties between phrases saved in the same millisecond.
     list(): Promise<Phrase[]> {
       return db.getAllAsync<Phrase>(
