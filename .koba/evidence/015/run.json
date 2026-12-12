@@ -1,22 +1,22 @@
 {
   "spec": "015",
   "exit_code": 0,
-  "wall_ms": 1424077,
+  "wall_ms": 1195435,
   "koba": {
-    "version": "0.9.1",
-    "rev": "v0.9.1"
+    "version": "0.9.2",
+    "rev": "v0.9.2"
   },
-  "duration_api_ms": 432218,
+  "duration_api_ms": 178037,
   "stop_reason": "end_turn",
-  "session_id": "ea658109-198a-4dce-bc0b-a69c8d902b11",
-  "total_cost_usd": 2.31402,
+  "session_id": "b0d82a16-efd9-461f-9ffb-cb78aee7cc62",
+  "total_cost_usd": 1.7646219,
   "usage": {
-    "input_tokens": 36,
-    "cache_creation_input_tokens": 41499,
-    "cache_read_input_tokens": 837686,
-    "output_tokens": 8580,
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 72482,
+    "cache_read_input_tokens": 716639,
+    "output_tokens": 7596,
     "output_tokens_details": {
-      "thinking_tokens": 559
+      "thinking_tokens": 528
     },
     "server_tool_use": {
       "web_search_requests": 0,
@@ -24,7 +24,7 @@
     },
     "service_tier": "standard",
     "cache_creation": {
-      "ephemeral_1h_input_tokens": 41499,
+      "ephemeral_1h_input_tokens": 72482,
       "ephemeral_5m_input_tokens": 0
     },
     "inference_geo": "global",
@@ -34,29 +34,29 @@
   },
   "modelUsage": {
     "claude-opus-5-5": {
-      "inputTokens": 62,
-      "outputTokens": 19440,
-      "cacheReadInputTokens": 1277968,
-      "cacheCreationInputTokens": 106975,
+      "inputTokens": 54,
+      "outputTokens": 16698,
+      "cacheReadInputTokens": 1202043,
+      "cacheCreationInputTokens": 138285,
       "webSearchRequests": 0,
-      "costUSD": 1.3040136000000002,
+      "costUSD": 1.4834555999999999,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 5160,
+      "thinkingTokens": 2952,
       "canonicalModel": "claude-opus-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     },
     "claude-sonnet-5-5": {
-      "inputTokens": 28,
-      "outputTokens": 36041,
-      "cacheReadInputTokens": 993904,
-      "cacheCreationInputTokens": 220060,
+      "inputTokens": 10,
+      "outputTokens": 1340,
+      "cacheReadInputTokens": 133388,
+      "cacheCreationInputTokens": 101763,
       "webSearchRequests": 0,
-      "costUSD": 1.0100064,
+      "costUSD": 0.2811663,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 12647,
+      "thinkingTokens": 257,
       "canonicalModel": "claude-sonnet-5-5",
       "provider": "firstParty",
       "costBasis": "list"
@@ -65,10 +65,16 @@
   "permission_denials": [
     {
       "tool_name": "Bash",
-      "tool_use_id": "toolu_01JADJR2SQQRvURjA9Hkh7UX",
+      "tool_use_id": "toolu_01UAYxehiSMqXcYq3RV279gS",
       "tool_input": {
-        "command": "B=$(git merge-base origin/main HEAD); git diff --stat $B -- src/storage src/theme.ts src/leafState.ts src/practiceSelection.ts src/pastePairs.ts package.json package-lock.json app.json; echo \"---e2e\"; git diff --stat $B -- e2e; echo \"---removed lines\"; git diff $B -- src/Practice.test.tsx src/App.test.tsx | grep -E '^-[^-]' ; echo \"---koba/config\"; git diff --stat $B -- .koba .claude .oxlintrc* oxlint* package.json tsconfig.json jest.config* ; grep -n \"Check A\" -A8 specs/013*.md | head -30",
-        "description": "Run AC-20/AC-21 diff checks and find Check A"
+        "command": "cd ~/projects/kotonoha.koba/015; S=$TMPDIR/ac20.test.ts; cat > src/__ac20_tmp.test.ts 2>/dev/null </dev/null; command rm -f src/__ac20_tmp.test.ts; git -C . show $(git merge-base origin/main HEAD):src/Practice.test.tsx > $TMPDIR/oldP.txt; for f in src/App.test.tsx e2e/smoke.yaml e2e/register.yaml e2e/attempts.yaml e2e/practice.yaml e2e/paste.yaml e2e/look.yaml e2e/hint.yaml $(ls src/*.test.ts* | grep -v -e chunks -e Practice.test); do cat $f; done > $TMPDIR/old.txt; cat $TMPDIR/oldP.txt >> $TMPDIR/old.txt; grep -oE \"\\\"[^\\\"]+\\\"|'[^']+'\" $TMPDIR/old.txt | sed -E \"s/^.(.*).$/\\1/\" | sort -u > $TMPDIR/strings.txt; wc -l $TMPDIR/strings.txt; grep -iE \"^(i'm|i’m|it depends|the hard|i couldn|i'll|i came|we're)\" $TMPDIR/strings.txt; grep -iE \"(I'm|I’m) (about|still|figuring|planning)|depends on|hard part|make it to|walk you|came across|looking for\" $TMPDIR/old.txt | head"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PyYr3A6G6VZiSua4CZbZE2",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/015; B=$(git merge-base origin/main HEAD); git show $B:src/Practice.test.tsx | grep -inE \"(I'm|I’m|i’m) (about to|still working on|figuring out how to|planning to) |it depends on |the hard part is |couldn't make it to |I'll walk you through |I came across |We're still looking for \"; echo ---; grep -inE \"(I'm|I’m) (about to|still working on|figuring out how to|planning to) |it depends on |the hard part is |couldn't make it to |I'll walk you through |I came across |We're still looking for \" src/App.test.tsx e2e/smoke.yaml e2e/register.yaml e2e/attempts.yaml e2e/practice.yaml e2e/paste.yaml e2e/look.yaml e2e/hint.yaml src/*.test.ts src/*.test.tsx | grep -v -e chunks.test -e Practice.test; echo end"
       }
     }
   ],
@@ -104,42 +110,42 @@
   },
   "safety_stops": 0,
   "is_error": false,
-  "num_turns": 20,
+  "num_turns": 16,
   "subtype": "success",
   "api_error_status": null,
-  "ttft_ms": 2652,
+  "ttft_ms": 3751,
   "type": "result",
-  "duration_ms": 1421589,
-  "uuid": "76e80770-9cd9-48e3-abe4-d583530a8a60",
-  "ttft_stream_ms": 1897,
-  "time_to_request_ms": 43,
+  "duration_ms": 1192589,
+  "uuid": "5cc07876-87b9-4fc2-8d91-7b97276137e8",
+  "ttft_stream_ms": 3074,
+  "time_to_request_ms": 33,
   "time_to_request_phases_ms": {
-    "other": 8,
-    "system_prompt": 5,
+    "other": 6,
+    "system_prompt": 3,
     "resume_other": 0,
     "process_user_input": 1,
-    "input_command": 8,
-    "input_hooks": 1,
-    "transcript_persist": 5,
+    "input_command": 6,
+    "input_hooks": 0,
+    "transcript_persist": 4,
     "tool_pool_refresh": 1,
-    "init_message": 2,
+    "init_message": 1,
     "engine_pickup": 0,
     "message_prep": 1,
-    "model_config_wait": 1,
+    "model_config_wait": 0,
     "autocompact": 1,
     "query_setup": 0,
     "model_gates": 0,
-    "tool_schema_build": 5,
+    "tool_schema_build": 4,
     "message_normalization": 1,
     "client_creation": 1,
-    "request_build": 2
+    "request_build": 3
   },
   "turn_start_resume_kind": "none",
   "process_turn_index": 0,
   "time_to_request_loop_lag_ms": 0,
-  "time_to_request_cpu_ms": 59,
-  "time_to_request_major_faults": 78,
-  "first_content_frame_ms": 1897,
+  "time_to_request_cpu_ms": 49,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 3074,
   "queued_turn_count": 0,
   "result_index": 0
 }
