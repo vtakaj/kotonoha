@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-12T13:05:07.617Z",
-  "duration_ms": 138812,
+  "started_at": "2026-12-12T13:10:08.900Z",
+  "duration_ms": 141336,
   "koba": {
     "version": "0.9.0",
     "rev": "v0.9.0"
   },
   "branch": "koba/012-paste-in-any-shape",
-  "head": "bc2692efeeb1b3364cbdd161f8ed078a8b0ca0b6",
+  "head": "20f0cb0716222c08021befd8bb683847948e67fa",
   "uncommitted": [],
   "changed_files": [
     "e2e/paste.yaml",
