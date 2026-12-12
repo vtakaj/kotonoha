@@ -1,23 +1,18 @@
 {
   "spec": "009",
-  "ok": false,
-  "exit_code": 1,
-  "started_at": "2026-12-11T16:35:41.220Z",
-  "duration_ms": 4139,
+  "ok": true,
+  "exit_code": 0,
+  "started_at": "2026-12-12T00:48:22.478Z",
+  "duration_ms": 114445,
   "koba": {
     "version": "0.8.0",
     "rev": "v0.8.0"
   },
   "branch": "koba/009-home-and-register",
-  "head": "4b0a552d80cce0aecfb4642d348c9c64fbb5fe12",
-  "uncommitted": [
-    "e2e/attempts.yaml",
-    "e2e/practice.yaml",
-    "e2e/register.yaml",
-    "src/App.test.tsx",
-    "src/App.tsx"
-  ],
+  "head": "d9033dbbf6cdc918b5364b77bf673eaf5a4caa0b",
+  "uncommitted": [],
   "changed_files": [
+    ".koba/log/2026-12-12-01.md",
     "e2e/attempts.yaml",
     "e2e/practice.yaml",
     "e2e/register.yaml",
