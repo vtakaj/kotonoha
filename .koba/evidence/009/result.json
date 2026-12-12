@@ -2,14 +2,14 @@
   "spec": "009",
   "ok": true,
   "exit_code": 0,
-  "started_at": "2026-12-12T00:48:22.478Z",
-  "duration_ms": 114445,
+  "started_at": "2026-12-12T00:52:33.009Z",
+  "duration_ms": 127305,
   "koba": {
     "version": "0.8.0",
     "rev": "v0.8.0"
   },
   "branch": "koba/009-home-and-register",
-  "head": "d9033dbbf6cdc918b5364b77bf673eaf5a4caa0b",
+  "head": "1b11c8c8bad59dd9ea9d52d8ff314d88c3b5777a",
   "uncommitted": [],
   "changed_files": [
     ".koba/log/2026-12-12-01.md",

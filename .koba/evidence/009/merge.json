@@ -1,0 +1,18 @@
+{
+  "spec": "009",
+  "branch": "koba/009-home-and-register",
+  "at": "2026-12-12T00:54:40.446Z",
+  "koba": {
+    "version": "0.8.0",
+    "rev": "v0.8.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}
