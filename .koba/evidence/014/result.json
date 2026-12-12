@@ -1,0 +1,25 @@
+{
+  "spec": "014",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-12T15:02:47.038Z",
+  "duration_ms": 248486,
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "branch": "koba/014-answer-word-by-word",
+  "head": "cb9fea6426f24311c5a1e80040a6765b70afa440",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/hint.yaml",
+    "e2e/practice.yaml",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

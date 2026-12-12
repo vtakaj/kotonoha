@@ -21,8 +21,12 @@ appId: com.vtakaj.kotonoha
 - extendedWaitUntil:
     visible: 'Hello-en'
     timeout: 10000
-- assertVisible: '言えた'
-- assertVisible: '言えなかった'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: '言えなかった'
+    timeout: 10000
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
 - assertVisible: 'フレーズを足す'
