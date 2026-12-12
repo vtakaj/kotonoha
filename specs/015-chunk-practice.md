@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Chunk practice — say the pattern, then compose with it four times
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/015-chunk-practice.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [45]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
