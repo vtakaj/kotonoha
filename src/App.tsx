@@ -13,6 +13,8 @@ export default function App() {
   const [native, setNative] = useState('');
   const [target, setTarget] = useState('');
   const [error, setError] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [registering, setRegistering] = useState(false);
   const [practising, setPractising] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -40,6 +42,7 @@ export default function App() {
   const register = async () => {
     if (!native.trim() || !target.trim()) {
       setError(true);
+      setAdded(false);
       return;
     }
     setError(false);
@@ -48,6 +51,7 @@ export default function App() {
     setNative('');
     setTarget('');
     await reload();
+    setAdded(true);
   };
 
   const mark = async (phraseId: string, result: AttemptResult) => {
@@ -64,6 +68,57 @@ export default function App() {
 
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
 
+  const openRegister = () => {
+    setNative('');
+    setTarget('');
+    setError(false);
+    setAdded(false);
+    setRegistering(true);
+  };
+
+  if (registering) {
+    return (
+      <View style={styles.container}>
+        <Text accessibilityRole="header" style={styles.title}>
+          フレーズを足す
+        </Text>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Text style={styles.label}>母国語</Text>
+          <TextInput
+            accessibilityLabel="母国語"
+            testID="native-input"
+            value={native}
+            onChangeText={(t) => {
+              setAdded(false);
+              setNative(t);
+            }}
+            style={styles.input}
+          />
+          <Text style={styles.label}>学習中の言語</Text>
+          <TextInput
+            accessibilityLabel="学習中の言語"
+            testID="target-input"
+            value={target}
+            onChangeText={(t) => {
+              setAdded(false);
+              setTarget(t);
+            }}
+            style={styles.input}
+          />
+          <Pressable accessibilityRole="button" onPress={() => void register()} style={styles.primary}>
+            <Text style={styles.primaryText}>登録</Text>
+          </Pressable>
+          {error ? <Text>両方の欄を入力してください</Text> : null}
+          {added ? <Text>足しました</Text> : null}
+          <Pressable accessibilityRole="button" onPress={() => setRegistering(false)} style={styles.secondary}>
+            <Text style={styles.secondaryText}>閉じる</Text>
+          </Pressable>
+        </ScrollView>
+        <StatusBar style="auto" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {practising ? null : (
@@ -77,45 +132,36 @@ export default function App() {
       {practising ? (
         <Practice phrases={phrases} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <TextInput
-            accessibilityLabel="母国語"
-            testID="native-input"
-            placeholder="母国語"
-            value={native}
-            onChangeText={setNative}
-            style={styles.input}
-          />
-          <TextInput
-            accessibilityLabel="学習中の言語"
-            testID="target-input"
-            placeholder="学習中の言語"
-            value={target}
-            onChangeText={setTarget}
-            style={styles.input}
-          />
-          <Pressable accessibilityRole="button" onPress={() => void register()} style={styles.button}>
-            <Text style={styles.buttonText}>登録</Text>
-          </Pressable>
-          {error ? <Text>両方の欄を入力してください</Text> : null}
-          {phrases.length > 0 ? (
-            <Pressable accessibilityRole="button" onPress={() => setPractising(true)} style={styles.button}>
-              <Text style={styles.buttonText}>練習する</Text>
-            </Pressable>
-          ) : null}
-          {loaded && phrases.length === 0 ? <Text>まだフレーズがありません</Text> : null}
-          {phrases.map((p) => (
-            <View key={p.id} style={styles.item}>
-              <Leaf state={leafState(resultsOf(p.id))} />
-              <View style={styles.itemText}>
-                <Text testID="phrase-native" style={styles.sentence}>
-                  {p.native}
-                </Text>
-                <Text style={styles.sentence}>{p.target}</Text>
+        <>
+          <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+            {loaded && phrases.length === 0 ? <Text>最初の1枚から。</Text> : null}
+            {phrases.map((p) => (
+              <View key={p.id} style={styles.item}>
+                <Leaf state={leafState(resultsOf(p.id))} />
+                <View style={styles.itemText}>
+                  <Text testID="phrase-native" style={styles.sentence}>
+                    {p.native}
+                  </Text>
+                  <Text style={styles.sentence}>{p.target}</Text>
+                </View>
               </View>
-            </View>
-          ))}
-        </ScrollView>
+            ))}
+          </ScrollView>
+          <View style={styles.bottom}>
+            <Pressable accessibilityRole="button" onPress={openRegister} style={[styles.secondary, styles.bottomButton]}>
+              <Text style={styles.secondaryText}>葉を足す</Text>
+            </Pressable>
+            {phrases.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setPractising(true)}
+                style={[styles.primary, styles.bottomButton]}
+              >
+                <Text style={styles.primaryText}>練習する</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </>
       )}
       <StatusBar style="auto" />
     </View>
@@ -136,8 +182,32 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 8, padding: 10, backgroundColor: '#fff' },
-  button: { backgroundColor: '#222', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8, alignSelf: 'flex-start' },
-  buttonText: { color: '#fff', fontSize: 16 },
+  label: { fontSize: 14 },
+  list: { flex: 1 },
+  bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
+  bottomButton: { flex: 1 },
+  primary: {
+    backgroundColor: '#1F6F4A',
+    borderWidth: 2,
+    borderColor: '#1F6F4A',
+    minHeight: 56,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  secondary: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#1F6F4A',
+    minHeight: 56,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryText: { color: '#1F6F4A', fontSize: 18, fontWeight: '700' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#ddd' },
   itemText: { flex: 1, gap: 2 },
   sentence: { fontSize: 18 },

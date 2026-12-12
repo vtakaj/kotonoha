@@ -1,0 +1,130 @@
+{
+  "spec": "009",
+  "exit_code": 0,
+  "wall_ms": 398179,
+  "koba": {
+    "version": "0.8.0",
+    "rev": "v0.8.0"
+  },
+  "duration_api_ms": 146035,
+  "stop_reason": "end_turn",
+  "session_id": "536d82c3-1d9c-4f12-b95c-a52fada7eb38",
+  "total_cost_usd": 1.0484491999999999,
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 37623,
+    "cache_read_input_tokens": 552784,
+    "output_tokens": 6036,
+    "output_tokens_details": {
+      "thinking_tokens": 466
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 37623,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 56,
+      "outputTokens": 14589,
+      "cacheReadInputTokens": 898831,
+      "cacheCreationInputTokens": 92762,
+      "webSearchRequests": 0,
+      "costUSD": 1.0484491999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2775,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01BbNsmkrJgKmQkXdkwjnZ58",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/009; MB=$(git merge-base origin/main HEAD); echo $MB; git log --oneline $MB..HEAD; git diff --stat $MB HEAD; cat .koba/evidence/009/verify.log; cat .koba/evidence/009/result.json; git diff .koba/evidence/009/result.json; cat .koba/evidence/009/run.md",
+        "description": "Diff since merge-base and evidence logs"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 1,
+    "requested": {
+      "background": 0,
+      "foreground": 1,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 1,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2413,
+  "type": "result",
+  "duration_ms": 395602,
+  "uuid": "6022c802-601b-4494-92d2-a7b44f0c11a7",
+  "ttft_stream_ms": 1797,
+  "time_to_request_ms": 56,
+  "time_to_request_phases_ms": {
+    "other": 9,
+    "system_prompt": 8,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 14,
+    "input_hooks": 0,
+    "transcript_persist": 8,
+    "tool_pool_refresh": 2,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 0,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 6,
+  "time_to_request_cpu_ms": 83,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 1797,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

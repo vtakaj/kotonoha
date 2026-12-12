@@ -4,6 +4,7 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
+- tapOn: '葉を足す'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
@@ -12,6 +13,7 @@ appId: com.vtakaj.kotonoha
 - inputText: 'Hello-en'
 - hideKeyboard
 - tapOn: '登録'
+- tapOn: '閉じる'
 - tapOn: '練習する'
 # The answer appears by itself; the flow does not depend on tapping 答えを見る within the 5 seconds.
 - extendedWaitUntil:
