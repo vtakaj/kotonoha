@@ -4,6 +4,7 @@ title: Chunk practice — say the pattern, then compose with it four times
 status: approved          # draft / approved / done (only a human can set approved)
 work_item: work-items/015-chunk-practice.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
+issues: [45]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
 human_check: [the saying screen in 015-say.png, the first composition in 015-ask.png and 015-answer.png (pattern words yellow, the rest white), a changed sentence in 015-changed.png, the ten patterns with their glosses and thirty sentences in the table "The chunks", the new words on the screens listed under Decisions for a human, on a device that 3 seconds a repetition feels right]
 ---
 
