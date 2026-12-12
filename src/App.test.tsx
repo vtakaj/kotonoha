@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import App from './App';
 
 // Each App gets its own empty in-memory database; the real one needs the native module.
@@ -25,7 +25,29 @@ jest.mock('./storage/attemptRepository', () => {
   };
 });
 
+// The batch save goes to the real repository unless a test puts something in front of it; the calls are counted.
+let mockBeforeAddMany: (() => Promise<void>) | null = null;
+let mockAddManyCalls = 0;
+jest.mock('./storage/phraseRepository', () => {
+  const actual = jest.requireActual('./storage/phraseRepository');
+  return {
+    phraseRepository: (db: unknown) => {
+      const repo = actual.phraseRepository(db);
+      return {
+        ...repo,
+        addMany: async (...args: unknown[]) => {
+          mockAddManyCalls++;
+          if (mockBeforeAddMany) await mockBeforeAddMany();
+          return repo.addMany(...args);
+        },
+      };
+    },
+  };
+});
+
 afterEach(() => {
+  mockBeforeAddMany = null;
+  mockAddManyCalls = 0;
   mockBeforeAdd = null;
   jest.useRealTimers();
   fakeTimers = false;
@@ -497,6 +519,241 @@ test('the list shows a result whose save finished after practice ended', async (
     finishSave();
   });
   expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
+});
+
+// Pasting several phrases at once (spec 012).
+
+// A double press must land before React re-renders; the handler is found the way fireEvent finds it.
+type Fiber = { memoizedProps?: { onPress?: unknown }; return: Fiber | null };
+function pressHandler(element: unknown): () => void {
+  let fiber: Fiber | null = (element as { unstable_fiber: Fiber }).unstable_fiber;
+  while (fiber && typeof fiber.memoizedProps?.onPress !== 'function') fiber = fiber.return;
+  return fiber!.memoizedProps!.onPress as () => void;
+}
+const pressTwice = async (element: unknown) => {
+  const press = pressHandler(element);
+  await act(async () => {
+    press();
+    press();
+  });
+};
+
+const THREE = [
+  "聞き取れなかった / I didn't catch that.",
+  'もう一度お願いします / Could you say that again?',
+  '助かります / That helps.',
+].join('\n');
+
+async function openPaste() {
+  await fireEvent.press(screen.getByText('葉を足す'));
+  await fireEvent.press(screen.getByText('まとめて足す'));
+}
+
+async function readText(text: string) {
+  await fireEvent.changeText(screen.getByTestId('paste-input'), text);
+  await fireEvent.press(screen.getByText('読み取る'));
+}
+
+// From a fresh app: opens the paste screen and reads the text, which shows the list of pairs.
+async function previewOf(text: string) {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await openPaste();
+  await readText(text);
+}
+
+const nativesOnTop = () => screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+
+test('the registration screen offers pasting', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await fireEvent.press(screen.getByText('葉を足す'));
+  expectButton('まとめて足す', '#FFFFFF', '#1F6F4A');
+  const order = treeOrder();
+  expect(order.indexOf('登録')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('登録')).toBeLessThan(order.indexOf('まとめて足す'));
+  expect(order.indexOf('まとめて足す')).toBeLessThan(order.indexOf('閉じる'));
+});
+
+test('the paste screen', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await openPaste();
+  expect(screen.getByRole('header', { name: 'まとめて足す' })).toBeTruthy();
+  expect(screen.getByText('日本語と英語を貼り付ける')).toBeTruthy();
+  const input = screen.getByTestId('paste-input');
+  expect(input.props.multiline).toBe(true);
+  const style = styleOf(input);
+  expect(Number(style.maxHeight ?? style.height)).toBeLessThanOrEqual(160);
+  expectButton('読み取る', '#1F6F4A', '#FFFFFF');
+  expect(screen.getByText('閉じる')).toBeTruthy();
+  const order = treeOrder();
+  expect(order.indexOf('日本語と英語を貼り付ける')).toBeLessThan(order.indexOf('#paste-input'));
+  expect(order.indexOf('#paste-input')).toBeLessThan(order.indexOf('読み取る'));
+  expect(screen.queryByTestId('native-input')).toBeNull();
+  expect(screen.queryByTestId('target-input')).toBeNull();
+  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+  expect(screen.queryByTestId('phrase-native')).toBeNull();
+});
+
+test('the pairs are shown before saving', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('了解です', 'Got it.');
+  await screen.findByText('Got it.');
+  await openPaste();
+  await readText(['今日のフレーズ', THREE, '了解です / Got it.'].join('\n'));
+  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+  expect(screen.getByText('組にできなかったもの 1件')).toBeTruthy();
+  expect(screen.getByText('重複していたもの 1組')).toBeTruthy();
+  expect(screen.getAllByLabelText('外す')).toHaveLength(3);
+  const order = treeOrder();
+  const sentences = ['聞き取れなかった', "I didn't catch that.", 'もう一度お願いします', 'Could you say that again?', '助かります', 'That helps.'];
+  const at = sentences.map((s) => order.indexOf(s));
+  expect(at.every((i) => i >= 0)).toBe(true);
+  expect([...at].sort((a, b) => a - b)).toEqual(at);
+  expect(screen.getByText('3組を登録')).toBeTruthy();
+  expect(screen.getByText('貼り直す')).toBeTruthy();
+  expect(screen.queryByTestId('paste-input')).toBeNull();
+  expect(screen.queryByText('読み取る')).toBeNull();
+});
+
+test('no count line without a count', async () => {
+  await previewOf(THREE);
+  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+  expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+  expect(screen.queryByText(/重複していたもの/)).toBeNull();
+});
+
+test('the register button is outside the scrolling list', async () => {
+  const lines = Array.from({ length: 30 }, (_, i) => `日本語${i} / English ${i}`).join('\n');
+  await previewOf(lines);
+  expect(screen.getByText('30組を読み取りました')).toBeTruthy();
+  type Node = { type: unknown; parent: Node | null };
+  const insideScroll = (node: Node) => {
+    for (let n = node.parent; n; n = n.parent) if (n.type === ScrollView || n.type === 'RCTScrollView') return true;
+    return false;
+  };
+  expect(insideScroll(screen.getByText('日本語0') as never)).toBe(true);
+  for (const name of ['30組を登録', '貼り直す']) {
+    const button = screen.getByRole('button', { name });
+    expect(insideScroll(button as never)).toBe(false);
+    const style = styleOf(button);
+    expect(Number(style.minHeight ?? style.height)).toBeGreaterThanOrEqual(56);
+  }
+});
+
+test('a pair can be removed', async () => {
+  await previewOf(THREE);
+  await fireEvent.press(screen.getAllByLabelText('外す')[1]);
+  expect(screen.getByText('2組を読み取りました')).toBeTruthy();
+  expect(screen.getByText('2組を登録')).toBeTruthy();
+  expect(screen.queryByText('もう一度お願いします')).toBeNull();
+  expect(screen.getByText('聞き取れなかった')).toBeTruthy();
+  expect(screen.getByText('助かります')).toBeTruthy();
+  await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+  await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+  expect(screen.getByText('登録する組がありません')).toBeTruthy();
+  expect(screen.queryByText(/組を登録/)).toBeNull();
+});
+
+test('the pairs are registered in pasted order', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('了解です', 'Got it.');
+  await screen.findByText('Got it.');
+  await openPaste();
+  await readText(THREE);
+  await fireEvent.press(screen.getAllByLabelText('外す')[1]);
+  await fireEvent.press(screen.getByText('2組を登録'));
+  await screen.findByText('練習する');
+  expect(await screen.findByText('That helps.')).toBeTruthy();
+  expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
+  expect(screen.getAllByTestId('leaf-pale')).toHaveLength(3);
+  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.queryByText('足しました')).toBeNull();
+});
+
+test('asks for one save of the batch', async () => {
+  await previewOf(THREE);
+  await pressTwice(screen.getByText('3組を登録'));
+  await screen.findByText('That helps.');
+  expect(mockAddManyCalls).toBe(1);
+  expect(nativesOnTop()).toEqual(['聞き取れなかった', 'もう一度お願いします', '助かります']);
+});
+
+test('a failed save of the batch can be tried again', async () => {
+  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+  await previewOf(THREE);
+  await fireEvent.press(screen.getByText('3組を登録'));
+  expect(await screen.findByText('登録できませんでした')).toBeTruthy();
+  expect(screen.getByText('3組を登録')).toBeTruthy();
+  expect(screen.getByText('聞き取れなかった')).toBeTruthy();
+  expect(screen.getByText('助かります')).toBeTruthy();
+  mockBeforeAddMany = null;
+  await fireEvent.press(screen.getByText('3組を登録'));
+  expect(screen.queryByText('登録できませんでした')).toBeNull();
+  await screen.findByText('That helps.');
+  expect(nativesOnTop()).toEqual(['聞き取れなかった', 'もう一度お願いします', '助かります']);
+});
+
+test('a failed save of the batch saves nothing', async () => {
+  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+  await previewOf(THREE);
+  await fireEvent.press(screen.getByText('3組を登録'));
+  await screen.findByText('登録できませんでした');
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+  expect(screen.queryByTestId('phrase-native')).toBeNull();
+});
+
+describe('nothing was read', () => {
+  const cases: [string, string, string[]][] = [
+    ['an empty field', '', []],
+    ['English only', 'Hello.\nThanks!', ['組にできなかったもの 2件']],
+    ['duplicates only', '了解です / Got it.', ['重複していたもの 1組']],
+  ];
+  test.each(cases)('%s', async (_name, text, countLines) => {
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await addPhrase('了解です', 'Got it.');
+    await screen.findByText('Got it.');
+    await openPaste();
+    await readText(text);
+    expect(screen.getByText('組を読み取れませんでした')).toBeTruthy();
+    expect(screen.getByTestId('paste-input').props.value).toBe(text);
+    expect(screen.queryByText(/組を登録/)).toBeNull();
+    for (const line of countLines) expect(screen.getByText(line)).toBeTruthy();
+    if (countLines.length === 0) {
+      expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+      expect(screen.queryByText(/重複していたもの/)).toBeNull();
+    }
+    await fireEvent.changeText(screen.getByTestId('paste-input'), text + 'x');
+    expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
+    expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+    expect(screen.queryByText(/重複していたもの/)).toBeNull();
+  });
+});
+
+test('back to the text, and closing', async () => {
+  await previewOf(THREE);
+  await fireEvent.press(screen.getByText('貼り直す'));
+  expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
+  expect(screen.queryByText('読み取りました')).toBeNull();
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+  expect(screen.queryByTestId('phrase-native')).toBeNull();
+  await openPaste();
+  expect(screen.getByTestId('paste-input').props.value).toBe('');
+  expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
+  await readText(THREE);
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+  expect(screen.queryByTestId('phrase-native')).toBeNull();
+  expect(mockAddManyCalls).toBe(0);
+  await openPaste();
+  expect(screen.getByTestId('paste-input').props.value).toBe('');
 });
 
 test('a failed save leaves the leaf pale', async () => {

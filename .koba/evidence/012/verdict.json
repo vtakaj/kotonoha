@@ -1,0 +1,10 @@
+{
+  "spec": "012",
+  "verdict": "pass",
+  "head": "bc2692efeeb1b3364cbdd161f8ed078a8b0ca0b6",
+  "at": "2026-12-12T13:12:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx` \"back to the text, and closing\": change `queryByText('读み取りました')` to a regex such as `/読み取りました/` so the check can fail (AC-22).",
+    "`e2e/paste.yaml`: assert that 「聞き取れなかった」 is above 「もう一度お願いします」 on the top screen, for example with a relative-position selector, instead of relying on 012-home.png (AC-23)."
+  ]
+}

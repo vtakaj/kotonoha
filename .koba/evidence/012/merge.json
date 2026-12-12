@@ -1,0 +1,33 @@
+{
+  "spec": "012",
+  "branch": "koba/012-paste-in-any-shape",
+  "at": "2026-12-12T13:12:30.425Z",
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the button 「まとめて足す」 on the registration screen in 012-register.png",
+    "the paste screen with the keyboard up in 012-typed.png (「読み取る」 is not covered)",
+    "the list of pairs and the two count lines in 012-preview.png",
+    "the new words listed under Decisions for a human"
+  ],
+  "via": "pull request"
+}

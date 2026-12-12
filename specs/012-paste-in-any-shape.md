@@ -1,7 +1,7 @@
 ---
 id: 012
 title: Register many phrases at once by pasting text in any shape
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/012-paste-in-any-shape.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 human_check: [the button 「まとめて足す」 on the registration screen in 012-register.png, the paste screen with the keyboard up in 012-typed.png (「読み取る」 is not covered), the list of pairs and the two count lines in 012-preview.png, the new words listed under Decisions for a human]

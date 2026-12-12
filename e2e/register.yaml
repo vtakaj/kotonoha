@@ -1,5 +1,5 @@
 # Registering a phrase on its own screen, and it is still there after the app is stopped and started again.
-# ASCII test data: Maestro's text input on the simulator is not reliable for Japanese.
+# Maestro types Japanese on the simulator (see e2e/paste.yaml); this flow keeps its ASCII data.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
