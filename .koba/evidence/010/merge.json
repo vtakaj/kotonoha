@@ -1,0 +1,18 @@
+{
+  "spec": "010",
+  "branch": "koba/010-practice-ten",
+  "at": "2026-12-12T01:48:03.478Z",
+  "koba": {
+    "version": "0.8.0",
+    "rev": "v0.8.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "via": "pull request"
+}

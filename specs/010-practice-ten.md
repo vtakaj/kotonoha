@@ -1,7 +1,7 @@
 ---
 id: 010
 title: A practice is ten phrases, the ones that need it most
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/010-practice-ten.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 ---

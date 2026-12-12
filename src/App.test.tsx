@@ -27,7 +27,17 @@ jest.mock('./storage/attemptRepository', () => {
 
 afterEach(() => {
   mockBeforeAdd = null;
+  jest.useRealTimers();
+  fakeTimers = false;
 });
+
+// Turns on fake timers and moves the clock, so that what is saved next has its own time.
+let fakeTimers = false;
+function setClock(minute: number) {
+  if (!fakeTimers) jest.useFakeTimers();
+  fakeTimers = true;
+  jest.setSystemTime(new Date(2026, 5, 1, 9, minute));
+}
 
 // Fills the registration screen and presses 登録.
 async function register(native: string, target: string) {
@@ -276,10 +286,12 @@ test('the title is hidden during practice', async () => {
 });
 
 test('the list shows the leaf of each phrase', async () => {
+  setClock(0);
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  setClock(1);
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
   const leaves = screen.getAllByTestId('leaf-pale');
@@ -290,7 +302,7 @@ test('the list shows the leaf of each phrase', async () => {
     // The row must not group its children into one accessible element.
     expect(leaf.parent?.props.accessible).toBeFalsy();
   }
-  // Newest first: ありがとう is said, so its leaf turns and the other stays pale.
+  // Oldest new phrase first: おはよう is said, so its leaf turns and the other stays pale.
   await fireEvent.press(screen.getByText('練習する'));
   await fireEvent.press(await screen.findByText('答えを見る'));
   await fireEvent.press(screen.getByText('言えた'));
@@ -312,12 +324,14 @@ test('the list shows no counts', async () => {
   expect(screen.queryByText(/言えた \d+ 回/)).toBeNull();
 });
 
-// Registers two phrases (newest first: ありがとう, then おはよう) and starts practice on the first.
+// Registers two phrases (おはよう first, then ありがとう) and starts practice, which begins with おはよう.
 async function startPracticeOfTwo() {
+  setClock(0);
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  setClock(1);
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
   await fireEvent.press(screen.getByText('練習する'));
@@ -325,10 +339,10 @@ async function startPracticeOfTwo() {
 
 test('the end of practice lists the leaves that turned', async () => {
   await startPracticeOfTwo();
-  // ありがとう is said at once.
+  // おはよう is said at once.
   await fireEvent.press(await screen.findByText('答えを見る'));
   await fireEvent.press(screen.getByText('言えた'));
-  // おはよう is missed until it reaches the limit of 3 showings.
+  // ありがとう is missed until it reaches the limit of 3 showings.
   for (let i = 0; i < 3; i++) {
     await fireEvent.press(await screen.findByText('答えを見る'));
     await fireEvent.press(screen.getByText('言えなかった'));
@@ -338,9 +352,53 @@ test('the end of practice lists the leaves that turned', async () => {
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
   expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
   expect(screen.queryByTestId('leaf-pale')).toBeNull();
-  expect(screen.getByText('Thank you')).toBeTruthy();
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.queryByText('Thank you')).toBeNull();
+  expect(screen.queryByText('ありがとう')).toBeNull();
+});
+
+test('practice starts with ten phrases, the oldest new one first', async () => {
+  setClock(0);
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  for (let i = 0; i < 12; i++) {
+    setClock(i);
+    await addPhrase(`日本語${i}`, `English ${i}`);
+  }
+  await screen.findByText('English 11');
+  await fireEvent.press(screen.getByText('練習する'));
+  expect(await screen.findByText('残り 10')).toBeTruthy();
+  await fireEvent.press(await screen.findByText('答えを見る'));
+  expect(screen.getByText('日本語0')).toBeTruthy();
+});
+
+test('what was missed comes first next time', async () => {
+  setClock(0);
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  setClock(1);
+  await addPhrase('ありがとう', 'Thank you');
+  await screen.findByText('Thank you');
+  setClock(2);
+  await fireEvent.press(screen.getByText('練習する'));
+  // おはよう (oldest new) is said; ありがとう is missed until the limit of 3 showings.
+  await fireEvent.press(await screen.findByText('答えを見る'));
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  await fireEvent.press(screen.getByText('言えた'));
+  for (let i = 0; i < 3; i++) {
+    await fireEvent.press(await screen.findByText('答えを見る'));
+    expect(screen.getByText('ありがとう')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えなかった'));
+  }
+  await fireEvent.press(await screen.findByText('一覧に戻る'));
+  await screen.findByText('練習する');
+  setClock(3);
+  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(await screen.findByText('答えを見る'));
   expect(screen.getByText('ありがとう')).toBeTruthy();
-  expect(screen.queryByText('Good morning')).toBeNull();
   expect(screen.queryByText('おはよう')).toBeNull();
 });
 
