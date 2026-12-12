@@ -4,7 +4,7 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
-- tapOn: '葉を足す'
+- tapOn: 'フレーズを足す'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'

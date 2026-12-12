@@ -1,12 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import Practice from './Practice';
 import { selectPractice } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
+import { fonts, palette } from './theme';
+import { type } from './textStyles';
+import { Button } from './ui';
 
 export default function App() {
   const gateway = useRef<Promise<Gateway> | null>(null);
@@ -133,8 +136,8 @@ export default function App() {
 
   const countLines = (
     <>
-      {pasteCounts.unpaired > 0 ? <Text>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
-      {pasteCounts.duplicates > 0 ? <Text>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
+      {pasteCounts.unpaired > 0 ? <Text style={type.soft}>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
+      {pasteCounts.duplicates > 0 ? <Text style={type.soft}>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
     </>
   );
 
@@ -145,42 +148,34 @@ export default function App() {
           まとめて足す
         </Text>
         <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-          {pairs.length > 0 ? <Text>{`${pairs.length}組を読み取りました`}</Text> : null}
+          {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
           {countLines}
           {pairs.map((p, i) => (
-            <View key={i} style={styles.item}>
+            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard]}>
               <View style={styles.itemText}>
-                <Text style={styles.sentence}>{p.native}</Text>
-                <Text style={styles.sentence}>{p.target}</Text>
+                <Text style={styles.native}>{p.native}</Text>
+                <Text style={styles.target}>{p.target}</Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                kind="outline"
+                label="外す"
                 accessibilityLabel="外す"
                 onPress={() => setPairs(pairs.filter((_, j) => j !== i))}
-                style={styles.remove}
-              >
-                <Text style={styles.secondaryText}>外す</Text>
-              </Pressable>
+              />
             </View>
           ))}
         </ScrollView>
         <View style={styles.footer}>
-          {saveFailed ? <Text>登録できませんでした</Text> : null}
+          {saveFailed ? <Text style={type.soft}>登録できませんでした</Text> : null}
           {pairs.length > 0 ? (
-            <Pressable accessibilityRole="button" onPress={() => void savePairs()} style={styles.primary}>
-              <Text style={styles.primaryText}>{`${pairs.length}組を登録`}</Text>
-            </Pressable>
+            <Button kind="primary" label={`${pairs.length}組を登録`} onPress={() => void savePairs()} />
           ) : (
-            <Text>登録する組がありません</Text>
+            <Text style={type.soft}>登録する組がありません</Text>
           )}
-          <Pressable accessibilityRole="button" onPress={() => setPairs(null)} style={styles.secondary}>
-            <Text style={styles.secondaryText}>貼り直す</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => setPasting(false)} style={styles.secondary}>
-            <Text style={styles.secondaryText}>閉じる</Text>
-          </Pressable>
+          <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
+          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </View>
-        <StatusBar style="auto" />
+        <StatusBar style="light" />
       </View>
     );
   }
@@ -192,7 +187,7 @@ export default function App() {
           まとめて足す
         </Text>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.label}>日本語と英語を貼り付ける</Text>
+          <Text style={type.soft}>日本語と英語を貼り付ける</Text>
           <TextInput
             accessibilityLabel="日本語と英語を貼り付ける"
             testID="paste-input"
@@ -204,20 +199,16 @@ export default function App() {
             }}
             style={[styles.input, styles.pasteInput]}
           />
-          <Pressable accessibilityRole="button" onPress={readPasted} style={styles.primary}>
-            <Text style={styles.primaryText}>読み取る</Text>
-          </Pressable>
+          <Button kind="primary" label="読み取る" onPress={readPasted} />
           {nothingRead ? (
             <>
-              <Text>組を読み取れませんでした</Text>
+              <Text style={type.soft}>組を読み取れませんでした</Text>
               {countLines}
             </>
           ) : null}
-          <Pressable accessibilityRole="button" onPress={() => setPasting(false)} style={styles.secondary}>
-            <Text style={styles.secondaryText}>閉じる</Text>
-          </Pressable>
+          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </ScrollView>
-        <StatusBar style="auto" />
+        <StatusBar style="light" />
       </View>
     );
   }
@@ -229,7 +220,7 @@ export default function App() {
           フレーズを足す
         </Text>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.label}>母国語</Text>
+          <Text style={type.soft}>母国語</Text>
           <TextInput
             accessibilityLabel="母国語"
             testID="native-input"
@@ -240,7 +231,7 @@ export default function App() {
             }}
             style={styles.input}
           />
-          <Text style={styles.label}>学習中の言語</Text>
+          <Text style={type.soft}>学習中の言語</Text>
           <TextInput
             accessibilityLabel="学習中の言語"
             testID="target-input"
@@ -251,24 +242,15 @@ export default function App() {
             }}
             style={styles.input}
           />
-          <Pressable accessibilityRole="button" onPress={() => void register()} style={styles.primary}>
-            <Text style={styles.primaryText}>登録</Text>
-          </Pressable>
-          {error ? <Text>両方の欄を入力してください</Text> : null}
-          {added ? <Text>足しました</Text> : null}
-          <Pressable accessibilityRole="button" onPress={openPaste} style={styles.secondary}>
-            <Text style={styles.secondaryText}>まとめて足す</Text>
-          </Pressable>
+          <Button kind="primary" label="登録" onPress={() => void register()} />
+          {error ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
+          {added ? <Text style={type.soft}>足しました</Text> : null}
+          {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
+          <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
           {/* The gap keeps 閉じる off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setRegistering(false)}
-            style={[styles.secondary, styles.closeApart]}
-          >
-            <Text style={styles.secondaryText}>閉じる</Text>
-          </Pressable>
+          <Button kind="outline" label="閉じる" onPress={() => setRegistering(false)} style={styles.closeApart} />
         </ScrollView>
-        <StatusBar style="auto" />
+        <StatusBar style="light" />
       </View>
     );
   }
@@ -277,10 +259,13 @@ export default function App() {
     <View style={styles.container}>
       {practising ? null : (
         <>
-          <Text accessibilityRole="header" style={styles.title}>
-            kotonoha
-          </Text>
-          <Text>言えるまで、口に出す。</Text>
+          <View style={styles.brand}>
+            <Leaf state="turned" size={56} decorative />
+            <Text accessibilityRole="header" style={styles.appName}>
+              kotonoha
+            </Text>
+          </View>
+          <Text style={styles.tagline}>言えるまで、口に出す。</Text>
         </>
       )}
       {practising ? (
@@ -288,36 +273,28 @@ export default function App() {
       ) : (
         <>
           <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-            {loaded && phrases.length === 0 ? <Text>最初の1枚から。</Text> : null}
+            {loaded && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
             {phrases.map((p) => (
-              <View key={p.id} style={styles.item}>
+              <View key={p.id} testID="phrase-card" style={[styles.card, styles.phraseCard]}>
                 <Leaf state={leafState(resultsOf(p.id))} />
                 <View style={styles.itemText}>
-                  <Text testID="phrase-native" style={styles.sentence}>
+                  <Text testID="phrase-native" style={styles.native}>
                     {p.native}
                   </Text>
-                  <Text style={styles.sentence}>{p.target}</Text>
+                  <Text style={styles.target}>{p.target}</Text>
                 </View>
               </View>
             ))}
           </ScrollView>
           <View style={styles.bottom}>
-            <Pressable accessibilityRole="button" onPress={openRegister} style={[styles.secondary, styles.bottomButton]}>
-              <Text style={styles.secondaryText}>葉を足す</Text>
-            </Pressable>
+            <Button kind="secondary" label="フレーズを足す" onPress={openRegister} style={styles.bottomButton} />
             {phrases.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={startPractice}
-                style={[styles.primary, styles.bottomButton]}
-              >
-                <Text style={styles.primaryText}>練習する</Text>
-              </Pressable>
+              <Button kind="primary" label="練習する" onPress={startPractice} style={styles.bottomButton} />
             ) : null}
           </View>
         </>
       )}
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </View>
   );
 }
@@ -325,48 +302,36 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fafafa',
+    backgroundColor: palette.ground,
     paddingTop: 80,
     paddingHorizontal: 24,
     gap: 16,
   },
   content: { gap: 12 },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  appName: { ...type.heavy, fontSize: 40 },
+  tagline: { fontFamily: fonts.body, color: palette.accent, fontSize: 15 },
+  title: { ...type.heavy, fontSize: 32 },
+  input: {
+    fontFamily: fonts.body,
+    color: palette.text,
+    fontSize: 18,
+    borderWidth: 2,
+    borderColor: palette.line,
+    borderRadius: 16,
+    padding: 12,
+    backgroundColor: palette.card,
   },
-  input: { borderWidth: 1, borderColor: '#bbb', borderRadius: 8, padding: 10, backgroundColor: '#fff' },
-  label: { fontSize: 14 },
   pasteInput: { height: 140, textAlignVertical: 'top' },
   closeApart: { marginTop: 40 },
+  pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
-  remove: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
   list: { flex: 1 },
   bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
   bottomButton: { flex: 1 },
-  primary: {
-    backgroundColor: '#1F6F4A',
-    borderWidth: 2,
-    borderColor: '#1F6F4A',
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  secondary: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#1F6F4A',
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryText: { color: '#1F6F4A', fontSize: 18, fontWeight: '700' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#ddd' },
+  card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+  phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
-  sentence: { fontSize: 18 },
+  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
+  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
 });

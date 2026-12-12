@@ -1,7 +1,7 @@
 ---
 id: 013
 title: A new look — rounded shapes, a leaf with a face, an all-season palette
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/013-new-look.md
 irreversible: [three new dependencies (react-native-svg, expo-font, @expo-google-fonts/zen-maru-gothic) and about 8 MB of font files in the app]
 human_check: [the top screen in 013-home.png (cards, the leaf faces told apart, the two buttons), the registration screen in 013-register.png (the fields can be told from the ground), the list of pairs in 013-preview.png, the practice screen in 013-ask.png and 013-answer.png, the end screen in 013-end.png, that every text in the six screenshots is in the rounded typeface]

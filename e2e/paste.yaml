@@ -6,7 +6,7 @@ appId: com.vtakaj.kotonoha
 - launchApp:
     clearState: true
 - assertVisible: '最初の1枚から。'
-- tapOn: '葉を足す'
+- tapOn: 'フレーズを足す'
 - takeScreenshot: 012-register
 - tapOn: 'まとめて足す'
 - tapOn:

@@ -1,6 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { ScrollView, StyleSheet } from 'react-native';
+import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers';
 import Practice from './Practice';
+import { palette } from './theme';
 import type { AttemptResult, Phrase } from './storage/types';
 
 const phrases: Phrase[] = [
@@ -64,6 +66,18 @@ const pressTwice = async (element: unknown) => {
 };
 
 const reveal = () => fireEvent.press(screen.getByText('答えを見る'));
+
+// The texts of the whole tree, in tree order.
+function textOrder(): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown) => {
+    if (!node) return;
+    if (typeof node === 'string') return void out.push(node);
+    (node as { children?: unknown[] | null }).children?.forEach(walk);
+  };
+  [screen.toJSON()].flat().forEach(walk);
+  return out;
+}
 
 // Reveals the answer, presses a mark and lets the save succeed.
 async function markAndSave(saves: ReturnType<typeof deferred>[], mark: '言えた' | '言えなかった') {
@@ -317,45 +331,86 @@ test('buttons are large enough to press', async () => {
   expect(order.indexOf(ng)).toBeLessThan(order.indexOf(ok));
 });
 
-test('the mark buttons and the sentences use the agreed colors', async () => {
-  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
-  // answer hidden: the native sentence is bold
-  expect(flat(screen.getByText('おはよう')).fontWeight).toBe('600');
-
-  await reveal();
-  const ok = screen.getByRole('button', { name: '言えた' });
-  const ng = screen.getByRole('button', { name: '言えなかった' });
-  expect(flat(ok).backgroundColor).toBe('#1F6F4A');
-  expect(flat(screen.getByText('言えた')).color).toBe('#FFFFFF');
-  expect(flat(ng).backgroundColor).toBe('#FFFFFF');
-  expect(flat(ng).borderColor).toBe('#1F6F4A');
-  expect(flat(screen.getByText('言えなかった')).color).toBe('#1F6F4A');
-
-  const native = flat(screen.getByText('おはよう'));
-  expect(native.fontWeight).toBe('600');
-  expect(native.color).toBe('#5F5F5F');
-  expect(flat(screen.getByText('Good morning')).fontWeight).toBe('600');
-});
-
-test('the other practice buttons and the bar use the agreed colors', async () => {
-  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
+test('buttons of practice', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
-  expect(flat(screen.getByTestId('time-left-fill')).backgroundColor).toBe('#1F6F4A');
-  const show = flat(screen.getByRole('button', { name: '答えを見る' }));
-  expect(show.backgroundColor).toBe('#FFFFFF');
-  expect(show.borderColor).toBe('#1F6F4A');
-  expect(flat(screen.getByText('答えを見る')).color).toBe('#1F6F4A');
+  expectButton('答えを見る', 'primary');
+  expectButton('やめる', 'outline');
   await reveal();
-  const ng = flat(screen.getByRole('button', { name: '言えなかった' }));
-  expect(show.borderWidth).toBe(ng.borderWidth);
-  expect(show.borderWidth).toBeGreaterThan(0);
+  expectButton('言えなかった', 'secondary');
+  expectButton('言えた', 'primary');
+  const height = (name: string) => styleOf(screen.getByRole('button', { name })).minHeight;
+  expect(height('言えなかった')).toBe(height('言えた'));
   await fireEvent.press(screen.getByText('言えた'));
-  await settle(() => saves[0].resolve());
-  const back = flat(screen.getByRole('button', { name: '一覧に戻る' }));
-  expect(back.backgroundColor).toBe('#1F6F4A');
-  expect(flat(screen.getByText('一覧に戻る')).color).toBe('#FFFFFF');
+  await settle(() => saves[0].reject(new Error('disk full')));
+  expectButton('もう一度', 'primary');
+  expectButton('次へ', 'secondary');
+  await fireEvent.press(screen.getByText('次へ'));
+  expectButton('一覧に戻る', 'primary');
+});
+
+test('the look before the answer', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  const pill = screen.getByText('残り 2').parent!;
+  expect(styleOf(pill).backgroundColor).toBe(palette.card);
+  const leaf = screen.getByTestId('leaf-pale');
+  expect(leaf.props.width).toBeGreaterThanOrEqual(120);
+  expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.card);
+  expect(Number(styleOf(screen.getByTestId('time-left')).height)).toBeGreaterThanOrEqual(16);
+  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
+  expect(screen.queryByTestId('answer-card')).toBeNull();
+});
+
+test('the leaf follows the saved results', async () => {
+  const day = (d: number) => new Date(2026, 5, d, 12).toISOString();
+  const attempts = [{ id: '1', phraseId: 'a', result: 'ok' as const, at: day(1) }];
+  jest.setSystemTime(new Date(2026, 5, 2, 12));
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={phrases} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
+  // A phrase that was 色づき始め before practice shows that leaf.
+  expect(screen.getByTestId('leaf-turning').props.width).toBeGreaterThanOrEqual(120);
+  expect(screen.queryByTestId('leaf-pale')).toBeNull();
+  // Marked 言えなかった, it comes back with a pale leaf.
+  await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByTestId('leaf-turning')).toBeNull();
+});
+
+test('the leaf of a phrase said earlier in this practice', async () => {
+  // 'a' was said yesterday and 'b' not at all; saying 'a' today makes it 色づいた, and a phrase never shows a lower leaf.
+  const attempts = [{ id: '1', phraseId: 'a', result: 'ok' as const, at: new Date(2026, 5, 1, 12).toISOString() }];
+  jest.setSystemTime(new Date(2026, 5, 2, 12));
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0], phrases[0]]} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
+  expect(screen.getByTestId('leaf-turning')).toBeTruthy();
+  await markAndSave(saves, '言えた');
+  // The same phrase comes next in the queue, with the result saved just now counted.
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByTestId('leaf-turned')).toBeTruthy();
+});
+
+test('the leaf of a phrase said in this practice', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  await markAndSave(saves, '言えなかった');
+  // The phrase comes back; a miss leaves it pale.
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+});
+
+test('the look after the answer', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  await reveal();
+  const card = screen.getByTestId('answer-card');
+  expect(styleOf(card).backgroundColor).toBe(palette.card);
+  expect(within(card).getByText('Good morning')).toBeTruthy();
+  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByTestId('time-left')).toBeNull();
 });
 
 test('the end of practice lists only the phrases whose state rose', async () => {
@@ -377,25 +432,88 @@ test('the end of practice lists only the phrases whose state rose', async () => 
   expect(screen.queryByText('Thank you')).toBeNull();
 });
 
-test('the buttons after a failed save use the agreed colors', async () => {
+test('the look of the end screen', async () => {
   const { onMark, saves } = controlledSaves();
-  const flat = (el: unknown) => StyleSheet.flatten((el as { props: { style: never } }).props.style) as Record<string, unknown>;
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await markAndSave(saves, '言えた');
+  await markAndSave(saves, '言えた');
+  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(2);
+  for (const leaf of screen.getAllByTestId('leaf-turning')) expect(leaf.props.width).toBeGreaterThanOrEqual(80);
+  // The target sentence is above the native sentence.
+  const order = textOrder();
+  expect(order.indexOf('Good morning')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('Good morning')).toBeLessThan(order.indexOf('おはよう'));
+  expect(order.indexOf('Thank you')).toBeLessThan(order.indexOf('ありがとう'));
+});
+
+test('ten leaves on the end screen', async () => {
+  const many: Phrase[] = Array.from({ length: 10 }, (_, i) => ({
+    id: `p${i}`,
+    native: `日本語${i}`,
+    target: `English ${i}`,
+    nativeLang: 'ja',
+    targetLang: 'en',
+    createdAt: `2026-12-09T00:00:${String(i).padStart(2, '0')}.000Z`,
+  }));
+  const onClose = jest.fn();
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={many} onMark={onMark} onClose={onClose} />);
+  for (let i = 0; i < 10; i++) await markAndSave(saves, '言えた');
+  const leaves = screen.getAllByTestId('leaf-turning');
+  expect(leaves).toHaveLength(10);
+  type Node = { type: unknown; parent: Node | null };
+  const insideScroll = (node: Node) => {
+    for (let n = node.parent; n; n = n.parent) if (n.type === ScrollView || n.type === 'RCTScrollView') return true;
+    return false;
+  };
+  for (const leaf of leaves) expect(insideScroll(leaf as never)).toBe(true);
+  for (let i = 0; i < 10; i++) expect(insideScroll(screen.getByText(`English ${i}`) as never)).toBe(true);
+  expect(insideScroll(screen.getByRole('button', { name: '一覧に戻る' }) as never)).toBe(false);
+});
+
+test('every text has a palette colour and the typeface', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  // Before the answer.
+  expectEveryTextThemed();
+  expectText('残り 2', 'text', 'body');
+  expectText('おはよう', 'text', 'heavy');
+  expectText('やめる', 'textSoft', 'body');
+  expectText('答えを見る', 'ground', 'heavy');
+  // After the answer.
   await reveal();
-  const ngBorderWidth = flat(screen.getByRole('button', { name: '言えなかった' })).borderWidth;
+  expectEveryTextThemed();
+  expectText('おはよう', 'textSoft', 'body');
+  expectText('Good morning', 'accent', 'heavy');
+  expectText('言えなかった', 'text', 'heavy');
+  expectText('言えた', 'ground', 'heavy');
+  // After a failed save.
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[0].reject(new Error('disk full')));
+  expectEveryTextThemed();
+  expectText('記録できませんでした', 'textSoft', 'body');
+  expectText('もう一度', 'ground', 'heavy');
+  expectText('次へ', 'text', 'heavy');
+  // The end screen with a leaf that rose.
+  await fireEvent.press(screen.getByText('もう一度'));
+  await settle(() => saves[1].resolve());
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expectEveryTextThemed();
+  expectText('今日、色づいた葉', 'text', 'heavy');
+  expectText('Good morning', 'text', 'body');
+  expectText('おはよう', 'textSoft', 'body');
+  expectText('一覧に戻る', 'ground', 'heavy');
+});
 
-  const retry = flat(screen.getByRole('button', { name: 'もう一度' }));
-  expect(retry.backgroundColor).toBe('#1F6F4A');
-  expect(flat(screen.getByText('もう一度')).color).toBe('#FFFFFF');
-
-  const next = flat(screen.getByRole('button', { name: '次へ' }));
-  expect(next.backgroundColor).toBe('#FFFFFF');
-  expect(next.borderColor).toBe('#1F6F4A');
-  expect(ngBorderWidth).toBe(2);
-  expect(next.borderWidth).toBe(ngBorderWidth);
-  expect(flat(screen.getByText('次へ')).color).toBe('#1F6F4A');
+test('every text on the end screen with no leaf', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
+  for (let i = 0; i < 3; i++) await markAndSave(saves, '言えなかった');
+  expect(screen.getByText('今日も口に出した。')).toBeTruthy();
+  expectEveryTextThemed();
+  expectText('今日も口に出した。', 'text', 'heavy');
+  expectText('一覧に戻る', 'ground', 'heavy');
 });
 
 test('the buttons after a failed save are large enough to press', async () => {

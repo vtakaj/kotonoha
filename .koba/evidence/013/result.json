@@ -1,0 +1,53 @@
+{
+  "spec": "013",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-12T14:25:11.462Z",
+  "duration_ms": 230146,
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "branch": "koba/013-new-look",
+  "head": "cb788f954afdae7287ea265907c2e42ec8a36ce3",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "e2e/attempts.yaml",
+    "e2e/look.yaml",
+    "e2e/paste.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "package-lock.json",
+    "package.json",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/lookHelpers.ts",
+    "src/textStyles.ts",
+    "src/theme.test.ts",
+    "src/theme.ts",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

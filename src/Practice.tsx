@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
 import type { Attempt, AttemptResult, Phrase } from './storage';
+import { fonts, palette } from './theme';
+import { type } from './textStyles';
+import { Button } from './ui';
 
 const REVEAL_MS = 5000;
 const MAX_SHOWINGS = 3;
@@ -17,24 +20,6 @@ type Props = {
   onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
   onClose: () => void;
 };
-
-function Button({
-  label,
-  onPress,
-  style,
-  textStyle,
-}: {
-  label: string;
-  onPress: () => void;
-  style?: object;
-  textStyle?: object;
-}) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, style]}>
-      <Text style={[styles.buttonText, textStyle]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 export default function Practice({ phrases, attempts = [], onMark, onClose }: Props) {
   // The saved results as they were when practice began; the end screen compares against them.
@@ -78,27 +63,29 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
         <ScrollView contentContainerStyle={styles.summary}>
           {turned.length > 0 ? (
             <>
-              <Text style={styles.native}>今日、色づいた葉</Text>
-              {turned.map(({ phrase: p, state }) => (
+              <Text style={styles.endHeading}>今日、色づいた葉</Text>
+              {turned.map(({ phrase: p, state: s }) => (
                 <View key={p.id} style={styles.turned}>
-                  <Leaf state={state} />
+                  <Leaf state={s} size={80} />
                   <View style={styles.turnedText}>
-                    <Text style={styles.sentence}>{p.target}</Text>
-                    <Text style={styles.sentence}>{p.native}</Text>
+                    <Text style={styles.endTarget}>{p.target}</Text>
+                    <Text style={type.soft}>{p.native}</Text>
                   </View>
                 </View>
               ))}
             </>
           ) : (
-            <Text style={styles.native}>今日も口に出した。</Text>
+            <Text style={styles.endHeading}>今日も口に出した。</Text>
           )}
         </ScrollView>
-        <Button label="一覧に戻る" onPress={onClose} style={styles.filled} />
+        <Button kind="primary" label="一覧に戻る" onPress={onClose} />
       </View>
     );
   }
 
   const { phrase } = queue[0];
+  const mineNow = (a: { phraseId: string }) => a.phraseId === phrase.id;
+  const state = leafState([...before.filter(mineNow), ...saved.filter(mineNow)]);
 
   const advance = (r: AttemptResult) => {
     setQueue((q) => {
@@ -138,14 +125,19 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
   return (
     <View style={styles.container}>
       <View style={styles.top}>
-        <Text>{`残り ${queue.length}`}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="やめる" onPress={onClose} style={styles.quit}>
-          <Text style={styles.quitText}>やめる</Text>
-        </Pressable>
+        <View style={styles.pill}>
+          <Text style={type.body}>{`残り ${queue.length}`}</Text>
+        </View>
+        <Button kind="outline" label="やめる" accessibilityLabel="やめる" onPress={onClose} style={styles.quit} />
       </View>
       <View style={styles.middle}>
+        <Leaf state={state} size={120} />
         <Text style={revealed ? styles.nativeSecondary : styles.native}>{phrase.native}</Text>
-        {revealed ? <Text style={styles.target}>{phrase.target}</Text> : null}
+        {revealed ? (
+          <View testID="answer-card" style={styles.answerCard}>
+            <Text style={styles.target}>{phrase.target}</Text>
+          </View>
+        ) : null}
       </View>
       {revealed ? null : (
         <View accessible accessibilityRole="progressbar" testID="time-left" style={styles.track}>
@@ -156,20 +148,18 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
         </View>
       )}
       <View style={styles.bottom}>
-        {!revealed ? (
-          <Button label="答えを見る" onPress={() => setRevealed(true)} style={styles.outline} textStyle={styles.outlineText} />
-        ) : null}
+        {!revealed ? <Button kind="primary" label="答えを見る" onPress={() => setRevealed(true)} /> : null}
         {revealed && save === 'none' ? (
           <View style={styles.row}>
-            <Button label="言えなかった" onPress={() => mark('ng')} style={[styles.mark, styles.markNg]} textStyle={styles.markNgText} />
-            <Button label="言えた" onPress={() => mark('ok')} style={[styles.mark, styles.markOk]} />
+            <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
+            <Button kind="primary" label="言えた" onPress={() => mark('ok')} style={styles.mark} />
           </View>
         ) : null}
         {save === 'failed' ? (
           <>
-            <Text>記録できませんでした</Text>
-            <Button label="もう一度" onPress={retry} style={styles.filled} />
-            <Button label="次へ" onPress={() => advance(result ?? 'ok')} style={styles.outline} textStyle={styles.outlineText} />
+            <Text style={type.soft}>記録できませんでした</Text>
+            <Button kind="primary" label="もう一度" onPress={retry} />
+            <Button kind="secondary" label="次へ" onPress={() => advance(result ?? 'ok')} />
           </>
         ) : null}
       </View>
@@ -182,34 +172,19 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
-  native: { fontSize: 32, textAlign: 'center', fontWeight: '600' },
-  nativeSecondary: { fontSize: 20, textAlign: 'center', color: '#5F5F5F', fontWeight: '600' },
-  target: { fontSize: 32, textAlign: 'center', fontWeight: '600' },
+  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  native: { ...type.heavy, fontSize: 40, textAlign: 'center' },
+  nativeSecondary: { ...type.soft, fontSize: 20, textAlign: 'center' },
+  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
+  target: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 36, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 12 },
-  // Both mark buttons carry the same border width so they stay the same size.
-  mark: { flex: 1, borderWidth: 2 },
-  markOk: { backgroundColor: '#1F6F4A', borderColor: '#1F6F4A' },
-  markNg: { backgroundColor: '#FFFFFF', borderColor: '#1F6F4A' },
-  markNgText: { color: '#1F6F4A' },
-  track: { height: 8, borderRadius: 4, backgroundColor: '#ddd', overflow: 'hidden' },
-  fill: { height: 8, backgroundColor: '#1F6F4A' },
+  mark: { flex: 1 },
+  track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
+  fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },
-  turned: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  endHeading: { ...type.heavy, fontSize: 34 },
+  turned: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   turnedText: { flex: 1, gap: 2 },
-  sentence: { fontSize: 18 },
-  filled: { backgroundColor: '#1F6F4A' },
-  // Same border width as the mark buttons, so 答えを見る and 言えなかった match.
-  outline: { backgroundColor: '#FFFFFF', borderColor: '#1F6F4A', borderWidth: 2 },
-  outlineText: { color: '#1F6F4A' },
-  quit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
-  quitText: { fontSize: 16 },
-  button: {
-    backgroundColor: '#222',
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonText: { color: '#FFFFFF', fontSize: 18 },
+  endTarget: { ...type.body, fontSize: 20 },
+  quit: { minWidth: 44 },
 });

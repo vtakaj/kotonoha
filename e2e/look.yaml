@@ -1,0 +1,52 @@
+# Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
+# the answer, the top screen with a pale leaf and a 色づき始め leaf, and the end screen with leaves that rose.
+# Maestro cannot advance time, so no 色づいた leaf is shown in the list; the decorative leaf beside the app name wears that face.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- assertVisible: '最初の1枚から。'
+- tapOn: 'フレーズを足す'
+- takeScreenshot: 013-register
+- tapOn: 'まとめて足す'
+- tapOn:
+    id: 'paste-input'
+- inputText: '朝です | Good morning. | ありがとう | Thank you. | 助かります | That helps.'
+- tapOn: '読み取る'
+- assertVisible: '3組を読み取りました'
+- takeScreenshot: 013-preview
+- tapOn: '3組を登録'
+- assertVisible: '練習する'
+# The first phrase is registered first, so practice starts with it.
+- tapOn: '練習する'
+# Taken at once: the answer appears by itself after 5 seconds. If it is already there, this shows the answer.
+- takeScreenshot: 013-ask
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 15000
+- takeScreenshot: 013-answer
+- tapOn: '言えた'
+- tapOn: 'やめる'
+- assertVisible:
+    id: 'leaf-turning'
+- assertVisible:
+    id: 'leaf-pale'
+- takeScreenshot: 013-home
+# All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
+- tapOn: '練習する'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 15000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 15000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '言えた'
+    timeout: 15000
+- tapOn: '言えた'
+- extendedWaitUntil:
+    visible: '今日、色づいた葉'
+    timeout: 10000
+- takeScreenshot: 013-end
