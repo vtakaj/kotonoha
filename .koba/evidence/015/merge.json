@@ -1,16 +1,14 @@
 {
   "spec": "015",
   "branch": "koba/015-chunk-practice",
-  "at": "2026-12-12T15:50:25.958Z",
+  "at": "2026-12-12T23:26:14.087Z",
   "koba": {
-    "version": "0.9.1",
-    "rev": "v0.9.1"
+    "version": "0.9.2",
+    "rev": "v0.9.2"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the verifier rejected it"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": false,
@@ -18,8 +16,7 @@
   },
   "human_check": [
     "the saying screen in 015-say.png",
-    "the first composition in 015-ask.png and 015-answer.png (pattern words yellow",
-    "the rest white)",
+    "the first composition in 015-ask.png and 015-answer.png (pattern words yellow, the rest white)",
     "a changed sentence in 015-changed.png",
     "the ten patterns with their glosses and thirty sentences in the table \"The chunks",
     "the new words on the screens listed under Decisions for a human",
