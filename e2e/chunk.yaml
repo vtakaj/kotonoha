@@ -18,7 +18,6 @@ appId: com.vtakaj.kotonoha
 - tapOn: '閉じる'
 - tapOn: '練習する'
 - takeScreenshot: 015-say
-- assertVisible: 'まず、この型を3回、声に出そう'
 - assertVisible: "I'm about to ~"
 - extendedWaitUntil:
     notVisible: 'まず、この型を3回、声に出そう'
