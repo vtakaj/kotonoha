@@ -1,0 +1,152 @@
+{
+  "spec": "012",
+  "exit_code": 0,
+  "wall_ms": 1099144,
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "duration_api_ms": 423653,
+  "stop_reason": "end_turn",
+  "session_id": "121b0103-6d9b-4202-a36f-93ca47b9953c",
+  "total_cost_usd": 2.2068497000000007,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 62006,
+    "cache_read_input_tokens": 622081,
+    "output_tokens": 7022,
+    "output_tokens_details": {
+      "thinking_tokens": 408
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 62006,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 54,
+      "outputTokens": 14953,
+      "cacheReadInputTokens": 1019844,
+      "cacheCreationInputTokens": 117163,
+      "webSearchRequests": 0,
+      "costUSD": 1.2750778000000005,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2751,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 64,
+      "outputTokens": 36781,
+      "cacheReadInputTokens": 2659989,
+      "cacheCreationInputTokens": 119134,
+      "webSearchRequests": 0,
+      "costUSD": 0.9317718999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 15652,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01US9Dz2t8kbEvNw7pi6RKAS",
+      "tool_input": {
+        "command": "cd build/maestro && D=$(ls | tail -1); ls $D | head; grep -n \"FAILED\\|Element not found\" -B6 $D/maestro.log | cut -c1-300 | head -60"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01EKcW5bzsnFhvFXVQFpQtDT",
+      "tool_input": {
+        "command": "B=$(git merge-base origin/main HEAD); echo base=$B; git diff --stat $B -- e2e/smoke.yaml e2e/attempts.yaml e2e/practice.yaml; echo ---; git diff $B -- e2e/register.yaml | grep -E '^[+-]' | grep -vE '^(\\+\\+\\+|---) '; echo ---; git diff --stat $B -- src/storage/database.ts src/storage/types.ts package.json package-lock.json; echo ---; git diff --stat $B -- .koba .claude .oxlintrc* oxlint* jest* tsconfig* app.json; ls .koba/log | tail -5",
+        "description": "Run AC-24/AC-25 diff checks and check protected files"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 3000,
+  "type": "result",
+  "duration_ms": 1096455,
+  "uuid": "e4d22c4a-1c16-4d68-93e0-20bc24f144ee",
+  "ttft_stream_ms": 2393,
+  "time_to_request_ms": 74,
+  "time_to_request_phases_ms": {
+    "other": 11,
+    "system_prompt": 12,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 18,
+    "input_hooks": 0,
+    "transcript_persist": 10,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 1,
+    "message_prep": 1,
+    "model_config_wait": 2,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 7,
+    "message_normalization": 2,
+    "client_creation": 1,
+    "request_build": 4
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 23,
+  "time_to_request_cpu_ms": 109,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 2394,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
