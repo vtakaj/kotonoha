@@ -1,0 +1,145 @@
+{
+  "spec": "015",
+  "exit_code": 0,
+  "wall_ms": 1424077,
+  "koba": {
+    "version": "0.9.1",
+    "rev": "v0.9.1"
+  },
+  "duration_api_ms": 432218,
+  "stop_reason": "end_turn",
+  "session_id": "ea658109-198a-4dce-bc0b-a69c8d902b11",
+  "total_cost_usd": 2.31402,
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 41499,
+    "cache_read_input_tokens": 837686,
+    "output_tokens": 8580,
+    "output_tokens_details": {
+      "thinking_tokens": 559
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 41499,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 62,
+      "outputTokens": 19440,
+      "cacheReadInputTokens": 1277968,
+      "cacheCreationInputTokens": 106975,
+      "webSearchRequests": 0,
+      "costUSD": 1.3040136000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 5160,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 28,
+      "outputTokens": 36041,
+      "cacheReadInputTokens": 993904,
+      "cacheCreationInputTokens": 220060,
+      "webSearchRequests": 0,
+      "costUSD": 1.0100064,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 12647,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01JADJR2SQQRvURjA9Hkh7UX",
+      "tool_input": {
+        "command": "B=$(git merge-base origin/main HEAD); git diff --stat $B -- src/storage src/theme.ts src/leafState.ts src/practiceSelection.ts src/pastePairs.ts package.json package-lock.json app.json; echo \"---e2e\"; git diff --stat $B -- e2e; echo \"---removed lines\"; git diff $B -- src/Practice.test.tsx src/App.test.tsx | grep -E '^-[^-]' ; echo \"---koba/config\"; git diff --stat $B -- .koba .claude .oxlintrc* oxlint* package.json tsconfig.json jest.config* ; grep -n \"Check A\" -A8 specs/013*.md | head -30",
+        "description": "Run AC-20/AC-21 diff checks and find Check A"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2652,
+  "type": "result",
+  "duration_ms": 1421589,
+  "uuid": "76e80770-9cd9-48e3-abe4-d583530a8a60",
+  "ttft_stream_ms": 1897,
+  "time_to_request_ms": 43,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 5,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 8,
+    "input_hooks": 1,
+    "transcript_persist": 5,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 59,
+  "time_to_request_major_faults": 78,
+  "first_content_frame_ms": 1897,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
