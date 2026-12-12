@@ -1,0 +1,26 @@
+{
+  "spec": "015",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-12T15:36:53.625Z",
+  "duration_ms": 301878,
+  "koba": {
+    "version": "0.9.1",
+    "rev": "v0.9.1"
+  },
+  "branch": "koba/015-chunk-practice",
+  "head": "0459a8b244c3b8fe967930ef386c0727daae3801",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/chunk.yaml",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/chunks.test.ts",
+    "src/chunks.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
