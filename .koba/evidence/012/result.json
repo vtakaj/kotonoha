@@ -1,0 +1,38 @@
+{
+  "spec": "012",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-12T13:05:07.617Z",
+  "duration_ms": 138812,
+  "koba": {
+    "version": "0.9.0",
+    "rev": "v0.9.0"
+  },
+  "branch": "koba/012-paste-in-any-shape",
+  "head": "bc2692efeeb1b3364cbdd161f8ed078a8b0ca0b6",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/paste.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/pastePairs.test.ts",
+    "src/pastePairs.ts",
+    "src/storage/phraseRepository.test.ts",
+    "src/storage/phraseRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
