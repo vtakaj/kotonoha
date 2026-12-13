@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ScrollView, StyleSheet } from 'react-native';
-import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers';
+import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import { leafState } from './leafState';
 import Practice from './Practice';
 import { speak, stopSpeaking } from './speech';
@@ -89,6 +89,13 @@ function textOrder(): string[] {
   };
   [screen.toJSON()].flat().forEach(walk);
   return out;
+}
+
+// The texts under one element of the rendered tree, in order.
+function textsIn(element: { children: unknown[] }): string[] {
+  return element.children.flatMap((c) =>
+    typeof c === 'string' ? [c] : textsIn(c as { children: unknown[] }),
+  );
 }
 
 // Reveals the answer, presses a mark and lets the save succeed.
@@ -361,8 +368,9 @@ test('buttons of practice', async () => {
 
 test('the look before the answer', async () => {
   await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
-  const pill = screen.getByText('残り 2').parent!;
+  const pill = screen.getByTestId('remaining-pill');
   expect(styleOf(pill).backgroundColor).toBe(palette.card);
+  expect(within(pill).getByText('残り 2')).toBeTruthy();
   const leaf = screen.getByTestId('leaf-pale');
   expect(leaf.props.width).toBeGreaterThanOrEqual(120);
   expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.card);
@@ -729,6 +737,10 @@ test('every showing starts with no hint, after a mark and after 次へ', async (
   await fireEvent.press(screen.getByText('次へ'));
   expect(screen.queryByTestId('answer-card')).toBeNull();
   expect(wordElements()).toHaveLength(0);
+  await advance(4999);
+  expect(wordElements()).toHaveLength(0);
+  await advance(1);
+  expect(kinds()).toEqual(mark('fresh', 'hidden'));
 });
 
 test('the answer stays whole while saving and after a failed save', async () => {
@@ -1306,9 +1318,13 @@ test('聞く comes with the whole answer', async () => {
   expect(listen()).not.toBeNull();
   expectButton(LISTEN, 'outline');
   expect(screen.getByRole('button', { name: LISTEN })).toBeTruthy();
+  const card = screen.getByTestId('answer-card');
+  expect(within(card).queryByText(LISTEN)).toBeNull();
   const order = textOrder();
   const at = order.indexOf(LISTEN);
-  expect(at).toBeGreaterThan(order.lastIndexOf('you'));
+  const inCard = textsIn(card);
+  expect(inCard.length).toBeGreaterThan(0);
+  expect(at).toBeGreaterThan(Math.max(...inCard.map((t) => order.lastIndexOf(t))));
   expect(at).toBeLessThan(order.indexOf('言えなかった'));
   expect(at).toBeLessThan(order.indexOf('言えた'));
 });

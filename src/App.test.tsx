@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { ScrollView, Share } from 'react-native';
+import { processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { exportText } from './exportText';
-import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers';
+import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { palette } from './theme';
 
 // A stand-in that shows which style the app asks for.
@@ -763,7 +763,7 @@ test('back to the text, and closing', async () => {
   await previewOf(THREE);
   await fireEvent.press(screen.getByText('貼り直す'));
   expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
-  expect(screen.queryByText('読み取りました')).toBeNull();
+  expect(screen.queryByText(/読み取りました/)).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
@@ -806,6 +806,9 @@ test('the top screen has the new look', async () => {
   const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
   expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
+  // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
+  const turned = { type: 0, payload: processColor(palette.leafTurned) };
+  expect(propsUnder('leaf-mark').map((p) => p.fill)).toContainEqual(turned);
   expect(screen.queryByLabelText('色づいた')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');

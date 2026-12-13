@@ -211,7 +211,7 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
 
   const top = (
     <View style={styles.top}>
-      <View style={styles.pill}>
+      <View testID="remaining-pill" style={styles.pill}>
         <Text style={type.body}>{`残り ${queue.length}`}</Text>
       </View>
       <Button kind="outline" label="やめる" accessibilityLabel="やめる" onPress={close} style={styles.quit} />

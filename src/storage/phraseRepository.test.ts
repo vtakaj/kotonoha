@@ -20,16 +20,21 @@ test('a phrase is updated in place', async () => {
 
 test('a removed phrase takes its results with it', async () => {
   const db = await createTestDatabase();
-  const { repo, a, b } = await threePhrases(db);
+  const { repo, a, b, c } = await threePhrases(db);
   const attempts = attemptRepository(db);
   await attempts.add(a.id, 'ok');
   await attempts.add(a.id, 'ng');
-  const keptOk = await attempts.add(b.id, 'ok');
-  const keptNg = await attempts.add(b.id, 'ng');
+  const kept = [
+    await attempts.add(b.id, 'ok'),
+    await attempts.add(b.id, 'ng'),
+    await attempts.add(c.id, 'ok'),
+    await attempts.add(c.id, 'ng'),
+  ];
+  expect(await attempts.list()).toHaveLength(6);
   await repo.remove(a.id);
   expect((await repo.list()).map((p) => p.id)).not.toContain(a.id);
   expect((await repo.list()).map((p) => p.native)).toEqual(['三', '二']);
-  expect(await attempts.list()).toEqual([keptOk, keptNg]);
+  expect(await attempts.list()).toEqual(kept);
 });
 
 test('a failed removal removes nothing', async () => {
@@ -63,8 +68,8 @@ test('an unknown phrase is refused', async () => {
   await attempts.add(a.id, 'ok');
   const phrasesBefore = await repo.list();
   const attemptsBefore = await attempts.list();
-  await expect(repo.update('missing', { native: 'あ', target: 'a' })).rejects.toThrow();
-  await expect(repo.remove('missing')).rejects.toThrow();
+  await expect(repo.update('missing', { native: 'あ', target: 'a' })).rejects.toThrow(/unknown phrase/);
+  await expect(repo.remove('missing')).rejects.toThrow(/unknown phrase/);
   expect(await repo.list()).toEqual(phrasesBefore);
   expect(await attempts.list()).toEqual(attemptsBefore);
 });
