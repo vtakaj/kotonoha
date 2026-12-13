@@ -1,0 +1,33 @@
+{
+  "spec": "019",
+  "branch": "koba/019-read-aloud",
+  "at": "2026-12-13T11:27:49.215Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "the button 聞く under the answer in 019-listen.png",
+    "on a device or the simulator that pressing 聞く is heard and that the voice and its speed are acceptable",
+    "that speaking on a press and not by itself is what the owner wants",
+    "the new dependency expo-speech in package.json"
+  ],
+  "via": "pull request"
+}

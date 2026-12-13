@@ -3,8 +3,11 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers';
 import { leafState } from './leafState';
 import Practice from './Practice';
+import { speak, stopSpeaking } from './speech';
 import { fonts, palette } from './theme';
 import type { AttemptResult, Phrase } from './storage/types';
+
+jest.mock('./speech');
 
 const phrases: Phrase[] = [
   { id: 'a', native: 'おはよう', target: 'Good morning', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-12-09T00:00:00.000Z' },
@@ -17,6 +20,7 @@ const advance = (ms: number) =>
   });
 
 beforeEach(() => {
+  jest.clearAllMocks();
   jest.useFakeTimers();
 });
 afterEach(() => {
@@ -1279,6 +1283,194 @@ test('a turned phrase still gets the group', async () => {
     await finishExample();
   }
   expect(screen.getByText('一覧に戻る')).toBeTruthy();
+});
+
+// Spec 019: hear the answer.
+const LISTEN = '聞く';
+const listen = () => screen.queryByText(LISTEN);
+const pressListen = () => fireEvent.press(screen.getByText(LISTEN));
+const SENTENCES = ["I'm about to head out.", "I'm about to make a call.", "I'm about to join a meeting.", "I'm about to send it."];
+
+test('聞く comes with the whole answer', async () => {
+  // By time: Nice to meet you has four words, so the answer is whole at 5000 + 800 * 4.
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(listen()).toBeNull();
+  await advance(5000);
+  expect(wordElements().length).toBeGreaterThan(0);
+  expect(marksShown()).toBe(false);
+  expect(listen()).toBeNull();
+  await advance(3199);
+  expect(listen()).toBeNull();
+  await advance(1);
+  expect(marksShown()).toBe(true);
+  expect(listen()).not.toBeNull();
+  expectButton(LISTEN, 'outline');
+  expect(screen.getByRole('button', { name: LISTEN })).toBeTruthy();
+  const order = textOrder();
+  const at = order.indexOf(LISTEN);
+  expect(at).toBeGreaterThan(order.lastIndexOf('you'));
+  expect(at).toBeLessThan(order.indexOf('言えなかった'));
+  expect(at).toBeLessThan(order.indexOf('言えた'));
+});
+
+test('聞く comes with the whole answer, after 答えを見る', async () => {
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(listen()).toBeNull();
+  await reveal();
+  expect(marksShown()).toBe(true);
+  expectButton(LISTEN, 'outline');
+  const order = textOrder();
+  expect(order.indexOf(LISTEN)).toBeGreaterThan(order.lastIndexOf('you'));
+  expect(order.indexOf(LISTEN)).toBeLessThan(order.indexOf('言えなかった'));
+});
+
+test('聞く speaks the answer', async () => {
+  const onMark = jest.fn();
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await reveal();
+  await pressListen();
+  expect(speak).toHaveBeenCalledTimes(1);
+  expect(speak).toHaveBeenLastCalledWith('Good morning', 'en');
+  await pressListen();
+  expect(speak).toHaveBeenCalledTimes(2);
+  expect(speak).toHaveBeenLastCalledWith('Good morning', 'en');
+  expect(screen.getByTestId('answer-card')).toBeTruthy();
+  expect(screen.getByText('言えた')).toBeTruthy();
+  expect(screen.getByText('言えなかった')).toBeTruthy();
+  expect(listen()).not.toBeNull();
+  expect(onMark).not.toHaveBeenCalled();
+});
+
+test('聞く speaks the target as stored', async () => {
+  await render(<Practice phrases={[phraseOf('  Thank  you. ', 'f')]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await reveal();
+  await pressListen();
+  expect(speak).toHaveBeenCalledTimes(1);
+  expect(speak).toHaveBeenCalledWith('  Thank  you. ', 'en');
+});
+
+test('聞く in a group', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[headOut]} onMark={onMark} onClose={jest.fn()} />);
+  // The saying.
+  for (const ms of [0, 8999]) {
+    await advance(ms);
+    expect(inSaying()).toBe(true);
+    expect(listen()).toBeNull();
+  }
+  await advance(1);
+  expect(inSaying()).toBe(false);
+  for (let i = 0; i < 4; i++) {
+    expect(listen()).toBeNull();
+    await advance(5000);
+    expect(wordElements().length).toBeGreaterThan(0);
+    expect(listen()).toBeNull();
+    await reveal();
+    expect(marksShown()).toBe(true);
+    expectButton(LISTEN, 'outline');
+    await pressListen();
+    expect(speak).toHaveBeenCalledTimes(i + 1);
+    expect(speak).toHaveBeenLastCalledWith(SENTENCES[i], 'en');
+    await fireEvent.press(screen.getByText('言えた'));
+    if (i === 0) await settle(() => saves[0].resolve());
+  }
+  expect(screen.getByText('一覧に戻る')).toBeTruthy();
+  expect(listen()).toBeNull();
+});
+
+test('nothing is spoken by itself', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[headOut, nice]} onMark={onMark} onClose={jest.fn()} />);
+  await toFirst();
+  await markAndSave(saves, '言えた');
+  for (let i = 0; i < 3; i++) await finishExample(i === 1 ? '言えなかった' : '言えた');
+  expect(screen.getByText('はじめまして')).toBeTruthy();
+  await advance(6000);
+  await markAndSave(saves, '言えた');
+  expect(screen.getByText('一覧に戻る')).toBeTruthy();
+  expect(onMark).toHaveBeenCalledTimes(2);
+  expect(speak).not.toHaveBeenCalled();
+});
+
+describe('speech stops when the showing changes', () => {
+  const stops = () => (stopSpeaking as jest.Mock).mock.calls.length;
+  const pressing = async (press: () => unknown) => {
+    const before = stops();
+    await press();
+    expect(stops()).toBe(before + 1);
+  };
+
+  test('a mark in a phrase shown alone', async () => {
+    for (const mark of ['言えた', '言えなかった']) {
+      const { onMark } = controlledSaves();
+      const view = await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+      await reveal();
+      await pressListen();
+      await pressing(() => fireEvent.press(screen.getByText(mark)));
+      await view.unmount();
+    }
+  });
+
+  test('a mark in a composition', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[headOut]} onMark={onMark} onClose={jest.fn()} />);
+    await toFirst();
+    await reveal();
+    await pressing(() => fireEvent.press(screen.getByText('言えた')));
+    await settle(() => saves[0].resolve());
+    await reveal();
+    await pressing(() => fireEvent.press(screen.getByText('言えなかった')));
+  });
+
+  test('次へ and もう一度 after a failed save', async () => {
+    for (const button of ['次へ', 'もう一度']) {
+      const { onMark, saves } = controlledSaves();
+      const view = await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+      await settle(() => saves[0].reject(new Error('disk full')));
+      await pressing(() => fireEvent.press(screen.getByText(button)));
+      await view.unmount();
+    }
+  });
+
+  test('やめる and 一覧に戻る', async () => {
+    const onClose = jest.fn();
+    const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={onClose} />);
+    await pressing(() => fireEvent.press(screen.getByText('やめる')));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await view.unmount();
+
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={onClose} />);
+    await markAndSave(saves, '言えた');
+    await pressing(() => fireEvent.press(screen.getByText('一覧に戻る')));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  test('unmounting', async () => {
+    const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+    await reveal();
+    await pressListen();
+    await pressing(() => view.unmount());
+  });
+
+  test('a second press of a mark stops once', async () => {
+    const { onMark } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    const before = stops();
+    await pressTwice(screen.getByText('言えた'));
+    expect(stops()).toBe(before + 1);
+  });
+});
+
+test('the look of 聞く', async () => {
+  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  await reveal();
+  expect(listen()).not.toBeNull();
+  expectEveryTextThemed();
+  expectButton(LISTEN, 'outline');
 });
 
 test('the buttons after a failed save are large enough to press', async () => {

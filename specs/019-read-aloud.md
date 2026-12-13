@@ -1,7 +1,7 @@
 ---
 id: 019
 title: Hear the answer in the system voice
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/019-read-aloud.md
 irreversible: [a new dependency expo-speech]         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [56]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
