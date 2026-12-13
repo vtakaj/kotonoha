@@ -15,7 +15,7 @@ When a work item or a spec has to choose, it chooses by these two, in this order
 
 ## The owner's statement
 
-Stated by the owner in Japanese, in three parts. These are the source; the table below only splits them.
+Stated by the owner in Japanese. These are the source; the table below only splits them.
 
 At the start of the project:
 
@@ -47,47 +47,78 @@ Added in a second round of the same review (the words in brackets say which line
 
 The owner's example of "today's phrases" after a ChatGPT live chat is a two-column table: Japanese, natural English (for example 「聞き取れなかった」 and "I didn't catch that.").
 
+Since then the owner has asked for more, each time on an issue or in a review. Only the first is kept word for word; the others are summaries of what the owner said, with the place where it is recorded.
+
+On how the answer is shown (issue #43):
+
+> 回答の表示の仕方ですが、文節ごとに時間をずらして表示することもできるようにしたい。
+> 単語ごとがいいのか、それとも、区切りで出すのはどっちがいいか、検討が必要だけど。例えば
+> I / can't / tell / how ... と少しずつ表示する　か、
+> I can't tell / how old he is. と2回で表示する。
+> ヒントを与えていくような感じ
+
+- **Practising a pattern (issue #45).** For a phrase built on a pattern such as `I'm about to ~`: say the pattern about three times, compose the original sentence, then compose three sentences with the 「〜」 changed. Saying the pattern moves on by time, and the three changed sentences are prepared and ship with the app
+- **The look (work item 013).** Of the first look the owner said "つまらな過ぎる", then chose among design entries: rounded cards and pill buttons, a leaf with a face, the typeface Zen Maru Gothic, one all-season palette (seasonal palettes later). 「葉を足す」 was hard to understand and became 「フレーズを足す」
+- **Version 1.0 (issue #54).** Version 1.0 is the version for one person: registration, practice and records, with the data on the device only. Users, a backend, sharing, likes and the AI are not in 1.0
+
 ## Requirements
 
-| ID | Requirement (from the statement) | Stage | Status |
+"Version" says where a requirement belongs: 1.0 by the owner's decision (issue #54); 2.0 is the assistant's proposal for everything that needs users or a backend.
+
+| ID | Requirement (from the statement) | Version | Status |
 |---|---|---|---|
-| R-1 | I register the phrases I want to remember | 1 | Thinnest form done: one pair at a time ([spec 001](../specs/001-register-and-list.md)) |
-| R-2 | The native language is shown, and after some seconds the language being learned is shown. If I can say it before that, it is OK | 1 | Done ([spec 002](../specs/002-practice-timed-reveal.md)) |
-| R-3 | The record is saved | 1 | Thinnest form done: could say it or not, per practice ([spec 003](../specs/003-record-attempts.md)) |
-| R-4 | I share a phrase collection | 2 | Not started |
-| R-5 | After a ChatGPT live chat, I register today's phrase collection in the app | 2 | Not started |
-| R-6 | I look at other people's phrase collections and like single phrases | 3 | Not started |
-| R-7 | Hot phrases are shown | 3 | Not started |
-| R-8 | Standard phrases are shown | 3 | Not started |
-| R-9 | I make my own phrase collection from the phrases I liked | 3 (proposed) | Not started. Was in no stage until this document |
-| R-10 | Users register (user accounts) | Not decided | Not started |
-| R-11 | The app is a native app for Android and iPhone | All stages | Not met. The app today is a web app. How: [decision 001](decisions/001-native-app-with-expo.md) |
-| R-12 | A PWA is not acceptable | All stages | Not met. `CLAUDE.md` planned a PWA |
+| R-1 | I register the phrases I want to remember | 1.0 | Done: one pair at a time ([spec 001](../specs/001-register-and-list.md), [009](../specs/009-home-and-register.md)), many at once ([012](../specs/012-paste-in-any-shape.md)) |
+| R-2 | The native language is shown, and after some seconds the language being learned is shown. If I can say it before that, it is OK | 1.0 | Done ([spec 002](../specs/002-practice-timed-reveal.md), [006](../specs/006-practice-flow.md), [010](../specs/010-practice-ten.md)) |
+| R-3 | The record is saved | 1.0 | Done: could say it or not, per practice ([spec 003](../specs/003-record-attempts.md), [005](../specs/005-save-result-feedback.md)); shown as a leaf that turns ([007](../specs/007-leaf-states.md)) |
+| R-4 | I share a phrase collection | 2.0 | Not started |
+| R-5 | After a ChatGPT live chat, I register today's phrase collection in the app | 1.0 | Done by pasting the text of the chat ([spec 012](../specs/012-paste-in-any-shape.md)). There is no phrase collection: the phrases join the one list |
+| R-6 | I look at other people's phrase collections and like single phrases | 2.0 | Not started |
+| R-7 | Hot phrases are shown | 2.0 | Not started |
+| R-8 | Standard phrases are shown | 2.0 | Not started |
+| R-9 | I make my own phrase collection from the phrases I liked | 2.0 | Not started |
+| R-10 | Users register (user accounts) | 2.0 | Not started |
+| R-11 | The app is a native app for Android and iPhone | 1.0 | Partly met. The app is built with Expo ([decision 001](decisions/001-native-app-with-expo.md), [spec 004](../specs/004-rebuild-on-expo.md)) and runs in the iPhone simulator. Not yet on a real iPhone (#62); Android is not built yet (#59) |
+| R-12 | A PWA is not acceptable | 1.0 | Met: there is no web app any more ([spec 004](../specs/004-rebuild-on-expo.md)) |
 | R-13 | ~~AI features: explanations of example sentences~~ | — | Withdrawn by the owner: reading explanations leads to looking up grammar, and the time for output is gone |
-| R-14 | Text-to-speech. The operating system's own feature is enough | Not decided | Not started. Speech-to-text was part of this and was withdrawn by the owner |
-| R-15 | I ask the AI "what do you say in a situation like this?" and register the answer in a phrase collection as it is | Not decided | Not started |
+| R-14 | Text-to-speech. The operating system's own feature is enough | 1.0 | Done: 「聞く」 reads the answer aloud when pressed ([spec 019](../specs/019-read-aloud.md)). Not yet heard on a real device (#62). Speech-to-text was part of this and was withdrawn by the owner |
+| R-15 | I ask the AI "what do you say in a situation like this?" and register the answer in a phrase collection as it is | 2.0 | Not started |
+| R-16 | The answer can appear a piece at a time, each piece a little later, as hints | 1.0 | Done a word at a time ([spec 014](../specs/014-answer-word-by-word.md)). By sense group is not built; the owner left open which is better |
+| R-17 | I practise the pattern a phrase is built on: say it about three times, compose the original sentence, compose three more with the 「〜」 changed | 1.0 | Done for ten patterns that ship with the app ([spec 015](../specs/015-chunk-practice.md)). Patterns whose 「〜」 is not at the end are left for later |
+| R-18 | The look is not boring: rounded shapes, a leaf with a face, Zen Maru Gothic, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
+
+## Version 1.0
+
+The owner's decision is in the statement above. What is left before 1.0 is tracked in issue #54 and the milestone "1.0":
+
+- The app icon and the launch screen (#57)
+- Android: build, run, fix what differs (#59, R-11)
+- The Dependabot alerts (#60)
+- A build on the owner's own iPhone through TestFlight (#62), then the store listing, a privacy policy and the review (#63)
+- Small points the verifier left on tests (#91)
+
+Only the owner can enrol in the Apple Developer Program (needed before TestFlight) and open a Google Play developer account (needed before the Android release).
 
 ## What is not the owner's
 
-These were added while planning and building. They are the assistant's proposals, in use, and none of them was stated by the owner as a requirement.
+These were added while planning and building. They are the assistant's proposals, in use, and none of them was stated by the owner as a requirement. The owner approved each by merging its spec.
 
-- **The three stages.** Stage 1: registration, practice, records, with data on the device only. Stage 2: sharing and registration from outside. Stage 3: likes, hot, standards. The split and the order are a proposal, made before R-10 to R-15 existed. Merging the pull request that adds this document approves them for R-1 to R-9 only; R-10, R-14, and R-15 have no stage yet
-- **A web app (PWA) built with Vite and React.** Chosen while planning. The owner has since ruled it out (R-11, R-12)
-- **"An API for registering from ChatGPT"** (in `CLAUDE.md`). The statement says what the owner wants to do (R-5), not how. An API is one way; pasting the table into the app is another
-- **The order of work items 001 to 003**, and what each one left out
-- **Details fixed in specs**: 5 seconds until the answer appears; the language pair fixed to Japanese and English; newest first in the list
+- **What goes into 2.0.** The owner decided what 1.0 is. Putting R-4, R-6 to R-10 and R-15 into a "2.0", together with seasonal palettes and settings (the number of seconds, the language pair), is a proposal. It replaces the three stages this document used before
+- **Correcting and removing a phrase** ([spec 018](../specs/018-edit-and-delete.md)). Removing a phrase removes its results
+- **Writing all phrases out as text** ([spec 020](../specs/020-export-phrases.md)), so that a lost phone does not lose everything. The paste screen reads the text back. The results are not written out
+- **A practice is ten phrases**, the ones that need it most ([spec 010](../specs/010-practice-ten.md)); a phrase that could not be said comes back in the same practice ([spec 006](../specs/006-practice-flow.md))
+- **The leaf.** A phrase is shown as a leaf with three states that follow the saved results ([spec 007](../specs/007-leaf-states.md)). The owner chose how it looks (R-18); that a record is shown this way was proposed
+- **Details fixed in specs**: 5 seconds until the answer appears; 0.8 seconds between the words of a hint; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
+- **"An API for registering from ChatGPT"** was once planned in `CLAUDE.md`. The statement says what the owner wants to do (R-5), not how; pasting was built
 
 ## Gaps between the statement and the app today
 
-- **The app is a web app; the owner wants native apps and no PWA (R-11, R-12).** Everything built in specs 001 to 003 runs in a browser: the screens (React), saving (IndexedDB), and the end-to-end checks (Playwright). The native apps are built with Expo (React Native): see [decision 001](decisions/001-native-app-with-expo.md), which also says what carries over. The verification in `.koba/verify.sh` and in CI assumes a browser and will have to change with it
-- **There are no users (R-10).** Data stays on one device and belongs to nobody. Sharing and likes (R-4, R-6, R-9) need users, and users need the cloud ([decision 002](decisions/002-cloud-and-costs.md)). So does the second purpose: nothing in the app today involves another person
-- **No requirement says how study companions are found or seen.** The second purpose is stated; R-4 and R-6 to R-9 (sharing, likes, hot, standards) are the requirements closest to it. Whether they are enough is the owner's call
-- **There is no AI and no text-to-speech (R-14, R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
-
+- **Nothing in the app involves another person.** The second purpose (study companions) and R-4, R-6 to R-10 need users, and users need the cloud ([decision 002](decisions/002-cloud-and-costs.md)). All of it is outside 1.0 by the owner's decision
+- **No requirement says how study companions are found or seen.** R-4 and R-6 to R-9 (sharing, likes, hot, standards) are the requirements closest to the second purpose. Whether they are enough is the owner's call
 - **There is no phrase collection.** The statement speaks of collections (R-4, R-5, R-6, R-9). The app has one flat list of phrases. Nothing decides yet what a collection is
-- **Registering many phrases at once** is not possible. R-5 needs it in some form
-- **Left out of specs 001 to 003, and in no requirement**: editing and deleting a phrase, choosing the language pair, choosing which phrases to practise, changing the number of seconds. Whether these are wanted is the owner's call
-- **A failed save of a practice result shows nothing on screen** (found by the verifier during spec 003)
+- **There is no AI (R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
+- **The data is on one device only.** The copy as text (spec 020) is made by hand and holds no results
+- **In no requirement, and not built**: choosing the language pair, choosing which phrases to practise, changing the number of seconds. Whether these are wanted is the owner's call
+- **The end-to-end flows do not run by themselves.** They are off the gate since pull request #82 and run by hand (`npm run e2e:ios`); the points to look at when they run again are in #86
 
 ## How this document changes
 

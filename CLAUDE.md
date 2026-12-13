@@ -4,7 +4,7 @@ An app where you register phrases you want to remember, look at the native-langu
 
 ## Stages
 
-The requirements, and which stage each belongs to, are in [docs/requirements.md](docs/requirements.md). A work item names the requirement it serves.
+The requirements, and which version each belongs to, are in [docs/requirements.md](docs/requirements.md). A work item names the requirement it serves.
 
 1. Registration, practice with delayed reveal, saving of records (data stays on the device only)
 2. Sharing and copying of phrase collections, an API for registering from ChatGPT
