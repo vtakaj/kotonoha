@@ -3,6 +3,7 @@ import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { chunkFor, patternWordCount, splitWords } from './chunks';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
+import { speak, stopSpeaking } from './speech';
 import type { Attempt, AttemptResult, Phrase } from './storage';
 import { fonts, palette } from './theme';
 import { type } from './textStyles';
@@ -67,6 +68,11 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
   const waiting = step === 0;
   const answered = step >= answeredAt;
 
+  const close = () => {
+    stopSpeaking();
+    onClose();
+  };
+
   const showStage = (to: number) => {
     busy.current = false;
     setStage(to);
@@ -76,6 +82,8 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
     setSave('none');
     setResult(null);
   };
+
+  useEffect(() => () => stopSpeaking(), []);
 
   useEffect(() => {
     if (!saying) return;
@@ -138,7 +146,7 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
             <Text style={styles.endHeading}>今日も口に出した。</Text>
           )}
         </ScrollView>
-        <Button kind="primary" label="一覧に戻る" onPress={onClose} />
+        <Button kind="primary" label="一覧に戻る" onPress={close} />
       </View>
     );
   }
@@ -166,16 +174,19 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
   const markExample = () => {
     if (handled.current === showKey) return;
     handled.current = showKey;
+    stopSpeaking();
     if (stage < 4) showStage(stage + 1);
     else advance(pending ?? 'ok');
   };
   const skipSave = () => {
     if (handled.current === showKey) return;
     handled.current = showKey;
+    stopSpeaking();
     afterFirst(result ?? 'ok');
   };
   const startSave = (r: AttemptResult) => {
     busy.current = true;
+    stopSpeaking();
     setResult(r);
     setSave('saving');
     Promise.resolve()
@@ -203,7 +214,7 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
       <View style={styles.pill}>
         <Text style={type.body}>{`残り ${queue.length}`}</Text>
       </View>
-      <Button kind="outline" label="やめる" accessibilityLabel="やめる" onPress={onClose} style={styles.quit} />
+      <Button kind="outline" label="やめる" accessibilityLabel="やめる" onPress={close} style={styles.quit} />
     </View>
   );
   const strip = grouped ? (
@@ -294,6 +305,14 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
             style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
           />
         </View>
+      ) : null}
+      {answered && showing ? (
+        <Button
+          kind="outline"
+          label="聞く"
+          accessibilityLabel="聞く"
+          onPress={() => speak(showing.target, grouped && stage >= 2 ? 'en' : phrase.targetLang)}
+        />
       ) : null}
       <View style={styles.bottom}>
         {!answered ? <Button kind="primary" label="答えを見る" onPress={() => setStep(answeredAt)} /> : null}
