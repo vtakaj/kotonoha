@@ -1,0 +1,10 @@
+{
+  "spec": "018",
+  "verdict": "pass",
+  "head": "5b3de7a1c4bcdb4d40070c05483d07dc6157d781",
+  "at": "2026-12-13T10:24:00Z",
+  "follow_ups": [
+    "AC-4 in `src/storage/phraseRepository.test.ts` (\"an unknown phrase is refused\"): assert the error message (`unknown phrase`) rather than any error, so an unrelated exception cannot pass the test.",
+    "AC-2 in `src/storage/phraseRepository.test.ts` (\"a removed phrase takes its results with it\"): match the setup in the criterion (two phrases with two results each), or give the third phrase results too, so the test checks what the criterion describes."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "spec": "018",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T10:16:31.440Z",
+  "duration_ms": 349947,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/018-edit-and-delete",
+  "head": "5b3de7a1c4bcdb4d40070c05483d07dc6157d781",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/edit.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/storage/phraseRepository.test.ts",
+    "src/storage/phraseRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
