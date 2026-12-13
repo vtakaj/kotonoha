@@ -1,0 +1,165 @@
+{
+  "spec": "016",
+  "exit_code": 0,
+  "wall_ms": 1169175,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "duration_api_ms": 176476,
+  "stop_reason": "end_turn",
+  "session_id": "4defafb2-e00e-4225-aab0-13735b04b8c0",
+  "total_cost_usd": 1.4472145000000003,
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 59670,
+    "cache_read_input_tokens": 559248,
+    "output_tokens": 5410,
+    "output_tokens_details": {
+      "thinking_tokens": 123
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 59670,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 50,
+      "outputTokens": 12296,
+      "cacheReadInputTokens": 818293,
+      "cacheCreationInputTokens": 97641,
+      "webSearchRequests": 0,
+      "costUSD": 1.0769936,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2338,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 26,
+      "outputTokens": 6734,
+      "cacheReadInputTokens": 879189,
+      "cacheCreationInputTokens": 85964,
+      "webSearchRequests": 0,
+      "costUSD": 0.37022089999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1467,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01YNt68PQ6iZjMytBcrZfjGH",
+      "tool_input": {
+        "command": "B=$(git merge-base origin/main HEAD); git show $B:src/Practice.test.tsx | grep -o \"^test('[^']*'\" | sort > $TMPDIR/before; grep -o \"^test('[^']*'\" src/Practice.test.tsx | sort > $TMPDIR/after; echo lost:; comm -23 $TMPDIR/before $TMPDIR/after; echo added:; comm -13 $TMPDIR/before $TMPDIR/after; git diff --name-only $B"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WjnKEKSj3D6fhwXKBHmTWq",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/016; cat .koba/evidence/016/verify.log .koba/evidence/016/result.json; git diff HEAD~1 HEAD; B=$(git merge-base origin/main HEAD); echo base $B; git diff --name-only $B; git diff --name-only $B -- . ':!src/Practice.test.tsx' ':!src/Practice.tsx' ':!.koba/**' ':!specs/**' ':!work-items/**'; echo ---; git show $B:src/Practice.test.tsx | grep -o \"^test('[^']*'\" | sort > $TMPDIR/before; grep -o \"^test('[^']*'\" src/Practice.test.tsx | sort > $TMPDIR/after; echo lost:; comm -23 $TMPDIR/before $TMPDIR/after; echo new:; comm -13 $TMPDIR/before $TMPDIR/after"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01GmDYACWErHGepN3Dn3ihXb",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/016; git show 8f5554a:src/Practice.test.tsx | sed -n 905,960p; echo ======; grep -n \"const toFirst\\|const finishFirst\\|const finishExample\\|const inSaying\\|const wordElements\\|const advance\\|const reveal\\|const marksShown\\|const SAY\\|const PATTERN\\|const headOut\\|const controlledSaves\\|const settle\\|const kinds\" src/Practice.test.tsx"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PynuC2hY3aUEb1k2SL5SWq",
+      "tool_input": {
+        "command": "git -C ~/projects/kotonoha.koba/016 show 8f5554a:src/Practice.test.tsx > /private/tmp/claude-502/~-projects-kotonoha-koba-016/4defafb2-e00e-4225-aab0-13735b04b8c0/scratchpad/base.tsx; grep -n \"const toFirst\\|const finishFirst\\|const finishExample\\|const inSaying\\|const wordElements\\|const advance\\|const reveal\\|const marksShown\\|const SAY\\|const PATTERN\\|const headOut\\|controlledSaves =\\|function controlledSaves\\|const settle\\|const kinds\\|function \" ~/projects/kotonoha.koba/016/src/Practice.test.tsx | head -50"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 15,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2703,
+  "type": "result",
+  "duration_ms": 1166728,
+  "uuid": "23be09a4-04e5-4d62-a6b3-de1763044d5e",
+  "ttft_stream_ms": 2000,
+  "time_to_request_ms": 43,
+  "time_to_request_phases_ms": {
+    "other": 6,
+    "system_prompt": 6,
+    "resume_other": 0,
+    "process_user_input": 0,
+    "input_command": 9,
+    "input_hooks": 0,
+    "transcript_persist": 6,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
+    "message_prep": 2,
+    "model_config_wait": 1,
+    "autocompact": 0,
+    "query_setup": 0,
+    "model_gates": 1,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 0,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 66,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 2000,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
