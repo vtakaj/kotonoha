@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-13T14:54:45.108Z",
-  "duration_ms": 6779,
+  "started_at": "2026-12-13T14:56:41.885Z",
+  "duration_ms": 7184,
   "koba": {
     "version": "0.10.2",
     "rev": "v0.10.2"
   },
   "branch": "koba/023-icon-and-launch",
-  "head": "5d8585aa9f2c521f0cea326fd6fbe7c71e0251a5",
+  "head": "7dd08e18904f5c93f90affcdbfdc616fe0676400",
   "uncommitted": [],
   "changed_files": [
     ".koba/log/2026-12-13-04.md",
