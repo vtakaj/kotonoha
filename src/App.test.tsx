@@ -1337,54 +1337,65 @@ test('書き出す ends the list', async () => {
 test('書き出す hands the text to the share sheet', async () => {
   const share = jest.spyOn(Share, 'share').mockResolvedValueOnce({ action: Share.sharedAction, activityType: undefined });
   share.mockResolvedValueOnce({ action: Share.dismissedAction, activityType: undefined });
-  await twoPhrases();
-  const message = exportText(shownPhrases);
-  for (let i = 1; i <= 2; i++) {
-    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-    expect(share).toHaveBeenCalledTimes(i);
-    expect(share).toHaveBeenLastCalledWith({ message });
-    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-    expect(screen.getByText('ありがとう')).toBeTruthy();
-    expect(screen.getByText('Good morning')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
-    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  try {
+    await twoPhrases();
+    const message = exportText(shownPhrases);
+    for (let i = 1; i <= 2; i++) {
+      await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+      expect(share).toHaveBeenCalledTimes(i);
+      expect(share).toHaveBeenLastCalledWith({ message });
+      expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+      expect(screen.getByText('ありがとう')).toBeTruthy();
+      expect(screen.getByText('Thank you')).toBeTruthy();
+      expect(screen.getByText('おはよう')).toBeTruthy();
+      expect(screen.getByText('Good morning')).toBeTruthy();
+      expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
+      expect(screen.queryByText('書き出せませんでした')).toBeNull();
+    }
+  } finally {
+    share.mockRestore();
   }
-  share.mockRestore();
 });
 
 test('a failed share', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
-  await twoPhrases();
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
-  const order = treeOrder();
-  expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
-  let finish!: () => void;
-  share.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
-      }),
-  );
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  expect(share).toHaveBeenCalledTimes(2);
-  expect(screen.queryByText('書き出せませんでした')).toBeNull();
-  await act(async () => {
-    finish();
-  });
-  expect(screen.queryByText('書き出せませんでした')).toBeNull();
-  share.mockRestore();
+  try {
+    await twoPhrases();
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
+    const order = treeOrder();
+    expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
+    let finish!: () => void;
+    share.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
+        }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    expect(share).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+    await act(async () => {
+      finish();
+    });
+    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  } finally {
+    share.mockRestore();
+  }
 });
 
 test('the look of 書き出す', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
-  await twoPhrases();
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  await screen.findByText('書き出せませんでした');
-  expectEveryTextThemed();
-  expectButton('書き出す', 'outline');
-  expectText('書き出せませんでした', 'textSoft', 'body');
-  share.mockRestore();
+  try {
+    await twoPhrases();
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    await screen.findByText('書き出せませんでした');
+    expectEveryTextThemed();
+    expectButton('書き出す', 'outline');
+    expectText('書き出せませんでした', 'textSoft', 'body');
+  } finally {
+    share.mockRestore();
+  }
 });
 
 async function addPhraseAndPractice() {
