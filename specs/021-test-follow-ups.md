@@ -38,7 +38,7 @@ Words are used as in the earlier specs: the phases of a showing (waiting, hintin
 | AC-13 | No test is added, removed or renamed: no line that starts a test (`test(` or `test.each`, indented or not; the test files use no other form) is added or removed under `src/` | `git diff -G "^[[:space:]]*test[.(]" --name-only origin/main...HEAD -- src` prints nothing |
 | AC-14 | The checks pass and the number of tests is unchanged: 205 | `npm run test` passes and its summary line reads `Tests:       205 passed, 205 total`; `.koba/verify.sh` passes |
 | AC-15 | "書き出す hands the text to the share sheet" covers the four sentences of AC-10 of spec 020: after each of the two shares it also asserts that 「おはよう」 and `Thank you` are shown, next to the existing assertions of 「ありがとう」 and `Good morning` | `src/App.test.tsx`: "書き出す hands the text to the share sheet" |
-| AC-16 | The three tests that replace `Share.share` ("書き出す hands the text to the share sheet", "a failed share", and the test after it that calls `jest.spyOn(Share, 'share')`) give it back when an assertion fails too: the spy is restored in a `finally` block of the test or in an `afterEach` of the file, not by a last statement that a failure would skip. An `afterEach` that restores it does not restore or reset any other mock of the file | Read `src/App.test.tsx`: no `share.mockRestore()` stands as a plain last statement of those tests. `npm run test` passes |
+| AC-16 | The three tests that replace `Share.share` ("書き出す hands the text to the share sheet", "a failed share", and the test after it that calls `jest.spyOn(Share, 'share')`) give it back when an assertion fails too: the spy is restored in a `finally` block of the test or in an `afterEach` of the file, not by a last statement that a failure would skip. An `afterEach` that restores it does not restore or reset any other mock of the file | `git grep -n "^  share.mockRestore();" -- src/App.test.tsx` prints nothing (a restore at the two-space indent of a test body is a plain statement; inside `finally` it is indented further). The verifier reads the three tests and any changed `afterEach`. `npm run test` passes |
 
 ## Notes
 
@@ -54,6 +54,7 @@ Words are used as in the earlier specs: the phases of a showing (waiting, hintin
 - `human_check` is empty: a `testID` is not shown, and everything else is in tests
 - `issues: [48, 52, 66, 70, 78, 81, 85]`: merging the pull request of the work closes the seven issues. Their points go as follows
   - Done here: #48 point 1 (AC-1); #52 points 2, 3, 4 (AC-2 to AC-5); #66 point 2 (AC-6); #78 both (AC-7, AC-8); #81 both (AC-9 to AC-11); #85 both (AC-15, AC-16)
+  - Done earlier, in pull request #72 (spec 016): #70 points 1, 2 and 4, already ticked in the issue
   - Moved to issue #86, because the E2E flows are off the gate (#82): #48 point 2, #52 point 1, #70 point 3
   - Closed without work: #66 point 1 (`expectNoTimerLeft`). The issue offered two ways, and the second is already there: the comment above the helper says why one millisecond passes before the count is read (zero-delay timers of the test library itself)
 - The helper keeps its name and gains `.testutil` (proposal of this spec; the issue gave it as one of two examples). A folder such as `src/__tests__/` would also do; the suffix keeps the two imports one word away from what they were
