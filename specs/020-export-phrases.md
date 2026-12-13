@@ -1,7 +1,7 @@
 ---
 id: 020
 title: Write all phrases out as text
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/020-export-phrases.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [58]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
