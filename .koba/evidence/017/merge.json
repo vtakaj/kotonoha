@@ -1,0 +1,19 @@
+{
+  "spec": "017",
+  "branch": "koba/017-chunk-test-assertions",
+  "at": "2026-12-13T08:28:32.711Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

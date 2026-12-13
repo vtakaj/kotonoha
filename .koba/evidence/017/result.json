@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-13T08:16:51.048Z",
-  "duration_ms": 304135,
+  "started_at": "2026-12-13T08:23:06.158Z",
+  "duration_ms": 326287,
   "koba": {
     "version": "0.10.2",
     "rev": "v0.10.2"
   },
   "branch": "koba/017-chunk-test-assertions",
-  "head": "cf01c9db60a62bbb70e45b71675a5a3562455e87",
+  "head": "b3e3d979a0793862ee116e0c7e768711be6f2800",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.test.tsx"
