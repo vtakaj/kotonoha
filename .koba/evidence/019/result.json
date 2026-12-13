@@ -1,0 +1,38 @@
+{
+  "spec": "019",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T11:12:24.510Z",
+  "duration_ms": 381279,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/019-read-aloud",
+  "head": "38eebfec1fac34cf87c7823e1314720150b583c9",
+  "uncommitted": [],
+  "changed_files": [
+    ".koba/log/2026-12-13-02.md",
+    "e2e/listen.yaml",
+    "package-lock.json",
+    "package.json",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/speech.test.ts",
+    "src/speech.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

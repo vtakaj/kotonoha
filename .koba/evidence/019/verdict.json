@@ -1,0 +1,10 @@
+{
+  "spec": "019",
+  "verdict": "pass",
+  "head": "38eebfec1fac34cf87c7823e1314720150b583c9",
+  "at": "2026-12-13T11:22:00Z",
+  "follow_ups": [
+    "AC-5 test \"聞く comes with the whole answer\" in `src/Practice.test.tsx` checks the button's position against the last answer word, not the `answer-card` testID the criterion names; it should check against `answer-card`.",
+    "AC-3 test \"an error of the library is swallowed\" in `src/speech.test.ts` does not actually catch an unhandled rejection from a rejected `stop()`; it should add a check that would fail if one happened."
+  ]
+}
