@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { exportText } from './exportText';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
@@ -38,6 +39,16 @@ export default function App() {
   const [asking, setAsking] = useState(false);
   const [removeFailed, setRemoveFailed] = useState(false);
   const editBusy = useRef(false);
+  const [exportFailed, setExportFailed] = useState(false);
+
+  const exportAll = async () => {
+    setExportFailed(false);
+    try {
+      await Share.share({ message: exportText(phrases) });
+    } catch {
+      setExportFailed(true);
+    }
+  };
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -402,6 +413,12 @@ export default function App() {
                 <Button kind="outline" label="直す" accessibilityLabel="直す" onPress={() => openEdit(p)} />
               </View>
             ))}
+            {phrases.length > 0 ? (
+              <>
+                <Button kind="outline" label="書き出す" accessibilityLabel="書き出す" onPress={() => void exportAll()} />
+                {exportFailed ? <Text style={type.soft}>書き出せませんでした</Text> : null}
+              </>
+            ) : null}
           </ScrollView>
           <View style={styles.bottom}>
             <Button kind="secondary" label="フレーズを足す" onPress={openRegister} style={styles.bottomButton} />

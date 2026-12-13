@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { ScrollView } from 'react-native';
+import { ScrollView, Share } from 'react-native';
 import App from './App';
+import { exportText } from './exportText';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers';
 import { palette } from './theme';
 
@@ -1297,6 +1298,90 @@ test('the look of フレーズを直す', async () => {
   expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
   expectText('消さない', 'ground', 'heavy');
   expectText('消す', 'text', 'heavy');
+});
+
+const shownPhrases = [
+  { native: 'ありがとう', target: 'Thank you' },
+  { native: 'おはよう', target: 'Good morning' },
+];
+
+test('書き出す ends the list', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  expect(screen.queryByText('書き出す')).toBeNull();
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  setClock(1);
+  await addPhrase('ありがとう', 'Thank you');
+  await screen.findByText('Thank you');
+  expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+  const button = screen.getByRole('button', { name: '書き出す' });
+  type Node = { type: unknown; parent: Node | null };
+  let inScroll = false;
+  for (let n = (button as unknown as Node).parent; n; n = n.parent) {
+    if (n.type === ScrollView || n.type === 'RCTScrollView') inScroll = true;
+  }
+  expect(inScroll).toBe(true);
+  for (const card of screen.getAllByTestId('phrase-card')) {
+    expect(within(card).queryByRole('button', { name: '書き出す' })).toBeNull();
+  }
+  const order = treeOrder();
+  expect(order.indexOf('書き出す')).toBeGreaterThan(order.lastIndexOf('直す'));
+  expect(order.indexOf('フレーズを足す')).toBeGreaterThan(order.indexOf('書き出す'));
+  expectButton('書き出す', 'outline');
+});
+
+test('書き出す hands the text to the share sheet', async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValueOnce({ action: Share.sharedAction, activityType: undefined });
+  share.mockResolvedValueOnce({ action: Share.dismissedAction, activityType: undefined });
+  await twoPhrases();
+  const message = exportText(shownPhrases);
+  for (let i = 1; i <= 2; i++) {
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    expect(share).toHaveBeenCalledTimes(i);
+    expect(share).toHaveBeenLastCalledWith({ message });
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+    expect(screen.getByText('ありがとう')).toBeTruthy();
+    expect(screen.getByText('Good morning')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
+    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  }
+  share.mockRestore();
+});
+
+test('a failed share', async () => {
+  const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
+  await twoPhrases();
+  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+  expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
+  const order = treeOrder();
+  expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
+  let finish!: () => void;
+  share.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
+      }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+  expect(share).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  await act(async () => {
+    finish();
+  });
+  expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  share.mockRestore();
+});
+
+test('the look of 書き出す', async () => {
+  const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
+  await twoPhrases();
+  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+  await screen.findByText('書き出せませんでした');
+  expectEveryTextThemed();
+  expectButton('書き出す', 'outline');
+  expectText('書き出せませんでした', 'textSoft', 'body');
+  share.mockRestore();
 });
 
 async function addPhraseAndPractice() {
