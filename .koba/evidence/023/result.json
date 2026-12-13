@@ -1,0 +1,44 @@
+{
+  "spec": "023",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T14:56:41.885Z",
+  "duration_ms": 7184,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/023-icon-and-launch",
+  "head": "7dd08e18904f5c93f90affcdbfdc616fe0676400",
+  "uncommitted": [],
+  "changed_files": [
+    ".koba/log/2026-12-13-04.md",
+    "app.json",
+    "assets/android-icon-background.png",
+    "assets/android-icon-foreground.png",
+    "assets/android-icon-monochrome.png",
+    "assets/icon.png",
+    "assets/splash-icon.png",
+    "package-lock.json",
+    "package.json",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}
