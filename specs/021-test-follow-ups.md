@@ -1,7 +1,7 @@
 ---
 id: 021
 title: Tests — the points the verifier left on specs 012 to 020
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/021-test-follow-ups.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [48, 52, 66, 70, 78, 81, 85]   # numbers of the issues this spec resolves. The pull request closes them when it is merged
