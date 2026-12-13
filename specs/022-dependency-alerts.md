@@ -1,7 +1,7 @@
 ---
 id: 022
 title: Dependencies — clear the seven alerts on glob, minimatch and css-what
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/022-dependency-alerts.md
 irreversible: [dependencies]   # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [60]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
