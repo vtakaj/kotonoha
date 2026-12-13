@@ -1,0 +1,24 @@
+{
+  "spec": "024",
+  "branch": "koba/024-test-follow-ups",
+  "at": "2026-12-13T15:16:04.613Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}
