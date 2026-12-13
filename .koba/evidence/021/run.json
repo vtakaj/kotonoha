@@ -1,0 +1,145 @@
+{
+  "spec": "021",
+  "exit_code": 0,
+  "wall_ms": 189285,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "duration_api_ms": 153399,
+  "stop_reason": "end_turn",
+  "session_id": "fc04a216-e47a-41df-9c3a-5ccffec81129",
+  "total_cost_usd": 1.1805046,
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 40799,
+    "cache_read_input_tokens": 743151,
+    "output_tokens": 6400,
+    "output_tokens_details": {
+      "thinking_tokens": 272
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 40799,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 46,
+      "outputTokens": 12946,
+      "cacheReadInputTokens": 946783,
+      "cacheCreationInputTokens": 75585,
+      "webSearchRequests": 0,
+      "costUSD": 0.9487825999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2360,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 22,
+      "outputTokens": 4583,
+      "cacheReadInputTokens": 484005,
+      "cacheCreationInputTokens": 54979,
+      "webSearchRequests": 0,
+      "costUSD": 0.23172199999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 280,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01QtRhkaTMfPeFQ3Hg5d1dh2",
+      "tool_input": {
+        "command": "S=/private/tmp/claude-502/~-projects-kotonoha-koba-021/fc04a216-e47a-41df-9c3a-5ccffec81129/scratchpad/copy; mkdir -p $S; cd ~/projects/kotonoha.koba/021; git archive HEAD | tar -x -C $S; ln -s ~/projects/kotonoha.koba/021/node_modules $S/node_modules; cd $S; sed -i '' 's/Promise.resolve(run()).catch(() => {});/Promise.resolve(run());/' src/speech.ts; grep -n \"Promise.resolve\" src/speech.ts; npx jest src/speech.test.ts 2>&1 | tail -40",
+        "timeout": 180000
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 16,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 1494,
+  "type": "result",
+  "duration_ms": 186624,
+  "uuid": "794c11f7-5e4e-4438-81ff-b52a868d31a9",
+  "ttft_stream_ms": 1050,
+  "time_to_request_ms": 48,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 4,
+    "resume_other": 0,
+    "process_user_input": 0,
+    "input_command": 9,
+    "input_hooks": 0,
+    "transcript_persist": 11,
+    "tool_pool_refresh": 1,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 52,
+  "time_to_request_major_faults": 228,
+  "first_content_frame_ms": 1051,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

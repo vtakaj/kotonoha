@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { ScrollView, Share } from 'react-native';
+import { processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { exportText } from './exportText';
-import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers';
+import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { palette } from './theme';
 
 // A stand-in that shows which style the app asks for.
@@ -763,7 +763,7 @@ test('back to the text, and closing', async () => {
   await previewOf(THREE);
   await fireEvent.press(screen.getByText('貼り直す'));
   expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
-  expect(screen.queryByText('読み取りました')).toBeNull();
+  expect(screen.queryByText(/読み取りました/)).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
@@ -806,6 +806,9 @@ test('the top screen has the new look', async () => {
   const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
   expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
+  // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
+  const turned = { type: 0, payload: processColor(palette.leafTurned) };
+  expect(propsUnder('leaf-mark').map((p) => p.fill)).toContainEqual(turned);
   expect(screen.queryByLabelText('色づいた')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
@@ -1334,54 +1337,65 @@ test('書き出す ends the list', async () => {
 test('書き出す hands the text to the share sheet', async () => {
   const share = jest.spyOn(Share, 'share').mockResolvedValueOnce({ action: Share.sharedAction, activityType: undefined });
   share.mockResolvedValueOnce({ action: Share.dismissedAction, activityType: undefined });
-  await twoPhrases();
-  const message = exportText(shownPhrases);
-  for (let i = 1; i <= 2; i++) {
-    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-    expect(share).toHaveBeenCalledTimes(i);
-    expect(share).toHaveBeenLastCalledWith({ message });
-    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-    expect(screen.getByText('ありがとう')).toBeTruthy();
-    expect(screen.getByText('Good morning')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
-    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  try {
+    await twoPhrases();
+    const message = exportText(shownPhrases);
+    for (let i = 1; i <= 2; i++) {
+      await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+      expect(share).toHaveBeenCalledTimes(i);
+      expect(share).toHaveBeenLastCalledWith({ message });
+      expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+      expect(screen.getByText('ありがとう')).toBeTruthy();
+      expect(screen.getByText('Thank you')).toBeTruthy();
+      expect(screen.getByText('おはよう')).toBeTruthy();
+      expect(screen.getByText('Good morning')).toBeTruthy();
+      expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
+      expect(screen.queryByText('書き出せませんでした')).toBeNull();
+    }
+  } finally {
+    share.mockRestore();
   }
-  share.mockRestore();
 });
 
 test('a failed share', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
-  await twoPhrases();
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
-  const order = treeOrder();
-  expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
-  let finish!: () => void;
-  share.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
-      }),
-  );
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  expect(share).toHaveBeenCalledTimes(2);
-  expect(screen.queryByText('書き出せませんでした')).toBeNull();
-  await act(async () => {
-    finish();
-  });
-  expect(screen.queryByText('書き出せませんでした')).toBeNull();
-  share.mockRestore();
+  try {
+    await twoPhrases();
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
+    const order = treeOrder();
+    expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
+    let finish!: () => void;
+    share.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
+        }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    expect(share).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+    await act(async () => {
+      finish();
+    });
+    expect(screen.queryByText('書き出せませんでした')).toBeNull();
+  } finally {
+    share.mockRestore();
+  }
 });
 
 test('the look of 書き出す', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
-  await twoPhrases();
-  await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-  await screen.findByText('書き出せませんでした');
-  expectEveryTextThemed();
-  expectButton('書き出す', 'outline');
-  expectText('書き出せませんでした', 'textSoft', 'body');
-  share.mockRestore();
+  try {
+    await twoPhrases();
+    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
+    await screen.findByText('書き出せませんでした');
+    expectEveryTextThemed();
+    expectButton('書き出す', 'outline');
+    expectText('書き出せませんでした', 'textSoft', 'body');
+  } finally {
+    share.mockRestore();
+  }
 });
 
 async function addPhraseAndPractice() {
