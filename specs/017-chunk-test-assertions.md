@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Chunk practice — two assertions the verifier asked for
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/017-chunk-test-assertions.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [73]             # numbers of the issues this spec resolves. The pull request closes them when it is merged

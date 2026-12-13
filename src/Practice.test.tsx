@@ -893,6 +893,9 @@ test('the pattern stays in view', async () => {
     expectView(composition);
     await advance(5000);
     expect(wordElements().length).toBeGreaterThan(0);
+    expect(screen.queryByText('言えた')).toBeNull();
+    expect(screen.queryByText('言えなかった')).toBeNull();
+    expect(screen.getByText('答えを見る')).toBeTruthy();
     expectView(composition);
     await reveal();
     expect(marksShown()).toBe(true);
@@ -1269,6 +1272,7 @@ test('a turned phrase still gets the group', async () => {
   await toFirst();
   expect(inSaying()).toBe(false);
   expect(screen.getByTestId('leaf-turned')).toBeTruthy();
+  expect(screen.getByText('ちょうど出かけるところです')).toBeTruthy();
   await finishFirst(saves);
   for (const native of EXAMPLES) {
     expect(screen.getByText(native)).toBeTruthy();
