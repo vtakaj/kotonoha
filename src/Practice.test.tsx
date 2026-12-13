@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers';
+import { leafState } from './leafState';
 import Practice from './Practice';
 import { fonts, palette } from './theme';
 import type { AttemptResult, Phrase } from './storage/types';
@@ -875,31 +876,36 @@ test('the pattern stays in view', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[headOut]} onMark={onMark} onClose={jest.fn()} />);
   await toFirst();
-  const expectChip = () => {
+  const expectView = (composition: number) => {
     const chip = screen.getByTestId('pattern-chip');
     expect(within(chip).getByText('型')).toBeTruthy();
     expect(within(chip).getByText(PATTERN)).toBeTruthy();
+    if (composition === 1) {
+      expect(screen.queryByText('「〜」を替えて')).toBeNull();
+      expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+    } else {
+      expect(screen.getByText('「〜」を替えて')).toBeTruthy();
+      expect(screen.queryByTestId(/^leaf-/)).toBeNull();
+    }
   };
-  expectChip();
-  expect(screen.queryByText('「〜」を替えて')).toBeNull();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  await advance(5000);
-  expectChip();
-  await reveal();
-  expectChip();
+  // Waiting, hinting, answered.
+  const phasesOf = async (composition: number) => {
+    expectView(composition);
+    await advance(5000);
+    expect(wordElements().length).toBeGreaterThan(0);
+    expectView(composition);
+    await reveal();
+    expect(marksShown()).toBe(true);
+    expectView(composition);
+  };
+  await phasesOf(1);
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[0].resolve());
-  // Composition 2, in the three phases.
-  expect(screen.getByText('「〜」を替えて')).toBeTruthy();
-  expect(screen.queryByTestId(/^leaf-/)).toBeNull();
-  expectChip();
-  await advance(5000);
-  expectChip();
-  expect(screen.getByText('「〜」を替えて')).toBeTruthy();
-  await reveal();
-  expectChip();
-  expect(screen.getByText('「〜」を替えて')).toBeTruthy();
-  expect(screen.queryByTestId(/^leaf-/)).toBeNull();
+  for (const composition of [2, 3, 4]) {
+    await phasesOf(composition);
+    await fireEvent.press(screen.getByText('言えた'));
+  }
+  expect(screen.getByText('一覧に戻る')).toBeTruthy();
 });
 
 test('a composition shows its answer like any phrase', async () => {
@@ -928,8 +934,16 @@ test('a composition shows its answer like any phrase', async () => {
   expect(marksShown()).toBe(false);
   await advance(1);
   expect(marksShown()).toBe(true);
-  // 答えを見る shows the whole answer and the marks at once, in a composition 1 and in a composition 2.
-  await fireEvent.press(screen.getByText('言えた'));
+});
+
+test('the whole answer at once in composition 2', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[headOut]} onMark={onMark} onClose={jest.fn()} />);
+  await toFirst();
+  await finishFirst(saves);
+  expect(screen.getByText('ちょうど電話するところです')).toBeTruthy();
+  expect(wordElements()).toHaveLength(0);
+  expect(screen.getByText('答えを見る')).toBeTruthy();
   await reveal();
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown', 'shown', 'shown'));
   expect(marksShown()).toBe(true);
@@ -1205,6 +1219,62 @@ test('an example equal to the phrase', async () => {
   expect(wordElements()).toHaveLength(0);
   await advance(1);
   expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden', 'hidden'));
+});
+
+const EXAMPLES = ['ちょうど電話するところです', 'ちょうど会議に入るところです', 'ちょうどそれを送るところです'];
+
+test('two phrases with one pattern each get the group', async () => {
+  const leave: Phrase = { ...headOut, id: 'l', native: 'ちょうど帰るところです', target: "I'm about to leave." };
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[headOut, leave]} onMark={onMark} onClose={jest.fn()} />);
+  expect(screen.getByText(SAY)).toBeTruthy();
+  await toFirst();
+  expect(screen.getByText('ちょうど出かけるところです')).toBeTruthy();
+  await finishFirst(saves);
+  for (const native of EXAMPLES) {
+    expect(screen.getByText(native)).toBeTruthy();
+    await finishExample();
+  }
+  // The second phrase starts with the saying again.
+  expect(inSaying()).toBe(true);
+  expect(screen.getByText(SAY)).toBeTruthy();
+  expect(screen.getByText('残り 1')).toBeTruthy();
+  await advance(8999);
+  expect(inSaying()).toBe(true);
+  await advance(1);
+  expect(inSaying()).toBe(false);
+  expect(screen.getByText('ちょうど帰るところです')).toBeTruthy();
+  await finishFirst(saves);
+  for (const native of EXAMPLES) {
+    expect(screen.getByText(native)).toBeTruthy();
+    await finishExample();
+  }
+  expect(screen.getByText('一覧に戻る')).toBeTruthy();
+  expect(onMark).toHaveBeenCalledTimes(2);
+  expect(onMark).toHaveBeenNthCalledWith(1, 'h', 'ok');
+  expect(onMark).toHaveBeenNthCalledWith(2, 'l', 'ok');
+});
+
+test('a turned phrase still gets the group', async () => {
+  const day = (d: number) => new Date(2026, 5, d, 12).toISOString();
+  const attempts = [
+    { id: '1', phraseId: 'h', result: 'ok' as const, at: day(1) },
+    { id: '2', phraseId: 'h', result: 'ok' as const, at: day(2) },
+  ];
+  expect(leafState(attempts)).toBe('turned');
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[headOut]} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
+  expect(screen.getByText(SAY)).toBeTruthy();
+  expect(inSaying()).toBe(true);
+  await toFirst();
+  expect(inSaying()).toBe(false);
+  expect(screen.getByTestId('leaf-turned')).toBeTruthy();
+  await finishFirst(saves);
+  for (const native of EXAMPLES) {
+    expect(screen.getByText(native)).toBeTruthy();
+    await finishExample();
+  }
+  expect(screen.getByText('一覧に戻る')).toBeTruthy();
 });
 
 test('the buttons after a failed save are large enough to press', async () => {

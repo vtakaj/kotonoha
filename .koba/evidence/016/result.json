@@ -1,0 +1,22 @@
+{
+  "spec": "016",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T00:44:05.115Z",
+  "duration_ms": 341936,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/016-chunk-practice-tests",
+  "head": "b93e4c56e08b23ccf2e58e74aad35698e27d3aec",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
