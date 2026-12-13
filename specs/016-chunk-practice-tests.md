@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Chunk practice — tests for two decisions and two weak tests
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/016-chunk-practice-tests.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: []               # numbers of the issues this spec resolves. The pull request closes them when it is merged
