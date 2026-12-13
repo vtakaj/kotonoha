@@ -16,15 +16,15 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 - The native projects (`ios/`, `android/`) are generated from `app.json` with `expo prebuild` and are not kept in git. Do not edit them by hand; change `app.json` or add a config plugin
 - Unit tests use Jest with `jest-expo` and React Native Testing Library (`src/**/*.test.ts(x)`). `render` is async: `await render(...)`
 - `fireEvent` ignores, without a warning, an element that is no longer mounted. A test that presses a button twice, where the first press removes the button, checks nothing with the second press: call the press handler twice inside one `act`, before the re-render (`src/Practice.test.tsx`, "asks for one save per mark"; record 2026-12-11-01)
-- E2E uses Maestro flows (`e2e/*.yaml`) against a Release build on an iOS simulator. Android is not verified yet
-- E2E screenshots are taken with `takeScreenshot: NAME` in a flow; they are copied to the evidence
+- E2E is off the gate for now (decided by the owner on 2026-12-13): `koba-verify` and CI run lint, the type check and the unit tests only. A spec does not ask for an E2E flow or a screenshot; what a screen shows is checked in unit tests. The Maestro flows (`e2e/*.yaml`) stay and are run by hand against a Release build on an iOS simulator; a change that breaks one is not caught until someone runs them. Android is not verified yet
+- E2E screenshots are taken with `takeScreenshot: NAME` in a flow; a run by hand copies them to `build/evidence`
 - Maestro cannot advance time. Check time-dependent behavior in unit tests with Jest's fake timers; in E2E, check only that it happens, and do not assert on the exact moment
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | Runs lint, type check, unit tests, and, on macOS, the iOS E2E (including the build) |
+| `npm run verify` | Runs lint, type check and unit tests. With `KOBA_E2E=1` on macOS, also the iOS E2E (including the build) |
 | `npm run lint` | oxlint (warnings also fail) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Unit tests |
@@ -32,7 +32,7 @@ The requirements, and which stage each belongs to, are in [docs/requirements.md]
 
 The first E2E in a new folder generates the iOS project and installs pods (about 3 minutes); later runs take under a minute. It needs Xcode selected with `xcode-select`, CocoaPods, and Maestro.
 
-On pull requests CI runs on Linux and stops after the unit tests: the E2E check runs on a Mac, in `koba-verify`, before each pull request. After a merge to main, CI runs the whole verification again on macOS (`koba / after-merge`, not a required check; record 2026-12-09-01).
+CI runs on Linux, on pull requests and after a merge, and stops after the unit tests. Nothing runs the E2E flows by itself.
 
 ## Language
 
