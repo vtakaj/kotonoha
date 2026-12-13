@@ -3,23 +3,17 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-13T13:45:58.663Z",
-  "duration_ms": 7149,
+  "started_at": "2026-12-13T13:46:48.928Z",
+  "duration_ms": 6989,
   "koba": {
     "version": "0.10.2",
     "rev": "v0.10.2"
   },
   "branch": "koba/021-test-follow-ups",
-  "head": "09525d0857d8390ea11026bc272555dbba3b6dea",
-  "uncommitted": [
-    "src/App.test.tsx",
-    "src/Practice.test.tsx",
-    "src/Practice.tsx",
-    "src/lookHelpers.testutil.ts",
-    "src/speech.test.ts",
-    "src/storage/phraseRepository.test.ts"
-  ],
+  "head": "baa4b78f08a269deacda06df7c46ccd9a53b3439",
+  "uncommitted": [],
   "changed_files": [
+    ".koba/log/2026-12-13-03.md",
     "src/App.test.tsx",
     "src/Practice.test.tsx",
     "src/Practice.tsx",

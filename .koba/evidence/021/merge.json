@@ -1,0 +1,26 @@
+{
+  "spec": "021",
+  "branch": "koba/021-test-follow-ups",
+  "at": "2026-12-13T13:46:56.114Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "blocked",
+  "blockers": [
+    "no verifier verdict (verdict.json)"
+  ],
+  "eligible": false,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}
