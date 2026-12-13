@@ -36,6 +36,12 @@ jest.mock('./storage/attemptRepository', () => {
 // The batch save goes to the real repository unless a test puts something in front of it; the calls are counted.
 let mockBeforeAddMany: (() => Promise<void>) | null = null;
 let mockAddManyCalls = 0;
+// The correction and the removal are counted the same way; the ids of added phrases are kept for the assertions.
+let mockBeforeUpdate: (() => Promise<void>) | null = null;
+let mockBeforeRemove: (() => Promise<void>) | null = null;
+let mockUpdateCalls: unknown[][] = [];
+let mockRemoveCalls: unknown[][] = [];
+let mockAddedIds: string[] = [];
 jest.mock('./storage/phraseRepository', () => {
   const actual = jest.requireActual('./storage/phraseRepository');
   return {
@@ -43,10 +49,25 @@ jest.mock('./storage/phraseRepository', () => {
       const repo = actual.phraseRepository(db);
       return {
         ...repo,
+        add: async (...args: unknown[]) => {
+          const phrase = await repo.add(...args);
+          mockAddedIds.push(phrase.id);
+          return phrase;
+        },
         addMany: async (...args: unknown[]) => {
           mockAddManyCalls++;
           if (mockBeforeAddMany) await mockBeforeAddMany();
           return repo.addMany(...args);
+        },
+        update: async (...args: unknown[]) => {
+          mockUpdateCalls.push(args);
+          if (mockBeforeUpdate) await mockBeforeUpdate();
+          return repo.update(...args);
+        },
+        remove: async (...args: unknown[]) => {
+          mockRemoveCalls.push(args);
+          if (mockBeforeRemove) await mockBeforeRemove();
+          return repo.remove(...args);
         },
       };
     },
@@ -56,6 +77,11 @@ jest.mock('./storage/phraseRepository', () => {
 afterEach(() => {
   mockBeforeAddMany = null;
   mockAddManyCalls = 0;
+  mockBeforeUpdate = null;
+  mockBeforeRemove = null;
+  mockUpdateCalls = [];
+  mockRemoveCalls = [];
+  mockAddedIds = [];
   mockBeforeAdd = null;
   jest.useRealTimers();
   fakeTimers = false;
@@ -979,6 +1005,298 @@ test('the status bar is light', async () => {
   await fireEvent.press(screen.getByText('閉じる'));
   await addPhraseAndPractice();
   expect(bar()).toBe('light');
+});
+
+// Correcting and removing a phrase (spec 018).
+
+type Instance = { props: Record<string, unknown>; children: (Instance | string)[]; parent: Instance | null };
+
+// Texts and testIDs under one element, in tree order.
+function orderUnder(node: Instance | string, out: string[] = []): string[] {
+  if (typeof node === 'string') {
+    out.push(node);
+    return out;
+  }
+  if (typeof node.props?.testID === 'string') out.push(`#${node.props.testID}`);
+  node.children.forEach((c) => orderUnder(c, out));
+  return out;
+}
+
+const cardAt = (i: number) => screen.getAllByTestId('phrase-card')[i];
+const fixButtonOf = (i: number) => within(cardAt(i)).getByRole('button', { name: '直す' });
+
+// A save or removal that finishes when the test says so.
+function held() {
+  let release!: () => void;
+  let fail!: (e: Error) => void;
+  const wait = () =>
+    new Promise<void>((resolve, reject) => {
+      release = resolve;
+      fail = reject;
+    });
+  return { wait, release: () => release(), fail: (e: Error) => fail(e) };
+}
+
+// Two phrases, おはよう registered first, so ありがとう is the first card and おはよう the second.
+async function twoPhrases() {
+  setClock(0);
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  setClock(1);
+  await addPhrase('ありがとう', 'Thank you');
+  await screen.findByText('Thank you');
+}
+
+async function onePhrase() {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+}
+
+test('each card has 直す', async () => {
+  await twoPhrases();
+  const buttons = screen.getAllByRole('button', { name: '直す' });
+  expect(buttons).toHaveLength(2);
+  for (let i = 0; i < 2; i++) {
+    const card = cardAt(i);
+    const button = fixButtonOf(i);
+    const style = styleOf(button);
+    expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    expect(style.borderColor).toBe(palette.line);
+    expect(style.borderWidth).toBe(2);
+    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+    expect(styleOf(within(button).getByText('直す')).color).toBe(palette.textSoft);
+    expect(card.props.accessibilityRole).toBeUndefined();
+    expect(card.props.accessible).toBeFalsy();
+    const inside = within(card);
+    expect(inside.getByTestId('leaf-pale')).toBeTruthy();
+    const order = orderUnder(card as unknown as Instance);
+    const native = i === 0 ? 'ありがとう' : 'おはよう';
+    const target = i === 0 ? 'Thank you' : 'Good morning';
+    expect(inside.getByTestId('phrase-native').props.children).toBe(native);
+    expect(order.indexOf(native)).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf(native)).toBeLessThan(order.indexOf(target));
+    expect(order.indexOf(target)).toBeLessThan(order.indexOf('直す'));
+  }
+});
+
+test('直す opens the phrase', async () => {
+  await twoPhrases();
+  await fireEvent.press(fixButtonOf(1));
+  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+  expect(screen.getByText('母国語')).toBeTruthy();
+  expect(screen.getByText('学習中の言語')).toBeTruthy();
+  const native = screen.getByTestId('edit-native-input');
+  const target = screen.getByTestId('edit-target-input');
+  expect(native.props.accessibilityLabel).toBe('母国語');
+  expect(native.props.value).toBe('おはよう');
+  expect(target.props.accessibilityLabel).toBe('学習中の言語');
+  expect(target.props.value).toBe('Good morning');
+  const order = treeOrder();
+  expect(order.indexOf('母国語')).toBeLessThan(order.indexOf('#edit-native-input'));
+  expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#edit-target-input'));
+  expectButton('保存', 'primary');
+  expectButton('このフレーズを消す', 'outline');
+  expectButton('閉じる', 'outline');
+  expect(order.indexOf('保存')).toBeLessThan(order.indexOf('このフレーズを消す'));
+  expect(order.indexOf('このフレーズを消す')).toBeLessThan(order.indexOf('閉じる'));
+  expect(screen.queryByTestId('phrase-card')).toBeNull();
+  expect(screen.queryByText('練習する')).toBeNull();
+});
+
+test('a corrected phrase keeps its place and its leaf', async () => {
+  await twoPhrases();
+  // おはよう, the older one, is said once, so its leaf turns.
+  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(await screen.findByText('答えを見る'));
+  await fireEvent.press(screen.getByText('言えた'));
+  await fireEvent.press(await screen.findByText('答えを見る'));
+  await fireEvent.press(screen.getByLabelText('やめる'));
+  await screen.findByTestId('leaf-turning');
+  expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
+
+  await fireEvent.press(fixButtonOf(1));
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), ' おはよう！ ');
+  await fireEvent.changeText(screen.getByTestId('edit-target-input'), ' Morning! ');
+  await fireEvent.press(screen.getByText('保存'));
+  await screen.findByText('Morning!');
+  expect(mockUpdateCalls).toEqual([[mockAddedIds[0], { native: 'おはよう！', target: 'Morning!' }]]);
+  expect(screen.queryByTestId('edit-native-input')).toBeNull();
+  expect(nativesOnTop()).toEqual(['ありがとう', 'おはよう！']);
+  expect(within(cardAt(1)).getByText('Morning!')).toBeTruthy();
+  expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
+  expect(within(cardAt(0)).getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByText('Good morning')).toBeNull();
+});
+
+test('both fields are needed to save', async () => {
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.changeText(screen.getByTestId('edit-target-input'), '   ');
+  await fireEvent.press(screen.getByText('保存'));
+  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
+  expect(mockUpdateCalls).toHaveLength(0);
+  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Good evening');
+  expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), '   ');
+  await fireEvent.press(screen.getByText('保存'));
+  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
+  expect(mockUpdateCalls).toHaveLength(0);
+  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'こんばんは');
+  expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
+});
+
+test('closing saves nothing', async () => {
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'draft');
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.queryByText('書きかけ')).toBeNull();
+  expect(mockUpdateCalls).toHaveLength(0);
+  await fireEvent.press(fixButtonOf(0));
+  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
+  expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+});
+
+test('removing asks first', async () => {
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  expect(mockRemoveCalls).toHaveLength(0);
+  expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+  expect(screen.getByText('練習の記録も消えます。元に戻せません。')).toBeTruthy();
+  expectButton('消さない', 'primary');
+  expectButton('消す', 'secondary');
+  const order = treeOrder();
+  expect(order.indexOf('消さない')).toBeLessThan(order.indexOf('消す'));
+  expect(screen.queryByText('保存')).toBeNull();
+  expect(screen.queryByText('このフレーズを消す')).toBeNull();
+  expect(screen.queryByText('閉じる')).toBeNull();
+  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
+  expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+  await fireEvent.press(screen.getByText('消さない'));
+  expect(screen.getByText('保存')).toBeTruthy();
+  expect(screen.getByText('このフレーズを消す')).toBeTruthy();
+  expect(screen.getByText('閉じる')).toBeTruthy();
+  expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+  expect(screen.queryByText('練習の記録も消えます。元に戻せません。')).toBeNull();
+  expect(screen.queryByText('消さない')).toBeNull();
+  expect(mockRemoveCalls).toHaveLength(0);
+});
+
+test('a removed phrase leaves the list', async () => {
+  await twoPhrases();
+  await fireEvent.press(fixButtonOf(1));
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  await fireEvent.press(screen.getByText('消す'));
+  await screen.findByText('練習する');
+  expect(mockRemoveCalls).toEqual([[mockAddedIds[0]]]);
+  expect(nativesOnTop()).toEqual(['ありがとう']);
+  expect(screen.queryByText('Good morning')).toBeNull();
+  expect(screen.getByText('Thank you')).toBeTruthy();
+});
+
+test('removing the last phrase', async () => {
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  await fireEvent.press(screen.getByText('消す'));
+  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByTestId('phrase-card')).toBeNull();
+});
+
+test('a failed save of a correction', async () => {
+  mockBeforeUpdate = () => Promise.reject(new Error('disk full'));
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'おはよう！');
+  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Morning!');
+  await fireEvent.press(screen.getByText('保存'));
+  expect(await screen.findByText('保存できませんでした')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう！');
+  expect(screen.getByTestId('edit-target-input').props.value).toBe('Morning!');
+});
+
+test('a failed removal', async () => {
+  mockBeforeRemove = () => Promise.reject(new Error('disk full'));
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  await fireEvent.press(screen.getByText('消す'));
+  expect(await screen.findByText('消せませんでした')).toBeTruthy();
+  expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+  await fireEvent.press(screen.getByText('消さない'));
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByText('おはよう')).toBeTruthy();
+  expect(screen.getByText('Good morning')).toBeTruthy();
+  expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
+});
+
+test('two presses save once', async () => {
+  const save = held();
+  mockBeforeUpdate = save.wait;
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'おはよう！');
+  await pressTwice(screen.getByText('保存'));
+  await act(async () => {
+    save.release();
+  });
+  await screen.findByText('おはよう！');
+  expect(mockUpdateCalls).toHaveLength(1);
+});
+
+test('two presses remove once', async () => {
+  const removal = held();
+  mockBeforeRemove = removal.wait;
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  await pressTwice(screen.getByText('消す'));
+  await act(async () => {
+    removal.release();
+  });
+  await screen.findByText('最初の1枚から。');
+  expect(mockRemoveCalls).toHaveLength(1);
+});
+
+test('the look of フレーズを直す', async () => {
+  await onePhrase();
+  await fireEvent.press(fixButtonOf(0));
+  const checkScreen = () => {
+    expect(rootBackground()).toBe(palette.ground);
+    expectEveryTextThemed();
+    for (const id of ['edit-native-input', 'edit-target-input']) {
+      const style = styleOf(screen.getByTestId(id));
+      expect(style.backgroundColor).toBe(palette.card);
+      expect(style.borderColor).toBe(palette.line);
+      expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+      expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+    }
+  };
+  checkScreen();
+  expectText('フレーズを直す', 'text', 'heavy');
+  expectText('母国語', 'textSoft', 'body');
+  expectText('学習中の言語', 'textSoft', 'body');
+  expectText('保存', 'ground', 'heavy');
+  expectText('このフレーズを消す', 'textSoft', 'body');
+  expectText('閉じる', 'textSoft', 'body');
+  await fireEvent.press(screen.getByText('このフレーズを消す'));
+  checkScreen();
+  expectText('このフレーズを消しますか？', 'text', 'body');
+  expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
+  expectText('消さない', 'ground', 'heavy');
+  expectText('消す', 'text', 'heavy');
 });
 
 async function addPhraseAndPractice() {

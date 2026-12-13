@@ -30,6 +30,14 @@ export default function App() {
   const [nothingRead, setNothingRead] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const savingPairs = useRef(false);
+  const [editing, setEditing] = useState<Phrase | null>(null);
+  const [editNative, setEditNative] = useState('');
+  const [editTarget, setEditTarget] = useState('');
+  const [editEmpty, setEditEmpty] = useState(false);
+  const [editSaveFailed, setEditSaveFailed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [removeFailed, setRemoveFailed] = useState(false);
+  const editBusy = useRef(false);
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -134,12 +142,120 @@ export default function App() {
     }
   };
 
+  const openEdit = (p: Phrase) => {
+    setEditNative(p.native);
+    setEditTarget(p.target);
+    setEditEmpty(false);
+    setEditSaveFailed(false);
+    setRemoveFailed(false);
+    setAsking(false);
+    setEditing(p);
+  };
+
+  const saveEdit = async () => {
+    if (!editing || editBusy.current) return;
+    if (!editNative.trim() || !editTarget.trim()) {
+      setEditEmpty(true);
+      return;
+    }
+    // Set before the first await, so a second press before the next render does not save again.
+    editBusy.current = true;
+    setEditSaveFailed(false);
+    try {
+      const g = await getGateway();
+      await g.phrases.update(editing.id, { native: editNative.trim(), target: editTarget.trim() });
+      await reload();
+      setEditing(null);
+    } catch {
+      setEditSaveFailed(true);
+    } finally {
+      editBusy.current = false;
+    }
+  };
+
+  const removeEdited = async () => {
+    if (!editing || editBusy.current) return;
+    editBusy.current = true;
+    setRemoveFailed(false);
+    try {
+      const g = await getGateway();
+      await g.phrases.remove(editing.id);
+      await reload();
+      setEditing(null);
+    } catch {
+      setRemoveFailed(true);
+    } finally {
+      editBusy.current = false;
+    }
+  };
+
   const countLines = (
     <>
       {pasteCounts.unpaired > 0 ? <Text style={type.soft}>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
       {pasteCounts.duplicates > 0 ? <Text style={type.soft}>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
     </>
   );
+
+  if (editing) {
+    return (
+      <View style={styles.container}>
+        <Text accessibilityRole="header" style={styles.title}>
+          フレーズを直す
+        </Text>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Text style={type.soft}>母国語</Text>
+          <TextInput
+            accessibilityLabel="母国語"
+            testID="edit-native-input"
+            value={editNative}
+            onChangeText={(t) => {
+              setEditEmpty(false);
+              setEditNative(t);
+            }}
+            style={styles.input}
+          />
+          <Text style={type.soft}>学習中の言語</Text>
+          <TextInput
+            accessibilityLabel="学習中の言語"
+            testID="edit-target-input"
+            value={editTarget}
+            onChangeText={(t) => {
+              setEditEmpty(false);
+              setEditTarget(t);
+            }}
+            style={styles.input}
+          />
+          {asking ? (
+            <>
+              <Text style={styles.native}>このフレーズを消しますか？</Text>
+              <Text style={type.soft}>練習の記録も消えます。元に戻せません。</Text>
+              {removeFailed ? <Text style={type.soft}>消せませんでした</Text> : null}
+              <Button kind="primary" label="消さない" onPress={() => setAsking(false)} />
+              <Button kind="secondary" label="消す" onPress={() => void removeEdited()} />
+            </>
+          ) : (
+            <>
+              <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
+              {editEmpty ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
+              {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+              {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
+              <Button
+                kind="outline"
+                label="このフレーズを消す"
+                onPress={() => {
+                  setRemoveFailed(false);
+                  setAsking(true);
+                }}
+                style={styles.pasteApart}
+              />
+              <Button kind="outline" label="閉じる" onPress={() => setEditing(null)} style={styles.closeApart} />
+            </>
+          )}
+        </ScrollView>
+        <StatusBar style="light" />
+      </View>
+    );
+  }
 
   if (pasting && pairs) {
     return (
@@ -283,6 +399,7 @@ export default function App() {
                   </Text>
                   <Text style={styles.target}>{p.target}</Text>
                 </View>
+                <Button kind="outline" label="直す" accessibilityLabel="直す" onPress={() => openEdit(p)} />
               </View>
             ))}
           </ScrollView>

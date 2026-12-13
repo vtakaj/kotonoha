@@ -1,5 +1,73 @@
+import { attemptRepository } from './attemptRepository';
 import { createTestDatabase } from './testDatabase';
 import { phraseRepository } from './phraseRepository';
+
+// Three phrases, oldest first in time, so the list shows them newest first.
+async function threePhrases(db: Awaited<ReturnType<typeof createTestDatabase>>) {
+  const repo = phraseRepository(db);
+  const a = await repo.add({ native: '一', target: 'one' });
+  const b = await repo.add({ native: '二', target: 'two' });
+  const c = await repo.add({ native: '三', target: 'three' });
+  return { repo, a, b, c };
+}
+
+test('a phrase is updated in place', async () => {
+  const { repo, a, b, c } = await threePhrases(await createTestDatabase());
+  await repo.update(b.id, { native: ' あ ', target: ' a ' });
+  const list = await repo.list();
+  expect(list).toEqual([c, { ...b, native: 'あ', target: 'a' }, a]);
+});
+
+test('a removed phrase takes its results with it', async () => {
+  const db = await createTestDatabase();
+  const { repo, a, b } = await threePhrases(db);
+  const attempts = attemptRepository(db);
+  await attempts.add(a.id, 'ok');
+  await attempts.add(a.id, 'ng');
+  const keptOk = await attempts.add(b.id, 'ok');
+  const keptNg = await attempts.add(b.id, 'ng');
+  await repo.remove(a.id);
+  expect((await repo.list()).map((p) => p.id)).not.toContain(a.id);
+  expect((await repo.list()).map((p) => p.native)).toEqual(['三', '二']);
+  expect(await attempts.list()).toEqual([keptOk, keptNg]);
+});
+
+test('a failed removal removes nothing', async () => {
+  const db = await createTestDatabase();
+  const { a } = await threePhrases(db);
+  const attempts = attemptRepository(db);
+  await attempts.add(a.id, 'ok');
+  await attempts.add(a.id, 'ng');
+  let runs = 0;
+  const failing = {
+    ...db,
+    async runAsync(sql: string, params: (string | number)[]) {
+      runs++;
+      if (runs === 2) throw new Error('disk full');
+      return db.runAsync(sql, params);
+    },
+  };
+  const phrasesBefore = await phraseRepository(db).list();
+  const attemptsBefore = await attempts.list();
+  await expect(phraseRepository(failing).remove(a.id)).rejects.toThrow('disk full');
+  expect(runs).toBe(2);
+  expect(await phraseRepository(db).list()).toEqual(phrasesBefore);
+  expect(await attempts.list()).toEqual(attemptsBefore);
+  expect(attemptsBefore).toHaveLength(2);
+});
+
+test('an unknown phrase is refused', async () => {
+  const db = await createTestDatabase();
+  const { repo, a } = await threePhrases(db);
+  const attempts = attemptRepository(db);
+  await attempts.add(a.id, 'ok');
+  const phrasesBefore = await repo.list();
+  const attemptsBefore = await attempts.list();
+  await expect(repo.update('missing', { native: 'あ', target: 'a' })).rejects.toThrow();
+  await expect(repo.remove('missing')).rejects.toThrow();
+  expect(await repo.list()).toEqual(phrasesBefore);
+  expect(await attempts.list()).toEqual(attemptsBefore);
+});
 
 test('several phrases are saved in the given order', async () => {
   const repo = phraseRepository(await createTestDatabase());

@@ -3,6 +3,10 @@ import type { Phrase } from './types';
 import { uuid } from './uuid';
 
 export function phraseRepository(db: Database) {
+  const requirePhrase = async (id: string) => {
+    const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM phrases WHERE id = ?', [id]);
+    if (rows.length === 0) throw new Error(`unknown phrase: ${id}`);
+  };
   return {
     async add(input: { native: string; target: string }): Promise<Phrase> {
       const phrase: Phrase = {
@@ -44,6 +48,28 @@ export function phraseRepository(db: Database) {
         throw e;
       }
       return phrases;
+    },
+    // Only the two sentences change; id, languages, createdAt and the place in the list stay.
+    async update(id: string, input: { native: string; target: string }): Promise<void> {
+      await requirePhrase(id);
+      await db.runAsync('UPDATE phrases SET native = ?, target = ? WHERE id = ?', [
+        input.native.trim(),
+        input.target.trim(),
+        id,
+      ]);
+    },
+    // The phrase and its results go together or not at all.
+    async remove(id: string): Promise<void> {
+      await requirePhrase(id);
+      await db.execAsync('BEGIN');
+      try {
+        await db.runAsync('DELETE FROM attempts WHERE phraseId = ?', [id]);
+        await db.runAsync('DELETE FROM phrases WHERE id = ?', [id]);
+        await db.execAsync('COMMIT');
+      } catch (e) {
+        await db.execAsync('ROLLBACK');
+        throw e;
+      }
     },
     // Newest first; rowid breaks ties between phrases saved in the same millisecond.
     list(): Promise<Phrase[]> {

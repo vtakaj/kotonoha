@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Correct and remove a registered phrase
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/018-edit-and-delete.md
 irreversible: [removing a phrase deletes it and its saved results from the device with no undo, two new methods in src/storage (update and remove) that the screens call]         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [55]             # numbers of the issues this spec resolves. The pull request closes them when it is merged
