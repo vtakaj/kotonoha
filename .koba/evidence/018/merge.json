@@ -1,0 +1,34 @@
+{
+  "spec": "018",
+  "branch": "koba/018-edit-and-delete",
+  "at": "2026-12-13T10:30:18.089Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the button 直す on a card in 018-home.png",
+    "the screen フレーズを直す in 018-edit.png",
+    "the question before removing in 018-confirm.png",
+    "the words listed under Decisions for a human",
+    "that removing the results together with the phrase is what the owner wants"
+  ],
+  "via": "pull request"
+}
