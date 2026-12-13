@@ -1,0 +1,30 @@
+{
+  "spec": "022",
+  "branch": "koba/022-dependency-alerts",
+  "at": "2026-12-13T14:09:16.776Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "The app, built from the work branch, starts in the iOS simulator; the list and a practice work as before"
+  ],
+  "via": "pull request"
+}
