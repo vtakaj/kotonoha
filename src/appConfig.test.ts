@@ -17,9 +17,14 @@ describe('app.json', () => {
     ]);
     expect(splash[1].backgroundColor).toBe(palette.ground);
     const font = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
-    expect(font[1].fonts).toEqual([
-      './node_modules/@expo-google-fonts/zen-maru-gothic/700Bold/ZenMaruGothic_700Bold.ttf',
-      './node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf',
+    expect(font).toEqual([
+      'expo-font',
+      {
+        fonts: [
+          './node_modules/@expo-google-fonts/zen-maru-gothic/700Bold/ZenMaruGothic_700Bold.ttf',
+          './node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf',
+        ],
+      },
     ]);
   });
 

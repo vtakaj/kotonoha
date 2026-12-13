@@ -30,7 +30,12 @@ test('a removed phrase takes its results with it', async () => {
     await attempts.add(c.id, 'ok'),
     await attempts.add(c.id, 'ng'),
   ];
-  expect(await attempts.list()).toHaveLength(6);
+  const before = await attempts.list();
+  expect(before).toHaveLength(6);
+  for (const phrase of [a, b, c]) {
+    const own = before.filter((x) => x.phraseId === phrase.id);
+    expect(own.map((x) => x.result).sort()).toEqual(['ng', 'ok']);
+  }
   await repo.remove(a.id);
   expect((await repo.list()).map((p) => p.id)).not.toContain(a.id);
   expect((await repo.list()).map((p) => p.native)).toEqual(['三', '二']);

@@ -1,7 +1,7 @@
 ---
 id: 024
 title: Tests — the three points the verifier left on specs 021 and 023
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/024-test-follow-ups.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [91, 97]         # numbers of the issues this spec resolves. The pull request closes them when it is merged
