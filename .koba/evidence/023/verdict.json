@@ -1,0 +1,1 @@
+{ "spec": "023", "verdict": "pass", "head": "5d8585aa9f2c521f0cea326fd6fbe7c71e0251a5", "at": "2026-12-13T14:56:00Z", "follow_ups": ["AC-4: \"the launch screen is the leaf on the ground colour\" in src/appConfig.test.ts compares only font[1].fonts for expo-font. Comparing the whole entry with toEqual would also catch an added option."] }
