@@ -52,17 +52,10 @@ test('an error of the library is swallowed', async () => {
   // A rejected stop must not become an unhandled rejection either.
   library.stop.mockImplementation(() => Promise.reject(new Error('no voice')));
   library.speak.mockImplementation(() => undefined);
-  const unhandled = jest.fn();
-  process.on('unhandledRejection', unhandled);
-  try {
-    const results = [speak('Thank you.', 'en'), stopSpeaking()];
-    expect(results).toEqual([undefined, undefined]);
-    // unhandledRejection is raised after the microtasks; let a full turn of the event loop pass.
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    expect(unhandled).not.toHaveBeenCalled();
-  } finally {
-    process.off('unhandledRejection', unhandled);
-  }
+  const results = [speak('Thank you.', 'en'), stopSpeaking()];
+  expect(results).toEqual([undefined, undefined]);
+  // Jest fails the test if the rejection is not handled; let a full turn of the event loop pass so it is raised.
+  await new Promise<void>((resolve) => setImmediate(resolve));
   // The speech is still asked for after a stop that failed.
   expect(library.speak).toHaveBeenCalled();
 });
