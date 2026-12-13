@@ -1,0 +1,27 @@
+{
+  "spec": "020",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T13:25:34.601Z",
+  "duration_ms": 16276,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/020-export-phrases",
+  "head": "70412fb2d8bdd0c012035ccd93303b5a2b866320",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/exportText.test.ts",
+    "src/exportText.ts",
+    "src/pastePairs.test.ts",
+    "src/pastePairs.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

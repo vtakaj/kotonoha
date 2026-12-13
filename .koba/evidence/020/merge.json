@@ -1,0 +1,25 @@
+{
+  "spec": "020",
+  "branch": "koba/020-export-phrases",
+  "at": "2026-12-13T13:25:51.037Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the button 書き出す at the end of the list in the screenshot attached to the pull request by hand",
+    "on the simulator that pressing 書き出す opens the share sheet with one line for each phrase",
+    "that leaving the results of practice out of the copy is what the owner wants",
+    "that a line with one tab is now read as one pair without further splitting",
+    "on the simulator or a device that a copy saved through the share sheet (to Notes for example) and pasted on まとめて足す reads back every phrase (a tab lost on the way would leave every line unpaired)"
+  ],
+  "via": "pull request"
+}

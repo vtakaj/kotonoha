@@ -114,3 +114,45 @@ test('nothing to pair', () => {
   expect(read('').pairs).toEqual([]);
   expect(read('Hello.\nThanks!').pairs).toEqual([]);
 });
+
+test('a line with one tab is one pair as written', () => {
+  const cases = [
+    ['会議は3:00から（予定）\tThe meeting is at 3:00 (planned) - maybe.', '会議は3:00から（予定）', 'The meeting is at 3:00 (planned) - maybe.'],
+    ['「はい」\t"Yes."', '「はい」', '"Yes."'],
+    ['Hello-ja\tHello-en', 'Hello-ja', 'Hello-en'],
+    ["  - **聞き取れなかった** \t I didn't `catch` that.  ", '- **聞き取れなかった**', "I didn't `catch` that."],
+  ];
+  for (const [line, native, target] of cases) {
+    const result = read(line);
+    expect({ line, pairs: result.pairs }).toEqual({ line, pairs: [pair(native, target)] });
+    expect(result.unpaired).toBe(0);
+  }
+});
+
+test('a tab line with English first', () => {
+  const result = read("I didn't catch that.\t聞き取れなかった");
+  expect(result.pairs).toEqual([pair('聞き取れなかった', "I didn't catch that.")]);
+  expect(result.unpaired).toBe(0);
+});
+
+test('only a line with exactly one tab and two sides is taken whole', () => {
+  const expected = [pair('聞き取れなかった', "I didn't catch that.")];
+  expect(read("聞き取れなかった\t\tI didn't catch that.").pairs).toEqual(expected);
+  expect(read("聞き取れなかった\t\nI didn't catch that.").pairs).toEqual(expected);
+});
+
+test('a tab pair can be a duplicate', () => {
+  const twice = read('Hello-ja\tHello-en\nHello-ja\tHello-en');
+  expect(twice.pairs).toEqual([pair('Hello-ja', 'Hello-en')]);
+  expect(twice.duplicates).toBe(1);
+  const registered = read('Hello-ja\tHello-en', [pair('Hello-ja', 'Hello-en')]);
+  expect(registered.pairs).toEqual([]);
+  expect(registered.duplicates).toBe(1);
+});
+
+test('a tab line does not join its neighbours', () => {
+  const result = read(['今日のフレーズ', 'Hello-ja\tHello-en', 'Thanks!'].join('\n'));
+  expect(result.pairs).toEqual([pair('Hello-ja', 'Hello-en')]);
+  expect(result.unpaired).toBe(2);
+  expect(read('123\t456').pairs).toEqual([]);
+});

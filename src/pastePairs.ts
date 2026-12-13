@@ -82,6 +82,15 @@ function piecesOfLine(rawLine: string, line: number): Omit<Piece, 'index'>[] {
   });
 }
 
+// A line with exactly one tab and a letter on each side is one pair as written (spec 020).
+function tabPair(line: string): Pair | null {
+  const sides = line.split('\t');
+  if (sides.length !== 2) return null;
+  const [left, right] = sides.map((s) => s.trim());
+  if (langOf(left) === null || langOf(right) === null) return null;
+  return !JAPANESE.test(left) && JAPANESE.test(right) ? { native: right, target: left } : { native: left, target: right };
+}
+
 export function readPairs(text: string, registered: Pair[]): ReadResult {
   const lines = text.split(/\r\n|\r|\n/);
   const ignored = lines.map((l) => RULE_LINE.test(l));
@@ -91,9 +100,18 @@ export function readPairs(text: string, registered: Pair[]): ReadResult {
 
   // Line numbers count only the lines that give a piece, so ignored lines do not separate two lines.
   const pieces: Piece[] = [];
+  // Tab pairs wait here with the place in the piece order where they stood, so the pairs come out in text order.
+  const tabPairs: { at: number; pair: Pair }[] = [];
   let lineNo = -1;
   lines.forEach((l, i) => {
     if (ignored[i]) return;
+    const whole = tabPair(l);
+    if (whole) {
+      // It takes a line number of its own, so the lines on either side of it are not next to each other.
+      lineNo++;
+      tabPairs.push({ at: pieces.length, pair: whole });
+      return;
+    }
     const found = piecesOfLine(l, lineNo + 1);
     if (found.length === 0) return;
     lineNo++;
@@ -123,14 +141,21 @@ export function readPairs(text: string, registered: Pair[]): ReadResult {
     }
   }
 
-  const seen = new Set(registered.map((p) => JSON.stringify([p.native, p.target])));
-  const pairs: Pair[] = [];
-  let duplicates = 0;
+  const candidates: { at: number; pair: Pair }[] = [...tabPairs];
   for (const p of pieces) {
     const partner = pairedWith.get(p.index);
     if (partner === undefined || partner < p.index) continue;
     const q = pieces[partner];
     const found = p.lang === 'ja' ? { native: p.text, target: q.text } : { native: q.text, target: p.text };
+    // A tab pair has a whole number: it sorts before the pair of the piece that follows it.
+    candidates.push({ at: p.index + 0.5, pair: found });
+  }
+  candidates.sort((a, b) => a.at - b.at);
+
+  const seen = new Set(registered.map((p) => JSON.stringify([p.native, p.target])));
+  const pairs: Pair[] = [];
+  let duplicates = 0;
+  for (const { pair: found } of candidates) {
     const key = JSON.stringify([found.native, found.target]);
     if (seen.has(key)) duplicates++;
     else {
