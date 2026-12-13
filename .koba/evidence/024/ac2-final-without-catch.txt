@@ -1,0 +1,51 @@
+FAIL src/speech.test.ts
+  ● an error of the library is swallowed
+
+    no voice
+
+      51 |
+      52 |   // A rejected stop must not become an unhandled rejection either.
+    > 53 |   library.stop.mockImplementation(() => Promise.reject(new Error('no voice')));
+         |                                                        ^
+      54 |   library.speak.mockImplementation(() => undefined);
+      55 |   const results = [speak('Thank you.', 'en'), stopSpeaking()];
+      56 |   expect(results).toEqual([undefined, undefined]);
+
+      at Object.<anonymous> (src/speech.test.ts:53:56)
+      at stop (src/speech.ts:14:24)
+      at run (src/speech.ts:7:21)
+      at quietly (src/speech.ts:14:3)
+      at stopSpeaking (src/speech.ts:18:3)
+      at Object.<anonymous> (src/speech.test.ts:55:25)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● an error of the library is swallowed
+
+    no voice
+
+      51 |
+      52 |   // A rejected stop must not become an unhandled rejection either.
+    > 53 |   library.stop.mockImplementation(() => Promise.reject(new Error('no voice')));
+         |                                                        ^
+      54 |   library.speak.mockImplementation(() => undefined);
+      55 |   const results = [speak('Thank you.', 'en'), stopSpeaking()];
+      56 |   expect(results).toEqual([undefined, undefined]);
+
+      at Object.<anonymous> (src/speech.test.ts:53:56)
+      at stop (src/speech.ts:14:24)
+      at run (src/speech.ts:7:21)
+      at quietly (src/speech.ts:14:3)
+      at Object.<anonymous> (src/speech.test.ts:55:59)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        0.45 s, estimated 1 s
+Ran all test suites matching src/speech.test.ts.

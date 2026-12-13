@@ -1,0 +1,29 @@
+{
+  "spec": "024",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-13T15:14:08.608Z",
+  "duration_ms": 6596,
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "branch": "koba/024-test-follow-ups",
+  "head": "6961e93c62e938519a4818cf9e8f5a4e66ed123c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/appConfig.test.ts",
+    "src/speech.test.ts",
+    "src/storage/phraseRepository.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseRepository.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
