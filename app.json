@@ -15,6 +15,14 @@
             "./node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf"
           ]
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1E1B4B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
       ]
     ],
     "ios": {
@@ -24,7 +32,7 @@
     "android": {
       "package": "com.vtakaj.kotonoha",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E1B4B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
