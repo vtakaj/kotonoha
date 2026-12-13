@@ -1,0 +1,19 @@
+{
+  "spec": "016",
+  "branch": "koba/016-chunk-practice-tests",
+  "at": "2026-12-13T00:49:47.203Z",
+  "koba": {
+    "version": "0.10.2",
+    "rev": "v0.10.2"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}
