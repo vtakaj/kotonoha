@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackHandler, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { exportText } from './exportText';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
@@ -8,6 +8,7 @@ import { readPairs, type Pair } from './pastePairs';
 import Practice from './Practice';
 import { selectPractice } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
+import { stopSpeaking } from './speech';
 import { fonts, palette } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
@@ -199,6 +200,35 @@ export default function App() {
       editBusy.current = false;
     }
   };
+
+  // The system back on Android does what the screen's own way out does; on the list it is left to the system.
+  useEffect(() => {
+    const onBack = () => {
+      if (editing) {
+        if (asking) setAsking(false);
+        else setEditing(null);
+        return true;
+      }
+      if (pasting) {
+        setPasting(false);
+        return true;
+      }
+      if (registering) {
+        setRegistering(false);
+        return true;
+      }
+      if (practising) {
+        stopSpeaking();
+        void closePractice();
+        return true;
+      }
+      return false;
+    };
+    const subscription = BackHandler.addEventListener('hardwareBackPress', onBack);
+    return () => subscription.remove();
+    // closePractice only reads reload, which is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { processColor, ScrollView, Share } from 'react-native';
+import { BackHandler, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { exportText } from './exportText';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
@@ -1404,3 +1404,137 @@ async function addPhraseAndPractice() {
   await fireEvent.press(screen.getByText('練習する'));
   await screen.findByText('答えを見る');
 }
+
+describe('the system back on Android', () => {
+  // jest-expo runs as iOS, where BackHandler.addEventListener does nothing; this catches the handlers the app registers.
+  let handlers: (() => boolean | null | undefined)[] = [];
+  let spy: jest.SpyInstance;
+  beforeEach(() => {
+    handlers = [];
+    spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return {
+        remove: () => {
+          handlers = handlers.filter((x) => x !== h);
+        },
+      };
+    }) as never);
+  });
+  afterEach(() => spy.mockRestore());
+
+  // Like the system: the latest handler first, and the first that returns true stops it.
+  async function pressBack(): Promise<boolean> {
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    return handled;
+  }
+
+  const expectList = () => {
+    expect(screen.getByText('フレーズを足す')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  };
+
+  test('back on フレーズを足す shows the list', async () => {
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await fireEvent.press(screen.getByText('フレーズを足す'));
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expectList();
+    expect(screen.queryByTestId('native-input')).toBeNull();
+  });
+
+  test('back on まとめて足す, the text step, shows the list', async () => {
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await openPaste();
+    await fireEvent.changeText(screen.getByTestId('paste-input'), THREE);
+    expect(await pressBack()).toBe(true);
+    expectList();
+    expect(screen.queryByTestId('phrase-card')).toBeNull();
+    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+  });
+
+  test('back on まとめて足す, the preview step, shows the list', async () => {
+    await previewOf(THREE);
+    expect(screen.getByText('3組を登録')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expectList();
+    expect(screen.queryByTestId('phrase-card')).toBeNull();
+    expect(screen.queryByTestId('pair-card')).toBeNull();
+    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+  });
+
+  test('back on フレーズを直す shows the list with the phrase as before', async () => {
+    await onePhrase();
+    await fireEvent.press(fixButtonOf(0));
+    await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+    await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'draft');
+    expect(await pressBack()).toBe(true);
+    expectList();
+    expect(screen.getByText('おはよう')).toBeTruthy();
+    expect(screen.getByText('Good morning')).toBeTruthy();
+    expect(screen.queryByText('書きかけ')).toBeNull();
+    expect(mockUpdateCalls).toHaveLength(0);
+  });
+
+  test('back on the question about removal closes the question', async () => {
+    await onePhrase();
+    await fireEvent.press(fixButtonOf(0));
+    await fireEvent.press(screen.getByText('このフレーズを消す'));
+    expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+    expect(screen.getByText('保存')).toBeTruthy();
+    expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
+    expect(mockRemoveCalls).toHaveLength(0);
+    // The form is back, so the next back leaves it.
+    expect(await pressBack()).toBe(true);
+    expectList();
+    expect(screen.getByText('Good morning')).toBeTruthy();
+  });
+
+  test('back during practice shows the list and keeps the marked result', async () => {
+    await startPracticeOfTwo();
+    await fireEvent.press(await screen.findByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えた'));
+    // The next phrase is shown, so the first result has been saved.
+    await screen.findByText('答えを見る');
+    expect(await pressBack()).toBe(true);
+    expect(await screen.findByText('練習する')).toBeTruthy();
+    expectList();
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+    expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
+    expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
+  });
+
+  test('back at the end of practice shows the list', async () => {
+    await startPracticeOfTwo();
+    await fireEvent.press(await screen.findByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) {
+      await fireEvent.press(await screen.findByText('答えを見る'));
+      await fireEvent.press(screen.getByText('言えなかった'));
+    }
+    expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(await screen.findByText('練習する')).toBeTruthy();
+    expect(screen.queryByText('今日、色づいた葉')).toBeNull();
+    expectList();
+  });
+
+  test('back on the list is not handled', async () => {
+    await onePhrase();
+    expect(handlers.length).toBeGreaterThan(0);
+    expect(await pressBack()).toBe(false);
+    expectList();
+  });
+});

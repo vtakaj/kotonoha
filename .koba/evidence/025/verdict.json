@@ -1,0 +1,1 @@
+{ "spec": "025", "verdict": "pass", "head": "6da95f0169fd8261778045e1d33110b0fb4091c1", "at": "2026-12-14T03:48:00Z", "follow_ups": ["AC-2 (`src/App.test.tsx`, both まとめて足す back tests): add `expect(mockAddManyCalls).toBe(0)`, so the check for \"no pair was added\" does not depend only on what the screen shows."] }

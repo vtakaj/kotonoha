@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Android — the system back returns to the list
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/025-android-back.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: [59]             # numbers of the issues this spec resolves. The pull request closes them when it is merged

@@ -1,0 +1,23 @@
+{
+  "spec": "025",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-14T03:46:43.460Z",
+  "duration_ms": 7371,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/025-android-back",
+  "head": "aa5eecbaad9c4c3676a6be20a714a445773ec2ca",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
