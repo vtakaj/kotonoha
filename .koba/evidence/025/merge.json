@@ -1,0 +1,19 @@
+{
+  "spec": "025",
+  "branch": "koba/025-android-back",
+  "at": "2026-12-14T03:46:51.028Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec does not say whether a human has to look (human_check)",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": null,
+  "via": "pull request"
+}
