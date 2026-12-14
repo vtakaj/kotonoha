@@ -45,19 +45,3 @@ CI runs on Linux, on pull requests and after a merge, and stops after the unit t
 
 - Saving does not touch IndexedDB directly from the screen; it goes through the gateway (`src/storage/`). This is so it can be swapped for a server later
 - Write comments only where the reason for doing it that way is not clear from reading the code
-
-<!-- koba -->
-## Working with koba (software factory)
-
-This repository is developed on koba. Work on the assumption that no human is present.
-
-- Order of work: spec (`/koba:spec`) → human approval → `koba-run NNN` (implementation, verification, evidence, and the merge gate, all inside a worktree)
-- Do not ask a human to confirm. There are three choices: "allowed", "not possible", and "record and stop"
-- Inside a work branch (`koba/*`), you may freely edit, add dependencies, and commit. `koba-run` runs the merge gate, pushes the work branch, and opens the pull request after the agent finishes
-- Changes reach main only through a pull request whose required checks (`koba / verify`, `koba / gate`) pass. A human approves by merging it; where the project turned `auto_merge` on, a change with nothing hard to undo and an empty `human_check` in its spec is merged by the factory when the checks pass. Do not run `git merge`, push to main, or force-push
-- The owner follows the work on the remote, through issues and pull requests, not in the terminal: `koba-run` opens an issue when a run stops, and `koba-merge` puts the run's figures in the pull request and opens an issue for the verifier's follow-ups
-- Pass/fail is decided by the exit code of `koba-verify`. The verification itself (`.koba/verify.sh`), `.koba/config.json`, `.claude/settings.json`, and approved specs cannot be changed
-- When you cannot proceed, when a human fixed something, or when something slipped past verification, record it in `.koba/log/` with `/koba:record`
-- Run one work item at a time. `koba-run NNN MMM` runs several approved specs one after another, each after the pull request of the one before it is merged; it never runs two at once
-- Language: write repository content (code comments, docs, specs, records, commit messages) in English. User-facing docs also have a Japanese version (`*.ja.md`), kept in sync. Reply to a person in that person's language
-- Changing the data shape (`src/storage/`) or the verification or build settings means waiting for human approval before the merge
