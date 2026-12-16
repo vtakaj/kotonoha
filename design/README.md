@@ -3,7 +3,7 @@
 Mocks of the screens, made before the code. A spec that changes how a screen looks first changes the mock here; the owner checks it in the pull request, and the spec then points to the mock.
 
 - `kit.css`: the palette, typeface and buttons of the app (`src/theme.ts`, `src/ui.tsx`). Keep it in step with them.
-- `kit.js`: the leaf of `src/Leaf.tsx` and the line icons. The icon paths here are the reference for `src/Icon.tsx`.
+- `kit.js`: the leaf (leaf B of the proposals, chosen by the owner) and the line icons. The icon paths here are the reference for `src/Icon.tsx`.
 - `home.html`: the home screen (spec 037).
 - `practice.html`: the practice screen while the answer flows in and when answered (spec 038).
 

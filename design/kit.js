@@ -1,4 +1,4 @@
-// The drawings of the mocks. The leaf is the one of src/Leaf.tsx; the icons are the reference for src/Icon.tsx.
+// The drawings of the mocks. The leaf is leaf B of the proposals (not yet in src/Leaf.tsx); the icons are the reference for src/Icon.tsx.
 // An element with data-leaf="pale|turning|turned" gets the leaf, one with data-icon="<name>" gets the icon.
 // data-size sets the width in points; data-color sets the icon colour (a CSS colour or var(--name)).
 (function () {
@@ -15,11 +15,16 @@
     turning: `<circle cx="17" cy="24" r="2.4" fill="${C.text}"/><circle cx="31" cy="24" r="2.4" fill="${C.text}"/><path d="M20 30q4 4 8 0" ${line}/>`,
     turned: `<path d="M14 25q3-5 6 0M28 25q3-5 6 0" ${line}/><path d="M19 30h10a5 5 0 0 1-10 0z" fill="${C.text}"/>`,
   };
+  // Leaf B (chosen for the header): an upright leaf with a pointed tip, tilted 28 degrees to the right, the petiole below.
+  // The face is the face of src/Leaf.tsx, scaled 0.82 and centred on the leaf.
   const leaf = (state, size) =>
     `<svg width="${size}" height="${(size * 50) / 48}" viewBox="0 0 48 50">` +
-    `<path d="M24 9C38 9 45 22 38 33C34 39 27 44 24 46C21 44 14 39 10 33C3 22 10 9 24 9Z" fill="${FILL[state]}" stroke="${C.text}" stroke-width="2.4" stroke-linejoin="round"/>` +
-    `<path d="M24 9V3" stroke="${FILL[state]}" stroke-width="3" stroke-linecap="round" fill="none"/>` +
-    FACE[state] +
+    `<g transform="rotate(28 24 26)">` +
+    `<path d="M24 43V47.5" stroke="${C.text}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z" fill="${FILL[state]}" stroke="${C.text}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path d="M24 6V11" stroke="${C.text}" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>` +
+    `</g>` +
+    `<g transform="translate(24 29) scale(.82) translate(-24 -28)">${FACE[state]}</g>` +
     `</svg>`;
 
   // Icons on a 24 x 24 view box. Line icons: stroke 2, round caps and joins, no fill. The leaf mark is filled.

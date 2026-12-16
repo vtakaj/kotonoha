@@ -5,8 +5,9 @@
 <title>kotonoha — home (spec 037)</title>
 <link rel="stylesheet" href="kit.css">
 <style>
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand .name { font-weight: 800; font-size: 40px; }
+  /* The header: smaller and centred (leaf 30, name 24). */
+  .brand { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .brand .name { font-weight: 800; font-size: 24px; }
   .list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
   /* A phrase card: the face leaf, the two sentences, and on the right the pencil (top) and the times said (bottom). */
   .card { border: 4px solid var(--card); border-radius: 28px; padding: 14px 18px; min-height: 72px; display: flex; align-items: center; gap: 14px; }
@@ -27,7 +28,7 @@
     <div class="frame-title">一覧（仕様037）</div>
     <div class="phone">
       <div class="statusbar"><span>9:41</span><span>●●●</span></div>
-      <div class="brand"><span data-leaf="turned" data-size="56"></span><span class="name">kotonoha</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">kotonoha</span></div>
       <!-- #155: the tagline 「言えるまで、口に出す。」 is gone; the list starts here. -->
       <div class="list">
         <div class="card" style="background: var(--sticker1)">
@@ -57,7 +58,7 @@
       </div>
       <div class="bottom"><div class="btn secondary">フレーズを足す</div><div class="btn primary">練習する</div></div>
     </div>
-    <div class="frame-note">#149 鉛筆（押す範囲44×44、読み上げは「直す」）／#150 言えた回数（0回は出さない）／#155 キャッチコピーを削除。葉の形とヘッダの大きさは今のまま。</div>
+    <div class="frame-note">#149 鉛筆（押す範囲44×44、読み上げは「直す」）／#150 言えた回数（0回は出さない）／#155 キャッチコピーを削除。ヘッダは小さく中央寄せ（葉30・文字24）、葉はB案（立てた葉）。</div>
   </div>
 </div>
 <script src="kit.js"></script>
