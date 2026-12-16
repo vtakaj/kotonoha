@@ -1,0 +1,39 @@
+{
+  "spec": "030",
+  "branch": "koba/030-look-a",
+  "at": "2026-12-16T07:22:47.938Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator or a device",
+    "every screen in the new colours and typeface (the operator attaches screenshots of the top screen, registration, practice while waiting and when answered, chunk practice and the end screen in a comment on the pull request)",
+    "that every text is in the rounded typeface",
+    "that the three leaves can be told apart on the light ground",
+    "that the pattern of chunk practice can be read on the yellow card",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}
