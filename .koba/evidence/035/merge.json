@@ -1,0 +1,30 @@
+{
+  "spec": "035",
+  "branch": "koba/035-pattern-practice",
+  "at": "2026-12-16T09:50:34.051Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator the home screen with 型の練習",
+    "the pattern card",
+    "a phrase of a pattern while waiting and when answered with the pattern words in their colour (the operator attaches screenshots in a comment on the pull request)",
+    "that 3 seconds on the pattern card feels right",
+    "the new words under Decisions for a human"
+  ],
+  "via": "pull request"
+}

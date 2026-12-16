@@ -6,7 +6,7 @@ import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import Practice from './Practice';
-import { selectPractice } from './practiceSelection';
+import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
@@ -24,6 +24,10 @@ export default function App() {
   const [registering, setRegistering] = useState(false);
   const [practising, setPractising] = useState(false);
   const [selection, setSelection] = useState<Phrase[]>([]);
+  // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
+  const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
+  // Set while the practice is a pattern practice.
+  const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [pasteText, setPasteText] = useState('');
@@ -59,10 +63,11 @@ export default function App() {
     // Only the latest read is shown, so an older read that finishes later cannot hide a result saved in between.
     const id = ++reloadId.current;
     const g = await getGateway();
-    const [p, a] = await Promise.all([g.phrases.list(), g.attempts.list()]);
+    const [p, a, c] = await Promise.all([g.phrases.list(), g.attempts.list(), g.chunkPhrases()]);
     if (id !== reloadId.current) return;
     setPhrases(p);
     setAttempts(a);
+    setChunkEntries(c);
     setLoaded(true);
   }, []);
 
@@ -100,9 +105,15 @@ export default function App() {
     setPractising(true);
   };
 
+  const startPatternPractice = () => {
+    setPatterns(selectPatterns(chunkEntries, attempts));
+    setPractising(true);
+  };
+
   const closePractice = async () => {
     await reload();
     setPractising(false);
+    setPatterns(null);
   };
 
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
@@ -426,7 +437,7 @@ export default function App() {
         </>
       )}
       {practising ? (
-        <Practice phrases={selection} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           <ScrollView style={styles.list} contentContainerStyle={styles.content}>
@@ -450,11 +461,14 @@ export default function App() {
               </>
             ) : null}
           </ScrollView>
-          <View style={styles.bottom}>
-            <Button kind="secondary" label="フレーズを足す" onPress={openRegister} style={styles.bottomButton} />
-            {phrases.length > 0 ? (
-              <Button kind="primary" label="練習する" onPress={startPractice} style={styles.bottomButton} />
-            ) : null}
+          <View style={styles.bottomArea}>
+            {chunkEntries.length > 0 ? <Button kind="secondary" label="型の練習" onPress={startPatternPractice} /> : null}
+            <View style={styles.bottom}>
+              <Button kind="secondary" label="フレーズを足す" onPress={openRegister} style={styles.bottomButton} />
+              {phrases.length > 0 ? (
+                <Button kind="primary" label="練習する" onPress={startPractice} style={styles.bottomButton} />
+              ) : null}
+            </View>
           </View>
         </>
       )}
@@ -491,6 +505,7 @@ const styles = StyleSheet.create({
   pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
+  bottomArea: { gap: 12 },
   bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
   bottomButton: { flex: 1 },
   card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },

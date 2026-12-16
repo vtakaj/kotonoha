@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { BackHandler, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { exportText } from './exportText';
+import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
+import { CHUNK_SET } from './phraseSets/chunkSet';
 import { palette } from './theme';
 
 // A stand-in that shows which style the app asks for.
@@ -1637,4 +1639,120 @@ describe('the system back on Android', () => {
     expect(await pressBack()).toBe(false);
     expectList();
   });
+});
+
+// Spec 035: pattern practice from the home screen.
+// A database with both sets, made by prepareDatabase as on a first launch; the next App to open the database gets it.
+async function bothSetsDatabase() {
+  const { DatabaseSync } = require('node:sqlite');
+  const { prepareDatabase } = require('./storage/phraseSets');
+  const raw = new DatabaseSync(':memory:');
+  const db = {
+    async execAsync(sql: string) {
+      raw.exec(sql);
+    },
+    async runAsync(sql: string, params: (string | number)[]) {
+      return raw.prepare(sql).run(...params);
+    },
+    async getAllAsync(sql: string, params: (string | number)[]) {
+      return raw.prepare(sql).all(...params);
+    },
+  };
+  await prepareDatabase(db);
+  const spy = jest
+    .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+    .mockImplementationOnce(async () => db);
+  return { db, spy };
+}
+
+const PATTERN_CARD_TEXT = 'この型を1回、声に出そう';
+const passCard = () =>
+  act(async () => {
+    jest.advanceTimersByTime(3000);
+  });
+
+test('pattern practice starts from the home screen', async () => {
+  const { db, spy } = await bothSetsDatabase();
+  // Every phrase of the chunk set but the two of once-we-know has been said.
+  const { chunkPhrases } = require('./storage/chunkSets');
+  const entries: { chunkId: string; phrase: { id: string } }[] = await chunkPhrases(db);
+  expect(entries).toHaveLength(CHUNK_SET.chunks.length * 2);
+  const at = new Date(2026, 5, 1, 9).toISOString();
+  let n = 0;
+  for (const e of entries) {
+    if (e.chunkId === 'once-we-know') continue;
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`seed-${n++}`, e.phrase.id, 'ok', at]);
+  }
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByText('練習する');
+  expectButton('型の練習', 'secondary');
+  const order = treeOrder();
+  expect(order.indexOf('型の練習')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('フレーズを足す'));
+  expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('練習する'));
+
+  await fireEvent.press(screen.getByText('型の練習'));
+  expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+  expect(within(screen.getByTestId('pattern-card')).getByText("Once we know ~, I'll ~")).toBeTruthy();
+  expect(screen.getByText('残り 10')).toBeTruthy();
+  expect(screen.queryByText('kotonoha')).toBeNull();
+
+  await fireEvent.press(screen.getByLabelText('やめる'));
+  expect(await screen.findByText('練習する')).toBeTruthy();
+  expect(screen.getByText('型の練習')).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  spy.mockRestore();
+});
+
+test('no pattern practice without the chunk set', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  expect(screen.queryByText('型の練習')).toBeNull();
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expect(screen.getByText('練習する')).toBeTruthy();
+  expect(screen.queryByText('型の練習')).toBeNull();
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await fireEvent.press(screen.getByText('練習する'));
+  await reveal();
+  expect(screen.getByText('言えた')).toBeTruthy();
+  expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
+  expect(screen.queryByTestId('pattern-card')).toBeNull();
+});
+
+test('pattern practice ends with the end screen', async () => {
+  const { spy } = await bothSetsDatabase();
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByText('練習する');
+  await fireEvent.press(screen.getByText('型の練習'));
+  for (let pattern = 0; pattern < 5; pattern++) {
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+    for (let phrase = 0; phrase < 2; phrase++) {
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+  }
+  expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+  const first = CHUNK_SET.chunks.slice(0, 5).flatMap((c) => c.phrases);
+  expect(first).toHaveLength(10);
+  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(10);
+  for (const p of first) expect(screen.getByText(p.target)).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('一覧に戻る'));
+  await screen.findByText('練習する');
+  const state = leafState([{ result: 'ok', at: new Date().toISOString() }]);
+  const cards = screen.getAllByTestId('phrase-card');
+  for (const p of first) {
+    const card = cards.find((c) => within(c).queryByText(p.target) !== null);
+    expect(card).toBeTruthy();
+    expect(within(card!).getByTestId(`leaf-${state}`)).toBeTruthy();
+  }
+  expect(screen.getAllByTestId(`leaf-${state}`)).toHaveLength(10);
+  spy.mockRestore();
 });

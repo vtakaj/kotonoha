@@ -1,7 +1,7 @@
 ---
 id: 035
 title: Pattern practice — the pattern card, then the two phrases of the pattern
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/035-pattern-practice.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: []

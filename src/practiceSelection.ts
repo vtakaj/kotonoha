@@ -1,4 +1,5 @@
 import { leafState } from './leafState';
+import { CHUNK_SET } from './phraseSets/chunkSet';
 import type { Attempt, Phrase } from './storage/types';
 
 export const PRACTICE_SIZE = 10;
@@ -8,7 +9,9 @@ const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 // Groups, in the order they are practiced: never practiced, missed, turning, turned.
 // Within a group the phrase registered (new) or practiced (others) longest ago comes first; the id breaks ties.
 // Nothing here reads the clock or the order of the inputs, so the same phrases and results always give the same selection.
-export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
+type Ranked = { phrase: Phrase; group: number; time: string };
+
+function rank(phrases: Phrase[], attempts: Attempt[]): Ranked[] {
   const byPhrase = new Map<string, Attempt[]>();
   for (const a of attempts) {
     const list = byPhrase.get(a.phraseId);
@@ -16,7 +19,7 @@ export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[]
     else byPhrase.set(a.phraseId, [a]);
   }
 
-  const ranked = phrases.map((phrase) => {
+  return phrases.map((phrase) => {
     const results = (byPhrase.get(phrase.id) ?? []).sort((a, b) => byText(a.at, b.at) || byText(a.id, b.id));
     if (results.length === 0) return { phrase, group: 0, time: phrase.createdAt };
     const last = results[results.length - 1];
@@ -24,7 +27,33 @@ export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[]
     const group = last.result === 'ng' ? 1 : state === 'turning' ? 2 : 3;
     return { phrase, group, time: last.at };
   });
+}
 
+export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
+  const ranked = rank(phrases, attempts);
   ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
+}
+
+export const PATTERN_PRACTICE_SIZE = 5;
+
+export type PracticePattern = { chunkId: string; pattern: string; gloss: string; phrases: Phrase[] };
+
+// A pattern takes the smallest group of its phrases and, within that group, the earliest time (rank of selectPractice).
+// Ties go by the place in CHUNK_SET, so a new install starts with the first patterns; the order of the entries across
+// patterns does not matter, and no clock is read.
+export function selectPatterns(entries: { chunkId: string; phrase: Phrase }[], attempts: Attempt[]): PracticePattern[] {
+  const ranks = new Map(rank(entries.map((e) => e.phrase), attempts).map((r) => [r.phrase.id, r]));
+  const chunks = CHUNK_SET.chunks.flatMap((chunk, place) => {
+    const mine = entries.filter((e) => e.chunkId === chunk.id);
+    if (mine.length === 0) return [];
+    const own = mine.map((e) => ranks.get(e.phrase.id)!);
+    const group = Math.min(...own.map((r) => r.group));
+    const time = own.filter((r) => r.group === group).map((r) => r.time).reduce((a, b) => (byText(a, b) <= 0 ? a : b));
+    return [{ place, group, time, chunk, phrases: mine.map((e) => e.phrase) }];
+  });
+  chunks.sort((a, b) => a.group - b.group || byText(a.time, b.time) || a.place - b.place);
+  return chunks
+    .slice(0, PATTERN_PRACTICE_SIZE)
+    .map(({ chunk, phrases }) => ({ chunkId: chunk.id, pattern: chunk.pattern, gloss: chunk.gloss, phrases }));
 }
