@@ -6,8 +6,8 @@ Mocks of the screens, made before the code. A spec that changes how a screen loo
 - `kit.js`: the leaf (leaf B of the proposals, chosen by the owner) and the line icons. The icon paths here are the reference for `src/Icon.tsx`.
 - `home.html`: the home screen (spec 037).
 - `practice.html`: the practice screen while the answer flows in and when answered (spec 038).
-- `timer-bar.html`: three colours for the time-left bar of practice (#159), to choose one.
-- `settings.html`: the gear on the home screen, the settings screen with the seconds before the answer (#161), the phrase sets screen and its confirmation (#162).
+- `timer-bar.html`: the time-left bar of practice in the accent (spec 040; the owner chose it over purple and green).
+- `settings.html`: the gear on the home screen and the settings screen with the seconds before the answer (spec 040), the phrase sets screen and its confirmation (spec 041).
 
 Open a file in a browser from a checkout with `node_modules` installed (the typeface is read from there). Sizes are in points: one CSS pixel is one point of a 390 × 844 iPhone.
 

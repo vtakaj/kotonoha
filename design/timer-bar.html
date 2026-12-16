@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>kotonoha — timer bar colour (#159)</title>
+<title>kotonoha — timer bar colour (spec 040)</title>
 <link rel="stylesheet" href="kit.css">
 <style>
   .phone { padding-bottom: 32px; }
@@ -22,7 +22,7 @@
 <body>
 <div class="board">
   <div>
-    <div class="frame-title">A：アクセント（オレンジ #FF7A59）推奨</div>
+    <div class="frame-title">練習：答えを待つ間のバー（仕様040、#159）</div>
     <div class="phone">
       <div class="statusbar"><span>9:41</span><span>●●●</span></div>
       <div class="top"><div class="pill">残り 3</div><div class="btn outline"><span data-icon="door" data-color="--textSoft"></span>やめる</div></div>
@@ -37,43 +37,7 @@
       </div>
       <div class="row marks"><div class="btn secondary disabled">言えなかった</div><div class="btn primary disabled">言えた</div></div>
     </div>
-    <div class="frame-note">「言えた」ボタンと同じ色。黄色のカードの上でもはっきり見え、「急いで」の感じが出る。</div>
-  </div>
-  <div>
-    <div class="frame-title">B：型の紫（#4B22B0）</div>
-    <div class="phone">
-      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
-      <div class="top"><div class="pill">残り 3</div><div class="btn outline"><span data-icon="door" data-color="--textSoft"></span>やめる</div></div>
-      <div class="middle">
-        <div class="answer-card">
-          <div class="btn outline replay"><span data-icon="refresh" data-color="--textSoft"></span>もう一度</div>
-          <div class="native">はじめまして</div>
-          <div class="track"><div class="fill" style="background: var(--pattern)"></div></div>
-          <div class="target">Nice to meet you</div>
-        </div>
-        <div class="listen-space"></div>
-      </div>
-      <div class="row marks"><div class="btn secondary disabled">言えなかった</div><div class="btn primary disabled">言えた</div></div>
-    </div>
-    <div class="frame-note">型の色と同じ。黒に近い重さが残る。型の練習で「型の色」の意味と混ざる。</div>
-  </div>
-  <div>
-    <div class="frame-title">C：葉の緑（#1FA85A）</div>
-    <div class="phone">
-      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
-      <div class="top"><div class="pill">残り 3</div><div class="btn outline"><span data-icon="door" data-color="--textSoft"></span>やめる</div></div>
-      <div class="middle">
-        <div class="answer-card">
-          <div class="btn outline replay"><span data-icon="refresh" data-color="--textSoft"></span>もう一度</div>
-          <div class="native">はじめまして</div>
-          <div class="track"><div class="fill" style="background: var(--leafTurned)"></div></div>
-          <div class="target">Nice to meet you</div>
-        </div>
-        <div class="listen-space"></div>
-      </div>
-      <div class="row marks"><div class="btn secondary disabled">言えなかった</div><div class="btn primary disabled">言えた</div></div>
-    </div>
-    <div class="frame-note">色づいた葉の緑。落ち着くが、「色づいた＝できた」の意味と混ざる。</div>
+    <div class="frame-note">バーはアクセント（#FF7A59、「言えた」と同じ色）。型の練習で型カードを見せる間のバーも同じ色。紫・緑の案と比べて、利用者がこれを選んだ。</div>
   </div>
 </div>
 <script src="kit.js"></script>
