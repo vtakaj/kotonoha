@@ -5,6 +5,11 @@ import { palette } from './theme';
 const root = join(__dirname, '..');
 const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
 
+const FONT_FILES = [
+  './node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf',
+  './node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf',
+];
+
 describe('app.json', () => {
   it('the launch screen is the leaf on the ground colour', () => {
     const splash = expo.plugins.find(
@@ -14,17 +19,20 @@ describe('app.json', () => {
       'expo-splash-screen',
       { backgroundColor: '#1E1B4B', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
-    expect(splash[1].backgroundColor).toBe(palette.ground);
+    // Look A (spec 030): the ground is light now; the launch screen and the adaptive icon stay indigo.
+    expect(splash[1].backgroundColor).not.toBe(palette.ground);
+    expect(expo.android.adaptiveIcon.backgroundColor).toBe('#1E1B4B');
+    expect(expo.android.adaptiveIcon.backgroundColor).not.toBe(palette.ground);
     const font = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
-    expect(font).toEqual([
-      'expo-font',
-      {
-        fonts: [
-          './node_modules/@expo-google-fonts/zen-maru-gothic/700Bold/ZenMaruGothic_700Bold.ttf',
-          './node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf',
-        ],
-      },
-    ]);
+    expect(font).toEqual(['expo-font', { fonts: FONT_FILES }]);
+    for (const file of FONT_FILES) expect(existsSync(join(root, file))).toBe(true);
+  });
+
+  it('the font package is M PLUS Rounded 1c and not Zen Maru Gothic', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.dependencies['@expo-google-fonts/m-plus-rounded-1c']).toMatch(/^\^?0\.4\.4$/);
+    expect(pkg.dependencies['@expo-google-fonts/zen-maru-gothic']).toBeUndefined();
+    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toContain('zen-maru-gothic');
   });
 
   it('the iOS release settings are set for TestFlight', () => {
@@ -56,10 +64,7 @@ describe('app.json', () => {
       [
         'expo-font',
         {
-          fonts: [
-            './node_modules/@expo-google-fonts/zen-maru-gothic/700Bold/ZenMaruGothic_700Bold.ttf',
-            './node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf',
-          ],
+          fonts: FONT_FILES,
         },
       ],
       [

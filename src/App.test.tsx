@@ -816,7 +816,7 @@ test('the top screen has the new look', async () => {
   expect(rootBackground()).toBe(palette.ground);
   expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
   expectText('kotonoha', 'text', 'heavy');
-  expectText('言えるまで、口に出す。', 'accent', 'body');
+  expectText('言えるまで、口に出す。', 'textSoft', 'body');
   // One decorative leaf, drawn as 色づいた; it is hidden from accessibility.
   const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
@@ -837,7 +837,7 @@ test('a phrase is a card', async () => {
   await screen.findByText('Good morning');
   const card = screen.getByTestId('phrase-card');
   const style = styleOf(card);
-  expect(style.backgroundColor).toBe(palette.card);
+  expect(style.backgroundColor).toBe(palette.sticker1);
   expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
   expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
   expect(style.height).toBeUndefined();
@@ -881,9 +881,9 @@ test('a pair is a card', async () => {
   expect(rootBackground()).toBe(palette.ground);
   const cards = screen.getAllByTestId('pair-card');
   expect(cards).toHaveLength(3);
-  for (const card of cards) {
+  for (const [i, card] of cards.entries()) {
     const style = styleOf(card);
-    expect(style.backgroundColor).toBe(palette.card);
+    expect(style.backgroundColor).toBe(palette[`sticker${(i % 5) + 1}` as keyof typeof palette]);
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
     expect(style.height).toBeUndefined();
@@ -934,7 +934,7 @@ test('every text has a palette colour and the typeface', async () => {
   await screen.findByText('最初の1枚から。');
   expectEveryTextThemed();
   expectText('kotonoha', 'text', 'heavy');
-  expectText('言えるまで、口に出す。', 'accent', 'body');
+  expectText('言えるまで、口に出す。', 'textSoft', 'body');
   expectText('最初の1枚から。', 'textSoft', 'body');
   expectText('フレーズを足す', 'text', 'heavy');
 
@@ -944,7 +944,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'body');
   expectText('Good morning', 'textSoft', 'body');
-  expectText('練習する', 'ground', 'heavy');
+  expectText('練習する', 'text', 'heavy');
   expectText('フレーズを足す', 'text', 'heavy');
 
   // The registration screen with each of its two messages.
@@ -953,7 +953,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('フレーズを足す', 'text', 'heavy');
   expectText('母国語', 'textSoft', 'body');
   expectText('学習中の言語', 'textSoft', 'body');
-  expectText('登録', 'ground', 'heavy');
+  expectText('登録', 'text', 'heavy');
   expectText('まとめて足す', 'text', 'heavy');
   expectText('閉じる', 'textSoft', 'body');
   await register('', '');
@@ -973,7 +973,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectEveryTextThemed();
   expectText('まとめて足す', 'text', 'heavy');
   expectText('日本語と英語を貼り付ける', 'textSoft', 'body');
-  expectText('読み取る', 'ground', 'heavy');
+  expectText('読み取る', 'text', 'heavy');
   await readText('English only.');
   await screen.findByText('組を読み取れませんでした');
   expectEveryTextThemed();
@@ -990,7 +990,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('重複していたもの 1組', 'textSoft', 'body');
   expectText('聞き取れなかった', 'text', 'body');
   expectText("I didn't catch that.", 'textSoft', 'body');
-  expectText('3組を登録', 'ground', 'heavy');
+  expectText('3組を登録', 'text', 'heavy');
   expectText('貼り直す', 'text', 'heavy');
   expectText('閉じる', 'textSoft', 'body');
   for (const label of screen.getAllByRole('button', { name: '外す' })) {
@@ -1010,20 +1010,77 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('登録する組がありません', 'textSoft', 'body');
 });
 
-test('the status bar is light', async () => {
+test('the status bar is dark', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   const bar = () => screen.getByTestId('status-bar').props.barStyle;
-  expect(bar()).toBe('light');
+  expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('フレーズを足す'));
-  expect(bar()).toBe('light');
+  expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('まとめて足す'));
-  expect(bar()).toBe('light');
+  expect(bar()).toBe('dark');
   await readText(THREE);
-  expect(bar()).toBe('light');
+  expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
   await addPhraseAndPractice();
-  expect(bar()).toBe('light');
+  expect(bar()).toBe('dark');
+});
+
+// Look A (spec 030).
+
+const stickerOf = (n: number) => palette[`sticker${((n - 1) % 5) + 1}` as 'sticker1'];
+
+test('phrases are stickers', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  for (let i = 1; i <= 7; i++) await addPhrase(`日本語${i}`, `English ${i}`);
+  await screen.findByText('English 7');
+  const cards = screen.getAllByTestId('phrase-card');
+  expect(cards).toHaveLength(7);
+  const expected = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker1, palette.sticker2];
+  cards.forEach((card, i) => {
+    const style = styleOf(card);
+    expect(style.backgroundColor).toBe(expected[i]);
+    expect(style.borderWidth).toBe(4);
+    expect(style.borderColor).toBe(palette.card);
+    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
+  });
+});
+
+test('pairs are stickers', async () => {
+  const seven = Array.from({ length: 7 }, (_, i) => `日本語${i + 1} / English ${i + 1}`).join('\n');
+  await previewOf(seven);
+  const cards = screen.getAllByTestId('pair-card');
+  expect(cards).toHaveLength(7);
+  cards.forEach((card, i) => {
+    const style = styleOf(card);
+    expect(style.backgroundColor).toBe(stickerOf(i + 1));
+    expect(style.borderWidth).toBe(4);
+    expect(style.borderColor).toBe(palette.card);
+    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
+  });
+});
+
+test('the fields', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  const check = (id: string) => {
+    const style = styleOf(screen.getByTestId(id));
+    expect(style.backgroundColor).toBe(palette.card);
+    expect(style.borderColor).toBe(palette.line);
+    expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+  };
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  await fireEvent.press(screen.getByText('フレーズを足す'));
+  check('native-input');
+  check('target-input');
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  check('paste-input');
+  await fireEvent.press(screen.getByText('閉じる'));
+  await fireEvent.press(screen.getByRole('button', { name: '直す' }));
+  check('edit-native-input');
+  check('edit-target-input');
 });
 
 // Correcting and removing a phrase (spec 018).
@@ -1307,14 +1364,14 @@ test('the look of フレーズを直す', async () => {
   expectText('フレーズを直す', 'text', 'heavy');
   expectText('母国語', 'textSoft', 'body');
   expectText('学習中の言語', 'textSoft', 'body');
-  expectText('保存', 'ground', 'heavy');
+  expectText('保存', 'text', 'heavy');
   expectText('このフレーズを消す', 'textSoft', 'body');
   expectText('閉じる', 'textSoft', 'body');
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   checkScreen();
   expectText('このフレーズを消しますか？', 'text', 'body');
   expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
-  expectText('消さない', 'ground', 'heavy');
+  expectText('消さない', 'text', 'heavy');
   expectText('消す', 'text', 'heavy');
 });
 

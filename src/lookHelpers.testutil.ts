@@ -11,7 +11,7 @@ export const styleOf = (element: { props: { style?: unknown } }): Style =>
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
 
 const KINDS: Record<ButtonKind, { background?: keyof Palette; label: keyof Palette; minHeight: number; edge?: keyof Palette }> = {
-  primary: { background: 'accent', label: 'ground', minHeight: 56, edge: 'accentEdge' },
+  primary: { background: 'accent', label: 'text', minHeight: 56, edge: 'accentEdge' },
   secondary: { background: 'raised', label: 'text', minHeight: 56, edge: 'raisedEdge' },
   outline: { label: 'textSoft', minHeight: 44 },
 };
@@ -28,6 +28,8 @@ export function expectButton(name: string, kind: ButtonKind) {
   expect(Number(style.minHeight)).toBeGreaterThanOrEqual(spec.minHeight);
   expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
   if (spec.edge) {
+    expect(style.borderColor).toBe(palette[spec.edge]);
+    expect(style.borderWidth).toBe(3);
     expect(style.borderBottomColor).toBe(palette[spec.edge]);
     expect(Number(style.borderBottomWidth)).toBeGreaterThan(0);
   } else {

@@ -50,11 +50,14 @@ test('one shape, three colours', async () => {
     await render(<Leaf state={state} />);
     expect(screen.getByTestId(`leaf-${state}`)).toBeTruthy();
     expect(screen.getByTestId('leaf-body').props.fill).toBe(COLOUR[state]);
+    // The outline keeps a pale leaf visible on the light ground (spec 030).
+    expect(screen.getByTestId('leaf-body').props.stroke).toBe(palette.text);
+    expect(screen.getByTestId('leaf-body').props.strokeWidth).toBe(2.4);
     const { els } = face();
     expect(els.length).toBeGreaterThan(1);
     for (const e of els) {
-      if (e.props.stroke !== undefined) expect(e.props.stroke).toBe(palette.ground);
-      if (e.props.fill !== undefined) expect([palette.ground, 'none']).toContain(e.props.fill);
+      if (e.props.stroke !== undefined) expect(e.props.stroke).toBe(palette.text);
+      if (e.props.fill !== undefined) expect([palette.text, 'none']).toContain(e.props.fill);
     }
     // Only the leaf itself is an accessible element; the drawing inside it is not.
     const accessible = under(`leaf-${state}`).filter((e) => e.props.accessible === true);

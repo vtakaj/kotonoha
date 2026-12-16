@@ -270,7 +270,7 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
 
   const wordStyleOf = (i: number) => {
     const look = wordLook(i + 1, step);
-    return look === 'shown' && grouped && i >= patternWords ? styles.shownRest : wordStyles[look];
+    return look === 'shown' && grouped && i < patternWords ? styles.shownPattern : wordStyles[look];
   };
 
   return (
@@ -369,40 +369,40 @@ const styles = StyleSheet.create({
   bottom: { gap: 12 },
   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   native: { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
-  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+  answerCard: { backgroundColor: palette.sticker1, borderWidth: 4, borderColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
   replay: { alignSelf: 'flex-end' },
   // Inside the card, a track of the card's own colour could not be seen.
   cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.raised, overflow: 'hidden' },
-  target: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 36, textAlign: 'center' },
+  target: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
-  shown: { fontFamily: fonts.heavy, color: palette.accent },
+  shown: { fontFamily: fonts.heavy, color: palette.text },
   fresh: { fontFamily: fonts.heavy, color: palette.textSoft },
-  hidden: { fontFamily: fonts.heavy, color: palette.card },
-  // A shown word after the pattern of a chunk.
-  shownRest: { fontFamily: fonts.heavy, color: palette.text },
+  hidden: { fontFamily: fonts.heavy, color: palette.sticker1 },
+  // A shown word of the pattern of a chunk.
+  shownPattern: { fontFamily: fonts.heavy, color: palette.pattern },
   strip: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   step: { borderRadius: 14, paddingVertical: 4, paddingHorizontal: 10 },
   stepNow: { backgroundColor: palette.accent },
   stepOther: { backgroundColor: palette.card },
   stepText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
-  stepTextNow: { fontFamily: fonts.heavy, color: palette.ground, fontSize: 14 },
+  stepTextNow: { fontFamily: fonts.heavy, color: palette.text, fontSize: 14 },
   sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
-  patternCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
-  patternBig: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 32, textAlign: 'center' },
+  patternCard: { backgroundColor: palette.sticker1, borderWidth: 4, borderColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+  patternBig: { fontFamily: fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   dot: { width: 20, height: 20, borderRadius: 10 },
   dotDone: { backgroundColor: palette.accent },
   dotTodo: { backgroundColor: palette.line },
   count: { ...type.body, textAlign: 'center' },
   sayHint: { textAlign: 'center' },
-  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.sticker1, borderWidth: 4, borderColor: palette.card, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
   chipLabel: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
-  chipPattern: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 18 },
+  chipPattern: { fontFamily: fonts.heavy, color: palette.pattern, fontSize: 18 },
   swap: { ...type.soft, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
-  fill: { height: 24, backgroundColor: palette.accent },
+  fill: { height: 24, backgroundColor: palette.text },
   summary: { gap: 16, paddingTop: 24 },
   endHeading: { ...type.heavy, fontSize: 34 },
   turned: { flexDirection: 'row', alignItems: 'center', gap: 16 },
