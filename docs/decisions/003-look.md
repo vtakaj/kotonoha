@@ -1,0 +1,35 @@
+English | [日本語](003-look.ja.md)
+
+# Decision 003: The look is "look A": a light ground with stickers, in M PLUS Rounded 1c
+
+Status: the decisions were approved by the owner through the merges of the pull requests of specs 013, 030 and 031. The assistant wrote this record from those specs on 2026-12-16; the merge of the pull request that adds this file approves it as a record.
+
+## Decision
+
+- A light ground. Phrases are bright stickers with a white edge; text and outlines are drawn in dark ink (spec 030)
+- The typeface is M PLUS Rounded 1c. Only Medium and ExtraBold are bundled (about 7 MB)
+- The icon and the launch screen take the same colours (spec 031)
+- Colours come only from the palette `allSeason` in `src/theme.ts`. Screens do not write colours themselves
+
+## How it came about
+
+1. Spec 013 gave the app a dark indigo ground and Zen Maru Gothic
+2. The owner compared design proposals and chose look A. Spec 030 changed the colours and the typeface; the typeface name in requirement R-18 was changed in the same pull request
+3. Spec 031 gave the icon and the launch screen, still indigo, the colours of look A
+
+## Smaller decisions (spec 030)
+
+| Decision | Reason |
+|---|---|
+| A sticker takes its colour from its place in the list | A colour per phrase would be one more stored value (data shape). A phrase changing colour when a newer one is added above it is accepted |
+| The answer card in practice is always yellow (`sticker1`) | A hidden word is drawn in the colour of its card |
+| One colour (orange) for every primary button, 「言えた」 included | The proposal drew it green; one colour keeps the rule simple |
+| A purple (`pattern`) for the pattern words | Orange on the yellow card has a contrast of 1.86 |
+| The leaf has an outline | The pale leaf is nearly invisible on the light ground (contrast 1.16) |
+| The words of the proposal (「＋ 足す」 and others) are not taken | Only the look changed; the words and behaviour of the screens did not |
+
+## Not decided here
+
+- Seasonal palettes and a way to switch them
+- A dark mode
+- The layout and words of screens; each spec decides those
