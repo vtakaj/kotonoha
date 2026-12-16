@@ -38,15 +38,15 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: { minHeight: 56, paddingHorizontal: 12, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: palette.accent, borderBottomWidth: 6, borderBottomColor: palette.accentEdge },
-  secondary: { backgroundColor: palette.raised, borderBottomWidth: 6, borderBottomColor: palette.raisedEdge },
+  primary: { backgroundColor: palette.accent, borderWidth: 3, borderColor: palette.accentEdge, borderBottomWidth: 6, borderBottomColor: palette.accentEdge },
+  secondary: { backgroundColor: palette.raised, borderWidth: 3, borderColor: palette.raisedEdge, borderBottomWidth: 6, borderBottomColor: palette.raisedEdge },
   outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: palette.line, minHeight: OUTLINE_BUTTON_HEIGHT },
   disabled: { opacity: 0.35 },
   label: { fontSize: 18 },
 });
 
 const labels = StyleSheet.create({
-  primary: { fontFamily: fonts.heavy, color: palette.ground },
+  primary: { fontFamily: fonts.heavy, color: palette.text },
   secondary: { fontFamily: fonts.heavy, color: palette.text },
   outline: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
 }) as Record<ButtonKind, TextStyle>;

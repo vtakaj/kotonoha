@@ -3,18 +3,24 @@ import { Platform } from 'react-native';
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
   allSeason: {
-    ground: '#1E1B4B',
-    card: '#2F2B84',
-    raised: '#3B36A0',
-    raisedEdge: '#12102F',
-    line: '#8F8AE6',
-    text: '#FFFFFF',
-    textSoft: '#C9C5FF',
-    accent: '#FFD23F',
-    accentEdge: '#A67C00',
+    ground: '#F3F5F9',
+    card: '#FFFFFF',
+    raised: '#FFFFFF',
+    raisedEdge: '#1D1B2E',
+    line: '#1D1B2E',
+    text: '#1D1B2E',
+    textSoft: '#4A4860',
+    accent: '#FF7A59',
+    accentEdge: '#1D1B2E',
     leafPale: '#E4E2F7',
     leafTurning: '#7BD88F',
     leafTurned: '#1FA85A',
+    sticker1: '#FFD84D',
+    sticker2: '#9BE3C3',
+    sticker3: '#FFB8C6',
+    sticker4: '#A9D4FF',
+    sticker5: '#C9B8FF',
+    pattern: '#4B22B0',
   },
 };
 
@@ -22,9 +28,14 @@ export type Palette = (typeof palettes)['allSeason'];
 
 export const palette: Palette = palettes.allSeason;
 
+const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5] as const;
+
+// The n-th card of a list (from 0) takes the sticker colours in turn.
+export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
+
 // The fonts are embedded at build time (app.json). On iOS the name is the one inside the font file
 // (its PostScript name); on Android it is the file name without the extension.
 export const fonts = Platform.select({
-  android: { body: 'ZenMaruGothic_700Bold', heavy: 'ZenMaruGothic_900Black' },
-  default: { body: 'ZenMaruGothic-Bold', heavy: 'ZenMaruGothic-Black' },
+  android: { body: 'MPLUSRounded1c_500Medium', heavy: 'MPLUSRounded1c_800ExtraBold' },
+  default: { body: 'RoundedMplus1c-Medium', heavy: 'RoundedMplus1c-ExtraBold' },
 });

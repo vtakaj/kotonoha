@@ -1,0 +1,50 @@
+{
+  "spec": "030",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T07:22:38.901Z",
+  "duration_ms": 8840,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/030-look-a",
+  "head": "c23e72920038f52b784c0e833a337902730fbb85",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "docs/requirements.ja.md",
+    "docs/requirements.md",
+    "package-lock.json",
+    "package.json",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/appConfig.test.ts",
+    "src/lookHelpers.testutil.ts",
+    "src/theme.test.ts",
+    "src/theme.ts",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

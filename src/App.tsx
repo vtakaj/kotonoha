@@ -9,7 +9,7 @@ import Practice from './Practice';
 import { selectPractice } from './practiceSelection';
 import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
 import { stopSpeaking } from './speech';
-import { fonts, palette } from './theme';
+import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -293,7 +293,7 @@ export default function App() {
             </>
           )}
         </ScrollView>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }
@@ -308,7 +308,7 @@ export default function App() {
           {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
           {countLines}
           {pairs.map((p, i) => (
-            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard]}>
+            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard, { backgroundColor: stickerAt(i) }]}>
               <View style={styles.itemText}>
                 <Text style={styles.native}>{p.native}</Text>
                 <Text style={styles.target}>{p.target}</Text>
@@ -332,7 +332,7 @@ export default function App() {
           <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
           <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </View>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }
@@ -365,7 +365,7 @@ export default function App() {
           ) : null}
           <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </ScrollView>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }
@@ -407,7 +407,7 @@ export default function App() {
           {/* The gap keeps 閉じる off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
           <Button kind="outline" label="閉じる" onPress={() => setRegistering(false)} style={styles.closeApart} />
         </ScrollView>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
       </View>
     );
   }
@@ -431,8 +431,8 @@ export default function App() {
         <>
           <ScrollView style={styles.list} contentContainerStyle={styles.content}>
             {loaded && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
-            {phrases.map((p) => (
-              <View key={p.id} testID="phrase-card" style={[styles.card, styles.phraseCard]}>
+            {phrases.map((p, i) => (
+              <View key={p.id} testID="phrase-card" style={[styles.card, styles.phraseCard, { backgroundColor: stickerAt(i) }]}>
                 <Leaf state={leafState(resultsOf(p.id))} />
                 <View style={styles.itemText}>
                   <Text testID="phrase-native" style={styles.native}>
@@ -458,7 +458,7 @@ export default function App() {
           </View>
         </>
       )}
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </View>
   );
 }
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   appName: { ...type.heavy, fontSize: 40 },
-  tagline: { fontFamily: fonts.body, color: palette.accent, fontSize: 15 },
+  tagline: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 15 },
   title: { ...type.heavy, fontSize: 32 },
   input: {
     fontFamily: fonts.body,
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
   bottomButton: { flex: 1 },
-  card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+  card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
   native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
