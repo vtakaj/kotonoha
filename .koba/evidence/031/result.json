@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T07:47:53.384Z",
-  "duration_ms": 8393,
+  "started_at": "2026-12-16T07:49:30.310Z",
+  "duration_ms": 9601,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/031-light-icon-and-launch",
-  "head": "999d0bc7c19683f7ec1e8850e32ca8d3c17ece61",
+  "head": "56934da302a2bc63e63416d869eeee46c457e298",
   "uncommitted": [],
   "changed_files": [
     "app.json",
