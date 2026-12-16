@@ -36,6 +36,10 @@
     refresh: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></g>`,
     speaker: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></g>`,
     door: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 4H5v16h6"/><path d="M15 8l4 4-4 4"/><path d="M19 12H10"/></g>`,
+    gear: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M18.99 10.29 L21.52 10.76 L21.52 13.24 L18.99 13.71 L18.16 15.74 L19.61 17.85 L17.85 19.61 L15.74 18.16 L13.71 18.99 L13.24 21.52 L10.76 21.52 L10.29 18.99 L8.26 18.16 L6.15 19.61 L4.39 17.85 L5.84 15.74 L5.01 13.71 L2.48 13.24 L2.48 10.76 L5.01 10.29 L5.84 8.26 L4.39 6.15 L6.15 4.39 L8.26 5.84 L10.29 5.01 L10.76 2.48 L13.24 2.48 L13.71 5.01 L15.74 5.84 L17.85 4.39 L19.61 6.15 L18.16 8.26Z"/><circle cx="12" cy="12" r="3"/></g>`,
+    back: (c) => `<g stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M15 5l-7 7 7 7"/></g>`,
+    chevron: (c) => `<g stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M9 5l7 7-7 7"/></g>`,
+    trash: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></g>`,
   };
   const icon = (name, size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24">${ICON[name](color)}</svg>`;
 

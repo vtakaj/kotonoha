@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>kotonoha — settings and phrase sets (#161, #162)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+  .brand .name { font-weight: 800; font-size: 24px; }
+  .brand .gear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .card { border: 4px solid var(--card); border-radius: 28px; padding: 14px 18px; min-height: 72px; display: flex; align-items: center; gap: 14px; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .native { font-size: 18px; }
+  .target { font-size: 14px; color: var(--textSoft); }
+  .bottom { position: relative; display: flex; justify-content: center; align-items: center; padding-bottom: 24px; }
+  .bottom .practise { width: 200px; }
+  .bottom .add { position: absolute; right: 0; top: 0; width: 56px; padding: 0; }
+  .callout { outline: 2px dashed var(--pattern); outline-offset: 2px; border-radius: 12px; }
+
+  /* A sub screen: back on the left, the title in the middle. */
+  .bar { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .bar .back { position: absolute; left: -10px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .bar .title { font-weight: 800; font-size: 20px; }
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  .label { font-weight: 800; font-size: 16px; }
+  .hint { font-size: 14px; color: var(--textSoft); }
+  .panel { background: var(--card); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  /* Seconds: one choice, the chosen one in the accent. */
+  .seg { display: flex; gap: 8px; }
+  .seg .opt { flex: 1; height: 48px; border-radius: 24px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--textSoft); }
+  .seg .opt.on { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 5px; font-weight: 800; color: var(--text); }
+  .rowlink { background: var(--card); border-radius: 24px; min-height: 64px; padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+  .rowlink .soft { font-size: 14px; }
+
+  /* A phrase set. */
+  .set { border: 4px solid var(--card); border-radius: 28px; padding: 14px 8px 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .set .name { font-weight: 800; font-size: 18px; }
+  .set .icon44 { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .set.off { background: var(--card); border-style: dashed; border-color: var(--textSoft); border-width: 2px; }
+  .mini { min-height: 44px; padding: 0 14px; font-size: 16px; }
+
+  /* The confirmation over the phrase sets. */
+  .shade { position: absolute; inset: 0; background: rgba(29,27,46,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .dialog { background: var(--ground); border: 4px solid var(--card); border-radius: 32px; padding: 24px; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .dialog .q { font-weight: 800; font-size: 18px; line-height: 1.4; }
+  .dialog .row .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div>
+    <div class="frame-title">一覧：右上に歯車（設定）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">kotonoha</span><span class="gear callout" aria-label="設定" data-icon="gear" data-size="24" data-color="--textSoft"></span></div>
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)"><span data-leaf="turned" data-size="40"></span><div class="text"><span class="native">朝です</span><span class="target">Good morning.</span></div></div>
+        <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="40"></span><div class="text"><span class="native">ありがとう</span><span class="target">Thank you.</span></div></div>
+        <div class="card" style="background: var(--sticker3)"><span data-leaf="turning" data-size="40"></span><div class="text"><span class="native">助かります</span><span class="target">That helps.</span></div></div>
+      </div>
+      <div class="bottom">
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+        <div class="btn secondary add"><span data-icon="plus" data-size="26"></span></div>
+      </div>
+    </div>
+    <div class="frame-note">ヘッダの右に歯車（押す範囲44×44、読み上げは「設定」）。ヘッダの文字は中央のまま。カードの中身は仕様037のまま（ここでは省略）。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">設定（#161）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">設定</span></div>
+      <div class="section">
+        <div class="label">答えが出るまでの時間</div>
+        <div class="panel">
+          <div class="seg"><div class="opt">1秒</div><div class="opt on">2秒</div><div class="opt">3秒</div><div class="opt">5秒</div></div>
+          <div class="hint">日本語が出てから、英語が流れはじめるまで。いまは2秒。</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">フレーズ</div>
+        <div class="rowlink"><span>フレーズ集</span><span class="row" style="align-items:center; gap:4px"><span class="soft">2つ</span><span data-icon="chevron" data-size="22" data-color="--textSoft"></span></span></div>
+      </div>
+    </div>
+    <div class="frame-note">選べるのは1・2・3・5秒（2秒がいまの値で既定）。選んだらすぐ保存し、次の練習から効く。#162のフレーズ集もここから開く。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">フレーズ集（#162）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="section">
+        <div class="label">入っているフレーズ集</div>
+        <div class="set" style="background: var(--sticker4)">
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span></div>
+          <span class="icon44" aria-label="会議のひとことを消す" data-icon="trash" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker5)">
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span></div>
+          <span class="icon44" aria-label="型で言うを消す" data-icon="trash" data-size="22" data-color="--textSoft"></span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="label">足せるフレーズ集</div>
+        <div class="set off">
+          <div class="text"><span class="name">旅行のひとこと</span><span class="target">30フレーズ</span></div>
+          <div class="btn secondary mini"><span data-icon="plus" data-size="20"></span>足す</div>
+        </div>
+        <div class="hint">自分で足したフレーズは、フレーズ集には入らず一覧に残ります。</div>
+      </div>
+    </div>
+    <div class="frame-note">アプリに入っているフレーズ集を、入れる・外すの単位で扱う。「旅行のひとこと」は例（いまは2つしかなく、消したものがここに戻る）。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">フレーズ集を消す前の確認</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="section">
+        <div class="label">入っているフレーズ集</div>
+        <div class="set" style="background: var(--sticker4)"><div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span></div><span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span></div>
+        <div class="set" style="background: var(--sticker5)"><div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span></div><span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span></div>
+      </div>
+      <div class="shade">
+        <div class="dialog">
+          <div class="q">「会議のひとこと」を外しますか？</div>
+          <div class="hint">30のフレーズが一覧から消えます。言えた回数も消えます。あとで足し直せますが、回数は戻りません。</div>
+          <div class="row"><div class="btn secondary">やめる</div><div class="btn primary">外す</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">消す操作は必ず確認を挟む。</div>
+  </div>
+</div>
+<script src="kit.js"></script>
+</body>
+</html>
