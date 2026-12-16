@@ -1,7 +1,7 @@
 ---
 id: 036
 title: Listen uses an English voice
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/036-english-voice.md
 irreversible: []
 issues: [140]
