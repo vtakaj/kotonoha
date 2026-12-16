@@ -181,6 +181,15 @@ describe('database', () => {
     await prepareDatabase(db);
     await prepareDatabase(db, { skipDefaultSet: true });
     expect(await rows(db)).toHaveLength(BOTH_SETS);
+
+    const plainV1 = await version1Database(true);
+    await prepareDatabase(plainV1);
+    const skippedV1 = await version1Database(true);
+    await prepareDatabase(skippedV1, { skipDefaultSet: true });
+    expect(await version(skippedV1)).toBe(await version(plainV1));
+    const key = (r: { native: string; target: string; setId: string | null }) => [r.native, r.target, r.setId].join('|');
+    expect((await rows(skippedV1)).map(key).sort()).toEqual((await rows(plainV1)).map(key).sort());
+    expect(await rows(skippedV1)).not.toHaveLength(1);
   });
 
   it('the set is added once', async () => {
