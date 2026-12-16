@@ -1,0 +1,10 @@
+{
+  "spec": "036",
+  "verdict": "pass",
+  "head": "368e68802e799a58dac9a8a487316584db6c6fa7",
+  "at": "2026-12-16T09:14:00Z",
+  "follow_ups": [
+    "In `src/speech.test.ts`, rename `no voice key when no English voice is installed or the list fails` to match what it covers (no English voice only), and add `expect(() => speak(...)).not.toThrow()` for that case, as AC-3 asks.",
+    "In `src/speech.test.ts`, `no voice key when the list of voices fails` should register an `unhandledRejection` listener and assert it was not called. Then AC-3's \"no unhandled rejection\" would not depend on how Jest reports rejections by default."
+  ]
+}
