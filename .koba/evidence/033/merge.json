@@ -1,16 +1,14 @@
 {
   "spec": "033",
   "branch": "koba/033-e2e-without-default-set",
-  "at": "2026-12-16T09:22:24.287Z",
+  "at": "2026-12-16T09:28:28.261Z",
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the verifier rejected it"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": true,
