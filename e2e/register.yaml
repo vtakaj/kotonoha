@@ -5,7 +5,7 @@ appId: com.vtakaj.kotonoha
 - launchApp:
     clearState: true
     arguments:
-      kotonohaE2eNoDefaultSet: true
+      '-kotonohaE2eNoDefaultSet': true
 - assertVisible: '最初の1枚から。'
 - assertNotVisible: '練習する'
 - takeScreenshot: 009-home-empty
