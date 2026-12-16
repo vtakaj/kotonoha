@@ -16,9 +16,11 @@
   .target { font-size: 14px; color: var(--textSoft); }
   .side { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; margin: -6px -6px -2px 0; }
   .pencil { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
-  .count { display: flex; align-items: center; gap: 3px; font-size: 14px; color: var(--textSoft); padding-right: 6px; }
-  .bottom { display: flex; gap: 12px; padding-bottom: 24px; }
-  .bottom .btn { flex: 1; }
+    .count { font-size: 14px; color: var(--textSoft); padding: 0 6px 2px 0; }
+  /* The bottom: 練習する in the middle, フレーズを足す as a round + button on the right. */
+  .bottom { position: relative; display: flex; justify-content: center; align-items: center; padding-bottom: 24px; }
+  .bottom .practise { width: 200px; }
+  .bottom .add { position: absolute; right: 0; top: 0; width: 56px; padding: 0; }
   .callout { outline: 2px dashed var(--pattern); outline-offset: 2px; border-radius: 8px; }
 </style>
 </head>
@@ -36,7 +38,7 @@
           <div class="text"><span class="native">朝です</span><span class="target">Good morning.</span></div>
           <div class="side">
             <span class="pencil" aria-label="直す" data-icon="pencil" data-size="22"></span>
-            <span class="count" aria-label="言えた回数 3"><span data-icon="leaf" data-size="16" data-color="--leafTurned"></span>3</span>
+            <span class="count" aria-label="言えた回数 3">3回</span>
           </div>
         </div>
         <div class="card" style="background: var(--sticker2)">
@@ -51,14 +53,17 @@
           <div class="text"><span class="native">助かります</span><span class="target">That helps.</span></div>
           <div class="side">
             <span class="pencil" aria-label="直す" data-icon="pencil" data-size="22"></span>
-            <span class="count" aria-label="言えた回数 1"><span data-icon="leaf" data-size="16" data-color="--leafTurned"></span>1</span>
+            <span class="count" aria-label="言えた回数 1">1回</span>
           </div>
         </div>
         <div class="btn outline">書き出す</div>
       </div>
-      <div class="bottom"><div class="btn secondary">フレーズを足す</div><div class="btn primary">練習する</div></div>
+      <div class="bottom">
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+        <div class="btn secondary add" aria-label="フレーズを足す"><span data-icon="plus" data-size="26"></span></div>
+      </div>
     </div>
-    <div class="frame-note">#149 鉛筆（押す範囲44×44、読み上げは「直す」）／#150 言えた回数（0回は出さない）／#155 キャッチコピーを削除。ヘッダは小さく中央寄せ（葉30・文字24）、葉はB案（立てた葉）。</div>
+    <div class="frame-note">#149 鉛筆（押す範囲44×44、読み上げは「直す」）／#150 言えた回数は数字＋「回」だけ（0回は出さない）／#155 キャッチコピーを削除。ヘッダは小さく中央寄せ（葉30・文字24）、葉はB案（立てた葉）。下は「練習する」を中央、「フレーズを足す」は右の＋ボタン（読み上げは「フレーズを足す」）。</div>
   </div>
 </div>
 <script src="kit.js"></script>

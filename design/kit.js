@@ -27,10 +27,12 @@
     `<g transform="translate(24 29) scale(.82) translate(-24 -28)">${FACE[state]}</g>` +
     `</svg>`;
 
-  // Icons on a 24 x 24 view box. Line icons: stroke 2, round caps and joins, no fill. The leaf mark is filled.
+  // Icons on a 24 x 24 view box. Line icons: stroke 2, round caps and joins, no fill. The leaf mark and play are filled.
   const ICON = {
     pencil: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></g>`,
     leaf: (c) => `<path d="M6 18C5 10 10 5 19 5C19 14 14 19 6 18Z" fill="${c}"/><path d="M6 18L3 21" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`,
+    plus: (c) => `<g stroke="${c}" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M12 5v14M5 12h14"/></g>`,
+    play: (c) => `<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`,
     refresh: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></g>`,
     speaker: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/></g>`,
     door: (c) => `<g stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 4H5v16h6"/><path d="M15 8l4 4-4 4"/><path d="M19 12H10"/></g>`,
