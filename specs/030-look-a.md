@@ -1,7 +1,7 @@
 ---
 id: 030
 title: Look A — a light ground, sticker colours and the M PLUS Rounded 1c typeface
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/030-look-a.md
 irreversible: [one dependency replaced (@expo-google-fonts/zen-maru-gothic by @expo-google-fonts/m-plus-rounded-1c 0.4.4) and about 7 MB of font files in the app in place of about 8 MB]
 issues: []               # numbers of the issues this spec resolves. The pull request closes them when it is merged
