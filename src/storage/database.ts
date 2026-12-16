@@ -7,7 +7,7 @@ export interface Database {
 }
 
 export const DATABASE_NAME = 'kotonoha.db';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const SCHEMA_V1 = `
 CREATE TABLE phrases (
@@ -34,6 +34,12 @@ ALTER TABLE phrases ADD COLUMN setId TEXT;
 PRAGMA user_version = 2;
 `;
 
+// Version 3: which pattern of a chunk set a phrase belongs to (spec 034). Existing rows hold NULL.
+const SCHEMA_V3 = `
+ALTER TABLE phrases ADD COLUMN chunkId TEXT;
+PRAGMA user_version = 3;
+`;
+
 // `created` is true only when the database was empty (version 0) before the call.
 export async function migrate(db: Database): Promise<{ created: boolean }> {
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
@@ -43,6 +49,9 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
   }
   if (current < 2) {
     await db.execAsync(SCHEMA_V2);
+  }
+  if (current < 3) {
+    await db.execAsync(SCHEMA_V3);
   }
   return { created: current < 1 };
 }

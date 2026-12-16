@@ -1,0 +1,46 @@
+{
+  "spec": "034",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T08:50:09.630Z",
+  "duration_ms": 43709,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/034-chunk-set",
+  "head": "70beaf40c967448b67dfa587b1268ab0f6128cca",
+  "uncommitted": [],
+  "changed_files": [
+    "src/patternWords.test.ts",
+    "src/patternWords.ts",
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts",
+    "src/storage/chunkSets.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/phraseSets.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/chunkSets.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
