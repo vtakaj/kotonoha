@@ -1,7 +1,7 @@
 ---
 id: 034
 title: The first chunk set — 20 patterns with two phrases each, stored as phrases linked to their pattern
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/034-chunk-set.md
 irreversible: [the table phrases gets the column chunkId and the schema version becomes 3; every database brought to version 3 (new ones and existing ones, the owner's phone included) gets the 40 phrases of the chunk set]
 issues: []
