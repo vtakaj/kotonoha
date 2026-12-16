@@ -1,7 +1,7 @@
 ---
 id: 033
 title: The E2E flows with the default set
-status: done             # draft / approved / done (only a human can set approved)
+status: approved         # draft / approved / done (only a human can set approved)
 work_item: work-items/033-e2e-without-default-set.md
 irreversible: []
 issues: [130]
