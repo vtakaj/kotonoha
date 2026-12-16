@@ -10,11 +10,53 @@ const quietly = (run: () => unknown) => {
   }
 };
 
+// Without an explicit voice, iOS may read English with the device's Japanese voice.
+let englishVoice: string | undefined;
+// Every stop or new speech bumps this; a speech waiting for the voice list gives up if it changed.
+let generation = 0;
+
+const language = (v: { language: string }) => v.language.replace('_', '-').toLowerCase();
+
+function pickEnglishVoice(voices: Speech.Voice[]): string | undefined {
+  const best = (list: Speech.Voice[]) => (list.find((v) => v.quality === 'Enhanced') ?? list[0])?.identifier;
+  return (
+    best(voices.filter((v) => language(v) === 'en-us')) ??
+    best(voices.filter((v) => language(v) === 'en' || language(v).startsWith('en-')))
+  );
+}
+
 export function stopSpeaking(): void {
+  generation += 1;
   quietly(() => Speech.stop());
 }
 
 export function speak(text: string, targetLang: string): void {
   stopSpeaking();
-  quietly(() => Speech.speak(text, { language: targetLang === 'en' ? 'en-US' : targetLang }));
+  if (targetLang !== 'en') {
+    quietly(() => Speech.speak(text, { language: targetLang }));
+    return;
+  }
+  if (englishVoice) {
+    const voice = englishVoice;
+    quietly(() => Speech.speak(text, { language: 'en-US', voice }));
+    return;
+  }
+  const mine = generation;
+  void (async () => {
+    let voice: string | undefined;
+    try {
+      voice = pickEnglishVoice(await Speech.getAvailableVoicesAsync());
+    } catch {
+      voice = undefined;
+    }
+    if (mine !== generation) return;
+    // Only a found voice is kept; an empty list or a failure is asked for again next time.
+    if (voice) englishVoice = voice;
+    quietly(() => Speech.speak(text, voice ? { language: 'en-US', voice } : { language: 'en-US' }));
+  })();
+}
+
+// For tests: forget the kept voice.
+export function resetVoiceCache(): void {
+  englishVoice = undefined;
 }
