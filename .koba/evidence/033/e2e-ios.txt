@@ -1,0 +1,40 @@
+Run on commit 1ead43a (2026-12-16), simulator koba-iphone
+
+> kotonoha@0.0.0 e2e:ios
+> bash .koba/e2e-ios.sh
+
+e2e-ios: generating the ios project (expo prebuild)
+e2e-ios: installing pods
+warning: The @ExpoModule class 'CoreModule' (./node_modules/expo-modules-core/ios/Core/Modules/CoreModule.swift) is internal, so the generated modules provider cannot reference it. Declare it public to link it automatically, or use a lower access level such as private to opt it out of linking.
+
+[!] ExpoFileSystem has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoFont has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoModulesCore has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ExpoModulesWorklets has added 2 script phases. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] React-Core-prebuilt has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] ReactNativeDependencies has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+
+[!] hermes-engine has added 1 script phase. Please inspect before executing a build. See `https://guides.cocoapods.org/syntax/podspec.html#script_phases` for more information.
+e2e-ios: building for the simulator
+e2e-ios: running the flows in e2e/
+
+Waiting for flows to complete...
+[Passed] edit (48s)
+[Passed] practice (22s)
+[Passed] default-set (8s)
+[Passed] attempts (30s)
+[Passed] chunk (44s)
+[Passed] hint (28s)
+[Passed] listen (25s)
+[Passed] register (24s)
+[Passed] smoke (8s)
+[Passed] paste (21s)
+[Passed] look (31s)
+
+11/11 Flows Passed in 4m 50s
+

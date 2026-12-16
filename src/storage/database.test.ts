@@ -23,6 +23,8 @@ function wrap(raw: DatabaseSync): Database {
 }
 
 const emptyDatabase = () => wrap(new DatabaseSync(':memory:'));
+// A new database gets both sets (specs 032 and 034).
+const BOTH_SETS = DEFAULT_SET.phrases.length + CHUNK_SET.chunks.flatMap((c) => c.phrases).length;
 
 const version = async (db: Database) =>
   (await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []))[0].user_version;
@@ -159,6 +161,35 @@ describe('database', () => {
     const emptyRows = await rows(empty);
     expect(emptyRows).toHaveLength(40);
     expect(emptyRows.every((r) => r.setId === 'chunks-1')).toBe(true);
+  });
+
+  it('a new database can skip the default set', async () => {
+    const plain = emptyDatabase();
+    await prepareDatabase(plain);
+    const skipped = emptyDatabase();
+    await prepareDatabase(skipped, { skipDefaultSet: true });
+    expect(await version(skipped)).toBe(await version(plain));
+    expect(await rows(skipped)).toEqual([]);
+    expect(await rows(plain)).toHaveLength(BOTH_SETS);
+    const explicit = emptyDatabase();
+    await prepareDatabase(explicit, { skipDefaultSet: false });
+    expect(await rows(explicit)).toHaveLength(BOTH_SETS);
+  });
+
+  it('skipping does not touch an existing database', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    await prepareDatabase(db, { skipDefaultSet: true });
+    expect(await rows(db)).toHaveLength(BOTH_SETS);
+
+    const plainV1 = await version1Database(true);
+    await prepareDatabase(plainV1);
+    const skippedV1 = await version1Database(true);
+    await prepareDatabase(skippedV1, { skipDefaultSet: true });
+    expect(await version(skippedV1)).toBe(await version(plainV1));
+    const key = (r: { native: string; target: string; setId: string | null }) => [r.native, r.target, r.setId].join('|');
+    expect((await rows(skippedV1)).map(key).sort()).toEqual((await rows(plainV1)).map(key).sort());
+    expect(await rows(skippedV1)).not.toHaveLength(1);
   });
 
   it('the set is added once', async () => {

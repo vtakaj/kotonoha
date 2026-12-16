@@ -5,6 +5,8 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
+    arguments:
+      '-kotonohaE2eNoDefaultSet': true
 - assertVisible: '最初の1枚から。'
 - tapOn: 'フレーズを足す'
 - takeScreenshot: 013-register

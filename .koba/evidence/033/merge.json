@@ -1,0 +1,46 @@
+{
+  "spec": "033",
+  "branch": "koba/033-e2e-without-default-set",
+  "at": "2026-12-16T09:28:28.261Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/e2eOptions.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/e2eOptions.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "before the merge the assistant runs npm run e2e:ios on the simulator outside the agent's sandbox and saves its output with tee as .koba/evidence/033/e2e-ios.txt on the branch; the owner reads that file and finds every flow in e2e/ passed including default-set.yaml"
+  ],
+  "via": "pull request"
+}

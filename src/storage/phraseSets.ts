@@ -45,10 +45,13 @@ export async function addChunkSet(db: Database, set: ChunkSet): Promise<void> {
 
 // The chunk set goes into every database brought to version 3 by this call; the default set only into a database this
 // call created. A stop between the steps leaves the database without the set it was due.
-export async function prepareDatabase(db: Database): Promise<void> {
+// skipDefaultSet (the E2E flows, spec 033) leaves out both sets of a new database, so that a flow starts from an empty list.
+export async function prepareDatabase(db: Database, options?: { skipDefaultSet?: boolean }): Promise<void> {
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
   const before = rows[0]?.user_version ?? 0;
   const { created } = await migrate(db);
+  // Only a database this call created is left empty; an existing one is prepared as without the option.
+  if (created && options?.skipDefaultSet === true) return;
   if (before < 3) await addChunkSet(db, CHUNK_SET);
   if (created) await addPhraseSet(db, DEFAULT_SET);
 }

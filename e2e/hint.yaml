@@ -5,6 +5,8 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
+    arguments:
+      '-kotonohaE2eNoDefaultSet': true
 - tapOn: 'フレーズを足す'
 - tapOn:
     id: 'native-input'
