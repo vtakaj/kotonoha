@@ -87,6 +87,102 @@ test('three faces', async () => {
   expect(seen.size).toBe(3);
 });
 
+// The ancestors (outermost first) of the first element with this testID, and the element itself.
+function pathTo(testID: string): Json[] {
+  let found: Json[] = [];
+  const walk = (n: Json | string | null | undefined, trail: Json[]) => {
+    if (!n || typeof n === 'string' || found.length) return;
+    const next = [...trail, n];
+    if (n.props.testID === testID) {
+      found = next;
+      return;
+    }
+    n.children?.forEach((c) => walk(c, next));
+  };
+  [screen.toJSON()].flat().forEach((n) => walk(n as Json, []));
+  return found;
+}
+
+const descendants = (n: Json): Json[] => [n, ...(n.children ?? []).flatMap((c) => (typeof c === 'string' ? [] : descendants(c)))];
+
+type Matrix = [number, number, number, number, number, number]; // a b c d e f
+const mul = (m: Matrix, n: Matrix): Matrix => [
+  m[0] * n[0] + m[2] * n[1],
+  m[1] * n[0] + m[3] * n[1],
+  m[0] * n[2] + m[2] * n[3],
+  m[1] * n[2] + m[3] * n[3],
+  m[0] * n[4] + m[2] * n[5] + m[4],
+  m[1] * n[4] + m[3] * n[5] + m[5],
+];
+
+// Reads a transform string such as "translate(24 29) scale(0.82) translate(-24 -28)" into one matrix.
+function matrixOf(transform: unknown): Matrix {
+  let m: Matrix = [1, 0, 0, 1, 0, 0];
+  if (typeof transform !== 'string') return m;
+  for (const [, fn, args] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const a = args.split(/[\s,]+/).filter(Boolean).map(Number);
+    let t: Matrix;
+    if (fn === 'translate') t = [1, 0, 0, 1, a[0], a[1] ?? 0];
+    else if (fn === 'scale') t = [a[0], 0, 0, a[1] ?? a[0], 0, 0];
+    else if (fn === 'rotate') {
+      const r = (a[0] * Math.PI) / 180;
+      const [cos, sin, cx, cy] = [Math.cos(r), Math.sin(r), a[1] ?? 0, a[2] ?? 0];
+      t = [cos, sin, -sin, cos, cx - cos * cx + sin * cy, cy - sin * cx - cos * cy];
+    } else throw new Error(`unexpected transform ${fn}`);
+    m = mul(m, t);
+  }
+  return m;
+}
+
+const apply = (m: Matrix, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+test('leaf B', async () => {
+  for (const state of STATES) {
+    await render(<Leaf state={state} />);
+    const trail = pathTo('leaf-body');
+    const body = trail[trail.length - 1];
+    expect(body.props.d).toBe('M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z');
+    expect(body.props.fill).toBe(COLOUR[state]);
+    expect(body.props.stroke).toBe(palette.text);
+    expect(body.props.strokeWidth).toBe(2.4);
+    // The group that tilts the leaf holds the body, the petiole and the vein.
+    const tilt = trail[trail.length - 2];
+    const props = tilt.props as { transform?: unknown; rotation?: unknown; origin?: unknown };
+    if (props.transform !== undefined) {
+      expect(props.transform).toBe('rotate(28 24 26)');
+    } else {
+      expect(props.rotation).toBe(28);
+      expect(props.origin).toBe('24, 26');
+    }
+    const inside = descendants(tilt);
+    const petiole = inside.find((e) => e.props.d === 'M24 43V47.5');
+    expect(petiole?.props.stroke).toBe(palette.text);
+    const vein = inside.find((e) => e.props.d === 'M24 6V11');
+    expect(vein?.props.stroke).toBe(palette.text);
+    expect(vein?.props.strokeWidth).toBe(1.6);
+    expect(vein?.props.opacity).toBe(0.45);
+    expect(descendants(screen.toJSON() as Json).some((e) => e.props.d === 'M24 9V3')).toBe(false);
+  }
+});
+
+test('the face sits on leaf B', async () => {
+  for (const state of STATES) {
+    await render(<Leaf state={state} />);
+    const trail = pathTo('leaf-face');
+    const faceGroup = trail[trail.length - 1];
+    const wrapper = trail[trail.length - 2];
+    const m = matrixOf((wrapper.props as { transform?: unknown }).transform);
+    const [x1, y1] = apply(m, 24, 28);
+    const [x2, y2] = apply(m, 34, 28);
+    expect([x1, y1]).toEqual([24, 29].map((v) => expect.closeTo(v, 5)));
+    expect([x2, y2]).toEqual([32.2, 29].map((v) => expect.closeTo(v, 5)));
+    const f = face();
+    expect(f.d).toEqual([...FACE[state].d].sort());
+    expect(f.circles).toEqual([...FACE[state].circles].sort());
+    expect(descendants(faceGroup).length).toBeGreaterThan(1);
+  }
+});
+
 test('size', async () => {
   await render(<Leaf state="pale" />);
   expect(screen.getByTestId('leaf-pale').props.width).toBe(48);

@@ -8,7 +8,7 @@ const FILL: Record<LeafState, string> = {
   turned: palette.leafTurned,
 };
 
-const BODY = 'M24 9C38 9 45 22 38 33C34 39 27 44 24 46C21 44 14 39 10 33C3 22 10 9 24 9Z';
+const BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z';
 
 const line = { stroke: palette.text, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
 
@@ -52,9 +52,14 @@ export default function Leaf({
   const common = { width: size, height: (size * 50) / 48, viewBox: '0 0 48 50' };
   const drawing = (
     <>
-      <Path testID="leaf-body" d={BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
-      <Path d="M24 9V3" stroke={fill} strokeWidth={3} strokeLinecap="round" fill="none" />
-      <Face state={state} />
+      <G transform="rotate(28 24 26)">
+        <Path d="M24 43V47.5" stroke={palette.text} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+        <Path testID="leaf-body" d={BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
+        <Path d="M24 6V11" stroke={palette.text} strokeWidth={1.6} strokeLinecap="round" opacity={0.45} fill="none" />
+      </G>
+      <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
+        <Face state={state} />
+      </G>
     </>
   );
   if (decorative) {
