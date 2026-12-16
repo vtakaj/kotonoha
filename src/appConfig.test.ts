@@ -7,7 +7,6 @@ const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
 
 describe('app.json', () => {
   it('the launch screen is the leaf on the ground colour', () => {
-    expect(expo.plugins).toHaveLength(2);
     const splash = expo.plugins.find(
       (p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen',
     );
@@ -45,8 +44,29 @@ describe('app.json', () => {
     expect(text).not.toContain('teamID');
   });
 
-  it('the Android block has no versionCode', () => {
-    expect(expo.android).not.toHaveProperty('versionCode');
+  it('the Android release settings are set for Google Play', () => {
+    expect(expo.android.versionCode).toBe(1);
+    expect(expo.android.package).toBe('com.vtakaj.kotonoha');
+    expect(expo.version).toBe('0.9.0');
+  });
+
+  it('the release signing plugin is the last plugin and the others are unchanged', () => {
+    expect(expo.plugins[expo.plugins.length - 1]).toBe('./plugins/with-release-signing');
+    expect(expo.plugins.slice(0, -1)).toEqual([
+      [
+        'expo-font',
+        {
+          fonts: [
+            './node_modules/@expo-google-fonts/zen-maru-gothic/700Bold/ZenMaruGothic_700Bold.ttf',
+            './node_modules/@expo-google-fonts/zen-maru-gothic/900Black/ZenMaruGothic_900Black.ttf',
+          ],
+        },
+      ],
+      [
+        'expo-splash-screen',
+        { backgroundColor: '#1E1B4B', image: './assets/splash-icon.png', imageWidth: 160 },
+      ],
+    ]);
   });
 
   it('the icons point at the images in assets', () => {

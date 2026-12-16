@@ -23,7 +23,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "ios": {
       "supportsTablet": false,
@@ -35,6 +36,7 @@
     },
     "android": {
       "package": "com.vtakaj.kotonoha",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#1E1B4B",
         "foregroundImage": "./assets/android-icon-foreground.png",
