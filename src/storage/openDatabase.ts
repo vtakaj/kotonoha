@@ -1,8 +1,9 @@
 import { openDatabaseAsync } from 'expo-sqlite';
-import { DATABASE_NAME, migrate, type Database } from './database';
+import { DATABASE_NAME, type Database } from './database';
+import { prepareDatabase } from './phraseSets';
 
 export async function openDatabase(): Promise<Database> {
   const db = await openDatabaseAsync(DATABASE_NAME);
-  await migrate(db);
+  await prepareDatabase(db);
   return db;
 }
