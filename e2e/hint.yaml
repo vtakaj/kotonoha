@@ -1,6 +1,6 @@
-# The answer appears a word at a time (spec 014). The sentence has 16 words, so hinting lasts 12.8 seconds.
-# Maestro cannot advance time: the first screenshot is taken once the time bar is gone, which is as soon as the
-# hints begin; how late it is taken depends on the machine.
+# The answer appears a word at a time (spec 014). The sentence has 16 words, so it is whole after 5.84 seconds (spec 029).
+# Maestro cannot advance time: the flow waits for 聞く, which comes with the whole answer; the time bar stays in the card
+# with opacity 0, so it is no longer a sign of the hints.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -17,12 +17,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: '閉じる'
 - tapOn: '練習する'
 - extendedWaitUntil:
-    notVisible:
-      id: 'time-left'
-    timeout: 10000
-- takeScreenshot: 014-hint
-- extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 30000
 - assertVisible: "I can't tell how old he is, and I don't think anyone here can tell either."
 - takeScreenshot: 014-answer

@@ -107,7 +107,7 @@ These were added while planning and building. They are the assistant's proposals
 - **Writing all phrases out as text** ([spec 020](../specs/020-export-phrases.md)), so that a lost phone does not lose everything. The paste screen reads the text back. The results are not written out
 - **A practice is ten phrases**, the ones that need it most ([spec 010](../specs/010-practice-ten.md)); a phrase that could not be said comes back in the same practice ([spec 006](../specs/006-practice-flow.md))
 - **The leaf.** A phrase is shown as a leaf with three states that follow the saved results ([spec 007](../specs/007-leaf-states.md)). The owner chose how it looks (R-18); that a record is shown this way was proposed
-- **Details fixed in specs**: 5 seconds until the answer appears; 0.8 seconds between the words of a hint; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
+- **Details fixed in specs**: 2 seconds until the answer starts to appear; 0.24 seconds between its words; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
 - **"An API for registering from ChatGPT"** was once planned in `CLAUDE.md`. The statement says what the owner wants to do (R-5), not how; pasting was built
 
 ## Gaps between the statement and the app today

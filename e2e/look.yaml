@@ -22,7 +22,7 @@ appId: com.vtakaj.kotonoha
 # Taken at once: the answer appears by itself after 5 seconds. If it is already there, this shows the answer.
 - takeScreenshot: 013-ask
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 15000
 - takeScreenshot: 013-answer
 - tapOn: '言えた'
@@ -35,15 +35,15 @@ appId: com.vtakaj.kotonoha
 # All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
 - tapOn: '練習する'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 15000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 15000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 15000
 - tapOn: '言えた'
 - extendedWaitUntil:
