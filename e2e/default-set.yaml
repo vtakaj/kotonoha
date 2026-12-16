@@ -1,0 +1,8 @@
+# A new install starts with the default set (spec 032): the first phrase is listed and practice is offered.
+appId: com.vtakaj.kotonoha
+---
+- launchApp:
+    clearState: true
+- assertVisible: '聞き取れませんでした。もう一度言ってもらえますか'
+- assertVisible: '練習する'
+- assertNotVisible: '最初の1枚から。'

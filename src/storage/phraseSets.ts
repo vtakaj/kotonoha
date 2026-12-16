@@ -23,7 +23,7 @@ export async function addPhraseSet(db: Database, set: PhraseSet): Promise<void> 
 }
 
 // The default set goes only into a database this call created. A stop between the two steps leaves it without the set.
-export async function prepareDatabase(db: Database): Promise<void> {
+export async function prepareDatabase(db: Database, options?: { skipDefaultSet?: boolean }): Promise<void> {
   const { created } = await migrate(db);
-  if (created) await addPhraseSet(db, DEFAULT_SET);
+  if (created && options?.skipDefaultSet !== true) await addPhraseSet(db, DEFAULT_SET);
 }

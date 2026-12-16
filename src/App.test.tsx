@@ -141,6 +141,34 @@ function treeOrder(): string[] {
   return out;
 }
 
+test('a new install shows the default set', async () => {
+  // A database that has not been migrated, as on a first launch; prepareDatabase gets no option.
+  const { DatabaseSync } = require('node:sqlite');
+  const { prepareDatabase } = require('./storage/phraseSets');
+  const { DEFAULT_SET } = require('./phraseSets/defaultSet');
+  const raw = new DatabaseSync(':memory:');
+  const db = {
+    async execAsync(sql: string) {
+      raw.exec(sql);
+    },
+    async runAsync(sql: string, params: (string | number)[]) {
+      return raw.prepare(sql).run(...params);
+    },
+    async getAllAsync(sql: string, params: (string | number)[]) {
+      return raw.prepare(sql).all(...params);
+    },
+  };
+  await prepareDatabase(db);
+  const spy = jest
+    .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+    .mockImplementationOnce(async () => db);
+  await render(<App />);
+  expect(await screen.findByText(DEFAULT_SET.phrases[0].native)).toBeTruthy();
+  expect(screen.getByText('練習する')).toBeTruthy();
+  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+  spy.mockRestore();
+});
+
 test('the top screen shows the app name and the tagline', async () => {
   await render(<App />);
   expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();

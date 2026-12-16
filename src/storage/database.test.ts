@@ -103,6 +103,26 @@ describe('database', () => {
     expect(await rows(empty)).toEqual([]);
   });
 
+  it('a new database can skip the default set', async () => {
+    const plain = emptyDatabase();
+    await prepareDatabase(plain);
+    const skipped = emptyDatabase();
+    await prepareDatabase(skipped, { skipDefaultSet: true });
+    expect(await version(skipped)).toBe(await version(plain));
+    expect(await rows(skipped)).toEqual([]);
+    expect(await rows(plain)).toHaveLength(DEFAULT_SET.phrases.length);
+    const explicit = emptyDatabase();
+    await prepareDatabase(explicit, { skipDefaultSet: false });
+    expect(await rows(explicit)).toHaveLength(DEFAULT_SET.phrases.length);
+  });
+
+  it('skipping does not touch an existing database', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    await prepareDatabase(db, { skipDefaultSet: true });
+    expect(await rows(db)).toHaveLength(DEFAULT_SET.phrases.length);
+  });
+
   it('the set is added once', async () => {
     expect(await migrate(emptyDatabase())).toEqual({ created: true });
     expect(await migrate(await version1Database(false))).toEqual({ created: false });
