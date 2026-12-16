@@ -1,0 +1,193 @@
+export type ChunkSetChunk = {
+  id: string;
+  pattern: string;
+  gloss: string;
+  phrases: { native: string; target: string }[];
+};
+
+// 20 patterns with two phrases each (spec 034). Chunks 1 to 10 are the patterns of src/chunks.ts.
+export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+  id: 'chunks-1',
+  chunks: [
+    {
+      id: 'about-to',
+      pattern: "I'm about to ~",
+      gloss: 'ちょうど〜するところ',
+      phrases: [
+        { native: 'ちょうど電話するところです', target: "I'm about to make a call." },
+        { native: 'ちょうど会議に入るところです', target: "I'm about to join a meeting." },
+      ],
+    },
+    {
+      id: 'still-working-on',
+      pattern: "I'm still working on ~",
+      gloss: 'まだ〜に取り組んでいる',
+      phrases: [
+        { native: 'まだ資料を作っています', target: "I'm still working on the slides." },
+        { native: 'まだその不具合を直しています', target: "I'm still working on that bug." },
+      ],
+    },
+    {
+      id: 'figuring-out-how-to',
+      pattern: "I'm figuring out how to ~",
+      gloss: '〜する方法を考えている',
+      phrases: [
+        { native: 'テストのやり方を考えています', target: "I'm figuring out how to test it." },
+        { native: '費用を減らす方法を考えています', target: "I'm figuring out how to cut the cost." },
+      ],
+    },
+    {
+      id: 'planning-to',
+      pattern: "I'm planning to ~",
+      gloss: '〜するつもり',
+      phrases: [
+        { native: '来週それを公開するつもりです', target: "I'm planning to release it next week." },
+        { native: '金曜は休むつもりです', target: "I'm planning to take Friday off." },
+      ],
+    },
+    {
+      id: 'depends-on',
+      pattern: 'It depends on ~',
+      gloss: '〜次第',
+      phrases: [
+        { native: '予算次第です', target: 'It depends on the budget.' },
+        { native: '天気次第です', target: 'It depends on the weather.' },
+      ],
+    },
+    {
+      id: 'hard-part-is',
+      pattern: 'The hard part is ~',
+      gloss: '難しいのは〜',
+      phrases: [
+        { native: '難しいのは時間を見つけることです', target: 'The hard part is finding the time.' },
+        { native: '難しいのは最初の一歩です', target: 'The hard part is the first step.' },
+      ],
+    },
+    {
+      id: 'couldnt-make-it-to',
+      pattern: "I couldn't make it to ~",
+      gloss: '〜に出られなかった',
+      phrases: [
+        { native: '昨日の会議に出られませんでした', target: "I couldn't make it to yesterday's meeting." },
+        { native: '朝会に出られませんでした', target: "I couldn't make it to the stand-up." },
+      ],
+    },
+    {
+      id: 'walk-you-through',
+      pattern: "I'll walk you through ~",
+      gloss: '〜を順に説明する',
+      phrases: [
+        { native: '手順を順に説明します', target: "I'll walk you through the steps." },
+        { native: '変更点を順に説明します', target: "I'll walk you through the changes." },
+      ],
+    },
+    {
+      id: 'came-across',
+      pattern: 'I came across ~',
+      gloss: '〜をたまたま見つけた',
+      phrases: [
+        { native: 'たまたま便利なツールを見つけました', target: 'I came across a useful tool.' },
+        { native: 'たまたま古いメモを見つけました', target: 'I came across an old note.' },
+      ],
+    },
+    {
+      id: 'still-looking-for',
+      pattern: "We're still looking for ~",
+      gloss: '引き続き〜を探している',
+      phrases: [
+        { native: '引き続き原因を探しています', target: "We're still looking for the cause." },
+        { native: '引き続き会場を探しています', target: "We're still looking for a venue." },
+      ],
+    },
+    {
+      id: 'be-out',
+      pattern: "I'll be out ~",
+      gloss: '〜は不在です',
+      phrases: [
+        { native: '金曜日は一日いません', target: "I'll be out all day on Friday." },
+        { native: '来週は休暇でいません', target: "I'll be out on vacation next week." },
+      ],
+    },
+    {
+      id: 'keep-doing',
+      pattern: "I'll keep ~",
+      gloss: '引き続き〜する',
+      phrases: [
+        { native: '今日も引き続きテストします', target: "I'll keep testing it today." },
+        { native: '引き続き様子を見ます', target: "I'll keep an eye on it." },
+      ],
+    },
+    {
+      id: 'ideally',
+      pattern: "Ideally, we'd ~",
+      gloss: '理想を言えば〜したい',
+      phrases: [
+        { native: '理想を言えば、今月中に終わらせたいです', target: "Ideally, we'd finish it this month." },
+        { native: '理想を言えば、チームにもう一人ほしいです', target: "Ideally, we'd have one more person on the team." },
+      ],
+    },
+    {
+      id: 'nothing-has-changed-on',
+      pattern: 'Nothing has changed on ~',
+      gloss: '〜は変わりない',
+      phrases: [
+        { native: '例の件は変わりありません', target: 'Nothing has changed on that issue.' },
+        { native: '予算の件は変わりありません', target: 'Nothing has changed on the budget.' },
+      ],
+    },
+    {
+      id: 'havent-yet',
+      pattern: "I haven't ~ yet",
+      gloss: 'まだ〜していない',
+      phrases: [
+        { native: 'まだ返事をしていません', target: "I haven't replied yet." },
+        { native: 'まだその資料を読んでいません', target: "I haven't read the document yet." },
+      ],
+    },
+    {
+      id: 'once-we-know',
+      pattern: "Once we know ~, I'll ~",
+      gloss: '〜がわかったら〜する',
+      phrases: [
+        { native: '日程がわかったら知らせます', target: "Once we know the date, I'll let you know." },
+        { native: '原因がわかったら直します', target: "Once we know the cause, I'll fix it." },
+      ],
+    },
+    {
+      id: 'wondering-if',
+      pattern: "I'm wondering if ~",
+      gloss: '〜かなと思っている',
+      phrases: [
+        { native: '締め切りに間に合うかなと思っています', target: "I'm wondering if we can make the deadline." },
+        { native: '彼はこのことを知っているのかなと思っています', target: "I'm wondering if he knows about this." },
+      ],
+    },
+    {
+      id: 'looks-like-theres',
+      pattern: "Looks like there's ~",
+      gloss: '〜があるようです',
+      phrases: [
+        { native: '接続に問題があるようです', target: "Looks like there's a problem with the connection." },
+        { native: '予定が重なっているようです', target: "Looks like there's a conflict in the schedule." },
+      ],
+    },
+    {
+      id: 'turned-out-to-be',
+      pattern: '~ turned out to be ~',
+      gloss: '〜は結局〜だった',
+      phrases: [
+        { native: 'その不具合は結局、設定のミスでした', target: 'The bug turned out to be a setting mistake.' },
+        { native: 'その会議は結局、とても役に立ちました', target: 'The meeting turned out to be really useful.' },
+      ],
+    },
+    {
+      id: 'wrap-up-and-move-on',
+      pattern: "Let's wrap up ~ and move on to ~",
+      gloss: '〜を終えて〜に移りましょう',
+      phrases: [
+        { native: 'この話を終えて、次の議題に移りましょう', target: "Let's wrap up this topic and move on to the next one." },
+        { native: 'デモを終えて、質問に移りましょう', target: "Let's wrap up the demo and move on to questions." },
+      ],
+    },
+  ],
+};

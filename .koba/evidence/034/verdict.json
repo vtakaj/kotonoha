@@ -1,0 +1,10 @@
+{
+  "spec": "034",
+  "verdict": "pass",
+  "head": "1af9782871d1d576e1c49761d3aae7c261a2d989",
+  "at": "2026-12-16T08:51:00Z",
+  "follow_ups": [
+    "`src/storage/database.test.ts` \"the chunk set is added once\": find the chunk-set rows by `setId = 'chunks-1'` instead of through `chunkPhrases`, so AC-8 does not depend on the function tested in AC-10.",
+    "`src/storage/database.test.ts` \"an existing database keeps its phrases and gets the chunk set\": for the version 1 database with phrases, compare `p1`/`p2` in full (with `chunkId` null), and check the 40 added rows have a non-null `chunkId`, as the version 2 part already does."
+  ]
+}

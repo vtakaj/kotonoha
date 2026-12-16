@@ -1,0 +1,39 @@
+{
+  "spec": "034",
+  "branch": "koba/034-chunk-set",
+  "at": "2026-12-16T08:50:53.894Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/chunkSets.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner reads the 20 patterns with their glosses and the 40 pairs in src/phraseSets/chunkSet.ts and finds them natural and free of company or project names",
+    "the ten patterns taken from the owner's chunk notebook under Decisions for a human"
+  ],
+  "via": "pull request"
+}
