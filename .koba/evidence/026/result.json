@@ -1,0 +1,31 @@
+{
+  "spec": "026",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T04:34:18.901Z",
+  "duration_ms": 7254,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/026-testflight-settings",
+  "head": "f35660011288a02b6479c648fdb6d9be2da295c5",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "docs/release-ios.ja.md",
+    "docs/release-ios.md",
+    "release/ios-export-options.plist",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  }
+}
