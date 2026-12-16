@@ -24,7 +24,7 @@ By the owner:
 
 Proposed here:
 
-3. A flow can ask for a new database without the default set, through a launch argument. Maestro passes `arguments` of `launchApp` to an iOS app as launch arguments, which iOS puts in the user defaults; React Native's `Settings` reads the user defaults on iOS. No dependency is added. Android does not read it (there is no Android E2E script)
+3. A flow can ask for a new database without the default set, through a launch argument. Maestro passes `arguments` of `launchApp` to an iOS app as launch arguments (the key, then the value); iOS puts a pair in the user defaults when the key starts with `-`, so the flows write the key with a leading `-`; React Native's `Settings` reads the user defaults on iOS. No dependency is added. Android does not read it (there is no Android E2E script)
 4. The argument is named `kotonohaE2eNoDefaultSet`. It only takes effect when the database is created new, so a user cannot lose phrases through it
 5. The nine flows pass this argument wherever they use `clearState: true`; nothing else in them changes
 6. A new flow `e2e/default-set.yaml` starts a new install without the argument and checks that the first pair of the set is on the top screen
