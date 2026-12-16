@@ -1,4 +1,5 @@
-import { selectPractice } from './practiceSelection';
+import { CHUNK_SET } from './phraseSets/chunkSet';
+import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
 import type { Attempt, AttemptResult, Phrase } from './storage/types';
 
 const phrase = (id: string, createdAt: string): Phrase => ({
@@ -137,4 +138,87 @@ test('the same inputs give the same selection', () => {
   } finally {
     jest.useRealTimers();
   }
+});
+
+// Spec 035: the patterns of a practice.
+type Entry = { chunkId: string; phrase: Phrase };
+const CHUNKS = CHUNK_SET.chunks;
+const SHARED = new Date(2026, 5, 1).toISOString();
+const entriesOf = (indexes: number[], createdAt = SHARED): Entry[] =>
+  indexes.flatMap((c) =>
+    CHUNKS[c].phrases.map((_, k) => ({ chunkId: CHUNKS[c].id, phrase: phrase(`${CHUNKS[c].id}-${k}`, createdAt) })),
+  );
+const chunkIds = (patterns: { chunkId: string }[]) => patterns.map((p) => p.chunkId);
+const idOf = (c: number, k = 0) => `${CHUNKS[c].id}-${k}`;
+
+test('the patterns of a practice', () => {
+  expect(PATTERN_PRACTICE_SIZE).toBe(5);
+
+  // A new database: 40 entries, no attempts, one shared createdAt.
+  const all = entriesOf(CHUNKS.map((_, i) => i));
+  expect(all).toHaveLength(40);
+  const fresh = selectPatterns(all, []);
+  expect(chunkIds(fresh)).toEqual(CHUNKS.slice(0, 5).map((c) => c.id));
+  fresh.forEach((p, i) => {
+    expect(p.pattern).toBe(CHUNKS[i].pattern);
+    expect(p.gloss).toBe(CHUNKS[i].gloss);
+    expect(ids(p.phrases)).toEqual([idOf(i, 0), idOf(i, 1)]);
+  });
+  expect(Object.keys(fresh[0]).sort()).toEqual(['chunkId', 'gloss', 'pattern', 'phrases']);
+
+  // Seven patterns give five.
+  expect(selectPatterns(entriesOf([0, 1, 2, 3, 4, 5, 6]), [])).toHaveLength(5);
+  expect(selectPatterns(entriesOf([0, 1, 2]), [])).toHaveLength(3);
+
+  // A pattern whose phrase was missed last comes before a pattern whose phrases are all turned.
+  const turned = (c: number) => [
+    attempt(idOf(c, 0), 'ok', day(1)),
+    attempt(idOf(c, 0), 'ok', day(2)),
+    attempt(idOf(c, 1), 'ok', day(1)),
+    attempt(idOf(c, 1), 'ok', day(2)),
+  ];
+  const missedOne = [
+    attempt(idOf(1, 0), 'ng', day(3)),
+    attempt(idOf(1, 1), 'ok', day(1)),
+    attempt(idOf(1, 1), 'ok', day(2)),
+  ];
+  expect(chunkIds(selectPatterns(entriesOf([0, 1]), [...turned(0), ...missedOne]))).toEqual([CHUNKS[1].id, CHUNKS[0].id]);
+
+  // Of two patterns whose phrases were all missed, the earlier last attempt comes first, whatever the place in CHUNK_SET.
+  const missed = (c: number, at: string) => [attempt(idOf(c, 0), 'ng', at), attempt(idOf(c, 1), 'ng', at)];
+  expect(chunkIds(selectPatterns(entriesOf([2, 5]), [...missed(2, day(5)), ...missed(5, day(4))]))).toEqual([
+    CHUNKS[5].id,
+    CHUNKS[2].id,
+  ]);
+  // Within a group the earliest time of the pattern counts.
+  const mixed = [attempt(idOf(2, 0), 'ng', day(9)), attempt(idOf(2, 1), 'ng', day(2))];
+  expect(chunkIds(selectPatterns(entriesOf([2, 5]), [...mixed, ...missed(5, day(4))]))).toEqual([CHUNKS[2].id, CHUNKS[5].id]);
+
+  // A pattern takes the smallest group of its phrases: one never practised puts it first.
+  const half = [attempt(idOf(3, 0), 'ok', day(1)), attempt(idOf(3, 0), 'ok', day(2))];
+  expect(chunkIds(selectPatterns(entriesOf([3, 4]), [...half, ...missed(4, day(1))]))).toEqual([CHUNKS[3].id, CHUNKS[4].id]);
+
+  // Tied in group and time: the place in CHUNK_SET decides, not the order of the entries.
+  const tied = entriesOf([7, 2, 5]);
+  expect(chunkIds(selectPatterns(tied, []))).toEqual([CHUNKS[2].id, CHUNKS[5].id, CHUNKS[7].id]);
+
+  // A pattern with one phrase left is returned with that one phrase.
+  const one = entriesOf([0, 1]).filter((e) => e.phrase.id !== idOf(0, 0));
+  const left = selectPatterns(one, []);
+  expect(chunkIds(left)).toEqual([CHUNKS[0].id, CHUNKS[1].id]);
+  expect(ids(left[0].phrases)).toEqual([idOf(0, 1)]);
+
+  // An entry whose chunkId is not in CHUNK_SET is left out.
+  const unknown: Entry = { chunkId: 'no-such-chunk', phrase: phrase('stray', SHARED) };
+  const withUnknown = selectPatterns([unknown, ...entriesOf([0, 1])], []);
+  expect(chunkIds(withUnknown)).toEqual([CHUNKS[0].id, CHUNKS[1].id]);
+  expect(withUnknown.flatMap((p) => ids(p.phrases))).not.toContain('stray');
+
+  // Shuffling the entries across patterns (each pattern keeps its own order) gives the same result.
+  const attempts = [...turned(0), ...missedOne, ...missed(3, day(4)), ...missed(4, day(6))];
+  const base = entriesOf([0, 1, 2, 3, 4, 5, 6]);
+  const expected = selectPatterns(base, attempts);
+  const byPattern = [3, 6, 0, 5, 1, 4, 2].flatMap((c) => base.filter((e) => e.chunkId === CHUNKS[c].id));
+  expect(byPattern.map((e) => e.chunkId)).not.toEqual(base.map((e) => e.chunkId));
+  expect(selectPatterns(byPattern, [...attempts].reverse())).toEqual(expected);
 });
