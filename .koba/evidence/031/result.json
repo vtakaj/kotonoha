@@ -1,0 +1,32 @@
+{
+  "spec": "031",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T07:47:53.384Z",
+  "duration_ms": 8393,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/031-light-icon-and-launch",
+  "head": "999d0bc7c19683f7ec1e8850e32ca8d3c17ece61",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "assets/android-icon-background.png",
+    "assets/android-icon-foreground.png",
+    "assets/icon.png",
+    "assets/splash-icon.png",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  }
+}
