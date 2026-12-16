@@ -8,6 +8,7 @@ import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette } from './theme';
+import { type } from './textStyles';
 
 // A stand-in that shows which style the app asks for.
 jest.mock('expo-status-bar', () => {
@@ -32,6 +33,31 @@ jest.mock('./storage/attemptRepository', () => {
         add: async (...args: unknown[]) => {
           if (mockBeforeAdd) await mockBeforeAdd();
           return repo.add(...args);
+        },
+      };
+    },
+  };
+});
+
+// The settings go to the real repository unless a test puts something in front of the read or the save.
+let mockBeforeReadDelay: (() => Promise<void>) | null = null;
+let mockBeforeSetDelay: ((ms: number) => Promise<void>) | null = null;
+let mockSetDelayCalls: number[] = [];
+jest.mock('./storage/settingsRepository', () => {
+  const actual = jest.requireActual('./storage/settingsRepository');
+  return {
+    ...actual,
+    settingsRepository: (db: unknown) => {
+      const repo = actual.settingsRepository(db);
+      return {
+        answerDelayMs: async () => {
+          if (mockBeforeReadDelay) await mockBeforeReadDelay();
+          return repo.answerDelayMs();
+        },
+        setAnswerDelayMs: async (ms: number) => {
+          mockSetDelayCalls.push(ms);
+          if (mockBeforeSetDelay) await mockBeforeSetDelay(ms);
+          return repo.setAnswerDelayMs(ms);
         },
       };
     },
@@ -88,6 +114,9 @@ afterEach(() => {
   mockRemoveCalls = [];
   mockAddedIds = [];
   mockBeforeAdd = null;
+  mockBeforeReadDelay = null;
+  mockBeforeSetDelay = null;
+  mockSetDelayCalls = [];
   jest.useRealTimers();
   fakeTimers = false;
 });
@@ -1877,4 +1906,282 @@ test('pattern practice ends with the end screen', async () => {
   }
   expect(screen.getAllByTestId(`leaf-${state}`)).toHaveLength(10);
   spy.mockRestore();
+});
+
+// Spec 040: the settings screen and the delay before the answer.
+// One database for every App rendered in the test, so that a reload of the app can be checked.
+async function sharedDatabase() {
+  const db = await require('./storage/testDatabase').createTestDatabase();
+  const spy = jest
+    .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+    .mockImplementation(async () => db);
+  return { db, spy };
+}
+
+const openSettings = async () => fireEvent.press(screen.getByTestId('settings-button'));
+const checkedDelays = () =>
+  [1000, 2000, 3000, 5000].filter((ms) => screen.getByTestId(`delay-${ms}`).props.accessibilityState?.checked === true);
+const deferredPromise = () => {
+  let resolve!: () => void;
+  let reject!: (e: Error) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
+test('the gear opens the settings', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  const row = screen.getByText('kotonoha').parent!;
+  expect(styleOf(row).justifyContent).toBe('center');
+  const gear = within(row).getByTestId('settings-button');
+  expect(gear.props.accessibilityRole).toBe('button');
+  expect(gear.props.accessibilityLabel).toBe('設定');
+  expect(screen.getByRole('button', { name: '設定' })).toBe(gear);
+  expect(styleOf(gear)).toMatchObject({ position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' });
+  const icon = within(gear).getByTestId('icon-gear', { includeHiddenElements: true });
+  expect(icon.props.width).toBe(24);
+  expect(propsUnder('icon-gear').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+  expect(within(row).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+
+  // Registering, pasting and editing do not have it.
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  expect(screen.getByTestId('settings-button')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  await fireEvent.changeText(screen.getByTestId('paste-input'), 'こんにちは\nHello');
+  await fireEvent.press(screen.getByText('読み取る'));
+  expect(screen.getByText('1組を登録')).toBeTruthy();
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByTestId('settings-button')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('直す'));
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  await fireEvent.press(screen.getByText('閉じる'));
+
+  // Practising.
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await fireEvent.press(screen.getByText('練習する'));
+  expect(screen.getByTestId('native-sentence')).toBeTruthy();
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+});
+
+test('the settings screen', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  await openSettings();
+
+  const back = screen.getByTestId('back-button');
+  expect(back.props.accessibilityRole).toBe('button');
+  expect(back.props.accessibilityLabel).toBe('戻る');
+  expect(styleOf(back)).toMatchObject({ width: 44, height: 44 });
+  expect(within(back).getByTestId('icon-back', { includeHiddenElements: true }).props.width).toBe(24);
+  expect(propsUnder('icon-back').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.text) });
+  const title = screen.getByRole('header', { name: '設定' });
+  expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20 });
+  expect(screen.getByText('答えが出るまでの時間')).toBeTruthy();
+  expect(styleOf(screen.getByText('答えが出るまでの時間'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
+
+  const radios = screen.getAllByRole('radio');
+  expect(radios).toHaveLength(4);
+  for (const [ms, label] of [[1000, '1秒'], [2000, '2秒'], [3000, '3秒'], [5000, '5秒']] as const) {
+    expect(within(screen.getByTestId(`delay-${ms}`)).getByText(label)).toBeTruthy();
+  }
+  expect(checkedDelays()).toEqual([2000]);
+  for (const ms of [1000, 2000, 3000, 5000]) {
+    const choice = screen.getByTestId(`delay-${ms}`);
+    expect(choice.props.accessibilityRole).toBe('radio');
+    expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 2000 });
+    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
+  }
+  const panel = screen.getByTestId('delay-1000').parent!;
+  expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
+  expect(within(panel).getAllByRole('radio')).toHaveLength(4);
+  const hint = screen.getByText('日本語が出てから、英語が流れはじめるまで。');
+  expect(styleOf(hint)).toMatchObject(type.soft);
+
+  expect(screen.queryByTestId('phrase-card')).toBeNull();
+  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  expect(screen.queryByText('保存できませんでした')).toBeNull();
+});
+
+test('back from the settings', async () => {
+  let handlers: (() => boolean | null | undefined)[] = [];
+  const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+    handlers.push(h);
+    return {
+      remove: () => {
+        handlers = handlers.filter((x) => x !== h);
+      },
+    };
+  }) as never);
+  const pressBack = async () => {
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    return handled;
+  };
+  try {
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await addPhrase('おはよう', 'Good morning');
+    await screen.findByText('Good morning');
+
+    await openSettings();
+    expect(screen.getByTestId('back-button')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.queryByTestId('back-button')).toBeNull();
+    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByText('Good morning')).toBeTruthy();
+    expect(screen.getByText('練習する')).toBeTruthy();
+
+    await openSettings();
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByTestId('back-button')).toBeNull();
+    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByText('Good morning')).toBeTruthy();
+    // On the list the key is left to the system.
+    expect(await pressBack()).toBe(false);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test('the chosen delay is used and kept', async () => {
+  const { db, spy } = await sharedDatabase();
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  await openSettings();
+  expect(checkedDelays()).toEqual([2000]);
+
+  // It is shown chosen at once, before the save has finished.
+  const save = deferredPromise();
+  mockBeforeSetDelay = () => save.promise;
+  await fireEvent.press(within(screen.getByTestId('delay-3000')).getByText('3秒'));
+  expect(checkedDelays()).toEqual([3000]);
+  expect(mockSetDelayCalls).toEqual([3000]);
+  await act(async () => {
+    save.resolve();
+  });
+  expect(checkedDelays()).toEqual([3000]);
+  expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([{ key: 'answerDelayMs', value: '3000' }]);
+
+  await fireEvent.press(screen.getByTestId('back-button'));
+  await fireEvent.press(screen.getByText('練習する'));
+  expect(screen.getByTestId('native-sentence')).toBeTruthy();
+  await act(async () => {
+    jest.advanceTimersByTime(2999);
+  });
+  expect(screen.queryByTestId('answer-word-fresh')).toBeNull();
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(screen.getByTestId('answer-word-fresh')).toBeTruthy();
+  await screen.unmount();
+
+  // A new App on the same database.
+  await render(<App />);
+  await screen.findByText('Good morning');
+  await openSettings();
+  expect(checkedDelays()).toEqual([3000]);
+  spy.mockRestore();
+});
+
+test('a practice started before the stored delay is read uses 2000', async () => {
+  const { db, spy } = await sharedDatabase();
+  await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['answerDelayMs', '3000']);
+  await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
+    'p1',
+    'おはよう',
+    'Good morning',
+    'ja',
+    'en',
+    '2026-01-01T00:00:00.000Z',
+  ]);
+  const read = deferredPromise();
+  mockBeforeReadDelay = () => read.promise;
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await fireEvent.press(await screen.findByText('練習する'));
+  await act(async () => {
+    jest.advanceTimersByTime(1999);
+  });
+  expect(screen.queryByTestId('answer-word-fresh')).toBeNull();
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(screen.getByTestId('answer-word-fresh')).toBeTruthy();
+  await act(async () => {
+    read.resolve();
+  });
+  spy.mockRestore();
+});
+
+test('a failed save of the delay', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await openSettings();
+  expect(checkedDelays()).toEqual([2000]);
+  expect(screen.queryByText('保存できませんでした')).toBeNull();
+
+  mockBeforeSetDelay = async () => {
+    throw new Error('disk full');
+  };
+  await fireEvent.press(screen.getByTestId('delay-3000'));
+  expect(await screen.findByText('保存できませんでした')).toBeTruthy();
+  expect(styleOf(screen.getByText('保存できませんでした'))).toMatchObject(type.soft);
+  expect(checkedDelays()).toEqual([2000]);
+  const order = treeOrder();
+  expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('保存できませんでした'));
+
+  mockBeforeSetDelay = null;
+  await fireEvent.press(screen.getByTestId('delay-5000'));
+  await act(async () => {});
+  expect(screen.queryByText('保存できませんでした')).toBeNull();
+  expect(checkedDelays()).toEqual([5000]);
+});
+
+test('the look of the choices', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  await openSettings();
+  await fireEvent.press(screen.getByTestId('delay-3000'));
+  await act(async () => {});
+  expect(checkedDelays()).toEqual([3000]);
+  expectEveryTextThemed();
+  const chosen = styleOf(screen.getByTestId('delay-3000'));
+  expect(chosen.backgroundColor).toBe(palette.accent);
+  expect(chosen.borderColor).toBe(palette.accentEdge);
+  expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, fontFamily: fonts.heavy });
+  for (const [ms, label] of [[1000, '1秒'], [2000, '2秒'], [5000, '5秒']] as const) {
+    const style = styleOf(screen.getByTestId(`delay-${ms}`));
+    expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    expect(style.borderColor).toBe(palette.line);
+    expect(style.borderWidth).toBe(2);
+    expect(styleOf(screen.getByText(label)).color).toBe(palette.textSoft);
+  }
+  expectText('設定', 'text', 'heavy');
+  expectText('答えが出るまでの時間', 'text', 'heavy');
+  expectText('日本語が出てから、英語が流れはじめるまで。', 'textSoft', 'body');
 });

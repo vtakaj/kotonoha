@@ -8,7 +8,8 @@ import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import Practice from './Practice';
 import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
-import { openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
+import Settings from './Settings';
+import { DEFAULT_DELAY_MS, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
@@ -57,6 +58,42 @@ export default function App() {
   };
 
   const getGateway = () => (gateway.current ??= openGateway());
+
+  // The seconds before the answer (spec 040). Until the stored value is read, the default is used.
+  const [answerDelayMs, setAnswerDelayMs] = useState(DEFAULT_DELAY_MS);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [delaySaveFailed, setDelaySaveFailed] = useState(false);
+  // The value known to be in the database; a failed save shows this one again.
+  const storedDelay = useRef(DEFAULT_DELAY_MS);
+  const delayChosen = useRef(false);
+
+  useEffect(() => {
+    getGateway()
+      .then((g) => g.settings.answerDelayMs())
+      .then((ms) => {
+        // A choice made before the read finished is newer than what was read.
+        if (delayChosen.current) return;
+        storedDelay.current = ms;
+        setAnswerDelayMs(ms);
+      })
+      .catch(() => {});
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const chooseDelay = async (ms: number) => {
+    delayChosen.current = true;
+    setAnswerDelayMs(ms);
+    try {
+      const g = await getGateway();
+      await g.settings.setAnswerDelayMs(ms);
+      storedDelay.current = ms;
+      setDelaySaveFailed(false);
+    } catch {
+      setAnswerDelayMs(storedDelay.current);
+      setDelaySaveFailed(true);
+    }
+  };
 
   const reloadId = useRef(0);
 
@@ -217,6 +254,10 @@ export default function App() {
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return true;
+      }
       if (editing) {
         if (asking) setAsking(false);
         else setEditing(null);
@@ -241,7 +282,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editing, asking, pasting, registering, practising]);
+  }, [settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -425,6 +466,20 @@ export default function App() {
     );
   }
 
+  if (settingsOpen) {
+    return (
+      <View style={styles.container}>
+        <Settings
+          answerDelayMs={answerDelayMs}
+          saveFailed={delaySaveFailed}
+          onChoose={(ms) => void chooseDelay(ms)}
+          onBack={() => setSettingsOpen(false)}
+        />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {practising ? null : (
@@ -433,10 +488,19 @@ export default function App() {
           <Text accessibilityRole="header" style={styles.appName}>
             kotonoha
           </Text>
+          <Pressable
+            testID="settings-button"
+            accessibilityRole="button"
+            accessibilityLabel="設定"
+            onPress={() => setSettingsOpen(true)}
+            style={styles.gear}
+          >
+            <Icon name="gear" size={24} color={palette.textSoft} />
+          </Pressable>
         </View>
       )}
       {practising ? (
-        <Practice phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           <ScrollView style={styles.list} contentContainerStyle={styles.content}>
@@ -501,6 +565,7 @@ const styles = StyleSheet.create({
   },
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   appName: { ...type.heavy, fontSize: 24 },
   title: { ...type.heavy, fontSize: 32 },
   input: {

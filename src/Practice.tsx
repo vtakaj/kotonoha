@@ -11,7 +11,7 @@ import { fonts, palette } from './theme';
 import { type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
-const REVEAL_MS = 2000;
+const DEFAULT_ANSWER_DELAY_MS = 2000;
 const MAX_SHOWINGS = 3;
 
 // A step shows one more word; the phrase is answered after its last word has been fresh for one step.
@@ -33,11 +33,15 @@ type Props = {
   patterns?: PracticePattern[];
   // The saved results before practice; without them every phrase starts pale.
   attempts?: Attempt[];
+  // The time the native sentence stands alone before the answer flows in.
+  answerDelayMs?: number;
   onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, attempts = [], onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_ANSWER_DELAY_MS, onMark, onClose }: Props) {
+  // Taken once: a value that changes during a practice does not reach it.
+  const [delayMs] = useState(answerDelayMs);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
   // The saved results as they were when practice began; the end screen compares against them.
   const [before] = useState(attempts);
@@ -102,18 +106,18 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     if (finished || carding || answered) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
     const timers = Array.from({ length: answeredAt }, (_, i) =>
-      setTimeout(() => setStep(i + 1), REVEAL_MS + STEP_MS * i),
+      setTimeout(() => setStep(i + 1), delayMs + STEP_MS * i),
     );
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [showKey, finished, carding, answered, answeredAt]);
+  }, [showKey, finished, carding, answered, answeredAt, delayMs]);
 
   useEffect(() => {
     if (finished || carding || !waiting) return;
     bar.setValue(1);
-    const animation = Animated.timing(bar, { toValue: 0, duration: REVEAL_MS, useNativeDriver: false });
+    const animation = Animated.timing(bar, { toValue: 0, duration: delayMs, useNativeDriver: false });
     animation.start();
     return () => animation.stop();
-  }, [showKey, finished, carding, waiting, bar]);
+  }, [showKey, finished, carding, waiting, bar, delayMs]);
 
   if (finished) {
     const turned = phrases.flatMap((p) => {
@@ -348,7 +352,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
-  fill: { height: 24, backgroundColor: palette.text },
+  fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },
   endHeading: { ...type.heavy, fontSize: 34 },
   turned: { flexDirection: 'row', alignItems: 'center', gap: 16 },
