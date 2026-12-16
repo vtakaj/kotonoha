@@ -149,8 +149,6 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
 
   const { phrase, pattern } = queue[0];
   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
-  const mineNow = (a: { phraseId: string }) => a.phraseId === phrase.id;
-  const state = leafState([...before.filter(mineNow), ...saved.filter(mineNow)]);
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
 
@@ -203,7 +201,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       <View testID="remaining-pill" style={styles.pill}>
         <Text style={type.body}>{`残り ${queue.length}`}</Text>
       </View>
-      <Button kind="outline" label="やめる" accessibilityLabel="やめる" onPress={close} style={styles.quit} />
+      <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
     </View>
   );
   if (carding && pattern) {
@@ -244,13 +242,13 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             <Text style={styles.chipPattern}>{pattern.pattern}</Text>
           </View>
         ) : null}
-        <Leaf state={state} size={120} />
         <View testID="answer-card" style={styles.answerCard}>
           {save === 'none' ? (
             <Button
               kind="outline"
-              label="もう一度流す"
-              accessibilityLabel="もう一度流す"
+              label="もう一度"
+              accessibilityLabel="もう一度"
+              icon="refresh"
               onPress={replay}
               style={styles.replay}
             />
@@ -285,6 +283,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             kind="outline"
             label="聞く"
             accessibilityLabel="聞く"
+            icon="speaker"
             onPress={() => speak(phrase.target, phrase.targetLang)}
           />
         ) : (

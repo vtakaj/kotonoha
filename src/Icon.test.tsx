@@ -70,6 +70,20 @@ test('the play icon', async () => {
   expect(parts.some((p) => p.fill === 'none')).toBe(false);
 });
 
+test('the refresh, speaker and door icons', async () => {
+  for (const name of ['refresh', 'speaker', 'door'] as const) {
+    await render(<Icon name={name} color="#123456" />);
+    expectSvg(name, 20);
+    const parts = drawing(name);
+    expect(parts.length).toBeGreaterThan(0);
+    expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
+    expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
+    expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+    expect(parts.filter((p) => p.strokeWidth === 2).length).toBeGreaterThan(0);
+    await screen.unmount();
+  }
+});
+
 test('the default colour is the palette text', async () => {
   await render(<Icon name="pencil" />);
   expect(drawing('pencil').some((p) => p.stroke === palette.text)).toBe(true);
