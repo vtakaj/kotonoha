@@ -1,7 +1,7 @@
 ---
 id: 031
 title: The app icon and the launch screen in look A
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/031-light-icon-and-launch.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: []               # numbers of the issues this spec resolves. The pull request closes them when it is merged
