@@ -1,0 +1,34 @@
+{
+  "spec": "035",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T09:47:23.295Z",
+  "duration_ms": 12183,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/035-pattern-practice",
+  "head": "7dd998f8ebdf7cd6f19abbdc8d74db5007341fec",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/chunk.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts",
+    "src/storage/index.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
