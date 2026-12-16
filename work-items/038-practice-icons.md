@@ -19,5 +19,5 @@ The owner filed four issues for the practice screen:
 
 1. One spec for the four issues, because they all change the same screen.
 2. `Button` gets an optional icon, drawn before the label, so the three buttons look alike.
-3. The leaf goes from every showing, including chunk and pattern practice; the end screen keeps its leaves.
+3. The leaf goes from every showing, including pattern practice; the end screen keeps its leaves.
 4. Implemented after spec 037, which makes `src/Icon.tsx`.
