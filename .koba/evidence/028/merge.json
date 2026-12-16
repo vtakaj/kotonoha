@@ -1,0 +1,26 @@
+{
+  "spec": "028",
+  "branch": "koba/028-android-release-signing",
+  "at": "2026-12-16T06:25:46.507Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  },
+  "human_check": [
+    "The owner uploads the AAB to the internal testing track and installs the app from Google Play on an Android device or emulator (stated in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

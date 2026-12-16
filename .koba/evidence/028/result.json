@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T06:23:48.582Z",
-  "duration_ms": 7014,
+  "started_at": "2026-12-16T06:25:38.807Z",
+  "duration_ms": 7482,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/028-android-release-signing",
-  "head": "e252a73d2715805f8ea81506cef0963c72069e37",
+  "head": "6ac0a644849826b011c15e78a043dea66844105c",
   "uncommitted": [],
   "changed_files": [
     ".gitignore",
