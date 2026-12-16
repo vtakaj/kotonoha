@@ -1,0 +1,46 @@
+{
+  "spec": "040",
+  "branch": "koba/040-settings-answer-delay",
+  "at": "2026-12-16T22:12:52.635Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator",
+    "the home screen with the gear",
+    "the settings screen with 3秒 chosen",
+    "and the practice screen while the bar runs (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}
