@@ -17,12 +17,9 @@ describe('app.json', () => {
     );
     expect(splash).toEqual([
       'expo-splash-screen',
-      { backgroundColor: '#1E1B4B', image: './assets/splash-icon.png', imageWidth: 160 },
+      { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
-    // Look A (spec 030): the ground is light now; the launch screen and the adaptive icon stay indigo.
-    expect(splash[1].backgroundColor).not.toBe(palette.ground);
-    expect(expo.android.adaptiveIcon.backgroundColor).toBe('#1E1B4B');
-    expect(expo.android.adaptiveIcon.backgroundColor).not.toBe(palette.ground);
+    expect(splash[1].backgroundColor).toBe(palette.ground);
     const font = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
     expect(font).toEqual(['expo-font', { fonts: FONT_FILES }]);
     for (const file of FONT_FILES) expect(existsSync(join(root, file))).toBe(true);
@@ -69,9 +66,22 @@ describe('app.json', () => {
       ],
       [
         'expo-splash-screen',
-        { backgroundColor: '#1E1B4B', image: './assets/splash-icon.png', imageWidth: 160 },
+        { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
       ],
     ]);
+  });
+
+  it('the icon images are the prepared ones', () => {
+    for (const name of [
+      'icon.png',
+      'android-icon-foreground.png',
+      'android-icon-background.png',
+      'splash-icon.png',
+    ]) {
+      const actual = readFileSync(join(root, 'assets', name));
+      const prepared = readFileSync(join(root, 'specs/assets/031', name));
+      expect(actual.equals(prepared)).toBe(true);
+    }
   });
 
   it('the icons point at the images in assets', () => {
@@ -80,7 +90,8 @@ describe('app.json', () => {
     expect(adaptive.foregroundImage).toBe('./assets/android-icon-foreground.png');
     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
-    expect(adaptive.backgroundColor).toBe('#1E1B4B');
+    expect(adaptive.backgroundColor).toBe('#FFD84D');
+    expect(adaptive.backgroundColor).toBe(palette.sticker1);
     for (const path of [
       expo.icon,
       adaptive.foregroundImage,
