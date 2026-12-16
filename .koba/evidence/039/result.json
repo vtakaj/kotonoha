@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T14:37:37.074Z",
-  "duration_ms": 6238,
+  "started_at": "2026-12-16T14:39:41.892Z",
+  "duration_ms": 6624,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/039-header-and-leaf-b",
-  "head": "32a18ef6d2e36201cde8f1aa629207f32d076668",
+  "head": "7e8d2779c2dab41f2041f2551824ceaa12a8c481",
   "uncommitted": [],
   "changed_files": [
     "assets/android-icon-foreground.png",
