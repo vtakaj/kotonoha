@@ -1,7 +1,7 @@
 ---
 id: 026
 title: iOS release settings for TestFlight
-status: approved          # draft / approved / done (only a human can set approved)
+status: done              # draft / approved / done (only a human can set approved)
 work_item: work-items/026-testflight-settings.md
 irreversible: ["The version 0.9.0 and build numbers uploaded to App Store Connect cannot be reused or lowered"]
 issues: [62]
