@@ -1,0 +1,23 @@
+{
+  "spec": "036",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T09:11:18.423Z",
+  "duration_ms": 14345,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/036-english-voice",
+  "head": "368e68802e799a58dac9a8a487316584db6c6fa7",
+  "uncommitted": [],
+  "changed_files": [
+    "src/speech.test.ts",
+    "src/speech.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
