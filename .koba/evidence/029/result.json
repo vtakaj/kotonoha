@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T06:56:56.359Z",
-  "duration_ms": 8560,
+  "started_at": "2026-12-16T06:59:59.112Z",
+  "duration_ms": 8543,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/029-one-card-practice",
-  "head": "f56a758e2e1522218b98367f4a14ce081dd31b1a",
+  "head": "976d35691979f1a3b1156f2f2bc363df1591eaab",
   "uncommitted": [],
   "changed_files": [
     "docs/requirements.ja.md",

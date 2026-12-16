@@ -1,0 +1,24 @@
+{
+  "spec": "029",
+  "branch": "koba/029-one-card-practice",
+  "at": "2026-12-16T07:00:07.834Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator or a device",
+    "the card while waiting and when answered",
+    "and that 2 seconds of waiting and 0.24 seconds a word feel right (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}
