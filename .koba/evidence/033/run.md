@@ -1,28 +1,24 @@
-I stopped the run for spec 033. The checks pass, but the verifier rejected the change because the spec contradicts spec 034, which was merged into this branch. Only you can fix that, by amending the spec.
+仕様033の実装・検証・証拠の作成まで終わり、検証者の判定は pass です。push、PR作成、`koba-merge` は `koba-run` が行います。
 
-- **Verification:** `koba-verify 033` passed (lint, type check, and 274 unit tests in 22 suites). The implementer changed no code, because the whole implementation was already on the branch.
-- **Verifier's verdict:** `reject`. AC-3 to AC-9 are met; AC-1 and AC-2 are not.
-  - **Count:** AC-1 and AC-2 say a new database gets `DEFAULT_SET.phrases.length` phrases. Since spec 034, it also gets the 40 phrases of the chunk set, and the tests check the combined total. No code change can satisfy both specs.
-  - **Option:** the option also skips the chunk set (`src/storage/phraseSets.ts:53`), which the spec doesn't mention. An old database (v1/v2) opened with the option moves to v3 without the chunk set and never gets it later. This breaks rule 1 ("A database that already existed is never changed by the option") and spec 034.
-- **Evidence page:** `.koba/evidence/033/report.md`, with `verdict.json` set to `reject`. I rewrote both and didn't commit them, because the run stopped. `run.md` still describes the previous run.
+- **機械検証**：`koba-verify 033` は終了コード0で通りました（lint、型チェック、22スイート・283件のユニットテスト）。E2Eはゲートの対象外なのでスキップされています。
+- **検証者の判定**：pass。AC-1〜AC-9はすべて満たしています。
+- **証拠ページ**：`.koba/evidence/033/report.md`（判定は `.koba/evidence/033/verdict.json`、head は `1864aef`）
 
-## What you need to decide
+**今回の変更**
+2026-12-16に改訂された規則1（「既存のデータベースには、オプションは効かない」）に合わせて直しました。
+- **バグの修正**：これまでは `skipDefaultSet: true` のとき、無条件に処理を打ち切っていました。そのため、v1やv2の既存データベースが移行時にチャンクセットを受け取れませんでした。今は、その呼び出しでデータベースを新しく作ったときだけ飛ばします（`src/storage/phraseSets.ts`）。
+- **テストの追加**：AC-2(b)のテスト（v1スキーマのデータベースで比べる）を `src/storage/database.test.ts` に加えました。古いコードではこのテストが失敗することを、検証者がコードを読んで確かめています。実際に古いコードで走らせてはいません。
+- **コミット**：実装 `1864aef` と証拠 `68356b7` の2つです。ユーザーのCLAUDE.mdに従い、`Co-Authored-By` は付けていません。
 
-1. **Spec amendment:** amend rule 1, AC-1 and AC-2 so the option skips both sets. Skipping only the default set won't work, because `look.yaml`, `paste.yaml` and `register.yaml` need a completely empty list. I'd write the no-option count as "the same as `prepareDatabase` gives on another empty database".
-2. **Old databases:** decide whether to keep rule 1 as it is, or to apply the option only to a database that `prepareDatabase` itself created.
-3. **E2E result:** read `.koba/evidence/033/e2e-ios.txt` (the `human_check`). It shows all 11 flows passed, including `default-set`. The verifier could not confirm from the evidence that it came from a real run outside the sandbox.
-4. **Approval:** a person must approve this change because it touches `src/storage/**`.
-5. **Branch behind main:** spec 036 is merged on main but not here. Spec 035 on main removes `e2e/chunk.yaml`, which this branch edits, so a conflict is possible later.
+**人が確認すること**
+1. **E2Eの結果ファイルが古い**：`.koba/evidence/033/e2e-ios.txt` は11本のフローがすべて通った記録で、`default-set` も含まれます。ただし、今回の `phraseSets.ts` の修正より前に取ったものです。引数を渡すフローは毎回 `clearState` でデータベースを新しく作るので、結果は変わらないはずです。ただ、HEADで取り直してはいません。そのまま受け入れるか、HEADで `npm run e2e:ios` を取り直すかを決めてください。
+2. iOSで、Maestroの `arguments` が `Settings.get` まで届くことは、このE2Eの結果でしか確かめられません。
+3. `src/storage/**` を変更しているので、人の承認が要ります。
 
-When the spec is amended, run `koba-run 033` again. Don't run `koba-merge 033` until then.
+**後で直すとよい点**（`koba-merge` がissueにします）
+- AC-1：フレーズ数が0より多いことを直接確かめていない
+- AC-2：`not.toHaveLength(1)` という緩い確認が残っている。テストの初期データは2件で、基準の1件と違う
+- AC-9：`spy.mockRestore()` が `finally` に入っていない
+- `e2e-ios.txt`：どのコミットで実行したかが書かれていない
 
-## Records written: 1
-
-`.koba/log/2026-12-16-01.md` (`kind: stopped`, `category: instructions`). I couldn't file it as an issue: `gh` failed TLS certificate verification (x509), so it stays in `.koba/log/` and `koba-run` or `koba-sync` will file it.
-
-## Draft retro
-
-- **Record:** 2026-12-16-01
-- **Proposed change (adds a check):** when a spec that was `done` is set back to `approved`, or main has been merged into the work branch since the last verdict, have `koba-run` check the spec against main before the implementer starts. Stop at that point if a criterion contradicts a later spec.
-- **koba files:** `plugins/koba/bin/koba-run` (call the check before the implementer) and `plugins/koba/bin/koba-spec-check` (also run it against the specs merged since the last verdict).
-- **Measure:** the next time a spec is reopened, or main is merged into its branch, the number of verifier rejects caused by a contradiction with another spec should be 0, with the problem caught by the pre-check instead.
+**記録**：書いた記録は0件です。止まった場面も人が直した場面もなかったので、振り返りの下書きはありません。
