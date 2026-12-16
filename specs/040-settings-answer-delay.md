@@ -1,7 +1,7 @@
 ---
 id: 040
 title: Settings — the seconds before the answer, and the time bar in the accent
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/040-settings-answer-delay.md
 irreversible: [database schema version 4 adds a table `settings`; a database brought to version 4 is not opened by an older build]
 issues: [159, 161]
