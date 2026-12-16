@@ -1,7 +1,7 @@
 ---
 id: 037
 title: Home — a pencil to correct, the times said, no tagline, 練習する in the middle and a + button
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/037-home-card-icons.md
 irreversible: []
 issues: [149, 150, 155]
