@@ -1,35 +1,31 @@
 # Evidence: spec 033 The E2E flows with the default set
 
 - Verification: passed (exit code 0 of koba-verify)
-- Verifier's verdict: reject
+- Verifier's verdict: pass
 - Human approval: required (the change touches `src/storage/**`: `src/storage/database.test.ts`, `src/storage/e2eOptions.test.ts`, `src/storage/e2eOptions.ts`, `src/storage/openDatabase.test.ts`, `src/storage/openDatabase.ts`, `src/storage/phraseSets.ts`)
 - koba version: v0.11.0
-- Date and time: 2026-12-16T09:25:00Z
+- Date and time: 2026-12-16T09:25:40Z
 
 ## Cross-check of acceptance criteria
 
 | ID | Criterion | What was checked | Verdict | Basis |
 |---|---|---|---|---|
-| AC-1 | A new database can skip the default set | `src/storage/database.test.ts`, "a new database can skip the default set". The skip half matches the criterion: same `user_version`, `rows(skipped)` equals `[]`. The other half does not. The criterion says `prepareDatabase(db)` and `{ skipDefaultSet: false }` each leave `DEFAULT_SET.phrases.length` phrases. The test expects `BOTH_SETS` (default set plus the 40 chunk-set phrases from spec 034, which arrived through the merge b6133a9), and the code really does produce that | not met | Test diff; re-run passed. The figure in the spec is out of date, and the test checks a different number from the one the criterion states |
-| AC-2 | Skipping does not touch an existing database | "skipping does not touch an existing database" expects `BOTH_SETS` rows. The criterion says `DEFAULT_SET.phrases.length`. The intent (nothing is removed) holds. The test only covers a database that is already at v3, and that hides the rule 1 problem described under "Files touched" | not met | Test diff; re-run passed |
-| AC-3 | The launch argument is read on iOS only | `src/storage/e2eOptions.test.ts` covers all 5 true values and all 7 false values on iOS. On android, a `get` that returns true gives false and is never called. It also checks the key name | met | Test diff; verify.log (22 suites, 274 tests); verifier's re-run passed |
-| AC-4 | The launch argument reaches `prepareDatabase` | `src/storage/openDatabase.test.ts`: on iOS, `prepareDatabase` gets `(db, { skipDefaultSet: true })`; on android it gets `{ skipDefaultSet: false }` and `Settings.get` is not called. The mocks are the ones the spec names | met | Test diff; re-run passed |
-| AC-5 | The nine flows ask for the argument, and only that changed | In all nine flows, the count of `clearState: true` (1) equals the count of `'-kotonohaE2eNoDefaultSet': true` (1). The diffs delete no lines. The only added lines are `arguments:` (4 spaces) and the key (6 spaces), placed right after `clearState: true` | met | grep counts and `git diff origin/main...HEAD -- e2e` |
-| AC-6 | The new flow is as rule 5 says | `e2e/default-set.yaml`: clearState 1, arguments 0, and each of the three assertions 1. appId is `com.vtakaj.kotonoha` | met | grep output |
-| AC-7 | No screen file changes, no dependency added, no test removed | The protected files have no diff. No deleted `it`/`test`/`describe` line anywhere in `src` | met | Command output (empty) |
-| AC-8 | The checks pass | verify.log shows lint, type check and unit tests passed (22 suites, 274 tests), with E2E skipped as the gate rule says. `result.json` has head 3efe9ca, `ok: true`, `exit_code: 0`. The verifier's own re-run of lint, typecheck and jest also passed (274/274) | met | `.koba/evidence/033/verify.log`, `.koba/evidence/033/result.json` |
-| AC-9 | A new install shows the default set | `src/App.test.tsx`, "a new install shows the default set", builds its own unmigrated `node:sqlite` database and calls `prepareDatabase(db)` with no option. It checks `DEFAULT_SET.phrases[0].native` and 「練習する」 are shown and 「最初の1枚から。」 is not. `testDatabase.ts` is unchanged | met | Test diff; re-run passed |
+| AC-1 | A new database can skip the default set | `src/storage/database.test.ts` "a new database can skip the default set" | met | The test compares `user_version` with a plain database, expects `rows(skipped)` to be `[]`, and checks that the plain call and the `{ skipDefaultSet: false }` call both have `toHaveLength(BOTH_SETS)`. It passed in the verifier's rerun (jest JSON). "More than 0" is only implied by `BOTH_SETS`, which is computed from the set data (see Weak tests). |
+| AC-2 | The option does not change an existing database | Same file, "skipping does not touch an existing database" | met | (a) A prepared database still has `BOTH_SETS` rows after the call with the skip option. (b) Two databases are built with the version 1 schema written out in the test. Their `user_version` and their sorted `native\|target\|setId` keys are compared. The old code (an unconditional early return, as in b117a7c) would fail this test, because only the plain database would get the chunk set. The test seeds 2 phrases where the criterion says 1, which is harmless. It passed. |
+| AC-3 | The launch argument is read on iOS only | `src/storage/e2eOptions.test.ts` "the launch argument is read on iOS only" | met | It covers all 5 truthy and 7 falsy values listed, and on `'android'` it checks that `get` is not called. It also checks the key name. It passed. |
+| AC-4 | The launch argument reaches `prepareDatabase` | `src/storage/openDatabase.test.ts` "the launch argument reaches prepareDatabase" | met | `expo-sqlite`, `react-native` and `./phraseSets` are mocked. On iOS the call is `toHaveLastBeenCalledWith(db, { skipDefaultSet: true })`. On android the option is `{ skipDefaultSet: false }` and `Settings.get` is not called. It passed. |
+| AC-5 | The nine flows ask for the argument, and only that changed | The greps and the diff check on all nine flows | met | Each flow has 1 `clearState: true` line and 1 argument line. There are 0 deleted lines. The only added lines are the two allowed ones, placed right after `clearState: true`. |
+| AC-6 | The new flow is as rule 5 says | The greps on `e2e/default-set.yaml` | met | The counts are 1 (`clearState: true`), 0 (`arguments`), 1, 1, 1. |
+| AC-7 | No screen file changes, no dependency added, no test removed | The `git diff` commands from the spec | met | The screen files, package files, `app.json` and `.koba/e2e-ios.sh` show no change. The `-G` lists contain only `database.test.ts` and `App.test.tsx`, which have only added lines, plus the two new test files. No deleted line matches `it`, `test` or `describe`. |
+| AC-8 | The checks pass | `verify.log` (result.json head = 1864aef = HEAD), plus the verifier's own rerun of `npm run verify` | met | Lint and the type check passed. The unit tests show 22 suites and 283 tests, all passed, in both the log and the rerun. |
+| AC-9 | A new install shows the default set | `src/App.test.tsx` "a new install shows the default set" | met | The test builds its own `node:sqlite` database that has not been migrated and runs `prepareDatabase` with no option. It then checks that `DEFAULT_SET.phrases[0].native` and 「練習する」 are shown and that 「最初の1枚から。」 is not. `src/storage/testDatabase.ts` is unchanged. It passed. |
 
 ## Files touched
 
 - Changed: `e2e/attempts.yaml`, `e2e/chunk.yaml`, `e2e/edit.yaml`, `e2e/hint.yaml`, `e2e/listen.yaml`, `e2e/look.yaml`, `e2e/paste.yaml`, `e2e/practice.yaml`, `e2e/register.yaml`, `src/App.test.tsx`, `src/storage/database.test.ts`, `src/storage/openDatabase.ts`, `src/storage/phraseSets.ts`
 - Added: `e2e/default-set.yaml`, `src/storage/e2eOptions.ts`, `src/storage/e2eOptions.test.ts`, `src/storage/openDatabase.test.ts`
-- Changes not in the spec: yes
-  - **The option also skips the chunk set.** This came in with the merge b6133a9, whose commit message is "the E2E option also skips the chunk set". In `src/storage/phraseSets.ts`, `if (options?.skipDefaultSet === true) return;` returns before `addChunkSet`. Rule 1 only says "gets no phrase of the default set". The spec, the work item and the decisions do not mention the chunk set, and nobody amended the spec, even though it was reopened in 3efe9ca.
-  - **This breaks rule 1 for existing databases.** Rule 1 says "A database that already existed is never changed by the option". But a database at v1/v2 opened with the option is migrated to v3 without the 40 chunk-set phrases, and it never gets them later, because `before` is then 3. Spec 034's irreversible decision says every database brought to v3 gets the chunk set. In practice only the iOS launch argument can trigger this, so the user impact is small. It is still a deviation from the spec and no test covers it.
-  - The choice itself looks necessary: `look.yaml`, `paste.yaml` and `register.yaml` assert 「最初の1枚から。」, which needs a fully empty list. So the spec should be amended to match, not the code reverted. An owner decides that.
-  - `.koba/evidence/033/run.md` is stale: it describes head d7b896e, 263 tests, and the key without the leading `-`.
-- Changes to tests or verification settings: no (`.koba/verify.sh`, `.koba/config.json`, the lint, jest and tsconfig settings, `package.json` and `.github` have no diff; no existing test was changed or removed)
+- Changes not in the spec: no (outside the spec's scope there are only the evidence files in `.koba/evidence/033/`; `result.json` had an uncommitted refresh of the timestamps and the head after the last verification run)
+- Changes to tests or verification settings: no (`.koba/verify.sh`, `.koba/config.json`, the lint and tsconfig settings, and `package.json` are unchanged against origin/main; no existing test was removed or loosened)
 
 ## Screenshots
 
@@ -38,22 +34,22 @@ None (E2E is off the gate; the spec asks for no screenshot).
 ## Verifier's findings
 
 - Weak tests:
-  - AC-1 and AC-2: their expected count (`BOTH_SETS`) is not the figure the criterion states. AC-2 also never exercises a v1/v2 database with `skipDefaultSet: true`, which is exactly where rule 1 is broken.
-  - AC-4, `src/storage/openDatabase.test.ts`: the android case matches the first argument with `expect.anything()` instead of the database that was returned.
-  - AC-9, `src/App.test.tsx`: `spy.mockRestore()` is not in a `finally`. `mockImplementationOnce` limits the damage.
-- Points that could not be checked from the evidence: that `.koba/evidence/033/e2e-ios.txt` came from a real run outside the sandbox.
-- Conditional instructions in the spec: none in the Rules or Scope. On the pre-merge `human_check`: `.koba/evidence/033/e2e-ios.txt` is committed (b117a7c, after the last code change c2ac15a) and shows "11/11 Flows Passed", including `default-set`. This also partly confirms that Maestro's `arguments` reach `Settings.get`: the flows that assert an empty list passed.
-- Conflicts with the project's testing rules: `CLAUDE.md` says "A spec does not ask for an E2E flow or a screenshot". This spec changes nine flows and adds one. It states this as an exception under "Decisions for a human", which the owner approves by merging. No acceptance criterion needs an E2E run or a screenshot. `default-set.yaml` asserts nothing that depends on timing.
+  - AC-1: "That number is more than 0" is never asserted directly. The expected value `BOTH_SETS` is computed from `DEFAULT_SET` and `CHUNK_SET`, so if both sets were empty the test would still pass.
+  - AC-2(b): The last line, `expect(await rows(skippedV1)).not.toHaveLength(1)`, is a loose check. The key comparison before it carries the real weight. The seed has 2 phrases, while the criterion says 1.
+  - AC-9: `spy.mockRestore()` runs only if every assertion passes (it is not in a `finally`). A failure would leave the spy in place for later tests, which is only a risk to test isolation.
+- Points that could not be checked from the evidence: that Maestro's `arguments` reach `Settings.get` on iOS is confirmed only by the E2E run, as the spec says.
+- Conditional instructions in the spec: none. The spec has no "if X cannot be done, do Y" instruction, and `.koba/log/` is empty, which is consistent with that.
+- Conflicts with the project's testing rules: the spec changes nine E2E flows and adds one, against the CLAUDE.md rule "A spec does not ask for an E2E flow or a screenshot". The spec names this exception under "Decisions for a human": the owner approves it by merging. The screen content is also covered by a unit test (AC-9). `e2e/default-set.yaml` does not depend on timing. No added unit test breaks the `render`/`fireEvent` rules.
 
 ## Things for a human to check
 
-- Read `.koba/evidence/033/e2e-ios.txt` (the human_check).
-- Decide that the E2E option skips both sets, and amend rule 1, AC-1 and AC-2 to match. Write the counts against what this spec owns, for example "no phrase" for the skip case, and for the no-option case "what spec 032/034 give", meaning the count from `prepareDatabase` without the option on another empty database, instead of a fixed `DEFAULT_SET.phrases.length`. Also decide whether to keep or reword rule 1's "an existing database is never changed by the option", given that v1/v2 databases lose the chunk set under the option.
+- human_check: before the merge the assistant runs `npm run e2e:ios` on the simulator outside the agent's sandbox and saves its output with tee as `.koba/evidence/033/e2e-ios.txt` on the branch; the owner reads that file and finds every flow in `e2e/` passed, including `default-set.yaml`.
+- **The human_check E2E run predates the last code change.** `.koba/evidence/033/e2e-ios.txt` (11/11 flows passed, including `default-set`) was committed in b117a7c. `src/storage/phraseSets.ts` changed after that, in 1864aef: the skip was changed from unconditional to `created && skipDefaultSet`. In the flows the result should not differ, because every launch that passes the argument also clears state, so the database is always new. Still, the file does not record a commit, and it was not produced from HEAD. The owner should decide whether to accept it as it is or to rerun `npm run e2e:ios` on HEAD.
 - `src/storage/**` changed, so `human_review: true` applies.
-- The branch is behind `origin/main` (spec 036 is merged there). Approved spec 035 on main removes `e2e/chunk.yaml`, which this branch edits, so a conflict is possible when 035 is implemented.
 
 ## Follow-ups
 
-- In `src/storage/openDatabase.test.ts`, "the launch argument reaches prepareDatabase", the android case should compare the first argument with the database `openDatabase()` returned, not `expect.anything()`.
-- In `src/App.test.tsx`, "a new install shows the default set", put `spy.mockRestore()` in `try/finally`.
-- Bring the stale evidence files `.koba/evidence/033/report.md`, `run.md` and `verdict.json` up to date with head 3efe9ca, or regenerate them (they still name head d7b896e, 263 tests and the key without the leading `-`).
+- `src/storage/database.test.ts`, "a new database can skip the default set" (AC-1): assert directly that `rows(plain).length` is greater than 0, instead of relying on `BOTH_SETS` from the set data.
+- `src/storage/database.test.ts`, "skipping does not touch an existing database" (AC-2): replace `not.toHaveLength(1)` with an exact count (or remove it), and seed one phrase as the criterion says.
+- `src/App.test.tsx`, "a new install shows the default set" (AC-9): move `spy.mockRestore()` into a `finally` (or an `afterEach`) so a failure does not leak the `openDatabase` spy into later tests.
+- `.koba/evidence/033/e2e-ios.txt`: have the E2E evidence record the commit it ran against, so a reader can tell whether it matches the merged code.
