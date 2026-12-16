@@ -1,0 +1,14 @@
+{
+  "spec": "029",
+  "verdict": "pass",
+  "head": "f56a758e2e1522218b98367f4a14ce081dd31b1a",
+  "at": "2026-12-16T07:02:00Z",
+  "follow_ups": [
+    "`src/Practice.test.tsx` \"もう一度流す starts the showing again\" (AC-8): assert every step after the press (+2480 and +2720 ms too, each with its 1-ms-before check), and assert `time-left` opacity 1 after the press when answered.",
+    "`src/Practice.test.tsx` \"the screen while the words appear\": restore the check on the time bar during the hints, as `styleOf(getByTestId('time-left')).opacity === 0`.",
+    "`e2e/hint.yaml`: the `014-hint` screenshot (taken during the hints) was removed beyond what spec 029's Scope allowed. Restore an equivalent step or record why it was dropped.",
+    "`e2e/practice.yaml`: the two consecutive `extendedWaitUntil: visible: '聞く'` steps are redundant. Drop one.",
+    "`e2e/look.yaml`: the comment \"the answer appears by itself after 5 seconds\" is stale after spec 029 (it is 2 seconds now).",
+    "`src/App.test.tsx` `reveal()`: it turns on fake timers itself when they are off. If it is called after practice started on real timers, the practice timers are real and advancing fake timers does nothing. Make it require fake timers (throw if they are off) instead of switching silently."
+  ]
+}
