@@ -1,0 +1,26 @@
+{
+  "spec": "026",
+  "branch": "koba/026-testflight-settings",
+  "at": "2026-12-16T04:36:11.221Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  },
+  "human_check": [
+    "The owner installs the build from TestFlight on their iPhone and opens it (stated in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
