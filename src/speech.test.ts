@@ -58,6 +58,9 @@ test('an error of the library is swallowed', async () => {
   };
   library.speak.mockImplementation(boom);
   expect(() => speak('Thank you.', 'en')).not.toThrow();
+  // Let the voice list resolve, so that the throwing speak of the library really runs.
+  await flush();
+  expect(library.speak).toHaveBeenCalledTimes(1);
 
   library.stop.mockImplementation(boom);
   expect(() => speak('Thank you.', 'en')).not.toThrow();
@@ -75,6 +78,29 @@ test('an error of the library is swallowed', async () => {
   expect(library.speak).toHaveBeenCalled();
 });
 
+test('an error of the library after the voice list resolved is swallowed', async () => {
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  try {
+    library.speak.mockImplementation(() => {
+      throw new Error('no voice');
+    });
+    expect(() => speak('Thank you.', 'en')).not.toThrow();
+    await flush();
+    expect(library.speak).toHaveBeenCalledTimes(1);
+    expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: 'us-enhanced' }]);
+
+    library.speak.mockImplementation(() => Promise.reject(new Error('no voice')));
+    expect(() => speak('Thank you.', 'en')).not.toThrow();
+    await flush();
+    expect(library.speak).toHaveBeenCalledTimes(2);
+    await flush();
+    expect(unhandled).not.toHaveBeenCalled();
+  } finally {
+    process.off('unhandledRejection', unhandled);
+  }
+});
+
 test('another English voice is used when no en-US voice is installed', async () => {
   library.getAvailableVoicesAsync.mockImplementation(() => Promise.resolve([voice('ja', 'ja-JP'), voice('gb', 'en-GB')]));
   speak('Thank you.', 'en');
@@ -86,9 +112,12 @@ test('no voice key when no English voice is installed or the list fails', async 
   library.getAvailableVoicesAsync.mockImplementation(() => Promise.resolve([voice('ja', 'ja-JP')]));
   speak('Thank you.', 'en');
   await flush();
-  expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US' }]);
+  expect(library.speak.mock.calls[0][0]).toBe('Thank you.');
+  expect(library.speak.mock.calls[0][1]).toEqual({ language: 'en-US' });
+  expect(Object.keys(library.speak.mock.calls[0][1])).toEqual(['language']);
+});
 
-  library.speak.mockClear();
+test('no voice key when the list of voices fails', async () => {
   library.getAvailableVoicesAsync.mockImplementation(() => Promise.reject(new Error('no list')));
   expect(() => speak('Thank you.', 'en')).not.toThrow();
   await flush();
