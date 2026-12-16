@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T09:47:23.295Z",
-  "duration_ms": 12183,
+  "started_at": "2026-12-16T09:50:27.254Z",
+  "duration_ms": 6623,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/035-pattern-practice",
-  "head": "7dd998f8ebdf7cd6f19abbdc8d74db5007341fec",
+  "head": "507d13d479766af1de1d48a898655989e96b18df",
   "uncommitted": [],
   "changed_files": [
     "e2e/chunk.yaml",
