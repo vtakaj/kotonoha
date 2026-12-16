@@ -1,0 +1,34 @@
+{
+  "spec": "028",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T06:23:48.582Z",
+  "duration_ms": 7014,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/028-android-release-signing",
+  "head": "e252a73d2715805f8ea81506cef0963c72069e37",
+  "uncommitted": [],
+  "changed_files": [
+    ".gitignore",
+    "app.json",
+    "docs/release-android.ja.md",
+    "docs/release-android.md",
+    "plugins/with-release-signing.js",
+    "src/__fixtures__/build.gradle",
+    "src/appConfig.test.ts",
+    "src/releaseSigning.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  }
+}
