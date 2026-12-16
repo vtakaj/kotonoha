@@ -1,0 +1,28 @@
+{
+  "spec": "037",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T14:11:18.809Z",
+  "duration_ms": 6329,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/037-home-card-icons",
+  "head": "7225ea4fb2f8bc97551994969d44e8119e4ac894",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/smoke.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/ui.test.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

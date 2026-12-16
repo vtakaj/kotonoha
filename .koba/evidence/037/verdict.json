@@ -1,0 +1,13 @@
+{
+  "spec": "037",
+  "verdict": "pass",
+  "head": "1021088d93114bf6f3fb1ded040966acfa5d5860",
+  "at": "2026-12-16T14:08:54Z",
+  "follow_ups": [
+    "`src/App.test.tsx` \"buttons of the top, registration and paste screens\": add a check that 練習する and `add-button` are both 56 high (change 8), replacing the dropped equal-height check.",
+    "`src/Icon.test.tsx` \"the pencil icon\" / \"the plus icon\": require every stroked part to use the given colour, not just at least one (AC-2).",
+    "`src/App.test.tsx` \"a card is corrected with the pencil\": read the pencil colour inside `fixButtonOf(i)` instead of across the whole screen (AC-4).",
+    "`src/App.test.tsx` \"the count follows a practice\": move the `said-count` absence check to the home screen before practice starts, so it is not trivially true (AC-8).",
+    "`e2e/edit.yaml`, `e2e/practice.yaml` and the other flows that `tapOn` 「フレーズを足す」/「直す」: confirm on a Release build that Maestro still finds these buttons by their accessibility label now that they show no text."
+  ]
+}

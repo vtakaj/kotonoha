@@ -1,7 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { exportText } from './exportText';
+import Icon from './Icon';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
@@ -117,6 +118,7 @@ export default function App() {
   };
 
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
+  const saidCount = (phraseId: string) => resultsOf(phraseId).filter((a) => a.result === 'ok').length;
 
   const openRegister = () => {
     setNative('');
@@ -426,15 +428,12 @@ export default function App() {
   return (
     <View style={styles.container}>
       {practising ? null : (
-        <>
-          <View style={styles.brand}>
-            <Leaf state="turned" size={56} decorative />
-            <Text accessibilityRole="header" style={styles.appName}>
-              kotonoha
-            </Text>
-          </View>
-          <Text style={styles.tagline}>言えるまで、口に出す。</Text>
-        </>
+        <View style={styles.brand}>
+          <Leaf state="turned" size={56} decorative />
+          <Text accessibilityRole="header" style={styles.appName}>
+            kotonoha
+          </Text>
+        </View>
       )}
       {practising ? (
         <Practice phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
@@ -451,7 +450,16 @@ export default function App() {
                   </Text>
                   <Text style={styles.target}>{p.target}</Text>
                 </View>
-                <Button kind="outline" label="直す" accessibilityLabel="直す" onPress={() => openEdit(p)} />
+                <View testID="card-side" style={styles.cardSide}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => openEdit(p)} style={styles.pencil}>
+                    <Icon name="pencil" size={22} color={palette.text} />
+                  </Pressable>
+                  {saidCount(p.id) > 0 ? (
+                    <Text testID="said-count" accessibilityLabel={`言えた回数 ${saidCount(p.id)}`} style={styles.saidCount}>
+                      {`${saidCount(p.id)}回`}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
             ))}
             {phrases.length > 0 ? (
@@ -463,11 +471,17 @@ export default function App() {
           </ScrollView>
           <View style={styles.bottomArea}>
             {chunkEntries.length > 0 ? <Button kind="secondary" label="型の練習" onPress={startPatternPractice} /> : null}
-            <View style={styles.bottom}>
-              <Button kind="secondary" label="フレーズを足す" onPress={openRegister} style={styles.bottomButton} />
-              {phrases.length > 0 ? (
-                <Button kind="primary" label="練習する" onPress={startPractice} style={styles.bottomButton} />
-              ) : null}
+            <View testID="home-bottom" style={styles.bottom}>
+              {phrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
+              <Button
+                kind="secondary"
+                icon="plus"
+                iconSize={26}
+                testID="add-button"
+                accessibilityLabel="フレーズを足す"
+                onPress={openRegister}
+                style={styles.addButton}
+              />
             </View>
           </View>
         </>
@@ -488,7 +502,6 @@ const styles = StyleSheet.create({
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   appName: { ...type.heavy, fontSize: 40 },
-  tagline: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 15 },
   title: { ...type.heavy, fontSize: 32 },
   input: {
     fontFamily: fonts.body,
@@ -506,8 +519,12 @@ const styles = StyleSheet.create({
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
   bottomArea: { gap: 12 },
-  bottom: { flexDirection: 'row', gap: 12, paddingBottom: 24 },
-  bottomButton: { flex: 1 },
+  bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56, marginBottom: 24 },
+  practiseButton: { width: 200 },
+  addButton: { position: 'absolute', right: 0, top: 0, width: 56, height: 56, borderRadius: 28, paddingHorizontal: 0 },
+  cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
+  pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
   card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },

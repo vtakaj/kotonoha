@@ -1,0 +1,24 @@
+{
+  "spec": "037",
+  "branch": "koba/037-home-card-icons",
+  "at": "2026-12-16T14:11:25.326Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the home screen with three phrases of which one was said several times",
+    "and with no phrase (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

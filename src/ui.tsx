@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import Icon, { type IconName } from './Icon';
 import { fonts, palette } from './theme';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
@@ -9,13 +10,19 @@ export const OUTLINE_BUTTON_HEIGHT = 44;
 // A pill. Primary and secondary have an edge below; an outline button has a border and no fill.
 export function Button({
   label,
+  icon,
+  iconSize = 20,
   kind,
   onPress,
   accessibilityLabel,
+  testID,
   style,
   disabled,
 }: {
-  label: string;
+  testID?: string;
+  label?: string;
+  icon?: IconName;
+  iconSize?: number;
   kind: ButtonKind;
   onPress: () => void;
   accessibilityLabel?: string;
@@ -26,12 +33,20 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      testID={testID}
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
       style={[styles.button, styles[kind], style, disabled ? styles.disabled : null]}
     >
-      <Text style={[styles.label, labels[kind]]}>{label}</Text>
+      {icon ? (
+        <View style={styles.row}>
+          <Icon name={icon} size={iconSize} color={labels[kind].color as string} />
+          {label !== undefined ? <Text style={[styles.label, labels[kind]]}>{label}</Text> : null}
+        </View>
+      ) : label !== undefined ? (
+        <Text style={[styles.label, labels[kind]]}>{label}</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -41,6 +56,7 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: palette.accent, borderWidth: 3, borderColor: palette.accentEdge, borderBottomWidth: 6, borderBottomColor: palette.accentEdge },
   secondary: { backgroundColor: palette.raised, borderWidth: 3, borderColor: palette.raisedEdge, borderBottomWidth: 6, borderBottomColor: palette.raisedEdge },
   outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: palette.line, minHeight: OUTLINE_BUTTON_HEIGHT },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   disabled: { opacity: 0.35 },
   label: { fontSize: 18 },
 });
