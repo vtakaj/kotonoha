@@ -61,6 +61,10 @@ On how the answer is shown (issue #43):
 - **The look (work item 013).** Of the first look the owner said "つまらな過ぎる", then chose among design entries: rounded cards and pill buttons, a leaf with a face, the typeface Zen Maru Gothic, one all-season palette (seasonal palettes later). 「葉を足す」 was hard to understand and became 「フレーズを足す」
 - **Version 1.0 (issue #54).** Version 1.0 is the version for one person: registration, practice and records, with the data on the device only. Users, a backend, sharing, likes and the AI are not in 1.0
 
+On phrase sets that ship with the app (2026-12-16, in the conversation with the assistant):
+
+> デフォルトのフレーズ集を用意しておきたい。それに加えて追加のフレーズセットを用意しておいて、任意に追加できるといいな。後々有料も出したい
+
 ## Requirements
 
 "Version" says where a requirement belongs: 1.0 by the owner's decision (issue #54); 2.0 is the assistant's proposal for everything that needs users or a backend.
@@ -85,6 +89,9 @@ On how the answer is shown (issue #43):
 | R-16 | The answer can appear a piece at a time, each piece a little later, as hints | 1.0 | Done a word at a time ([spec 014](../specs/014-answer-word-by-word.md)). By sense group is not built; the owner left open which is better |
 | R-17 | I practise the pattern a phrase is built on: say it about three times, compose the original sentence, compose three more with the 「〜」 changed | 1.0 | Done for ten patterns that ship with the app ([spec 015](../specs/015-chunk-practice.md)). Patterns whose 「〜」 is not at the end are left for later |
 | R-18 | The look is not boring: rounded shapes, a leaf with a face, M PLUS Rounded 1c, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
+| R-19 | A default phrase collection is ready in the app | 1.0 (proposal) | Not started |
+| R-20 | Extra phrase sets are ready, and I add any of them when I like | After 1.0 (proposal) | Not started |
+| R-21 | Some phrase sets are paid | Later (proposal) | Not started |
 
 ## Version 1.0
 
@@ -95,6 +102,7 @@ The owner's decision is in the statement above. What is left before 1.0 is track
 - The Dependabot alerts (#60)
 - A build on the owner's own iPhone through TestFlight (#62), then the store listing, a privacy policy and the review (#63)
 - Small points the verifier left on tests (#91)
+- A default phrase collection (R-19, proposed for 1.0)
 
 Only the owner can enrol in the Apple Developer Program (needed before TestFlight) and open a Google Play developer account (needed before the Android release).
 
@@ -107,6 +115,7 @@ These were added while planning and building. They are the assistant's proposals
 - **Writing all phrases out as text** ([spec 020](../specs/020-export-phrases.md)), so that a lost phone does not lose everything. The paste screen reads the text back. The results are not written out
 - **A practice is ten phrases**, the ones that need it most ([spec 010](../specs/010-practice-ten.md)); a phrase that could not be said comes back in the same practice ([spec 006](../specs/006-practice-flow.md))
 - **The leaf.** A phrase is shown as a leaf with three states that follow the saved results ([spec 007](../specs/007-leaf-states.md)). The owner chose how it looks (R-18); that a record is shown this way was proposed
+- **Phrase sets (R-19 to R-21).** The owner asked for the sets; the versions are proposals: the default collection in 1.0 so that a new user does not start from an empty list; extra sets after 1.0; paid sets later, because they need in-app purchases and the owner's agreements with Apple and Google. Proposed shape: each set is data inside the app (no server, as in 1.0), adding a set copies its phrases into my phrases and marks where they came from, so that a set can be removed again and is not added twice; a paid set is unlocked by a one-time purchase with "restore purchases". The phrases in the sets are written for this app, not copied from books or sites
 - **Details fixed in specs**: 2 seconds until the answer starts to appear; 0.24 seconds between its words; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
 - **"An API for registering from ChatGPT"** was once planned in `CLAUDE.md`. The statement says what the owner wants to do (R-5), not how; pasting was built
 
@@ -115,6 +124,7 @@ These were added while planning and building. They are the assistant's proposals
 - **Nothing in the app involves another person.** The second purpose (study companions) and R-4, R-6 to R-10 need users, and users need the cloud ([decision 002](decisions/002-cloud-and-costs.md)). All of it is outside 1.0 by the owner's decision
 - **No requirement says how study companions are found or seen.** R-4 and R-6 to R-9 (sharing, likes, hot, standards) are the requirements closest to the second purpose. Whether they are enough is the owner's call
 - **There is no phrase collection.** The statement speaks of collections (R-4, R-5, R-6, R-9). The app has one flat list of phrases. Nothing decides yet what a collection is
+- **R-8 (standard phrases) and R-19 may overlap.** R-8 comes from the part of the statement about other people's collections; R-19 is a collection that ships with the app. Whether the default collection meets R-8 is the owner's call
 - **There is no AI (R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
 - **The data is on one device only.** The copy as text (spec 020) is made by hand and holds no results
 - **In no requirement, and not built**: choosing the language pair, choosing which phrases to practise, changing the number of seconds. Whether these are wanted is the owner's call
