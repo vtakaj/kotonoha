@@ -1,0 +1,23 @@
+{
+  "spec": "038",
+  "branch": "koba/038-practice-icons",
+  "at": "2026-12-16T14:26:44.045Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the practice screen while the answer flows in and when answered (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

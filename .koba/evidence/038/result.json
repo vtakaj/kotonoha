@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T14:24:36.175Z",
-  "duration_ms": 6327,
+  "started_at": "2026-12-16T14:26:36.884Z",
+  "duration_ms": 6983,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/038-practice-icons",
-  "head": "55c849b66e0da35a34307f48ae8c6e32f11968fd",
+  "head": "f03a0565ab43c7323f0dac7c9ebad377315fe57e",
   "uncommitted": [],
   "changed_files": [
     "src/Icon.test.tsx",
