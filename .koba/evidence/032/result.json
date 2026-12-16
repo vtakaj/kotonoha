@@ -1,0 +1,44 @@
+{
+  "spec": "032",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T08:03:23.010Z",
+  "duration_ms": 20469,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/032-default-phrases",
+  "head": "7fccde00b58eaf39e535ce9467814a7a59459b5f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/phraseSets/defaultSet.test.ts",
+    "src/phraseSets/defaultSet.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/openDatabase.ts",
+    "src/storage/phraseSets.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
