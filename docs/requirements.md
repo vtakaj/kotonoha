@@ -65,6 +65,13 @@ On phrase sets that ship with the app (2026-12-16, in the conversation with the 
 
 > デフォルトのフレーズ集を用意しておきたい。それに加えて追加のフレーズセットを用意しておいて、任意に追加できるといいな。後々有料も出したい
 
+On chunk (pattern) practice and chunk sets (2026-12-16, in the conversation with the assistant):
+
+> チャンクもチャンクセットを用意したいですね。自分で登録するのは面倒ですよね。
+> 練習のやり方は、まず、型を見せて、そのあとに、その型を使ったフレーズを2つ練習するってのはどう？
+
+(In short: the owner wants chunk sets too, since registering patterns oneself is tedious, and proposes this practice: first show the pattern, then practise two phrases that use it.) In the same conversation the owner chose three of the assistant's recommendations: on the pattern card the pattern is said once and the card moves on after 3 seconds; the first chunk set has 20 patterns; the flow of spec 015, where pattern practice starts in the middle of phrase practice, is dropped in favour of a separate "pattern practice". Registering patterns oneself is left for later.
+
 ## Requirements
 
 "Version" says where a requirement belongs: 1.0 by the owner's decision (issue #54); 2.0 is the assistant's proposal for everything that needs users or a backend.
@@ -87,11 +94,13 @@ On phrase sets that ship with the app (2026-12-16, in the conversation with the 
 | R-14 | Text-to-speech. The operating system's own feature is enough | 1.0 | Done: 「聞く」 reads the answer aloud when pressed ([spec 019](../specs/019-read-aloud.md)). Not yet heard on a real device (#62). Speech-to-text was part of this and was withdrawn by the owner |
 | R-15 | I ask the AI "what do you say in a situation like this?" and register the answer in a phrase collection as it is | 2.0 | Not started |
 | R-16 | The answer can appear a piece at a time, each piece a little later, as hints | 1.0 | Done a word at a time ([spec 014](../specs/014-answer-word-by-word.md)). By sense group is not built; the owner left open which is better |
-| R-17 | I practise the pattern a phrase is built on: say it about three times, compose the original sentence, compose three more with the 「〜」 changed | 1.0 | Done for ten patterns that ship with the app ([spec 015](../specs/015-chunk-practice.md)). Patterns whose 「〜」 is not at the end are left for later |
+| R-17 | ~~I practise the pattern a phrase is built on: say it about three times, compose the original sentence, compose three more with the 「〜」 changed~~ | — | The owner changed how a pattern is practised; replaced by R-22 (2026-12-16). It was built for ten patterns that ship with the app ([spec 015](../specs/015-chunk-practice.md)) |
 | R-18 | The look is not boring: rounded shapes, a leaf with a face, M PLUS Rounded 1c, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
 | R-19 | A default phrase collection is ready in the app | 1.0 (proposal) | Not started |
 | R-20 | Extra phrase sets are ready, and I add any of them when I like | After 1.0 (proposal) | Not started |
 | R-21 | Some phrase sets are paid | Later (proposal) | Not started |
+| R-22 | Pattern practice: first the pattern is shown, then I practise two phrases that use it | 1.0 (proposal) | Not started |
+| R-23 | Chunk sets ship with the app, so I practise patterns without registering them myself | 1.0 (proposal) | Not started |
 
 ## Version 1.0
 
@@ -103,6 +112,7 @@ The owner's decision is in the statement above. What is left before 1.0 is track
 - A build on the owner's own iPhone through TestFlight (#62), then the store listing, a privacy policy and the review (#63)
 - Small points the verifier left on tests (#91)
 - A default phrase collection (R-19, proposed for 1.0)
+- The new flow of pattern practice and the first chunk set (R-22, R-23, proposed for 1.0)
 
 Only the owner can enrol in the Apple Developer Program (needed before TestFlight) and open a Google Play developer account (needed before the Android release).
 
@@ -116,6 +126,7 @@ These were added while planning and building. They are the assistant's proposals
 - **A practice is ten phrases**, the ones that need it most ([spec 010](../specs/010-practice-ten.md)); a phrase that could not be said comes back in the same practice ([spec 006](../specs/006-practice-flow.md))
 - **The leaf.** A phrase is shown as a leaf with three states that follow the saved results ([spec 007](../specs/007-leaf-states.md)). The owner chose how it looks (R-18); that a record is shown this way was proposed
 - **Phrase sets (R-19 to R-21).** The owner asked for the sets; the versions are proposals: the default collection in 1.0 so that a new user does not start from an empty list; extra sets after 1.0; paid sets later, because they need in-app purchases and the owner's agreements with Apple and Google. Proposed shape: each set is data inside the app (no server, as in 1.0), adding a set copies its phrases into my phrases and marks where they came from, so that a set can be removed again and is not added twice; a paid set is unlocked by a one-time purchase with "restore purchases". The phrases in the sets are written for this app, not copied from books or sites
+- **Chunk sets (R-22, R-23).** The owner asked for the practice and the sets; the versions are proposals. Proposed shape: like phrase sets (R-19 to R-21), the sets are data inside the app. A pattern has the pattern, a gloss, and two phrases that use it (a Japanese and an English sentence each). Adding a set copies its phrases into the user's phrases and records which pattern each came from; the copied phrases also come up in ordinary phrase practice. Because a pattern is no longer found from the first words of a phrase, patterns whose 「〜」 is in the middle can be included. Records stay per phrase, on today's leaf; the progress of a pattern comes from the leaves of its two phrases. In the answer the words of the pattern stand out. Pattern practice starts from the home screen. The first set has today's ten patterns (two of the three examples of each) and the ten patterns used most often in the owner's English chunk notebook. Its example sentences name companies and projects, so the phrases of the set are written for this app as general sentences
 - **Details fixed in specs**: 2 seconds until the answer starts to appear; 0.24 seconds between its words; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
 - **"An API for registering from ChatGPT"** was once planned in `CLAUDE.md`. The statement says what the owner wants to do (R-5), not how; pasting was built
 
@@ -127,7 +138,7 @@ These were added while planning and building. They are the assistant's proposals
 - **R-8 (standard phrases) and R-19 may overlap.** R-8 comes from the part of the statement about other people's collections; R-19 is a collection that ships with the app. Whether the default collection meets R-8 is the owner's call
 - **There is no AI (R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
 - **The data is on one device only.** The copy as text (spec 020) is made by hand and holds no results
-- **In no requirement, and not built**: choosing the language pair, choosing which phrases to practise, changing the number of seconds. Whether these are wanted is the owner's call
+- **In no requirement, and not built**: choosing the language pair, choosing which phrases to practise, changing the number of seconds, registering patterns oneself (the owner left it for later). Whether these are wanted is the owner's call
 - **The end-to-end flows do not run by themselves.** They are off the gate since pull request #82 and run by hand (`npm run e2e:ios`); the points to look at when they run again are in #86
 
 ## How this document changes
