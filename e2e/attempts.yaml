@@ -15,16 +15,16 @@ appId: com.vtakaj.kotonoha
 - tapOn: '登録'
 - tapOn: '閉じる'
 - tapOn: '練習する'
-# The answer appears by itself; the flow does not depend on tapping 答えを見る within the 5 seconds.
+# The answer appears by itself; the flow waits for 聞く, which comes with the whole answer.
 - extendedWaitUntil:
-    visible: '言えなかった'
+    visible: '聞く'
     timeout: 15000
 - takeScreenshot: 006-revealed
 - tapOn: '言えなかった'
 - assertNotVisible: '記録しました'
-# The answer appears by itself, so the flow waits for the mark button instead of tapping 答えを見る.
+# The answer appears by itself, so the flow waits for 聞く, which comes with the whole answer.
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 15000
 - assertVisible: 'Hello-ja'
 - tapOn: '言えた'

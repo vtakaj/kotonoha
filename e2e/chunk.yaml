@@ -24,7 +24,7 @@ appId: com.vtakaj.kotonoha
     timeout: 20000
 - takeScreenshot: 015-ask
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 30000
 - takeScreenshot: 015-answer
 - tapOn: '言えた'
@@ -34,15 +34,15 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'ちょうど電話するところです'
 - takeScreenshot: 015-changed
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 30000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 30000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 30000
 - tapOn: '言えた'
 - extendedWaitUntil:

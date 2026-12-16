@@ -96,6 +96,17 @@ function setClock(minute: number) {
   jest.setSystemTime(new Date(2026, 5, 1, 9, minute));
 }
 
+// Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (2000 + 240 ms a word;
+// 6000 ms covers every phrase of these tests).
+async function reveal() {
+  await screen.findByText('言えた');
+  if (!fakeTimers) jest.useFakeTimers();
+  fakeTimers = true;
+  await act(async () => {
+    jest.advanceTimersByTime(6000);
+  });
+}
+
 // Fills the registration screen and presses 登録.
 async function register(native: string, target: string) {
   await fireEvent.changeText(screen.getByTestId('native-input'), native);
@@ -332,12 +343,15 @@ test('a registered phrase is listed with both sentences and the fields are empti
 });
 
 async function startPractice() {
+  // Fake timers from the start, so the timers of the practice screen are the fake ones.
+  jest.useFakeTimers();
+  fakeTimers = true;
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await fireEvent.press(screen.getByText('練習する'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
 }
 
 test('the title is hidden during practice', async () => {
@@ -369,9 +383,9 @@ test('the list shows the leaf of each phrase', async () => {
   }
   // Oldest new phrase first: おはよう is said, so its leaf turns and the other stays pale.
   await fireEvent.press(screen.getByText('練習する'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えた'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   const turning = await screen.findByTestId('leaf-turning');
@@ -405,11 +419,11 @@ async function startPracticeOfTwo() {
 test('the end of practice lists the leaves that turned', async () => {
   await startPracticeOfTwo();
   // おはよう is said at once.
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   // ありがとう is missed until it reaches the limit of 3 showings.
   for (let i = 0; i < 3; i++) {
-    await fireEvent.press(await screen.findByText('答えを見る'));
+    await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
   expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
@@ -434,10 +448,11 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
   await screen.findByText('English 11');
   await fireEvent.press(screen.getByText('練習する'));
   expect(await screen.findByText('残り 10')).toBeTruthy();
-  const reveal = await screen.findByText('答えを見る');
   expect(screen.getByText('日本語0')).toBeTruthy();
-  expect(screen.queryByText('English 0')).toBeNull();
-  await fireEvent.press(reveal);
+  // The words stand in the card from the start, hidden (spec 029).
+  expect(screen.getAllByTestId('answer-word-hidden')).toHaveLength(2);
+  expect(screen.queryByTestId('answer-word-shown')).toBeNull();
+  await reveal();
   expect(screen.getByText('日本語0')).toBeTruthy();
   expect(screen.getByText('English 0')).toBeTruthy();
 });
@@ -454,11 +469,11 @@ test('what was missed comes first next time', async () => {
   setClock(2);
   await fireEvent.press(screen.getByText('練習する'));
   // おはよう (oldest new) is said; ありがとう is missed until the limit of 3 showings.
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   expect(screen.getByText('おはよう')).toBeTruthy();
   await fireEvent.press(screen.getByText('言えた'));
   for (let i = 0; i < 3; i++) {
-    await fireEvent.press(await screen.findByText('答えを見る'));
+    await reveal();
     expect(screen.getByText('ありがとう')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
@@ -466,7 +481,7 @@ test('what was missed comes first next time', async () => {
   await screen.findByText('練習する');
   setClock(3);
   await fireEvent.press(screen.getByText('練習する'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('おはよう')).toBeNull();
 });
@@ -475,7 +490,7 @@ test('the end of practice with no leaf turned', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
   for (let i = 0; i < 2; i++) {
-    await fireEvent.press(await screen.findByText('答えを見る'));
+    await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
   expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
@@ -513,7 +528,7 @@ test('a phrase that could not be said stays pale', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
   // The phrase comes back with its answer hidden once the save has finished.
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
@@ -1115,9 +1130,9 @@ test('a corrected phrase keeps its place and its leaf', async () => {
   await twoPhrases();
   // おはよう, the older one, is said once, so its leaf turns.
   await fireEvent.press(screen.getByText('練習する'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えた'));
-  await fireEvent.press(await screen.findByText('答えを見る'));
+  await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByTestId('leaf-turning');
   expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
@@ -1402,7 +1417,7 @@ async function addPhraseAndPractice() {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await fireEvent.press(screen.getByText('練習する'));
-  await screen.findByText('答えを見る');
+  await screen.findByText('言えた');
 }
 
 describe('the system back on Android', () => {
@@ -1504,10 +1519,10 @@ describe('the system back on Android', () => {
 
   test('back during practice shows the list and keeps the marked result', async () => {
     await startPracticeOfTwo();
-    await fireEvent.press(await screen.findByText('答えを見る'));
+    await reveal();
     await fireEvent.press(screen.getByText('言えた'));
     // The next phrase is shown, so the first result has been saved.
-    await screen.findByText('答えを見る');
+    await screen.findByText('言えた');
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
     expectList();
@@ -1518,10 +1533,10 @@ describe('the system back on Android', () => {
 
   test('back at the end of practice shows the list', async () => {
     await startPracticeOfTwo();
-    await fireEvent.press(await screen.findByText('答えを見る'));
+    await reveal();
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) {
-      await fireEvent.press(await screen.findByText('答えを見る'));
+      await reveal();
       await fireEvent.press(screen.getByText('言えなかった'));
     }
     expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();

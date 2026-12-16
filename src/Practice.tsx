@@ -7,13 +7,13 @@ import { speak, stopSpeaking } from './speech';
 import type { Attempt, AttemptResult, Phrase } from './storage';
 import { fonts, palette } from './theme';
 import { type } from './textStyles';
-import { Button } from './ui';
+import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
-const REVEAL_MS = 5000;
+const REVEAL_MS = 2000;
 const MAX_SHOWINGS = 3;
 
 // A step shows one more word; the phrase is answered after its last word has been fresh for one step.
-const STEP_MS = 800;
+const STEP_MS = 240;
 
 // Chunk practice (spec 015): the saying is three repetitions, then four compositions.
 const SAY_REPS = 3;
@@ -205,6 +205,12 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
   const mark = (r: AttemptResult) => {
     if (!busy.current) startSave(r);
   };
+  // The same showing again from waiting; it is not a showing of the queue, so nothing else changes.
+  const replay = () => {
+    stopSpeaking();
+    setStep(0);
+    setShowKey((k) => k + 1);
+  };
   const retry = () => {
     if (!busy.current && save === 'failed' && result) startSave(result);
   };
@@ -279,47 +285,69 @@ export default function Practice({ phrases, attempts = [], onMark, onClose }: Pr
           </View>
         ) : null}
         {grouped && stage >= 2 ? <Text style={styles.swap}>「〜」を替えて</Text> : <Leaf state={state} size={120} />}
-        <Text style={waiting ? styles.native : styles.nativeSecondary}>{showing?.native}</Text>
-        {waiting ? null : (
-          <View testID="answer-card" style={styles.answerCard}>
-            <Text
-              style={styles.target}
-              accessibilityLabel={words.filter((_, i) => i < step).join(' ')}
-            >
-              {words.map((word, i) => (
-                <Fragment key={i}>
-                  {i > 0 ? ' ' : null}
-                  <Text testID={`answer-word-${wordLook(i + 1, step)}`} style={wordStyleOf(i)}>
-                    {word}
-                  </Text>
-                </Fragment>
-              ))}
-            </Text>
+        <View testID="answer-card" style={styles.answerCard}>
+          {save === 'none' ? (
+            <Button
+              kind="outline"
+              label="もう一度流す"
+              accessibilityLabel="もう一度流す"
+              onPress={replay}
+              style={styles.replay}
+            />
+          ) : null}
+          <Text testID="native-sentence" style={styles.native}>
+            {showing?.native}
+          </Text>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            testID="time-left"
+            style={[styles.cardTrack, { opacity: waiting ? 1 : 0 }]}
+          >
+            <Animated.View
+              testID="time-left-fill"
+              style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
+            />
           </View>
+          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => i < step).join(' ')}>
+            {words.map((word, i) => (
+              <Fragment key={i}>
+                {i > 0 ? ' ' : null}
+                <Text testID={`answer-word-${wordLook(i + 1, step)}`} style={wordStyleOf(i)}>
+                  {word}
+                </Text>
+              </Fragment>
+            ))}
+          </Text>
+        </View>
+        {answered && showing ? (
+          <Button
+            kind="outline"
+            label="聞く"
+            accessibilityLabel="聞く"
+            onPress={() => speak(showing.target, grouped && stage >= 2 ? 'en' : phrase.targetLang)}
+          />
+        ) : (
+          <View testID="listen-space" style={{ height: OUTLINE_BUTTON_HEIGHT }} />
         )}
       </View>
-      {waiting ? (
-        <View accessible accessibilityRole="progressbar" testID="time-left" style={styles.track}>
-          <Animated.View
-            testID="time-left-fill"
-            style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
-          />
-        </View>
-      ) : null}
-      {answered && showing ? (
-        <Button
-          kind="outline"
-          label="聞く"
-          accessibilityLabel="聞く"
-          onPress={() => speak(showing.target, grouped && stage >= 2 ? 'en' : phrase.targetLang)}
-        />
-      ) : null}
       <View style={styles.bottom}>
-        {!answered ? <Button kind="primary" label="答えを見る" onPress={() => setStep(answeredAt)} /> : null}
-        {answered && save === 'none' ? (
+        {save === 'none' ? (
           <View style={styles.row}>
-            <Button kind="secondary" label="言えなかった" onPress={() => (grouped && stage >= 2 ? markExample() : mark('ng'))} style={styles.mark} />
-            <Button kind="primary" label="言えた" onPress={() => (grouped && stage >= 2 ? markExample() : mark('ok'))} style={styles.mark} />
+            <Button
+              kind="secondary"
+              label="言えなかった"
+              disabled={!answered}
+              onPress={() => (grouped && stage >= 2 ? markExample() : mark('ng'))}
+              style={styles.mark}
+            />
+            <Button
+              kind="primary"
+              label="言えた"
+              disabled={!answered}
+              onPress={() => (grouped && stage >= 2 ? markExample() : mark('ok'))}
+              style={styles.mark}
+            />
           </View>
         ) : null}
         {save === 'failed' ? (
@@ -340,9 +368,11 @@ const styles = StyleSheet.create({
   middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
-  native: { ...type.heavy, fontSize: 40, textAlign: 'center' },
-  nativeSecondary: { ...type.soft, fontSize: 20, textAlign: 'center' },
-  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
+  native: { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+  replay: { alignSelf: 'flex-end' },
+  // Inside the card, a track of the card's own colour could not be seen.
+  cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.raised, overflow: 'hidden' },
   target: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 36, textAlign: 'center' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
   shown: { fontFamily: fonts.heavy, color: palette.accent },
@@ -370,7 +400,7 @@ const styles = StyleSheet.create({
   chipPattern: { fontFamily: fonts.heavy, color: palette.accent, fontSize: 18 },
   swap: { ...type.soft, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 12 },
-  mark: { flex: 1 },
+  mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },

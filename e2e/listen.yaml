@@ -1,5 +1,5 @@
 # The button 聞く under the answer. The flow cannot hear; it checks that the button is there and that pressing it breaks nothing.
-# ASCII only, as in e2e/register.yaml. It does not tap 答えを見る, which goes away by itself when the answer is whole.
+# ASCII only, as in e2e/register.yaml. It waits for 聞く, which comes with the whole answer (spec 029).
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -18,7 +18,7 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'Hello-en'
 - tapOn: '練習する'
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 20000
 - assertVisible: '聞く'
 - takeScreenshot: 019-listen

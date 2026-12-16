@@ -22,10 +22,10 @@ appId: com.vtakaj.kotonoha
     visible: 'Hello-en'
     timeout: 10000
 - extendedWaitUntil:
-    visible: '言えた'
+    visible: '聞く'
     timeout: 10000
 - extendedWaitUntil:
-    visible: '言えなかった'
+    visible: '聞く'
     timeout: 10000
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
