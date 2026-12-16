@@ -1,0 +1,63 @@
+{
+  "spec": "033",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T08:44:37.079Z",
+  "duration_ms": 10505,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/033-e2e-without-default-set",
+  "head": "d7b896e29acb394c2cd280f86f4d04241430658a",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/chunk.yaml",
+    "e2e/default-set.yaml",
+    "e2e/edit.yaml",
+    "e2e/hint.yaml",
+    "e2e/listen.yaml",
+    "e2e/look.yaml",
+    "e2e/paste.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/storage/database.test.ts",
+    "src/storage/e2eOptions.test.ts",
+    "src/storage/e2eOptions.ts",
+    "src/storage/openDatabase.test.ts",
+    "src/storage/openDatabase.ts",
+    "src/storage/phraseSets.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/e2eOptions.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/e2eOptions.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
