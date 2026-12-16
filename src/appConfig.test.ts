@@ -28,6 +28,27 @@ describe('app.json', () => {
     ]);
   });
 
+  it('the iOS release settings are set for TestFlight', () => {
+    expect(expo.version).toBe('0.9.0');
+    expect(expo.ios.buildNumber).toBe('1');
+    expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
+    expect(expo.ios.bundleIdentifier).toBe('com.vtakaj.kotonoha');
+  });
+
+  it('the export options upload to App Store Connect without a team ID', () => {
+    const text = readFileSync(join(root, 'release/ios-export-options.plist'), 'utf8');
+    const value = (key: string) =>
+      new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`).exec(text)?.[1];
+    expect(value('method')).toBe('app-store-connect');
+    expect(value('destination')).toBe('upload');
+    expect(value('signingStyle')).toBe('automatic');
+    expect(text).not.toContain('teamID');
+  });
+
+  it('the Android block has no versionCode', () => {
+    expect(expo.android).not.toHaveProperty('versionCode');
+  });
+
   it('the icons point at the images in assets', () => {
     const adaptive = expo.android.adaptiveIcon;
     expect(expo.icon).toBe('./assets/icon.png');
