@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T08:47:17.790Z",
-  "duration_ms": 27583,
+  "started_at": "2026-12-16T08:50:09.630Z",
+  "duration_ms": 43709,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/034-chunk-set",
-  "head": "1af9782871d1d576e1c49761d3aae7c261a2d989",
+  "head": "70beaf40c967448b67dfa587b1268ab0f6128cca",
   "uncommitted": [],
   "changed_files": [
     "src/patternWords.test.ts",
