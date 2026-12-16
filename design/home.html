@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>kotonoha — home (spec 037)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .name { font-weight: 800; font-size: 40px; }
+  .list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  /* A phrase card: the face leaf, the two sentences, and on the right the pencil (top) and the times said (bottom). */
+  .card { border: 4px solid var(--card); border-radius: 28px; padding: 14px 18px; min-height: 72px; display: flex; align-items: center; gap: 14px; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .native { font-size: 18px; }
+  .target { font-size: 14px; color: var(--textSoft); }
+  .side { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; margin: -6px -6px -2px 0; }
+  .pencil { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .count { display: flex; align-items: center; gap: 3px; font-size: 14px; color: var(--textSoft); padding-right: 6px; }
+  .bottom { display: flex; gap: 12px; padding-bottom: 24px; }
+  .bottom .btn { flex: 1; }
+  .callout { outline: 2px dashed var(--pattern); outline-offset: 2px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div>
+    <div class="frame-title">一覧（仕様037）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="56"></span><span class="name">kotonoha</span></div>
+      <!-- #155: the tagline 「言えるまで、口に出す。」 is gone; the list starts here. -->
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)">
+          <span data-leaf="turning" data-size="48"></span>
+          <div class="text"><span class="native">朝です</span><span class="target">Good morning.</span></div>
+          <div class="side">
+            <span class="pencil" aria-label="直す" data-icon="pencil" data-size="22"></span>
+            <span class="count" aria-label="言えた回数 3"><span data-icon="leaf" data-size="16" data-color="--leafTurned"></span>3</span>
+          </div>
+        </div>
+        <div class="card" style="background: var(--sticker2)">
+          <span data-leaf="pale" data-size="48"></span>
+          <div class="text"><span class="native">ありがとう</span><span class="target">Thank you.</span></div>
+          <div class="side">
+            <span class="pencil" aria-label="直す" data-icon="pencil" data-size="22"></span>
+          </div>
+        </div>
+        <div class="card" style="background: var(--sticker3)">
+          <span data-leaf="pale" data-size="48"></span>
+          <div class="text"><span class="native">助かります</span><span class="target">That helps.</span></div>
+          <div class="side">
+            <span class="pencil" aria-label="直す" data-icon="pencil" data-size="22"></span>
+            <span class="count" aria-label="言えた回数 1"><span data-icon="leaf" data-size="16" data-color="--leafTurned"></span>1</span>
+          </div>
+        </div>
+        <div class="btn outline">書き出す</div>
+      </div>
+      <div class="bottom"><div class="btn secondary">フレーズを足す</div><div class="btn primary">練習する</div></div>
+    </div>
+    <div class="frame-note">#149 鉛筆（押す範囲44×44、読み上げは「直す」）／#150 言えた回数（0回は出さない）／#155 キャッチコピーを削除。葉の形とヘッダの大きさは今のまま。</div>
+  </div>
+</div>
+<script src="kit.js"></script>
+</body>
+</html>

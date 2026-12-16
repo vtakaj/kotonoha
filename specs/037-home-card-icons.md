@@ -44,6 +44,7 @@ The owner asked for three changes to the home screen. A phrase card is corrected
 
 ## Notes
 
+- **The mock.** The screen follows `design/home.html`, which the owner checked before the implementation. The icon paths are those of `design/kit.js`. Where the mock and a criterion differ, the criterion wins and the pull request says where
 - The issue's example 「🍀4」 uses an emoji. The mark here is drawn by the app (`Icon` `leaf`) in the palette, so it looks the same on iOS and Android and keeps to Check A
 - The edit button keeps the label 「直す」, so screen readers and E2E flows that tap 「直す」 by its label keep working. If a flow found it only by visible text, it is changed to the label (see Scope)
 - The count is counted from the attempts the home screen already loads (`attempts`); nothing new is saved or loaded

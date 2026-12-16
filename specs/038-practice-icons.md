@@ -47,6 +47,7 @@ This spec depends on spec 037 (the file `src/Icon.tsx`). It is implemented after
 
 ## Notes
 
+- **The mock.** The screen follows `design/practice.html`, which the owner checked before the implementation. The icon paths are those of `design/kit.js`. Where the mock and a criterion differ, the criterion wins and the pull request says where
 - The three issues write the icon before the text for もう一度 and やめる, and 「「聞く」テキスト＋スピーカーアイコン」 for 聞く. All three buttons put the icon before the label, so they look alike
 - After a failed save the screen has a primary button 「もう一度」 that retries the save (spec 005). The replay button is never shown at the same time (spec 029 rule 9), so the two never stand side by side
 - The end screen works out its own leaf states. The variable used only by the leaf above the card (`state` in `src/Practice.tsx`) is removed with it, so the lint passes
