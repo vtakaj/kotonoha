@@ -1,0 +1,25 @@
+{
+  "spec": "038",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T14:26:36.884Z",
+  "duration_ms": 6983,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/038-practice-icons",
+  "head": "f03a0565ab43c7323f0dac7c9ebad377315fe57e",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "spec": "038",
+  "verdict": "pass",
+  "head": "55c849b66e0da35a34307f48ae8c6e32f11968fd",
+  "at": "2026-12-16T14:27:00Z",
+  "follow_ups": [
+    "`src/Icon.test.tsx`, \"the refresh, speaker and door icons\": check that `stroke` and `fill=\"none\"` are on the `G` that holds the paths, not only on some element under the icon.",
+    "`src/Practice.test.tsx`, `expectIcon`: read the stroke colour from the icon inside the given button rather than from any element with that testID on the screen, so a second icon of the same name cannot make the check pass."
+  ]
+}

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { Animated, ScrollView, StyleSheet } from 'react-native';
-import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
+import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
+import { expectButton, expectEveryTextThemed, expectText, propsUnder, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
 import { speak, stopSpeaking } from './speech';
 import { fonts, palette } from './theme';
@@ -350,7 +350,7 @@ test('buttons are large enough to press', async () => {
 test('buttons of practice', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
-  expectButton('もう一度流す', 'outline');
+  expectButton('もう一度', 'outline');
   expectButton('やめる', 'outline');
   await reveal();
   expectButton('言えなかった', 'secondary');
@@ -370,55 +370,11 @@ test('the look before the answer', async () => {
   const pill = screen.getByTestId('remaining-pill');
   expect(styleOf(pill).backgroundColor).toBe(palette.card);
   expect(within(pill).getByText('残り 2')).toBeTruthy();
-  const leaf = screen.getByTestId('leaf-pale');
-  expect(leaf.props.width).toBeGreaterThanOrEqual(120);
   // Inside the card the track is raised, so that it can be seen against the card (spec 029).
   expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.raised);
   expect(Number(styleOf(screen.getByTestId('time-left')).height)).toBeGreaterThanOrEqual(16);
   expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.text);
   expect(within(screen.getByTestId('answer-card')).getByTestId('time-left')).toBeTruthy();
-});
-
-test('the leaf follows the saved results', async () => {
-  const day = (d: number) => new Date(2026, 5, d, 12).toISOString();
-  const attempts = [{ id: '1', phraseId: 'a', result: 'ok' as const, at: day(1) }];
-  jest.setSystemTime(new Date(2026, 5, 2, 12));
-  const { onMark, saves } = controlledSaves();
-  await render(<Practice phrases={phrases} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
-  // A phrase that was 色づき始め before practice shows that leaf.
-  expect(screen.getByTestId('leaf-turning').props.width).toBeGreaterThanOrEqual(120);
-  expect(screen.queryByTestId('leaf-pale')).toBeNull();
-  // Marked 言えなかった, it comes back with a pale leaf.
-  await markAndSave(saves, '言えなかった');
-  expect(screen.getByText('ありがとう')).toBeTruthy();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  await markAndSave(saves, '言えた');
-  expect(screen.getByText('おはよう')).toBeTruthy();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  expect(screen.queryByTestId('leaf-turning')).toBeNull();
-});
-
-test('the leaf of a phrase said earlier in this practice', async () => {
-  // 'a' was said yesterday and 'b' not at all; saying 'a' today makes it 色づいた, and a phrase never shows a lower leaf.
-  const attempts = [{ id: '1', phraseId: 'a', result: 'ok' as const, at: new Date(2026, 5, 1, 12).toISOString() }];
-  jest.setSystemTime(new Date(2026, 5, 2, 12));
-  const { onMark, saves } = controlledSaves();
-  await render(<Practice phrases={[phrases[0], phrases[0]]} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
-  expect(screen.getByTestId('leaf-turning')).toBeTruthy();
-  await markAndSave(saves, '言えた');
-  // The same phrase comes next in the queue, with the result saved just now counted.
-  expect(screen.getByText('おはよう')).toBeTruthy();
-  expect(screen.getByTestId('leaf-turned')).toBeTruthy();
-});
-
-test('the leaf of a phrase said in this practice', async () => {
-  const { onMark, saves } = controlledSaves();
-  await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  await markAndSave(saves, '言えなかった');
-  // The phrase comes back; a miss leaves it pale.
-  expect(screen.getByText('おはよう')).toBeTruthy();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
 });
 
 test('the look after the answer', async () => {
@@ -427,7 +383,6 @@ test('the look after the answer', async () => {
   const card = screen.getByTestId('answer-card');
   expect(styleOf(card).backgroundColor).toBe(palette.sticker1);
   expect(within(card).getByText('Good morning')).toBeTruthy();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
 });
 
@@ -497,7 +452,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('残り 2', 'text', 'body');
   expectText('おはよう', 'text', 'heavy');
   expectText('やめる', 'textSoft', 'body');
-  expectText('もう一度流す', 'textSoft', 'body');
+  expectText('もう一度', 'textSoft', 'body');
   // After the answer.
   await reveal();
   expectEveryTextThemed();
@@ -642,7 +597,6 @@ test('the screen while the words appear', async () => {
     await advance(ms);
     expect(marksShown()).toBe(false);
     expect(styleOf(screen.getByText('はじめまして')).color).toBe(palette.text);
-    expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   }
 });
 
@@ -931,7 +885,19 @@ test('the buttons after a failed save are large enough to press', async () => {
 });
 
 // Spec 029: one card, the answer flows in after 2 seconds.
-const REPLAY = 'もう一度流す';
+const REPLAY = 'もう一度';
+// The retry button after a failed save has the same label; the replay button is the one that holds icon-refresh.
+const replayButtons = () =>
+  screen
+    .queryAllByRole('button', { name: REPLAY })
+    .filter((b) => within(b).queryByTestId('icon-refresh', { includeHiddenElements: true }) !== null);
+// The colour of the icon, read from the elements under it (react-native-svg turns a colour into { type: 0, payload }).
+const expectIcon = (button: Parameters<typeof within>[0], name: string, colour: string) => {
+  const icon = within(button).getByTestId(`icon-${name}`, { includeHiddenElements: true });
+  expect(icon.props.width).toBe(20);
+  expect(icon.props.height).toBe(20);
+  expect(propsUnder(`icon-${name}`).map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(colour) });
+};
 const NATIVE_LOOK = { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
 const other = phraseOf('Thank you', 'm');
 
@@ -1050,7 +1016,78 @@ test('no 答えを見る', async () => {
   }
 });
 
-test('もう一度流す starts the showing again', async () => {
+test('もう一度 has the refresh icon', async () => {
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  const card = within(screen.getByTestId('answer-card'));
+  const button = card.getByRole('button', { name: 'もう一度' });
+  expect(button.props.accessibilityLabel).toBe('もう一度');
+  expect(within(button).getByText('もう一度')).toBeTruthy();
+  expectIcon(button, 'refresh', palette.textSoft);
+  expect(screen.queryByText('もう一度流す')).toBeNull();
+  expect(screen.queryByLabelText('もう一度流す')).toBeNull();
+});
+
+test('聞く has the speaker icon', async () => {
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await reveal();
+  const button = screen.getByRole('button', { name: '聞く' });
+  expectIcon(button, 'speaker', palette.textSoft);
+  await fireEvent.press(button);
+  expect(speak).toHaveBeenCalledWith('Nice to meet you', 'en');
+});
+
+test('やめる has the door icon', async () => {
+  const onClose = jest.fn();
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={onClose} />);
+  const button = screen.getByRole('button', { name: 'やめる' });
+  expect(button.props.accessibilityLabel).toBe('やめる');
+  expectIcon(button, 'door', palette.textSoft);
+  expect(button.parent).toBe(screen.getByTestId('remaining-pill').parent);
+  await fireEvent.press(button);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('no leaf above the card', async () => {
+  const noLeaf = () =>
+    expect(
+      (JSON.stringify(screen.toJSON()).match(/"testID":"leaf-[a-z]+"/g) ?? []).length,
+    ).toBe(0);
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  noLeaf();
+  await reveal();
+  noLeaf();
+  await screen.unmount();
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice patterns={twoPatterns} onMark={onMark} onClose={jest.fn()} />);
+  expect(onCard()).toBe(true);
+  noLeaf();
+  await advance(3000);
+  noLeaf();
+  await reveal();
+  noLeaf();
+  await markAndSave(saves, '言えた');
+  expect(onCard()).toBe(false);
+  noLeaf();
+  await reveal();
+  noLeaf();
+});
+
+test('after a failed save, もう一度 retries the save', async () => {
+  const { onMark, saves } = controlledSaves();
+  await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+  await reveal();
+  await fireEvent.press(screen.getByText('言えた'));
+  await settle(() => saves[0].reject(new Error('disk full')));
+  expect(screen.getAllByText('もう一度')).toHaveLength(1);
+  expect(replayButtons()).toHaveLength(0);
+  const retry = screen.getByRole('button', { name: 'もう一度' });
+  expect(within(retry).queryByTestId('icon-refresh', { includeHiddenElements: true })).toBeNull();
+  await fireEvent.press(retry);
+  expect(onMark).toHaveBeenCalledTimes(2);
+  expect(onMark).toHaveBeenNthCalledWith(2, 'n', 'ok');
+});
+
+test('もう一度 starts the showing again', async () => {
   const timing = jest.spyOn(Animated, 'timing');
   const onMark = jest.fn();
   await render(<Practice phrases={[nice, other]} onMark={onMark} onClose={jest.fn()} />);
@@ -1088,7 +1125,7 @@ test('もう一度流す starts the showing again', async () => {
   expect(screen.getByText('残り 2')).toBeTruthy();
 });
 
-test('もう一度流す is not a showing', async () => {
+test('もう一度 is not a showing', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
   for (let i = 0; i < 3; i++) {
@@ -1102,16 +1139,16 @@ test('もう一度流す is not a showing', async () => {
   expect(onMark).toHaveBeenCalledTimes(3);
 });
 
-test('no もう一度流す while saving or after a failed save', async () => {
+test('no もう一度 while saving or after a failed save', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
   await reveal();
-  expect(screen.getByRole('button', { name: REPLAY })).toBeTruthy();
+  expect(replayButtons()).toHaveLength(1);
   await fireEvent.press(screen.getByText('言えた'));
-  expect(screen.queryByRole('button', { name: REPLAY })).toBeNull();
+  expect(replayButtons()).toHaveLength(0);
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
   await settle(() => saves[0].reject(new Error('disk full')));
-  expect(screen.queryByRole('button', { name: REPLAY })).toBeNull();
+  expect(replayButtons()).toHaveLength(0);
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
 });
 
@@ -1310,7 +1347,6 @@ test('each phrase of a pattern is saved', async () => {
   expect(onCard()).toBe(false);
   expect(nativeNow()).toBe('原因がわかったら直します');
   expect(kinds()).toEqual(hidden(8));
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   expectChip(KNOW_PATTERN);
   expect(screen.getByRole('button', { name: REPLAY })).toBeTruthy();
   expect(listen()).toBeNull();
@@ -1378,7 +1414,6 @@ test('a phrase of a pattern that comes back', async () => {
   expect(onCard()).toBe(false);
   expect(nativeNow()).toBe('日程がわかったら知らせます');
   expectChip(KNOW_PATTERN);
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   await markAndSave(saves, '言えなかった');
   expect(onCard()).toBe(false);
   expect(nativeNow()).toBe('日程がわかったら知らせます');

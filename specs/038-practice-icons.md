@@ -1,7 +1,7 @@
 ---
 id: 038
 title: Practice — icons on もう一度, 聞く and やめる, no leaf above the card
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/038-practice-icons.md
 irreversible: []
 issues: [151, 152, 153, 154]
