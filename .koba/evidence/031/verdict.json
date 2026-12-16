@@ -1,0 +1,1 @@
+{ "spec": "031", "verdict": "pass", "head": "999d0bc7c19683f7ec1e8850e32ca8d3c17ece61", "at": "2026-12-16T07:49:30Z", "follow_ups": ["`src/appConfig.test.ts` \"the icon images are the prepared ones\": put the file name in the failure message (for example, compare `{ name, equal }` objects), so a failure shows which of the four images is different."] }
