@@ -1,7 +1,7 @@
 ---
 id: 032
 title: A default phrase collection
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/032-default-phrases.md
 irreversible: [the table phrases gets the column setId and the schema version becomes 2; a database created by this version holds the 30 phrases of the default set]
 issues: []
