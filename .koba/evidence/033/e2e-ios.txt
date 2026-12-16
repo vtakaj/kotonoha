@@ -1,0 +1,22 @@
+
+> kotonoha@0.0.0 e2e:ios
+> bash .koba/e2e-ios.sh
+
+e2e-ios: building for the simulator
+e2e-ios: running the flows in e2e/
+
+Waiting for flows to complete...
+[Passed] edit (46s)
+[Passed] practice (24s)
+[Passed] default-set (18s)
+[Passed] attempts (38s)
+[Passed] chunk (57s)
+[Passed] hint (28s)
+[Passed] listen (24s)
+[Passed] register (23s)
+[Passed] smoke (8s)
+[Passed] paste (21s)
+[Passed] look (31s)
+
+11/11 Flows Passed in 5m 18s
+
