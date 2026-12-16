@@ -1,0 +1,25 @@
+{
+  "spec": "039",
+  "branch": "koba/039-header-and-leaf-b",
+  "at": "2026-12-16T14:39:48.745Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the home screen with leaves in the three states",
+    "the end screen of a practice",
+    "the app icon on the home screen and the launch screen (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

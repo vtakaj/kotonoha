@@ -75,11 +75,11 @@ describe('app.json', () => {
     for (const name of [
       'icon.png',
       'android-icon-foreground.png',
-      'android-icon-background.png',
+      'android-icon-monochrome.png',
       'splash-icon.png',
     ]) {
       const actual = readFileSync(join(root, 'assets', name));
-      const prepared = readFileSync(join(root, 'specs/assets/031', name));
+      const prepared = readFileSync(join(root, 'specs/assets/039', name));
       expect(actual.equals(prepared)).toBe(true);
     }
   });

@@ -429,7 +429,7 @@ export default function App() {
     <View style={styles.container}>
       {practising ? null : (
         <View style={styles.brand}>
-          <Leaf state="turned" size={56} decorative />
+          <Leaf state="turned" size={30} decorative />
           <Text accessibilityRole="header" style={styles.appName}>
             kotonoha
           </Text>
@@ -500,8 +500,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   content: { gap: 12 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  appName: { ...type.heavy, fontSize: 40 },
+  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  appName: { ...type.heavy, fontSize: 24 },
   title: { ...type.heavy, fontSize: 32 },
   input: {
     fontFamily: fonts.body,

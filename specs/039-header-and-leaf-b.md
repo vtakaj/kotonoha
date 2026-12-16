@@ -1,7 +1,7 @@
 ---
 id: 039
 title: A smaller, centred header and leaf B — an upright leaf with a pointed tip
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/039-header-and-leaf-b.md
 irreversible: []
 issues: []

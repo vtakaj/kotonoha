@@ -1,0 +1,1 @@
+{ "spec": "039", "verdict": "pass", "head": "32a18ef6d2e36201cde8f1aa629207f32d076668", "at": "2026-12-16T14:39:09Z", "follow_ups": ["Spec 039 AC-6 (and any later spec that copies it): the pathspec `'src/**/*.test.ts*'` does not match test files directly under `src/`, so the check always prints nothing. Use `'src/*.test.ts*'` or `':(glob)src/**/*.test.ts*'`."] }

@@ -890,6 +890,21 @@ test('the top screen has the new look', async () => {
   expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
 });
 
+test('the header is small and centred', async () => {
+  await render(<App />);
+  await screen.findByText('最初の1枚から。');
+  const row = screen.getByText('kotonoha').parent!;
+  const rowStyle = styleOf(row);
+  expect(rowStyle.flexDirection).toBe('row');
+  expect(rowStyle.justifyContent).toBe('center');
+  expect(rowStyle.gap).toBe(8);
+  const mark = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })[0];
+  expect(Number(mark.props.width)).toBe(30);
+  const name = styleOf(screen.getByText('kotonoha'));
+  expect(name.fontSize).toBe(24);
+  expectText('kotonoha', 'text', 'heavy');
+});
+
 test('a phrase is a card', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
