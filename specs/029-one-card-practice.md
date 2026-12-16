@@ -1,7 +1,7 @@
 ---
 id: 029
 title: Practice on one card — the native sentence, then the answer flows in after 2 seconds
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/029-one-card-practice.md
 irreversible: []         # hard-to-undo decisions (data shape, visibility, authentication, public API, dependencies)
 issues: []               # numbers of the issues this spec resolves. The pull request closes them when it is merged
