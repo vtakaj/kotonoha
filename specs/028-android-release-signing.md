@@ -1,7 +1,7 @@
 ---
 id: 028
 title: Android release signing for Google Play
-status: draft            # draft / approved / done (only a human can set approved)
+status: approved         # draft / approved / done (only a human can set approved)
 work_item: work-items/028-android-release-signing.md
 irreversible: ["The versionCode values uploaded to Google Play cannot be reused or lowered", "The first AAB uploaded to Play registers the owner's upload key for this app (it can be reset only through Google)"]
 issues: [63, 59]
