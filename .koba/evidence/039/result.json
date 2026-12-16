@@ -1,0 +1,30 @@
+{
+  "spec": "039",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T14:37:37.074Z",
+  "duration_ms": 6238,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/039-header-and-leaf-b",
+  "head": "32a18ef6d2e36201cde8f1aa629207f32d076668",
+  "uncommitted": [],
+  "changed_files": [
+    "assets/android-icon-foreground.png",
+    "assets/android-icon-monochrome.png",
+    "assets/icon.png",
+    "assets/splash-icon.png",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
