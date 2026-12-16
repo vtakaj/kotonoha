@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T04:34:18.901Z",
-  "duration_ms": 7254,
+  "started_at": "2026-12-16T04:36:03.268Z",
+  "duration_ms": 7728,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/026-testflight-settings",
-  "head": "f35660011288a02b6479c648fdb6d9be2da295c5",
+  "head": "a9c451254578a400dc79610fa0ca7786031e9fd2",
   "uncommitted": [],
   "changed_files": [
     "app.json",
