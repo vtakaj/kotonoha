@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-16T14:08:46.319Z",
-  "duration_ms": 6184,
+  "started_at": "2026-12-16T14:11:18.809Z",
+  "duration_ms": 6329,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/037-home-card-icons",
-  "head": "1021088d93114bf6f3fb1ded040966acfa5d5860",
+  "head": "7225ea4fb2f8bc97551994969d44e8119e4ac894",
   "uncommitted": [],
   "changed_files": [
     "e2e/smoke.yaml",
