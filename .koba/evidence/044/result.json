@@ -1,0 +1,49 @@
+{
+  "spec": "044",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-17T14:10:29.924Z",
+  "duration_ms": 7259,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/044-phrase-set-tags",
+  "head": "0d14c8c15ca9d8db875f1bda8bf75bab7d501fd3",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/decisions/004-data-on-device.ja.md",
+    "docs/decisions/004-data-on-device.md",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/PhraseSets.tsx",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/storage/phraseSetRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
