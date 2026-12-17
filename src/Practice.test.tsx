@@ -125,6 +125,37 @@ test('the answer appears after 2 seconds', async () => {
   expect(looks()).toEqual(['fresh', 'hidden']);
 });
 
+test('the answer waits for the delay given', async () => {
+  const timing = jest.spyOn(Animated, 'timing');
+  await render(<Practice phrases={phrases} answerDelayMs={3000} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 3000, toValue: 0 }));
+  expect(timing.mock.calls.filter(([, c]) => c.duration === 2000)).toHaveLength(0);
+  await advance(2999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+  await advance(239);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['shown', 'fresh']);
+  await advance(240);
+  expect(looks()).toEqual(['shown', 'shown']);
+});
+
+test('a delay of one second', async () => {
+  await render(<Practice phrases={phrases} answerDelayMs={1000} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+});
+
+test('the pattern card bar is in the accent', async () => {
+  await render(<Practice patterns={twoPatterns} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(styleOf(screen.getByTestId('say-time')).backgroundColor).toBe(palette.card);
+  expect(styleOf(screen.getByTestId('say-time-fill')).backgroundColor).toBe(palette.accent);
+});
+
 test('the timer is cleared when the view is closed', async () => {
   // Rewritten for spec 014 in the form of "the hint timers are cleared when the view is closed".
   const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
@@ -373,7 +404,7 @@ test('the look before the answer', async () => {
   // Inside the card the track is raised, so that it can be seen against the card (spec 029).
   expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.raised);
   expect(Number(styleOf(screen.getByTestId('time-left')).height)).toBeGreaterThanOrEqual(16);
-  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.text);
+  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
   expect(within(screen.getByTestId('answer-card')).getByTestId('time-left')).toBeTruthy();
 });
 
@@ -967,7 +998,7 @@ test('the time bar keeps its place', async () => {
   const bar = screen.getByTestId('time-left');
   expect(styleOf(bar).backgroundColor).toBe(palette.raised);
   expect(styleOf(bar).opacity).toBe(1);
-  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.text);
+  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
   await advance(1999);
   expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(1);
   for (const ms of [1, 240, 720]) {
@@ -1208,7 +1239,7 @@ test('the answer card is a sticker', async () => {
 test('the time bars', async () => {
   await render(<Practice phrases={[headOut]} onMark={jest.fn()} onClose={jest.fn()} />);
   expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.raised);
-  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.text);
+  expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
 });
 
 test('the timers are cleared when the view is closed', async () => {
@@ -1272,7 +1303,7 @@ test('the pattern card comes first', async () => {
   expect(styleOf(pattern).fontFamily).toBe(fonts.heavy);
   expect(styleOf(within(card).getByText('〜がわかったら〜する'))).toMatchObject(type.soft);
   expect(styleOf(screen.getByTestId('say-time')).backgroundColor).toBe(palette.card);
-  expect(styleOf(screen.getByTestId('say-time-fill')).backgroundColor).toBe(palette.text);
+  expect(styleOf(screen.getByTestId('say-time-fill')).backgroundColor).toBe(palette.accent);
   expect(timing.mock.calls.filter(([, c]) => c.duration === 3000)).toHaveLength(1);
   expect(screen.getByText('やめる')).toBeTruthy();
   expect(screen.getByText('残り 4')).toBeTruthy();

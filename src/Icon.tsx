@@ -1,7 +1,7 @@
-import Svg, { G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { palette } from './theme';
 
-export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door';
+export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back';
 
 // The paths are those of design/kit.js, on a 24 x 24 view box.
 export default function Icon({ name, size = 20, color = palette.text }: { name: IconName; size?: number; color?: string }) {
@@ -43,6 +43,17 @@ export default function Icon({ name, size = 20, color = palette.text }: { name: 
           <Path d="M11 4H5v16h6" />
           <Path d="M15 8l4 4-4 4" />
           <Path d="M19 12H10" />
+        </G>
+      ) : null}
+      {name === 'gear' ? (
+        <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d="M18.99 10.29 L21.52 10.76 L21.52 13.24 L18.99 13.71 L18.16 15.74 L19.61 17.85 L17.85 19.61 L15.74 18.16 L13.71 18.99 L13.24 21.52 L10.76 21.52 L10.29 18.99 L8.26 18.16 L6.15 19.61 L4.39 17.85 L5.84 15.74 L5.01 13.71 L2.48 13.24 L2.48 10.76 L5.01 10.29 L5.84 8.26 L4.39 6.15 L6.15 4.39 L8.26 5.84 L10.29 5.01 L10.76 2.48 L13.24 2.48 L13.71 5.01 L15.74 5.84 L17.85 4.39 L19.61 6.15 L18.16 8.26Z" />
+          <Circle cx={12} cy={12} r={3} />
+        </G>
+      ) : null}
+      {name === 'back' ? (
+        <G stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d="M15 5l-7 7 7 7" />
         </G>
       ) : null}
       {name === 'play' ? (

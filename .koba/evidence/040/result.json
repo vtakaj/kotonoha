@@ -1,0 +1,54 @@
+{
+  "spec": "040",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-16T22:12:45.652Z",
+  "duration_ms": 6800,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/040-settings-answer-delay",
+  "head": "eae16af5e1fa788c1cf222ade59d6f4a4e6a5c36",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/Settings.tsx",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/index.ts",
+    "src/storage/settingsRepository.test.ts",
+    "src/storage/settingsRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

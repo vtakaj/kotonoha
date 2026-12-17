@@ -80,8 +80,8 @@ describe('database', () => {
   it('a new database gets the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(SCHEMA_VERSION).toBe(3);
-    expect(await version(db)).toBe(3);
+    expect(SCHEMA_VERSION).toBe(4);
+    expect(await version(db)).toBe(4);
     const all = await rows(db);
     expect(all).toHaveLength(70);
     const listed = await phraseRepository(db).list();
@@ -99,7 +99,7 @@ describe('database', () => {
   it('a new database gets the chunk set and the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
       'SELECT id, chunkId, setId FROM phrases',
       [],
@@ -131,7 +131,7 @@ describe('database', () => {
     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
@@ -149,7 +149,7 @@ describe('database', () => {
 
     const v1 = await version1Database(true);
     await prepareDatabase(v1);
-    expect(await version(v1)).toBe(3);
+    expect(await version(v1)).toBe(4);
     const v1Rows = await rows(v1);
     expect(v1Rows).toHaveLength(42);
     expect(v1Rows.slice(0, 2).map((r) => r.id)).toEqual(['p1', 'p2']);
@@ -157,10 +157,46 @@ describe('database', () => {
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
-    expect(await version(empty)).toBe(3);
+    expect(await version(empty)).toBe(4);
     const emptyRows = await rows(empty);
     expect(emptyRows).toHaveLength(40);
     expect(emptyRows.every((r) => r.setId === 'chunks-1')).toBe(true);
+  });
+
+  it('version 4 adds settings', async () => {
+    const db = emptyDatabase();
+    await migrate(db);
+    expect(await version(db)).toBe(4);
+    const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+      "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
+      [],
+    );
+    expect(columns).toEqual([
+      { name: 'key', type: 'TEXT', notnull: 1, pk: 1 },
+      { name: 'value', type: 'TEXT', notnull: 1, pk: 0 },
+    ]);
+    expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([]);
+  });
+
+  it('version 3 to 4 keeps rows and adds no set', async () => {
+    const db = emptyDatabase();
+    await db.execAsync(`${V2_SCHEMA}\nALTER TABLE phrases ADD COLUMN chunkId TEXT;\nPRAGMA user_version = 3;`);
+    await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
+      'p1',
+      'ひとつ',
+      'one',
+      'ja',
+      'en',
+      '2026-01-01T00:00:00.000Z',
+    ]);
+    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(4);
+    expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
+    expect(await attemptRepository(db).list()).toEqual([
+      { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+    ]);
+    expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([]);
   });
 
   it('a new database can skip the default set', async () => {
@@ -216,7 +252,7 @@ describe('database', () => {
     const v2 = emptyDatabase();
     await v2.execAsync(V2_SCHEMA);
     expect(await migrate(v2)).toEqual({ created: false });
-    expect(await version(v2)).toBe(3);
+    expect(await version(v2)).toBe(4);
     expect(await migrate(v2)).toEqual({ created: false });
 
     const db = emptyDatabase();

@@ -1,0 +1,10 @@
+{
+  "spec": "040",
+  "verdict": "pass",
+  "head": "da153d04c42ca2834963f3396cff007281535d0c",
+  "at": "2026-12-16T22:14:00Z",
+  "follow_ups": [
+    "AC-10, `src/App.test.tsx` \"the look of the choices\": the background check for the choices not chosen should assert exactly `'transparent'` instead of also allowing `undefined`.",
+    "AC-11, `specs/040-settings-answer-delay.md`: AC-1 should have named \"the time bars\" and \"the pattern card comes first\" in `src/Practice.test.tsx`, which change 1 forces to change. Later specs that change a shared style should list every existing test that asserts it."
+  ]
+}
