@@ -133,6 +133,18 @@ test('chevron and trash', async () => {
   expect(trash.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
 });
 
+test('tag', async () => {
+  await render(<Icon name="tag" color="#123456" size={22} />);
+  expectSvg('tag', 22);
+  const parts = drawing('tag');
+  expect(parts.some((p) => p.d === 'M3 12V4h8l10 10-8 8z')).toBe(true);
+  expect(parts.some((p) => p.cx === 7.5 && p.cy === 8.5 && p.r === 1.5)).toBe(true);
+  expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
+  expect(parts.filter((p) => p.strokeWidth === 2).length).toBeGreaterThan(0);
+  expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
+  expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+});
+
 test('the default colour is the palette text', async () => {
   await render(<Icon name="pencil" />);
   expect(drawing('pencil').some((p) => p.stroke === palette.text)).toBe(true);

@@ -28,14 +28,56 @@ test('list', async () => {
   const sets = phraseSetRepository(db);
   expect(CHUNK_PHRASES).toBe(40);
   expect(await sets.list()).toEqual([
-    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: true },
-    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true },
+    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: true, tags: ['ビジネス', '会議'] },
+    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true, tags: ['ビジネス', '日常'] },
   ]);
   await sets.remove('default');
   expect(await sets.list()).toEqual([
-    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: false },
-    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true },
+    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: false, tags: ['ビジネス', '会議'] },
+    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true, tags: ['ビジネス', '日常'] },
   ]);
+});
+
+test('list gives the tags', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const tags = async () => Object.fromEntries((await sets.list()).map((s) => [s.id, s.tags]));
+  expect(await tags()).toEqual({ default: ['ビジネス', '会議'], 'chunks-1': ['ビジネス', '日常'] });
+  // A set that is out keeps its tags.
+  await sets.remove('default');
+  expect((await sets.list())[0].in).toBe(false);
+  expect(await tags()).toEqual({ default: ['ビジネス', '会議'], 'chunks-1': ['ビジネス', '日常'] });
+});
+
+test('setTags replaces the tags', async () => {
+  const sets = phraseSetRepository(await newDatabase());
+  await sets.setTags('default', [' 旅行 ', '', '会議', '旅行']);
+  const tags = async () => Object.fromEntries((await sets.list()).map((s) => [s.id, s.tags]));
+  expect(await tags()).toEqual({ default: ['旅行', '会議'], 'chunks-1': ['ビジネス', '日常'] });
+  await sets.setTags('default', []);
+  expect(await tags()).toEqual({ default: [], 'chunks-1': ['ビジネス', '日常'] });
+  await expect(sets.setTags('nope', ['旅行'])).rejects.toThrow();
+  expect(await tags()).toEqual({ default: [], 'chunks-1': ['ビジネス', '日常'] });
+});
+
+test('setTags is all or none', async () => {
+  const db = await newDatabase();
+  const before = await db.getAllAsync('SELECT * FROM set_tags ORDER BY setId, position', []);
+  // The old tags have gone already when the second insert throws.
+  let inserts = 0;
+  const failing: Database = {
+    execAsync: (sql) => db.execAsync(sql),
+    getAllAsync: (sql, params) => db.getAllAsync(sql, params),
+    runAsync: async (sql, params) => {
+      if (sql.includes('INSERT') && ++inserts === 2) throw new Error('disk full');
+      return db.runAsync(sql, params);
+    },
+  };
+  await expect(phraseSetRepository(failing).setTags('default', ['旅行', '朝', '夜'])).rejects.toThrow('disk full');
+  expect(await db.getAllAsync('SELECT * FROM set_tags ORDER BY setId, position', [])).toEqual(before);
+  // The transaction is closed: the next one can begin.
+  await phraseSetRepository(db).setTags('default', ['旅行']);
+  expect((await phraseSetRepository(db).list())[0].tags).toEqual(['旅行']);
 });
 
 test('list on a database with no set', async () => {

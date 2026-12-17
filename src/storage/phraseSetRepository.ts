@@ -3,7 +3,7 @@ import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import type { Database } from './database';
 import { addChunkSet, addPhraseSet } from './phraseSets';
 
-export type PhraseSetInfo = { id: string; name: string; size: string; in: boolean };
+export type PhraseSetInfo = { id: string; name: string; size: string; in: boolean; tags: string[] };
 
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
@@ -22,8 +22,27 @@ export function phraseSetRepository(db: Database) {
   return {
     async list(): Promise<PhraseSetInfo[]> {
       const out: PhraseSetInfo[] = [];
-      for (const s of KNOWN) out.push({ ...s, in: (await count(s.id)) > 0 });
+      for (const s of KNOWN) {
+        const tags = await db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [s.id]);
+        out.push({ ...s, in: (await count(s.id)) > 0, tags: tags.map((t) => t.tag) });
+      }
       return out;
+    },
+    // Replaces the tags of the set; all or none.
+    async setTags(id: string, tags: string[]): Promise<void> {
+      if (!KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      const clean = [...new Set(tags.map((t) => t.trim()).filter((t) => t !== ''))];
+      await db.execAsync('BEGIN');
+      try {
+        await db.runAsync('DELETE FROM set_tags WHERE setId = ?', [id]);
+        for (const [position, tag] of clean.entries()) {
+          await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', [id, tag, position]);
+        }
+        await db.execAsync('COMMIT');
+      } catch (e) {
+        await db.execAsync('ROLLBACK');
+        throw e;
+      }
     },
     // The number of phrases of the set now in the database.
     count,
