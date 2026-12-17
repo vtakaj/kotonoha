@@ -2,9 +2,11 @@ import { attemptRepository } from './attemptRepository';
 import { chunkPhrases } from './chunkSets';
 import { openDatabase } from './openDatabase';
 import { phraseRepository } from './phraseRepository';
+import { phraseSetRepository } from './phraseSetRepository';
 import { settingsRepository } from './settingsRepository';
 
 export type { Attempt, AttemptResult, Phrase } from './types';
+export type { PhraseSetInfo } from './phraseSetRepository';
 export { DELAY_CHOICES, DEFAULT_DELAY_MS } from './settingsRepository';
 
 // The only entry point the screens use for saving and reading.
@@ -14,6 +16,7 @@ export async function openGateway() {
     phrases: phraseRepository(db),
     attempts: attemptRepository(db),
     settings: settingsRepository(db),
+    phraseSets: phraseSetRepository(db),
     chunkPhrases: () => chunkPhrases(db),
   };
 }
