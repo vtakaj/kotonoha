@@ -1,0 +1,59 @@
+{
+  "spec": "045",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-17T14:39:06.256Z",
+  "duration_ms": 7643,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/045-more-chunks",
+  "head": "050a7145f6c42473fbf5f1c925092de0731cb340",
+  "uncommitted": [
+    "docs/decisions/004-data-on-device.ja.md",
+    "docs/decisions/004-data-on-device.md",
+    "src/App.test.tsx",
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts",
+    "src/practiceSelection.test.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/storage/phraseSets.ts"
+  ],
+  "changed_files": [
+    "docs/decisions/004-data-on-device.ja.md",
+    "docs/decisions/004-data-on-device.md",
+    "src/App.test.tsx",
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts",
+    "src/practiceSelection.test.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/storage/phraseSets.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
