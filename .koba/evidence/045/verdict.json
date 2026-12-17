@@ -1,0 +1,10 @@
+{
+  "spec": "045",
+  "verdict": "pass",
+  "head": "35670326d836571e62deabb9510b1060b8019eed",
+  "at": "2026-12-17T14:45:00Z",
+  "follow_ups": [
+    "`src/storage/database.test.ts`, `oldDatabase(5, …)`: build the v5 fixture from explicit v5 schema SQL, not from `migrate` followed by `PRAGMA user_version = 5`. As written, it breaks silently once a later version changes the schema.",
+    "`src/storage/database.test.ts`, the AC-3 tests (\"version 3/4/5 to 6 adds the new patterns\"): add an attempt on a pattern phrase. Then \"keeps every row\" also covers attempts on set phrases."
+  ]
+}
