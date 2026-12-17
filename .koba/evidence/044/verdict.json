@@ -1,0 +1,11 @@
+{
+  "spec": "044",
+  "verdict": "pass",
+  "head": "0d14c8c15ca9d8db875f1bda8bf75bab7d501fd3",
+  "at": "2026-12-17T14:12:31Z",
+  "follow_ups": [
+    "In `src/App.test.tsx` \"the tags on the cards\" (AC-7), also check the role, the label and 44 × 44 of `tags-default` when the set is out.",
+    "In `src/App.test.tsx` \"tagging a set\" (AC-8), check that the spec 041 shade sits inside the sheet's overlay, behind `tags-sheet`, not just that it exists somewhere.",
+    "In `src/PhraseSets.tsx`, adding a tag with the return key (`onSubmitEditing` on `new-tag-input`) is not covered by any spec or test. Either specify it and test it, or remove it."
+  ]
+}

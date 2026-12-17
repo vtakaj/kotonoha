@@ -1,0 +1,42 @@
+{
+  "spec": "044",
+  "branch": "koba/044-phrase-set-tags",
+  "at": "2026-12-17T14:13:20.095Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator",
+    "the phrase sets screen with the tag row",
+    "narrowed by 会議",
+    "and the sheet that tags a set with a new tag added (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

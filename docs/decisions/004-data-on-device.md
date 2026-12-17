@@ -6,7 +6,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 
 ## Decision
 
-1. **Moving to a new version.** The data is in SQLite on the device (decisions 001 and 002). The schema version is counted in `PRAGMA user_version`, and `migrate` takes a database up step by step. A step only adds columns; it never removes or changes an existing row, column or index
+1. **Moving to a new version.** The data is in SQLite on the device (decisions 001 and 002). The schema version is counted in `PRAGMA user_version`, and `migrate` takes a database up step by step. A step only adds columns or tables (and their first rows); it never removes or changes an existing row, column or index
 2. **Bundled sets.** A set of phrases shipped with the app goes into `phrases` as ordinary rows. A column tells which set a row came from
 3. **The gateway.** The `Phrase` type returned to the screens does not show the set columns. A feature that needs a set reads it with its own function (for example `chunkPhrases`)
 4. **Removing and correcting.** Removing a phrase removes its practice results with it, and there is no undo. Correcting a phrase keeps its results and its leaf (spec 018)
@@ -18,6 +18,8 @@ Status: the decisions were approved by the owner through the merges of the pull 
 | 1 | 004 | the tables `phrases` and `attempts` | — |
 | 2 | 032 | the column `setId`; a newly created database gets the 30 phrases of the default set | do not get the set |
 | 3 | 034 | the column `chunkId`; the 40 phrases of the chunk set (20 patterns × 2) | get the set (the owner's phone too) |
+| 4 | 040 | the table `settings` | nothing else changes |
+| 5 | 044 | the table `set_tags`, with the first tags of the two sets | get the tags |
 
 The default set and the chunk set treat existing devices differently: pattern practice (spec 035) has no other source of patterns than the chunk set.
 

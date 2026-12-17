@@ -2193,6 +2193,8 @@ let mockSetsRemoveCalls: string[] = [];
 let mockSetsAddCalls: string[] = [];
 let mockBeforeSetsRemove: (() => Promise<void>) | null = null;
 let mockBeforeSetsAdd: (() => Promise<void>) | null = null;
+let mockSetTagsCalls: [string, string[]][] = [];
+let mockBeforeSetTags: (() => Promise<void>) | null = null;
 jest.mock('./storage/phraseSetRepository', () => {
   const actual = jest.requireActual('./storage/phraseSetRepository');
   return {
@@ -2211,12 +2213,19 @@ jest.mock('./storage/phraseSetRepository', () => {
           if (mockBeforeSetsAdd) await mockBeforeSetsAdd();
           return repo.add(id);
         },
+        setTags: async (id: string, tags: string[]) => {
+          mockSetTagsCalls.push([id, tags]);
+          if (mockBeforeSetTags) await mockBeforeSetTags();
+          return repo.setTags(id, tags);
+        },
       };
     },
   };
 });
 
 afterEach(() => {
+  mockSetTagsCalls = [];
+  mockBeforeSetTags = null;
   mockSetsRemoveCalls = [];
   mockSetsAddCalls = [];
   mockBeforeSetsRemove = null;
@@ -2526,6 +2535,294 @@ describe('the phrase sets screen', () => {
     expect(screen.getByText('自分で足したフレーズは、フレーズ集には入らず一覧に残ります。')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('back-button'));
     expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  // ---- Spec 044: tags on phrase sets ----
+
+  const filterIds = () => screen.getAllByTestId(/^tag-filter-/).map((n) => n.props.testID as string);
+  const expectChip = (chip: { props: { style?: unknown; accessibilityState?: unknown } }, on: boolean) => {
+    const style = styleOf(chip);
+    expect(style).toMatchObject({ height: 40, borderRadius: 20 });
+    if (on) {
+      expect(style).toMatchObject({ backgroundColor: palette.accent, borderColor: palette.accentEdge });
+    } else {
+      expect(style).toMatchObject({ borderWidth: 2, borderColor: palette.line });
+      expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    }
+  };
+  const chipText = (chip: Parameters<typeof within>[0], text: string) => styleOf(within(chip).getByText(text));
+  const openedSets = async () => {
+    const made = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+    return made;
+  };
+
+  test('the tag row', async () => {
+    const { spy } = await openedSets();
+    expect(filterIds()).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-会議', 'tag-filter-日常']);
+    const all = screen.getByTestId('tag-filter-all');
+    expect(all.props.accessibilityRole).toBe('button');
+    expect(all.props.accessibilityState).toMatchObject({ selected: true });
+    expectChip(all, true);
+    expect(chipText(all, 'すべて')).toMatchObject({ fontFamily: fonts.heavy });
+    for (const t of ['ビジネス', '会議', '日常']) {
+      const chip = screen.getByTestId(`tag-filter-${t}`);
+      expect(chip.props.accessibilityRole).toBe('button');
+      expect(chip.props.accessibilityState).toMatchObject({ selected: false });
+      expectChip(chip, false);
+      expect(chipText(chip, t)).toMatchObject({ color: palette.textSoft });
+    }
+    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+    const order = treeOrder();
+    expect(order.indexOf('#tag-filter-all')).toBeGreaterThan(order.indexOf('フレーズ集'));
+    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('入っているフレーズ集'));
+    spy.mockRestore();
+  });
+
+  test('narrowing by a tag', async () => {
+    const { spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.getByTestId('tag-filter-会議').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: false });
+    expectChip(screen.getByTestId('tag-filter-会議'), true);
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+    const count = screen.getByText('「会議」のフレーズ集 1つ');
+    expect(styleOf(count)).toMatchObject(type.soft);
+    const order = treeOrder();
+    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('「会議」のフレーズ集 1つ'));
+    expect(order.indexOf('「会議」のフレーズ集 1つ')).toBeLessThan(order.indexOf('入っているフレーズ集'));
+
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: true });
+
+    await fireEvent.press(screen.getByTestId('tag-filter-ビジネス'));
+    expect(screen.getByText('「ビジネス」のフレーズ集 2つ')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
+    expect(screen.queryByTestId('set-default')).toBeNull();
+    expect(screen.getByText('「日常」のフレーズ集 1つ')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tag-filter-all'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+
+    // With default out, 会議 shows it under 足せるフレーズ集 and nothing under 入っているフレーズ集.
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(within(screen.getByTestId('set-default')).getByTestId('add-default')).toBeTruthy();
+    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
+    expect(screen.getByText('ありません')).toBeTruthy();
+    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+    // With 日常 the out section is hidden.
+    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
+    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
+    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the tags on the cards', async () => {
+    const { spy } = await openedSets();
+    const check = () => {
+      for (const [id, name, tags] of [
+        ['default', '会議のひとこと', ['ビジネス', '会議']],
+        ['chunks-1', '型で言う', ['ビジネス', '日常']],
+      ] as const) {
+        const card = screen.getByTestId(`set-${id}`);
+        const row = within(card).getByTestId(`set-tags-${id}`);
+        const chips = findTagChips(id);
+        expect(chips.map((c) => c.text)).toEqual(tags);
+        for (const c of chips) {
+          expect(c.chip).toMatchObject({ borderRadius: 10, overflow: 'hidden' });
+          expect(c.layer).toMatchObject({ backgroundColor: palette.card, opacity: 0.7 });
+          expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
+          expect(c.textStyle.opacity).toBeUndefined();
+        }
+        expect(row).toBeTruthy();
+        const button = within(card).getByTestId(`tags-${id}`);
+        expect(button.props.accessibilityRole).toBe('button');
+        expect(button.props.accessibilityLabel).toBe(`${name}のタグ`);
+        expect(styleOf(button)).toMatchObject({ width: 44, height: 44 });
+        expect(within(button).getByTestId('icon-tag', { includeHiddenElements: true }).props.width).toBe(22);
+        const order = treeOrder();
+        expect(order.indexOf(`#tags-${id}`)).toBeLessThan(order.indexOf(`#remove-${id}`));
+        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '20の型・40フレーズ'));
+      }
+      expect(propsUnder('icon-tag').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+    };
+    // The chips of a card: each holds a layer first and the text after it.
+    type Node = { props: Record<string, unknown>; children?: (Node | string)[] | null };
+    function findTagChips(id: string) {
+      let row: Node | null = null;
+      const walk = (n: Node | string | null | undefined) => {
+        if (!n || typeof n === 'string' || row) return;
+        if (n.props.testID === `set-tags-${id}`) row = n;
+        n.children?.forEach(walk);
+      };
+      [screen.toJSON()].flat().forEach((n) => walk(n as unknown as Node));
+      return ((row as Node | null)?.children ?? []).map((c) => {
+        const chip = c as Node;
+        const [layer, text] = chip.children as Node[];
+        return {
+          chip: styleOf(chip),
+          layer: styleOf(layer),
+          textStyle: styleOf(text),
+          text: (text.children as string[])[0],
+        };
+      });
+    }
+    check();
+    // A set that is out has them too.
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+    expect(within(screen.getByTestId('set-default')).getByTestId('tags-default')).toBeTruthy();
+    expect(within(screen.getByTestId('set-default')).getByTestId('icon-tag', { includeHiddenElements: true })).toBeTruthy();
+    expect(findTagChips('default').map((c) => c.text)).toEqual(['ビジネス', '会議']);
+    spy.mockRestore();
+  });
+
+  test('tagging a set', async () => {
+    const { db, spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tags-default'));
+
+    const sheet = screen.getByTestId('tags-sheet');
+    expect(styleOf(sheet)).toMatchObject({
+      backgroundColor: palette.ground,
+      borderTopWidth: 4,
+      borderColor: palette.card,
+      borderTopLeftRadius: 32,
+      borderTopRightRadius: 32,
+    });
+    expect(findStyled({ backgroundColor: palette.text, opacity: 0.45 }).length).toBeGreaterThan(0);
+    expect(styleOf(within(sheet).getByText('「会議のひとこと」のタグ'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
+    const input = within(sheet).getByTestId('new-tag-input');
+    expect(input.props.accessibilityLabel).toBe('新しいタグ');
+    expect(input.props.placeholder).toBe('タグの名前（例：旅行）');
+    for (const [t, on] of [['ビジネス', true], ['会議', true], ['日常', false]] as const) {
+      const choice = within(sheet).getByTestId(`tag-choice-${t}`);
+      expect(choice.props.accessibilityRole).toBe('checkbox');
+      expect(choice.props.accessibilityState).toMatchObject({ checked: on });
+      expectChip(choice, on);
+    }
+    const add = within(sheet).getByTestId('new-tag-add');
+    expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(add).getByText('新しいタグ')).toBeTruthy();
+    expectButton('やめる', 'secondary');
+    expectButton('保存', 'primary');
+
+    await fireEvent.press(within(sheet).getByTestId('tag-choice-会議'));
+    await fireEvent.press(within(sheet).getByTestId('tag-choice-日常'));
+    expect(screen.getByTestId('tag-choice-会議').props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '旅行');
+    await fireEvent.press(screen.getByTestId('new-tag-add'));
+    expect(screen.getByTestId('tag-choice-旅行').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByTestId('new-tag-input').props.value).toBe('');
+
+    await fireEvent.press(screen.getByText('保存'));
+    await act(async () => {});
+    expect(mockSetTagsCalls).toEqual([['default', ['ビジネス', '日常', '旅行']]]);
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    expect(filterIds()).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-日常', 'tag-filter-旅行']);
+    expect(screen.queryByTestId('tag-filter-会議')).toBeNull();
+    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+    expect(within(screen.getByTestId('set-tags-default')).getByText('旅行')).toBeTruthy();
+    expect(
+      (await db.getAllAsync('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', ['default'])).map((r: unknown) => (r as { tag: string }).tag),
+    ).toEqual(['ビジネス', '日常', '旅行']);
+    spy.mockRestore();
+  });
+
+  test('the sheet without saving', async () => {
+    const { spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
+    await fireEvent.press(screen.getByText('やめる'));
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    // Closed with 日常 on, the sheet opens again as the set is.
+    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: false });
+    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(mockSetTagsCalls).toEqual([]);
+    expect(within(screen.getByTestId('set-tags-default')).queryByText('日常')).toBeNull();
+
+    // Empty text adds nothing; an existing tag is turned on, not added twice.
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    const before = screen.getAllByTestId(/^tag-choice-/).length;
+    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '   ');
+    await fireEvent.press(screen.getByTestId('new-tag-add'));
+    expect(screen.getAllByTestId(/^tag-choice-/)).toHaveLength(before);
+    await fireEvent.changeText(screen.getByTestId('new-tag-input'), ' 日常 ');
+    await fireEvent.press(screen.getByTestId('new-tag-add'));
+    expect(screen.getAllByTestId(/^tag-choice-/)).toHaveLength(before);
+    expect(screen.getAllByTestId('tag-choice-日常')).toHaveLength(1);
+    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByTestId('new-tag-input').props.value).toBe('');
+    expect(mockSetTagsCalls).toEqual([]);
+    spy.mockRestore();
+  });
+
+  test('one save', async () => {
+    const { spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
+    await pressTwice(screen.getByText('保存'));
+    await act(async () => {});
+    expect(mockSetTagsCalls).toEqual([['default', ['ビジネス', '会議', '日常']]]);
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a failed save of tags', async () => {
+    const { spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    await fireEvent.press(screen.getByTestId('tag-choice-会議'));
+    mockBeforeSetTags = async () => {
+      throw new Error('disk full');
+    };
+    await fireEvent.press(screen.getByText('保存'));
+    const failed = await screen.findByText('保存できませんでした');
+    expect(styleOf(failed)).toMatchObject(type.soft);
+    expect(screen.getByTestId('tags-sheet')).toBeTruthy();
+    expect(within(screen.getByTestId('tags-sheet')).getByText('保存できませんでした')).toBeTruthy();
+    await fireEvent.press(screen.getByText('やめる'));
+    expect(within(screen.getByTestId('set-tags-default')).getByText('会議')).toBeTruthy();
+    expect(filterIds()).toContain('tag-filter-会議');
+
+    // A save that works afterwards goes through.
+    mockBeforeSetTags = null;
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    expect(screen.queryByText('保存できませんでした')).toBeNull();
+    await fireEvent.press(screen.getByText('保存'));
+    await act(async () => {});
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the tags look themed', async () => {
+    const { spy } = await openedSets();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expectEveryTextThemed();
+    await fireEvent.press(screen.getByTestId('tags-default'));
+    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '旅行');
+    expect(screen.getByTestId('tags-sheet')).toBeTruthy();
+    expectEveryTextThemed();
     spy.mockRestore();
   });
 });

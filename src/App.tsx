@@ -102,6 +102,10 @@ export default function App() {
   const [removeDialog, setRemoveDialog] = useState<{ id: string; count: number } | null>(null);
   const [setsMessage, setSetsMessage] = useState('');
   const setsBusy = useRef(false);
+  // The tag filter and the tag sheet of the phrase sets screen (spec 044).
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [tagSheet, setTagSheet] = useState<{ id: string; failed: boolean } | null>(null);
+  const tagsBusy = useRef(false);
 
   const reloadId = useRef(0);
 
@@ -124,6 +128,26 @@ export default function App() {
       setRemoveDialog({ id, count: await g.phraseSets.count(id) });
     } catch {
       setSetsMessage('外せませんでした');
+    }
+  };
+
+  // A second press before the first finishes does nothing. On failure the sheet stays open with the old tags.
+  const saveTags = async (id: string, tags: string[]) => {
+    if (tagsBusy.current) return;
+    tagsBusy.current = true;
+    try {
+      const g = await getGateway();
+      await g.phraseSets.setTags(id, tags);
+      const next = await g.phraseSets.list();
+      // A tag that no set has any more stops narrowing.
+      setTagFilter((f) => (f !== null && next.some((s) => s.tags.includes(f)) ? f : null));
+      setSets(next);
+      setTagSheet(null);
+      await reload();
+    } catch {
+      setTagSheet((cur) => (cur ? { ...cur, failed: true } : cur));
+    } finally {
+      tagsBusy.current = false;
     }
   };
 
@@ -294,7 +318,8 @@ export default function App() {
   useEffect(() => {
     const onBack = () => {
       if (setsOpen) {
-        if (removeDialog) setRemoveDialog(null);
+        if (tagSheet) setTagSheet(null);
+        else if (removeDialog) setRemoveDialog(null);
         else setSetsOpen(false);
         return true;
       }
@@ -326,7 +351,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setsOpen, removeDialog, settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [setsOpen, removeDialog, tagSheet, settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -517,6 +542,12 @@ export default function App() {
           sets={sets}
           dialog={removeDialog}
           message={setsMessage}
+          filter={tagFilter}
+          tagSheet={tagSheet}
+          onFilter={setTagFilter}
+          onOpenTags={(id) => setTagSheet({ id, failed: false })}
+          onCloseTags={() => setTagSheet(null)}
+          onSaveTags={(id, tags) => void saveTags(id, tags)}
           onBack={() => setSetsOpen(false)}
           onAskRemove={(id) => void askRemove(id)}
           onCancel={() => setRemoveDialog(null)}
