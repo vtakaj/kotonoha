@@ -8,6 +8,8 @@ Mocks of the screens, made before the code. A spec that changes how a screen loo
 - `practice.html`: the practice screen while the answer flows in and when answered (spec 038).
 - `timer-bar.html`: the time-left bar of practice in the accent (spec 040; the owner chose it over purple and green).
 - `settings.html`: the gear on the home screen and the settings screen with the seconds before the answer (spec 040), the phrase sets screen and its confirmation (spec 041).
+- `explain.html`: the explanation by the on-device AI (#166, on hold).
+- `tags.html`: tags on phrase sets, the filter row and the sheet to tag a set (spec 044).
 
 Open a file in a browser from a checkout with `node_modules` installed (the typeface is read from there). Sizes are in points: one CSS pixel is one point of a 390 × 844 iPhone.
 
