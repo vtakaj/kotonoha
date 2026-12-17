@@ -1,0 +1,39 @@
+{
+  "spec": "045",
+  "branch": "koba/045-more-chunks",
+  "at": "2026-12-17T14:43:53.743Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the wording of the twelve new patterns and their 24 phrases in change 1 (pattern, gloss, Japanese, English)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-17T14:41:29.941Z",
-  "duration_ms": 7735,
+  "started_at": "2026-12-17T14:43:45.564Z",
+  "duration_ms": 7986,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/045-more-chunks",
-  "head": "35670326d836571e62deabb9510b1060b8019eed",
+  "head": "8ad9bda43fcf8eec86cdd466ff97ac75063bdb72",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/004-data-on-device.ja.md",
