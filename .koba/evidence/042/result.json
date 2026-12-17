@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-17T13:00:58.152Z",
-  "duration_ms": 7517,
+  "started_at": "2026-12-17T13:02:49.455Z",
+  "duration_ms": 15405,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/042-app-name-hitokotome",
-  "head": "17f33549e7478795462f0ca1dd7f62e11c07db22",
+  "head": "32572d981c5000c13a9c7deb3e56767ab6b2f7f6",
   "uncommitted": [],
   "changed_files": [
     "app.json",
