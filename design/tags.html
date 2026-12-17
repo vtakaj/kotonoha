@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Hitokotome — tags on phrase sets (spec 044)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+  .brand .name { font-weight: 800; font-size: 24px; }
+  .brand .gear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .card { border: 4px solid var(--card); border-radius: 28px; padding: 14px 18px; min-height: 72px; display: flex; align-items: center; gap: 14px; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .native { font-size: 18px; }
+  .target { font-size: 14px; color: var(--textSoft); }
+  .bottom { position: relative; display: flex; justify-content: center; align-items: center; padding-bottom: 24px; }
+  .bottom .practise { width: 200px; }
+  .bottom .add { position: absolute; right: 0; top: 0; width: 56px; padding: 0; }
+  .callout { outline: 2px dashed var(--pattern); outline-offset: 2px; border-radius: 12px; }
+
+  /* A sub screen: back on the left, the title in the middle. */
+  .bar { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .bar .back { position: absolute; left: -10px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .bar .title { font-weight: 800; font-size: 20px; }
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  .label { font-weight: 800; font-size: 16px; }
+  .hint { font-size: 14px; color: var(--textSoft); }
+  .panel { background: var(--card); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  /* Seconds: one choice, the chosen one in the accent. */
+  .seg { display: flex; gap: 8px; }
+  .seg .opt { flex: 1; height: 48px; border-radius: 24px; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--textSoft); }
+  .seg .opt.on { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 5px; font-weight: 800; color: var(--text); }
+  .rowlink { background: var(--card); border-radius: 24px; min-height: 64px; padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+  .rowlink .soft { font-size: 14px; }
+
+  /* A phrase set. */
+  .set { border: 4px solid var(--card); border-radius: 28px; padding: 14px 8px 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .set .name { font-weight: 800; font-size: 18px; }
+  .set .icon44 { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .set.off { background: var(--card); border-style: dashed; border-color: var(--textSoft); border-width: 2px; }
+  .mini { min-height: 44px; padding: 0 14px; font-size: 16px; }
+
+  /* The confirmation over the phrase sets. */
+  .shade { position: absolute; inset: 0; background: rgba(29,27,46,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .dialog { background: var(--ground); border: 4px solid var(--card); border-radius: 32px; padding: 24px; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .dialog .q { font-weight: 800; font-size: 18px; line-height: 1.4; }
+  .dialog .row .btn { flex: 1; }
+  /* Tags: a row of chips to narrow the sets; the chosen one in the accent. */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { height: 40px; padding: 0 16px; border-radius: 20px; border: 2px solid var(--line); display: flex; align-items: center; font-size: 15px; color: var(--textSoft); background: transparent; }
+  .chip.on { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 5px; font-weight: 800; color: var(--text); }
+  .chip.add { border-style: dashed; gap: 4px; }
+  /* The tags of a set, small and quiet, under its size. */
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tags span { font-size: 12px; padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.7); color: var(--textSoft); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ground); border-top: 4px solid var(--card); border-radius: 32px 32px 0 0; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet .q { font-weight: 800; font-size: 18px; }
+  .input { height: 48px; border-radius: 24px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; display: flex; align-items: center; color: var(--textSoft); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div>
+    <div class="frame-title">フレーズ集：タグで絞り込む（すべて）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips callout"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
+      <div class="section">
+        <div class="label">入っているフレーズ集</div>
+        <div class="set" style="background: var(--sticker4)">
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ</span><div class="tags"><span>ビジネス</span><span>会議</span></div></div>
+          <span class="icon44" aria-label="会議のひとことのタグ" data-icon="tag" data-size="22" data-color="--textSoft"></span>
+          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker5)">
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span>ビジネス</span><span>日常</span></div></div>
+          <span class="icon44" data-icon="tag" data-size="22" data-color="--textSoft"></span>
+          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">上にタグの行。押したタグのフレーズ集だけが残る。カードには小さくタグを出し、タグのアイコン（44×44）で付け外しの画面を開く。</div>
+  </div>
+  <div>
+    <div class="frame-title">「会議」で絞り込んだところ</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips"><div class="chip">すべて</div><div class="chip">ビジネス</div><div class="chip on">会議</div><div class="chip">日常</div></div>
+      <div class="section">
+        <div class="label">入っているフレーズ集</div>
+        <div class="set" style="background: var(--sticker4)">
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ</span><div class="tags"><span>ビジネス</span><span>会議</span></div></div>
+          <span class="icon44" data-icon="tag" data-size="22" data-color="--textSoft"></span>
+          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="hint">「会議」のフレーズ集 1つ</div>
+      </div>
+    </div>
+    <div class="frame-note">タグは1つだけ選ぶ（もう一度押すか「すべて」で解除）。外したフレーズ集（足せるフレーズ集）も同じタグで絞る。</div>
+  </div>
+  <div>
+    <div class="frame-title">タグを付け外す</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
+      <div class="shade" style="align-items: flex-end; padding: 0;">
+        <div class="sheet">
+          <div class="q">「会議のひとこと」のタグ</div>
+          <div class="chips"><div class="chip on">ビジネス</div><div class="chip on">会議</div><div class="chip">日常</div><div class="chip add"><span data-icon="plus" data-size="16" data-color="--textSoft"></span>新しいタグ</div></div>
+          <div class="input">タグの名前（例：旅行）</div>
+          <div class="row"><div class="btn secondary" style="flex:1">やめる</div><div class="btn primary" style="flex:1">保存</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">押すたびに付く・外れる。「新しいタグ」で名前を入れて足す。どのフレーズ集にも付いていないタグは、上の行から消える。</div>
+  </div>
+</div>
+<script src="kit.js"></script>
+</body>
+</html>
