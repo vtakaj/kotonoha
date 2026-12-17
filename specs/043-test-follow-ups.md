@@ -1,7 +1,7 @@
 ---
 id: 043
 title: Test follow-ups, part 1 — stronger checks in the tests that specs 041 and 042 do not touch
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/043-test-follow-ups.md
 irreversible: []
 issues: [125, 129, 137, 143, 171]
