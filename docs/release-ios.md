@@ -1,6 +1,6 @@
 # Releasing the iOS app to TestFlight
 
-Run these steps by hand on a Mac with Xcode and the owner's Apple Developer account signed in to Xcode. The team ID is not kept in any file: put it in a shell variable.
+Run these steps by hand on a Mac with Xcode and the owner's Apple Developer account signed in to Xcode. The team ID is not kept in any file in the repository: put it in a shell variable.
 
 ```sh
 export TEAM_ID=...   # your Apple Developer team ID
@@ -8,32 +8,38 @@ export TEAM_ID=...   # your Apple Developer team ID
 
 1. Raise `ios.buildNumber` in `app.json` before each upload (App Store Connect rejects a build number it has already seen). Change `version` only for a new release version.
 
-2. Generate the iOS project:
+2. Generate the iOS project. Set a UTF-8 locale first so that CocoaPods does not stop on an encoding error:
 
    ```sh
+   export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
    npx expo prebuild -p ios --clean
    ```
 
-3. Archive the Release build:
+3. Archive the Release build without signing. A signed archive fails because Xcode cannot create a development profile (the team has no registered devices). Signing happens in the next step, with the distribution certificate.
 
    ```sh
    xcodebuild archive \
      -workspace ios/Hitokotome.xcworkspace \
      -scheme Hitokotome \
      -configuration Release \
+     -destination generic/platform=iOS \
      -archivePath build/Hitokotome.xcarchive \
-     -allowProvisioningUpdates \
-     DEVELOPMENT_TEAM="$TEAM_ID"
+     CODE_SIGNING_ALLOWED=NO
    ```
 
-4. Export the archive and upload it to App Store Connect:
+4. Make a temporary copy of the export options with the team ID added, then export the archive and upload it to App Store Connect. An unsigned archive carries no team, so without the team ID the export fails with "No Team Found in Archive". Keep the copy outside the repository, in `$TMPDIR`.
 
    ```sh
+   OPTS="$TMPDIR/ios-export-options.plist"
+   cp release/ios-export-options.plist "$OPTS"
+   /usr/libexec/PlistBuddy -c "Add :teamID string $TEAM_ID" "$OPTS"
    xcodebuild -exportArchive \
      -archivePath build/Hitokotome.xcarchive \
-     -exportOptionsPlist release/ios-export-options.plist \
+     -exportOptionsPlist "$OPTS" \
      -exportPath build/export \
      -allowProvisioningUpdates
    ```
+
+   The upload is done when the output ends with `Uploaded Hitokotome` and `** EXPORT SUCCEEDED **`. If `build/Hitokotome.xcarchive` is left from an earlier run, delete it first or archive under another name.
 
 5. When App Store Connect finishes processing, the build appears in TestFlight. No export compliance question is asked, because `ios.config.usesNonExemptEncryption` is `false`.
