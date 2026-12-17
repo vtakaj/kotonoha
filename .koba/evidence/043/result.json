@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-17T12:38:40.575Z",
-  "duration_ms": 6413,
+  "started_at": "2026-12-17T12:40:31.353Z",
+  "duration_ms": 18921,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/043-test-follow-ups",
-  "head": "a9d8134b7fcda677d467ae1eb610a0ac05aaa34d",
+  "head": "75a2cc2c395599879239337760ef66c1b49f1d83",
   "uncommitted": [],
   "changed_files": [
     "CLAUDE.md",
