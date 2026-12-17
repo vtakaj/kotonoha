@@ -6,10 +6,11 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
+import PhraseSets from './PhraseSets';
 import Practice from './Practice';
 import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import Settings from './Settings';
-import { DEFAULT_DELAY_MS, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase } from './storage';
+import { DEFAULT_DELAY_MS, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
@@ -95,19 +96,57 @@ export default function App() {
     }
   };
 
+  // The phrase sets screen (spec 041), opened from the settings screen.
+  const [sets, setSets] = useState<PhraseSetInfo[]>([]);
+  const [setsOpen, setSetsOpen] = useState(false);
+  const [removeDialog, setRemoveDialog] = useState<{ id: string; count: number } | null>(null);
+  const [setsMessage, setSetsMessage] = useState('');
+  const setsBusy = useRef(false);
+
   const reloadId = useRef(0);
 
   const reload = useCallback(async () => {
     // Only the latest read is shown, so an older read that finishes later cannot hide a result saved in between.
     const id = ++reloadId.current;
     const g = await getGateway();
-    const [p, a, c] = await Promise.all([g.phrases.list(), g.attempts.list(), g.chunkPhrases()]);
+    const [p, a, c, s] = await Promise.all([g.phrases.list(), g.attempts.list(), g.chunkPhrases(), g.phraseSets.list()]);
     if (id !== reloadId.current) return;
+    setSets(s);
     setPhrases(p);
     setAttempts(a);
     setChunkEntries(c);
     setLoaded(true);
   }, []);
+
+  const askRemove = async (id: string) => {
+    try {
+      const g = await getGateway();
+      setRemoveDialog({ id, count: await g.phraseSets.count(id) });
+    } catch {
+      setSetsMessage('外せませんでした');
+    }
+  };
+
+  // A second press before the first finishes does nothing. The sets are read again whatever the outcome.
+  const changeSet = async (run: (g: Gateway) => Promise<void>, failure: string) => {
+    if (setsBusy.current) return;
+    setsBusy.current = true;
+    try {
+      const g = await getGateway();
+      await run(g);
+      setSetsMessage('');
+    } catch {
+      setSetsMessage(failure);
+    }
+    setRemoveDialog(null);
+    try {
+      await reload();
+    } catch {
+      // The screen keeps what it showed.
+    } finally {
+      setsBusy.current = false;
+    }
+  };
 
   useEffect(() => {
     // Initial load from the device; the state is set when the read finishes, not during the effect.
@@ -254,6 +293,11 @@ export default function App() {
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
+      if (setsOpen) {
+        if (removeDialog) setRemoveDialog(null);
+        else setSetsOpen(false);
+        return true;
+      }
       if (settingsOpen) {
         setSettingsOpen(false);
         return true;
@@ -282,7 +326,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [setsOpen, removeDialog, settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -466,6 +510,27 @@ export default function App() {
     );
   }
 
+  if (settingsOpen && setsOpen) {
+    return (
+      <View style={styles.container}>
+        <PhraseSets
+          sets={sets}
+          dialog={removeDialog}
+          message={setsMessage}
+          onBack={() => setSetsOpen(false)}
+          onAskRemove={(id) => void askRemove(id)}
+          onCancel={() => setRemoveDialog(null)}
+          onRemove={() => {
+            const id = removeDialog?.id;
+            if (id) void changeSet((g) => g.phraseSets.remove(id), '外せませんでした');
+          }}
+          onAdd={(id) => void changeSet((g) => g.phraseSets.add(id), '足せませんでした')}
+        />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   if (settingsOpen) {
     return (
       <View style={styles.container}>
@@ -474,6 +539,11 @@ export default function App() {
           saveFailed={delaySaveFailed}
           onChoose={(ms) => void chooseDelay(ms)}
           onBack={() => setSettingsOpen(false)}
+          setCount={sets.filter((s) => s.in).length}
+          onOpenSets={() => {
+            setSetsMessage('');
+            setSetsOpen(true);
+          }}
         />
         <StatusBar style="dark" />
       </View>

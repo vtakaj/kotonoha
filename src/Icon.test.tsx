@@ -111,6 +111,28 @@ test('gear and back', async () => {
   expect(back.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
 });
 
+test('chevron and trash', async () => {
+  await render(<Icon name="chevron" color="#123456" size={22} />);
+  expectSvg('chevron', 22);
+  const chevron = drawing('chevron');
+  expect(chevron.some((p) => p.d === 'M9 5l7 7-7 7')).toBe(true);
+  expect(chevron.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
+  expect(chevron.filter((p) => p.strokeWidth === 2.4).length).toBeGreaterThan(0);
+  expect(chevron.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
+  expect(chevron.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+  await screen.unmount();
+
+  await render(<Icon name="trash" color="#123456" size={22} />);
+  expectSvg('trash', 22);
+  const trash = drawing('trash');
+  const ds = trash.map((p) => p.d);
+  for (const d of ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5M14 11v5']) expect(ds).toContain(d);
+  expect(trash.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
+  expect(trash.filter((p) => p.strokeWidth === 2).length).toBeGreaterThan(0);
+  expect(trash.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
+  expect(trash.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+});
+
 test('the default colour is the palette text', async () => {
   await render(<Icon name="pencil" />);
   expect(drawing('pencil').some((p) => p.stroke === palette.text)).toBe(true);

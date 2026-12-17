@@ -1,7 +1,7 @@
 ---
 id: 041
 title: The phrase sets screen — see the sets in the app, take one out, put it back
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/041-phrase-sets-screen.md
 irreversible: [taking a set out deletes its phrases and their attempts; putting it back adds the phrases anew with no attempts]
 issues: [162]

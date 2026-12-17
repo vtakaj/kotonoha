@@ -2185,3 +2185,347 @@ test('the look of the choices', async () => {
   expectText('答えが出るまでの時間', 'text', 'heavy');
   expectText('日本語が出てから、英語が流れはじめるまで。', 'textSoft', 'body');
 });
+
+// ---- Spec 041: the phrase sets screen ----
+
+// The sets go to the real repository unless a test puts something in front of a call; the calls are counted.
+let mockSetsRemoveCalls: string[] = [];
+let mockSetsAddCalls: string[] = [];
+let mockBeforeSetsRemove: (() => Promise<void>) | null = null;
+let mockBeforeSetsAdd: (() => Promise<void>) | null = null;
+jest.mock('./storage/phraseSetRepository', () => {
+  const actual = jest.requireActual('./storage/phraseSetRepository');
+  return {
+    ...actual,
+    phraseSetRepository: (db: unknown) => {
+      const repo = actual.phraseSetRepository(db);
+      return {
+        ...repo,
+        remove: async (id: string) => {
+          mockSetsRemoveCalls.push(id);
+          if (mockBeforeSetsRemove) await mockBeforeSetsRemove();
+          return repo.remove(id);
+        },
+        add: async (id: string) => {
+          mockSetsAddCalls.push(id);
+          if (mockBeforeSetsAdd) await mockBeforeSetsAdd();
+          return repo.add(id);
+        },
+      };
+    },
+  };
+});
+
+afterEach(() => {
+  mockSetsRemoveCalls = [];
+  mockSetsAddCalls = [];
+  mockBeforeSetsRemove = null;
+  mockBeforeSetsAdd = null;
+});
+
+// A database as a first launch makes it (both sets in), shared with the test.
+async function preparedDatabase() {
+  const { db, spy } = await sharedDatabase();
+  // The test database is migrated already, so prepareDatabase would add nothing; put the sets in as it does.
+  const sets = require('./storage/phraseSets');
+  await sets.addChunkSet(db, require('./phraseSets/chunkSet').CHUNK_SET);
+  await sets.addPhraseSet(db, require('./phraseSets/defaultSet').DEFAULT_SET);
+  return { db, spy };
+}
+
+const DEFAULT_FIRST = require('./phraseSets/defaultSet').DEFAULT_SET.phrases[0].native as string;
+const openSets = async () => {
+  await openSettings();
+  await fireEvent.press(screen.getByTestId('phrase-sets-row'));
+};
+const setCount = async (db: { getAllAsync: (s: string, p: (string | number)[]) => Promise<unknown[]> }, setId: string) =>
+  ((await db.getAllAsync('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [setId])) as { n: number }[])[0].n;
+
+// Every element of the tree whose flattened style has these values.
+function findStyled(match: Record<string, unknown>) {
+  const out: Record<string, unknown>[] = [];
+  const walk = (n: unknown) => {
+    if (!n || typeof n === 'string') return;
+    const node = n as { props?: { style?: unknown }; children?: unknown[] | null };
+    if (node.props) {
+      const s = styleOf({ props: node.props });
+      if (Object.entries(match).every(([k, v]) => s[k] === v)) out.push(s);
+    }
+    node.children?.forEach(walk);
+  };
+  [screen.toJSON()].flat().forEach(walk);
+  return out;
+}
+
+describe('the phrase sets screen', () => {
+  let handlers: (() => boolean | null | undefined)[] = [];
+  let spyBack: jest.SpyInstance;
+  beforeEach(() => {
+    handlers = [];
+    spyBack = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return {
+        remove: () => {
+          handlers = handlers.filter((x) => x !== h);
+        },
+      };
+    }) as never);
+  });
+  afterEach(() => spyBack.mockRestore());
+  async function pressBack(): Promise<boolean> {
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    return handled;
+  }
+
+  test('the phrase sets row', async () => {
+    const { db, spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSettings();
+
+    const label = screen.getByText('フレーズ');
+    expect(styleOf(label)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
+    const row = screen.getByTestId('phrase-sets-row');
+    expect(row.props.accessibilityRole).toBe('button');
+    expect(row.props.accessibilityLabel).toBe('フレーズ集');
+    expect(screen.getByRole('button', { name: 'フレーズ集' })).toBe(row);
+    expect(styleOf(row)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, minHeight: 64 });
+    const order = treeOrder();
+    expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('フレーズ'));
+    expect(order.indexOf('フレーズ')).toBeLessThan(order.indexOf('#phrase-sets-row'));
+    expect(styleOf(within(row).getByText('フレーズ集')).fontSize).toBe(18);
+    expect(styleOf(within(row).getByText('2つ'))).toMatchObject(type.soft);
+    const chevron = within(row).getByTestId('icon-chevron', { includeHiddenElements: true });
+    expect(chevron.props.width).toBe(22);
+    expect(propsUnder('icon-chevron').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+
+    await fireEvent.press(row);
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(screen.queryByText('答えが出るまでの時間')).toBeNull();
+
+    // With one set out the row says 1つ.
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByText('1つ')).toBeTruthy();
+    expect(await setCount(db, 'default')).toBe(0);
+    spy.mockRestore();
+  });
+
+  test('back from the phrase sets', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+    const back = screen.getByTestId('back-button');
+    expect(back.props.accessibilityRole).toBe('button');
+    expect(back.props.accessibilityLabel).toBe('戻る');
+    await fireEvent.press(back);
+    expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
+    expect(screen.getByTestId('phrase-sets-row')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('phrase-sets-row'));
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
+    expect(screen.queryByTestId('set-default')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the sets in the app', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+
+    const hint = '自分で足したフレーズは、フレーズ集には入らず一覧に残ります。';
+    expect(styleOf(screen.getByText('入っているフレーズ集'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
+    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
+    expect(styleOf(screen.getByText(hint))).toMatchObject(type.soft);
+    for (const [id, name, size, colour] of [
+      ['default', '会議のひとこと', '30フレーズ', palette.sticker4],
+      ['chunks-1', '型で言う', '20の型・40フレーズ', palette.sticker5],
+    ] as const) {
+      const card = screen.getByTestId(`set-${id}`);
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
+      expect(styleOf(within(card).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
+      expect(styleOf(within(card).getByText(size))).toMatchObject({ ...type.soft, fontSize: 14 });
+      const remove = within(card).getByTestId(`remove-${id}`);
+      expect(remove.props.accessibilityRole).toBe('button');
+      expect(remove.props.accessibilityLabel).toBe(`${name}を外す`);
+      expect(styleOf(remove)).toMatchObject({ width: 44, height: 44 });
+      expect(within(remove).getByTestId('icon-trash', { includeHiddenElements: true }).props.width).toBe(22);
+    }
+    expect(propsUnder('icon-trash').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+    const order = treeOrder();
+    expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#set-chunks-1'));
+    expect(order.indexOf('入っているフレーズ集')).toBeLessThan(order.indexOf('#set-default'));
+    expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf(hint));
+    expect(screen.queryByText('ありません')).toBeNull();
+
+    // The hint also shows with one set out.
+    await fireEvent.press(screen.getByTestId('remove-chunks-1'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
+    expect(screen.getByText(hint)).toBeTruthy();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('taking a set out', async () => {
+    const { db, spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    const dialog = screen.getByTestId('remove-dialog');
+    expect(within(dialog).getByText('「会議のひとこと」を外しますか？')).toBeTruthy();
+    expect(styleOf(within(dialog).getByText('「会議のひとこと」を外しますか？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
+    const body = within(dialog).getByText('30のフレーズが一覧から消えます。言えた回数も消えます。あとで足し直せますが、回数は戻りません。');
+    expect(styleOf(body)).toMatchObject(type.soft);
+    expect(findStyled({ backgroundColor: palette.text, opacity: 0.45 }).length).toBeGreaterThan(0);
+    expectButton('やめる', 'secondary');
+    expectButton('外す', 'primary');
+    const order = treeOrder();
+    expect(order.indexOf('やめる')).toBeLessThan(order.indexOf('外す'));
+
+    // The back key closes the dialog; nothing is deleted.
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(await setCount(db, 'default')).toBe(30);
+
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('やめる'));
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+    expect(await setCount(db, 'default')).toBe(30);
+    expect(mockSetsRemoveCalls).toEqual([]);
+
+    // Two presses before the first finishes remove once.
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await pressTwice(screen.getByText('外す'));
+    await act(async () => {});
+    expect(mockSetsRemoveCalls).toEqual(['default']);
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+    expect(await setCount(db, 'default')).toBe(0);
+    expect(await setCount(db, 'chunks-1')).toBe(40);
+    expect(screen.queryByTestId('remove-default')).toBeNull();
+    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
+    const out = screen.getByTestId('set-default');
+    expect(within(out).getByTestId('add-default')).toBeTruthy();
+    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.queryByText(DEFAULT_FIRST)).toBeNull();
+    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('putting a set back', async () => {
+    const { db, spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+
+    const card = screen.getByTestId('set-default');
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: 28 });
+    expect(within(card).getByText('会議のひとこと')).toBeTruthy();
+    expect(within(card).getByText('30フレーズ')).toBeTruthy();
+    const add = within(card).getByTestId('add-default');
+    expect(add.props.accessibilityRole).toBe('button');
+    expect(add.props.accessibilityLabel).toBe('会議のひとことを足す');
+    expect(styleOf(add)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.raisedEdge, height: 44 });
+    expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(add).getByText('足す')).toBeTruthy();
+
+    await pressTwice(add);
+    await act(async () => {});
+    expect(mockSetsAddCalls).toEqual(['default']);
+    expect(await setCount(db, 'default')).toBe(30);
+    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
+    expect(screen.getByTestId('remove-default')).toBeTruthy();
+    expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
+
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(await screen.findByText(DEFAULT_FIRST)).toBeTruthy();
+    expect(screen.getAllByTestId('leaf-pale').length).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
+
+  test('a failed change of sets', async () => {
+    const { db, spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+
+    mockBeforeSetsRemove = async () => {
+      throw new Error('disk full');
+    };
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    expect(await screen.findByText('外せませんでした')).toBeTruthy();
+    expect(styleOf(screen.getByText('外せませんでした'))).toMatchObject(type.soft);
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+    expect(screen.getByTestId('remove-default')).toBeTruthy();
+    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
+    expect(await setCount(db, 'default')).toBe(30);
+    const order = treeOrder();
+    expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf('外せませんでした'));
+
+    // A later change that succeeds clears the message.
+    mockBeforeSetsRemove = null;
+    await fireEvent.press(screen.getByTestId('remove-default'));
+    await fireEvent.press(screen.getByText('外す'));
+    await act(async () => {});
+    expect(screen.queryByText('外せませんでした')).toBeNull();
+
+    mockBeforeSetsAdd = async () => {
+      throw new Error('disk full');
+    };
+    await fireEvent.press(screen.getByTestId('add-default'));
+    expect(await screen.findByText('足せませんでした')).toBeTruthy();
+    expect(styleOf(screen.getByText('足せませんでした'))).toMatchObject(type.soft);
+    expect(screen.getByTestId('add-default')).toBeTruthy();
+    expect(screen.queryByTestId('remove-default')).toBeNull();
+    expect(await setCount(db, 'default')).toBe(0);
+    spy.mockRestore();
+  });
+
+  test('no set in', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
+    for (const id of ['default', 'chunks-1']) {
+      await fireEvent.press(screen.getByTestId(`remove-${id}`));
+      await fireEvent.press(screen.getByText('外す'));
+      await act(async () => {});
+    }
+    const none = screen.getByText('ありません');
+    expect(styleOf(none)).toMatchObject(type.soft);
+    const order = treeOrder();
+    expect(order.indexOf('入っているフレーズ集')).toBeLessThan(order.indexOf('ありません'));
+    expect(order.indexOf('ありません')).toBeLessThan(order.indexOf('足せるフレーズ集'));
+    expect(screen.getByText('自分で足したフレーズは、フレーズ集には入らず一覧に残ります。')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
+    spy.mockRestore();
+  });
+});
