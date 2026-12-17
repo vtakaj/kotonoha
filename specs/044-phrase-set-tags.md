@@ -1,7 +1,7 @@
 ---
 id: 044
 title: Tags on phrase sets — narrow the sets by a tag, and tag a set
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/044-phrase-set-tags.md
 irreversible: [database schema version 5 adds a table `set_tags`; a database brought to version 5 is not opened by an older build]
 issues: [178]
