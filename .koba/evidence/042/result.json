@@ -1,0 +1,33 @@
+{
+  "spec": "042",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-17T13:02:49.455Z",
+  "duration_ms": 15405,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/042-app-name-hitokotome",
+  "head": "32572d981c5000c13a9c7deb3e56767ab6b2f7f6",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "docs/release-ios.ja.md",
+    "docs/release-ios.md",
+    "e2e/smoke.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  }
+}

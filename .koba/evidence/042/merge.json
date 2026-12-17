@@ -1,0 +1,28 @@
+{
+  "spec": "042",
+  "branch": "koba/042-app-name-hitokotome",
+  "at": "2026-12-17T13:03:05.060Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator",
+    "the home screen with 「Hitokotome」 in the header and the name under the app icon on the iPhone home screen (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

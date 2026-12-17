@@ -556,7 +556,7 @@ export default function App() {
         <View style={styles.brand}>
           <Leaf state="turned" size={30} decorative />
           <Text accessibilityRole="header" style={styles.appName}>
-            kotonoha
+            Hitokotome
           </Text>
           <Pressable
             testID="settings-button"

@@ -3,7 +3,7 @@ appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
-- assertVisible: 'kotonoha'
+- assertVisible: 'Hitokotome'
 - assertNotVisible: '言えるまで、口に出す。'
 - assertVisible: 'フレーズを足す'
 - takeScreenshot: smoke-top

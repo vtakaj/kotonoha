@@ -1,7 +1,7 @@
 ---
 id: 042
 title: The app is called Hitokotome — the name under the icon and in the header
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/042-app-name-hitokotome.md
 irreversible: []
 issues: [160]

@@ -204,7 +204,7 @@ test('a new install shows the default set', async () => {
 
 test('the top screen shows the app name and the tagline', async () => {
   await render(<App />);
-  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
   expect(screen.queryByText('覚えたいフレーズを、そらで言えるまで。')).toBeNull();
 });
@@ -314,7 +314,7 @@ test('the registration screen', async () => {
   const order = treeOrder();
   expect(order.indexOf('母国語')).toBeLessThan(order.indexOf('#native-input'));
   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
-  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
   expect(screen.queryByRole('button', { name: 'フレーズを足す' })).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
@@ -402,7 +402,7 @@ test('the registration screen starts clean', async () => {
   await screen.findByText('両方の欄を入力してください');
   await fireEvent.changeText(screen.getByTestId('native-input'), 'draft');
   await fireEvent.press(screen.getByText('閉じる'));
-  expect(screen.getByText('kotonoha')).toBeTruthy();
+  expect(screen.getByText('Hitokotome')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('フレーズを足す'));
   expect(screen.getByTestId('native-input').props.value).toBe('');
   expect(screen.getByTestId('target-input').props.value).toBe('');
@@ -455,11 +455,11 @@ async function startPractice() {
 
 test('the title is hidden during practice', async () => {
   await startPractice();
-  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
   await fireEvent.press(screen.getByLabelText('やめる'));
   expect(await screen.findByText('練習する')).toBeTruthy();
-  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
 });
 
@@ -720,7 +720,7 @@ test('the paste screen', async () => {
   expect(order.indexOf('#paste-input')).toBeLessThan(order.indexOf('読み取る'));
   expect(screen.queryByTestId('native-input')).toBeNull();
   expect(screen.queryByTestId('target-input')).toBeNull();
-  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
 });
@@ -799,7 +799,7 @@ test('the pairs are registered in pasted order', async () => {
   expect(await screen.findByText('That helps.')).toBeTruthy();
   expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
   expect(screen.getAllByTestId('leaf-pale')).toHaveLength(3);
-  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('足しました')).toBeNull();
 });
 
@@ -904,8 +904,8 @@ test('the top screen has the new look', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   expect(rootBackground()).toBe(palette.ground);
-  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
-  expectText('kotonoha', 'text', 'heavy');
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+  expectText('Hitokotome', 'text', 'heavy');
   // One decorative leaf, drawn as 色づいた; it is hidden from accessibility.
   const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
@@ -922,16 +922,16 @@ test('the top screen has the new look', async () => {
 test('the header is small and centred', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  const row = screen.getByText('kotonoha').parent!;
+  const row = screen.getByText('Hitokotome').parent!;
   const rowStyle = styleOf(row);
   expect(rowStyle.flexDirection).toBe('row');
   expect(rowStyle.justifyContent).toBe('center');
   expect(rowStyle.gap).toBe(8);
   const mark = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })[0];
   expect(Number(mark.props.width)).toBe(30);
-  const name = styleOf(screen.getByText('kotonoha'));
+  const name = styleOf(screen.getByText('Hitokotome'));
   expect(name.fontSize).toBe(24);
-  expectText('kotonoha', 'text', 'heavy');
+  expectText('Hitokotome', 'text', 'heavy');
 });
 
 test('a phrase is a card', async () => {
@@ -1035,7 +1035,7 @@ test('every text has a palette colour and the typeface', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
   expectEveryTextThemed();
-  expectText('kotonoha', 'text', 'heavy');
+  expectText('Hitokotome', 'text', 'heavy');
   expectText('最初の1枚から。', 'textSoft', 'body');
 
   // The top screen with phrases.
@@ -1691,7 +1691,7 @@ describe('the system back on Android', () => {
 
   const expectList = () => {
     expect(screen.getByLabelText('フレーズを足す')).toBeTruthy();
-    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   };
 
   test('back on フレーズを足す shows the list', async () => {
@@ -1848,12 +1848,12 @@ test('pattern practice starts from the home screen', async () => {
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
   expect(within(screen.getByTestId('pattern-card')).getByText("Once we know ~, I'll ~")).toBeTruthy();
   expect(screen.getByText('残り 10')).toBeTruthy();
-  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('Hitokotome')).toBeNull();
 
   await fireEvent.press(screen.getByLabelText('やめる'));
   expect(await screen.findByText('練習する')).toBeTruthy();
   expect(screen.getByText('型の練習')).toBeTruthy();
-  expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   spy.mockRestore();
 });
 
@@ -1934,7 +1934,7 @@ const deferredPromise = () => {
 test('the gear opens the settings', async () => {
   await render(<App />);
   await screen.findByText('最初の1枚から。');
-  const row = screen.getByText('kotonoha').parent!;
+  const row = screen.getByText('Hitokotome').parent!;
   expect(styleOf(row).justifyContent).toBe('center');
   const gear = within(row).getByTestId('settings-button');
   expect(gear.props.accessibilityRole).toBe('button');
@@ -2010,7 +2010,7 @@ test('the settings screen', async () => {
 
   expect(screen.queryByTestId('phrase-card')).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
-  expect(screen.queryByText('kotonoha')).toBeNull();
+  expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByTestId('settings-button')).toBeNull();
   expect(screen.queryByText('保存できませんでした')).toBeNull();
 });
@@ -2047,14 +2047,14 @@ test('back from the settings', async () => {
     expect(screen.getByTestId('back-button')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('back-button'));
     expect(screen.queryByTestId('back-button')).toBeNull();
-    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     expect(screen.getByText('Good morning')).toBeTruthy();
     expect(screen.getByText('練習する')).toBeTruthy();
 
     await openSettings();
     expect(await pressBack()).toBe(true);
     expect(screen.queryByTestId('back-button')).toBeNull();
-    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     expect(screen.getByText('Good morning')).toBeTruthy();
     // On the list the key is left to the system.
     expect(await pressBack()).toBe(false);
@@ -2430,7 +2430,7 @@ describe('the phrase sets screen', () => {
     await fireEvent.press(screen.getByTestId('back-button'));
     await fireEvent.press(screen.getByTestId('back-button'));
     expect(screen.queryByText(DEFAULT_FIRST)).toBeNull();
-    expect(screen.getByRole('header', { name: 'kotonoha' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -2528,4 +2528,35 @@ describe('the phrase sets screen', () => {
     expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
     spy.mockRestore();
   });
+});
+
+test('no screen shows kotonoha', async () => {
+  const noOldName = () => expect(screen.queryByText('kotonoha')).toBeNull();
+  await onePhrase();
+  noOldName();
+  // Settings and the phrase sets.
+  await openSets();
+  noOldName();
+  await fireEvent.press(screen.getByTestId('back-button'));
+  await fireEvent.press(screen.getByTestId('back-button'));
+  // Registering and pasting.
+  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  noOldName();
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  noOldName();
+  await readText('こんにちは\nHello');
+  noOldName();
+  await fireEvent.press(screen.getByText('閉じる'));
+  // Editing.
+  await screen.findByText('Good morning');
+  await fireEvent.press(fixButtonOf(0));
+  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+  noOldName();
+  await fireEvent.press(screen.getByText('閉じる'));
+  // Practice.
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await fireEvent.press(screen.getByText('練習する'));
+  await reveal();
+  noOldName();
 });
