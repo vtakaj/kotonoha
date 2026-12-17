@@ -72,16 +72,20 @@ describe('app.json', () => {
   });
 
   it('the icon images are the prepared ones', () => {
-    for (const name of [
+    const names = [
       'icon.png',
       'android-icon-foreground.png',
       'android-icon-monochrome.png',
       'splash-icon.png',
-    ]) {
-      const actual = readFileSync(join(root, 'assets', name));
-      const prepared = readFileSync(join(root, 'specs/assets/039', name));
-      expect(actual.equals(prepared)).toBe(true);
-    }
+    ];
+    // One list, so that a failure names the image that differs.
+    const result = names.map((name) => ({
+      name,
+      equal: readFileSync(join(root, 'assets', name)).equals(
+        readFileSync(join(root, 'specs/assets/039', name)),
+      ),
+    }));
+    expect(result).toEqual(names.map((name) => ({ name, equal: true })));
   });
 
   it('the icons point at the images in assets', () => {

@@ -8,21 +8,9 @@ import { migrate, SCHEMA_VERSION, type Database } from './database';
 import { phraseRepository } from './phraseRepository';
 import { addChunkSet, addPhraseSet, prepareDatabase } from './phraseSets';
 
-function wrap(raw: DatabaseSync): Database {
-  return {
-    async execAsync(sql) {
-      raw.exec(sql);
-    },
-    async runAsync(sql, params) {
-      return raw.prepare(sql).run(...params);
-    },
-    async getAllAsync<T>(sql: string, params: (string | number)[]) {
-      return raw.prepare(sql).all(...params) as T[];
-    },
-  };
-}
+import { wrapDatabase } from './testDatabase';
 
-const emptyDatabase = () => wrap(new DatabaseSync(':memory:'));
+const emptyDatabase = () => wrapDatabase(new DatabaseSync(':memory:'));
 // A new database gets both sets (specs 032 and 034).
 const BOTH_SETS = DEFAULT_SET.phrases.length + CHUNK_SET.chunks.flatMap((c) => c.phrases).length;
 
@@ -150,10 +138,16 @@ describe('database', () => {
     const v1 = await version1Database(true);
     await prepareDatabase(v1);
     expect(await version(v1)).toBe(4);
-    const v1Rows = await rows(v1);
+    const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
+      'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+      [],
+    );
     expect(v1Rows).toHaveLength(42);
-    expect(v1Rows.slice(0, 2).map((r) => r.id)).toEqual(['p1', 'p2']);
-    expect(v1Rows.slice(2).every((r) => r.setId === 'chunks-1')).toBe(true);
+    expect(v1Rows.slice(0, 2)).toEqual([
+      { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: null, chunkId: null },
+      { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
+    ]);
+    expect(v1Rows.slice(2).every((r) => r.setId === 'chunks-1' && r.chunkId !== null)).toBe(true);
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
@@ -261,10 +255,30 @@ describe('database', () => {
     expect(await rows(db)).toHaveLength(70);
 
     const repo = phraseRepository(db);
-    const chunkIds = new Set((await chunkPhrases(db)).map((e) => e.phrase.id));
-    for (const id of chunkIds) await repo.remove(id);
+    const chunkRows = await db.getAllAsync<{ id: string }>("SELECT id FROM phrases WHERE setId = 'chunks-1'", []);
+    expect(chunkRows).toHaveLength(40);
+    for (const { id } of chunkRows) await repo.remove(id);
     await prepareDatabase(db);
     expect(await rows(db)).toHaveLength(30);
+  });
+
+  it('a database at the current version is not changed', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    const snapshot = async () => {
+      const schema = await db.getAllAsync<{ name: string; sql: string | null }>(
+        'SELECT name, sql FROM sqlite_master ORDER BY name',
+        [],
+      );
+      const tables = schema.filter((s) => s.sql !== null && /^CREATE TABLE/i.test(s.sql)).map((s) => s.name);
+      const data: Record<string, unknown[]> = {};
+      for (const t of tables) data[t] = await db.getAllAsync(`SELECT * FROM "${t}" ORDER BY rowid`, []);
+      return { schema, data };
+    };
+    const before = await snapshot();
+    expect(before.schema.length).toBeGreaterThan(0);
+    expect(await migrate(db)).toEqual({ created: false });
+    expect(await snapshot()).toEqual(before);
   });
 
   it('adding the chunk set is all or none', async () => {

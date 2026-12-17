@@ -202,6 +202,11 @@ test('the patterns of a practice', () => {
   const tied = entriesOf([7, 2, 5]);
   expect(chunkIds(selectPatterns(tied, []))).toEqual([CHUNKS[2].id, CHUNKS[5].id, CHUNKS[7].id]);
 
+  // The phrases of a pattern follow the order of its entries.
+  const reversed = entriesOf([0, 1]).map((e, i, list) => (i < 2 ? list[1 - i] : e));
+  expect(reversed.slice(0, 2).map((e) => e.phrase.id)).toEqual([idOf(0, 1), idOf(0, 0)]);
+  expect(ids(selectPatterns(reversed, [])[0].phrases)).toEqual([idOf(0, 1), idOf(0, 0)]);
+
   // A pattern with one phrase left is returned with that one phrase.
   const one = entriesOf([0, 1]).filter((e) => e.phrase.id !== idOf(0, 0));
   const left = selectPatterns(one, []);
