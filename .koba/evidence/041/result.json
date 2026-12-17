@@ -1,0 +1,43 @@
+{
+  "spec": "041",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-17T12:35:31.508Z",
+  "duration_ms": 6759,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/041-phrase-sets-screen",
+  "head": "648bb719b5523a7da9eeb5c825e940f201b733ff",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/PhraseSets.tsx",
+    "src/Settings.tsx",
+    "src/storage/index.ts",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/storage/phraseSetRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

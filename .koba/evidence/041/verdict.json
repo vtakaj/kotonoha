@@ -1,0 +1,11 @@
+{
+  "spec": "041",
+  "verdict": "pass",
+  "head": "648bb719b5523a7da9eeb5c825e940f201b733ff",
+  "at": "2026-12-17T12:37:38Z",
+  "follow_ups": [
+    "In `src/App.test.tsx` \"putting a set back\" (AC-8), check the pale leaf on a `default` phrase itself (for example the card of `DEFAULT_FIRST`), not any `leaf-pale` on the list.",
+    "In `src/Icon.test.tsx` \"chevron and trash\" (AC-4), check that every path has the stroke and width, and that there are exactly the listed paths, instead of \"at least one\".",
+    "In `src/App.test.tsx` \"taking a set out\" (AC-7), check that the shade comes before `remove-dialog` in the tree and is absolutely positioned over the screen."
+  ]
+}
