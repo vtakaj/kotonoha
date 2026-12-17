@@ -18,10 +18,10 @@ export TEAM_ID=...   # your Apple Developer team ID
 
    ```sh
    xcodebuild archive \
-     -workspace ios/kotonoha.xcworkspace \
-     -scheme kotonoha \
+     -workspace ios/Hitokotome.xcworkspace \
+     -scheme Hitokotome \
      -configuration Release \
-     -archivePath build/kotonoha.xcarchive \
+     -archivePath build/Hitokotome.xcarchive \
      -allowProvisioningUpdates \
      DEVELOPMENT_TEAM="$TEAM_ID"
    ```
@@ -30,7 +30,7 @@ export TEAM_ID=...   # your Apple Developer team ID
 
    ```sh
    xcodebuild -exportArchive \
-     -archivePath build/kotonoha.xcarchive \
+     -archivePath build/Hitokotome.xcarchive \
      -exportOptionsPlist release/ios-export-options.plist \
      -exportPath build/export \
      -allowProvisioningUpdates

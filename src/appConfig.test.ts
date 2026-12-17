@@ -25,6 +25,13 @@ describe('app.json', () => {
     for (const file of FONT_FILES) expect(existsSync(join(root, file))).toBe(true);
   });
 
+  it('the app is called Hitokotome', () => {
+    expect(expo.name).toBe('Hitokotome');
+    expect(expo.slug).toBe('kotonoha');
+    expect(expo.ios.bundleIdentifier).toBe('com.vtakaj.kotonoha');
+    expect(expo.android.package).toBe('com.vtakaj.kotonoha');
+  });
+
   it('the font package is M PLUS Rounded 1c and not Zen Maru Gothic', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.dependencies['@expo-google-fonts/m-plus-rounded-1c']).toMatch(/^\^?0\.4\.4$/);
