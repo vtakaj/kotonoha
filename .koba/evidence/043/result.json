@@ -1,0 +1,44 @@
+{
+  "spec": "043",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-17T12:40:31.353Z",
+  "duration_ms": 18921,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/043-test-follow-ups",
+  "head": "75a2cc2c395599879239337760ef66c1b49f1d83",
+  "uncommitted": [],
+  "changed_files": [
+    "CLAUDE.md",
+    "e2e/look.yaml",
+    "e2e/practice.yaml",
+    "src/Practice.test.tsx",
+    "src/appConfig.test.ts",
+    "src/practiceSelection.test.ts",
+    "src/speech.test.ts",
+    "src/storage/database.test.ts",
+    "src/storage/openDatabase.test.ts",
+    "src/storage/testDatabase.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

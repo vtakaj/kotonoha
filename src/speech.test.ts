@@ -108,9 +108,9 @@ test('another English voice is used when no en-US voice is installed', async () 
   expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: 'gb' }]);
 });
 
-test('no voice key when no English voice is installed or the list fails', async () => {
+test('no voice key when no English voice is installed', async () => {
   library.getAvailableVoicesAsync.mockImplementation(() => Promise.resolve([voice('ja', 'ja-JP')]));
-  speak('Thank you.', 'en');
+  expect(() => speak('Thank you.', 'en')).not.toThrow();
   await flush();
   expect(library.speak.mock.calls[0][0]).toBe('Thank you.');
   expect(library.speak.mock.calls[0][1]).toEqual({ language: 'en-US' });

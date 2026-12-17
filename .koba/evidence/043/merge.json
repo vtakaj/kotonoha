@@ -1,0 +1,34 @@
+{
+  "spec": "043",
+  "branch": "koba/043-test-follow-ups",
+  "at": "2026-12-17T12:40:50.574Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/openDatabase.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the two new rules for writing specs in CLAUDE.md (AC-12)"
+  ],
+  "via": "pull request"
+}

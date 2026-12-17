@@ -19,6 +19,8 @@ The requirements, and which version each belongs to, are in [docs/requirements.m
 - E2E is off the gate for now (decided by the owner on 2026-12-13): `koba-verify` and CI run lint, the type check and the unit tests only. A spec does not ask for an E2E flow or a screenshot; what a screen shows is checked in unit tests. The Maestro flows (`e2e/*.yaml`) stay and are run by hand against a Release build on an iOS simulator; a change that breaks one is not caught until someone runs them. Android is not verified yet
 - E2E screenshots are taken with `takeScreenshot: NAME` in a flow; a run by hand copies them to `build/evidence`
 - Maestro cannot advance time. Check time-dependent behavior in unit tests with Jest's fake timers; in E2E, check only that it happens, and do not assert on the exact moment
+- Writing specs: a pathspec for the unit tests is written `':(glob)src/**/*.test.ts*'`, because `'src/**/*.test.ts*'` misses the files directly under `src/` (issue #171)
+- Writing specs: a spec that changes a style or a behaviour that existing tests assert names every existing test it changes, so that none is left to fail by surprise (issue #174)
 
 ## Commands
 

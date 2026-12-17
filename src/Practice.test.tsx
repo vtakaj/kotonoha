@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
-import { expectButton, expectEveryTextThemed, expectText, propsUnder, styleOf } from './lookHelpers.testutil';
+import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
 import { speak, stopSpeaking } from './speech';
 import { fonts, palette } from './theme';
@@ -927,7 +927,14 @@ const expectIcon = (button: Parameters<typeof within>[0], name: string, colour: 
   const icon = within(button).getByTestId(`icon-${name}`, { includeHiddenElements: true });
   expect(icon.props.width).toBe(20);
   expect(icon.props.height).toBe(20);
-  expect(propsUnder(`icon-${name}`).map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(colour) });
+  const strokes: unknown[] = [];
+  const walk = (e: typeof icon | string) => {
+    if (typeof e === 'string') return;
+    strokes.push(e.props.stroke);
+    e.children.forEach(walk);
+  };
+  walk(icon);
+  expect(strokes).toContainEqual({ type: 0, payload: processColor(colour) });
 };
 const NATIVE_LOOK = { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
 const other = phraseOf('Thank you', 'm');
@@ -1133,13 +1140,24 @@ test('もう一度 starts the showing again', async () => {
   expect(barRuns()).toBe(2);
   expect(onMark).not.toHaveBeenCalled();
   expect(screen.getByText('残り 2')).toBeTruthy();
+  // Every step of the new showing, each with the moment 1 ms before it.
   await advance(1999);
   expect(kinds()).toEqual(hidden(4));
   await advance(1);
   expect(kinds()).toEqual(['fresh', 'hidden', 'hidden', 'hidden']);
-  await advance(240);
+  await advance(239);
+  expect(kinds()).toEqual(['fresh', 'hidden', 'hidden', 'hidden']);
+  await advance(1);
   expect(kinds()).toEqual(['shown', 'fresh', 'hidden', 'hidden']);
-  await advance(720);
+  await advance(239);
+  expect(kinds()).toEqual(['shown', 'fresh', 'hidden', 'hidden']);
+  await advance(1);
+  expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
+  await advance(239);
+  expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
+  await advance(1);
+  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
+  await advance(240);
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
   expectMarksUsable();
   // When answered: after 聞く, the same showing starts again and the speech stops.
@@ -1148,6 +1166,7 @@ test('もう一度 starts the showing again', async () => {
   await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
   expect(stopSpeaking).toHaveBeenCalled();
   expect(kinds()).toEqual(hidden(4));
+  expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(1);
   expect(screen.getByTestId('listen-space')).toBeTruthy();
   expect(listen()).toBeNull();
   expectMarksWaiting();

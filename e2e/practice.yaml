@@ -1,6 +1,6 @@
 # Practice: the answer appears by itself; finishing returns to the list.
 # Maestro cannot advance time, so this only waits for the answer. That the answer is hidden at first, and the
-# 5-second boundary, are unit tests (src/Practice.test.tsx): on a slow machine more than 5 seconds pass between
+# 2-second delay, are unit tests (src/Practice.test.tsx): on a slow machine more than 2 seconds pass between
 # the tap and the next step, so "not visible yet" cannot be asserted here (record 2026-12-09-04).
 appId: com.vtakaj.kotonoha
 ---
@@ -22,9 +22,6 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'Hello-ja'
 - extendedWaitUntil:
     visible: 'Hello-en'
-    timeout: 10000
-- extendedWaitUntil:
-    visible: '聞く'
     timeout: 10000
 - extendedWaitUntil:
     visible: '聞く'

@@ -26,8 +26,10 @@ describe('openDatabase', () => {
 
     jest.clearAllMocks();
     rn.Platform.OS = 'android';
-    await openDatabase();
-    expect(prepareDatabase).toHaveBeenLastCalledWith(expect.anything(), { skipDefaultSet: false });
+    const androidDb = await openDatabase();
+    const [firstArg, secondArg] = (prepareDatabase as jest.Mock).mock.calls[0];
+    expect(firstArg).toBe(androidDb);
+    expect(secondArg).toEqual({ skipDefaultSet: false });
     expect(rn.Settings.get).not.toHaveBeenCalled();
   });
 });

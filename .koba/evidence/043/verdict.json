@@ -1,0 +1,1 @@
+{ "spec": "043", "verdict": "pass", "head": "a9d8134b7fcda677d467ae1eb610a0ac05aaa34d", "at": "2026-12-17T12:41:00Z", "follow_ups": ["In \"an existing database keeps its phrases and gets the chunk set\" (`src/storage/database.test.ts`), compare rows 3 to 42 as a list of `{ id, setId, chunkIdIsNull }` instead of `every(...)` with `toBe(true)`, so a failure names the row."] }
