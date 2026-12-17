@@ -1,7 +1,7 @@
 ---
 id: 045
 title: Twelve more patterns in 型で言う — 32 patterns, also on devices that already have the set
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/045-more-chunks.md
 irreversible: [database schema version 6 adds the 24 phrases of the new patterns to a database that has the chunk set in; a database brought to version 6 is not opened by an older build]
 issues: [176]

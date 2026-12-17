@@ -43,6 +43,22 @@ export async function addChunkSet(db: Database, set: ChunkSet): Promise<void> {
   }
 }
 
+// The patterns added to the chunk set by spec 045, in the order of CHUNK_SET.
+export const CHUNKS_ADDED_IN_V6 = [
+  'waiting-for',
+  'let-me-confirm',
+  'what-do-you-mean-by',
+  'check-and-get-back',
+  'say-again',
+  'recently-ive-been',
+  'looking-forward-to',
+  'feel-like',
+  'takes-about',
+  'first-time',
+  'recommendation-for',
+  'more-slowly',
+];
+
 // The chunk set goes into every database brought to version 3 by this call; the default set only into a database this
 // call created. A stop between the steps leaves the database without the set it was due.
 // skipDefaultSet (the E2E flows, spec 033) leaves out both sets of a new database, so that a flow starts from an empty list.
@@ -53,5 +69,12 @@ export async function prepareDatabase(db: Database, options?: { skipDefaultSet?:
   // Only a database this call created is left empty; an existing one is prepared as without the option.
   if (created && options?.skipDefaultSet === true) return;
   if (before < 3) await addChunkSet(db, CHUNK_SET);
+  else if (before < 6) {
+    // A device that has the chunk set in gets the patterns added in version 6; one that took it out gets them with the whole set later.
+    const has = await db.getAllAsync<{ n: number }>('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [CHUNK_SET.id]);
+    if ((has[0]?.n ?? 0) > 0) {
+      await addChunkSet(db, { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.filter((c) => CHUNKS_ADDED_IN_V6.includes(c.id)) });
+    }
+  }
   if (created) await addPhraseSet(db, DEFAULT_SET);
 }

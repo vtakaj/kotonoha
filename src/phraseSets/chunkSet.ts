@@ -189,5 +189,113 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
         { native: 'デモを終えて、質問に移りましょう', target: "Let's wrap up the demo and move on to questions." },
       ],
     },
+    {
+      id: 'waiting-for',
+      pattern: "I'm waiting for ~",
+      gloss: '〜を待っています',
+      phrases: [
+        { native: 'クライアントの返事を待っています', target: "I'm waiting for the client's reply." },
+        { native: 'レビューを待っています', target: "I'm waiting for the review." },
+      ],
+    },
+    {
+      id: 'let-me-confirm',
+      pattern: 'Let me confirm ~',
+      gloss: '〜を確認させてください',
+      phrases: [
+        { native: '1点確認させてください', target: 'Let me confirm one thing.' },
+        { native: '日程を確認させてください', target: 'Let me confirm the schedule.' },
+      ],
+    },
+    {
+      id: 'what-do-you-mean-by',
+      pattern: 'What do you mean by ~',
+      gloss: '〜ってどういう意味ですか',
+      phrases: [
+        { native: '「シフトレフト」ってどういう意味ですか', target: 'What do you mean by "shift left"?' },
+        { native: 'その数字ってどういう意味ですか', target: 'What do you mean by that number?' },
+      ],
+    },
+    {
+      id: 'check-and-get-back',
+      pattern: "I'll check ~ and get back to you",
+      gloss: '〜を確認して折り返します',
+      phrases: [
+        { native: '日程を確認して折り返します', target: "I'll check the schedule and get back to you." },
+        { native: 'チームに確認して折り返します', target: "I'll check with the team and get back to you." },
+      ],
+    },
+    {
+      id: 'say-again',
+      pattern: 'Could you say ~ again',
+      gloss: '〜をもう一度言ってもらえますか',
+      phrases: [
+        { native: 'もう一度言ってもらえますか', target: 'Could you say that again?' },
+        { native: '最後の部分をもう一度言ってもらえますか', target: 'Could you say the last part again?' },
+      ],
+    },
+    {
+      id: 'recently-ive-been',
+      pattern: "Recently, I've been ~",
+      gloss: '最近〜しています',
+      phrases: [
+        { native: '最近、英語のアプリを作っています', target: "Recently, I've been making an English app." },
+        { native: '最近、よく走っています', target: "Recently, I've been running a lot." },
+      ],
+    },
+    {
+      id: 'looking-forward-to',
+      pattern: "I'm looking forward to ~",
+      gloss: '〜を楽しみにしています',
+      phrases: [
+        { native: 'スキー旅行を楽しみにしています', target: "I'm looking forward to the ski trip." },
+        { native: '週末を楽しみにしています', target: "I'm looking forward to the weekend." },
+      ],
+    },
+    {
+      id: 'feel-like',
+      pattern: 'I feel like ~',
+      gloss: '〜したい気分です',
+      phrases: [
+        { native: 'ビールが飲みたい気分です', target: 'I feel like having a beer.' },
+        { native: '今日は早く寝たい気分です', target: 'I feel like going to bed early today.' },
+      ],
+    },
+    {
+      id: 'takes-about',
+      pattern: 'It takes about ~',
+      gloss: '約〜かかります',
+      phrases: [
+        { native: '駅まで約10分かかります', target: 'It takes about 10 minutes to get to the station.' },
+        { native: '電車で約20分かかります', target: 'It takes about 20 minutes by train.' },
+      ],
+    },
+    {
+      id: 'first-time',
+      pattern: 'This is our first time ~',
+      gloss: '〜は初めてです',
+      phrases: [
+        { native: 'スキーは初めてです', target: 'This is our first time skiing.' },
+        { native: 'ここに来るのは初めてです', target: 'This is our first time here.' },
+      ],
+    },
+    {
+      id: 'recommendation-for',
+      pattern: 'Do you have a recommendation for ~',
+      gloss: '〜のおすすめはありますか',
+      phrases: [
+        { native: 'ランチのおすすめはありますか', target: 'Do you have a recommendation for lunch?' },
+        { native: 'スキースクールのおすすめはありますか', target: 'Do you have a recommendation for a ski school?' },
+      ],
+    },
+    {
+      id: 'more-slowly',
+      pattern: 'Please ~ more slowly',
+      gloss: 'ゆっくり〜してください',
+      phrases: [
+        { native: 'もっとゆっくり話してください', target: 'Please speak more slowly.' },
+        { native: 'もっとゆっくり言ってください', target: 'Please say it more slowly.' },
+      ],
+    },
   ],
 };
