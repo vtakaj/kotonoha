@@ -26,6 +26,18 @@ const EXPECTED: Row[] = [
   ['looks-like-theres', "Looks like there's ~", '〜があるようです', [['接続に問題があるようです', "Looks like there's a problem with the connection."], ['予定が重なっているようです', "Looks like there's a conflict in the schedule."]]],
   ['turned-out-to-be', '~ turned out to be ~', '〜は結局〜だった', [['その不具合は結局、設定のミスでした', 'The bug turned out to be a setting mistake.'], ['その会議は結局、とても役に立ちました', 'The meeting turned out to be really useful.']]],
   ['wrap-up-and-move-on', "Let's wrap up ~ and move on to ~", '〜を終えて〜に移りましょう', [['この話を終えて、次の議題に移りましょう', "Let's wrap up this topic and move on to the next one."], ['デモを終えて、質問に移りましょう', "Let's wrap up the demo and move on to questions."]]],
+  ['waiting-for', "I'm waiting for ~", '〜を待っています', [['クライアントの返事を待っています', "I'm waiting for the client's reply."], ['レビューを待っています', "I'm waiting for the review."]]],
+  ['let-me-confirm', 'Let me confirm ~', '〜を確認させてください', [['1点確認させてください', 'Let me confirm one thing.'], ['日程を確認させてください', 'Let me confirm the schedule.']]],
+  ['what-do-you-mean-by', 'What do you mean by ~', '〜ってどういう意味ですか', [['「シフトレフト」ってどういう意味ですか', 'What do you mean by "shift left"?'], ['その数字ってどういう意味ですか', 'What do you mean by that number?']]],
+  ['check-and-get-back', "I'll check ~ and get back to you", '〜を確認して折り返します', [['日程を確認して折り返します', "I'll check the schedule and get back to you."], ['チームに確認して折り返します', "I'll check with the team and get back to you."]]],
+  ['say-again', 'Could you say ~ again', '〜をもう一度言ってもらえますか', [['もう一度言ってもらえますか', 'Could you say that again?'], ['最後の部分をもう一度言ってもらえますか', 'Could you say the last part again?']]],
+  ['recently-ive-been', "Recently, I've been ~", '最近〜しています', [['最近、英語のアプリを作っています', "Recently, I've been making an English app."], ['最近、よく走っています', "Recently, I've been running a lot."]]],
+  ['looking-forward-to', "I'm looking forward to ~", '〜を楽しみにしています', [['スキー旅行を楽しみにしています', "I'm looking forward to the ski trip."], ['週末を楽しみにしています', "I'm looking forward to the weekend."]]],
+  ['feel-like', 'I feel like ~', '〜したい気分です', [['ビールが飲みたい気分です', 'I feel like having a beer.'], ['今日は早く寝たい気分です', 'I feel like going to bed early today.']]],
+  ['takes-about', 'It takes about ~', '約〜かかります', [['駅まで約10分かかります', 'It takes about 10 minutes to get to the station.'], ['電車で約20分かかります', 'It takes about 20 minutes by train.']]],
+  ['first-time', 'This is our first time ~', '〜は初めてです', [['スキーは初めてです', 'This is our first time skiing.'], ['ここに来るのは初めてです', 'This is our first time here.']]],
+  ['recommendation-for', 'Do you have a recommendation for ~', '〜のおすすめはありますか', [['ランチのおすすめはありますか', 'Do you have a recommendation for lunch?'], ['スキースクールのおすすめはありますか', 'Do you have a recommendation for a ski school?']]],
+  ['more-slowly', 'Please ~ more slowly', 'ゆっくり〜してください', [['もっとゆっくり話してください', 'Please speak more slowly.'], ['もっとゆっくり言ってください', 'Please say it more slowly.']]],
 ];
 
 const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
@@ -38,7 +50,7 @@ const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
 const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
 
 describe('chunk set', () => {
-  it('the chunk set is the 20 patterns of spec 034', () => {
+  it('the chunk set is the 32 patterns of specs 034 and 045', () => {
     expect(CHUNK_SET.id).toBe('chunks-1');
     expect(CHUNK_SET.chunks).toEqual(literal);
     for (const c of CHUNK_SET.chunks) {

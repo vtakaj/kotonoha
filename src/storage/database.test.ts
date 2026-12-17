@@ -6,7 +6,8 @@ import { attemptRepository } from './attemptRepository';
 import { chunkPhrases } from './chunkSets';
 import { migrate, SCHEMA_VERSION, type Database } from './database';
 import { phraseRepository } from './phraseRepository';
-import { addChunkSet, addPhraseSet, prepareDatabase } from './phraseSets';
+import { phraseSetRepository } from './phraseSetRepository';
+import { addChunkSet, addPhraseSet, CHUNKS_ADDED_IN_V6, prepareDatabase } from './phraseSets';
 
 import { wrapDatabase } from './testDatabase';
 
@@ -68,17 +69,17 @@ describe('database', () => {
   it('a new database gets the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(SCHEMA_VERSION).toBe(5);
-    expect(await version(db)).toBe(5);
+    expect(SCHEMA_VERSION).toBe(6);
+    expect(await version(db)).toBe(6);
     const all = await rows(db);
-    expect(all).toHaveLength(70);
+    expect(all).toHaveLength(94);
     const listed = await phraseRepository(db).list();
     const defaultIds = new Set(listed.slice(0, 30).map((p) => p.id));
     const mine = all.filter((r) => defaultIds.has(r.id));
     expect(mine).toHaveLength(30);
     expect(mine.every((r) => r.setId === 'default' && r.nativeLang === 'ja' && r.targetLang === 'en')).toBe(true);
     expect(new Set(mine.map((r) => r.createdAt)).size).toBe(1);
-    expect(new Set(all.map((r) => r.id)).size).toBe(70);
+    expect(new Set(all.map((r) => r.id)).size).toBe(94);
     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
     expect(listed[0].native).toBe('聞き取れませんでした。もう一度言ってもらえますか');
     expect(listed[29].native).toBe('難しいのは、続けることです');
@@ -87,14 +88,14 @@ describe('database', () => {
   it('a new database gets the chunk set and the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
       'SELECT id, chunkId, setId FROM phrases',
       [],
     );
-    expect(columns).toHaveLength(70);
+    expect(columns).toHaveLength(94);
     const listed = await phraseRepository(db).list();
-    expect(listed).toHaveLength(70);
+    expect(listed).toHaveLength(94);
     const byId = new Map(columns.map((c) => [c.id, c]));
     const first30 = listed.slice(0, 30);
     expect(first30.map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
@@ -119,12 +120,12 @@ describe('database', () => {
     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
     );
-    expect(all).toHaveLength(42);
+    expect(all).toHaveLength(66);
     expect(all.slice(0, 2)).toEqual([
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: 'default', chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
@@ -137,12 +138,12 @@ describe('database', () => {
 
     const v1 = await version1Database(true);
     await prepareDatabase(v1);
-    expect(await version(v1)).toBe(5);
+    expect(await version(v1)).toBe(6);
     const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
     );
-    expect(v1Rows).toHaveLength(42);
+    expect(v1Rows).toHaveLength(66);
     expect(v1Rows.slice(0, 2)).toEqual([
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: null, chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
@@ -151,16 +152,16 @@ describe('database', () => {
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
-    expect(await version(empty)).toBe(5);
+    expect(await version(empty)).toBe(6);
     const emptyRows = await rows(empty);
-    expect(emptyRows).toHaveLength(40);
+    expect(emptyRows).toHaveLength(64);
     expect(emptyRows.every((r) => r.setId === 'chunks-1')).toBe(true);
   });
 
   it('version 4 adds settings', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
       [],
@@ -185,7 +186,7 @@ describe('database', () => {
     ]);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -205,7 +206,7 @@ describe('database', () => {
   it('version 5 adds set tags', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_tags') ORDER BY cid",
       [],
@@ -235,7 +236,7 @@ describe('database', () => {
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await db.runAsync('INSERT INTO settings VALUES (?, ?)', ['answerDelayMs', '3000']);
     await migrate(db);
-    expect(await version(db)).toBe(5);
+    expect(await version(db)).toBe(6);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -283,7 +284,7 @@ describe('database', () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(70);
+    expect(await rows(db)).toHaveLength(94);
 
     const repo = phraseRepository(db);
     for (const p of await repo.list()) await repo.remove(p.id);
@@ -297,17 +298,17 @@ describe('database', () => {
     const v2 = emptyDatabase();
     await v2.execAsync(V2_SCHEMA);
     expect(await migrate(v2)).toEqual({ created: false });
-    expect(await version(v2)).toBe(5);
+    expect(await version(v2)).toBe(6);
     expect(await migrate(v2)).toEqual({ created: false });
 
     const db = emptyDatabase();
     await prepareDatabase(db);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(70);
+    expect(await rows(db)).toHaveLength(94);
 
     const repo = phraseRepository(db);
     const chunkRows = await db.getAllAsync<{ id: string }>("SELECT id FROM phrases WHERE setId = 'chunks-1'", []);
-    expect(chunkRows).toHaveLength(40);
+    expect(chunkRows).toHaveLength(64);
     for (const { id } of chunkRows) await repo.remove(id);
     await prepareDatabase(db);
     expect(await rows(db)).toHaveLength(30);
@@ -356,7 +357,7 @@ describe('database', () => {
     await prepareDatabase(db);
     const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, ...p })));
     const all = await chunkPhrases(db);
-    expect(all).toHaveLength(40);
+    expect(all).toHaveLength(64);
     expect(all.map((e) => e.chunkId)).toEqual(expected.map((e) => e.chunkId));
     expect(all.map((e) => ({ native: e.phrase.native, target: e.phrase.target }))).toEqual(
       expected.map(({ native, target }) => ({ native, target })),
@@ -370,7 +371,7 @@ describe('database', () => {
     const repo = phraseRepository(db);
     await repo.remove(all[5].phrase.id);
     const fewer = await chunkPhrases(db);
-    expect(fewer).toHaveLength(39);
+    expect(fewer).toHaveLength(63);
     expect(fewer.map((e) => e.phrase.id)).not.toContain(all[5].phrase.id);
 
     await repo.update(all[0].phrase.id, { native: '直した', target: 'Fixed.' });
@@ -382,7 +383,7 @@ describe('database', () => {
       ['x1', 'ふめい', 'Unknown.', 'ja', 'en', '2026-01-01T00:00:00.000Z', 'chunks-1', 'unknown'],
     );
     const withUnknown = await chunkPhrases(db);
-    expect(withUnknown).toHaveLength(39);
+    expect(withUnknown).toHaveLength(63);
     expect(withUnknown.map((e) => e.phrase.id)).not.toContain('x1');
   });
 
@@ -420,13 +421,143 @@ describe('database', () => {
 
     await repo.update(list[1].id, { native: '直した', target: 'Fixed.' });
     const after = await repo.list();
-    expect(after).toHaveLength(70);
+    expect(after).toHaveLength(94);
     expect(after[1]).toEqual({ ...list[1], native: '直した', target: 'Fixed.' });
     expect(after.filter((_, i) => i !== 1)).toEqual(list.filter((_, i) => i !== 1));
 
-    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(70);
+    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(94);
 
     await repo.remove(list[0].id);
-    expect(await repo.list()).toHaveLength(69);
+    expect(await repo.list()).toHaveLength(93);
+  });
+
+  // Spec 045: the twelve patterns added in version 6 reach a database that has the chunk set in.
+  const OLD_CHUNK_SET = { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.slice(0, 20) };
+  const NEW_CHUNKS = CHUNK_SET.chunks.slice(20);
+  const NEW_ENTRIES = NEW_CHUNKS.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, native: p.native, target: p.target })));
+  type Full = Row & { chunkId: string | null };
+  const fullRows = (db: Database) =>
+    db.getAllAsync<Full>(
+      'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+      [],
+    );
+  const SCHEMA_V3_ONLY = `${V2_SCHEMA}\nALTER TABLE phrases ADD COLUMN chunkId TEXT;\nPRAGMA user_version = 3;`;
+  const SCHEMA_V4_ONLY = `${SCHEMA_V3_ONLY}\nCREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);\nPRAGMA user_version = 4;`;
+
+  // A database at the given version (3, 4 or 5) with a phrase of the learner, an attempt, and the 20 old patterns when `chunksIn`.
+  async function oldDatabase(v: 3 | 4 | 5, chunksIn: boolean): Promise<Database> {
+    const db = emptyDatabase();
+    if (v === 5) {
+      await migrate(db);
+      await db.execAsync('PRAGMA user_version = 5;');
+    } else {
+      await db.execAsync(v === 3 ? SCHEMA_V3_ONLY : SCHEMA_V4_ONLY);
+    }
+    await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
+      'p1',
+      'ひとつ',
+      'one',
+      'ja',
+      'en',
+      '2026-01-01T00:00:00.000Z',
+    ]);
+    if (chunksIn) await addChunkSet(db, OLD_CHUNK_SET);
+    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+    return db;
+  }
+
+  async function expectNewPatternsAdded(v: 3 | 4 | 5) {
+    const db = await oldDatabase(v, true);
+    const before = await fullRows(db);
+    expect(before).toHaveLength(41);
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(6);
+    const after = await fullRows(db);
+    expect(after).toHaveLength(65);
+    expect(after.slice(0, 41)).toEqual(before);
+    const added = after.slice(41);
+    expect(added.every((r) => r.setId === 'chunks-1')).toBe(true);
+    expect(added.map((r) => ({ chunkId: r.chunkId, native: r.native, target: r.target })).reverse()).toEqual(NEW_ENTRIES);
+    expect(new Set(added.map((r) => r.createdAt)).size).toBe(1);
+    expect(await attemptRepository(db).list()).toEqual([
+      { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+    ]);
+    return db;
+  }
+
+  it('version 5 to 6 adds the new patterns', async () => {
+    const db = await expectNewPatternsAdded(5);
+    expect(await tagRows(db)).toEqual(FIRST_TAGS);
+  });
+
+  it('version 4 to 6 adds the new patterns', async () => {
+    await expectNewPatternsAdded(4);
+  });
+
+  it('version 3 to 6 adds the new patterns once', async () => {
+    const db = await expectNewPatternsAdded(3);
+    await prepareDatabase(db);
+    expect(await rows(db)).toHaveLength(65);
+    expect((await chunkPhrases(db)).map((e) => e.chunkId)).toEqual(CHUNK_SET.chunks.flatMap((c) => c.phrases.map(() => c.id)));
+  });
+
+  it('version 5 to 6 with the set out adds nothing', async () => {
+    const db = await oldDatabase(5, false);
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(6);
+    expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
+    await prepareDatabase(db);
+    expect(await rows(db)).toHaveLength(1);
+    await phraseSetRepository(db).add('chunks-1');
+    expect(await phraseSetRepository(db).count('chunks-1')).toBe(64);
+    expect(await rows(db)).toHaveLength(65);
+  });
+
+  it('adding the new patterns is all or none', async () => {
+    const raw = await oldDatabase(5, true);
+    let inserts = 0;
+    const db: Database = {
+      ...raw,
+      async runAsync(sql, params) {
+        if (/INSERT INTO phrases/i.test(sql)) {
+          inserts += 1;
+          if (inserts === 3) throw new Error('boom');
+        }
+        return raw.runAsync(sql, params);
+      },
+    };
+    await expect(prepareDatabase(db)).rejects.toThrow('boom');
+    expect(inserts).toBe(3);
+    expect(await rows(raw)).toHaveLength(41);
+    const newIds = new Set(NEW_CHUNKS.map((c) => c.id));
+    expect((await fullRows(raw)).filter((r) => r.chunkId !== null && newIds.has(r.chunkId))).toEqual([]);
+  });
+
+  it('a second prepare at version 6 adds nothing', async () => {
+    const db = await oldDatabase(5, true);
+    await prepareDatabase(db);
+    const first = await fullRows(db);
+    expect(first).toHaveLength(65);
+    await prepareDatabase(db);
+    expect(await fullRows(db)).toEqual(first);
+    expect(await version(db)).toBe(6);
+  });
+
+  it('the patterns added in version 6', () => {
+    expect(CHUNKS_ADDED_IN_V6).toEqual([
+      'waiting-for',
+      'let-me-confirm',
+      'what-do-you-mean-by',
+      'check-and-get-back',
+      'say-again',
+      'recently-ive-been',
+      'looking-forward-to',
+      'feel-like',
+      'takes-about',
+      'first-time',
+      'recommendation-for',
+      'more-slowly',
+    ]);
+    CHUNKS_ADDED_IN_V6.forEach((id, i) => expect(CHUNK_SET.chunks[20 + i].id).toBe(id));
   });
 });

@@ -2362,7 +2362,7 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByText(hint))).toMatchObject(type.soft);
     for (const [id, name, size, colour] of [
       ['default', '会議のひとこと', '30フレーズ', palette.sticker4],
-      ['chunks-1', '型で言う', '20の型・40フレーズ', palette.sticker5],
+      ['chunks-1', '型で言う', '32の型・64フレーズ', palette.sticker5],
     ] as const) {
       const card = screen.getByTestId(`set-${id}`);
       expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
@@ -2429,7 +2429,7 @@ describe('the phrase sets screen', () => {
     expect(mockSetsRemoveCalls).toEqual(['default']);
     expect(screen.queryByTestId('remove-dialog')).toBeNull();
     expect(await setCount(db, 'default')).toBe(0);
-    expect(await setCount(db, 'chunks-1')).toBe(40);
+    expect(await setCount(db, 'chunks-1')).toBe(64);
     expect(screen.queryByTestId('remove-default')).toBeNull();
     expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
     const out = screen.getByTestId('set-default');
@@ -2653,7 +2653,7 @@ describe('the phrase sets screen', () => {
         expect(within(button).getByTestId('icon-tag', { includeHiddenElements: true }).props.width).toBe(22);
         const order = treeOrder();
         expect(order.indexOf(`#tags-${id}`)).toBeLessThan(order.indexOf(`#remove-${id}`));
-        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '20の型・40フレーズ'));
+        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '32の型・64フレーズ'));
       }
       expect(propsUnder('icon-tag').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
     };

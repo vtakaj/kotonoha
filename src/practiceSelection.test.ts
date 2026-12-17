@@ -154,9 +154,9 @@ const idOf = (c: number, k = 0) => `${CHUNKS[c].id}-${k}`;
 test('the patterns of a practice', () => {
   expect(PATTERN_PRACTICE_SIZE).toBe(5);
 
-  // A new database: 40 entries, no attempts, one shared createdAt.
+  // A new database: 64 entries, no attempts, one shared createdAt.
   const all = entriesOf(CHUNKS.map((_, i) => i));
-  expect(all).toHaveLength(40);
+  expect(all).toHaveLength(64);
   const fresh = selectPatterns(all, []);
   expect(chunkIds(fresh)).toEqual(CHUNKS.slice(0, 5).map((c) => c.id));
   fresh.forEach((p, i) => {

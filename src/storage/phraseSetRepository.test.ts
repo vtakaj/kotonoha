@@ -26,15 +26,15 @@ const countAll = async (db: Database, table: 'phrases' | 'attempts') =>
 test('list', async () => {
   const db = await newDatabase();
   const sets = phraseSetRepository(db);
-  expect(CHUNK_PHRASES).toBe(40);
+  expect(CHUNK_PHRASES).toBe(64);
   expect(await sets.list()).toEqual([
     { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: true, tags: ['ビジネス', '会議'] },
-    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true, tags: ['ビジネス', '日常'] },
+    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', in: true, tags: ['ビジネス', '日常'] },
   ]);
   await sets.remove('default');
   expect(await sets.list()).toEqual([
     { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: false, tags: ['ビジネス', '会議'] },
-    { id: 'chunks-1', name: '型で言う', size: '20の型・40フレーズ', in: true, tags: ['ビジネス', '日常'] },
+    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', in: true, tags: ['ビジネス', '日常'] },
   ]);
 });
 
@@ -160,7 +160,7 @@ test('add puts a set back once', async () => {
   await sets.add('default');
   await sets.add('chunks-1');
   expect(await countBySet(db, 'default')).toBe(30);
-  expect(await countBySet(db, 'chunks-1')).toBe(40);
+  expect(await countBySet(db, 'chunks-1')).toBe(64);
 
   // The chunk set comes back with the chunkId of each phrase.
   await sets.remove('chunks-1');
@@ -170,11 +170,11 @@ test('add puts a set back once', async () => {
     'SELECT native, chunkId FROM phrases WHERE setId = ?',
     ['chunks-1'],
   );
-  expect(rows).toHaveLength(40);
+  expect(rows).toHaveLength(64);
   const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => `${c.id}|${p.native}`));
   expect(rows.map((r) => `${r.chunkId}|${r.native}`).sort()).toEqual([...expected].sort());
 
   await expect(sets.add('nope')).rejects.toThrow();
   await expect(sets.remove('nope')).rejects.toThrow();
-  expect(await countAll(db, 'phrases')).toBe(70);
+  expect(await countAll(db, 'phrases')).toBe(94);
 });
