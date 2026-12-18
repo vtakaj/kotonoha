@@ -1,0 +1,23 @@
+{
+  "spec": "046",
+  "branch": "koba/046-ios-english-voice",
+  "at": "2026-12-18T03:12:34.975Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "none before the merge",
+    "which approves the code only; after it",
+    "the owner hears a natural English voice from 「聞く」 on their iPhone in the TestFlight build of the build-number pull request and says so there"
+  ],
+  "via": "pull request"
+}

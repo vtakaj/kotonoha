@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-18T03:11:04.896Z",
-  "duration_ms": 8014,
+  "started_at": "2026-12-18T03:12:27.087Z",
+  "duration_ms": 7686,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/046-ios-english-voice",
-  "head": "099238fbc20b209085c12d3909a54a72d5d99c13",
+  "head": "51a6d61ad8b2f4bbc6047ccb86567fafcceb8897",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/005-read-aloud.ja.md",
