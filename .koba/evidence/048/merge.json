@@ -1,0 +1,35 @@
+{
+  "spec": "048",
+  "branch": "koba/048-phrase-set-contents",
+  "at": "2026-12-18T08:41:27.510Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "with VoiceOver on the simulator",
+    "that a card's open button and its switch are reached one by one; on the simulator",
+    "the phrase sets screen with 「自分のフレーズ」",
+    "the contents of 会議のひとこと",
+    "and the contents of 自分のフレーズ with 「＋ フレーズを足す」 (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

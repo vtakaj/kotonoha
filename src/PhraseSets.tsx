@@ -7,6 +7,9 @@ import { type } from './textStyles';
 
 type Props = {
   sets: PhraseSetInfo[];
+  // 自分のフレーズ: the phrases with no set.
+  mine: { count: number; on: boolean };
+  onOpen: (id: string) => void;
   // 切り替えられませんでした, or empty.
   message: string;
   // The tag the screen is narrowed by, or null for すべて.
@@ -35,7 +38,7 @@ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; test
   );
 }
 
-function TagChips({ id, tags }: { id: string; tags: string[] }) {
+export function TagChips({ id, tags }: { id: string; tags: string[] }) {
   if (tags.length === 0) return null;
   return (
     <View testID={`set-tags-${id}`} style={styles.cardTags}>
@@ -69,11 +72,14 @@ function Switch({ set, onPress }: { set: PhraseSetInfo; onPress: () => void }) {
   );
 }
 
-export default function PhraseSets({ sets, message, filter, onBack, onFilter, onSwitch }: Props) {
+export default function PhraseSets({ sets, mine, message, filter, onBack, onFilter, onSwitch, onOpen }: Props) {
   const tags = allTagsOf(sets);
   // A tag that no set has any more narrows nothing.
   const active = filter !== null && tags.includes(filter) ? filter : null;
-  const shown = active === null ? sets : sets.filter((s) => s.tags.includes(active));
+  const narrowed = active === null ? sets : sets.filter((s) => s.tags.includes(active));
+  // 自分のフレーズ has no tag, so a tag hides it.
+  const mineInfo: PhraseSetInfo = { id: 'mine', name: '自分のフレーズ', size: `${mine.count}フレーズ`, on: mine.on, tags: [] };
+  const shown = active === null ? [...narrowed, mineInfo] : narrowed;
   return (
     <>
       <View style={styles.top}>
@@ -92,20 +98,31 @@ export default function PhraseSets({ sets, message, filter, onBack, onFilter, on
         ))}
       </View>
       {active !== null ? <Text style={type.soft}>{`「${active}」のフレーズ集 ${shown.length}つ`}</Text> : null}
-      {sets.length === 0 ? <Text style={type.soft}>ありません</Text> : null}
       {shown.map((s) => (
         <View
           key={s.id}
           testID={`set-${s.id}`}
           style={[styles.card, s.on ? { backgroundColor: STICKER[s.id] ?? palette.sticker1 } : styles.off]}
         >
-          <Leaf state="turning" size={30} decorative masked={!s.on} />
-          <View style={styles.names}>
-            <Text style={[styles.name, s.on ? null : styles.soft]}>{s.name}</Text>
-            <Text style={[styles.size, s.on ? null : styles.soft]}>{s.size}</Text>
-            <TagChips id={s.id} tags={s.tags} />
-          </View>
+          {/* The switch is beside the open button, not inside it, so that a screen reader reaches both. */}
+          <Pressable
+            testID={`set-open-${s.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${s.name}を開く`}
+            onPress={() => onOpen(s.id)}
+            style={styles.open}
+          >
+            <Leaf state="turning" size={30} decorative masked={!s.on} />
+            <View style={styles.names}>
+              <Text style={[styles.name, s.on ? null : styles.soft]}>{s.name}</Text>
+              <Text style={[styles.size, s.on ? null : styles.soft]}>{s.size}</Text>
+              <TagChips id={s.id} tags={s.tags} />
+            </View>
+          </Pressable>
           <Switch set={s} onPress={() => onSwitch(s.id, !s.on)} />
+          <Pressable accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onPress={() => onOpen(s.id)}>
+            <Icon name="chevron" size={22} color={palette.textSoft} />
+          </Pressable>
         </View>
       ))}
       {message ? <Text style={type.soft}>{message}</Text> : null}
@@ -136,6 +153,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   off: { backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   names: { flex: 1, gap: 2 },
   name: { ...type.heavy, fontSize: 18 },
   size: { ...type.soft, fontSize: 14 },

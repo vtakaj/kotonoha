@@ -1,0 +1,11 @@
+{
+  "spec": "048",
+  "verdict": "pass",
+  "head": "3b5c05d4e01dde0ff8b18f63b72a4301a4ae7418",
+  "at": "2026-12-18T08:40:39Z",
+  "follow_ups": [
+    "In `src/App.test.tsx` \"the sets in the app\" (AC-3), check that every chevron's stroke is `palette.textSoft`, not just that one is (replace `toContainEqual`).",
+    "In `src/App.test.tsx` \"the contents of 自分のフレーズ\" (AC-6), assert the top row of `set-contents` holds exactly one button (戻る), not only that `settings-button` is absent.",
+    "In `src/App.test.tsx` \"自分のフレーズ off\" (AC-10), add a case with `default` on and mine off, and check that practice never shows an own phrase while app phrases are still practised."
+  ]
+}
