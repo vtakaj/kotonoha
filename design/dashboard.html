@@ -59,7 +59,20 @@
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
   .chip { height: 40px; padding: 0 16px; border-radius: 20px; border: 2px solid var(--line); display: flex; align-items: center; font-size: 15px; color: var(--textSoft); }
   .chip.on { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 5px; font-weight: 800; color: var(--text); }
-  .callout { outline: 2px dashed var(--pattern); outline-offset: 3px; }
+  .bar .edit { position: absolute; right: -10px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tags span { font-size: 12px; padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.7); color: var(--textSoft); }
+  .chip.add { border-style: dashed; gap: 4px; }
+  .shade { position: absolute; inset: 0; background: rgba(29,27,46,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ground); border-top: 4px solid var(--card); border-radius: 32px 32px 0 0; padding: 24px 24px 36px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet .q { font-weight: 800; font-size: 18px; }
+  .sheet .row { display: flex; gap: 12px; margin-top: 6px; }
+  .flabel { font-size: 14px; color: var(--textSoft); }
+  .input { height: 48px; border-radius: 24px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; display: flex; align-items: center; color: var(--textSoft); font-size: 16px; }
+  .input.focus { border: 3px solid var(--accentEdge); }
+  .input .typed { color: var(--text); }
+  .caret { display: inline-block; width: 2px; height: 22px; background: var(--accentEdge); margin: 0 2px; }
+  .danger { text-align: center; color: #C2410C; font-weight: 800; font-size: 15px; padding-top: 10px; }
 </style>
 </head>
 <body>
@@ -105,7 +118,7 @@
     <div class="frame-note">いちばん上は、全フレーズの葉を「言えた／もうちょい／まだ」の3つで数える（今週増えた「言えた」の数も）。今日の練習回数と、そのうち言えた回数。続けた日数。4週間のカレンダー（濃いほど多く練習した日、オレンジの枠が今日）。言えた型の数。「練習する」の右の本のボタンでフレーズ集を開く。</div>
   </div>
 
-  <!-- The phrase sets, opened from the book button (the screen behind 設定 today). -->
+  <!-- The phrase sets, opened from the book button; create and edit in one sheet. -->
   <div>
     <div class="frame-title">フレーズ集（本のボタンから開く）</div>
     <div class="phone">
@@ -113,38 +126,69 @@
       <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
       <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div></div>
       <div class="section">
-        <div class="slabel">入っているフレーズ集</div>
         <div class="set" style="background: var(--sticker4)">
-          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span></div>
-          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span><span data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span>ビジネス</span><span>会議</span></div></div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
         <div class="set" style="background: var(--sticker5)">
-          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span></div>
-          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span><span data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span>ビジネス</span></div></div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
-        <div class="set callout" style="background: var(--sticker1)">
+        <div class="set" style="background: var(--sticker1)">
           <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
-          <span class="icon44" data-icon="trash" data-size="22" data-color="--textSoft"></span><span data-icon="chevron" data-size="22" data-color="--textSoft"></span>
-        </div>
-        <div class="slabel">足せるフレーズ集</div>
-        <div class="set off">
-          <div class="text"><span class="name">旅行のひとこと</span><span class="target">30フレーズ</span></div>
-          <div class="btn secondary mini"><span data-icon="plus" data-size="20"></span>足す</div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
       </div>
       <div class="bottom">
         <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズ集をつくる</div>
       </div>
     </div>
-    <div class="frame-note">今の設定の奥にあるフレーズ集の画面を、本のボタンから開く。カードを押すと中身（右）。下の「＋ フレーズ集をつくる」で新しいフレーズ集を作る。点線の「自分のフレーズ」は、今あるフレーズ集に入っていない自分で足したフレーズの置き場（提案）。</div>
+    <div class="frame-note">入っているフレーズ集だけを並べる（「足せるフレーズ集」はなくす）。カードを押すと中身が開く。カードのごみ箱とタグのボタンは外し、直すシートにまとめる。「自分のフレーズ」は、どのフレーズ集にも入っていない自分のフレーズの置き場（提案）。</div>
   </div>
 
-  <!-- One phrase set opened: the old home list. -->
+  <div>
+    <div class="frame-title">フレーズ集をつくる</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div></div>
+      <div class="section">
+        <div class="set" style="background: var(--sticker4)">
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span>ビジネス</span><span>会議</span></div></div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker5)">
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span>ビジネス</span></div></div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker1)">
+          <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
+          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズ集をつくる</div>
+      </div>
+      <div class="shade">
+        <div class="sheet">
+          <div class="q">新しいフレーズ集</div>
+          <div class="flabel">名前</div>
+          <div class="input focus"><span class="caret"></span>名前（例：旅行で使う）</div>
+          <div class="flabel">タグ</div>
+          <div class="chips"><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div><div class="chip add"><span data-icon="plus" data-size="16" data-color="--textSoft"></span>新しいタグ</div></div>
+          <div class="row"><div class="btn secondary" style="flex:1">やめる</div><div class="btn primary" style="flex:1">つくる</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">「＋ フレーズ集をつくる」で下からシートが出て、名前の欄にすぐ打てる（キーボードは省略）。タグは押すたびに付く・外れる。「新しいタグ」で名前を入れて作る。名前が空のあいだは「つくる」を押せない。つくると空の中身の画面が開き、そのまま「＋ フレーズを足す」に進める。</div>
+  </div>
+
   <div>
     <div class="frame-title">フレーズ集の中身（カードを押した先）</div>
     <div class="phone">
       <div class="statusbar"><span>9:41</span><span>●●●</span></div>
-      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">会議のひとこと</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">会議のひとこと</span><span class="edit" aria-label="フレーズ集を直す" data-icon="pencil" data-size="22"></span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span>ビジネス</span><span>会議</span></div>
       <div class="list">
         <div class="card" style="background: var(--sticker1)"><span data-leaf="turning" data-size="48"></span><div class="text"><span class="native">確認させてください</span><span class="target">Let me check.</span></div></div>
         <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="48"></span><div class="text"><span class="native">あとで送ります</span><span class="target">I'll send it later.</span></div></div>
@@ -154,7 +198,36 @@
         <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズを足す</div>
       </div>
     </div>
-    <div class="frame-note">今のホームの一覧を、1つのフレーズ集の中身の確認に使う（鉛筆と言えた回数は省略して描いている）。下の「＋ フレーズを足す」で、このフレーズ集にフレーズを足す。</div>
+    <div class="frame-note">前のホームの一覧で、1つのフレーズ集の中身を確かめる（鉛筆と言えた回数は省略して描いている）。題の下にタグ。右上の鉛筆で名前とタグを直す。下の「＋ フレーズを足す」で、このフレーズ集にフレーズを足す。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">フレーズ集を直す（右上の鉛筆）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">会議のひとこと</span><span class="edit" aria-label="フレーズ集を直す" data-icon="pencil" data-size="22"></span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span>ビジネス</span><span>会議</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)"><span data-leaf="turning" data-size="48"></span><div class="text"><span class="native">確認させてください</span><span class="target">Let me check.</span></div></div>
+        <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="48"></span><div class="text"><span class="native">あとで送ります</span><span class="target">I'll send it later.</span></div></div>
+        <div class="card" style="background: var(--sticker3)"><span data-leaf="turned" data-size="48"></span><div class="text"><span class="native">助かります</span><span class="target">That helps.</span></div></div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズを足す</div>
+      </div>
+      <div class="shade">
+        <div class="sheet">
+          <div class="q">フレーズ集を直す</div>
+          <div class="flabel">名前</div>
+          <div class="input focus"><span class="typed">会議のひとこと</span><span class="caret"></span></div>
+          <div class="flabel">タグ</div>
+          <div class="chips"><div class="chip on">ビジネス</div><div class="chip on">会議</div><div class="chip">日常</div><div class="chip add"><span data-icon="plus" data-size="16" data-color="--textSoft"></span>新しいタグ</div></div>
+          <div class="row"><div class="btn secondary" style="flex:1">やめる</div><div class="btn primary" style="flex:1">保存</div></div>
+          <div class="danger">このフレーズ集を消す</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">つくるときと同じシートが、いまの名前とタグを入れた状態で開く。名前もタグもここで直す。いちばん下の「このフレーズ集を消す」は、今と同じ確認（言えた回数も消える）を出してから消す。</div>
   </div>
 
 </div>
