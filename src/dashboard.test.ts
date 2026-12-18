@@ -30,23 +30,25 @@ test('leaves', () => {
 });
 
 test('gain this week', () => {
-  const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
   const attempts = [
-    // a: turned on Tuesday of this week (ok on Monday and Tuesday)
+    // a: ok on Monday and Tuesday of this week; turned this week (counts)
     attempt('a', 'ok', at(2026, 5, 29)),
     attempt('a', 'ok', at(2026, 5, 30)),
-    // b: turned already, ok the Thursday and Friday before this week (2026-06-25, 2026-06-26)
+    // b: ok the Thursday and Friday before this week (2026-06-25, 2026-06-26); turned before (does not count)
     attempt('b', 'ok', at(2026, 5, 25)),
     attempt('b', 'ok', at(2026, 5, 26)),
-    // c: turned before this week, then more ok on Monday; not a gain
-    attempt('c', 'ok', at(2026, 5, 25)),
-    attempt('c', 'ok', at(2026, 5, 26)),
+    // c: ok on the Sunday before (2026-06-28) and on Monday; turned on Monday (counts)
+    attempt('c', 'ok', at(2026, 5, 28)),
     attempt('c', 'ok', at(2026, 5, 29)),
+    // d: ok on the Saturday and Sunday before (2026-06-27, 2026-06-28); turned before (does not count)
+    attempt('d', 'ok', at(2026, 5, 27)),
+    attempt('d', 'ok', at(2026, 5, 28)),
   ];
   // The Monday of this week is 2026-06-29.
   const d = dashboardOf({ phrases, attempts, patterns: [], now: WED });
-  expect(d.leaves.said).toBe(3);
-  expect(d.gainThisWeek).toBe(1);
+  expect(d.leaves.said).toBe(4);
+  expect(d.gainThisWeek).toBe(2);
   expect(dashboardOf({ ...empty, now: WED }).gainThisWeek).toBe(0);
 });
 

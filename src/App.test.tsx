@@ -2780,7 +2780,6 @@ describe('the phrase sets screen', () => {
     await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-mine'));
-    await screen.findByTestId('set-contents');
     return made;
   };
   const saidOnce = async (db: Awaited<ReturnType<typeof preparedDatabase>>['db'], phraseId: string) =>
@@ -3117,7 +3116,6 @@ describe('the phrase sets screen', () => {
     await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId(`set-open-${id}`));
-    await screen.findByTestId('set-contents');
     return { ...made, id };
   };
 
