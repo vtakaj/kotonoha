@@ -475,7 +475,7 @@ test('the list shows the leaf of each phrase', async () => {
   const leaves = screen.getAllByTestId('leaf-pale');
   expect(leaves).toHaveLength(2);
   for (const leaf of leaves) {
-    expect(leaf.props.accessibilityLabel).toBe('淡い');
+    expect(leaf.props.accessibilityLabel).toBe('まだ');
     expect(leaf.props.accessible).toBe(true);
     // The row must not group its children into one accessible element.
     expect(leaf.parent?.props.accessible).toBeFalsy();
@@ -488,7 +488,7 @@ test('the list shows the leaf of each phrase', async () => {
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   const turning = await screen.findByTestId('leaf-turning');
-  expect(turning.props.accessibilityLabel).toBe('色づき始め');
+  expect(turning.props.accessibilityLabel).toBe('もうちょい');
   expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
   expect(screen.queryByTestId('leaf-turned')).toBeNull();
 });
@@ -516,7 +516,7 @@ test('the end of practice lists the leaves that turned', async () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
-  expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
   expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
@@ -584,7 +584,7 @@ test('the end of practice with no leaf turned', async () => {
     await fireEvent.press(screen.getByText('言えなかった'));
   }
   expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
-  expect(screen.queryByText('今日、色づいた葉')).toBeNull();
+  expect(screen.queryByText('今日、言えた')).toBeNull();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
   expect(screen.queryByTestId('leaf-pale')).toBeNull();
   expect(screen.queryByTestId('leaf-turning')).toBeNull();
@@ -597,7 +597,7 @@ test('a failed save does not turn a leaf', async () => {
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(await screen.findByText('次へ'));
   expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
-  expect(screen.queryByText('今日、色づいた葉')).toBeNull();
+  expect(screen.queryByText('今日、言えた')).toBeNull();
   expect(screen.queryByText('Good morning')).toBeNull();
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(await screen.findByTestId('leaf-pale')).toBeTruthy();
@@ -607,7 +607,7 @@ test('a failed save does not turn a leaf', async () => {
 test('the list shows the new state after practice', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
-  expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(await screen.findByText('練習する')).toBeTruthy();
   expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
@@ -906,14 +906,14 @@ test('the top screen has the new look', async () => {
   expect(rootBackground()).toBe(palette.ground);
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expectText('Hitokotome', 'text', 'heavy');
-  // One decorative leaf, drawn as 色づいた; it is hidden from accessibility.
+  // One decorative leaf, drawn as 言えた; it is hidden from accessibility.
   const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
   expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
   // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
   const turned = { type: 0, payload: processColor(palette.leafTurned) };
   expect(propsUnder('leaf-mark').map((p) => p.fill)).toContainEqual(turned);
-  expect(screen.queryByLabelText('色づいた')).toBeNull();
+  expect(screen.queryByLabelText('言えた')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
@@ -1777,10 +1777,10 @@ describe('the system back on Android', () => {
       await reveal();
       await fireEvent.press(screen.getByText('言えなかった'));
     }
-    expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+    expect(await screen.findByText('今日、言えた')).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
-    expect(screen.queryByText('今日、色づいた葉')).toBeNull();
+    expect(screen.queryByText('今日、言えた')).toBeNull();
     expectList();
   });
 
@@ -1889,7 +1889,7 @@ test('pattern practice ends with the end screen', async () => {
       await fireEvent.press(screen.getByText('言えた'));
     }
   }
-  expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
   const first = CHUNK_SET.chunks.slice(0, 5).flatMap((c) => c.phrases);
   expect(first).toHaveLength(10);
   expect(screen.getAllByTestId('leaf-turning')).toHaveLength(10);
@@ -2698,7 +2698,7 @@ describe('the phrase sets screen', () => {
       expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
       // The only phrase that is on is done: no phrase of the set that is off came after it.
-      expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+      expect(await screen.findByText('今日、言えた')).toBeTruthy();
       expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
       expect(screen.getByText('Good morning')).toBeTruthy();
       spy.mockRestore();

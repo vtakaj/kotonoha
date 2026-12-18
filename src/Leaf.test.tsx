@@ -72,7 +72,7 @@ test('the label names the state', async () => {
     await render(<Leaf state={state} />);
     labels.push(screen.getByTestId(`leaf-${state}`).props.accessibilityLabel);
   }
-  expect(labels).toEqual(['淡い', '色づき始め', '色づいた']);
+  expect(labels).toEqual(['まだ', 'もうちょい', '言えた']);
 });
 
 test('three faces', async () => {
@@ -200,7 +200,7 @@ test('a decorative leaf', async () => {
   expect(mark.props.accessibilityElementsHidden).toBe(true);
   expect(mark.props.importantForAccessibility).toBe('no-hide-descendants');
   expect(screen.queryByTestId('leaf-turned', { includeHiddenElements: true })).toBeNull();
-  expect(screen.queryByLabelText('色づいた')).toBeNull();
+  expect(screen.queryByLabelText('言えた')).toBeNull();
   expect(screen.queryByTestId('leaf-mark')).toBeNull();
   expect(under('leaf-mark').some((e) => e.props.fill === palette.leafTurned)).toBe(true);
 });

@@ -31,7 +31,7 @@ appId: com.vtakaj.kotonoha
 - assertVisible: 'Hello-ja'
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '今日、色づいた葉'
+    visible: '今日、言えた'
     timeout: 10000
 - assertVisible: 'Hello-en'
 - takeScreenshot: 008-end

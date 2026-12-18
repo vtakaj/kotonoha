@@ -131,7 +131,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
         <ScrollView contentContainerStyle={styles.summary}>
           {turned.length > 0 ? (
             <>
-              <Text style={styles.endHeading}>今日、色づいた葉</Text>
+              <Text style={styles.endHeading}>今日、言えた</Text>
               {turned.map(({ phrase: p, state: s }) => (
                 <View key={p.id} style={styles.turned}>
                   <Leaf state={s} size={80} />

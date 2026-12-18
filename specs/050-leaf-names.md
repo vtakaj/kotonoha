@@ -1,7 +1,7 @@
 ---
 id: 050
 title: The leaf states are called 言えた／もうちょい／まだ, and the end of practice says 「今日、言えた」
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/050-leaf-names.md
 irreversible: []
 issues: [200]

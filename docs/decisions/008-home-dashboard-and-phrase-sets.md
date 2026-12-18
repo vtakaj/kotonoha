@@ -17,6 +17,7 @@ Status: the owner decided these on 2026-12-18 in comments on #200 and pull reque
 5. **Learners make their own phrase sets.** 「＋ フレーズ集をつくる」 opens a sheet from the bottom for the name and the tags. The pencil at the top right of the contents screen opens the same sheet to edit; deleting is in that sheet too
 6. **The app's own phrase sets cannot be edited.** Their name, tags and contents stay; no phrase can be added to them and they cannot be deleted
 7. **ON/OFF is per phrase set.** Every set has a switch. The leaf of a set that is off wears a face mask. There is no ON/OFF per phrase (too fine)
+8. **The heading after practice is 「今日、言えた」** (spec 050), since a leaf rises only on an answer 「言えた」 that day
 
 ## Reasons
 
@@ -35,6 +36,5 @@ Status: the owner decided these on 2026-12-18 in comments on #200 and pull reque
 ## Not decided here
 
 - Whether 「書き出す」, gone from home, moves elsewhere or is dropped
-- The wording 「今日、色づいた葉」 on the screen after practice
 - A daily goal (point 4 of #200)
 - Where the button 「型の練習」, now on home, goes (the mock does not draw it)
