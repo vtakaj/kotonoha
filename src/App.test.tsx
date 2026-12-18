@@ -2544,7 +2544,13 @@ describe('the phrase sets screen', () => {
   });
 
   test('turning a set off and on', async () => {
-    const { db, spy } = await openedSets();
+    const { db, spy } = await preparedDatabase();
+    // One attempt on a phrase of the set, written before the app reads, so that its count can be checked after the set is off.
+    const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSets();
     // The save is held back, so that what the screen shows meanwhile can be seen.
     const held = deferredPromise();
     mockBeforeSetOn = () => held.promise;
@@ -2577,17 +2583,15 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
 
     // The home list: the phrases of the set keep their cards, pencil and count; only the leaf is masked.
-    const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
-    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
     await fireEvent.press(screen.getByTestId('back-button'));
     await fireEvent.press(screen.getByTestId('back-button'));
     await screen.findByText(DEFAULT_FIRST);
     const cards = () => screen.getAllByTestId('phrase-card');
     const chunkCard = () => cards().find((c) => within(c).queryByText(chunk.target) !== null)!;
-    // The attempt was written behind the app's back, so its count shows after the next read; leaving practice reads again.
     expect(within(chunkCard()).getByTestId('leaf-off')).toBeTruthy();
     expect(within(chunkCard()).getByTestId('leaf-off').props.accessibilityLabel).toBe('OFF');
     expect(within(chunkCard()).getByRole('button', { name: '直す' })).toBeTruthy();
+    expect(within(chunkCard()).getByTestId('said-count').props.children).toBe('1回');
     const defaultCard = cards().find((c) => within(c).queryByText(DEFAULT_FIRST) !== null)!;
     expect(within(defaultCard).queryByTestId('leaf-off')).toBeNull();
     expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);

@@ -576,12 +576,29 @@ describe('database', () => {
   });
 
   it('version 6 to 7 keeps rows', async () => {
-    const db = await oldDatabase(5, true);
-    await prepareDatabase(db);
-    // Put it back to what a version 6 database is: no set_off.
-    await db.execAsync('DROP TABLE set_off; PRAGMA user_version = 6;');
+    // A version 6 database as the earlier schema steps build it: no set_off, never passed through version 7.
+    const db = emptyDatabase();
+    await db.execAsync(
+      `${SCHEMA_V4_ONLY}\n` +
+        'CREATE TABLE set_tags (setId TEXT NOT NULL, tag TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (setId, tag));\n' +
+        "INSERT INTO set_tags (setId, tag, position) VALUES ('default', 'ビジネス', 0), ('default', '会議', 1);\n" +
+        "INSERT INTO set_tags (setId, tag, position) VALUES ('chunks-1', 'ビジネス', 0), ('chunks-1', '日常', 1);\n" +
+        'PRAGMA user_version = 6;',
+    );
+    expect(await version(db)).toBe(6);
+    await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
+      'p1',
+      'ひとつ',
+      'one',
+      'ja',
+      'en',
+      '2026-01-01T00:00:00.000Z',
+    ]);
+    await addChunkSet(db, CHUNK_SET);
+    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+    await expect(db.getAllAsync('SELECT * FROM set_off', [])).rejects.toThrow();
     const before = await fullRows(db);
-    expect(before).toHaveLength(65);
+    expect(before).toHaveLength(1 + CHUNK_SET.chunks.flatMap((c) => c.phrases).length);
     await prepareDatabase(db);
     expect(await version(db)).toBe(7);
     expect(await fullRows(db)).toEqual(before);
