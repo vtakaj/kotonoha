@@ -1,5 +1,18 @@
 # Releasing the iOS app to TestFlight
 
+## By the workflow
+
+After a pull request that raises `ios.buildNumber` in `app.json` is merged to `main`, the workflow `.github/workflows/release.yml` does the steps below: it builds the app on a macOS runner and uploads it to TestFlight. It can also be started by hand from the Actions tab, which builds both platforms. The workflow runs in the GitHub environment `release`, which only `main` can use and which holds these secrets (names only; the values are never written in the repository):
+
+- `ASC_API_KEY_P8`: the App Store Connect API key (the contents of the `.p8` file)
+- `ASC_API_KEY_ID`: the ID of that key
+- `ASC_API_ISSUER_ID`: the issuer ID of the account
+- `APPLE_TEAM_ID`: the Apple Developer team ID
+
+The rest of this page is the fallback: the same steps by hand, for when the workflow cannot be used.
+
+## By hand (the fallback)
+
 Run these steps by hand on a Mac with Xcode and the owner's Apple Developer account signed in to Xcode. The team ID is not kept in any file in the repository: put it in a shell variable.
 
 ```sh

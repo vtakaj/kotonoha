@@ -1,5 +1,18 @@
 # iOSアプリを TestFlight に出す手順
 
+## ワークフローで出す
+
+`app.json` の `ios.buildNumber` を上げる PR を `main` にマージすると、ワークフロー `.github/workflows/release.yml` が、下の手順と同じことを行います。macOS のランナーでアプリをビルドし、TestFlight にアップロードします。Actions のタブから手で起動することもでき、その場合は iOS と Android の両方を作ります。ワークフローは GitHub の environment `release` で動きます。この environment は `main` だけが使え、次のシークレットを持ちます（名前だけを書きます。値はリポジトリに書きません）。
+
+- `ASC_API_KEY_P8`：App Store Connect の API キー（`.p8` ファイルの中身）
+- `ASC_API_KEY_ID`：そのキーの ID
+- `ASC_API_ISSUER_ID`：アカウントの Issuer ID
+- `APPLE_TEAM_ID`：Apple Developer のチーム ID
+
+このページの残りは代わりの手順です。ワークフローが使えないときに、同じことを手作業で行います。
+
+## 手作業で出す（代わりの手順）
+
 Xcode が入った Mac で、Apple Developer アカウントに Xcode でサインインした状態から、手作業で実行します。チーム ID はリポジトリのファイルには書かず、シェル変数に入れます。
 
 ```sh
