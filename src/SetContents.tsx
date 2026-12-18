@@ -1,0 +1,106 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Icon from './Icon';
+import Leaf from './Leaf';
+import type { LeafState } from './leafState';
+import { TagChips } from './PhraseSets';
+import type { Phrase } from './storage';
+import { fonts, palette, stickerAt } from './theme';
+import { type } from './textStyles';
+import { Button } from './ui';
+
+type Props = {
+  id: string;
+  name: string;
+  tags: string[];
+  // The phrases of the set, in the order to show.
+  phrases: Phrase[];
+  off: boolean;
+  leafOf: (phraseId: string) => LeafState;
+  saidCount: (phraseId: string) => number;
+  onBack: () => void;
+  // Only 自分のフレーズ can be changed.
+  onEdit: (phrase: Phrase) => void;
+  onAdd: () => void;
+};
+
+export default function SetContents({ id, name, tags, phrases, off, leafOf, saidCount, onBack, onEdit, onAdd }: Props) {
+  const mine = id === 'mine';
+  return (
+    <>
+      <View style={styles.top}>
+        <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
+          <Icon name="back" size={24} color={palette.text} />
+        </Pressable>
+        <Text accessibilityRole="header" style={styles.title}>
+          {name}
+        </Text>
+        <View style={styles.side} />
+      </View>
+      {tags.length > 0 ? (
+        <View style={styles.tags}>
+          <TagChips id={id} tags={tags} />
+        </View>
+      ) : null}
+      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+        {mine && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
+        {phrases.map((p, i) => (
+          <View key={p.id} testID="phrase-card" style={[styles.card, { backgroundColor: stickerAt(i) }]}>
+            <Leaf state={leafOf(p.id)} masked={off} />
+            <View style={styles.itemText}>
+              <Text testID="phrase-native" style={styles.native}>
+                {p.native}
+              </Text>
+              <Text style={styles.target}>{p.target}</Text>
+            </View>
+            <View testID="card-side" style={styles.cardSide}>
+              {mine ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => onEdit(p)} style={styles.pencil}>
+                  <Icon name="pencil" size={22} color={palette.text} />
+                </Pressable>
+              ) : (
+                <View style={styles.pencil} />
+              )}
+              {saidCount(p.id) > 0 ? (
+                <Text testID="said-count" accessibilityLabel={`言えた回数 ${saidCount(p.id)}`} style={styles.saidCount}>
+                  {`${saidCount(p.id)}回`}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        ))}
+        {mine ? (
+          <Button kind="secondary" icon="plus" label="フレーズを足す" testID="set-add-phrase" onPress={onAdd} />
+        ) : (
+          <Text style={type.soft}>アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</Text>
+        )}
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center' },
+  side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+  tags: { alignItems: 'center' },
+  list: { flex: 1 },
+  content: { gap: 12, paddingBottom: 24 },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: palette.card,
+    borderWidth: 4,
+    borderColor: palette.card,
+    borderRadius: 28,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    minHeight: 72,
+  },
+  itemText: { flex: 1, gap: 2 },
+  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
+  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
+  pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+});

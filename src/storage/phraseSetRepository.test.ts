@@ -88,6 +88,59 @@ test('offPhraseIds', async () => {
   expect(await sets.offPhraseIds()).toEqual([]);
 });
 
+test('mine', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  expect(await sets.mine()).toEqual({ count: 0, on: true });
+  await phraseRepository(db).add({ native: 'おはよう', target: 'Good morning' });
+  await phraseRepository(db).add({ native: 'ありがとう', target: 'Thank you' });
+  expect(await sets.mine()).toEqual({ count: 2, on: true });
+});
+
+test('mine off and on', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const own = await phraseRepository(db).add({ native: 'おはよう', target: 'Good morning' });
+  await sets.setOn('mine', false);
+  expect(await sets.mine()).toEqual({ count: 1, on: false });
+  expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
+  // Only the phrases with no setId; no phrase of a set that is on.
+  expect(await sets.offPhraseIds()).toEqual([own.id]);
+  // It is not one of the sets that list() gives.
+  expect((await sets.list()).map((s) => s.id)).toEqual(['default', 'chunks-1']);
+  await sets.setOn('chunks-1', false);
+  expect(await sets.offPhraseIds()).toHaveLength(1 + CHUNK_PHRASES);
+  await sets.setOn('chunks-1', true);
+  await sets.setOn('mine', true);
+  expect(await sets.mine()).toEqual({ count: 1, on: true });
+  expect(await sets.offPhraseIds()).toEqual([]);
+  expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
+});
+
+test('phraseIds', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const phrases = phraseRepository(db);
+  await phrases.add({ native: 'おはよう', target: 'Good morning' });
+  await phrases.addMany([
+    { native: 'one', target: 'one' },
+    { native: 'two', target: 'two' },
+  ]);
+  const order = (await phrases.list()).map((p) => p.id);
+  const bySet = async (setId: string | null) =>
+    (await db.getAllAsync<{ id: string }>(`SELECT id FROM phrases WHERE setId ${setId === null ? 'IS NULL' : '= ?'}`, setId === null ? [] : [setId])).map((r) => r.id);
+  for (const [id, setId] of [['default', 'default'], ['chunks-1', 'chunks-1'], ['mine', null]] as const) {
+    const expected = await bySet(setId);
+    const ids = await sets.phraseIds(id);
+    expect(ids).toHaveLength(expected.length);
+    expect([...ids].sort()).toEqual([...expected].sort());
+    // The order of phrases.list().
+    expect(ids).toEqual(order.filter((x) => expected.includes(x)));
+  }
+  expect(await sets.phraseIds('mine')).toHaveLength(3);
+  await expect(sets.phraseIds('nope')).rejects.toThrow();
+});
+
 test('setTags replaces the tags', async () => {
   const sets = phraseSetRepository(await newDatabase());
   await sets.setTags('default', [' 旅行 ', '', '会議', '旅行']);

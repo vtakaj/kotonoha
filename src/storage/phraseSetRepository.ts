@@ -5,6 +5,9 @@ import { addChunkSet, addPhraseSet } from './phraseSets';
 
 export type PhraseSetInfo = { id: string; name: string; size: string; on: boolean; tags: string[] };
 
+// The id of 自分のフレーズ in set_off.
+const MINE = 'mine';
+
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
 // The sets the app knows, in the order they are shown.
@@ -30,14 +33,33 @@ export function phraseSetRepository(db: Database) {
       }
       return out;
     },
+    // 自分のフレーズ: the phrases with no setId. Its ON/OFF is the row `mine` in set_off.
+    async mine(): Promise<{ count: number; on: boolean }> {
+      const n = await db.getAllAsync<{ n: number }>('SELECT COUNT(*) AS n FROM phrases WHERE setId IS NULL', []);
+      const off = await db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off WHERE setId = ?', [MINE]);
+      return { count: n[0]?.n ?? 0, on: off.length === 0 };
+    },
     async setOn(id: string, on: boolean): Promise<void> {
-      if (!KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      if (id !== MINE && !KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
       if (on) await db.runAsync('DELETE FROM set_off WHERE setId = ?', [id]);
       else await db.runAsync('INSERT OR IGNORE INTO set_off (setId) VALUES (?)', [id]);
     },
     // The ids of the phrases of the sets that are off.
     async offPhraseIds(): Promise<string[]> {
-      const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM phrases WHERE setId IN (SELECT setId FROM set_off)', []);
+      const rows = await db.getAllAsync<{ id: string }>(
+        'SELECT id FROM phrases WHERE setId IN (SELECT setId FROM set_off) OR (setId IS NULL AND EXISTS (SELECT 1 FROM set_off WHERE setId = ?))',
+        [MINE],
+      );
+      return rows.map((r) => r.id);
+    },
+    // The ids of the phrases of the set, in the order of phrases.list().
+    async phraseIds(id: string): Promise<string[]> {
+      const order = 'ORDER BY createdAt DESC, rowid DESC';
+      if (id !== MINE && !KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      const rows =
+        id === MINE
+          ? await db.getAllAsync<{ id: string }>(`SELECT id FROM phrases WHERE setId IS NULL ${order}`, [])
+          : await db.getAllAsync<{ id: string }>(`SELECT id FROM phrases WHERE setId = ? ${order}`, [id]);
       return rows.map((r) => r.id);
     },
     // Replaces the tags of the set; all or none.

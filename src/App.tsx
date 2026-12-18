@@ -10,6 +10,7 @@ import PhraseSets from './PhraseSets';
 import Practice from './Practice';
 import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import Settings from './Settings';
+import SetContents from './SetContents';
 import { DEFAULT_DELAY_MS, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
@@ -106,21 +107,33 @@ export default function App() {
   // The tag filter of the phrase sets screen (spec 044).
   const [tagFilter, setTagFilter] = useState<string | null>(null);
 
+  // 自分のフレーズ (spec 048): the phrases with no set.
+  const [mine, setMine] = useState({ count: 0, on: true });
+  // The set whose contents are open, and the ids of its phrases. The ref lets reload read them again.
+  const [contentsId, setContentsId] = useState<string | null>(null);
+  const [contentIds, setContentIds] = useState<string[]>([]);
+  const contentsRef = useRef<string | null>(null);
+
   const reloadId = useRef(0);
 
   const reload = useCallback(async () => {
     // Only the latest read is shown, so an older read that finishes later cannot hide a result saved in between.
     const id = ++reloadId.current;
     const g = await getGateway();
-    const [p, a, c, s, off] = await Promise.all([
+    const open = contentsRef.current;
+    const [p, a, c, s, off, m, ids] = await Promise.all([
       g.phrases.list(),
       g.attempts.list(),
       g.chunkPhrases(),
       g.phraseSets.list(),
       g.phraseSets.offPhraseIds(),
+      g.phraseSets.mine(),
+      open === null ? Promise.resolve(null) : g.phraseSets.phraseIds(open),
     ]);
     if (id !== reloadId.current) return;
     setSets(s);
+    setMine(m);
+    if (ids !== null && contentsRef.current === open) setContentIds(ids);
     setOffIds(new Set(off));
     setPhrases(p);
     setAttempts(a);
@@ -132,7 +145,10 @@ export default function App() {
   const switchSet = async (id: string, on: boolean) => {
     if (setsBusy.current) return;
     setsBusy.current = true;
-    const show = (value: boolean) => setSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+    const show = (value: boolean) => {
+      if (id === 'mine') setMine((cur) => ({ ...cur, on: value }));
+      else setSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+    };
     show(on);
     try {
       const g = await getGateway();
@@ -199,6 +215,24 @@ export default function App() {
     await reload();
     setPractising(false);
     setPatterns(null);
+  };
+
+  const openContents = async (id: string) => {
+    try {
+      const g = await getGateway();
+      const ids = await g.phraseSets.phraseIds(id);
+      contentsRef.current = id;
+      setContentIds(ids);
+      setContentsId(id);
+    } catch {
+      // The screen stays on the sets.
+    }
+  };
+
+  const closeContents = () => {
+    contentsRef.current = null;
+    setContentsId(null);
+    setContentIds([]);
   };
 
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
@@ -301,14 +335,6 @@ export default function App() {
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
-      if (setsOpen) {
-        setSetsOpen(false);
-        return true;
-      }
-      if (settingsOpen) {
-        setSettingsOpen(false);
-        return true;
-      }
       if (editing) {
         if (asking) setAsking(false);
         else setEditing(null);
@@ -322,6 +348,18 @@ export default function App() {
         setRegistering(false);
         return true;
       }
+      if (contentsId !== null) {
+        closeContents();
+        return true;
+      }
+      if (setsOpen) {
+        setSetsOpen(false);
+        return true;
+      }
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return true;
+      }
       if (practising) {
         stopSpeaking();
         void closePractice();
@@ -333,7 +371,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -517,16 +555,41 @@ export default function App() {
     );
   }
 
+  if (settingsOpen && setsOpen && contentsId !== null) {
+    const byId = new Map(phrases.map((p) => [p.id, p]));
+    const shown = contentIds.flatMap((id) => byId.get(id) ?? []);
+    const info = sets.find((s) => s.id === contentsId);
+    return (
+      <View testID="set-contents" style={styles.container}>
+        <SetContents
+          id={contentsId}
+          name={contentsId === 'mine' ? '自分のフレーズ' : (info?.name ?? '')}
+          tags={info?.tags ?? []}
+          phrases={shown}
+          off={contentsId === 'mine' ? !mine.on : info?.on === false}
+          leafOf={(id) => leafState(resultsOf(id))}
+          saidCount={saidCount}
+          onBack={closeContents}
+          onEdit={openEdit}
+          onAdd={openRegister}
+        />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   if (settingsOpen && setsOpen) {
     return (
       <View style={styles.container}>
         <PhraseSets
           sets={sets}
+          mine={mine}
           message={setsMessage}
           filter={tagFilter}
           onFilter={setTagFilter}
           onBack={() => setSetsOpen(false)}
           onSwitch={(id, on) => void switchSet(id, on)}
+          onOpen={(id) => void openContents(id)}
         />
         <StatusBar style="dark" />
       </View>
