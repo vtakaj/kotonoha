@@ -1,0 +1,23 @@
+{
+  "spec": "052",
+  "branch": "koba/052-first-words-first",
+  "at": "2026-12-18T19:14:35.401Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the points under Decisions for a human",
+    "answered on the pull request; the merge approves the code",
+    "and the owner feels the 1000 ms pause on a build after the merge"
+  ],
+  "via": "pull request"
+}

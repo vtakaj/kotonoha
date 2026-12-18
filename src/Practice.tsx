@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
+import { firstWordCount } from './firstWords';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
 import { patternWords } from './patternWords';
@@ -20,8 +21,17 @@ const STEP_MS = 240;
 // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
 const PATTERN_CARD_MS = 3000;
 
-// The k-th word (from 1) at step `step`: before it is shown, at it is fresh, after it is hidden.
-const wordLook = (k: number, step: number) => (k < step ? 'shown' : k === step ? 'fresh' : 'hidden');
+// The pause between the first words and the rest of the answer (spec 052).
+const FIRST_WORDS_PAUSE_MS = 1000;
+
+// The look of the i-th word (from 1) at `step`, with `first` first words. Step 0 is waiting; at step 1 the first words
+// are fresh; from step 2 the first words are shown and the words after them follow one fresh word at a time.
+const wordLook = (i: number, step: number, first: number) => {
+  if (step === 0) return 'hidden';
+  if (step === 1) return i <= first ? 'fresh' : 'hidden';
+  const shown = first + step - 2;
+  return i <= shown ? 'shown' : i === shown + 1 ? 'fresh' : 'hidden';
+};
 
 type SaveState = 'none' | 'saving' | 'failed';
 // `first` is the first phrase of its pattern, which the pattern card comes before.
@@ -33,13 +43,15 @@ type Props = {
   patterns?: PracticePattern[];
   // The saved results before practice; without them every phrase starts pale.
   attempts?: Attempt[];
+  // Phrase practice: the pattern of a phrase of the chunk set, by phrase id. Only the first words use it.
+  firstPatterns?: Record<string, string>;
   // The time the native sentence stands alone before the answer flows in.
   answerDelayMs?: number;
   onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_ANSWER_DELAY_MS, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, attempts = [], firstPatterns, answerDelayMs = DEFAULT_ANSWER_DELAY_MS, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [delayMs] = useState(answerDelayMs);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
@@ -54,7 +66,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   );
   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
   const [showKey, setShowKey] = useState(0);
-  // 0 while waiting, k (1..N) while the k-th word is fresh, N + 1 once the whole answer is shown.
+  // 0 while waiting, 1 while the first words are fresh, then one more for each word that becomes fresh; the last step
+  // is the whole answer.
   const [step, setStep] = useState(0);
   const [save, setSave] = useState<SaveState>('none');
   const [result, setResult] = useState<AttemptResult | null>(null);
@@ -70,7 +83,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const head = finished ? undefined : queue[0];
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
   const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
-  const answeredAt = words.length + 1;
+  const first = head ? firstWordCount(head.phrase.target, head.pattern?.pattern ?? firstPatterns?.[head.phrase.id]) : 0;
+  const answeredAt = words.length - first + 2;
   const waiting = step === 0;
   const answered = step >= answeredAt;
 
@@ -106,7 +120,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     if (finished || carding || answered) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
     const timers = Array.from({ length: answeredAt }, (_, i) =>
-      setTimeout(() => setStep(i + 1), delayMs + STEP_MS * i),
+      setTimeout(() => setStep(i + 1), i === 0 ? delayMs : delayMs + FIRST_WORDS_PAUSE_MS + STEP_MS * (i - 1)),
     );
     return () => timers.forEach((timer) => clearTimeout(timer));
   }, [showKey, finished, carding, answered, answeredAt, delayMs]);
@@ -232,7 +246,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   }
 
   const wordStyleOf = (i: number) => {
-    const look = wordLook(i + 1, step);
+    const look = wordLook(i + 1, step, first);
     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
   };
 
@@ -271,11 +285,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
             />
           </View>
-          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => i < step).join(' ')}>
+          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => wordLook(i + 1, step, first) !== 'hidden').join(' ')}>
             {words.map((word, i) => (
               <Fragment key={i}>
                 {i > 0 ? ' ' : null}
-                <Text testID={`answer-word-${wordLook(i + 1, step)}`} style={wordStyleOf(i)}>
+                <Text testID={`answer-word-${wordLook(i + 1, step, first)}`} style={wordStyleOf(i)}>
                   {word}
                 </Text>
               </Fragment>
