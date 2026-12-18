@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Hitokotome — dashboard (#200)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+  .brand .name { font-weight: 800; font-size: 24px; }
+  .brand .gear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .brand .back { position: absolute; left: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .scroll { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 24px; padding: 10px 16px; }
+  .label { font-size: 14px; color: var(--textSoft); }
+  .big { font-weight: 800; font-size: 30px; line-height: 1.1; }
+  .unit { font-size: 16px; font-weight: 800; margin-left: 2px; }
+  .up { font-size: 14px; font-weight: 800; color: var(--leafTurned); }
+  /* Growth: the leaves of all phrases as three counts. */
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .state { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; }
+  .leafbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; border: 2px solid var(--line); margin-top: 8px; }
+  .leafbar span { display: block; height: 100%; }
+  /* Today and the streak side by side. */
+  .pair { display: flex; gap: 12px; }
+  .pair .panel { flex: 1; padding: 10px 14px; }
+  .sticker { border-color: var(--line); }
+  /* Four weeks: one square a day, darker for more phrases said. */
+  .weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .weeks span { height: 26px; border-radius: 6px; border: 1.5px solid var(--line); }
+  .weeks .d0 { background: var(--card); border-color: #C9CBD6; }
+  .weeks .d1 { background: var(--leafPale); }
+  .weeks .d2 { background: var(--leafTurning); }
+  .weeks .d3 { background: var(--leafTurned); }
+  .weeks .today { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+  .dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 11px; color: var(--textSoft); text-align: center; margin-top: 6px; }
+  /* Patterns: a thin progress bar. */
+  .prog { height: 12px; border-radius: 6px; border: 2px solid var(--line); background: var(--card); margin-top: 8px; overflow: hidden; }
+  .prog span { display: block; height: 100%; background: var(--pattern); }
+  .bottom { position: relative; display: flex; justify-content: center; align-items: center; padding-bottom: 24px; }
+  .bottom .practise { width: 200px; }
+  .bottom .add { position: absolute; right: 0; top: 0; width: 56px; padding: 0; }
+  /* The list screen opened from A. */
+  .list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .card { border: 4px solid var(--card); border-radius: 28px; padding: 14px 18px; min-height: 72px; display: flex; align-items: center; gap: 14px; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .native { font-size: 18px; }
+  .target { font-size: 14px; color: var(--textSoft); }
+  /* The phrase sets (from settings.html and tags.html). */
+  .bar { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .bar .back { position: absolute; left: -10px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .bar .title { font-weight: 800; font-size: 20px; }
+  .section { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .slabel { font-weight: 800; font-size: 16px; }
+  .set { border: 4px solid var(--card); border-radius: 28px; padding: 12px 6px 12px 18px; display: flex; align-items: center; gap: 4px; }
+  .set .name { font-weight: 800; font-size: 18px; }
+  .set .icon44 { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .set.off { background: var(--card); border-style: dashed; border-color: var(--textSoft); border-width: 2px; }
+  .mini { min-height: 44px; padding: 0 14px; font-size: 16px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .chip { height: 40px; padding: 0 16px; border-radius: 20px; border: 2px solid var(--line); display: flex; align-items: center; font-size: 15px; color: var(--textSoft); }
+  .chip.on { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 5px; font-weight: 800; color: var(--text); }
+  .bar .edit { position: absolute; right: -10px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tags span { font-size: 12px; padding: 2px 10px; border-radius: 10px; background: rgba(255,255,255,.7); color: var(--textSoft); }
+  .chip.add { border-style: dashed; gap: 4px; }
+  .shade { position: absolute; inset: 0; background: rgba(29,27,46,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ground); border-top: 4px solid var(--card); border-radius: 32px 32px 0 0; padding: 24px 24px 36px; display: flex; flex-direction: column; gap: 10px; }
+  .sheet .q { font-weight: 800; font-size: 18px; }
+  .sheet .row { display: flex; gap: 12px; margin-top: 6px; }
+  .flabel { font-size: 14px; color: var(--textSoft); }
+  .input { height: 48px; border-radius: 24px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; display: flex; align-items: center; color: var(--textSoft); font-size: 16px; }
+  .input.focus { border: 3px solid var(--accentEdge); }
+  .input .typed { color: var(--text); }
+  .caret { display: inline-block; width: 2px; height: 22px; background: var(--accentEdge); margin: 0 2px; }
+  .danger { text-align: center; color: #C2410C; font-weight: 800; font-size: 15px; padding-top: 10px; }
+  .tags .app { background: var(--line); color: var(--card); font-weight: 800; }
+  .hint { font-size: 14px; color: var(--textSoft); }
+  .switch { width: 48px; height: 28px; border-radius: 14px; border: 2px solid var(--line); background: var(--leafTurned); position: relative; flex: none; margin-right: 2px; }
+  .switch i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); }
+  .switch.on i { left: auto; right: 2px; }
+  .switch:not(.on) { background: #D6D6E0; }
+  .set.offset { border: 2px dashed var(--textSoft); }
+  .set.offset .name, .set.offset .target { color: var(--textSoft); }
+  .set { gap: 8px; padding: 12px 4px 12px 12px; }
+  .set .name { font-size: 17px; }
+  .set .target { font-size: 13px; }
+  .set .icon44 { width: 28px; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- The dashboard. -->
+  <div>
+    <div class="frame-title">ホーム（ダッシュボード）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">Hitokotome</span><span class="gear" aria-label="設定" data-icon="gear" data-size="24"></span></div>
+      <div class="scroll">
+        <div class="panel">
+          <div class="states">
+            <div><div class="state"><span data-leaf="turned" data-size="22"></span>言えた</div><span class="big">18</span><div class="up">今週 +5</div></div>
+            <div><div class="state"><span data-leaf="turning" data-size="22"></span>もうちょい</div><span class="big">13</span></div>
+            <div><div class="state"><span data-leaf="pale" data-size="22"></span>まだ</div><span class="big">63</span></div>
+          </div>
+          <div class="leafbar"><span style="width:19%;background:var(--leafTurned)"></span><span style="width:14%;background:var(--leafTurning)"></span><span style="flex:1;background:var(--leafPale)"></span></div>
+        </div>
+        <div class="pair">
+          <div class="panel sticker" style="background:var(--sticker1)"><div class="label">今日</div><span class="big">12</span><span class="unit">回練習</span><div class="label">言えた 9回</div></div>
+          <div class="panel sticker" style="background:var(--sticker2)"><div class="label">続けて</div><span class="big">6</span><span class="unit">日</span><div class="label">いちばん長く 11日</div></div>
+        </div>
+        <div class="panel">
+          <div class="weeks">
+            <span class="d1"></span><span class="d2"></span><span class="d0"></span><span class="d0"></span><span class="d2"></span><span class="d3"></span><span class="d1"></span>
+            <span class="d0"></span><span class="d2"></span><span class="d2"></span><span class="d1"></span><span class="d0"></span><span class="d3"></span><span class="d2"></span>
+            <span class="d1"></span><span class="d0"></span><span class="d0"></span><span class="d2"></span><span class="d3"></span><span class="d2"></span><span class="d0"></span>
+            <span class="d2"></span><span class="d1"></span><span class="d2"></span><span class="d3"></span><span class="d2"></span><span class="d3 today"></span><span class="d0"></span>
+          </div>
+          <div class="dow"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+        </div>
+        <div class="panel">
+          <span class="heavy">11</span><span class="soft"> / 32 の型が言えた</span><div class="prog"><span style="width:34%"></span></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+        <div class="btn secondary add" aria-label="フレーズ集"><span data-icon="book" data-size="26"></span></div>
+      </div>
+    </div>
+    <div class="frame-note">いちばん上は、全フレーズの葉を「言えた／もうちょい／まだ」の3つで数える（今週増えた「言えた」の数も）。今日の練習回数と、そのうち言えた回数。続けた日数。4週間のカレンダー（濃いほど多く練習した日、オレンジの枠が今日）。言えた型の数。「練習する」の右の本のボタンでフレーズ集を開く。</div>
+  </div>
+
+  <!-- The phrase sets, opened from the book button; the app's sets are read only, own sets are created and edited in one sheet. -->
+  <div>
+    <div class="frame-title">フレーズ集（本のボタンから開く）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
+      <div class="section">
+        <div class="set" style="background: var(--sticker4)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span><span>会議</span></div></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set offset" style="background: var(--card)">
+          <span data-leaf="masked" data-size="30"></span>
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span></div></div>
+          <span class="switch" aria-label="OFF"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker2)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">旅行で使う</span><span class="target">8フレーズ・言えた 2</span><div class="tags"><span>日常</span></div></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker1)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズ集をつくる</div>
+      </div>
+    </div>
+    <div class="frame-note">入っているフレーズ集だけを並べる（「足せるフレーズ集」はなくす）。アプリに入っているものには小さく「アプリ」。どのフレーズ集にも ON/OFF のスイッチ。OFFにすると葉がマスクをつけ、カードは白くなる。カードを押すと中身が開く。カードのごみ箱とタグのボタンは外す。「自分のフレーズ」は、今ある自分で足したフレーズの置き場（提案）。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">フレーズ集をつくる</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">フレーズ集</span></div>
+      <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
+      <div class="section">
+        <div class="set" style="background: var(--sticker4)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span><span>会議</span></div></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set offset" style="background: var(--card)">
+          <span data-leaf="masked" data-size="30"></span>
+          <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span></div></div>
+          <span class="switch" aria-label="OFF"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker2)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">旅行で使う</span><span class="target">8フレーズ・言えた 2</span><div class="tags"><span>日常</span></div></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+        <div class="set" style="background: var(--sticker1)">
+          <span data-leaf="turning" data-size="30"></span>
+          <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズ集をつくる</div>
+      </div>
+      <div class="shade">
+        <div class="sheet">
+          <div class="q">新しいフレーズ集</div>
+          <div class="flabel">名前</div>
+          <div class="input focus"><span class="caret"></span>名前（例：旅行で使う）</div>
+          <div class="flabel">タグ</div>
+          <div class="chips"><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div><div class="chip add"><span data-icon="plus" data-size="16" data-color="--textSoft"></span>新しいタグ</div></div>
+          <div class="row"><div class="btn secondary" style="flex:1">やめる</div><div class="btn primary" style="flex:1">つくる</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">「＋ フレーズ集をつくる」で下からシートが出て、名前の欄にすぐ打てる（キーボードは省略）。タグは押すたびに付く・外れる。「新しいタグ」で名前を入れて作る。名前が空のあいだは「つくる」を押せない。つくると空の中身の画面が開き、そのまま「＋ フレーズを足す」に進める。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">アプリのフレーズ集の中身</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">会議のひとこと</span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span class="app">アプリ</span><span>ビジネス</span><span>会議</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)"><span data-leaf="turning" data-size="48"></span><div class="text"><span class="native">確認させてください</span><span class="target">Let me check.</span></div></div>
+        <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="48"></span><div class="text"><span class="native">あとで送ります</span><span class="target">I'll send it later.</span></div></div>
+        <div class="card" style="background: var(--sticker3)"><span data-leaf="turned" data-size="48"></span><div class="text"><span class="native">助かります</span><span class="target">That helps.</span></div></div>
+      </div>
+      <div class="hint" style="text-align:center;padding-bottom:40px">アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</div>
+    </div>
+    <div class="frame-note">アプリに入っているフレーズ集は見るだけ。鉛筆も「＋ フレーズを足す」も出さない。名前・タグ・中身は変えられず、消せない。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">OFFにしたフレーズ集の中身</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">型で言う</span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span class="app">アプリ</span><span>ビジネス</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜してもいいですか</span><span class="target">Can I ...?</span></div></div>
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜したほうがいいです</span><span class="target">You should ...</span></div></div>
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜するつもりです</span><span class="target">I'm going to ...</span></div></div>
+      </div>
+      <div class="hint" style="text-align:center;padding-bottom:40px">OFFのあいだは、練習にもホームの数にも入りません。<br>フレーズ集の一覧で ON に戻せます。</div>
+    </div>
+    <div class="frame-note">OFFのフレーズ集を開くと、葉はみんなマスクをつけた絵になる。中身は見られる。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">自分のフレーズ集の中身</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">旅行で使う</span><span class="edit" aria-label="フレーズ集を直す" data-icon="pencil" data-size="22"></span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span>日常</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)"><span data-leaf="turning" data-size="48"></span><div class="text"><span class="native">駅はどこですか</span><span class="target">Where is the station?</span></div></div>
+        <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="48"></span><div class="text"><span class="native">これをください</span><span class="target">I'll take this.</span></div></div>
+        <div class="card" style="background: var(--sticker3)"><span data-leaf="turned" data-size="48"></span><div class="text"><span class="native">おすすめは何ですか</span><span class="target">What do you recommend?</span></div></div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズを足す</div>
+      </div>
+    </div>
+    <div class="frame-note">前のホームの一覧で中身を確かめる（鉛筆と言えた回数は省略して描いている）。右上の鉛筆で名前とタグを直す。下の「＋ フレーズを足す」で、このフレーズ集にフレーズを足す。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">自分のフレーズ集を直す（右上の鉛筆）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">旅行で使う</span><span class="edit" aria-label="フレーズ集を直す" data-icon="pencil" data-size="22"></span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span>日常</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--sticker1)"><span data-leaf="turning" data-size="48"></span><div class="text"><span class="native">駅はどこですか</span><span class="target">Where is the station?</span></div></div>
+        <div class="card" style="background: var(--sticker2)"><span data-leaf="pale" data-size="48"></span><div class="text"><span class="native">これをください</span><span class="target">I'll take this.</span></div></div>
+        <div class="card" style="background: var(--sticker3)"><span data-leaf="turned" data-size="48"></span><div class="text"><span class="native">おすすめは何ですか</span><span class="target">What do you recommend?</span></div></div>
+      </div>
+      <div class="bottom">
+        <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズを足す</div>
+      </div>
+      <div class="shade">
+        <div class="sheet">
+          <div class="q">フレーズ集を直す</div>
+          <div class="flabel">名前</div>
+          <div class="input focus"><span class="typed">旅行で使う</span><span class="caret"></span></div>
+          <div class="flabel">タグ</div>
+          <div class="chips"><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip on">日常</div><div class="chip add"><span data-icon="plus" data-size="16" data-color="--textSoft"></span>新しいタグ</div></div>
+          <div class="row"><div class="btn secondary" style="flex:1">やめる</div><div class="btn primary" style="flex:1">保存</div></div>
+          <div class="danger">このフレーズ集を消す</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">つくるときと同じシートが、いまの名前とタグを入れた状態で開く。いちばん下の「このフレーズ集を消す」は、確認（中のフレーズと言えた回数も消える）を出してから消す。</div>
+  </div>
+
+</div>
+<script src="kit.js"></script>
+</body>
+</html>
