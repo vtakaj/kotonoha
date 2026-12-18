@@ -6,12 +6,12 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
-import PhraseSets from './PhraseSets';
+import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import Settings from './Settings';
 import SetContents from './SetContents';
-import { DEFAULT_DELAY_MS, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
@@ -114,6 +114,16 @@ export default function App() {
   const [contentIds, setContentIds] = useState<string[]>([]);
   const contentsRef = useRef<string | null>(null);
 
+  // The sets of one's own (spec 049), and the sheet that makes or edits one.
+  const [ownSets, setOwnSets] = useState<PhraseSetInfo[]>([]);
+  const [sheet, setSheet] = useState<{ mode: 'make' } | { mode: 'edit'; id: string } | null>(null);
+  const [sheetError, setSheetError] = useState<'' | 'taken' | 'failed'>('');
+  const sheetBusy = useRef(false);
+  // The question before a set is deleted.
+  const [askingDelete, setAskingDelete] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteBusy = useRef(false);
+
   const reloadId = useRef(0);
 
   const reload = useCallback(async () => {
@@ -121,7 +131,7 @@ export default function App() {
     const id = ++reloadId.current;
     const g = await getGateway();
     const open = contentsRef.current;
-    const [p, a, c, s, off, m, ids] = await Promise.all([
+    const [p, a, c, s, off, m, ids, own] = await Promise.all([
       g.phrases.list(),
       g.attempts.list(),
       g.chunkPhrases(),
@@ -129,9 +139,11 @@ export default function App() {
       g.phraseSets.offPhraseIds(),
       g.phraseSets.mine(),
       open === null ? Promise.resolve(null) : g.phraseSets.phraseIds(open),
+      g.phraseSets.own(),
     ]);
     if (id !== reloadId.current) return;
     setSets(s);
+    setOwnSets(own);
     setMine(m);
     if (ids !== null && contentsRef.current === open) setContentIds(ids);
     setOffIds(new Set(off));
@@ -147,7 +159,10 @@ export default function App() {
     setsBusy.current = true;
     const show = (value: boolean) => {
       if (id === 'mine') setMine((cur) => ({ ...cur, on: value }));
-      else setSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+      else {
+        setSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+        setOwnSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+      }
     };
     show(on);
     try {
@@ -175,6 +190,9 @@ export default function App() {
     void reload();
   }, [reload]);
 
+  // A phrase added from the contents of a set of one's own goes into that set; anywhere else it has no set.
+  const addSetId = contentsId !== null && ownSets.some((s) => s.id === contentsId) ? contentsId : undefined;
+
   const register = async () => {
     if (!native.trim() || !target.trim()) {
       setError(true);
@@ -183,7 +201,7 @@ export default function App() {
     }
     setError(false);
     const g = await getGateway();
-    await g.phrases.add({ native, target });
+    await g.phrases.add({ native, target }, addSetId);
     setNative('');
     setTarget('');
     await reload();
@@ -275,7 +293,7 @@ export default function App() {
     setSaveFailed(false);
     try {
       const g = await getGateway();
-      await g.phrases.addMany(pairs);
+      await g.phrases.addMany(pairs, addSetId);
       await reload();
       setPasting(false);
     } catch {
@@ -332,9 +350,72 @@ export default function App() {
     }
   };
 
+  const openSheet = (next: { mode: 'make' } | { mode: 'edit'; id: string }) => {
+    setSheetError('');
+    setAskingDelete(false);
+    setDeleteFailed(false);
+    setSheet(next);
+  };
+
+  // 「つくる」 or 「保存」. A second press before the first save finishes does nothing.
+  const saveSheet = async (name: string, tags: string[]) => {
+    if (!sheet || sheetBusy.current) return;
+    sheetBusy.current = true;
+    setSheetError('');
+    try {
+      const g = await getGateway();
+      if (sheet.mode === 'make') {
+        const id = await g.phraseSets.create(name, tags);
+        setSheet(null);
+        try {
+          await reload();
+        } catch {
+          // The screen keeps what it showed.
+        }
+        await openContents(id);
+      } else {
+        await g.phraseSets.update(sheet.id, name, tags);
+        setSheet(null);
+        await reload();
+      }
+    } catch (e) {
+      setSheetError(e instanceof NameTakenError ? 'taken' : 'failed');
+    } finally {
+      sheetBusy.current = false;
+    }
+  };
+
+  const deleteOwnSet = async () => {
+    if (sheet?.mode !== 'edit' || deleteBusy.current) return;
+    deleteBusy.current = true;
+    setDeleteFailed(false);
+    try {
+      const g = await getGateway();
+      await g.phraseSets.delete(sheet.id);
+      // The contents close first, so that the read after it does not ask for the phrases of a set that is gone.
+      closeContents();
+      setSheet(null);
+      setAskingDelete(false);
+      try {
+        await reload();
+      } catch {
+        // The screen keeps what it showed.
+      }
+    } catch {
+      setDeleteFailed(true);
+    } finally {
+      deleteBusy.current = false;
+    }
+  };
+
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
+      if (sheet) {
+        if (askingDelete) setAskingDelete(false);
+        else setSheet(null);
+        return true;
+      }
       if (editing) {
         if (asking) setAsking(false);
         else setEditing(null);
@@ -371,7 +452,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -379,6 +460,39 @@ export default function App() {
       {pasteCounts.duplicates > 0 ? <Text style={type.soft}>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
     </>
   );
+
+  // The sheet of spec 049, and over it the question before a delete. Over the sets screen it makes; over the contents it edits.
+  const renderSheet = () => {
+    const editedId = sheet?.mode === 'edit' ? sheet.id : null;
+    const edited = editedId === null ? undefined : ownSets.find((s) => s.id === editedId);
+    return (
+      <>
+        <SetSheet
+          title={sheet?.mode === 'edit' ? 'フレーズ集を直す' : '新しいフレーズ集'}
+          submitLabel={sheet?.mode === 'edit' ? '保存' : 'つくる'}
+          initialName={edited?.name ?? ''}
+          initialTags={edited?.tags ?? []}
+          knownTags={[...new Set([...sets, ...ownSets].flatMap((s) => s.tags))]}
+          error={sheetError}
+          onSubmit={(name, tags) => void saveSheet(name, tags)}
+          onCancel={() => setSheet(null)}
+          onDelete={edited ? () => {
+            setDeleteFailed(false);
+            setAskingDelete(true);
+          } : undefined}
+        />
+        {askingDelete && edited ? (
+          <DeleteDialog
+            name={edited.name}
+            count={contentIds.length}
+            failed={deleteFailed}
+            onCancel={() => setAskingDelete(false)}
+            onConfirm={() => void deleteOwnSet()}
+          />
+        ) : null}
+      </>
+    );
+  };
 
   if (editing) {
     return (
@@ -558,7 +672,8 @@ export default function App() {
   if (settingsOpen && setsOpen && contentsId !== null) {
     const byId = new Map(phrases.map((p) => [p.id, p]));
     const shown = contentIds.flatMap((id) => byId.get(id) ?? []);
-    const info = sets.find((s) => s.id === contentsId);
+    const own = ownSets.find((s) => s.id === contentsId);
+    const info = own ?? sets.find((s) => s.id === contentsId);
     return (
       <View testID="set-contents" style={styles.container}>
         <SetContents
@@ -572,7 +687,9 @@ export default function App() {
           onBack={closeContents}
           onEdit={openEdit}
           onAdd={openRegister}
+          onEditSet={own ? () => openSheet({ mode: 'edit', id: own.id }) : undefined}
         />
+        {sheet && own ? renderSheet() : null}
         <StatusBar style="dark" />
       </View>
     );
@@ -583,6 +700,8 @@ export default function App() {
       <View style={styles.container}>
         <PhraseSets
           sets={sets}
+          own={ownSets}
+          onCreate={() => openSheet({ mode: 'make' })}
           mine={mine}
           message={setsMessage}
           filter={tagFilter}
@@ -591,6 +710,7 @@ export default function App() {
           onSwitch={(id, on) => void switchSet(id, on)}
           onOpen={(id) => void openContents(id)}
         />
+        {sheet?.mode === 'make' ? renderSheet() : null}
         <StatusBar style="dark" />
       </View>
     );

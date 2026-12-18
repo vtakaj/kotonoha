@@ -22,6 +22,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 | 5 | 044 | the table `set_tags`, with the first tags of the two sets | get the tags |
 | 6 | 045 | the 24 phrases of 12 more patterns of the chunk set | get them if the chunk set is in |
 | 7 | 047 | the table `set_off` (the sets that are off) | every set is on; a set taken out before stays out |
+| 8 | 049 | the table `phrase_sets` (the phrase sets of one's own) | no set of one's own until one is made |
 
 The default set and the chunk set treat existing devices differently: pattern practice (spec 035) has no other source of patterns than the chunk set.
 

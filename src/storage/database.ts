@@ -7,7 +7,7 @@ export interface Database {
 }
 
 export const DATABASE_NAME = 'kotonoha.db';
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 const SCHEMA_V1 = `
 CREATE TABLE phrases (
@@ -65,6 +65,12 @@ CREATE TABLE set_off (setId TEXT PRIMARY KEY NOT NULL);
 PRAGMA user_version = 7;
 `;
 
+// Version 8: the phrase sets of the learner's own (spec 049). Their phrases have the id in setId; their tags and OFF are in set_tags and set_off.
+const SCHEMA_V8 = `
+CREATE TABLE phrase_sets (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, createdAt TEXT NOT NULL);
+PRAGMA user_version = 8;
+`;
+
 // `created` is true only when the database was empty (version 0) before the call.
 export async function migrate(db: Database): Promise<{ created: boolean }> {
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
@@ -89,6 +95,9 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
   }
   if (current < 7) {
     await db.execAsync(SCHEMA_V7);
+  }
+  if (current < 8) {
+    await db.execAsync(SCHEMA_V8);
   }
   return { created: current < 1 };
 }
