@@ -1,7 +1,7 @@
 ---
 id: 046
 title: Listen on iPhone does not pick a novelty voice
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/046-ios-english-voice.md
 irreversible: []
 issues: []

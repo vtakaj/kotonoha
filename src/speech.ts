@@ -17,7 +17,12 @@ let generation = 0;
 
 const language = (v: { language: string }) => v.language.replace('_', '-').toLowerCase();
 
-function pickEnglishVoice(voices: Speech.Voice[]): string | undefined {
+// iOS novelty voices (Bubbles, Zarvox...) and the old Eloquence voices sound strange when reading a phrase.
+const leftOut = (v: Speech.Voice) =>
+  v.identifier.includes('com.apple.speech.synthesis.voice.') || v.identifier.includes('com.apple.eloquence.');
+
+function pickEnglishVoice(all: Speech.Voice[]): string | undefined {
+  const voices = all.filter((v) => !leftOut(v));
   const best = (list: Speech.Voice[]) => (list.find((v) => v.quality === 'Enhanced') ?? list[0])?.identifier;
   return (
     best(voices.filter((v) => language(v) === 'en-us')) ??
