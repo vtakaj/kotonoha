@@ -184,6 +184,69 @@ test('a phrase in another language passes no voice and does not ask for voices',
   expect(library.getAvailableVoicesAsync).not.toHaveBeenCalled();
 });
 
+const samantha = 'com.apple.voice.compact.en-US.Samantha';
+
+test('a novelty voice is not chosen', async () => {
+  library.getAvailableVoicesAsync.mockImplementation(() =>
+    Promise.resolve([voice('com.apple.speech.synthesis.voice.Bubbles', 'en-US'), voice(samantha, 'en-US')]),
+  );
+  speak('Thank you.', 'en');
+  await flush();
+  expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: samantha }]);
+});
+
+test('an Eloquence voice is not chosen', async () => {
+  library.getAvailableVoicesAsync.mockImplementation(() =>
+    Promise.resolve([voice('com.apple.eloquence.en-US.Eddy', 'en-US'), voice(samantha, 'en-US')]),
+  );
+  speak('Thank you.', 'en');
+  await flush();
+  expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: samantha }]);
+});
+
+test('a left-out voice is not chosen even when Enhanced', async () => {
+  library.getAvailableVoicesAsync.mockImplementation(() =>
+    Promise.resolve([voice('com.apple.speech.synthesis.voice.Whisper', 'en-US', 'Enhanced'), voice(samantha, 'en-US')]),
+  );
+  speak('Thank you.', 'en');
+  await flush();
+  expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: samantha }]);
+});
+
+test('the fallback to another English voice leaves voices out', async () => {
+  const daniel = 'com.apple.voice.compact.en-GB.Daniel';
+  library.getAvailableVoicesAsync.mockImplementation(() =>
+    Promise.resolve([
+      voice('com.apple.speech.synthesis.voice.Bubbles', 'en-US'),
+      voice('com.apple.eloquence.en-GB.Reed', 'en-GB'),
+      voice(daniel, 'en-GB'),
+    ]),
+  );
+  speak('Thank you.', 'en');
+  await flush();
+  expect(library.speak.mock.calls[0]).toEqual(['Thank you.', { language: 'en-US', voice: daniel }]);
+});
+
+test('only left-out English voices are like no English voice', async () => {
+  library.getAvailableVoicesAsync.mockImplementation(() =>
+    Promise.resolve([
+      voice('ja-ordinary', 'ja-JP'),
+      voice('com.apple.speech.synthesis.voice.Zarvox', 'en-US'),
+      voice('com.apple.eloquence.en-US.Eddy', 'en-US'),
+      voice('com.apple.eloquence.en-GB.Reed', 'en-GB'),
+    ]),
+  );
+  speak('One.', 'en');
+  await flush();
+  speak('Two.', 'en');
+  await flush();
+  expect(library.speak).toHaveBeenCalledTimes(2);
+  expect(library.speak.mock.calls[0][1]).toEqual({ language: 'en-US' });
+  expect(Object.keys(library.speak.mock.calls[0][1])).toEqual(['language']);
+  expect(Object.keys(library.speak.mock.calls[1][1])).toEqual(['language']);
+  expect(library.getAvailableVoicesAsync).toHaveBeenCalledTimes(2);
+});
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? sourceFiles(join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [join(dir, e.name)] : [],
