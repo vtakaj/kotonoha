@@ -1,0 +1,28 @@
+{
+  "spec": "053",
+  "branch": "koba/053-release-from-ci",
+  "at": "2026-12-18T19:53:33.029Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  },
+  "human_check": [
+    "none before the merge",
+    "which approves the workflow only; the first run after the merge is the real check",
+    "and the assistant reports it on the pull request that raises the build numbers"
+  ],
+  "via": "pull request"
+}

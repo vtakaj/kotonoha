@@ -1,7 +1,7 @@
 ---
 id: 053
 title: Releases are built and uploaded by GitHub Actions when a build number goes up on main
-status: approved         # draft / approved / done (only a human can set approved)
+status: done             # draft / approved / done (only a human can set approved)
 work_item: work-items/053-release-from-ci.md
 irreversible: [a merge that raises a build number uploads that build to TestFlight and to the internal testing track of Google Play, and the number cannot be used again]
 issues: []

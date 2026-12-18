@@ -1,0 +1,11 @@
+{
+  "spec": "053",
+  "verdict": "pass",
+  "head": "d1286b4b508ff0e0ab1a516bd7292637f04f6131",
+  "at": "2026-12-18T19:55:00Z",
+  "follow_ups": [
+    "`.github/workflows/release.yml`, `changes` job: it compares `app.json` with `HEAD^` (`fetch-depth: 2`), not with `github.event.before`. A push that carries several commits (a rebase merge, or a direct push) misses a build-number change made in any commit other than the last.",
+    "`src/releaseWorkflow.test.ts`, \"no secret is echoed\" (AC-7): it misses a secret printed through an `env` variable (`echo \"$ASC_API_KEY_P8\"`). Make it also flag `echo`/`printf` of the env variables that are set from `secrets.*`, unless the output is redirected to a file.",
+    "`src/releaseWorkflow.test.ts`, \"each build job runs only when its number changed\" (AC-2): assert that the iOS job's `if:` reads the `ios` output and the Android job's reads the `android` output, not just that the two differ."
+  ]
+}

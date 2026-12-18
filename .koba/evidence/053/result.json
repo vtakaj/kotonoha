@@ -1,0 +1,34 @@
+{
+  "spec": "053",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-18T19:53:24.332Z",
+  "duration_ms": 8512,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/053-release-from-ci",
+  "head": "35b1f16ea8bf59a08b2187ffe380a5f49fbe4985",
+  "uncommitted": [],
+  "changed_files": [
+    ".github/workflows/release.yml",
+    "docs/decisions/006-release-and-signing.ja.md",
+    "docs/decisions/006-release-and-signing.md",
+    "docs/release-android.ja.md",
+    "docs/release-android.md",
+    "docs/release-ios.ja.md",
+    "docs/release-ios.md",
+    "src/releaseWorkflow.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  }
+}

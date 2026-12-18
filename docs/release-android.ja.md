@@ -1,5 +1,18 @@
 # AndroidアプリをGoogle Playにリリースする
 
+## ワークフローで出す
+
+`app.json`の`android.versionCode`を上げるPRを`main`にマージすると、ワークフロー`.github/workflows/release.yml`がLinuxのランナーで署名済みのバンドルを作り、Google Play Developer APIで内部テストのトラックにアップロードする。Actionsのタブから手で起動することもでき、その場合はiOSとAndroidの両方を作る。ワークフローはGitHubのenvironment `release`で動く。このenvironmentは`main`だけが使え、次のシークレットを持つ（名前だけを書く。値はリポジトリに書かない）。
+
+- `ANDROID_UPLOAD_KEYSTORE_BASE64`：アップロードキーのキーストアをbase64にしたもの
+- `ANDROID_UPLOAD_STORE_PASSWORD`：キーストアのパスワード
+- `ANDROID_UPLOAD_KEY_PASSWORD`：アップロードキーのパスワード
+- `PLAY_SERVICE_ACCOUNT_JSON`：このアプリをリリースできるサービスアカウントのキーファイル（JSON）
+
+アップロードキーは、下の手順1のとおり一度だけ作る。このページの残りは代わりの手順である。ワークフローが使えないときに、同じことを手作業で行う。
+
+## 手作業で出す（代わりの手順）
+
 JDK 17（`keytool`用）、Android SDK、オーナーのGoogle Play ConsoleアカウントがあるMacで、次の手順を手作業で実行する。アップロードキーとそのパスワードはリポジトリに置かない。キーはリポジトリの外のファイルに置き、パスワードは`~/.gradle/gradle.properties`か環境変数に書く。
 
 1. アップロードキーをリポジトリの外のファイルに、一度だけ作る。鍵はRSAで、2048ビット以上にする。`keytool`がパスワードを尋ねるので、コマンドラインに書かずにそこで入力する。
