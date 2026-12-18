@@ -15,6 +15,7 @@ export const palettes = {
     leafPale: '#E4E2F7',
     leafTurning: '#7BD88F',
     leafTurned: '#1FA85A',
+    leafOff: '#D6D6E0',
     sticker1: '#FFD84D',
     sticker2: '#9BE3C3',
     sticker3: '#FFB8C6',

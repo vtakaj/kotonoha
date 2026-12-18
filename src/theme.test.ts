@@ -14,6 +14,7 @@ test('the all-season palette', () => {
     leafPale: '#E4E2F7',
     leafTurning: '#7BD88F',
     leafTurned: '#1FA85A',
+    leafOff: '#D6D6E0',
     sticker1: '#FFD84D',
     sticker2: '#9BE3C3',
     sticker3: '#FFB8C6',
@@ -21,7 +22,7 @@ test('the all-season palette', () => {
     sticker5: '#C9B8FF',
     pattern: '#4B22B0',
   });
-  expect(Object.keys(palettes.allSeason)).toHaveLength(18);
+  expect(Object.keys(palettes.allSeason)).toHaveLength(19);
   expect(palette).toBe(palettes.allSeason);
 });
 

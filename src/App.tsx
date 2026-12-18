@@ -99,13 +99,12 @@ export default function App() {
   // The phrase sets screen (spec 041), opened from the settings screen.
   const [sets, setSets] = useState<PhraseSetInfo[]>([]);
   const [setsOpen, setSetsOpen] = useState(false);
-  const [removeDialog, setRemoveDialog] = useState<{ id: string; count: number } | null>(null);
   const [setsMessage, setSetsMessage] = useState('');
   const setsBusy = useRef(false);
-  // The tag filter and the tag sheet of the phrase sets screen (spec 044).
+  // The ids of the phrases of the sets that are off (spec 047).
+  const [offIds, setOffIds] = useState<Set<string>>(new Set());
+  // The tag filter of the phrase sets screen (spec 044).
   const [tagFilter, setTagFilter] = useState<string | null>(null);
-  const [tagSheet, setTagSheet] = useState<{ id: string; failed: boolean } | null>(null);
-  const tagsBusy = useRef(false);
 
   const reloadId = useRef(0);
 
@@ -113,56 +112,38 @@ export default function App() {
     // Only the latest read is shown, so an older read that finishes later cannot hide a result saved in between.
     const id = ++reloadId.current;
     const g = await getGateway();
-    const [p, a, c, s] = await Promise.all([g.phrases.list(), g.attempts.list(), g.chunkPhrases(), g.phraseSets.list()]);
+    const [p, a, c, s, off] = await Promise.all([
+      g.phrases.list(),
+      g.attempts.list(),
+      g.chunkPhrases(),
+      g.phraseSets.list(),
+      g.phraseSets.offPhraseIds(),
+    ]);
     if (id !== reloadId.current) return;
     setSets(s);
+    setOffIds(new Set(off));
     setPhrases(p);
     setAttempts(a);
     setChunkEntries(c);
     setLoaded(true);
   }, []);
 
-  const askRemove = async (id: string) => {
-    try {
-      const g = await getGateway();
-      setRemoveDialog({ id, count: await g.phraseSets.count(id) });
-    } catch {
-      setSetsMessage('外せませんでした');
-    }
-  };
-
-  // A second press before the first finishes does nothing. On failure the sheet stays open with the old tags.
-  const saveTags = async (id: string, tags: string[]) => {
-    if (tagsBusy.current) return;
-    tagsBusy.current = true;
-    try {
-      const g = await getGateway();
-      await g.phraseSets.setTags(id, tags);
-      const next = await g.phraseSets.list();
-      // A tag that no set has any more stops narrowing.
-      setTagFilter((f) => (f !== null && next.some((s) => s.tags.includes(f)) ? f : null));
-      setSets(next);
-      setTagSheet(null);
-      await reload();
-    } catch {
-      setTagSheet((cur) => (cur ? { ...cur, failed: true } : cur));
-    } finally {
-      tagsBusy.current = false;
-    }
-  };
-
-  // A second press before the first finishes does nothing. The sets are read again whatever the outcome.
-  const changeSet = async (run: (g: Gateway) => Promise<void>, failure: string) => {
+  // The switch shows the new side at once. A press while a save is running does nothing.
+  const switchSet = async (id: string, on: boolean) => {
     if (setsBusy.current) return;
     setsBusy.current = true;
+    const show = (value: boolean) => setSets((cur) => cur.map((s) => (s.id === id ? { ...s, on: value } : s)));
+    show(on);
     try {
       const g = await getGateway();
-      await run(g);
-      setSetsMessage('');
+      await g.phraseSets.setOn(id, on);
     } catch {
-      setSetsMessage(failure);
+      show(!on);
+      setSetsMessage('切り替えられませんでした');
+      setsBusy.current = false;
+      return;
     }
-    setRemoveDialog(null);
+    setSetsMessage('');
     try {
       await reload();
     } catch {
@@ -201,13 +182,16 @@ export default function App() {
   };
 
   // Decided once here, so results saved during practice do not reshuffle the phrases.
+  const onPhrases = phrases.filter((p) => !offIds.has(p.id));
+  const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
+
   const startPractice = () => {
-    setSelection(selectPractice(phrases, attempts));
+    setSelection(selectPractice(onPhrases, attempts));
     setPractising(true);
   };
 
   const startPatternPractice = () => {
-    setPatterns(selectPatterns(chunkEntries, attempts));
+    setPatterns(selectPatterns(onChunkEntries, attempts));
     setPractising(true);
   };
 
@@ -318,9 +302,7 @@ export default function App() {
   useEffect(() => {
     const onBack = () => {
       if (setsOpen) {
-        if (tagSheet) setTagSheet(null);
-        else if (removeDialog) setRemoveDialog(null);
-        else setSetsOpen(false);
+        setSetsOpen(false);
         return true;
       }
       if (settingsOpen) {
@@ -351,7 +333,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setsOpen, removeDialog, tagSheet, settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
 
   const countLines = (
     <>
@@ -540,22 +522,11 @@ export default function App() {
       <View style={styles.container}>
         <PhraseSets
           sets={sets}
-          dialog={removeDialog}
           message={setsMessage}
           filter={tagFilter}
-          tagSheet={tagSheet}
           onFilter={setTagFilter}
-          onOpenTags={(id) => setTagSheet({ id, failed: false })}
-          onCloseTags={() => setTagSheet(null)}
-          onSaveTags={(id, tags) => void saveTags(id, tags)}
           onBack={() => setSetsOpen(false)}
-          onAskRemove={(id) => void askRemove(id)}
-          onCancel={() => setRemoveDialog(null)}
-          onRemove={() => {
-            const id = removeDialog?.id;
-            if (id) void changeSet((g) => g.phraseSets.remove(id), '外せませんでした');
-          }}
-          onAdd={(id) => void changeSet((g) => g.phraseSets.add(id), '足せませんでした')}
+          onSwitch={(id, on) => void switchSet(id, on)}
         />
         <StatusBar style="dark" />
       </View>
@@ -570,7 +541,7 @@ export default function App() {
           saveFailed={delaySaveFailed}
           onChoose={(ms) => void chooseDelay(ms)}
           onBack={() => setSettingsOpen(false)}
-          setCount={sets.filter((s) => s.in).length}
+          setCount={sets.length}
           onOpenSets={() => {
             setSetsMessage('');
             setSetsOpen(true);
@@ -608,7 +579,7 @@ export default function App() {
             {loaded && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
             {phrases.map((p, i) => (
               <View key={p.id} testID="phrase-card" style={[styles.card, styles.phraseCard, { backgroundColor: stickerAt(i) }]}>
-                <Leaf state={leafState(resultsOf(p.id))} />
+                <Leaf state={leafState(resultsOf(p.id))} masked={offIds.has(p.id)} />
                 <View style={styles.itemText}>
                   <Text testID="phrase-native" style={styles.native}>
                     {p.native}
@@ -635,9 +606,9 @@ export default function App() {
             ) : null}
           </ScrollView>
           <View style={styles.bottomArea}>
-            {chunkEntries.length > 0 ? <Button kind="secondary" label="型の練習" onPress={startPatternPractice} /> : null}
+            {onChunkEntries.length > 0 ? <Button kind="secondary" label="型の練習" onPress={startPatternPractice} /> : null}
             <View testID="home-bottom" style={styles.bottom}>
-              {phrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
+              {onPhrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
               <Button
                 kind="secondary"
                 icon="plus"

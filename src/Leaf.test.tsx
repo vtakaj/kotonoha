@@ -10,7 +10,7 @@ jest.mock('react-native-svg', () => {
     Part.displayName = name;
     return Part;
   };
-  return { __esModule: true, default: make('Svg'), Path: make('Path'), Circle: make('Circle'), G: make('G') };
+  return { __esModule: true, default: make('Svg'), Path: make('Path'), Circle: make('Circle'), G: make('G'), Rect: make('Rect') };
 });
 
 type Json = { type: string; props: Record<string, unknown>; children?: (Json | string)[] | null };
@@ -203,4 +203,48 @@ test('a decorative leaf', async () => {
   expect(screen.queryByLabelText('色づいた')).toBeNull();
   expect(screen.queryByTestId('leaf-mark')).toBeNull();
   expect(under('leaf-mark').some((e) => e.props.fill === palette.leafTurned)).toBe(true);
+});
+
+test('the masked leaf', async () => {
+  await render(<Leaf state="turning" masked />);
+  const leaf = screen.getByTestId('leaf-off');
+  expect(leaf.props.accessibilityLabel).toBe('OFF');
+  expect(screen.queryByTestId('leaf-turning')).toBeNull();
+  expect(palette.leafOff).toBe('#D6D6E0');
+  expect(screen.getByTestId('leaf-body').props.fill).toBe(palette.leafOff);
+  const inFace = under('leaf-face');
+  const mask = inFace.find((e) => e.props.testID === 'leaf-mask');
+  expect(mask?.props.x).toBe(14);
+  expect(mask?.props.y).toBe(25.5);
+  expect(mask?.props.width).toBe(20);
+  expect(mask?.props.height).toBe(11);
+  expect(mask?.props.rx).toBe(4);
+  expect(mask?.props.fill).toBe(palette.card);
+  expect(mask?.props.stroke).toBe(palette.text);
+  expect(mask?.props.strokeWidth).toBe(2.2);
+  const path = (d: string) => inFace.find((e) => e.props.d === d);
+  const eyes = path('M14 21q3 3 6 0M28 21q3 3 6 0');
+  expect(eyes?.props.stroke).toBe(palette.text);
+  expect(eyes?.props.strokeWidth).toBe(2.4);
+  expect(eyes?.props.strokeLinecap).toBe('round');
+  const loops = path('M14 28L8 25M34 28L40 25M14 34L9 36M34 34L39 36');
+  expect(loops?.props.stroke).toBe(palette.text);
+  expect(loops?.props.strokeWidth).toBe(1.6);
+  expect(loops?.props.strokeLinecap).toBe('round');
+  const pleats = path('M17.5 29.5h13M17.5 32.5h13');
+  expect(pleats?.props.stroke).toBe(palette.text);
+  expect(pleats?.props.strokeWidth).toBe(1.2);
+  expect(pleats?.props.opacity).toBe(0.5);
+  // The face of an ordinary leaf is not drawn.
+  expect(path('M20 30q4 4 8 0')).toBeUndefined();
+});
+
+test('a decorative masked leaf', async () => {
+  await render(<Leaf state="turning" masked decorative />);
+  expect(screen.queryByTestId('leaf-mark')).toBeNull();
+  const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(mark.props.accessibilityLabel).toBeUndefined();
+  expect(screen.queryByTestId('leaf-off', { includeHiddenElements: true })).toBeNull();
+  expect(under('leaf-mark').some((e) => e.props.fill === palette.leafOff)).toBe(true);
+  expect(under('leaf-mark').some((e) => e.props.testID === 'leaf-mask')).toBe(true);
 });

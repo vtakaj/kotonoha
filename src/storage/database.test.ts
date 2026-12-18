@@ -69,8 +69,8 @@ describe('database', () => {
   it('a new database gets the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(SCHEMA_VERSION).toBe(6);
-    expect(await version(db)).toBe(6);
+    expect(SCHEMA_VERSION).toBe(7);
+    expect(await version(db)).toBe(7);
     const all = await rows(db);
     expect(all).toHaveLength(94);
     const listed = await phraseRepository(db).list();
@@ -88,7 +88,7 @@ describe('database', () => {
   it('a new database gets the chunk set and the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
       'SELECT id, chunkId, setId FROM phrases',
       [],
@@ -120,7 +120,7 @@ describe('database', () => {
     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
@@ -138,7 +138,7 @@ describe('database', () => {
 
     const v1 = await version1Database(true);
     await prepareDatabase(v1);
-    expect(await version(v1)).toBe(6);
+    expect(await version(v1)).toBe(7);
     const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
@@ -152,7 +152,7 @@ describe('database', () => {
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
-    expect(await version(empty)).toBe(6);
+    expect(await version(empty)).toBe(7);
     const emptyRows = await rows(empty);
     expect(emptyRows).toHaveLength(64);
     expect(emptyRows.every((r) => r.setId === 'chunks-1')).toBe(true);
@@ -161,7 +161,7 @@ describe('database', () => {
   it('version 4 adds settings', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
       [],
@@ -186,7 +186,7 @@ describe('database', () => {
     ]);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -206,7 +206,7 @@ describe('database', () => {
   it('version 5 adds set tags', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_tags') ORDER BY cid",
       [],
@@ -236,7 +236,7 @@ describe('database', () => {
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await db.runAsync('INSERT INTO settings VALUES (?, ?)', ['answerDelayMs', '3000']);
     await migrate(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -298,7 +298,7 @@ describe('database', () => {
     const v2 = emptyDatabase();
     await v2.execAsync(V2_SCHEMA);
     expect(await migrate(v2)).toEqual({ created: false });
-    expect(await version(v2)).toBe(6);
+    expect(await version(v2)).toBe(7);
     expect(await migrate(v2)).toEqual({ created: false });
 
     const db = emptyDatabase();
@@ -449,7 +449,8 @@ describe('database', () => {
     const db = emptyDatabase();
     if (v === 5) {
       await migrate(db);
-      await db.execAsync('PRAGMA user_version = 5;');
+      // migrate has made set_off (version 7) already; a real version 5 database has not.
+      await db.execAsync('DROP TABLE set_off; PRAGMA user_version = 5;');
     } else {
       await db.execAsync(v === 3 ? SCHEMA_V3_ONLY : SCHEMA_V4_ONLY);
     }
@@ -471,7 +472,7 @@ describe('database', () => {
     const before = await fullRows(db);
     expect(before).toHaveLength(41);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     const after = await fullRows(db);
     expect(after).toHaveLength(65);
     expect(after.slice(0, 41)).toEqual(before);
@@ -504,7 +505,7 @@ describe('database', () => {
   it('version 5 to 6 with the set out adds nothing', async () => {
     const db = await oldDatabase(5, false);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     await prepareDatabase(db);
     expect(await rows(db)).toHaveLength(1);
@@ -540,7 +541,7 @@ describe('database', () => {
     expect(first).toHaveLength(65);
     await prepareDatabase(db);
     expect(await fullRows(db)).toEqual(first);
-    expect(await version(db)).toBe(6);
+    expect(await version(db)).toBe(7);
   });
 
   it('the patterns added in version 6', () => {
@@ -559,5 +560,35 @@ describe('database', () => {
       'more-slowly',
     ]);
     CHUNKS_ADDED_IN_V6.forEach((id, i) => expect(CHUNK_SET.chunks[20 + i].id).toBe(id));
+  });
+
+  // Spec 047
+  it('version 7 adds set_off', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(7);
+    const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+      "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_off') ORDER BY cid",
+      [],
+    );
+    expect(columns).toEqual([{ name: 'setId', type: 'TEXT', notnull: 1, pk: 1 }]);
+    expect(await db.getAllAsync('SELECT * FROM set_off', [])).toEqual([]);
+  });
+
+  it('version 6 to 7 keeps rows', async () => {
+    const db = await oldDatabase(5, true);
+    await prepareDatabase(db);
+    // Put it back to what a version 6 database is: no set_off.
+    await db.execAsync('DROP TABLE set_off; PRAGMA user_version = 6;');
+    const before = await fullRows(db);
+    expect(before).toHaveLength(65);
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(7);
+    expect(await fullRows(db)).toEqual(before);
+    expect(await db.getAllAsync('SELECT * FROM set_off', [])).toEqual([]);
+    expect(await attemptRepository(db).list()).toEqual([
+      { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+    ]);
+    expect(await tagRows(db)).toEqual(FIRST_TAGS);
   });
 });

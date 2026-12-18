@@ -2189,12 +2189,8 @@ test('the look of the choices', async () => {
 // ---- Spec 041: the phrase sets screen ----
 
 // The sets go to the real repository unless a test puts something in front of a call; the calls are counted.
-let mockSetsRemoveCalls: string[] = [];
-let mockSetsAddCalls: string[] = [];
-let mockBeforeSetsRemove: (() => Promise<void>) | null = null;
-let mockBeforeSetsAdd: (() => Promise<void>) | null = null;
-let mockSetTagsCalls: [string, string[]][] = [];
-let mockBeforeSetTags: (() => Promise<void>) | null = null;
+let mockSetOnCalls: [string, boolean][] = [];
+let mockBeforeSetOn: (() => Promise<void>) | null = null;
 jest.mock('./storage/phraseSetRepository', () => {
   const actual = jest.requireActual('./storage/phraseSetRepository');
   return {
@@ -2203,20 +2199,10 @@ jest.mock('./storage/phraseSetRepository', () => {
       const repo = actual.phraseSetRepository(db);
       return {
         ...repo,
-        remove: async (id: string) => {
-          mockSetsRemoveCalls.push(id);
-          if (mockBeforeSetsRemove) await mockBeforeSetsRemove();
-          return repo.remove(id);
-        },
-        add: async (id: string) => {
-          mockSetsAddCalls.push(id);
-          if (mockBeforeSetsAdd) await mockBeforeSetsAdd();
-          return repo.add(id);
-        },
-        setTags: async (id: string, tags: string[]) => {
-          mockSetTagsCalls.push([id, tags]);
-          if (mockBeforeSetTags) await mockBeforeSetTags();
-          return repo.setTags(id, tags);
+        setOn: async (id: string, on: boolean) => {
+          mockSetOnCalls.push([id, on]);
+          if (mockBeforeSetOn) await mockBeforeSetOn();
+          return repo.setOn(id, on);
         },
       };
     },
@@ -2224,12 +2210,8 @@ jest.mock('./storage/phraseSetRepository', () => {
 });
 
 afterEach(() => {
-  mockSetTagsCalls = [];
-  mockBeforeSetTags = null;
-  mockSetsRemoveCalls = [];
-  mockSetsAddCalls = [];
-  mockBeforeSetsRemove = null;
-  mockBeforeSetsAdd = null;
+  mockSetOnCalls = [];
+  mockBeforeSetOn = null;
 });
 
 // A database as a first launch makes it (both sets in), shared with the test.
@@ -2249,22 +2231,6 @@ const openSets = async () => {
 };
 const setCount = async (db: { getAllAsync: (s: string, p: (string | number)[]) => Promise<unknown[]> }, setId: string) =>
   ((await db.getAllAsync('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [setId])) as { n: number }[])[0].n;
-
-// Every element of the tree whose flattened style has these values.
-function findStyled(match: Record<string, unknown>) {
-  const out: Record<string, unknown>[] = [];
-  const walk = (n: unknown) => {
-    if (!n || typeof n === 'string') return;
-    const node = n as { props?: { style?: unknown }; children?: unknown[] | null };
-    if (node.props) {
-      const s = styleOf({ props: node.props });
-      if (Object.entries(match).every(([k, v]) => s[k] === v)) out.push(s);
-    }
-    node.children?.forEach(walk);
-  };
-  [screen.toJSON()].flat().forEach(walk);
-  return out;
-}
 
 describe('the phrase sets screen', () => {
   let handlers: (() => boolean | null | undefined)[] = [];
@@ -2320,13 +2286,38 @@ describe('the phrase sets screen', () => {
     expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
     expect(screen.queryByText('答えが出るまでの時間')).toBeNull();
 
-    // With one set out the row says 1つ.
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
+    // A set that is off still counts.
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
     await act(async () => {});
     await fireEvent.press(screen.getByTestId('back-button'));
-    expect(screen.getByText('1つ')).toBeTruthy();
-    expect(await setCount(db, 'default')).toBe(0);
+    expect(within(screen.getByTestId('phrase-sets-row')).getByText('2つ')).toBeTruthy();
+    expect(await setCount(db, 'chunks-1')).toBe(64);
+    spy.mockRestore();
+  });
+
+  test('the phrase sets row counts the sets that have phrases', async () => {
+    const { db, spy } = await preparedDatabase();
+    await db.runAsync('DELETE FROM phrases WHERE setId = ?', ['chunks-1']);
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    await openSettings();
+    expect(within(screen.getByTestId('phrase-sets-row')).getByText('1つ')).toBeTruthy();
+    // Off or on, the count is the same.
+    await fireEvent.press(screen.getByTestId('phrase-sets-row'));
+    await fireEvent.press(screen.getByTestId('set-switch-default'));
+    await act(async () => {});
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(within(screen.getByTestId('phrase-sets-row')).getByText('1つ')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the phrase sets row with no set', async () => {
+    const { db, spy } = await preparedDatabase();
+    await db.runAsync('DELETE FROM phrases WHERE setId IS NOT NULL', []);
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await openSettings();
+    expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -2347,194 +2338,6 @@ describe('the phrase sets screen', () => {
     expect(await pressBack()).toBe(true);
     expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
     expect(screen.queryByTestId('set-default')).toBeNull();
-    spy.mockRestore();
-  });
-
-  test('the sets in the app', async () => {
-    const { spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSets();
-
-    const hint = '自分で足したフレーズは、フレーズ集には入らず一覧に残ります。';
-    expect(styleOf(screen.getByText('入っているフレーズ集'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
-    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
-    expect(styleOf(screen.getByText(hint))).toMatchObject(type.soft);
-    for (const [id, name, size, colour] of [
-      ['default', '会議のひとこと', '30フレーズ', palette.sticker4],
-      ['chunks-1', '型で言う', '32の型・64フレーズ', palette.sticker5],
-    ] as const) {
-      const card = screen.getByTestId(`set-${id}`);
-      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
-      expect(styleOf(within(card).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
-      expect(styleOf(within(card).getByText(size))).toMatchObject({ ...type.soft, fontSize: 14 });
-      const remove = within(card).getByTestId(`remove-${id}`);
-      expect(remove.props.accessibilityRole).toBe('button');
-      expect(remove.props.accessibilityLabel).toBe(`${name}を外す`);
-      expect(styleOf(remove)).toMatchObject({ width: 44, height: 44 });
-      expect(within(remove).getByTestId('icon-trash', { includeHiddenElements: true }).props.width).toBe(22);
-    }
-    expect(propsUnder('icon-trash').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
-    const order = treeOrder();
-    expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#set-chunks-1'));
-    expect(order.indexOf('入っているフレーズ集')).toBeLessThan(order.indexOf('#set-default'));
-    expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf(hint));
-    expect(screen.queryByText('ありません')).toBeNull();
-
-    // The hint also shows with one set out.
-    await fireEvent.press(screen.getByTestId('remove-chunks-1'));
-    await fireEvent.press(screen.getByText('外す'));
-    await act(async () => {});
-    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
-    expect(screen.getByText(hint)).toBeTruthy();
-    expectEveryTextThemed();
-    spy.mockRestore();
-  });
-
-  test('taking a set out', async () => {
-    const { db, spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSets();
-    expect(screen.queryByTestId('remove-dialog')).toBeNull();
-
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    const dialog = screen.getByTestId('remove-dialog');
-    expect(within(dialog).getByText('「会議のひとこと」を外しますか？')).toBeTruthy();
-    expect(styleOf(within(dialog).getByText('「会議のひとこと」を外しますか？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
-    const body = within(dialog).getByText('30のフレーズが一覧から消えます。言えた回数も消えます。あとで足し直せますが、回数は戻りません。');
-    expect(styleOf(body)).toMatchObject(type.soft);
-    expect(findStyled({ backgroundColor: palette.text, opacity: 0.45 }).length).toBeGreaterThan(0);
-    expectButton('やめる', 'secondary');
-    expectButton('外す', 'primary');
-    const order = treeOrder();
-    expect(order.indexOf('やめる')).toBeLessThan(order.indexOf('外す'));
-
-    // The back key closes the dialog; nothing is deleted.
-    expect(await pressBack()).toBe(true);
-    expect(screen.queryByTestId('remove-dialog')).toBeNull();
-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
-    expect(await setCount(db, 'default')).toBe(30);
-
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('やめる'));
-    expect(screen.queryByTestId('remove-dialog')).toBeNull();
-    expect(await setCount(db, 'default')).toBe(30);
-    expect(mockSetsRemoveCalls).toEqual([]);
-
-    // Two presses before the first finishes remove once.
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await pressTwice(screen.getByText('外す'));
-    await act(async () => {});
-    expect(mockSetsRemoveCalls).toEqual(['default']);
-    expect(screen.queryByTestId('remove-dialog')).toBeNull();
-    expect(await setCount(db, 'default')).toBe(0);
-    expect(await setCount(db, 'chunks-1')).toBe(64);
-    expect(screen.queryByTestId('remove-default')).toBeNull();
-    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
-    const out = screen.getByTestId('set-default');
-    expect(within(out).getByTestId('add-default')).toBeTruthy();
-    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
-    expect(screen.queryByText(DEFAULT_FIRST)).toBeNull();
-    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
-    spy.mockRestore();
-  });
-
-  test('putting a set back', async () => {
-    const { db, spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSets();
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
-    await act(async () => {});
-
-    const card = screen.getByTestId('set-default');
-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: 28 });
-    expect(within(card).getByText('会議のひとこと')).toBeTruthy();
-    expect(within(card).getByText('30フレーズ')).toBeTruthy();
-    const add = within(card).getByTestId('add-default');
-    expect(add.props.accessibilityRole).toBe('button');
-    expect(add.props.accessibilityLabel).toBe('会議のひとことを足す');
-    expect(styleOf(add)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.raisedEdge, height: 44 });
-    expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
-    expect(within(add).getByText('足す')).toBeTruthy();
-
-    await pressTwice(add);
-    await act(async () => {});
-    expect(mockSetsAddCalls).toEqual(['default']);
-    expect(await setCount(db, 'default')).toBe(30);
-    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
-    expect(screen.getByTestId('remove-default')).toBeTruthy();
-    expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
-
-    await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
-    expect(await screen.findByText(DEFAULT_FIRST)).toBeTruthy();
-    expect(screen.getAllByTestId('leaf-pale').length).toBeGreaterThan(0);
-    spy.mockRestore();
-  });
-
-  test('a failed change of sets', async () => {
-    const { db, spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSets();
-
-    mockBeforeSetsRemove = async () => {
-      throw new Error('disk full');
-    };
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
-    expect(await screen.findByText('外せませんでした')).toBeTruthy();
-    expect(styleOf(screen.getByText('外せませんでした'))).toMatchObject(type.soft);
-    expect(screen.queryByTestId('remove-dialog')).toBeNull();
-    expect(screen.getByTestId('remove-default')).toBeTruthy();
-    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
-    expect(await setCount(db, 'default')).toBe(30);
-    const order = treeOrder();
-    expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf('外せませんでした'));
-
-    // A later change that succeeds clears the message.
-    mockBeforeSetsRemove = null;
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
-    await act(async () => {});
-    expect(screen.queryByText('外せませんでした')).toBeNull();
-
-    mockBeforeSetsAdd = async () => {
-      throw new Error('disk full');
-    };
-    await fireEvent.press(screen.getByTestId('add-default'));
-    expect(await screen.findByText('足せませんでした')).toBeTruthy();
-    expect(styleOf(screen.getByText('足せませんでした'))).toMatchObject(type.soft);
-    expect(screen.getByTestId('add-default')).toBeTruthy();
-    expect(screen.queryByTestId('remove-default')).toBeNull();
-    expect(await setCount(db, 'default')).toBe(0);
-    spy.mockRestore();
-  });
-
-  test('no set in', async () => {
-    const { spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSets();
-    for (const id of ['default', 'chunks-1']) {
-      await fireEvent.press(screen.getByTestId(`remove-${id}`));
-      await fireEvent.press(screen.getByText('外す'));
-      await act(async () => {});
-    }
-    const none = screen.getByText('ありません');
-    expect(styleOf(none)).toMatchObject(type.soft);
-    const order = treeOrder();
-    expect(order.indexOf('入っているフレーズ集')).toBeLessThan(order.indexOf('ありません'));
-    expect(order.indexOf('ありません')).toBeLessThan(order.indexOf('足せるフレーズ集'));
-    expect(screen.getByText('自分で足したフレーズは、フレーズ集には入らず一覧に残ります。')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('back-button'));
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -2578,85 +2381,72 @@ describe('the phrase sets screen', () => {
     expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
     const order = treeOrder();
     expect(order.indexOf('#tag-filter-all')).toBeGreaterThan(order.indexOf('フレーズ集'));
-    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('入っているフレーズ集'));
+    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('#set-default'));
     spy.mockRestore();
   });
 
-  test('narrowing by a tag', async () => {
+  // ---- Spec 047: ON/OFF per phrase set ----
+
+  const SETS = [
+    ['default', '会議のひとこと', '30フレーズ', palette.sticker4],
+    ['chunks-1', '型で言う', '32の型・64フレーズ', palette.sticker5],
+  ] as const;
+  const isChecked = (id: string) => screen.getByTestId(`set-switch-${id}`).props.accessibilityState?.checked;
+  const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+
+  test('the sets in the app', async () => {
     const { spy } = await openedSets();
-    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
-    expect(screen.getByTestId('tag-filter-会議').props.accessibilityState).toMatchObject({ selected: true });
-    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: false });
-    expectChip(screen.getByTestId('tag-filter-会議'), true);
-    expect(screen.getByTestId('set-default')).toBeTruthy();
-    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
-    const count = screen.getByText('「会議」のフレーズ集 1つ');
-    expect(styleOf(count)).toMatchObject(type.soft);
+    for (const [id, name, size, colour] of SETS) {
+      const card = screen.getByTestId(`set-${id}`);
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
+      expect(styleOf(card).borderStyle).not.toBe('dashed');
+      expect(within(card).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+      expect(hasMask(card)).toBe(false);
+      expect(styleOf(within(card).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
+      expect(styleOf(within(card).getByText(size))).toMatchObject({ ...type.soft, fontSize: 14 });
+      expect(within(card).getByTestId(`set-tags-${id}`)).toBeTruthy();
+
+      const sw = within(card).getByTestId(`set-switch-${id}`);
+      expect(sw.props.accessibilityRole).toBe('switch');
+      expect(sw.props.accessibilityLabel).toBe(name);
+      expect(sw.props.accessibilityState).toMatchObject({ checked: true });
+      expect(screen.getByRole('switch', { name })).toBe(sw);
+      const hit = styleOf(sw);
+      expect(Number(hit.width ?? hit.minWidth)).toBeGreaterThanOrEqual(44);
+      expect(Number(hit.height ?? hit.minHeight)).toBeGreaterThanOrEqual(44);
+      expect(styleOf(within(sw).getByTestId(`set-switch-track-${id}`))).toMatchObject({
+        width: 48,
+        height: 28,
+        borderRadius: 14,
+        borderWidth: 2,
+        borderColor: palette.line,
+        backgroundColor: palette.leafTurned,
+      });
+      expect(styleOf(within(sw).getByTestId(`set-switch-knob-${id}`))).toMatchObject({
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        backgroundColor: palette.card,
+        borderWidth: 1.5,
+        borderColor: palette.line,
+        alignSelf: 'flex-end',
+      });
+    }
     const order = treeOrder();
-    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('「会議」のフレーズ集 1つ'));
-    expect(order.indexOf('「会議」のフレーズ集 1つ')).toBeLessThan(order.indexOf('入っているフレーズ集'));
-
-    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
-    expect(screen.getByTestId('set-default')).toBeTruthy();
-    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
-    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
-    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: true });
-
-    await fireEvent.press(screen.getByTestId('tag-filter-ビジネス'));
-    expect(screen.getByText('「ビジネス」のフレーズ集 2つ')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
-    expect(screen.queryByTestId('set-default')).toBeNull();
-    expect(screen.getByText('「日常」のフレーズ集 1つ')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('tag-filter-all'));
-    expect(screen.getByTestId('set-default')).toBeTruthy();
-    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
-    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
-
-    // With default out, 会議 shows it under 足せるフレーズ集 and nothing under 入っているフレーズ集.
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
-    await act(async () => {});
-    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
-    expect(within(screen.getByTestId('set-default')).getByTestId('add-default')).toBeTruthy();
-    expect(screen.getByText('足せるフレーズ集')).toBeTruthy();
-    expect(screen.getByText('ありません')).toBeTruthy();
-    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
-    // With 日常 the out section is hidden.
-    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
-    expect(screen.queryByText('足せるフレーズ集')).toBeNull();
-    expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
+    expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#set-chunks-1'));
+    for (const gone of ['入っているフレーズ集', '足せるフレーズ集', '自分で足したフレーズは、フレーズ集には入らず一覧に残ります。', 'ありません']) {
+      expect(screen.queryByText(gone)).toBeNull();
+    }
+    for (const id of ['default', 'chunks-1']) {
+      for (const prefix of ['remove-', 'add-', 'tags-']) expect(screen.queryByTestId(`${prefix}${id}`)).toBeNull();
+    }
+    expect(screen.queryByTestId('remove-dialog')).toBeNull();
+    expect(screen.queryByTestId('tags-sheet')).toBeNull();
     spy.mockRestore();
   });
 
   test('the tags on the cards', async () => {
     const { spy } = await openedSets();
-    const check = () => {
-      for (const [id, name, tags] of [
-        ['default', '会議のひとこと', ['ビジネス', '会議']],
-        ['chunks-1', '型で言う', ['ビジネス', '日常']],
-      ] as const) {
-        const card = screen.getByTestId(`set-${id}`);
-        const row = within(card).getByTestId(`set-tags-${id}`);
-        const chips = findTagChips(id);
-        expect(chips.map((c) => c.text)).toEqual(tags);
-        for (const c of chips) {
-          expect(c.chip).toMatchObject({ borderRadius: 10, overflow: 'hidden' });
-          expect(c.layer).toMatchObject({ backgroundColor: palette.card, opacity: 0.7 });
-          expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
-          expect(c.textStyle.opacity).toBeUndefined();
-        }
-        expect(row).toBeTruthy();
-        const button = within(card).getByTestId(`tags-${id}`);
-        expect(button.props.accessibilityRole).toBe('button');
-        expect(button.props.accessibilityLabel).toBe(`${name}のタグ`);
-        expect(styleOf(button)).toMatchObject({ width: 44, height: 44 });
-        expect(within(button).getByTestId('icon-tag', { includeHiddenElements: true }).props.width).toBe(22);
-        const order = treeOrder();
-        expect(order.indexOf(`#tags-${id}`)).toBeLessThan(order.indexOf(`#remove-${id}`));
-        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '32の型・64フレーズ'));
-      }
-      expect(propsUnder('icon-tag').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
-    };
     // The chips of a card: each holds a layer first and the text after it.
     type Node = { props: Record<string, unknown>; children?: (Node | string)[] | null };
     function findTagChips(id: string) {
@@ -2670,158 +2460,282 @@ describe('the phrase sets screen', () => {
       return ((row as Node | null)?.children ?? []).map((c) => {
         const chip = c as Node;
         const [layer, text] = chip.children as Node[];
-        return {
-          chip: styleOf(chip),
-          layer: styleOf(layer),
-          textStyle: styleOf(text),
-          text: (text.children as string[])[0],
-        };
+        return { chip: styleOf(chip), layer: styleOf(layer), textStyle: styleOf(text), text: (text.children as string[])[0] };
       });
     }
+    const check = () => {
+      for (const [id, tags] of [
+        ['default', ['ビジネス', '会議']],
+        ['chunks-1', ['ビジネス', '日常']],
+      ] as const) {
+        const chips = findTagChips(id);
+        expect(chips.map((c) => c.text)).toEqual(tags);
+        for (const c of chips) {
+          expect(c.chip).toMatchObject({ borderRadius: 10, overflow: 'hidden' });
+          expect(c.layer).toMatchObject({ backgroundColor: palette.card, opacity: 0.7 });
+          expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
+        }
+        const order = treeOrder();
+        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '32の型・64フレーズ'));
+      }
+    };
     check();
-    // A set that is out has them too.
-    await fireEvent.press(screen.getByTestId('remove-default'));
-    await fireEvent.press(screen.getByText('外す'));
+    // A set that is off has them too.
+    await fireEvent.press(screen.getByTestId('set-switch-default'));
     await act(async () => {});
-    expect(within(screen.getByTestId('set-default')).getByTestId('tags-default')).toBeTruthy();
-    expect(within(screen.getByTestId('set-default')).getByTestId('icon-tag', { includeHiddenElements: true })).toBeTruthy();
-    expect(findTagChips('default').map((c) => c.text)).toEqual(['ビジネス', '会議']);
+    check();
     spy.mockRestore();
   });
 
-  test('tagging a set', async () => {
-    const { db, spy } = await openedSets();
+  test('narrowing by a tag', async () => {
+    const { spy } = await openedSets();
     await fireEvent.press(screen.getByTestId('tag-filter-会議'));
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
-    await fireEvent.press(screen.getByTestId('tags-default'));
+    expect(screen.getByTestId('tag-filter-会議').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: false });
+    expectChip(screen.getByTestId('tag-filter-会議'), true);
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.getByTestId('set-switch-default')).toBeTruthy();
+    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+    expect(screen.queryByTestId('set-switch-chunks-1')).toBeNull();
+    const count = screen.getByText('「会議」のフレーズ集 1つ');
+    expect(styleOf(count)).toMatchObject(type.soft);
+    const order = treeOrder();
+    expect(order.indexOf('#tag-filter-日常')).toBeLessThan(order.indexOf('「会議」のフレーズ集 1つ'));
+    expect(order.indexOf('「会議」のフレーズ集 1つ')).toBeLessThan(order.indexOf('#set-default'));
 
-    const sheet = screen.getByTestId('tags-sheet');
-    expect(styleOf(sheet)).toMatchObject({
-      backgroundColor: palette.ground,
-      borderTopWidth: 4,
-      borderColor: palette.card,
-      borderTopLeftRadius: 32,
-      borderTopRightRadius: 32,
-    });
-    expect(findStyled({ backgroundColor: palette.text, opacity: 0.45 }).length).toBeGreaterThan(0);
-    expect(styleOf(within(sheet).getByText('「会議のひとこと」のタグ'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
-    const input = within(sheet).getByTestId('new-tag-input');
-    expect(input.props.accessibilityLabel).toBe('新しいタグ');
-    expect(input.props.placeholder).toBe('タグの名前（例：旅行）');
-    for (const [t, on] of [['ビジネス', true], ['会議', true], ['日常', false]] as const) {
-      const choice = within(sheet).getByTestId(`tag-choice-${t}`);
-      expect(choice.props.accessibilityRole).toBe('checkbox');
-      expect(choice.props.accessibilityState).toMatchObject({ checked: on });
-      expectChip(choice, on);
-    }
-    const add = within(sheet).getByTestId('new-tag-add');
-    expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
-    expect(within(add).getByText('新しいタグ')).toBeTruthy();
-    expectButton('やめる', 'secondary');
-    expectButton('保存', 'primary');
-
-    await fireEvent.press(within(sheet).getByTestId('tag-choice-会議'));
-    await fireEvent.press(within(sheet).getByTestId('tag-choice-日常'));
-    expect(screen.getByTestId('tag-choice-会議').props.accessibilityState).toMatchObject({ checked: false });
-    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: true });
-    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '旅行');
-    await fireEvent.press(screen.getByTestId('new-tag-add'));
-    expect(screen.getByTestId('tag-choice-旅行').props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByTestId('new-tag-input').props.value).toBe('');
-
-    await fireEvent.press(screen.getByText('保存'));
-    await act(async () => {});
-    expect(mockSetTagsCalls).toEqual([['default', ['ビジネス', '日常', '旅行']]]);
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
-    expect(filterIds()).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-日常', 'tag-filter-旅行']);
-    expect(screen.queryByTestId('tag-filter-会議')).toBeNull();
-    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: true });
-    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(screen.getByTestId('set-chunks-1')).toBeTruthy();
-    expect(within(screen.getByTestId('set-tags-default')).getByText('旅行')).toBeTruthy();
-    expect(
-      (await db.getAllAsync('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', ['default'])).map((r: unknown) => (r as { tag: string }).tag),
-    ).toEqual(['ビジネス', '日常', '旅行']);
-    spy.mockRestore();
-  });
+    expect(screen.queryByText(/のフレーズ集 \d+つ/)).toBeNull();
+    expect(screen.getByTestId('tag-filter-all').props.accessibilityState).toMatchObject({ selected: true });
 
-  test('the sheet without saving', async () => {
-    const { spy } = await openedSets();
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
-    await fireEvent.press(screen.getByText('やめる'));
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tag-filter-ビジネス'));
+    expect(screen.getByText('「ビジネス」のフレーズ集 2つ')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
+    expect(screen.queryByTestId('set-default')).toBeNull();
+    expect(screen.getByText('「日常」のフレーズ集 1つ')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tag-filter-all'));
 
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    // Closed with 日常 on, the sheet opens again as the set is.
-    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: false });
-    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
-    expect(await pressBack()).toBe(true);
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
-    expect(mockSetTagsCalls).toEqual([]);
-    expect(within(screen.getByTestId('set-tags-default')).queryByText('日常')).toBeNull();
-
-    // Empty text adds nothing; an existing tag is turned on, not added twice.
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    const before = screen.getAllByTestId(/^tag-choice-/).length;
-    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '   ');
-    await fireEvent.press(screen.getByTestId('new-tag-add'));
-    expect(screen.getAllByTestId(/^tag-choice-/)).toHaveLength(before);
-    await fireEvent.changeText(screen.getByTestId('new-tag-input'), ' 日常 ');
-    await fireEvent.press(screen.getByTestId('new-tag-add'));
-    expect(screen.getAllByTestId(/^tag-choice-/)).toHaveLength(before);
-    expect(screen.getAllByTestId('tag-choice-日常')).toHaveLength(1);
-    expect(screen.getByTestId('tag-choice-日常').props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByTestId('new-tag-input').props.value).toBe('');
-    expect(mockSetTagsCalls).toEqual([]);
-    spy.mockRestore();
-  });
-
-  test('one save', async () => {
-    const { spy } = await openedSets();
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    await fireEvent.press(screen.getByTestId('tag-choice-日常'));
-    await pressTwice(screen.getByText('保存'));
+    // With default off, 会議 still shows it, with its switch.
+    await fireEvent.press(screen.getByTestId('set-switch-default'));
     await act(async () => {});
-    expect(mockSetTagsCalls).toEqual([['default', ['ビジネス', '会議', '日常']]]);
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(isChecked('default')).toBe(false);
+    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+    expect(screen.queryByText('ありません')).toBeNull();
+    // Pressing it from here turns it on.
+    await fireEvent.press(screen.getByTestId('set-switch-default'));
+    await act(async () => {});
+    expect(isChecked('default')).toBe(true);
     spy.mockRestore();
   });
 
-  test('a failed save of tags', async () => {
-    const { spy } = await openedSets();
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    await fireEvent.press(screen.getByTestId('tag-choice-会議'));
-    mockBeforeSetTags = async () => {
+  test('no set', async () => {
+    const { db, spy } = await preparedDatabase();
+    await db.runAsync('DELETE FROM phrases WHERE setId IS NOT NULL', []);
+    await render(<App />);
+    await screen.findByText('最初の1枚から。');
+    await openSets();
+    expect(styleOf(screen.getByText('ありません'))).toMatchObject(type.soft);
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByTestId('set-default')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('turning a set off and on', async () => {
+    const { db, spy } = await openedSets();
+    // The save is held back, so that what the screen shows meanwhile can be seen.
+    const held = deferredPromise();
+    mockBeforeSetOn = () => held.promise;
+    await pressTwice(screen.getByTestId('set-switch-chunks-1'));
+    expect(isChecked('chunks-1')).toBe(false);
+    expect(mockSetOnCalls).toEqual([['chunks-1', false]]);
+    // A press while the save runs does nothing.
+    await fireEvent.press(screen.getByTestId('set-switch-default'));
+    expect(mockSetOnCalls).toEqual([['chunks-1', false]]);
+    expect(isChecked('default')).toBe(true);
+    await act(async () => {
+      held.resolve();
+    });
+    mockBeforeSetOn = null;
+    expect(mockSetOnCalls).toEqual([['chunks-1', false]]);
+    expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'chunks-1' }]);
+
+    expect(isChecked('chunks-1')).toBe(false);
+    expect(screen.getByRole('switch', { name: '型で言う' }).props.accessibilityState).toMatchObject({ checked: false });
+    expect(styleOf(screen.getByTestId('set-switch-track-chunks-1'))).toMatchObject({ backgroundColor: palette.leafOff, width: 48, height: 28 });
+    expect(styleOf(screen.getByTestId('set-switch-knob-chunks-1')).alignSelf).toBe('flex-start');
+    const card = screen.getByTestId('set-chunks-1');
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: 28 });
+    expect(styleOf(within(card).getByText('型で言う')).color).toBe(palette.textSoft);
+    expect(styleOf(within(card).getByText('32の型・64フレーズ')).color).toBe(palette.textSoft);
+    expect(hasMask(card)).toBe(true);
+    expect(hasMask(screen.getByTestId('set-default'))).toBe(false);
+    // The other set is as it was.
+    expect(isChecked('default')).toBe(true);
+    expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
+
+    // The home list: the phrases of the set keep their cards, pencil and count; only the leaf is masked.
+    const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByText(DEFAULT_FIRST);
+    const cards = () => screen.getAllByTestId('phrase-card');
+    const chunkCard = () => cards().find((c) => within(c).queryByText(chunk.target) !== null)!;
+    // The attempt was written behind the app's back, so its count shows after the next read; leaving practice reads again.
+    expect(within(chunkCard()).getByTestId('leaf-off')).toBeTruthy();
+    expect(within(chunkCard()).getByTestId('leaf-off').props.accessibilityLabel).toBe('OFF');
+    expect(within(chunkCard()).getByRole('button', { name: '直す' })).toBeTruthy();
+    const defaultCard = cards().find((c) => within(c).queryByText(DEFAULT_FIRST) !== null)!;
+    expect(within(defaultCard).queryByTestId('leaf-off')).toBeNull();
+    expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+
+    // Turning the set on again gives the leaves back.
+    await openSets();
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+    await act(async () => {});
+    expect(isChecked('chunks-1')).toBe(true);
+    expect(mockSetOnCalls).toEqual([
+      ['chunks-1', false],
+      ['chunks-1', true],
+    ]);
+    expect(styleOf(screen.getByTestId('set-switch-track-chunks-1')).backgroundColor).toBe(palette.leafTurned);
+    expect(styleOf(screen.getByTestId('set-switch-knob-chunks-1')).alignSelf).toBe('flex-end');
+    expect(styleOf(screen.getByTestId('set-chunks-1')).backgroundColor).toBe(palette.sticker5);
+    expect(hasMask(screen.getByTestId('set-chunks-1'))).toBe(false);
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.queryByTestId('leaf-off')).toBeNull();
+    expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
+    expect(await setCount(db, 'chunks-1')).toBe(64);
+    spy.mockRestore();
+  });
+
+  test('a masked leaf keeps its count', async () => {
+    const { db, spy } = await preparedDatabase();
+    const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByText(DEFAULT_FIRST);
+    const card = screen.getAllByTestId('phrase-card').find((c) => within(c).queryByText(chunk.target) !== null)!;
+    expect(within(card).getByTestId('leaf-off')).toBeTruthy();
+    expect(within(card).getByTestId('said-count').props.children).toBe('1回');
+    expect(within(card).getByRole('button', { name: '直す' })).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('a failed switch', async () => {
+    const { db, spy } = await openedSets();
+    mockBeforeSetOn = async () => {
       throw new Error('disk full');
     };
-    await fireEvent.press(screen.getByText('保存'));
-    const failed = await screen.findByText('保存できませんでした');
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+    const failed = await screen.findByText('切り替えられませんでした');
     expect(styleOf(failed)).toMatchObject(type.soft);
-    expect(screen.getByTestId('tags-sheet')).toBeTruthy();
-    expect(within(screen.getByTestId('tags-sheet')).getByText('保存できませんでした')).toBeTruthy();
-    await fireEvent.press(screen.getByText('やめる'));
-    expect(within(screen.getByTestId('set-tags-default')).getByText('会議')).toBeTruthy();
-    expect(filterIds()).toContain('tag-filter-会議');
+    expect(isChecked('chunks-1')).toBe(true);
+    expect(styleOf(screen.getByTestId('set-switch-track-chunks-1')).backgroundColor).toBe(palette.leafTurned);
+    expect(styleOf(screen.getByTestId('set-chunks-1')).backgroundColor).toBe(palette.sticker5);
+    expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
+    const order = treeOrder();
+    expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf('切り替えられませんでした'));
 
-    // A save that works afterwards goes through.
-    mockBeforeSetTags = null;
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    expect(screen.queryByText('保存できませんでした')).toBeNull();
-    await fireEvent.press(screen.getByText('保存'));
+    // A switch that works afterwards clears the message.
+    mockBeforeSetOn = null;
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
     await act(async () => {});
-    expect(screen.queryByTestId('tags-sheet')).toBeNull();
+    expect(screen.queryByText('切り替えられませんでした')).toBeNull();
+    expect(isChecked('chunks-1')).toBe(false);
     spy.mockRestore();
   });
 
-  test('the tags look themed', async () => {
+  describe('practice', () => {
+    // Both sets in, no phrase of the default set, and one phrase of one's own.
+    async function onlyChunksAndOwn() {
+      const made = await preparedDatabase();
+      await made.db.runAsync('DELETE FROM phrases WHERE setId = ?', ['default']);
+      await made.db.runAsync(
+        'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
+        ['own-1', 'おはよう', 'Good morning', 'ja', 'en', '2026-01-01T00:00:00.000Z'],
+      );
+      return made;
+    }
+
+    test('practice leaves out a set that is off', async () => {
+      const { db, spy } = await onlyChunksAndOwn();
+      await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+      jest.useFakeTimers();
+      fakeTimers = true;
+      await render(<App />);
+      await screen.findByText('練習する');
+      expect(screen.queryByText('型の練習')).toBeNull();
+      await fireEvent.press(screen.getByText('練習する'));
+      await reveal();
+      expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
+      await fireEvent.press(screen.getByText('言えた'));
+      // The only phrase that is on is done: no phrase of the set that is off came after it.
+      expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+      expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
+      expect(screen.getByText('Good morning')).toBeTruthy();
+      spy.mockRestore();
+    });
+
+    test('practice with the set on has both', async () => {
+      const { spy } = await onlyChunksAndOwn();
+      jest.useFakeTimers();
+      fakeTimers = true;
+      await render(<App />);
+      await screen.findByText('練習する');
+      expect(screen.getByText('型の練習')).toBeTruthy();
+      spy.mockRestore();
+    });
+
+    test('nothing to practise with every set off', async () => {
+      const { db, spy } = await preparedDatabase();
+      await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
+      await render(<App />);
+      await screen.findByText(DEFAULT_FIRST);
+      expect(screen.queryByText('練習する')).toBeNull();
+      expect(screen.queryByText('型の練習')).toBeNull();
+      // The list is still there, masked.
+      expect(screen.getAllByTestId('phrase-card')).toHaveLength(94);
+      expect(screen.getAllByTestId('leaf-off')).toHaveLength(94);
+
+      // Turning one on brings the buttons back, with no restart.
+      await openSets();
+      await fireEvent.press(screen.getByTestId('set-switch-default'));
+      await act(async () => {});
+      await fireEvent.press(screen.getByTestId('back-button'));
+      await fireEvent.press(screen.getByTestId('back-button'));
+      expect(screen.getByText('練習する')).toBeTruthy();
+      expect(screen.queryByText('型の練習')).toBeNull();
+      spy.mockRestore();
+    });
+
+    test('a phrase of one\'s own keeps 練習する with every set off', async () => {
+      const { db, spy } = await preparedDatabase();
+      await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
+      await db.runAsync(
+        'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
+        ['own-1', 'おはよう', 'Good morning', 'ja', 'en', '2026-01-01T00:00:00.000Z'],
+      );
+      await render(<App />);
+      await screen.findByText('おはよう');
+      expect(screen.getByText('練習する')).toBeTruthy();
+      expect(screen.queryByText('型の練習')).toBeNull();
+      spy.mockRestore();
+    });
+  });
+
+  test('the switches look themed', async () => {
     const { spy } = await openedSets();
-    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+    await act(async () => {});
+    expect(isChecked('chunks-1')).toBe(false);
     expectEveryTextThemed();
-    await fireEvent.press(screen.getByTestId('tags-default'));
-    await fireEvent.changeText(screen.getByTestId('new-tag-input'), '旅行');
-    expect(screen.getByTestId('tags-sheet')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
     expectEveryTextThemed();
     spy.mockRestore();
   });
