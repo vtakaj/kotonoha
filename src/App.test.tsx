@@ -3377,7 +3377,7 @@ describe('the phrase sets screen', () => {
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
     await fireEvent.press(screen.getByText('言えた'));
-    expect(await screen.findByText('今日、色づいた葉')).toBeTruthy();
+    expect(await screen.findByText('今日、言えた')).toBeTruthy();
     expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
     spy.mockRestore();
   });
