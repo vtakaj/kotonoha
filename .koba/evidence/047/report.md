@@ -1,41 +1,37 @@
 # Evidence: spec 047 ON/OFF per phrase set
 
 - Verification: passed (exit code 0)
-- Verifier's verdict: reject
-- Human approval: required (`src/storage/database.ts`, `src/storage/database.test.ts`, `src/storage/phraseSetRepository.ts`, `src/storage/phraseSetRepository.test.ts` match the rule `src/storage/**`)
+- Verifier's verdict: pass
+- Human approval: required (`src/storage/database.ts`, `src/storage/database.test.ts`, `src/storage/phraseSetRepository.ts`, `src/storage/phraseSetRepository.test.ts` match the rule `src/storage/**`; schema version 7 cannot be undone: an older build will not open the database)
 - koba version: v0.11.0
-- Date and time: 2026-12-18T08:10:20Z
+- Date and time: 2026-12-18T08:18:01Z
 
 ## Cross-check of acceptance criteria
 
 | ID | Criterion | What was checked | Verdict | Basis |
 |---|---|---|---|---|
-| AC-1 | Schema version 7 adds `set_off`, keeps rows | "version 7 adds set_off" (`user_version` 7, columns, empty table); "version 6 to 7 keeps rows" (`fullRows`, attempts, tags identical; `set_off` empty) | met | Verifier's re-run; verify.log 355/355 passed |
-| AC-2 | `list()` gives `on`, `setOn` | "list gives on"; "setOn turns a set off and on"; "setOn rejects an unknown id" | met | Verifier's re-run |
-| AC-3 | `offPhraseIds` | "offPhraseIds" (sorted ids vs SQL, length = count, own phrase excluded, empty when all on) | met | Verifier's re-run |
-| AC-4 | The masked leaf | "the masked leaf"; "a decorative masked leaf"; svg mock gained `Rect` | met | Verifier's re-run |
-| AC-5 | `leafOff` colour | "the all-season palette" (`#D6D6E0`, count 19) | met | Verifier's re-run |
-| AC-6 | The sets in the app | "the sets in the app" (sticker, border, switch role/label/state/size ≥ 44, track and knob styles, old texts and ids gone) | met | Verifier's re-run |
-| AC-7 | Turning a set off and on | "turning a set off and on" (`pressTwice`, one `setOn`, dashed card, mask, 64 `leaf-off`); "a masked leaf keeps its count" (`1回`) | met | Verifier's re-run |
-| AC-8 | A failed switch | "a failed switch" (switch back on, message in `type.soft`, `set_off` empty) | met | Verifier's re-run |
-| AC-9 | Practice leaves out a set that is off | "practice leaves out a set that is off"; "nothing to practise with every set off" | met | Verifier's re-run |
-| AC-10 | Narrowing by a tag | "narrowing by a tag" | met | Verifier's re-run |
-| AC-11 | The phrase sets row | "the phrase sets row" (「2つ」), "counts the sets that have phrases" (「1つ」), "with no set" (「なし」) | met | Verifier's re-run |
-| AC-12 | Themed text | "the switches look themed" (`expectEveryTextThemed()`); Check A of spec 013 prints nothing | met | Verifier's re-run |
-| AC-13 | Tests change only as "Existing tests this spec changes" says | Test diff against `origin/main` | not met | See "Changes not in the spec" |
-| AC-14 | Decision 004 row; out-of-scope paths untouched | `grep -c set_off` gives 1 per file; `git diff --stat` over out-of-scope paths is empty | met | Verifier's re-run |
+| AC-1 | Schema 7 with an empty `set_off`; version 6 to 7 keeps rows and adds no phrase | `database.test.ts` "version 7 adds set_off" and "version 6 to 7 keeps rows"; `src/storage/database.ts` | met | Test 1 checks the exact `pragma_table_info` (`setId TEXT NOT NULL PK`) and an empty table. Test 2 builds a real version-6 database with no `set_off`, checks the table is missing beforehand, then compares `fullRows` before and after with `toEqual`; also attempts and tags. Both pass |
+| AC-2 | `list()` shape and `on`; `setOn` is idempotent; an unknown id rejects | "list gives on", "setOn turns a set off and on", "setOn rejects an unknown id" | met | `toEqual` on whole objects (no `in`, empty set left out); exact `set_off` rows after a second `setOn(false)`; both directions reject an unknown id. All pass |
+| AC-3 | `offPhraseIds` gives exactly the `chunks-1` ids, not the own phrase, none when both on | "offPhraseIds" | met | Length equals `count('chunks-1')`, sorted ids equal a SQL query of `setId='chunks-1'`, own phrase excluded, `[]` before and after. Passes |
+| AC-4 | Masked leaf: testID, label, fill, mask rect, eyes, loops, pleats; decorative keeps `leaf-mark` | `Leaf.test.tsx` "the masked leaf", "a decorative masked leaf"; diff of existing tests | met | Every value of change 3 asserted under `leaf-face`; the only change to existing tests is `Rect` in the mock |
+| AC-5 | `palette.leafOff` is `#D6D6E0` | `theme.test.ts` "the all-season palette" | met | Value in the `toEqual`; role count 18 to 19. Passes |
+| AC-6 | Phrase sets screen: cards, switch, track, knob, old controls gone | `App.test.tsx` "the sets in the app" | met | Role, label, checked, at least 44 (`minWidth`/`minHeight`), exact track and knob styles, sticker colours, no dashed border; absence of section titles, hint, `remove-`, `add-`, `tags-`, dialog and sheet. Passes |
+| AC-7 | Switch flips at once, one `setOn` for a double press; off look; home shows `leaf-off`, 直す and count; turns back on | "turning a set off and on" | met | `pressTwice` inside one `act`; held deferred save checks the state while saving and that a press meanwhile does nothing; off styles, mask, home `leaf-off` x64, 「直す」 and 「1回」, back on. Passes |
+| AC-8 | On failure the switch is checked again; message in `type.soft` | "a failed switch" | met | `checked` true, track and card colours restored, no `set_off` row, message style and position. Passes |
+| AC-9 | With `chunks-1` off practice leaves it out and 型の練習 is hidden; both off and no own phrase hides 練習する | "practice leaves out a set that is off", "nothing to practise with every set off" | met | Only 「おはよう」 shows and the session ends after it; the second clause is in a sibling test. Both pass |
+| AC-10 | Narrowing by 会議 shows only `set-default` with its switch, on or off | "narrowing by a tag" | met | Asserted on and off. Passes |
+| AC-11 | Settings row shows 2つ, 1つ, なし, on or off | "the phrase sets row", "...counts the sets that have phrases", "...with no set" | met | 2つ and 1つ each checked after a set is turned off; なし with no set phrases. All pass |
+| AC-12 | Every text themed with one set off; Check A prints nothing | "the switches look themed"; Check A of spec 013 re-run | met | `expectEveryTextThemed()` with `chunks-1` off and after narrowing; Check A printed nothing |
+| AC-13 | Tests change only as listed, and pass | Spec's `git diff --name-only ... ':(glob)src/**/*.test.ts*'`; old vs new test names; `npx jest` re-run | met | Exactly the 5 allowed files; every old test in the phrase sets block kept, rewritten or removed as listed; 25 suites, 355 tests passed, same as `verify.log` (HEAD 46a4762) |
+| AC-14 | Decision 004 row in both languages; nothing out of scope changes | Spec's `grep -c` and `git diff --stat` | met | grep prints 1 and 1; out-of-scope diff stat prints nothing |
+
+Lint and type check also pass on the verifier's re-run.
 
 ## Files touched
 
 - `docs/decisions/004-data-on-device.md`, `docs/decisions/004-data-on-device.ja.md`, `src/App.tsx`, `src/App.test.tsx`, `src/Leaf.tsx`, `src/Leaf.test.tsx`, `src/PhraseSets.tsx`, `src/storage/database.ts`, `src/storage/database.test.ts`, `src/storage/phraseSetRepository.ts`, `src/storage/phraseSetRepository.test.ts`, `src/theme.ts`, `src/theme.test.ts`
-- Changes not in the spec: yes. In the production code, none: all 13 files are in scope. In the tests, these edits fall outside "Existing tests this spec changes":
-  - `src/App.test.tsx` "the tag row": the order assertion pointed at 「入っているフレーズ集」 (removed by change 4) and now points at `#set-default`. Not in the list
-  - `src/App.test.tsx` "no set in" was renamed "no set" (the spec lists it as rewritten under the old name)
-  - `src/storage/phraseSetRepository.test.ts` "add puts a set back once": `.in` became `.on`. The spec says it "stays unchanged", but AC-2 removes `in`
-  - `src/storage/phraseSetRepository.test.ts` "list" was renamed "list gives on". The spec names "list" as rewritten; AC-2 names "list gives on"
-  - `src/storage/database.test.ts`: the `oldDatabase(5)` helper now runs `DROP TABLE set_off` before setting version 5. The spec says "nothing else"; without it, migrating again would create `set_off` twice
-  - `src/Leaf.test.tsx`: the `react-native-svg` mock gained `Rect`, needed by `leaf-mask` (AC-4 says the existing tests pass unchanged)
-- Changes to tests or verification settings: tests yes (above); verification settings no (`.koba/verify.sh`, `.koba/config.json`, lint and type-check settings and `package.json` are unchanged)
+- Changes not in the spec: none beyond what follows from it. `Chip` in `src/PhraseSets.tsx` loses its `role` prop (only the removed tag sheet needed it); the unused `findStyled` helper is removed from `src/App.test.tsx`
+- Changes to tests or verification settings: tests yes, exactly as "Existing tests this spec changes" lists, plus new tests; verification settings no (`.koba/verify.sh`, `.koba/config.json`, lint, jest and tsconfig settings, `package.json` unchanged; no `.skip`, `.only` or `.todo`)
 
 ## Screenshots
 
@@ -44,22 +40,19 @@ None in the evidence. E2E is off the gate; the `human_check` screenshots are att
 ## Verifier's findings
 
 - Weak tests:
-  - AC-7, "turning a set off and on" (`src/App.test.tsx` around line 2580): it inserts an attempt and has a comment about the count, but never asserts the count. The count is checked only in "a masked leaf keeps its count"
-  - AC-1, "version 6 to 7 keeps rows": the version-6 database is built by migrating to 7 and dropping `set_off`, not from a real version-6 schema
-  - verify.log only has totals (355 passed, 0 failed); the per-test results come from the verifier's re-run with `--json`
-- Changes that weaken verification: none. The removed tests are exactly those the spec removes; no `.skip`, `.only` or conditional test
+  - AC-6 ("the sets in the app"): checks that `leaf-mark` exists and has no mask, but not that the leaf is drawn as `turning` (for example, a fill of `palette.leafTurning` under `leaf-mark`)
+  - AC-9 and AC-11: part of each criterion is checked in tests the criterion does not name ("nothing to practise with every set off"; "the phrase sets row counts the sets that have phrases" and "the phrase sets row with no set"). The behaviour is covered, but the mapping is not the one the spec wrote
+  - AC-10 ("narrowing by a tag"): the rewrite dropped the old assertions that pressing すべて after 日常 shows both sets again and no count line. Minor and allowed, because the spec has the test rewritten
 - Points that could not be checked from the evidence: the appearance on a device
-- Conditional instructions in the spec: none
-- Every deviation under AC-13 is forced by the spec's own changes (the removed label, the renamed field, the new table in `migrate`, the new `Rect`), and none weakens a check. The defect is in the spec's list of existing tests that change, not in the code
+- Conditional instructions in the spec: none. The "it may be renamed" notes were taken: "list" became "list gives on", "no set in" became "no set"
+- Conflicts with the project's testing rules: none. The double press uses `pressTwice` (one `act`); practice tests use fake timers; no use of the removed controls in `e2e/*.yaml`
 
 ## Things for a human to check
 
-- `human_check`: on the simulator, the phrase sets screen with both sets on, the same screen after 型で言う was turned off, and the home list with a masked leaf (the operator attaches screenshots in a comment on the pull request)
-- `human_check`: the points under "Decisions for a human" (a set taken out before stays out; a set that is off stays on the home list; the tag sheet goes now)
-- Whether to accept the AC-13 deviations as forced, or to amend spec 047's "Existing tests this spec changes" to name them and re-check AC-13
-- The storage changes (`src/storage/**`), which need human approval
+- `human_check`: on the simulator, the phrase sets screen with both sets on, the same screen after 型で言う is turned off, and the home list with a masked leaf (the operator attaches screenshots in a comment on the pull request)
+- `human_check`: the points under "Decisions for a human" (a set taken out before stays out; a set that is off stays on the home list with a masked leaf; the tag sheet goes now)
+- The storage changes (`src/storage/**`), which need human approval; schema version 7 cannot be undone
 
 ## Follow-ups
 
-- `src/App.test.tsx` "turning a set off and on" (AC-7): add an assertion on `said-count` for the masked chunk phrase, or remove the dangling comment about the count.
-- `src/storage/database.test.ts` "version 6 to 7 keeps rows" (AC-1): build the version-6 database from a real version-6 schema instead of dropping `set_off` from a version-7 one.
+- `src/App.test.tsx` "the sets in the app" (AC-6): also assert that the decorative leaf on an on card is drawn as `turning`, for example a fill of `palette.leafTurning` under `leaf-mark`.

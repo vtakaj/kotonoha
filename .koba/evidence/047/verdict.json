@@ -1,10 +1,9 @@
 {
   "spec": "047",
-  "verdict": "reject",
-  "head": "3813930d463b87b6b5d81172ff0067e29490dd62",
-  "at": "2026-12-18T08:14:00Z",
+  "verdict": "pass",
+  "head": "46a476228c5a4f020589253bcf1c6c1f1565ee64",
+  "at": "2026-12-18T08:22:00Z",
   "follow_ups": [
-    "`src/App.test.tsx` \"turning a set off and on\" (AC-7): add an assertion on `said-count` for the masked chunk phrase, or remove the dangling comment about the count.",
-    "`src/storage/database.test.ts` \"version 6 to 7 keeps rows\" (AC-1): build the version-6 database from a real version-6 schema instead of dropping `set_off` from a version-7 one."
+    "`src/App.test.tsx` \"the sets in the app\" (AC-6): also assert that the decorative leaf on an on card is drawn as `turning`, for example a fill of `palette.leafTurning` under `leaf-mark`."
   ]
 }
