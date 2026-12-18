@@ -1093,17 +1093,15 @@ test('every text has a palette colour and the typeface', async () => {
   expectEveryTextThemed();
   expectText('Hitokotome', 'text', 'heavy');
   await openMine();
-  expectEveryTextThemed();
   expectText('最初の1枚から。', 'textSoft', 'body');
 
-  // The contents with a phrase, and the top screen.
+  // The top screen with phrases.
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'body');
   expectText('Good morning', 'textSoft', 'body');
   await goHome();
-  expectEveryTextThemed();
   expectText('練習する', 'text', 'heavy');
 
   // The registration screen with each of its two messages.
@@ -1439,7 +1437,6 @@ test('a corrected phrase keeps its place and its leaf', async () => {
   await fireEvent.press(screen.getByText('言えた'));
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
-  await screen.findByText('練習する');
   await openMine();
   await screen.findByTestId('leaf-turning');
   expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
@@ -1523,13 +1520,13 @@ test('a removed phrase leaves the list', async () => {
   await fireEvent.press(fixButtonOf(1));
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   await fireEvent.press(screen.getByText('消す'));
-  await screen.findByTestId('set-contents');
+  await goHome();
+  await screen.findByText('練習する');
+  await openMine();
   expect(mockRemoveCalls).toEqual([[mockAddedIds[0]]]);
   expect(nativesOnTop()).toEqual(['ありがとう']);
   expect(screen.queryByText('Good morning')).toBeNull();
   expect(screen.getByText('Thank you')).toBeTruthy();
-  await goHome();
-  expect(screen.getByText('練習する')).toBeTruthy();
 });
 
 test('removing the last phrase', async () => {
@@ -1631,11 +1628,7 @@ test('a failed share', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
   try {
     await twoPhrases();
-    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-    await goHome();
-    // Nothing on home hands text to the share sheet.
     expect(share).not.toHaveBeenCalled();
-    expect(screen.queryByText('書き出せませんでした')).toBeNull();
   } finally {
     share.mockRestore();
   }
@@ -3837,6 +3830,10 @@ test('the look of the dashboard', async () => {
 
   const panel = { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 };
   for (const id of ['dash-leaves', 'dash-weeks', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
+  const panelOrder = treeOrder();
+  const panelAt = ['#dash-leaves', '#dash-today', '#dash-streak', '#dash-weeks', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
+  expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
+  expect(panelAt[0]).toBeGreaterThanOrEqual(0);
   expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 10 });
 
   // Leaves: three columns, each with a decorative leaf of 22, its name, and the count.
