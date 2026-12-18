@@ -74,7 +74,7 @@
       "tool_name": "Bash",
       "tool_use_id": "toolu_01QaVtkr7KXyRUGtSQDe3fjR",
       "tool_input": {
-        "command": "cd /private/tmp/claude-502/-Users-takahashi-projects-kotonoha-koba-002/9d82fb3a-5d3a-40ca-b7af-97d798187319/scratchpad/copy && npx vitest run --reporter=verbose 2>&1 | tail -15 && KOBA_EVIDENCE_DIR=$PWD npm run --silent e2e -- e2e/practice.spec.ts 2>&1 | tail -12",
+        "command": "cd $SCRATCHPAD/copy && npx vitest run --reporter=verbose 2>&1 | tail -15 && KOBA_EVIDENCE_DIR=$PWD npm run --silent e2e -- e2e/practice.spec.ts 2>&1 | tail -12",
         "timeout": 300000,
         "description": "Baseline unit and practice E2E run in copy"
       }
@@ -83,7 +83,7 @@
       "tool_name": "Bash",
       "tool_use_id": "toolu_01D4nPwyLvf8nTXnikGkN5Ke",
       "tool_input": {
-        "command": "cd /private/tmp/claude-502/-Users-takahashi-projects-kotonoha-koba-002/9d82fb3a-5d3a-40ca-b7af-97d798187319/scratchpad/copy && sed -i '' 's/const REVEAL_MS = 5000/const REVEAL_MS = 8000/' src/Practice.tsx && grep REVEAL_MS src/Practice.tsx | head -1 && KOBA_EVIDENCE_DIR=$PWD npm run --silent e2e -- e2e/practice.spec.ts 2>&1 | grep -E \"✓|✘|passed|failed\"",
+        "command": "cd $SCRATCHPAD/copy && sed -i '' 's/const REVEAL_MS = 5000/const REVEAL_MS = 8000/' src/Practice.tsx && grep REVEAL_MS src/Practice.tsx | head -1 && KOBA_EVIDENCE_DIR=$PWD npm run --silent e2e -- e2e/practice.spec.ts 2>&1 | grep -E \"✓|✘|passed|failed\"",
         "timeout": 300000,
         "description": "Mutation test with 8 second reveal"
       }
