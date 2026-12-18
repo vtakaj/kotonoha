@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-18T19:51:14.837Z",
-  "duration_ms": 8757,
+  "started_at": "2026-12-18T19:53:24.332Z",
+  "duration_ms": 8512,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/053-release-from-ci",
-  "head": "d1286b4b508ff0e0ab1a516bd7292637f04f6131",
+  "head": "35b1f16ea8bf59a08b2187ffe380a5f49fbe4985",
   "uncommitted": [],
   "changed_files": [
     ".github/workflows/release.yml",
