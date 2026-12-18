@@ -1,0 +1,44 @@
+{
+  "spec": "047",
+  "branch": "koba/047-phrase-set-on-off",
+  "at": "2026-12-18T08:13:44.957Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "blocked",
+  "blockers": [
+    "the verifier rejected it"
+  ],
+  "eligible": false,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator",
+    "the phrase sets screen with both sets on",
+    "the same screen after 型で言う was turned off",
+    "and the home list with a masked leaf (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}
