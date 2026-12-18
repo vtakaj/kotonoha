@@ -1,16 +1,14 @@
 {
   "spec": "051",
   "branch": "koba/051-home-dashboard",
-  "at": "2026-12-18T13:22:35.165Z",
+  "at": "2026-12-18T13:38:31.775Z",
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "decision": "blocked",
-  "blockers": [
-    "no verifier verdict (verdict.json)"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": false,

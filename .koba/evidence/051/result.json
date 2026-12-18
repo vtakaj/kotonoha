@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-18T13:35:11.831Z",
-  "duration_ms": 7816,
+  "started_at": "2026-12-18T13:38:23.527Z",
+  "duration_ms": 8040,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/051-home-dashboard",
-  "head": "5b9e7d9ea7bd53e558721d24427dfaa7cf2ab7be",
+  "head": "133f7c05894222cf54af3b2ec0757998511014c5",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/008-home-dashboard-and-phrase-sets.ja.md",
