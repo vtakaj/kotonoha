@@ -1,7 +1,7 @@
 ---
 id: 052
 title: The answer shows the first words first — the opening chunk together, the rest a moment later
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/052-first-words-first.md
 irreversible: []
 issues: [201]
