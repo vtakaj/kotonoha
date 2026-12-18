@@ -10,12 +10,9 @@ type Props = {
   saveFailed: boolean;
   onChoose: (ms: number) => void;
   onBack: () => void;
-  // The number of phrase sets in the list.
-  setCount: number;
-  onOpenSets: () => void;
 };
 
-export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack, setCount, onOpenSets }: Props) {
+export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack }: Props) {
   return (
     <>
       <View style={styles.top}>
@@ -47,20 +44,6 @@ export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack, 
       </View>
       <Text style={type.soft}>日本語が出てから、英語が流れはじめるまで。</Text>
       {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
-      <Text style={styles.label}>フレーズ</Text>
-      <Pressable
-        testID="phrase-sets-row"
-        accessibilityRole="button"
-        accessibilityLabel="フレーズ集"
-        onPress={onOpenSets}
-        style={styles.row}
-      >
-        <Text style={styles.rowText}>フレーズ集</Text>
-        <View style={styles.rowEnd}>
-          <Text style={type.soft}>{setCount === 0 ? 'なし' : `${setCount}つ`}</Text>
-          <Icon name="chevron" size={22} color={palette.textSoft} />
-        </View>
-      </Pressable>
     </>
   );
 }
@@ -71,18 +54,6 @@ const styles = StyleSheet.create({
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
   panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: 24, padding: 16 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: palette.card,
-    borderRadius: 24,
-    minHeight: 64,
-    paddingLeft: 18,
-    paddingRight: 12,
-  },
-  rowText: { ...type.body, fontSize: 18 },
-  rowEnd: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   choice: { flex: 1, height: 48, borderRadius: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: palette.accent, borderColor: palette.accentEdge },
   other: { backgroundColor: 'transparent', borderColor: palette.line },

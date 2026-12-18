@@ -1,0 +1,32 @@
+{
+  "spec": "051",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-18T13:38:23.527Z",
+  "duration_ms": 8040,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/051-home-dashboard",
+  "head": "133f7c05894222cf54af3b2ec0757998511014c5",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/decisions/008-home-dashboard-and-phrase-sets.ja.md",
+    "docs/decisions/008-home-dashboard-and-phrase-sets.md",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/Settings.tsx",
+    "src/dashboard.test.ts",
+    "src/dashboard.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

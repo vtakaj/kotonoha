@@ -146,7 +146,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             <Text style={styles.endHeading}>今日も口に出した。</Text>
           )}
         </ScrollView>
-        <Button kind="primary" label="一覧に戻る" onPress={close} />
+        <Button kind="primary" label="ホームに戻る" onPress={close} />
       </View>
     );
   }

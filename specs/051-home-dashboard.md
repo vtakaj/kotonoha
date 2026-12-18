@@ -1,7 +1,7 @@
 ---
 id: 051
 title: Home becomes a dashboard — the leaves, today, the streak, four weeks and the patterns, with 「練習する」 and a book button
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/051-home-dashboard.md
 irreversible: []
 issues: [200]
