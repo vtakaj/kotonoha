@@ -1,0 +1,12 @@
+{
+  "spec": "051",
+  "verdict": "pass",
+  "head": "5b9e7d9ea7bd53e558721d24427dfaa7cf2ab7be",
+  "at": "2026-12-18T13:37:37Z",
+  "follow_ups": [
+    "`src/App.tsx`: the dashboard's `now` is set only in `reload()`. If the app stays open past midnight, 今日, the streak and today's cell show stale values until the next reload.",
+    "`src/App.test.tsx` \"a failed share\": rename it, or remove it, since 書き出す is gone and it now only checks that `Share.share` is never called from home.",
+    "`src/App.test.tsx` \"the dashboard\" (AC-6): add a seed with the pattern set on, and check that `textsIn('dash-patterns')` holds only the count, 「 / N の型が言えた」 and 型の練習.",
+    "`src/Icon.test.tsx` \"book\": check stroke, width, caps and joins on every drawn part, not `length > 0`."
+  ]
+}
