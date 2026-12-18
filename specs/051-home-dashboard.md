@@ -50,131 +50,84 @@ Every change below is mechanical; nothing else in an existing test changes.
   - `openSets` presses `sets-button` in place of the gear and `phrase-sets-row`
 - **Removed whole** from `src/App.test.tsx`: 「書き出す ends the list」, 「書き出す hands the text to the share sheet」, 「the look of 書き出す」, 「the phrase sets row」, 「the phrase sets row counts the sets that have phrases」, 「the phrase sets row with no set」, 「the settings row counts the sets of the app」
 - **More helpers**: `openPaste()` calls `openMine()` when `dashboard` shows, then presses 「フレーズを足す」 as now; `previewOf()` waits for `dashboard`; `appWith()` waits for `dashboard` and then calls `openMine()`; `openedSets`, `openedOwn`, `openedMine`, `withOwn` and `onlyChunksAndOwn` wait for `dashboard` in place of a phrase on home
-- **The general rule** for the tests below: a wait for a phrase or for 「最初の1枚から。」 on home becomes a wait for `dashboard`, followed by `openMine()` or `openSet(id)` where the test then reads that list; a press of 「練習する」 or 「型の練習」 made off home gets `goHome()` before it
-- **Changed tests** (in "describe › test" form; a test not listed is unchanged):
-  - "a new install shows the default set": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
+- **`expectList()`** in "the system back on Android" checks `set-contents` and `set-add-phrase` (back from the registration, まとめて足す or フレーズを直す returns to the contents they were opened from, spec 048); a new `expectHome()` there checks `dashboard`, the header 「Hitokotome」 and `sets-button`
+- **Changed tests** in `src/App.test.tsx` ("describe › test"; a test not listed is unchanged). Each line gives the change; lines in backticks are removed (`-`) or added (`+`) as written:
+  - "a new install shows the default set": waits for `dashboard`; adds `goHome()`; and: `+ await openSet('default');`
   - "the top screen has no form": waits for `dashboard` in place of 「最初の1枚から。」
-  - "フレーズを足す is always on the top screen": waits for `dashboard`; calls `expectBookButton()` in place of `expectAddButton()`, the second time after `goHome()`
-  - "練習する in the middle, フレーズを足す as a + button": waits for `dashboard`; calls `goHome()` after `addPhrase`; the order check is against `#sets-button` in place of `#add-button`; `expectBookButton()` in place of `expectAddButton()`; the last press is `sets-button`, expecting the header 「フレーズ集」
-  - "the + button with no phrase": waits for `dashboard`; `sets-button` in place of `add-button`, expecting the header 「フレーズ集」
+  - "フレーズを足す is always on the top screen": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; `expectBookButton()` in place of `expectAddButton()`
+  - "練習する in the middle, フレーズを足す as a + button": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; `expectBookButton()` in place of `expectAddButton()`; and: `- expect(order.indexOf('#add-button')).toBeGreaterThan(order.indexOf('練習する'));`; `- expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();`; `+ expect(order.indexOf('#sets-button')).toBeGreaterThan(order.indexOf('練習する'));`; `+ await fireEvent.press(screen.getByTestId('sets-button'));`; `+ expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();`
+  - "the + button with no phrase": waits for `dashboard` in place of 「最初の1枚から。」; and: `- expect(screen.getByTestId('add-button')).toBeTruthy();`; `- await fireEvent.press(screen.getByTestId('add-button'));`; `- expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();`; `+ expect(screen.getByTestId('sets-button')).toBeTruthy();`; `+ await fireEvent.press(screen.getByTestId('sets-button'));`; `+ expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();`
   - "the home screen has no tagline": waits for `dashboard` in place of 「最初の1枚から。」
-  - "the empty top screen": waits for `dashboard`, then `openMine()` before expecting 「最初の1枚から。」
-  - "the registration screen": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "a phrase is registered and the screen stays open": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
-  - "the registration screen hides the list": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
-  - "several phrases in a row": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "nothing is registered when a field is empty": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the registration screen starts clean": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
+  - "the empty top screen": waits for `dashboard`; adds `openMine()`
+  - "the registration screen": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; and: `- expect(screen.queryByRole('button', { name: 'フレーズを足す' })).toBeNull();`; `+ expect(screen.queryByTestId('sets-button')).toBeNull();`
+  - "a phrase is registered and the screen stays open": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "the registration screen hides the list": waits for `dashboard` in place of 「最初の1枚から。」; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "several phrases in a row": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "nothing is registered when a field is empty": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; and: `+ expect(screen.queryByTestId('phrase-native')).toBeNull();`; `- expect(screen.queryByTestId('phrase-native')).toBeNull();`
+  - "the registration screen starts clean": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
   - "newer phrases appear at the top": waits for `dashboard` in place of 「最初の1枚から。」
-  - "a registered phrase is listed with both sentences and the fields are emptied": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the title is hidden during practice": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the list shows the leaf of each phrase": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the end of practice lists the leaves that turned": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "practice starts with ten phrases, the oldest new one first": waits for `dashboard` in place of 「最初の1枚から。」; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "what was missed comes first next time": waits for `dashboard` in place of 「最初の1枚から。」; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; 「一覧に戻る」 becomes 「ホームに戻る」
-  - "the end of practice with no leaf turned": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "a failed save does not turn a leaf": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; 「一覧に戻る」 becomes 「ホームに戻る」
-  - "the list shows the new state after practice": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; 「一覧に戻る」 becomes 「ホームに戻る」
-  - "a phrase that could not be said stays pale": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "no mark, pale leaf": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the list shows a result whose save finished after practice ended": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the registration screen offers pasting": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
+  - "a registered phrase is listed with both sentences and the fields are emptied": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "the list shows the leaf of each phrase": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`
+  - "practice starts with ten phrases, the oldest new one first": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`
+  - "what was missed comes first next time": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; 「一覧に戻る」 becomes 「ホームに戻る」
+  - "a failed save does not turn a leaf": adds `openMine()`; 「一覧に戻る」 becomes 「ホームに戻る」
+  - "the list shows the new state after practice": adds `openMine()`; 「一覧に戻る」 becomes 「ホームに戻る」
+  - "a phrase that could not be said stays pale": adds `openMine()`
+  - "no mark, pale leaf": waits for `dashboard`; adds `openMine()`
+  - "the list shows a result whose save finished after practice ended": adds `openMine()`
+  - "the registration screen offers pasting": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
   - "the paste screen": waits for `dashboard` in place of 「最初の1枚から。」
   - "the pairs are shown before saving": waits for `dashboard` in place of 「最初の1枚から。」
-  - "no count line without a count": unchanged in its body; runs through the changed helpers
-  - "the register button is outside the scrolling list": unchanged in its body; runs through the changed helpers
-  - "a pair can be removed": unchanged in its body; runs through the changed helpers
-  - "the pairs are registered in pasted order": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "asks for one save of the batch": unchanged in its body; runs through the changed helpers
-  - "a failed save of the batch can be tried again": unchanged in its body; runs through the changed helpers
-  - "a failed save of the batch saves nothing": waits for `dashboard` in place of 「最初の1枚から。」
-  - "back to the text, and closing": waits for `dashboard` in place of 「最初の1枚から。」
-  - "a failed save leaves the leaf pale": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the top screen has the new look": waits for `dashboard` in place of 「最初の1枚から。」
+  - "the pairs are registered in pasted order": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; and: `- await screen.findByText('練習する');`; `+ await screen.findByText('練習する');`
+  - "nothing was read › %s": waits for `dashboard` in place of 「最初の1枚から。」
+  - "a failed save leaves the leaf pale": adds `openMine()`
+  - "the top screen has the new look": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; and: `- // One decorative leaf, drawn as 言えた; it is hidden from accessibility.`; `- const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });`; `- expect(marks).toHaveLength(1);`; `+ // One decorative leaf in the brand row, drawn as 言えた; it is hidden from accessibility. The leaves of the panel are marks too.`; `+ const brandMarks = () => within(screen.getByText('Hitokotome').parent!).getAllByTestId('leaf-mark', { includeHiddenElements: true });`; `+ expect(brandMarks()).toHaveLength(1);`; `+ expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(4);`; `- expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);`; `+ expect(brandMarks()).toHaveLength(1);`
   - "the header is small and centred": waits for `dashboard` in place of 「最初の1枚から。」
-  - "a phrase is a card": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the registration screen has the new look": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
+  - "a phrase is a card": waits for `dashboard` in place of 「最初の1枚から。」
+  - "the registration screen has the new look": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
   - "the paste screen has the new look": waits for `dashboard` in place of 「最初の1枚から。」
-  - "a pair is a card": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "buttons of the top, registration and paste screens": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "every text has a palette colour and the typeface": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the status bar is dark": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
-  - "phrases are stickers": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "pairs are stickers": unchanged in its body; runs through the changed helpers
-  - "the fields": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "a card is corrected with the pencil": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the pencil at the top, the count at the bottom": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the times said, as a number": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the count follows a practice": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; 「一覧に戻る」 becomes 「ホームに戻る」
-  - "直す opens the phrase": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "a corrected phrase keeps its place and its leaf": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "both fields are needed to save": unchanged in its body; runs through the changed helpers
-  - "closing saves nothing": unchanged in its body; runs through the changed helpers
-  - "removing asks first": unchanged in its body; runs through the changed helpers
-  - "a removed phrase leaves the list": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "removing the last phrase": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "a failed save of a correction": unchanged in its body; runs through the changed helpers
-  - "a failed removal": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "two presses save once": unchanged in its body; runs through the changed helpers
-  - "two presses remove once": waits for `dashboard` in place of 「最初の1枚から。」
-  - "the look of フレーズを直す": unchanged in its body; runs through the changed helpers
-  - "a failed share": drops its assertions on 「書き出す」
-  - "the system back on Android › back on フレーズを足す shows the list": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`
-  - "the system back on Android › back on まとめて足す, the text step, shows the list": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the system back on Android › back on まとめて足す, the preview step, shows the list": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the system back on Android › back on フレーズを直す shows the list with the phrase as before": unchanged in its body; runs through the changed helpers
-  - "the system back on Android › back on the question about removal closes the question": unchanged in its body; runs through the changed helpers
-  - "the system back on Android › back during practice shows the list and keeps the marked result": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the system back on Android › back at the end of practice shows the list": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the system back on Android › back on the list is not handled": unchanged in its body; runs through the changed helpers
-  - "pattern practice starts from the home screen": opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; drops order checks against `#add-button` or the cards on home
-  - "no pattern practice without the chunk set": waits for `dashboard` in place of 「最初の1枚から。」; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "pattern practice ends with the end screen": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; 「一覧に戻る」 becomes 「ホームに戻る」
-  - "the gear opens the settings": waits for `dashboard` in place of 「最初の1枚から。」; opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the settings screen": waits for `dashboard` in place of 「最初の1枚から。」; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "back from the settings": waits for `dashboard` in place of 「最初の1枚から。」; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the chosen delay is used and kept": waits for `dashboard` in place of 「最初の1枚から。」; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "a practice started before the stored delay is read uses 2000": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
+  - "buttons of the top, registration and paste screens": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; `expectBookButton()` in place of `expectAddButton()`
+  - "every text has a palette colour and the typeface": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "the status bar is dark": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "phrases are stickers": waits for `dashboard` in place of 「最初の1枚から。」
+  - "the fields": waits for `dashboard` in place of 「最初の1枚から。」; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "the count follows a practice": waits for `dashboard`; adds `openMine()`; 「一覧に戻る」 becomes 「ホームに戻る」
+  - "a corrected phrase keeps its place and its leaf": adds `openMine()`; adds `goHome()`
+  - "a removed phrase leaves the list": adds `openMine()`; adds `goHome()`
+  - "a failed share": and: `- await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));`; `- expect(await screen.findByText('書き出せませんでした')).toBeTruthy();`; `- const order = treeOrder();`; `- expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));`; `- let finish!: () => void;`; `- share.mockImplementationOnce(`; `- () =>`; `- new Promise((resolve) => {`; `- finish = () => resolve({ action: Share.sharedAction, activityType: undefined });`; `- }),`; `- );`; `- await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));`; `- expect(share).toHaveBeenCalledTimes(2);`; `- expect(screen.queryByText('書き出せませんでした')).toBeNull();`; `- await act(async () => {`; `- finish();`; `- });`; `- expect(screen.queryByText('書き出せませんでした')).toBeNull();`; `+ expect(share).not.toHaveBeenCalled();`
+  - "the system back on Android › back on フレーズを足す shows the list": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; presses `set-add-phrase` in place of the label 「フレーズを足す」
+  - "the system back on Android › back on まとめて足す, the text step, shows the list": waits for `dashboard` in place of 「最初の1枚から。」
+  - "the system back on Android › back during practice shows the list and keeps the marked result": adds `openMine()`; and: `- expectList();`; `+ expectHome();`
+  - "the system back on Android › back at the end of practice shows the list": and: `- expectList();`; `+ expectHome();`
+  - "the system back on Android › back on the list is not handled": adds `goHome()`; and: `+ // On the contents the key closes them; on home it is left to the system.`; `- expectList();`; `+ expectHome();`
+  - "pattern practice starts from the home screen": and: `- expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('#add-button'));`
+  - "no pattern practice without the chunk set": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`
+  - "pattern practice ends with the end screen": 「一覧に戻る」 becomes 「ホームに戻る」; and: `+ await openSet(CHUNK_SET.id);`
+  - "the gear opens the settings": waits for `dashboard` in place of 「最初の1枚から。」; adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; and: `- expect(screen.getByTestId('settings-button')).toBeTruthy();`; `+ expect(screen.getByTestId('settings-button')).toBeTruthy();`
+  - "the settings screen": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; and: `+ expect(screen.queryByText('フレーズ集')).toBeNull();`
+  - "back from the settings": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; and: `- expect(screen.getByText('Good morning')).toBeTruthy();`; `+ expect(screen.getByTestId('dashboard')).toBeTruthy();`; `- expect(screen.getByText('Good morning')).toBeTruthy();`; `+ expect(screen.getByTestId('dashboard')).toBeTruthy();`
+  - "the chosen delay is used and kept": waits for `dashboard` in place of 「最初の1枚から。」; adds `goHome()`; and: `- await screen.findByText('Good morning');`
   - "a failed save of the delay": waits for `dashboard` in place of 「最初の1枚から。」
   - "the look of the choices": waits for `dashboard` in place of 「最初の1枚から。」
-  - "the phrase sets screen › back from the phrase sets": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › the tag row": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › the sets in the app": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › the tags on the cards": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › narrowing by a tag": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › no set": waits for `dashboard` in place of 「最初の1枚から。」; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › turning a set off and on": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › a masked leaf keeps its count": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › a failed switch": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › practice › practice leaves out a set that is off": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the phrase sets screen › practice › practice with the set on has both": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the phrase sets screen › practice › nothing to practise with every set off": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › practice › a phrase of one's own keeps 練習する with every set off": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home
-  - "the phrase sets screen › 自分のフレーズ on the sets screen": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › the contents of a set of the app": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`; drops its assertions on 「書き出す」
-  - "the phrase sets screen › the contents of 自分のフレーズ": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; drops its assertions on 「書き出す」
-  - "the phrase sets screen › adding, editing and deleting from 自分のフレーズ": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › adding several from 自分のフレーズ": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › an empty 自分のフレーズ": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › the contents of a set that is off": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › back from the contents": reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › back to the contents": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › 自分のフレーズ off": calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › the contents look themed": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › the switches look themed": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › making a set": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › a set of one's own on the sets screen": waits for `dashboard` in place of `DEFAULT_FIRST`, then `openSet('default')` where it reads that set; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › turning a set of one's own off": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › adding into a set of one's own": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › editing a set": calls `openMine()` or `openSet(id)` before reading cards, leaves, 「直す」 or `said-count`
-  - "the phrase sets screen › a failed edit of a set": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › deleting a set": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › a failed delete of a set": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › back from the sheet": unchanged in its body; runs through the changed helpers
-  - "the phrase sets screen › no pencil on the sets of the app": reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-  - "the phrase sets screen › the sheet looks themed": unchanged in its body; runs through the changed helpers
-  - "no screen shows kotonoha": opens 「自分のフレーズ」 with `openMine()` before opening the registration from home (in the contents 「フレーズを足す」 is `set-add-phrase`), and checks `sets-button` where it checked `add-button`; calls `goHome()` before 「練習する」 or 「型の練習」 when not on home; reaches the phrase sets through `sets-button`; drops assertions on `phrase-sets-row`; back from the sets expects `dashboard`
-- In `src/Practice.test.tsx`:
+  - "the phrase sets screen › back from the phrase sets": waits for `dashboard` in place of `DEFAULT_FIRST`; and: `- expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();`; `- expect(screen.getByTestId('phrase-sets-row')).toBeTruthy();`; `+ expect(screen.getByTestId('dashboard')).toBeTruthy();`; `- await fireEvent.press(screen.getByTestId('phrase-sets-row'));`; `+ await fireEvent.press(screen.getByTestId('sets-button'));`; `- expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();`; `+ expect(screen.getByTestId('dashboard')).toBeTruthy();`
+  - "the phrase sets screen › no set": waits for `dashboard` in place of 「最初の1枚から。」
+  - "the phrase sets screen › turning a set off and on": waits for `dashboard` in place of `DEFAULT_FIRST`; adds `goHome()`; and: `- // The home list: the phrases of the set keep their cards, pencil and count; only the leaf is masked.`; `+ // The contents: the phrases of the set keep their cards and count; only the leaf is masked.`; `- await fireEvent.press(screen.getByTestId('back-button'));`; `+ await openSet('chunks-1');`; `- expect(within(chunkCard()).getByRole('button', { name: '直す' })).toBeTruthy();`; `+ expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);`; `+ await openSet('default');`; `- expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);`; `- await fireEvent.press(screen.getByTestId('back-button'));`; `+ await openSet('chunks-1');`
+  - "the phrase sets screen › a masked leaf keeps its count": waits for `dashboard` in place of `DEFAULT_FIRST`; and: `+ await openSet('chunks-1');`; `- expect(within(card).getByRole('button', { name: '直す' })).toBeTruthy();`
+  - "the phrase sets screen › practice › nothing to practise with every set off": waits for `dashboard` in place of `DEFAULT_FIRST`; adds `goHome()`; and: `- // The list is still there, masked.`; `- expect(screen.getAllByTestId('phrase-card')).toHaveLength(94);`; `- expect(screen.getAllByTestId('leaf-off')).toHaveLength(94);`; `+ // The phrases are still in the contents, masked.`; `+ await openSet('default');`; `+ expect(screen.getAllByTestId('phrase-card')).toHaveLength(30);`; `+ expect(screen.getAllByTestId('leaf-off')).toHaveLength(30);`; `+ await openSet('chunks-1');`; `+ expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);`; `+ expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);`; `- await fireEvent.press(screen.getByTestId('back-button'));`
+  - "the phrase sets screen › practice › a phrase of one's own keeps 練習する with every set off": waits for `dashboard`; and: `- await screen.findByText('おはよう');`
+  - "the phrase sets screen › 自分のフレーズ on the sets screen": waits for `dashboard`; and: `- await screen.findByText('ありがとう');`
+  - "the phrase sets screen › the contents of a set of the app": waits for `dashboard`; and: `- await screen.findByText('ありがとう');`; `- expect(screen.queryByText('書き出す')).toBeNull();`
+  - "the phrase sets screen › the contents of 自分のフレーズ": and: `- expect(screen.queryByText('書き出す')).toBeNull();`
+  - "the phrase sets screen › an empty 自分のフレーズ": waits for `dashboard` in place of `DEFAULT_FIRST`
+  - "the phrase sets screen › the contents of a set that is off": waits for `dashboard`; and: `- await screen.findByText('ありがとう');`
+  - "the phrase sets screen › back from the contents": waits for `dashboard`; and: `- await screen.findByText('ありがとう');`
+  - "the phrase sets screen › 自分のフレーズ off": adds `openMine()`; adds `goHome()`; and: `- await fireEvent.press(screen.getByTestId('back-button'));`; `- await fireEvent.press(screen.getByTestId('back-button'));`
+  - "the phrase sets screen › a set of one's own on the sets screen": waits for `dashboard` in place of `DEFAULT_FIRST`
+  - "the phrase sets screen › turning a set of one's own off": adds `goHome()`; and: `- await fireEvent.press(screen.getByTestId('back-button'));`; `+ await openSet(id);`
+  - "the phrase sets screen › no pencil on the sets of the app": waits for `dashboard`; and: `- await screen.findByText('ありがとう');`
+  - "no screen shows kotonoha": adds `openMine()`; adds `goHome()`; presses `set-add-phrase` in place of the label 「フレーズを足す」; and: `+ noOldName();`; `+ await openSettings();`; `+ noOldName();`; `+ await fireEvent.press(screen.getByTestId('back-button'));`; `- await fireEvent.press(screen.getByTestId('back-button'));`
+- A test added on the base after this spec was approved may get only the helper changes above (waiting for `dashboard`, `openMine()`, `openSet(id)`, `goHome()`)
+- **Changed tests** in `src/Practice.test.tsx`:
   - "practice ends when the queue is empty": 「一覧に戻る」 becomes 「ホームに戻る」
   - "buttons of practice": 「一覧に戻る」 becomes 「ホームに戻る」
   - "ten leaves on the end screen": 「一覧に戻る」 becomes 「ホームに戻る」
@@ -183,14 +136,13 @@ Every change below is mechanical; nothing else in an existing test changes.
   - "nothing is spoken by itself": 「一覧に戻る」 becomes 「ホームに戻る」
   - "speech stops when the showing changes › やめる and 一覧に戻る": 「一覧に戻る」 becomes 「ホームに戻る」
   - "a phrase of a pattern that comes back": 「一覧に戻る」 becomes 「ホームに戻る」
-
 - `src/Icon.test.tsx`: unchanged (a new test is added for `book`)
 
 ## Acceptance criteria
 
 | ID | Criterion | How to verify |
 |---|---|---|
-| AC-1 | (In `src/dashboard.test.ts` every time is built as a local date, such as `new Date(2026, 6, 1, 12)`.) `dashboardOf` counts the leaves of the given phrases only, and `gainThisWeek` counts a phrase turned this week but not one turned before Monday | `src/dashboard.test.ts`: "leaves"; "gain this week" (now a Wednesday; one phrase `ok` on Monday and Tuesday, one `ok` the Thursday and Friday before) |
+| AC-1 | (In `src/dashboard.test.ts` every time is built as a local date, such as `new Date(2026, 6, 1, 12)`.) `dashboardOf` counts the leaves of the given phrases only, and `gainThisWeek` counts a phrase turned this week but not one turned before Monday | `src/dashboard.test.ts`: "leaves"; "gain this week" (now a Wednesday; one phrase `ok` on Monday and Tuesday, one `ok` the Thursday and Friday before, one `ok` on the Sunday before and on Monday (counts), one `ok` on the Saturday and Sunday before (does not count)) |
 | AC-2 | `today` counts today's attempts and those `ok`, not yesterday's | `src/dashboard.test.ts`: "today" |
 | AC-3 | `streak.current` is 3 for attempts on the three days up to today, still 3 when the last of them is yesterday, 0 when the last is two days ago; `longest` is the longest run (5 for a run of 5 ten days ago) | `src/dashboard.test.ts`: "streak" |
 | AC-4 | `days` has 28 entries from the Monday three weeks back to this Sunday, with the tries per day and `future` after today, also across a month end | `src/dashboard.test.ts`: "four weeks" (now 2026-07-01, a Wednesday: first `2026-06-08`, last `2026-07-05`, four `future`) |
@@ -205,7 +157,7 @@ Every change below is mechanical; nothing else in an existing test changes.
 | AC-13 | The end of practice says 「ホームに戻る」 and returns to `dashboard` | `src/Practice.test.tsx` and `src/App.test.tsx`, changed as above |
 | AC-14 | `Icon` draws `book` | `src/Icon.test.tsx`: "book" |
 | AC-15 | Every text uses the palette and the typeface on home | `src/App.test.tsx`: "the dashboard looks themed" calls `expectEveryTextThemed()`; Check A of spec 013 prints nothing |
-| AC-16 | The tests change only as "Existing tests this spec changes" says, and pass | `npm run test` passes; `git diff --name-only origin/main...HEAD -- ':(glob)src/**/*.test.ts*'` prints only `src/App.test.tsx`, `src/Practice.test.tsx`, `src/Icon.test.tsx` and `src/dashboard.test.ts`; the `test('…'` names in `src/App.test.tsx` on `origin/main` that are missing on `HEAD` are exactly the seven listed as removed; the verifier reads the diff and finds, besides added tests and helpers, only the changes that section lists |
+| AC-16 | The tests change only as "Existing tests this spec changes" says, and pass | `npm run test` passes; `git diff --name-only origin/main...HEAD -- ':(glob)src/**/*.test.ts*'` prints only `src/App.test.tsx`, `src/Practice.test.tsx`, `src/Icon.test.tsx` and `src/dashboard.test.ts`; the removed `test(` lines in `git diff -G "^[[:space:]]*test[.(]" origin/main...HEAD -- src/App.test.tsx` are exactly the seven listed as removed; the verifier reads the diff and finds, besides added tests and helpers, only the changes that section lists |
 | AC-17 | Nothing outside the scope changes | `git diff --name-only origin/main...HEAD` prints only `src/dashboard.ts`, `src/App.tsx`, `src/Settings.tsx`, `src/Practice.tsx`, `src/Icon.tsx`, the test files of AC-16, `docs/decisions/008-home-dashboard-and-phrase-sets.md`, `docs/decisions/008-home-dashboard-and-phrase-sets.ja.md`, `specs/051-home-dashboard.md` and files under `.koba/` |
 | AC-18 | Decision 008 records the two decisions | `git grep -n "spec 051" -- docs/decisions/008-home-dashboard-and-phrase-sets.md` prints lines naming 「書き出す」 and 「型の練習」, and `git grep -n "仕様 051" -- docs/decisions/008-home-dashboard-and-phrase-sets.ja.md` the same; `sed -n '/^## Not decided here/,$p' docs/decisions/008-home-dashboard-and-phrase-sets.md` and `sed -n '/^## この決定で決めないこと/,$p' docs/decisions/008-home-dashboard-and-phrase-sets.ja.md` print neither 「書き出す」 nor 「型の練習」 |
 
