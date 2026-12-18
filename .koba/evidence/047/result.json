@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-18T08:18:01.308Z",
-  "duration_ms": 8185,
+  "started_at": "2026-12-18T08:21:18.013Z",
+  "duration_ms": 7808,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/047-phrase-set-on-off",
-  "head": "46a476228c5a4f020589253bcf1c6c1f1565ee64",
+  "head": "8f984d31219764058b11f9b75d8e59fd3ba040aa",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/004-data-on-device.ja.md",

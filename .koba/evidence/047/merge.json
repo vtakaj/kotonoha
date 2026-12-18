@@ -1,16 +1,14 @@
 {
   "spec": "047",
   "branch": "koba/047-phrase-set-on-off",
-  "at": "2026-12-18T08:13:44.957Z",
+  "at": "2026-12-18T08:21:26.028Z",
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the verifier rejected it"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": true,
