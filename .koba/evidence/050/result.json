@@ -1,0 +1,30 @@
+{
+  "spec": "050",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-18T09:19:25.270Z",
+  "duration_ms": 8760,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/050-leaf-names",
+  "head": "69a426c9d281973ae06035c13e778e896c5bffd2",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/decisions/008-home-dashboard-and-phrase-sets.ja.md",
+    "docs/decisions/008-home-dashboard-and-phrase-sets.md",
+    "e2e/attempts.yaml",
+    "e2e/look.yaml",
+    "src/App.test.tsx",
+    "src/Leaf.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/leafState.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
