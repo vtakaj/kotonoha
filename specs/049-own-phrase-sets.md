@@ -1,7 +1,7 @@
 ---
 id: 049
 title: Phrase sets of one's own — make one with a name and tags, add phrases to it, edit it, delete it
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/049-own-phrase-sets.md
 irreversible: [database schema version 8 adds a table `phrase_sets`; a database brought to version 8 is not opened by an older build; deleting a set of one's own deletes its phrases and their counts, with no undo]
 issues: [200]

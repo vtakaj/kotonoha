@@ -2,11 +2,23 @@ import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import type { Database } from './database';
 import { addChunkSet, addPhraseSet } from './phraseSets';
+import { uuid } from './uuid';
 
 export type PhraseSetInfo = { id: string; name: string; size: string; on: boolean; tags: string[] };
 
+// What create and update reject with when the name is used by another set.
+export class NameTakenError extends Error {
+  constructor(name: string) {
+    super(`name taken: ${name}`);
+    this.name = 'NameTakenError';
+    // Keeps instanceof working when classes are compiled down.
+    Object.setPrototypeOf(this, NameTakenError.prototype);
+  }
+}
+
 // The id of 自分のフレーズ in set_off.
 const MINE = 'mine';
+const MINE_NAME = '自分のフレーズ';
 
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
@@ -16,9 +28,45 @@ const KNOWN = [
   { id: CHUNK_SET.id as string, name: '型で言う', size: `${CHUNK_SET.chunks.length}の型・${chunkPhraseCount}フレーズ` },
 ];
 
+const cleanTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim()).filter((t) => t !== ''))];
+
 export function phraseSetRepository(db: Database) {
-  const count = async (id: string) => {
+  const isOwn = async (id: string) =>
+    (await db.getAllAsync<{ id: string }>('SELECT id FROM phrase_sets WHERE id = ?', [id])).length > 0;
+  const requireOwn = async (id: string) => {
+    if (!(await isOwn(id))) throw new Error(`not a phrase set of one's own: ${id}`);
+  };
+  const requireKnown = (id: string) => {
     if (!KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+  };
+  // The name, trimmed. It must not be empty or the name of another set (the sets of the app, 自分のフレーズ, or one's own).
+  const checkName = async (raw: string, exceptId?: string) => {
+    const name = raw.trim();
+    if (name === '') throw new Error('the name is empty');
+    const used = await db.getAllAsync<{ id: string }>('SELECT id FROM phrase_sets WHERE name = ?', [name]);
+    if (name === MINE_NAME || KNOWN.some((s) => s.name === name) || used.some((r) => r.id !== exceptId)) {
+      throw new NameTakenError(name);
+    }
+    return name;
+  };
+  const writeTags = async (id: string, tags: string[]) => {
+    await db.runAsync('DELETE FROM set_tags WHERE setId = ?', [id]);
+    for (const [position, tag] of tags.entries()) {
+      await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', [id, tag, position]);
+    }
+  };
+  const inTransaction = async (work: () => Promise<void>) => {
+    await db.execAsync('BEGIN');
+    try {
+      await work();
+      await db.execAsync('COMMIT');
+    } catch (e) {
+      await db.execAsync('ROLLBACK');
+      throw e;
+    }
+  };
+  const count = async (id: string) => {
+    if (!KNOWN.some((s) => s.id === id)) await requireOwn(id);
     const rows = await db.getAllAsync<{ n: number }>('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [id]);
     return rows[0]?.n ?? 0;
   };
@@ -33,6 +81,47 @@ export function phraseSetRepository(db: Database) {
       }
       return out;
     },
+    // The sets of one's own, oldest first.
+    async own(): Promise<PhraseSetInfo[]> {
+      const rows = await db.getAllAsync<{ id: string; name: string }>('SELECT id, name FROM phrase_sets ORDER BY createdAt, rowid', []);
+      const off = new Set((await db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off', [])).map((r) => r.setId));
+      const out: PhraseSetInfo[] = [];
+      for (const r of rows) {
+        const tags = await db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [r.id]);
+        out.push({ id: r.id, name: r.name, size: `${await count(r.id)}フレーズ`, on: !off.has(r.id), tags: tags.map((t) => t.tag) });
+      }
+      return out;
+    },
+    // Gives the id of the new set.
+    async create(name: string, tags: string[]): Promise<string> {
+      const clean = await checkName(name);
+      const id = uuid();
+      await inTransaction(async () => {
+        await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', [id, clean, new Date().toISOString()]);
+        await writeTags(id, cleanTags(tags));
+      });
+      return id;
+    },
+    // Replaces the name and the tags; all or none.
+    async update(id: string, name: string, tags: string[]): Promise<void> {
+      await requireOwn(id);
+      const clean = await checkName(name, id);
+      await inTransaction(async () => {
+        await db.runAsync('UPDATE phrase_sets SET name = ? WHERE id = ?', [clean, id]);
+        await writeTags(id, cleanTags(tags));
+      });
+    },
+    // The attempts of its phrases, its phrases, its tags, its OFF and the set itself go together or not at all.
+    async delete(id: string): Promise<void> {
+      await requireOwn(id);
+      await inTransaction(async () => {
+        await db.runAsync('DELETE FROM attempts WHERE phraseId IN (SELECT id FROM phrases WHERE setId = ?)', [id]);
+        await db.runAsync('DELETE FROM phrases WHERE setId = ?', [id]);
+        await db.runAsync('DELETE FROM set_tags WHERE setId = ?', [id]);
+        await db.runAsync('DELETE FROM set_off WHERE setId = ?', [id]);
+        await db.runAsync('DELETE FROM phrase_sets WHERE id = ?', [id]);
+      });
+    },
     // 自分のフレーズ: the phrases with no setId. Its ON/OFF is the row `mine` in set_off.
     async mine(): Promise<{ count: number; on: boolean }> {
       const n = await db.getAllAsync<{ n: number }>('SELECT COUNT(*) AS n FROM phrases WHERE setId IS NULL', []);
@@ -40,7 +129,7 @@ export function phraseSetRepository(db: Database) {
       return { count: n[0]?.n ?? 0, on: off.length === 0 };
     },
     async setOn(id: string, on: boolean): Promise<void> {
-      if (id !== MINE && !KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      if (id !== MINE && !KNOWN.some((s) => s.id === id)) await requireOwn(id);
       if (on) await db.runAsync('DELETE FROM set_off WHERE setId = ?', [id]);
       else await db.runAsync('INSERT OR IGNORE INTO set_off (setId) VALUES (?)', [id]);
     },
@@ -55,45 +144,30 @@ export function phraseSetRepository(db: Database) {
     // The ids of the phrases of the set, in the order of phrases.list().
     async phraseIds(id: string): Promise<string[]> {
       const order = 'ORDER BY createdAt DESC, rowid DESC';
-      if (id !== MINE && !KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      if (id !== MINE && !KNOWN.some((s) => s.id === id)) await requireOwn(id);
       const rows =
         id === MINE
           ? await db.getAllAsync<{ id: string }>(`SELECT id FROM phrases WHERE setId IS NULL ${order}`, [])
           : await db.getAllAsync<{ id: string }>(`SELECT id FROM phrases WHERE setId = ? ${order}`, [id]);
       return rows.map((r) => r.id);
     },
-    // Replaces the tags of the set; all or none.
+    // Replaces the tags of a set of the app; all or none.
     async setTags(id: string, tags: string[]): Promise<void> {
-      if (!KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
-      const clean = [...new Set(tags.map((t) => t.trim()).filter((t) => t !== ''))];
-      await db.execAsync('BEGIN');
-      try {
-        await db.runAsync('DELETE FROM set_tags WHERE setId = ?', [id]);
-        for (const [position, tag] of clean.entries()) {
-          await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', [id, tag, position]);
-        }
-        await db.execAsync('COMMIT');
-      } catch (e) {
-        await db.execAsync('ROLLBACK');
-        throw e;
-      }
+      requireKnown(id);
+      await inTransaction(() => writeTags(id, cleanTags(tags)));
     },
     // The number of phrases of the set now in the database.
     count,
     // The attempts go first, then the phrases; all or none.
     async remove(id: string): Promise<void> {
-      await count(id);
-      await db.execAsync('BEGIN');
-      try {
+      requireKnown(id);
+      await inTransaction(async () => {
         await db.runAsync('DELETE FROM attempts WHERE phraseId IN (SELECT id FROM phrases WHERE setId = ?)', [id]);
         await db.runAsync('DELETE FROM phrases WHERE setId = ?', [id]);
-        await db.execAsync('COMMIT');
-      } catch (e) {
-        await db.execAsync('ROLLBACK');
-        throw e;
-      }
+      });
     },
     async add(id: string): Promise<void> {
+      requireKnown(id);
       if ((await count(id)) > 0) return;
       if (id === DEFAULT_SET.id) await addPhraseSet(db, DEFAULT_SET);
       else await addChunkSet(db, CHUNK_SET);

@@ -3,7 +3,7 @@ import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import { attemptRepository } from './attemptRepository';
 import type { Database } from './database';
 import { phraseRepository } from './phraseRepository';
-import { phraseSetRepository } from './phraseSetRepository';
+import { NameTakenError, phraseSetRepository } from './phraseSetRepository';
 import { addChunkSet, addPhraseSet } from './phraseSets';
 import { createTestDatabase } from './testDatabase';
 
@@ -266,4 +266,303 @@ test('add puts a set back once', async () => {
   await expect(sets.add('nope')).rejects.toThrow();
   await expect(sets.remove('nope')).rejects.toThrow();
   expect(await countAll(db, 'phrases')).toBe(94);
+});
+
+// ---- Spec 049: phrase sets of one's own ----
+
+const rowCount = async (db: Database, table: 'phrase_sets' | 'set_tags' | 'set_off') =>
+  (await db.getAllAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`, []))[0].n;
+const tagsOf = (db: Database, id: string) =>
+  db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [id]).then((r) => r.map((x) => x.tag));
+
+test('create', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  expect(await sets.own()).toEqual([]);
+  const id = await sets.create(' 旅行で使う ', ['日常', '', '日常']);
+  expect(typeof id).toBe('string');
+  expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  const second = await sets.create('会話', []);
+  expect(second).not.toBe(id);
+  expect(await sets.own()).toEqual([
+    { id, name: '旅行で使う', size: '0フレーズ', tags: ['日常'], on: true },
+    { id: second, name: '会話', size: '0フレーズ', tags: [], on: true },
+  ]);
+  // The tags are trimmed, a repeated one is kept once, and the order is the given one.
+  const third = await sets.create('三つ目', [' 朝 ', '夜', '朝', '  ', '昼']);
+  expect((await sets.own())[2].tags).toEqual(['朝', '夜', '昼']);
+  expect(await tagsOf(db, third)).toEqual(['朝', '夜', '昼']);
+  // The row is in phrase_sets, and the sets of the app are as they were.
+  expect(await db.getAllAsync('SELECT id, name FROM phrase_sets ORDER BY rowid', [])).toEqual([
+    { id, name: '旅行で使う' },
+    { id: second, name: '会話' },
+    { id: third, name: '三つ目' },
+  ]);
+  expect((await sets.list()).map((s) => s.id)).toEqual(['default', 'chunks-1']);
+  expect(await sets.count(id)).toBe(0);
+});
+
+test('create rejects an empty or used name', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  await sets.create('旅行で使う', ['日常']);
+  const rowsBefore = await db.getAllAsync('SELECT * FROM phrase_sets ORDER BY rowid', []);
+  const tagsBefore = await db.getAllAsync('SELECT * FROM set_tags ORDER BY setId, position', []);
+
+  const empty = await sets.create('', []).then(
+    () => null,
+    (e: unknown) => e,
+  );
+  expect(empty).toBeInstanceOf(Error);
+  expect(empty).not.toBeInstanceOf(NameTakenError);
+  await expect(sets.create('   ', ['日常'])).rejects.toThrow();
+
+  for (const name of ['会議のひとこと', '型で言う', '自分のフレーズ', '旅行で使う', ' 旅行で使う ']) {
+    const e = await sets.create(name, ['新しい']).then(
+      () => null,
+      (x: unknown) => x,
+    );
+    expect(e).toBeInstanceOf(NameTakenError);
+  }
+  expect(await db.getAllAsync('SELECT * FROM phrase_sets ORDER BY rowid', [])).toEqual(rowsBefore);
+  expect(await db.getAllAsync('SELECT * FROM set_tags ORDER BY setId, position', [])).toEqual(tagsBefore);
+  expect(await sets.own()).toHaveLength(1);
+});
+
+test('update', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const id = await sets.create('旅行で使う', ['日常']);
+  await sets.create('会話', []);
+  await sets.update(id, ' 旅行 ', ['日常', '会話', '', '会話']);
+  expect((await sets.own())[0]).toEqual({ id, name: '旅行', size: '0フレーズ', tags: ['日常', '会話'], on: true });
+  // It keeps its place in the order.
+  expect((await sets.own()).map((s) => s.name)).toEqual(['旅行', '会話']);
+  // A set may keep its own name.
+  await sets.update(id, '旅行', []);
+  expect((await sets.own())[0]).toMatchObject({ name: '旅行', tags: [] });
+  expect(await tagsOf(db, id)).toEqual([]);
+
+  const taken = await sets.update(id, '型で言う', ['x']).then(
+    () => null,
+    (e: unknown) => e,
+  );
+  expect(taken).toBeInstanceOf(NameTakenError);
+  await expect(sets.update(id, '会話', [])).rejects.toBeInstanceOf(NameTakenError);
+  await expect(sets.update(id, '自分のフレーズ', [])).rejects.toBeInstanceOf(NameTakenError);
+  await expect(sets.update(id, '会議のひとこと', [])).rejects.toBeInstanceOf(NameTakenError);
+  const emptyName = await sets.update(id, ' ', []).then(
+    () => null,
+    (e: unknown) => e,
+  );
+  expect(emptyName).toBeInstanceOf(Error);
+  expect(emptyName).not.toBeInstanceOf(NameTakenError);
+  expect((await sets.own())[0]).toMatchObject({ name: '旅行', tags: [] });
+
+  // Not a set of one's own.
+  const tagsBefore = await sets.list();
+  await expect(sets.update('default', '会議', ['x'])).rejects.toThrow();
+  await expect(sets.update('mine', 'もの', ['x'])).rejects.toThrow();
+  await expect(sets.update('chunks-1', 'かた', ['x'])).rejects.toThrow();
+  await expect(sets.update('nope', 'なし', ['x'])).rejects.toThrow();
+  expect(await sets.list()).toEqual(tagsBefore);
+  expect(await db.getAllAsync('SELECT setId FROM set_tags WHERE setId = ?', ['mine'])).toEqual([]);
+});
+
+test('update is all or none', async () => {
+  const db = await newDatabase();
+  const id = await phraseSetRepository(db).create('旅行で使う', ['日常']);
+  const before = await phraseSetRepository(db).own();
+  // The name has changed and the old tags have gone already when the second insert throws.
+  let inserts = 0;
+  const failing: Database = {
+    execAsync: (sql) => db.execAsync(sql),
+    getAllAsync: (sql, params) => db.getAllAsync(sql, params),
+    runAsync: async (sql, params) => {
+      if (sql.includes('INSERT') && ++inserts === 2) throw new Error('disk full');
+      return db.runAsync(sql, params);
+    },
+  };
+  await expect(phraseSetRepository(failing).update(id, '旅行', ['朝', '夜', '昼'])).rejects.toThrow('disk full');
+  expect(await phraseSetRepository(db).own()).toEqual(before);
+  // The transaction is closed: the next one can begin.
+  await phraseSetRepository(db).update(id, '旅行', ['朝']);
+  expect((await phraseSetRepository(db).own())[0]).toMatchObject({ name: '旅行', tags: ['朝'] });
+});
+
+test('create is all or none', async () => {
+  const db = await newDatabase();
+  let inserts = 0;
+  const failing: Database = {
+    execAsync: (sql) => db.execAsync(sql),
+    getAllAsync: (sql, params) => db.getAllAsync(sql, params),
+    runAsync: async (sql, params) => {
+      if (sql.includes('INSERT INTO set_tags') && ++inserts === 2) throw new Error('disk full');
+      return db.runAsync(sql, params);
+    },
+  };
+  await expect(phraseSetRepository(failing).create('旅行で使う', ['朝', '夜'])).rejects.toThrow('disk full');
+  expect(await rowCount(db, 'phrase_sets')).toBe(0);
+  expect(await phraseSetRepository(db).own()).toEqual([]);
+  // The transaction is closed, and the name is free.
+  await phraseSetRepository(db).create('旅行で使う', ['朝', '夜']);
+  expect(await phraseSetRepository(db).own()).toHaveLength(1);
+});
+
+test('the phrases of a set of one\'s own', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const phrases = phraseRepository(db);
+  const id = await sets.create('旅行で使う', []);
+  await phrases.add({ native: 'おはよう', target: 'Good morning' });
+  await phrases.add({ native: 'ひとつ', target: 'one' }, id);
+  await phrases.addMany(
+    [
+      { native: 'ふたつ', target: 'two' },
+      { native: 'みっつ', target: 'three' },
+    ],
+    id,
+  );
+  const order = (await phrases.list()).map((p) => p.id);
+  const ids = await sets.phraseIds(id);
+  expect(ids).toHaveLength(3);
+  expect(ids).toEqual(order.filter((x) => ids.includes(x)));
+  expect(await sets.count(id)).toBe(3);
+  expect((await sets.own())[0]).toEqual({ id, name: '旅行で使う', size: '3フレーズ', tags: [], on: true });
+  // A phrase added without a setId has none.
+  const mine = await phrases.add({ native: 'ありがとう', target: 'Thank you' });
+  expect(await db.getAllAsync('SELECT setId FROM phrases WHERE id = ?', [mine.id])).toEqual([{ setId: null }]);
+  expect(await sets.mine()).toEqual({ count: 2, on: true });
+  expect(await sets.phraseIds(id)).toEqual(ids);
+  // The sets of the app are as they were.
+  expect(await sets.count('default')).toBe(30);
+  expect((await sets.list()).map((s) => s.size)).toEqual(['30フレーズ', '32の型・64フレーズ']);
+});
+
+test('offPhraseIds with a set of one\'s own', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const phrases = phraseRepository(db);
+  const id = await sets.create('旅行で使う', []);
+  const other = await sets.create('会話', []);
+  const a = await phrases.add({ native: 'ひとつ', target: 'one' }, id);
+  const b = await phrases.add({ native: 'ふたつ', target: 'two' }, id);
+  await phrases.add({ native: 'よそ', target: 'other' }, other);
+  await phrases.add({ native: 'おはよう', target: 'Good morning' });
+  expect(await sets.offPhraseIds()).toEqual([]);
+  await sets.setOn(id, false);
+  expect([...(await sets.offPhraseIds())].sort()).toEqual([a.id, b.id].sort());
+  expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: id }]);
+  expect((await sets.own()).map((s) => [s.name, s.on])).toEqual([
+    ['旅行で使う', false],
+    ['会話', true],
+  ]);
+  await sets.setOn(id, true);
+  expect(await sets.offPhraseIds()).toEqual([]);
+  expect(await rowCount(db, 'set_off')).toBe(0);
+  await expect(sets.setOn('nope', false)).rejects.toThrow();
+});
+
+async function withTwoOwnSets(db: Database) {
+  const sets = phraseSetRepository(db);
+  const phrases = phraseRepository(db);
+  const attempts = attemptRepository(db);
+  const id = await sets.create('旅行で使う', ['日常', '会話']);
+  const other = await sets.create('仕事', ['ビジネス']);
+  const a = await phrases.add({ native: 'ひとつ', target: 'one' }, id);
+  const b = await phrases.add({ native: 'ふたつ', target: 'two' }, id);
+  const c = await phrases.add({ native: 'よそ', target: 'other' }, other);
+  const mine = await phrases.add({ native: 'おはよう', target: 'Good morning' });
+  await attempts.add(a.id, 'ok');
+  await attempts.add(a.id, 'ng');
+  await attempts.add(b.id, 'ok');
+  await attempts.add(c.id, 'ok');
+  await attempts.add(mine.id, 'ng');
+  await sets.setOn(id, false);
+  await sets.setOn(other, false);
+  return { id, other, a, b, c, mine };
+}
+
+test('delete', async () => {
+  const db = await newDatabase();
+  const { id, other, c, mine } = await withTwoOwnSets(db);
+  const sets = phraseSetRepository(db);
+  const defaultTags = await tagsOf(db, 'default');
+  const phrasesBefore = await countAll(db, 'phrases');
+
+  await sets.delete(id);
+
+  expect(await sets.own()).toEqual([{ id: other, name: '仕事', size: '1フレーズ', tags: ['ビジネス'], on: false }]);
+  expect(await countBySet(db, id)).toBe(0);
+  expect(await countAll(db, 'phrases')).toBe(phrasesBefore - 2);
+  expect(await tagsOf(db, id)).toEqual([]);
+  expect(await db.getAllAsync('SELECT setId FROM set_off ORDER BY setId', [])).toEqual([{ setId: other }]);
+  expect(await db.getAllAsync('SELECT id FROM phrase_sets', [])).toEqual([{ id: other }]);
+  // The attempts of its phrases are gone; no others.
+  const left = await db.getAllAsync<{ phraseId: string }>('SELECT phraseId FROM attempts ORDER BY phraseId', []);
+  expect(left.map((x) => x.phraseId).sort()).toEqual([c.id, mine.id].sort());
+  // Nothing of another set.
+  expect(await tagsOf(db, other)).toEqual(['ビジネス']);
+  expect(await tagsOf(db, 'default')).toEqual(defaultTags);
+  expect(await countBySet(db, 'default')).toBe(30);
+  expect(await countBySet(db, 'chunks-1')).toBe(64);
+  // Gone for good: no count, no tags, and its name is free again.
+  await expect(sets.count(id)).rejects.toThrow();
+  await expect(sets.delete(id)).rejects.toThrow();
+  await sets.create('旅行で使う', []);
+});
+
+test('delete is all or none', async () => {
+  const db = await newDatabase();
+  const { id } = await withTwoOwnSets(db);
+  const tables = ['phrase_sets', 'phrases', 'attempts', 'set_tags', 'set_off'] as const;
+  const snapshot = async () => Object.fromEntries(await Promise.all(tables.map(async (t) => [t, await db.getAllAsync(`SELECT * FROM ${t} ORDER BY rowid`, [])])));
+  const before = await snapshot();
+  // The attempts, phrases, tags and set_off row have gone already when the last delete throws.
+  const failing: Database = {
+    execAsync: (sql) => db.execAsync(sql),
+    getAllAsync: (sql, params) => db.getAllAsync(sql, params),
+    runAsync: async (sql, params) => {
+      if (sql.includes('DELETE FROM phrase_sets')) throw new Error('disk full');
+      return db.runAsync(sql, params);
+    },
+  };
+  await expect(phraseSetRepository(failing).delete(id)).rejects.toThrow('disk full');
+  expect(await snapshot()).toEqual(before);
+  // The transaction is closed: the next one can begin.
+  await phraseSetRepository(db).delete(id);
+  expect(await countBySet(db, id)).toBe(0);
+});
+
+test('delete rejects a set that is not one of one\'s own', async () => {
+  const db = await newDatabase();
+  const { a } = await withTwoOwnSets(db);
+  const sets = phraseSetRepository(db);
+  const phrasesBefore = await countAll(db, 'phrases');
+  const attemptsBefore = await countAll(db, 'attempts');
+  await expect(sets.delete('default')).rejects.toThrow();
+  await expect(sets.delete('mine')).rejects.toThrow();
+  await expect(sets.delete('chunks-1')).rejects.toThrow();
+  await expect(sets.delete('nope')).rejects.toThrow();
+  expect(await countAll(db, 'phrases')).toBe(phrasesBefore);
+  expect(await countAll(db, 'attempts')).toBe(attemptsBefore);
+  expect(await countBySet(db, 'default')).toBe(30);
+  expect(await sets.phraseIds('mine')).toHaveLength(1);
+  expect((await sets.own()).length).toBe(2);
+  expect(a.id).toBeTruthy();
+});
+
+test('add and remove reject a set of one\'s own', async () => {
+  const db = await newDatabase();
+  const { id, a, b } = await withTwoOwnSets(db);
+  const sets = phraseSetRepository(db);
+  const phrasesBefore = await db.getAllAsync('SELECT * FROM phrases ORDER BY rowid', []);
+  const attemptsBefore = await db.getAllAsync('SELECT * FROM attempts ORDER BY rowid', []);
+  await expect(sets.add(id)).rejects.toThrow();
+  await expect(sets.remove(id)).rejects.toThrow();
+  expect(await db.getAllAsync('SELECT * FROM phrases ORDER BY rowid', [])).toEqual(phrasesBefore);
+  expect(await db.getAllAsync('SELECT * FROM attempts ORDER BY rowid', [])).toEqual(attemptsBefore);
+  expect([...(await sets.phraseIds(id))].sort()).toEqual([a.id, b.id].sort());
+  await expect(sets.add('mine')).rejects.toThrow();
+  await expect(sets.remove('mine')).rejects.toThrow();
 });

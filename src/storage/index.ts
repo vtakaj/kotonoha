@@ -6,7 +6,7 @@ import { phraseSetRepository } from './phraseSetRepository';
 import { settingsRepository } from './settingsRepository';
 
 export type { Attempt, AttemptResult, Phrase } from './types';
-export type { PhraseSetInfo } from './phraseSetRepository';
+export { NameTakenError, type PhraseSetInfo } from './phraseSetRepository';
 export { DELAY_CHOICES, DEFAULT_DELAY_MS } from './settingsRepository';
 
 // The only entry point the screens use for saving and reading.

@@ -18,13 +18,15 @@ type Props = {
   leafOf: (phraseId: string) => LeafState;
   saidCount: (phraseId: string) => number;
   onBack: () => void;
-  // Only 自分のフレーズ can be changed.
+  // Only 自分のフレーズ and the sets of one's own can be changed.
   onEdit: (phrase: Phrase) => void;
   onAdd: () => void;
+  // Set when the set is one of one's own (spec 049): the pencil at the top right edits the set itself.
+  onEditSet?: () => void;
 };
 
-export default function SetContents({ id, name, tags, phrases, off, leafOf, saidCount, onBack, onEdit, onAdd }: Props) {
-  const mine = id === 'mine';
+export default function SetContents({ id, name, tags, phrases, off, leafOf, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
+  const mine = id === 'mine' || onEditSet !== undefined;
   return (
     <>
       <View style={styles.top}>
@@ -34,7 +36,13 @@ export default function SetContents({ id, name, tags, phrases, off, leafOf, said
         <Text accessibilityRole="header" style={styles.title}>
           {name}
         </Text>
-        <View style={styles.side} />
+        {onEditSet ? (
+          <Pressable testID="set-edit" accessibilityRole="button" accessibilityLabel="フレーズ集を直す" onPress={onEditSet} style={styles.side}>
+            <Icon name="pencil" size={22} color={palette.text} />
+          </Pressable>
+        ) : (
+          <View style={styles.side} />
+        )}
       </View>
       {tags.length > 0 ? (
         <View style={styles.tags}>

@@ -2,13 +2,21 @@ import type { Database } from './database';
 import type { Phrase } from './types';
 import { uuid } from './uuid';
 
+function insertPhrase(db: Database, p: Phrase, setId?: string) {
+  const base = [p.id, p.native, p.target, p.nativeLang, p.targetLang, p.createdAt];
+  return setId === undefined
+    ? db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', base)
+    : db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [...base, setId]);
+}
+
 export function phraseRepository(db: Database) {
   const requirePhrase = async (id: string) => {
     const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM phrases WHERE id = ?', [id]);
     if (rows.length === 0) throw new Error(`unknown phrase: ${id}`);
   };
   return {
-    async add(input: { native: string; target: string }): Promise<Phrase> {
+    // With setId, the phrase belongs to that set of one's own; without it, to 自分のフレーズ.
+    async add(input: { native: string; target: string }, setId?: string): Promise<Phrase> {
       const phrase: Phrase = {
         id: uuid(),
         native: input.native.trim(),
@@ -17,14 +25,11 @@ export function phraseRepository(db: Database) {
         targetLang: 'en',
         createdAt: new Date().toISOString(),
       };
-      await db.runAsync(
-        'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
-        [phrase.id, phrase.native, phrase.target, phrase.nativeLang, phrase.targetLang, phrase.createdAt],
-      );
+      await insertPhrase(db, phrase, setId);
       return phrase;
     },
     // All or none. The batch shares one createdAt and is inserted last-first, so the first one is listed on top.
-    async addMany(inputs: { native: string; target: string }[]): Promise<Phrase[]> {
+    async addMany(inputs: { native: string; target: string }[], setId?: string): Promise<Phrase[]> {
       const createdAt = new Date().toISOString();
       const phrases: Phrase[] = inputs.map((input) => ({
         id: uuid(),
@@ -37,10 +42,7 @@ export function phraseRepository(db: Database) {
       await db.execAsync('BEGIN');
       try {
         for (const p of [...phrases].reverse()) {
-          await db.runAsync(
-            'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
-            [p.id, p.native, p.target, p.nativeLang, p.targetLang, p.createdAt],
-          );
+          await insertPhrase(db, p, setId);
         }
         await db.execAsync('COMMIT');
       } catch (e) {

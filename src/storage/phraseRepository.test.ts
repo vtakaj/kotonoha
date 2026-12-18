@@ -1,6 +1,7 @@
 import { attemptRepository } from './attemptRepository';
 import { createTestDatabase } from './testDatabase';
 import { phraseRepository } from './phraseRepository';
+import { phraseSetRepository } from './phraseSetRepository';
 
 // Three phrases, oldest first in time, so the list shows them newest first.
 async function threePhrases(db: Awaited<ReturnType<typeof createTestDatabase>>) {
@@ -130,3 +131,31 @@ test('a saved phrase can be read back', async () => {
     createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
   });
 });
+
+// Spec 049
+test('add into a set', async () => {
+  const db = await createTestDatabase();
+  const repo = phraseRepository(db);
+  const setId = await phraseSetRepository(db).create('旅行で使う', []);
+  const setIds = async () =>
+    Object.fromEntries(
+      (await db.getAllAsync<{ native: string; setId: string | null }>('SELECT native, setId FROM phrases', [])).map((r) => [r.native, r.setId]),
+    );
+  await repo.add({ native: '一', target: 'one' }, setId);
+  await repo.addMany(
+    [
+      { native: '二', target: 'two' },
+      { native: '三', target: 'three' },
+    ],
+    setId,
+  );
+  await repo.add({ native: '外', target: 'outside' });
+  await repo.addMany([{ native: '外二', target: 'outside two' }]);
+  expect(await setIds()).toEqual({ 一: setId, 二: setId, 三: setId, 外: null, 外二: null });
+  // The order of the list is the order of the set.
+  const list = await repo.list();
+  const ids = await phraseSetRepository(db).phraseIds(setId);
+  expect(ids).toEqual(list.filter((p) => ['一', '二', '三'].includes(p.native)).map((p) => p.id));
+  expect(list.filter((p) => ids.includes(p.id)).map((p) => p.native)).toEqual(['二', '三', '一']);
+});
+
