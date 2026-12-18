@@ -1,0 +1,25 @@
+{
+  "spec": "046",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-18T03:11:04.896Z",
+  "duration_ms": 8014,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/046-ios-english-voice",
+  "head": "099238fbc20b209085c12d3909a54a72d5d99c13",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/decisions/005-read-aloud.ja.md",
+    "docs/decisions/005-read-aloud.md",
+    "src/speech.test.ts",
+    "src/speech.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
