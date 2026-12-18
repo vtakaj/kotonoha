@@ -1,6 +1,6 @@
 # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
-# the answer, the top screen with a pale leaf and a 色づき始め leaf, and the end screen with leaves that rose.
-# Maestro cannot advance time, so no 色づいた leaf is shown in the list; the decorative leaf beside the app name wears that face.
+# the answer, the top screen with a まだ leaf and a もうちょい leaf, and the end screen with leaves that rose.
+# Maestro cannot advance time, so no 言えた leaf is shown in the list; the decorative leaf beside the app name wears that face.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -49,6 +49,6 @@ appId: com.vtakaj.kotonoha
     timeout: 15000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '今日、色づいた葉'
+    visible: '今日、言えた'
     timeout: 10000
 - takeScreenshot: 013-end

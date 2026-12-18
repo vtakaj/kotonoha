@@ -254,7 +254,7 @@ test('going on after a failed save', async () => {
   await fireEvent.press(screen.getByText('次へ'));
   expect(onMark).toHaveBeenCalledTimes(3);
   // Only ありがとう was saved as said; おはよう's save failed, so it is not listed.
-  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('今日、言えた')).toBeTruthy();
   expect(screen.getByText('Thank you')).toBeTruthy();
   expect(screen.queryByText('Good morning')).toBeNull();
 });
@@ -265,7 +265,7 @@ test('a phrase that was said does not come back', async () => {
   await markAndSave(saves, '言えた');
   expect(screen.getByText('ありがとう')).toBeTruthy();
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('今日、言えた')).toBeTruthy();
   expect(screen.getAllByTestId('leaf-turning')).toHaveLength(2);
   // The phrase is not asked again; it is listed once, as a result.
   expect(screen.getAllByText('Good morning')).toHaveLength(1);
@@ -316,7 +316,7 @@ test('practice ends when the queue is empty', async () => {
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('今日、言えた')).toBeTruthy();
   await fireEvent.press(screen.getByText('一覧に戻る'));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
@@ -430,7 +430,7 @@ test('the end of practice lists only the phrases whose state rose', async () => 
   await render(<Practice phrases={phrases} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
   await markAndSave(saves, '言えた');
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('今日、言えた')).toBeTruthy();
   expect(screen.getAllByTestId('leaf-turned')).toHaveLength(1);
   expect(screen.getByText('Good morning')).toBeTruthy();
   expect(screen.queryByText('Thank you')).toBeNull();
@@ -502,9 +502,9 @@ test('every text has a palette colour and the typeface', async () => {
   await fireEvent.press(screen.getByText('もう一度'));
   await settle(() => saves[1].resolve());
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('今日、色づいた葉')).toBeTruthy();
+  expect(screen.getByText('今日、言えた')).toBeTruthy();
   expectEveryTextThemed();
-  expectText('今日、色づいた葉', 'text', 'heavy');
+  expectText('今日、言えた', 'text', 'heavy');
   expectText('Good morning', 'text', 'body');
   expectText('おはよう', 'textSoft', 'body');
   expectText('一覧に戻る', 'text', 'heavy');
