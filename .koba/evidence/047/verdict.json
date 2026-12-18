@@ -1,0 +1,9 @@
+{
+  "spec": "047",
+  "verdict": "pass",
+  "head": "46a476228c5a4f020589253bcf1c6c1f1565ee64",
+  "at": "2026-12-18T08:22:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx` \"the sets in the app\" (AC-6): also assert that the decorative leaf on an on card is drawn as `turning`, for example a fill of `palette.leafTurning` under `leaf-mark`."
+  ]
+}

@@ -3,7 +3,7 @@ import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import type { Database } from './database';
 import { addChunkSet, addPhraseSet } from './phraseSets';
 
-export type PhraseSetInfo = { id: string; name: string; size: string; in: boolean; tags: string[] };
+export type PhraseSetInfo = { id: string; name: string; size: string; on: boolean; tags: string[] };
 
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
@@ -22,11 +22,23 @@ export function phraseSetRepository(db: Database) {
   return {
     async list(): Promise<PhraseSetInfo[]> {
       const out: PhraseSetInfo[] = [];
+      const off = new Set((await db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off', [])).map((r) => r.setId));
       for (const s of KNOWN) {
+        if ((await count(s.id)) === 0) continue;
         const tags = await db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [s.id]);
-        out.push({ ...s, in: (await count(s.id)) > 0, tags: tags.map((t) => t.tag) });
+        out.push({ ...s, on: !off.has(s.id), tags: tags.map((t) => t.tag) });
       }
       return out;
+    },
+    async setOn(id: string, on: boolean): Promise<void> {
+      if (!KNOWN.some((s) => s.id === id)) throw new Error(`unknown phrase set: ${id}`);
+      if (on) await db.runAsync('DELETE FROM set_off WHERE setId = ?', [id]);
+      else await db.runAsync('INSERT OR IGNORE INTO set_off (setId) VALUES (?)', [id]);
+    },
+    // The ids of the phrases of the sets that are off.
+    async offPhraseIds(): Promise<string[]> {
+      const rows = await db.getAllAsync<{ id: string }>('SELECT id FROM phrases WHERE setId IN (SELECT setId FROM set_off)', []);
+      return rows.map((r) => r.id);
     },
     // Replaces the tags of the set; all or none.
     async setTags(id: string, tags: string[]): Promise<void> {

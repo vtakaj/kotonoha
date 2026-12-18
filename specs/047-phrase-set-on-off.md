@@ -1,7 +1,7 @@
 ---
 id: 047
 title: ON/OFF per phrase set — a switch on each set in place of taking it out and putting it back
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/047-phrase-set-on-off.md
 irreversible: [database schema version 7 adds a table `set_off`; a database brought to version 7 is not opened by an older build; a set taken out before this spec cannot be put back from the screen any more]
 issues: [200]

@@ -23,18 +23,18 @@ const countBySet = async (db: Database, setId: string) =>
 const countAll = async (db: Database, table: 'phrases' | 'attempts') =>
   (await db.getAllAsync<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`, []))[0].n;
 
-test('list', async () => {
+test('list gives on', async () => {
   const db = await newDatabase();
   const sets = phraseSetRepository(db);
   expect(CHUNK_PHRASES).toBe(64);
   expect(await sets.list()).toEqual([
-    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: true, tags: ['ビジネス', '会議'] },
-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', in: true, tags: ['ビジネス', '日常'] },
+    { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
+    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
   ]);
+  // A set with no phrase is left out.
   await sets.remove('default');
   expect(await sets.list()).toEqual([
-    { id: 'default', name: '会議のひとこと', size: '30フレーズ', in: false, tags: ['ビジネス', '会議'] },
-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', in: true, tags: ['ビジネス', '日常'] },
+    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
   ]);
 });
 
@@ -43,10 +43,49 @@ test('list gives the tags', async () => {
   const sets = phraseSetRepository(db);
   const tags = async () => Object.fromEntries((await sets.list()).map((s) => [s.id, s.tags]));
   expect(await tags()).toEqual({ default: ['ビジネス', '会議'], 'chunks-1': ['ビジネス', '日常'] });
-  // A set that is out keeps its tags.
   await sets.remove('default');
-  expect((await sets.list())[0].in).toBe(false);
-  expect(await tags()).toEqual({ default: ['ビジネス', '会議'], 'chunks-1': ['ビジネス', '日常'] });
+  expect(await tags()).toEqual({ 'chunks-1': ['ビジネス', '日常'] });
+});
+
+test('setOn turns a set off and on', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const on = async () => Object.fromEntries((await sets.list()).map((s) => [s.id, s.on]));
+  const offRows = () => db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off', []);
+  await sets.setOn('chunks-1', false);
+  expect(await on()).toEqual({ default: true, 'chunks-1': false });
+  expect(await offRows()).toEqual([{ setId: 'chunks-1' }]);
+  // A second time changes nothing.
+  await sets.setOn('chunks-1', false);
+  expect(await offRows()).toEqual([{ setId: 'chunks-1' }]);
+  // Its phrases are kept.
+  expect(await sets.count('chunks-1')).toBe(CHUNK_PHRASES);
+  await sets.setOn('chunks-1', true);
+  expect(await on()).toEqual({ default: true, 'chunks-1': true });
+  expect(await offRows()).toEqual([]);
+});
+
+test('setOn rejects an unknown id', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  await expect(sets.setOn('nope', false)).rejects.toThrow();
+  await expect(sets.setOn('nope', true)).rejects.toThrow();
+  expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
+});
+
+test('offPhraseIds', async () => {
+  const db = await newDatabase();
+  const sets = phraseSetRepository(db);
+  const own = await phraseRepository(db).add({ native: 'おはよう', target: 'Good morning' });
+  expect(await sets.offPhraseIds()).toEqual([]);
+  await sets.setOn('chunks-1', false);
+  const chunkIds = (await db.getAllAsync<{ id: string }>('SELECT id FROM phrases WHERE setId = ?', ['chunks-1'])).map((r) => r.id);
+  const off = await sets.offPhraseIds();
+  expect(off).toHaveLength(await sets.count('chunks-1'));
+  expect([...off].sort()).toEqual([...chunkIds].sort());
+  expect(off).not.toContain(own.id);
+  await sets.setOn('chunks-1', true);
+  expect(await sets.offPhraseIds()).toEqual([]);
 });
 
 test('setTags replaces the tags', async () => {
@@ -82,10 +121,7 @@ test('setTags is all or none', async () => {
 
 test('list on a database with no set', async () => {
   const sets = phraseSetRepository(await createTestDatabase());
-  expect((await sets.list()).map((s) => [s.id, s.in])).toEqual([
-    ['default', false],
-    ['chunks-1', false],
-  ]);
+  expect(await sets.list()).toEqual([]);
 });
 
 async function withLearnerData(db: Database) {
@@ -154,7 +190,7 @@ test('add puts a set back once', async () => {
   expect(await countBySet(db, 'default')).toBe(DEFAULT_SET.phrases.length);
   expect(DEFAULT_SET.phrases.length).toBe(30);
   expect(await countAll(db, 'attempts')).toBe(0);
-  expect((await sets.list())[0].in).toBe(true);
+  expect((await sets.list())[0].on).toBe(true);
 
   // Already in: nothing is added.
   await sets.add('default');
