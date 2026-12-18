@@ -1,7 +1,7 @@
 ---
 id: 048
 title: Open a phrase set — its phrases on a screen of their own, and 「自分のフレーズ」 for the phrases of one's own
-status: approved           # draft / approved / done (only a human can set approved)
+status: done               # draft / approved / done (only a human can set approved)
 work_item: work-items/048-phrase-set-contents.md
 irreversible: []
 issues: [200]
