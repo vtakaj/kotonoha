@@ -1,5 +1,5 @@
 // The drawings of the mocks. The leaf is leaf B of the proposals (not yet in src/Leaf.tsx); the icons are the reference for src/Icon.tsx.
-// An element with data-leaf="pale|turning|turned" gets the leaf, one with data-icon="<name>" gets the icon.
+// An element with data-leaf="pale|turning|turned|masked" gets the leaf (masked: the leaf of a phrase set turned off), one with data-icon="<name>" gets the icon.
 // data-size sets the width in points; data-color sets the icon colour (a CSS colour or var(--name)).
 (function () {
   const C = {
@@ -8,12 +8,17 @@
     leafTurning: '#7BD88F',
     leafTurned: '#1FA85A',
   };
-  const FILL = { pale: C.leafPale, turning: C.leafTurning, turned: C.leafTurned };
+  const FILL = { pale: C.leafPale, turning: C.leafTurning, turned: C.leafTurned, masked: '#D6D6E0' };
   const line = `stroke="${C.text}" stroke-width="2.4" stroke-linecap="round" fill="none"`;
   const FACE = {
     pale: `<path d="M14 23q3 3 6 0M28 23q3 3 6 0" ${line}/><path d="M21 32h6" ${line}/>`,
     turning: `<circle cx="17" cy="24" r="2.4" fill="${C.text}"/><circle cx="31" cy="24" r="2.4" fill="${C.text}"/><path d="M20 30q4 4 8 0" ${line}/>`,
     turned: `<path d="M14 25q3-5 6 0M28 25q3-5 6 0" ${line}/><path d="M19 30h10a5 5 0 0 1-10 0z" fill="${C.text}"/>`,
+    // Off: calm closed eyes and a white face mask with ear loops over the mouth.
+    masked: `<path d="M14 21q3 3 6 0M28 21q3 3 6 0" ${line}/>` +
+      `<path d="M14 28L8 25M34 28L40 25M14 34L9 36M34 34L39 36" stroke="${C.text}" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<rect x="14" y="25.5" width="20" height="11" rx="4" fill="#FFFFFF" stroke="${C.text}" stroke-width="2.2"/>` +
+      `<path d="M17.5 29.5h13M17.5 32.5h13" stroke="${C.text}" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`,
   };
   // Leaf B (chosen for the header): an upright leaf with a pointed tip, tilted 28 degrees to the right, the petiole below.
   // The face is the face of src/Leaf.tsx, scaled 0.82 and centred on the leaf.

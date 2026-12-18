@@ -75,6 +75,16 @@
   .danger { text-align: center; color: #C2410C; font-weight: 800; font-size: 15px; padding-top: 10px; }
   .tags .app { background: var(--line); color: var(--card); font-weight: 800; }
   .hint { font-size: 14px; color: var(--textSoft); }
+  .switch { width: 48px; height: 28px; border-radius: 14px; border: 2px solid var(--line); background: var(--leafTurned); position: relative; flex: none; margin-right: 2px; }
+  .switch i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); }
+  .switch.on i { left: auto; right: 2px; }
+  .switch:not(.on) { background: #D6D6E0; }
+  .set.offset { border: 2px dashed var(--textSoft); }
+  .set.offset .name, .set.offset .target { color: var(--textSoft); }
+  .set { gap: 8px; padding: 12px 4px 12px 12px; }
+  .set .name { font-size: 17px; }
+  .set .target { font-size: 13px; }
+  .set .icon44 { width: 28px; }
 </style>
 </head>
 <body>
@@ -129,27 +139,31 @@
       <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
       <div class="section">
         <div class="set" style="background: var(--sticker4)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span><span>会議</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
-        <div class="set" style="background: var(--sticker5)">
+        <div class="set offset" style="background: var(--card)">
+          <span data-leaf="masked" data-size="30"></span>
           <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch" aria-label="OFF"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
         <div class="set" style="background: var(--sticker2)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">旅行で使う</span><span class="target">8フレーズ・言えた 2</span><div class="tags"><span>日常</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
         <div class="set" style="background: var(--sticker1)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
       </div>
       <div class="bottom">
         <div class="btn secondary" style="width:240px"><span data-icon="plus" data-size="22"></span>フレーズ集をつくる</div>
       </div>
     </div>
-    <div class="frame-note">入っているフレーズ集だけを並べる（「足せるフレーズ集」はなくす）。アプリに入っているものには小さく「アプリ」。カードを押すと中身が開く。カードのごみ箱とタグのボタンは外す。「自分のフレーズ」は、今ある自分で足したフレーズの置き場（提案）。</div>
+    <div class="frame-note">入っているフレーズ集だけを並べる（「足せるフレーズ集」はなくす）。アプリに入っているものには小さく「アプリ」。どのフレーズ集にも ON/OFF のスイッチ。OFFにすると葉がマスクをつけ、カードは白くなる。カードを押すと中身が開く。カードのごみ箱とタグのボタンは外す。「自分のフレーズ」は、今ある自分で足したフレーズの置き場（提案）。</div>
   </div>
 
   <div>
@@ -160,20 +174,24 @@
       <div class="chips"><div class="chip on">すべて</div><div class="chip">ビジネス</div><div class="chip">会議</div><div class="chip">日常</div></div>
       <div class="section">
         <div class="set" style="background: var(--sticker4)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">会議のひとこと</span><span class="target">30フレーズ・言えた 12</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span><span>会議</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
-        <div class="set" style="background: var(--sticker5)">
+        <div class="set offset" style="background: var(--card)">
+          <span data-leaf="masked" data-size="30"></span>
           <div class="text"><span class="name">型で言う</span><span class="target">20の型・40フレーズ</span><div class="tags"><span class="app">アプリ</span><span>ビジネス</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch" aria-label="OFF"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
         <div class="set" style="background: var(--sticker2)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">旅行で使う</span><span class="target">8フレーズ・言えた 2</span><div class="tags"><span>日常</span></div></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
         <div class="set" style="background: var(--sticker1)">
+          <span data-leaf="turning" data-size="30"></span>
           <div class="text"><span class="name">自分のフレーズ</span><span class="target">24フレーズ・言えた 6</span></div>
-          <span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
+          <span class="switch on" aria-label="ON"><i></i></span><span class="icon44" data-icon="chevron" data-size="22" data-color="--textSoft"></span>
         </div>
       </div>
       <div class="bottom">
@@ -207,6 +225,22 @@
       <div class="hint" style="text-align:center;padding-bottom:40px">アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</div>
     </div>
     <div class="frame-note">アプリに入っているフレーズ集は見るだけ。鉛筆も「＋ フレーズを足す」も出さない。名前・タグ・中身は変えられず、消せない。</div>
+  </div>
+
+  <div>
+    <div class="frame-title">OFFにしたフレーズ集の中身</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="bar"><span class="back" aria-label="戻る" data-icon="back" data-size="24"></span><span class="title">型で言う</span></div>
+      <div class="tags" style="justify-content:center;margin:0 0 10px"><span class="app">アプリ</span><span>ビジネス</span></div>
+      <div class="list">
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜してもいいですか</span><span class="target">Can I ...?</span></div></div>
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜したほうがいいです</span><span class="target">You should ...</span></div></div>
+        <div class="card" style="background: var(--card)"><span data-leaf="masked" data-size="48"></span><div class="text"><span class="native">〜するつもりです</span><span class="target">I'm going to ...</span></div></div>
+      </div>
+      <div class="hint" style="text-align:center;padding-bottom:40px">OFFのあいだは、練習にもホームの数にも入りません。<br>フレーズ集の一覧で ON に戻せます。</div>
+    </div>
+    <div class="frame-note">OFFのフレーズ集を開くと、葉はみんなマスクをつけた絵になる。中身は見られる。</div>
   </div>
 
   <div>
