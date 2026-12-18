@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
-import { exportText } from './exportText';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { dashboardOf, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
@@ -33,6 +33,8 @@ export default function App() {
   // Set while the practice is a pattern practice.
   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The time of the last read; the figures of home are worked out against it.
+  const [now, setNow] = useState(() => new Date());
   const [pasting, setPasting] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [pairs, setPairs] = useState<Pair[] | null>(null);
@@ -48,16 +50,6 @@ export default function App() {
   const [asking, setAsking] = useState(false);
   const [removeFailed, setRemoveFailed] = useState(false);
   const editBusy = useRef(false);
-  const [exportFailed, setExportFailed] = useState(false);
-
-  const exportAll = async () => {
-    setExportFailed(false);
-    try {
-      await Share.share({ message: exportText(phrases) });
-    } catch {
-      setExportFailed(true);
-    }
-  };
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -97,7 +89,7 @@ export default function App() {
     }
   };
 
-  // The phrase sets screen (spec 041), opened from the settings screen.
+  // The phrase sets screen (spec 041), opened from the book button on home.
   const [sets, setSets] = useState<PhraseSetInfo[]>([]);
   const [setsOpen, setSetsOpen] = useState(false);
   const [setsMessage, setSetsMessage] = useState('');
@@ -150,6 +142,7 @@ export default function App() {
     setPhrases(p);
     setAttempts(a);
     setChunkEntries(c);
+    setNow(new Date());
     setLoaded(true);
   }, []);
 
@@ -669,7 +662,7 @@ export default function App() {
     );
   }
 
-  if (settingsOpen && setsOpen && contentsId !== null) {
+  if (setsOpen && contentsId !== null) {
     const byId = new Map(phrases.map((p) => [p.id, p]));
     const shown = contentIds.flatMap((id) => byId.get(id) ?? []);
     const own = ownSets.find((s) => s.id === contentsId);
@@ -695,7 +688,7 @@ export default function App() {
     );
   }
 
-  if (settingsOpen && setsOpen) {
+  if (setsOpen) {
     return (
       <View style={styles.container}>
         <PhraseSets
@@ -724,11 +717,6 @@ export default function App() {
           saveFailed={delaySaveFailed}
           onChoose={(ms) => void chooseDelay(ms)}
           onBack={() => setSettingsOpen(false)}
-          setCount={sets.length}
-          onOpenSets={() => {
-            setSetsMessage('');
-            setSetsOpen(true);
-          }}
         />
         <StatusBar style="dark" />
       </View>
@@ -758,48 +746,33 @@ export default function App() {
         <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
-          <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-            {loaded && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
-            {phrases.map((p, i) => (
-              <View key={p.id} testID="phrase-card" style={[styles.card, styles.phraseCard, { backgroundColor: stickerAt(i) }]}>
-                <Leaf state={leafState(resultsOf(p.id))} masked={offIds.has(p.id)} />
-                <View style={styles.itemText}>
-                  <Text testID="phrase-native" style={styles.native}>
-                    {p.native}
-                  </Text>
-                  <Text style={styles.target}>{p.target}</Text>
-                </View>
-                <View testID="card-side" style={styles.cardSide}>
-                  <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => openEdit(p)} style={styles.pencil}>
-                    <Icon name="pencil" size={22} color={palette.text} />
-                  </Pressable>
-                  {saidCount(p.id) > 0 ? (
-                    <Text testID="said-count" accessibilityLabel={`言えた回数 ${saidCount(p.id)}`} style={styles.saidCount}>
-                      {`${saidCount(p.id)}回`}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            ))}
-            {phrases.length > 0 ? (
-              <>
-                <Button kind="outline" label="書き出す" accessibilityLabel="書き出す" onPress={() => void exportAll()} />
-                {exportFailed ? <Text style={type.soft}>書き出せませんでした</Text> : null}
-              </>
-            ) : null}
-          </ScrollView>
+          {loaded ? (
+            <Dashboard
+              figures={dashboardOf({
+                phrases: onPhrases,
+                attempts,
+                patterns: onChunkEntries.map((e) => ({ chunkId: e.chunkId, phraseId: e.phrase.id })),
+                now,
+              })}
+              onPatternPractice={onChunkEntries.length > 0 ? startPatternPractice : undefined}
+            />
+          ) : (
+            <View style={styles.list} />
+          )}
           <View style={styles.bottomArea}>
-            {onChunkEntries.length > 0 ? <Button kind="secondary" label="型の練習" onPress={startPatternPractice} /> : null}
             <View testID="home-bottom" style={styles.bottom}>
               {onPhrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
               <Button
                 kind="secondary"
-                icon="plus"
+                icon="book"
                 iconSize={26}
-                testID="add-button"
-                accessibilityLabel="フレーズを足す"
-                onPress={openRegister}
-                style={styles.addButton}
+                testID="sets-button"
+                accessibilityLabel="フレーズ集"
+                onPress={() => {
+                  setSetsMessage('');
+                  setSetsOpen(true);
+                }}
+                style={styles.setsButton}
               />
             </View>
           </View>
@@ -809,6 +782,155 @@ export default function App() {
     </View>
   );
 }
+
+const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
+
+// The fill of a day on the calendar by the number of tries (spec 051).
+const dayFill = (tries: number) =>
+  tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
+
+// Home (spec 051): how far the learner has come. The panels have no titles; the numbers and their order say what they are.
+function Dashboard({ figures, onPatternPractice }: { figures: Figures; onPatternPractice?: () => void }) {
+  const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
+  const total = leaves.said + leaves.almost + leaves.notYet;
+  const todayIndex = days.findIndex((d) => d.future) === -1 ? days.length - 1 : days.findIndex((d) => d.future) - 1;
+  const columns = [
+    { name: '言えた', state: 'turned' as const, count: leaves.said, id: 'dash-said' },
+    { name: 'もうちょい', state: 'turning' as const, count: leaves.almost, id: 'dash-almost' },
+    { name: 'まだ', state: 'pale' as const, count: leaves.notYet, id: 'dash-not-yet' },
+  ];
+  const segments = [
+    { id: 'bar-said', count: leaves.said, color: palette.leafTurned },
+    { id: 'bar-almost', count: leaves.almost, color: palette.leafTurning },
+    { id: 'bar-not-yet', count: leaves.notYet, color: palette.leafPale },
+  ];
+
+  return (
+    <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
+      <View testID="dash-leaves" style={dash.panel}>
+        <View style={dash.columns}>
+          {columns.map((c) => (
+            <View key={c.id} style={dash.column}>
+              <View style={dash.nameRow}>
+                <Leaf state={c.state} size={22} decorative />
+                <Text style={dash.name}>{c.name}</Text>
+              </View>
+              <Text testID={c.id} style={dash.count}>
+                {String(c.count)}
+              </Text>
+              {c.state === 'turned' && gainThisWeek > 0 ? (
+                <Text testID="dash-gain" style={dash.gain}>
+                  {`今週 +${gainThisWeek}`}
+                </Text>
+              ) : null}
+            </View>
+          ))}
+        </View>
+        <View testID="dash-leaves-bar" style={[dash.bar, total === 0 ? { backgroundColor: palette.leafPale } : null]}>
+          {segments
+            .filter((s) => s.count > 0)
+            .map((s) => (
+              <View key={s.id} testID={s.id} style={{ flex: s.count, backgroundColor: s.color }} />
+            ))}
+        </View>
+      </View>
+
+      <View style={dash.pair}>
+        <View testID="dash-today" style={[dash.panel, dash.half, { backgroundColor: palette.sticker1 }]}>
+          <Text style={dash.small}>今日</Text>
+          <View style={dash.numberRow}>
+            <Text style={dash.count}>{String(today.tries)}</Text>
+            <Text style={dash.unit}>回練習</Text>
+          </View>
+          <Text style={dash.small}>{`言えた ${today.said}回`}</Text>
+        </View>
+        <View testID="dash-streak" style={[dash.panel, dash.half, { backgroundColor: palette.sticker2 }]}>
+          <Text style={dash.small}>続けて</Text>
+          <View style={dash.numberRow}>
+            <Text style={dash.count}>{String(streak.current)}</Text>
+            <Text style={dash.unit}>日</Text>
+          </View>
+          <Text style={dash.small}>{`いちばん長く ${streak.longest}日`}</Text>
+        </View>
+      </View>
+
+      <View testID="dash-weeks" style={dash.panel}>
+        <View style={dash.grid}>
+          {[0, 1, 2, 3].map((row) => (
+            <View key={row} style={dash.gridRow}>
+              {days.slice(row * 7, row * 7 + 7).map((d, col) => {
+                const index = row * 7 + col;
+                const isToday = index === todayIndex;
+                const month = Number(d.date.slice(5, 7));
+                const day = Number(d.date.slice(8, 10));
+                if (d.future) {
+                  return <View key={d.date} testID="dash-day" style={[dash.cell, { backgroundColor: 'transparent', borderWidth: 0 }]} />;
+                }
+                return (
+                  <View
+                    key={d.date}
+                    testID="dash-day"
+                    accessible
+                    accessibilityLabel={`${month}月${day}日 ${d.tries}回`}
+                    style={[
+                      dash.cell,
+                      { backgroundColor: dayFill(d.tries), borderColor: d.tries > 0 ? palette.line : palette.leafOff },
+                      isToday ? { borderWidth: 3, borderColor: palette.accent } : null,
+                    ]}
+                  />
+                );
+              })}
+            </View>
+          ))}
+        </View>
+        <View style={dash.gridRow}>
+          {WEEKDAYS.map((w) => (
+            <Text key={w} style={dash.weekday}>
+              {w}
+            </Text>
+          ))}
+        </View>
+      </View>
+
+      {onPatternPractice && patterns.total > 0 ? (
+        <View testID="dash-patterns" style={dash.panel}>
+          <View style={dash.numberRow}>
+            <Text style={dash.said}>{String(patterns.said)}</Text>
+            <Text style={dash.of}>{` / ${patterns.total} の型が言えた`}</Text>
+          </View>
+          <View testID="dash-patterns-bar" style={[dash.bar, { backgroundColor: palette.card }]}>
+            <View testID="dash-patterns-fill" style={{ width: `${(patterns.said / patterns.total) * 100}%`, backgroundColor: palette.pattern }} />
+          </View>
+          <Button kind="secondary" label="型の練習" onPress={onPatternPractice} style={dash.patternButton} />
+        </View>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const dash = StyleSheet.create({
+  content: { gap: 10 },
+  panel: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
+  columns: { flexDirection: 'row', gap: 8 },
+  column: { flex: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  name: { ...type.heavy, fontSize: 14 },
+  count: { ...type.heavy, fontSize: 30 },
+  gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
+  bar: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
+  pair: { flexDirection: 'row', gap: 12 },
+  half: { flex: 1, paddingHorizontal: 14 },
+  small: { ...type.soft, fontSize: 14 },
+  numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  unit: { ...type.heavy, fontSize: 16 },
+  grid: { gap: 5, marginBottom: 5 },
+  gridRow: { flexDirection: 'row', gap: 5 },
+  cell: { flex: 1, height: 26, borderRadius: 6, borderWidth: 1.5 },
+  weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
+  said: { ...type.heavy, fontSize: 16 },
+  of: { ...type.soft, fontSize: 16 },
+  patternButton: { marginTop: 8 },
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -841,10 +963,7 @@ const styles = StyleSheet.create({
   bottomArea: { gap: 12 },
   bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56, marginBottom: 24 },
   practiseButton: { width: 200 },
-  addButton: { position: 'absolute', right: 0, top: 0, width: 56, height: 56, borderRadius: 28, paddingHorizontal: 0 },
-  cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
-  pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  setsButton: { position: 'absolute', right: 0, top: 0, width: 56, height: 56, borderRadius: 28, paddingHorizontal: 0 },
   card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },

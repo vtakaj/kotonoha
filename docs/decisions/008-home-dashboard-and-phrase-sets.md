@@ -19,6 +19,9 @@ Status: the owner decided these on 2026-12-18 in comments on #200 and pull reque
 7. **ON/OFF is per phrase set.** Every set has a switch. The leaf of a set that is off wears a face mask. There is no ON/OFF per phrase (too fine)
 8. **The heading after practice is 「今日、言えた」** (spec 050), since a leaf rises only on an answer 「言えた」 that day
 
+9. **「書き出す」 is dropped** (spec 051; the owner on #200). `exportText.ts` stays, unused
+10. **「型の練習」 sits in the patterns panel of home** (spec 051), under the count of patterns said
+
 ## Reasons
 
 - Seeing on opening the app how far one has grown and how long one has kept going makes one keep practising (#200)
@@ -35,6 +38,4 @@ Status: the owner decided these on 2026-12-18 in comments on #200 and pull reque
 
 ## Not decided here
 
-- Whether 「書き出す」, gone from home, moves elsewhere or is dropped
 - A daily goal (point 4 of #200)
-- Where the button 「型の練習」, now on home, goes (the mock does not draw it)

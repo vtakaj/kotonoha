@@ -317,7 +317,7 @@ test('practice ends when the queue is empty', async () => {
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えた');
   expect(screen.getByText('今日、言えた')).toBeTruthy();
-  await fireEvent.press(screen.getByText('一覧に戻る'));
+  await fireEvent.press(screen.getByText('ホームに戻る'));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
@@ -393,7 +393,7 @@ test('buttons of practice', async () => {
   expectButton('もう一度', 'primary');
   expectButton('次へ', 'secondary');
   await fireEvent.press(screen.getByText('次へ'));
-  expectButton('一覧に戻る', 'primary');
+  expectButton('ホームに戻る', 'primary');
 });
 
 test('the look before the answer', async () => {
@@ -472,7 +472,7 @@ test('ten leaves on the end screen', async () => {
   };
   for (const leaf of leaves) expect(insideScroll(leaf as never)).toBe(true);
   for (let i = 0; i < 10; i++) expect(insideScroll(screen.getByText(`English ${i}`) as never)).toBe(true);
-  expect(insideScroll(screen.getByRole('button', { name: '一覧に戻る' }) as never)).toBe(false);
+  expect(insideScroll(screen.getByRole('button', { name: 'ホームに戻る' }) as never)).toBe(false);
 });
 
 test('every text has a palette colour and the typeface', async () => {
@@ -507,7 +507,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('今日、言えた', 'text', 'heavy');
   expectText('Good morning', 'text', 'body');
   expectText('おはよう', 'textSoft', 'body');
-  expectText('一覧に戻る', 'text', 'heavy');
+  expectText('ホームに戻る', 'text', 'heavy');
 });
 
 test('every text on the end screen with no leaf', async () => {
@@ -517,7 +517,7 @@ test('every text on the end screen with no leaf', async () => {
   expect(screen.getByText('今日も口に出した。')).toBeTruthy();
   expectEveryTextThemed();
   expectText('今日も口に出した。', 'text', 'heavy');
-  expectText('一覧に戻る', 'text', 'heavy');
+  expectText('ホームに戻る', 'text', 'heavy');
 });
 
 // Spec 014: the answer appears a word at a time.
@@ -828,7 +828,7 @@ test('nothing is spoken by itself', async () => {
   expect(screen.getByText('はじめまして')).toBeTruthy();
   await advance(6000);
   await markAndSave(saves, '言えた');
-  expect(screen.getByText('一覧に戻る')).toBeTruthy();
+  expect(screen.getByText('ホームに戻る')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(2);
   expect(speak).not.toHaveBeenCalled();
 });
@@ -874,7 +874,7 @@ describe('speech stops when the showing changes', () => {
     const { onMark, saves } = controlledSaves();
     await render(<Practice phrases={[nice]} onMark={onMark} onClose={onClose} />);
     await markAndSave(saves, '言えた');
-    await pressing(() => fireEvent.press(screen.getByText('一覧に戻る')));
+    await pressing(() => fireEvent.press(screen.getByText('ホームに戻る')));
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
@@ -1470,7 +1470,7 @@ test('a phrase of a pattern that comes back', async () => {
   expectChip(KNOW_PATTERN);
   await markAndSave(saves, '言えなかった');
   // Three showings in all.
-  expect(screen.getByText('一覧に戻る')).toBeTruthy();
+  expect(screen.getByText('ホームに戻る')).toBeTruthy();
   expect(onMark.mock.calls.filter((c) => c[0] === 'k1')).toHaveLength(3);
   expect(onMark).toHaveBeenCalledTimes(6);
 });

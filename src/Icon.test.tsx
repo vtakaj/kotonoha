@@ -145,6 +145,19 @@ test('tag', async () => {
   expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
 });
 
+test('book', async () => {
+  await render(<Icon name="book" color="#123456" size={26} />);
+  expectSvg('book', 26);
+  const parts = drawing('book');
+  expect(parts.some((p) => p.d === 'M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z')).toBe(true);
+  expect(parts.some((p) => p.d === 'M12 6.5v13')).toBe(true);
+  expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
+  expect(parts.filter((p) => p.strokeWidth === 2).length).toBeGreaterThan(0);
+  expect(parts.filter((p) => p.strokeLinecap === 'round' && p.strokeLinejoin === 'round').length).toBeGreaterThan(0);
+  expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
+  expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+});
+
 test('the default colour is the palette text', async () => {
   await render(<Icon name="pencil" />);
   expect(drawing('pencil').some((p) => p.stroke === palette.text)).toBe(true);

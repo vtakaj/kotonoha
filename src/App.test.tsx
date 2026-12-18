@@ -3,7 +3,6 @@ import * as path from 'path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { BackHandler, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
-import { exportText } from './exportText';
 import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -147,14 +146,32 @@ async function register(native: string, target: string) {
   await fireEvent.press(screen.getByText('登録'));
 }
 
-// From the top screen: opens the registration screen, registers one phrase and closes it again.
+// From home: opens the contents of a set through the book button, and waits for them.
+async function openSet(id: string) {
+  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(await screen.findByTestId(`set-open-${id}`));
+  await screen.findByTestId('set-contents');
+}
+
+const openMine = () => openSet('mine');
+
+// Presses back until home shows.
+async function goHome() {
+  for (let i = 0; i < 5 && !screen.queryByTestId('dashboard'); i++) {
+    await fireEvent.press(screen.getByTestId('back-button'));
+  }
+  await screen.findByTestId('dashboard');
+}
+
+// From home: opens the registration screen from the contents of 自分のフレーズ, registers one phrase and closes it again,
+// which ends on the contents. From the contents, it adds from there.
 async function addPhrase(native: string, target: string) {
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  if (screen.queryByTestId('dashboard')) await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register(native, target);
   await screen.findByText('足しました');
   await fireEvent.press(screen.getByText('閉じる'));
 }
-
 
 // Texts and testIDs of the whole tree, in tree order.
 function treeOrder(): string[] {
@@ -196,7 +213,10 @@ test('a new install shows the default set', async () => {
     .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
     .mockImplementationOnce(async () => db);
   await render(<App />);
+  await screen.findByTestId('dashboard');
+  await openSet('default');
   expect(await screen.findByText(DEFAULT_SET.phrases[0].native)).toBeTruthy();
+  await goHome();
   expect(screen.getByText('練習する')).toBeTruthy();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   spy.mockRestore();
@@ -211,7 +231,7 @@ test('the top screen shows the app name and the tagline', async () => {
 
 test('the top screen has no form', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('native-input')).toBeNull();
   expect(screen.queryByTestId('target-input')).toBeNull();
   expect(screen.queryByText('登録')).toBeNull();
@@ -222,11 +242,12 @@ test('the top screen has no form', async () => {
   expect(screen.queryByText('登録')).toBeNull();
 });
 
-// The + button as a secondary button: round, with the edge of its kind, and no text.
-function expectAddButton() {
-  const add = screen.getByTestId('add-button');
+// The book button as a secondary button: round, with the edge of its kind, and no text.
+function expectBookButton() {
+  const add = screen.getByTestId('sets-button');
   const style = styleOf(add);
-  expect(add.props.accessibilityLabel).toBe('フレーズを足す');
+  expect(add.props.accessibilityRole).toBe('button');
+  expect(add.props.accessibilityLabel).toBe('フレーズ集');
   expect(style.backgroundColor).toBe(palette.raised);
   expect(style.borderColor).toBe(palette.raisedEdge);
   expect(style.borderWidth).toBe(3);
@@ -237,26 +258,28 @@ function expectAddButton() {
   expect(style.right).toBe(0);
   expect(style.top).toBe(0);
   expect(within(add).queryByText(/./)).toBeNull();
-  const icon = within(add).getByTestId('icon-plus', { includeHiddenElements: true });
+  const icon = within(add).getByTestId('icon-book', { includeHiddenElements: true });
   expect(icon.props.width).toBe(26);
   expect(icon.props.height).toBe(26);
 }
 
 test('フレーズを足す is always on the top screen', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  expectAddButton();
+  await screen.findByTestId('dashboard');
+  expectBookButton();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  expectAddButton();
+  await goHome();
+  expectBookButton();
 });
 
 test('練習する in the middle, フレーズを足す as a + button', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByText('練習する')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   expectButton('練習する', 'primary');
   const practise = screen.getByRole('button', { name: '練習する' });
   expect(styleOf(practise).width).toBe(200);
@@ -266,24 +289,24 @@ test('練習する in the middle, フレーズを足す as a + button', async ()
   expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
   const order = orderUnder(row as unknown as Instance);
   expect(order.indexOf('練習する')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('#add-button')).toBeGreaterThan(order.indexOf('練習する'));
-  expectAddButton();
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+  expect(order.indexOf('#sets-button')).toBeGreaterThan(order.indexOf('練習する'));
+  expectBookButton();
+  await fireEvent.press(screen.getByTestId('sets-button'));
+  expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
 });
 
 test('the + button with no phrase', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByText('練習する')).toBeNull();
-  expect(screen.getByTestId('add-button')).toBeTruthy();
-  await fireEvent.press(screen.getByTestId('add-button'));
-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+  expect(screen.getByTestId('sets-button')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('sets-button'));
+  expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
 });
 
 test('the home screen has no tagline', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
@@ -292,6 +315,8 @@ test('the home screen has no tagline', async () => {
 
 test('the empty top screen', async () => {
   await render(<App />);
+  await screen.findByTestId('dashboard');
+  await openMine();
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByText('まだフレーズがありません')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
@@ -302,8 +327,9 @@ test('the empty top screen', async () => {
 
 test('the registration screen', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(screen.getByText('母国語')).toBeTruthy();
   expect(screen.getByText('学習中の言語')).toBeTruthy();
@@ -316,7 +342,7 @@ test('the registration screen', async () => {
   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
-  expect(screen.queryByRole('button', { name: 'フレーズを足す' })).toBeNull();
+  expect(screen.queryByTestId('sets-button')).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   expectButton('登録', 'primary');
@@ -324,8 +350,9 @@ test('the registration screen', async () => {
 
 test('a phrase is registered and the screen stays open', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register('おはよう', 'Good morning');
   expect(await screen.findByText('足しました')).toBeTruthy();
   expect(screen.getByTestId('native-input').props.value).toBe('');
@@ -351,19 +378,20 @@ test('a phrase is registered and the screen stays open', async () => {
 
 test('the registration screen hides the list', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expect(screen.getAllByTestId('phrase-native').length).toBeGreaterThan(0);
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
 });
 
 test('several phrases in a row', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register('おはよう', 'Good morning');
   await screen.findByText('足しました');
   await fireEvent.changeText(screen.getByTestId('native-input'), 'ありがとう');
@@ -380,8 +408,9 @@ test('several phrases in a row', async () => {
 
 test('nothing is registered when a field is empty', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register('おはよう', '   ');
   expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
   expect(screen.queryByText('足しました')).toBeNull();
@@ -390,20 +419,24 @@ test('nothing is registered when a field is empty', async () => {
   expect(screen.queryByText('足しました')).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
   expect(screen.getByText('最初の1枚から。')).toBeTruthy();
-  expect(screen.queryByText('練習する')).toBeNull();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
+  await goHome();
+  expect(screen.queryByText('練習する')).toBeNull();
 });
 
 test('the registration screen starts clean', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register('', '');
   await screen.findByText('両方の欄を入力してください');
   await fireEvent.changeText(screen.getByTestId('native-input'), 'draft');
   await fireEvent.press(screen.getByText('閉じる'));
+  await goHome();
   expect(screen.getByText('Hitokotome')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(screen.getByTestId('native-input').props.value).toBe('');
   expect(screen.getByTestId('target-input').props.value).toBe('');
   expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
@@ -411,13 +444,13 @@ test('the registration screen starts clean', async () => {
   await register('おはよう', 'Good morning');
   await screen.findByText('足しました');
   await fireEvent.press(screen.getByText('閉じる'));
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(screen.queryByText('足しました')).toBeNull();
 });
 
 test('newer phrases appear at the top', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await addPhrase('ありがとう', 'Thank you');
@@ -428,8 +461,9 @@ test('newer phrases appear at the top', async () => {
 
 test('a registered phrase is listed with both sentences and the fields are emptied', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await register('  おはよう ', ' Good morning ');
   await screen.findByText('足しました');
   expect(screen.getByTestId('native-input').props.value).toBe('');
@@ -438,6 +472,7 @@ test('a registered phrase is listed with both sentences and the fields are empti
   expect(await screen.findByText('Good morning')).toBeTruthy();
   expect(screen.getByText('おはよう')).toBeTruthy();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
+  await goHome();
   expect(screen.getByText('練習する')).toBeTruthy();
 });
 
@@ -446,9 +481,10 @@ async function startPractice() {
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
 }
@@ -466,7 +502,7 @@ test('the title is hidden during practice', async () => {
 test('the list shows the leaf of each phrase', async () => {
   setClock(0);
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   setClock(1);
@@ -481,12 +517,14 @@ test('the list shows the leaf of each phrase', async () => {
     expect(leaf.parent?.props.accessible).toBeFalsy();
   }
   // Oldest new phrase first: おはよう is said, so its leaf turns and the other stays pale.
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
+  await openMine();
   const turning = await screen.findByTestId('leaf-turning');
   expect(turning.props.accessibilityLabel).toBe('もうちょい');
   expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
@@ -497,12 +535,13 @@ test('the list shows the leaf of each phrase', async () => {
 async function startPracticeOfTwo() {
   setClock(0);
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   setClock(1);
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
 }
 
@@ -530,12 +569,13 @@ test('the end of practice lists the leaves that turned', async () => {
 test('practice starts with ten phrases, the oldest new one first', async () => {
   setClock(0);
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   for (let i = 0; i < 12; i++) {
     setClock(i);
     await addPhrase(`日本語${i}`, `English ${i}`);
   }
   await screen.findByText('English 11');
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   expect(await screen.findByText('残り 10')).toBeTruthy();
   expect(screen.getByText('日本語0')).toBeTruthy();
@@ -550,13 +590,14 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
 test('what was missed comes first next time', async () => {
   setClock(0);
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   setClock(1);
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
   setClock(2);
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   // おはよう (oldest new) is said; ありがとう is missed until the limit of 3 showings.
   await reveal();
@@ -567,7 +608,7 @@ test('what was missed comes first next time', async () => {
     expect(screen.getByText('ありがとう')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
-  await fireEvent.press(await screen.findByText('一覧に戻る'));
+  await fireEvent.press(await screen.findByText('ホームに戻る'));
   await screen.findByText('練習する');
   setClock(3);
   await fireEvent.press(screen.getByText('練習する'));
@@ -599,7 +640,8 @@ test('a failed save does not turn a leaf', async () => {
   expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
   expect(screen.queryByText('今日、言えた')).toBeNull();
   expect(screen.queryByText('Good morning')).toBeNull();
-  await fireEvent.press(screen.getByText('一覧に戻る'));
+  await fireEvent.press(screen.getByText('ホームに戻る'));
+  await openMine();
   expect(await screen.findByTestId('leaf-pale')).toBeTruthy();
   expect(screen.queryByTestId('leaf-turning')).toBeNull();
 });
@@ -608,8 +650,9 @@ test('the list shows the new state after practice', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
   expect(await screen.findByText('今日、言えた')).toBeTruthy();
-  await fireEvent.press(screen.getByText('一覧に戻る'));
+  await fireEvent.press(screen.getByText('ホームに戻る'));
   expect(await screen.findByText('練習する')).toBeTruthy();
+  await openMine();
   expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
   expect(screen.queryByTestId('leaf-pale')).toBeNull();
 });
@@ -621,6 +664,7 @@ test('a phrase that could not be said stays pale', async () => {
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
+  await openMine();
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
 });
@@ -628,6 +672,8 @@ test('a phrase that could not be said stays pale', async () => {
 test('no mark, pale leaf', async () => {
   await startPractice();
   await fireEvent.press(screen.getByLabelText('やめる'));
+  await screen.findByTestId('dashboard');
+  await openMine();
   await screen.findByText('Good morning');
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
 });
@@ -642,6 +688,7 @@ test('the list shows a result whose save finished after practice ended', async (
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
+  await openMine();
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   await act(async () => {
     finishSave();
@@ -673,7 +720,8 @@ const THREE = [
 ].join('\n');
 
 async function openPaste() {
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  if (screen.queryByTestId('dashboard')) await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   await fireEvent.press(screen.getByText('まとめて足す'));
 }
 
@@ -685,7 +733,7 @@ async function readText(text: string) {
 // From a fresh app: opens the paste screen and reads the text, which shows the list of pairs.
 async function previewOf(text: string) {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await openPaste();
   await readText(text);
 }
@@ -694,8 +742,9 @@ const nativesOnTop = () => screen.getAllByTestId('phrase-native').map((n) => n.p
 
 test('the registration screen offers pasting', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expectButton('まとめて足す', 'secondary');
   const order = treeOrder();
   expect(order.indexOf('登録')).toBeGreaterThanOrEqual(0);
@@ -705,7 +754,7 @@ test('the registration screen offers pasting', async () => {
 
 test('the paste screen', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await openPaste();
   expect(screen.getByRole('header', { name: 'まとめて足す' })).toBeTruthy();
   expect(screen.getByText('日本語と英語を貼り付ける')).toBeTruthy();
@@ -727,7 +776,7 @@ test('the paste screen', async () => {
 
 test('the pairs are shown before saving', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('了解です', 'Got it.');
   await screen.findByText('Got it.');
   await openPaste();
@@ -788,17 +837,18 @@ test('a pair can be removed', async () => {
 
 test('the pairs are registered in pasted order', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('了解です', 'Got it.');
   await screen.findByText('Got it.');
   await openPaste();
   await readText(THREE);
   await fireEvent.press(screen.getAllByLabelText('外す')[1]);
   await fireEvent.press(screen.getByText('2組を登録'));
-  await screen.findByText('練習する');
   expect(await screen.findByText('That helps.')).toBeTruthy();
   expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
   expect(screen.getAllByTestId('leaf-pale')).toHaveLength(3);
+  await goHome();
+  await screen.findByText('練習する');
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('足しました')).toBeNull();
 });
@@ -844,7 +894,7 @@ describe('nothing was read', () => {
   ];
   test.each(cases)('%s', async (_name, text, countLines) => {
     await render(<App />);
-    await screen.findByText('最初の1枚から。');
+    await screen.findByTestId('dashboard');
     await addPhrase('了解です', 'Got it.');
     await screen.findByText('Got it.');
     await openPaste();
@@ -892,6 +942,7 @@ test('a failed save leaves the leaf pale', async () => {
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   await act(async () => {});
+  await openMine();
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
   expect(screen.queryByTestId('leaf-turning')).toBeNull();
 });
@@ -902,13 +953,14 @@ const FORTY = 'あいうえおかきくけこさしすせそたちつてとな�
 
 test('the top screen has the new look', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expect(rootBackground()).toBe(palette.ground);
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expectText('Hitokotome', 'text', 'heavy');
-  // One decorative leaf, drawn as 言えた; it is hidden from accessibility.
-  const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
-  expect(marks).toHaveLength(1);
+  // One decorative leaf in the brand row, drawn as 言えた; it is hidden from accessibility. The leaves of the panel are marks too.
+  const brandMarks = () => within(screen.getByText('Hitokotome').parent!).getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(brandMarks()).toHaveLength(1);
+  expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(4);
   expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
   // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
   const turned = { type: 0, payload: processColor(palette.leafTurned) };
@@ -916,12 +968,13 @@ test('the top screen has the new look', async () => {
   expect(screen.queryByLabelText('言えた')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
+  await goHome();
+  expect(brandMarks()).toHaveLength(1);
 });
 
 test('the header is small and centred', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   const row = screen.getByText('Hitokotome').parent!;
   const rowStyle = styleOf(row);
   expect(rowStyle.flexDirection).toBe('row');
@@ -936,7 +989,7 @@ test('the header is small and centred', async () => {
 
 test('a phrase is a card', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase(FORTY, 'Good morning');
   await screen.findByText('Good morning');
   const card = screen.getByTestId('phrase-card');
@@ -955,8 +1008,9 @@ test('a phrase is a card', async () => {
 
 test('the registration screen has the new look', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(rootBackground()).toBe(palette.ground);
   for (const id of ['native-input', 'target-input']) {
     const style = styleOf(screen.getByTestId(id));
@@ -970,7 +1024,7 @@ test('the registration screen has the new look', async () => {
 
 test('the paste screen has the new look', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await openPaste();
   expect(rootBackground()).toBe(palette.ground);
   const style = styleOf(screen.getByTestId('paste-input'));
@@ -1000,14 +1054,16 @@ test('a pair is a card', async () => {
 
 test('buttons of the top, registration and paste screens', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  expectAddButton();
+  await screen.findByTestId('dashboard');
+  expectBookButton();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  expectAddButton();
+  await goHome();
+  expectBookButton();
   expectButton('練習する', 'primary');
 
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expectButton('登録', 'primary');
   expectButton('まとめて足す', 'secondary');
   expectButton('閉じる', 'outline');
@@ -1033,21 +1089,26 @@ test('buttons of the top, registration and paste screens', async () => {
 test('every text has a palette colour and the typeface', async () => {
   // The empty top screen.
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expectEveryTextThemed();
   expectText('Hitokotome', 'text', 'heavy');
+  await openMine();
+  expectEveryTextThemed();
   expectText('最初の1枚から。', 'textSoft', 'body');
 
-  // The top screen with phrases.
+  // The contents with a phrase, and the top screen.
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'body');
   expectText('Good morning', 'textSoft', 'body');
+  await goHome();
+  expectEveryTextThemed();
   expectText('練習する', 'text', 'heavy');
 
   // The registration screen with each of its two messages.
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expectEveryTextThemed();
   expectText('フレーズを足す', 'text', 'heavy');
   expectText('母国語', 'textSoft', 'body');
@@ -1111,10 +1172,11 @@ test('every text has a palette colour and the typeface', async () => {
 
 test('the status bar is dark', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   const bar = () => screen.getByTestId('status-bar').props.barStyle;
   expect(bar()).toBe('dark');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('まとめて足す'));
   expect(bar()).toBe('dark');
@@ -1131,7 +1193,7 @@ const stickerOf = (n: number) => palette[`sticker${((n - 1) % 5) + 1}` as 'stick
 
 test('phrases are stickers', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   for (let i = 1; i <= 7; i++) await addPhrase(`日本語${i}`, `English ${i}`);
   await screen.findByText('English 7');
   const cards = screen.getAllByTestId('phrase-card');
@@ -1162,7 +1224,7 @@ test('pairs are stickers', async () => {
 
 test('the fields', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   const check = (id: string) => {
     const style = styleOf(screen.getByTestId(id));
     expect(style.backgroundColor).toBe(palette.card);
@@ -1171,7 +1233,7 @@ test('the fields', async () => {
   };
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   check('native-input');
   check('target-input');
   await fireEvent.press(screen.getByText('まとめて足す'));
@@ -1216,7 +1278,7 @@ function held() {
 async function twoPhrases() {
   setClock(0);
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   setClock(1);
@@ -1226,7 +1288,7 @@ async function twoPhrases() {
 
 async function onePhrase() {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
 }
@@ -1288,6 +1350,8 @@ async function appWith(seed: [string, ('ok' | 'ng')[]][]) {
   setClock(30);
   jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
   await render(<App />);
+  await screen.findByTestId('dashboard');
+  await openMine();
   await screen.findByText(seed[seed.length - 1][0]);
 }
 
@@ -1335,7 +1399,9 @@ test('the count follows a practice', async () => {
   await startPractice();
   expect(screen.queryByTestId('said-count')).toBeNull();
   await fireEvent.press(screen.getByText('言えた'));
-  await fireEvent.press(await screen.findByText('一覧に戻る'));
+  await fireEvent.press(await screen.findByText('ホームに戻る'));
+  await screen.findByTestId('dashboard');
+  await openMine();
   const count = await screen.findByTestId('said-count');
   expect(count.props.children).toBe('1回');
 });
@@ -1367,11 +1433,14 @@ test('直す opens the phrase', async () => {
 test('a corrected phrase keeps its place and its leaf', async () => {
   await twoPhrases();
   // おはよう, the older one, is said once, so its leaf turns.
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
+  await screen.findByText('練習する');
+  await openMine();
   await screen.findByTestId('leaf-turning');
   expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
 
@@ -1454,11 +1523,13 @@ test('a removed phrase leaves the list', async () => {
   await fireEvent.press(fixButtonOf(1));
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   await fireEvent.press(screen.getByText('消す'));
-  await screen.findByText('練習する');
+  await screen.findByTestId('set-contents');
   expect(mockRemoveCalls).toEqual([[mockAddedIds[0]]]);
   expect(nativesOnTop()).toEqual(['ありがとう']);
   expect(screen.queryByText('Good morning')).toBeNull();
   expect(screen.getByText('Thank you')).toBeTruthy();
+  await goHome();
+  expect(screen.getByText('練習する')).toBeTruthy();
 });
 
 test('removing the last phrase', async () => {
@@ -1556,96 +1627,15 @@ test('the look of フレーズを直す', async () => {
   expectText('消す', 'text', 'heavy');
 });
 
-const shownPhrases = [
-  { native: 'ありがとう', target: 'Thank you' },
-  { native: 'おはよう', target: 'Good morning' },
-];
-
-test('書き出す ends the list', async () => {
-  await render(<App />);
-  await screen.findByText('最初の1枚から。');
-  expect(screen.queryByText('書き出す')).toBeNull();
-  await addPhrase('おはよう', 'Good morning');
-  await screen.findByText('Good morning');
-  setClock(1);
-  await addPhrase('ありがとう', 'Thank you');
-  await screen.findByText('Thank you');
-  expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-  const button = screen.getByRole('button', { name: '書き出す' });
-  type Node = { type: unknown; parent: Node | null };
-  let inScroll = false;
-  for (let n = (button as unknown as Node).parent; n; n = n.parent) {
-    if (n.type === ScrollView || n.type === 'RCTScrollView') inScroll = true;
-  }
-  expect(inScroll).toBe(true);
-  for (const card of screen.getAllByTestId('phrase-card')) {
-    expect(within(card).queryByRole('button', { name: '書き出す' })).toBeNull();
-  }
-  const order = treeOrder();
-  expect(order.indexOf('書き出す')).toBeGreaterThan(order.lastIndexOf('#icon-pencil'));
-  expect(order.indexOf('#add-button')).toBeGreaterThan(order.indexOf('書き出す'));
-  expectButton('書き出す', 'outline');
-});
-
-test('書き出す hands the text to the share sheet', async () => {
-  const share = jest.spyOn(Share, 'share').mockResolvedValueOnce({ action: Share.sharedAction, activityType: undefined });
-  share.mockResolvedValueOnce({ action: Share.dismissedAction, activityType: undefined });
-  try {
-    await twoPhrases();
-    const message = exportText(shownPhrases);
-    for (let i = 1; i <= 2; i++) {
-      await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-      expect(share).toHaveBeenCalledTimes(i);
-      expect(share).toHaveBeenLastCalledWith({ message });
-      expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-      expect(screen.getByText('ありがとう')).toBeTruthy();
-      expect(screen.getByText('Thank you')).toBeTruthy();
-      expect(screen.getByText('おはよう')).toBeTruthy();
-      expect(screen.getByText('Good morning')).toBeTruthy();
-      expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
-      expect(screen.queryByText('書き出せませんでした')).toBeNull();
-    }
-  } finally {
-    share.mockRestore();
-  }
-});
-
 test('a failed share', async () => {
   const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
   try {
     await twoPhrases();
-    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-    expect(await screen.findByText('書き出せませんでした')).toBeTruthy();
-    const order = treeOrder();
-    expect(order.indexOf('書き出せませんでした')).toBeGreaterThan(order.indexOf('書き出す'));
-    let finish!: () => void;
-    share.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = () => resolve({ action: Share.sharedAction, activityType: undefined });
-        }),
-    );
-    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-    expect(share).toHaveBeenCalledTimes(2);
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
+    await goHome();
+    // Nothing on home hands text to the share sheet.
+    expect(share).not.toHaveBeenCalled();
     expect(screen.queryByText('書き出せませんでした')).toBeNull();
-    await act(async () => {
-      finish();
-    });
-    expect(screen.queryByText('書き出せませんでした')).toBeNull();
-  } finally {
-    share.mockRestore();
-  }
-});
-
-test('the look of 書き出す', async () => {
-  const share = jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('no sheet'));
-  try {
-    await twoPhrases();
-    await fireEvent.press(screen.getByRole('button', { name: '書き出す' }));
-    await screen.findByText('書き出せませんでした');
-    expectEveryTextThemed();
-    expectButton('書き出す', 'outline');
-    expectText('書き出せませんでした', 'textSoft', 'body');
   } finally {
     share.mockRestore();
   }
@@ -1654,6 +1644,7 @@ test('the look of 書き出す', async () => {
 async function addPhraseAndPractice() {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await screen.findByText('言えた');
 }
@@ -1689,15 +1680,22 @@ describe('the system back on Android', () => {
     return handled;
   }
 
+  // The list is now in the contents of 自分のフレーズ; home is the dashboard.
   const expectList = () => {
-    expect(screen.getByLabelText('フレーズを足す')).toBeTruthy();
+    expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
+    expect(screen.getByTestId('set-contents')).toBeTruthy();
+  };
+  const expectHome = () => {
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+    expect(screen.getByTestId('sets-button')).toBeTruthy();
   };
 
   test('back on フレーズを足す shows the list', async () => {
     await render(<App />);
-    await screen.findByText('最初の1枚から。');
-    await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+    await screen.findByTestId('dashboard');
+    await openMine();
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
     expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expectList();
@@ -1706,7 +1704,7 @@ describe('the system back on Android', () => {
 
   test('back on まとめて足す, the text step, shows the list', async () => {
     await render(<App />);
-    await screen.findByText('最初の1枚から。');
+    await screen.findByTestId('dashboard');
     await openPaste();
     await fireEvent.changeText(screen.getByTestId('paste-input'), THREE);
     expect(await pressBack()).toBe(true);
@@ -1763,7 +1761,8 @@ describe('the system back on Android', () => {
     await screen.findByText('言えた');
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
-    expectList();
+    expectHome();
+    await openMine();
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
     expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
     expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
@@ -1781,14 +1780,16 @@ describe('the system back on Android', () => {
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
     expect(screen.queryByText('今日、言えた')).toBeNull();
-    expectList();
+    expectHome();
   });
 
   test('back on the list is not handled', async () => {
     await onePhrase();
+    // On the contents the key closes them; on home it is left to the system.
+    await goHome();
     expect(handlers.length).toBeGreaterThan(0);
     expect(await pressBack()).toBe(false);
-    expectList();
+    expectHome();
   });
 });
 
@@ -1841,7 +1842,6 @@ test('pattern practice starts from the home screen', async () => {
   expectButton('型の練習', 'secondary');
   const order = treeOrder();
   expect(order.indexOf('型の練習')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('#add-button'));
   expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('練習する'));
 
   await fireEvent.press(screen.getByText('型の練習'));
@@ -1859,10 +1859,11 @@ test('pattern practice starts from the home screen', async () => {
 
 test('no pattern practice without the chunk set', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByText('型の練習')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   expect(screen.getByText('練習する')).toBeTruthy();
   expect(screen.queryByText('型の練習')).toBeNull();
   jest.useFakeTimers();
@@ -1895,8 +1896,9 @@ test('pattern practice ends with the end screen', async () => {
   expect(screen.getAllByTestId('leaf-turning')).toHaveLength(10);
   for (const p of first) expect(screen.getByText(p.target)).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('一覧に戻る'));
+  await fireEvent.press(screen.getByText('ホームに戻る'));
   await screen.findByText('練習する');
+  await openSet(CHUNK_SET.id);
   const state = leafState([{ result: 'ok', at: new Date().toISOString() }]);
   const cards = screen.getAllByTestId('phrase-card');
   for (const p of first) {
@@ -1933,7 +1935,7 @@ const deferredPromise = () => {
 
 test('the gear opens the settings', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   const row = screen.getByText('Hitokotome').parent!;
   expect(styleOf(row).justifyContent).toBe('center');
   const gear = within(row).getByTestId('settings-button');
@@ -1949,8 +1951,10 @@ test('the gear opens the settings', async () => {
   // Registering, pasting and editing do not have it.
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   expect(screen.getByTestId('settings-button')).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   expect(screen.queryByTestId('settings-button')).toBeNull();
   await fireEvent.press(screen.getByText('まとめて足す'));
   expect(screen.queryByTestId('settings-button')).toBeNull();
@@ -1959,10 +1963,11 @@ test('the gear opens the settings', async () => {
   expect(screen.getByText('1組を登録')).toBeTruthy();
   expect(screen.queryByTestId('settings-button')).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
-  expect(screen.getByTestId('settings-button')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('直す'));
   expect(screen.queryByTestId('settings-button')).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
+  await goHome();
+  expect(screen.getByTestId('settings-button')).toBeTruthy();
 
   // Practising.
   jest.useFakeTimers();
@@ -1974,10 +1979,12 @@ test('the gear opens the settings', async () => {
 
 test('the settings screen', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   await openSettings();
+  expect(screen.queryByText('フレーズ集')).toBeNull();
 
   const back = screen.getByTestId('back-button');
   expect(back.props.accessibilityRole).toBe('button');
@@ -2039,23 +2046,24 @@ test('back from the settings', async () => {
   };
   try {
     await render(<App />);
-    await screen.findByText('最初の1枚から。');
+    await screen.findByTestId('dashboard');
     await addPhrase('おはよう', 'Good morning');
     await screen.findByText('Good morning');
+    await goHome();
 
     await openSettings();
     expect(screen.getByTestId('back-button')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('back-button'));
     expect(screen.queryByTestId('back-button')).toBeNull();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
-    expect(screen.getByText('Good morning')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.getByText('練習する')).toBeTruthy();
 
     await openSettings();
     expect(await pressBack()).toBe(true);
     expect(screen.queryByTestId('back-button')).toBeNull();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
-    expect(screen.getByText('Good morning')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     // On the list the key is left to the system.
     expect(await pressBack()).toBe(false);
   } finally {
@@ -2068,9 +2076,10 @@ test('the chosen delay is used and kept', async () => {
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
+  await goHome();
   await openSettings();
   expect(checkedDelays()).toEqual([2000]);
 
@@ -2101,7 +2110,7 @@ test('the chosen delay is used and kept', async () => {
 
   // A new App on the same database.
   await render(<App />);
-  await screen.findByText('Good morning');
+  await screen.findByTestId('dashboard');
   await openSettings();
   expect(checkedDelays()).toEqual([3000]);
   spy.mockRestore();
@@ -2140,7 +2149,7 @@ test('a practice started before the stored delay is read uses 2000', async () =>
 
 test('a failed save of the delay', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await openSettings();
   expect(checkedDelays()).toEqual([2000]);
   expect(screen.queryByText('保存できませんでした')).toBeNull();
@@ -2164,7 +2173,7 @@ test('a failed save of the delay', async () => {
 
 test('the look of the choices', async () => {
   await render(<App />);
-  await screen.findByText('最初の1枚から。');
+  await screen.findByTestId('dashboard');
   await openSettings();
   await fireEvent.press(screen.getByTestId('delay-3000'));
   await act(async () => {});
@@ -2257,8 +2266,7 @@ async function preparedDatabase() {
 
 const DEFAULT_FIRST = require('./phraseSets/defaultSet').DEFAULT_SET.phrases[0].native as string;
 const openSets = async () => {
-  await openSettings();
-  await fireEvent.press(screen.getByTestId('phrase-sets-row'));
+  await fireEvent.press(screen.getByTestId('sets-button'));
 };
 const setCount = async (db: { getAllAsync: (s: string, p: (string | number)[]) => Promise<unknown[]> }, setId: string) =>
   ((await db.getAllAsync('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [setId])) as { n: number }[])[0].n;
@@ -2291,84 +2299,52 @@ describe('the phrase sets screen', () => {
     return handled;
   }
 
-  test('the phrase sets row', async () => {
-    const { db, spy } = await preparedDatabase();
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSettings();
-
-    const label = screen.getByText('フレーズ');
-    expect(styleOf(label)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
-    const row = screen.getByTestId('phrase-sets-row');
-    expect(row.props.accessibilityRole).toBe('button');
-    expect(row.props.accessibilityLabel).toBe('フレーズ集');
-    expect(screen.getByRole('button', { name: 'フレーズ集' })).toBe(row);
-    expect(styleOf(row)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, minHeight: 64 });
-    const order = treeOrder();
-    expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('フレーズ'));
-    expect(order.indexOf('フレーズ')).toBeLessThan(order.indexOf('#phrase-sets-row'));
-    expect(styleOf(within(row).getByText('フレーズ集')).fontSize).toBe(18);
-    expect(styleOf(within(row).getByText('2つ'))).toMatchObject(type.soft);
-    const chevron = within(row).getByTestId('icon-chevron', { includeHiddenElements: true });
-    expect(chevron.props.width).toBe(22);
-    expect(propsUnder('icon-chevron').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
-
-    await fireEvent.press(row);
-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
-    expect(screen.queryByText('答えが出るまでの時間')).toBeNull();
-
-    // A set that is off still counts.
-    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
-    await act(async () => {});
-    await fireEvent.press(screen.getByTestId('back-button'));
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('2つ')).toBeTruthy();
-    expect(await setCount(db, 'chunks-1')).toBe(64);
-    spy.mockRestore();
-  });
-
-  test('the phrase sets row counts the sets that have phrases', async () => {
-    const { db, spy } = await preparedDatabase();
-    await db.runAsync('DELETE FROM phrases WHERE setId = ?', ['chunks-1']);
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSettings();
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('1つ')).toBeTruthy();
-    // Off or on, the count is the same.
-    await fireEvent.press(screen.getByTestId('phrase-sets-row'));
-    await fireEvent.press(screen.getByTestId('set-switch-default'));
-    await act(async () => {});
-    await fireEvent.press(screen.getByTestId('back-button'));
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('1つ')).toBeTruthy();
-    spy.mockRestore();
-  });
-
-  test('the phrase sets row with no set', async () => {
-    const { db, spy } = await preparedDatabase();
-    await db.runAsync('DELETE FROM phrases WHERE setId IS NOT NULL', []);
-    await render(<App />);
-    await screen.findByText('最初の1枚から。');
-    await openSettings();
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('なし')).toBeTruthy();
-    spy.mockRestore();
-  });
-
   test('back from the phrase sets', async () => {
     const { spy } = await preparedDatabase();
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     const back = screen.getByTestId('back-button');
     expect(back.props.accessibilityRole).toBe('button');
     expect(back.props.accessibilityLabel).toBe('戻る');
     await fireEvent.press(back);
-    expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
-    expect(screen.getByTestId('phrase-sets-row')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId('phrase-sets-row'));
+    await fireEvent.press(screen.getByTestId('sets-button'));
     expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
     expect(await pressBack()).toBe(true);
-    expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.queryByTestId('set-default')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the book opens the phrase sets', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    const book = screen.getByRole('button', { name: 'フレーズ集' });
+    expect(book).toBe(screen.getByTestId('sets-button'));
+    expect(book.props.accessibilityLabel).toBe('フレーズ集');
+    expect(styleOf(book)).toMatchObject({ width: 56, height: 56 });
+    expect(within(book).getByTestId('icon-book', { includeHiddenElements: true }).props.width).toBe(26);
+    expect(screen.queryByTestId('add-button')).toBeNull();
+
+    await fireEvent.press(book);
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.queryByTestId('set-default')).toBeNull();
+
+    // The Android back does the same.
+    await fireEvent.press(screen.getByTestId('sets-button'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.queryByTestId('set-default')).toBeNull();
+    // On home the key is left to the system.
+    expect(await pressBack()).toBe(false);
     spy.mockRestore();
   });
 
@@ -2389,7 +2365,7 @@ describe('the phrase sets screen', () => {
   const openedSets = async () => {
     const made = await preparedDatabase();
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     return made;
   };
@@ -2580,7 +2556,7 @@ describe('the phrase sets screen', () => {
     const { db, spy } = await preparedDatabase();
     await db.runAsync('DELETE FROM phrases WHERE setId IS NOT NULL', []);
     await render(<App />);
-    await screen.findByText('最初の1枚から。');
+    await screen.findByTestId('dashboard');
     await openSets();
     // 自分のフレーズ is always there, so there is no 「ありません」.
     expect(screen.queryByText('ありません')).toBeNull();
@@ -2598,7 +2574,7 @@ describe('the phrase sets screen', () => {
     const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
     await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     // The save is held back, so that what the screen shows meanwhile can be seen.
     const held = deferredPromise();
@@ -2631,19 +2607,21 @@ describe('the phrase sets screen', () => {
     expect(isChecked('default')).toBe(true);
     expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
 
-    // The home list: the phrases of the set keep their cards, pencil and count; only the leaf is masked.
+    // The contents: the phrases of the set keep their cards and count; only the leaf is masked.
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
+    await openSet('chunks-1');
     const cards = () => screen.getAllByTestId('phrase-card');
     const chunkCard = () => cards().find((c) => within(c).queryByText(chunk.target) !== null)!;
     expect(within(chunkCard()).getByTestId('leaf-off')).toBeTruthy();
     expect(within(chunkCard()).getByTestId('leaf-off').props.accessibilityLabel).toBe('OFF');
-    expect(within(chunkCard()).getByRole('button', { name: '直す' })).toBeTruthy();
     expect(within(chunkCard()).getByTestId('said-count').props.children).toBe('1回');
+    expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+    await goHome();
+    await openSet('default');
     const defaultCard = cards().find((c) => within(c).queryByText(DEFAULT_FIRST) !== null)!;
     expect(within(defaultCard).queryByTestId('leaf-off')).toBeNull();
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+    await goHome();
 
     // Turning the set on again gives the leaves back.
     await openSets();
@@ -2659,7 +2637,7 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByTestId('set-chunks-1')).backgroundColor).toBe(palette.sticker5);
     expect(hasMask(screen.getByTestId('set-chunks-1'))).toBe(false);
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await openSet('chunks-1');
     expect(screen.queryByTestId('leaf-off')).toBeNull();
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
     expect(await setCount(db, 'chunks-1')).toBe(64);
@@ -2672,11 +2650,11 @@ describe('the phrase sets screen', () => {
     await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
+    await openSet('chunks-1');
     const card = screen.getAllByTestId('phrase-card').find((c) => within(c).queryByText(chunk.target) !== null)!;
     expect(within(card).getByTestId('leaf-off')).toBeTruthy();
     expect(within(card).getByTestId('said-count').props.children).toBe('1回');
-    expect(within(card).getByRole('button', { name: '直す' })).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -2749,18 +2727,23 @@ describe('the phrase sets screen', () => {
       const { db, spy } = await preparedDatabase();
       await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
       await render(<App />);
-      await screen.findByText(DEFAULT_FIRST);
+      await screen.findByTestId('dashboard');
       expect(screen.queryByText('練習する')).toBeNull();
       expect(screen.queryByText('型の練習')).toBeNull();
-      // The list is still there, masked.
-      expect(screen.getAllByTestId('phrase-card')).toHaveLength(94);
-      expect(screen.getAllByTestId('leaf-off')).toHaveLength(94);
+      // The phrases are still in the contents, masked.
+      await openSet('default');
+      expect(screen.getAllByTestId('phrase-card')).toHaveLength(30);
+      expect(screen.getAllByTestId('leaf-off')).toHaveLength(30);
+      await goHome();
+      await openSet('chunks-1');
+      expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
+      expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+      await goHome();
 
       // Turning one on brings the buttons back, with no restart.
       await openSets();
       await fireEvent.press(screen.getByTestId('set-switch-default'));
       await act(async () => {});
-      await fireEvent.press(screen.getByTestId('back-button'));
       await fireEvent.press(screen.getByTestId('back-button'));
       expect(screen.getByText('練習する')).toBeTruthy();
       expect(screen.queryByText('型の練習')).toBeNull();
@@ -2775,7 +2758,7 @@ describe('the phrase sets screen', () => {
         ['own-1', 'おはよう', 'Good morning', 'ja', 'en', '2026-01-01T00:00:00.000Z'],
       );
       await render(<App />);
-      await screen.findByText('おはよう');
+      await screen.findByTestId('dashboard');
       expect(screen.getByText('練習する')).toBeTruthy();
       expect(screen.queryByText('型の練習')).toBeNull();
       spy.mockRestore();
@@ -2801,9 +2784,10 @@ describe('the phrase sets screen', () => {
   const openedMine = async () => {
     const made = await withOwn();
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-mine'));
+    await screen.findByTestId('set-contents');
     return made;
   };
   const saidOnce = async (db: Awaited<ReturnType<typeof preparedDatabase>>['db'], phraseId: string) =>
@@ -2813,7 +2797,7 @@ describe('the phrase sets screen', () => {
   test('自分のフレーズ on the sets screen', async () => {
     const { spy } = await withOwn();
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     const card = screen.getByTestId('set-mine');
     expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
@@ -2847,7 +2831,7 @@ describe('the phrase sets screen', () => {
     const first = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY createdAt DESC, rowid DESC LIMIT 1', ['default'])) as { id: string }[])[0];
     await saidOnce(db, first.id);
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     // The switch only switches.
     await fireEvent.press(screen.getByTestId('set-switch-default'));
@@ -2878,7 +2862,6 @@ describe('the phrase sets screen', () => {
     expect(screen.getAllByTestId('said-count')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: '直す' })).toBeNull();
     expect(screen.queryByTestId('set-add-phrase')).toBeNull();
-    expect(screen.queryByText('書き出す')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.getByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeTruthy();
     expect(styleOf(screen.getByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。'))).toMatchObject(type.soft);
@@ -2905,7 +2888,6 @@ describe('the phrase sets screen', () => {
     expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
     expect(screen.getByText('フレーズを足す')).toBeTruthy();
     expect(within(screen.getByTestId('set-add-phrase')).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText('書き出す')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
     expect(screen.queryByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeNull();
     expect(screen.queryByText('最初の1枚から。')).toBeNull();
@@ -2954,7 +2936,7 @@ describe('the phrase sets screen', () => {
   test('an empty 自分のフレーズ', async () => {
     const { spy } = await preparedDatabase();
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-mine'));
     expect(styleOf(screen.getByText('最初の1枚から。'))).toMatchObject(type.soft);
@@ -2967,7 +2949,7 @@ describe('the phrase sets screen', () => {
     const { db, spy } = await withOwn();
     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-chunks-1'));
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
@@ -2984,7 +2966,7 @@ describe('the phrase sets screen', () => {
   test('back from the contents', async () => {
     const { spy } = await withOwn();
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-default'));
     expect(screen.getByTestId('set-contents')).toBeTruthy();
@@ -3035,18 +3017,20 @@ describe('the phrase sets screen', () => {
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
     // No phrase to practise, and the leaf is masked.
     expect(screen.queryByText('練習する')).toBeNull();
+    await openMine();
     expect(screen.getAllByTestId('leaf-off')).toHaveLength(1);
+    await goHome();
 
     // On again: practised, not masked.
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await openMine();
     expect(screen.queryByTestId('leaf-off')).toBeNull();
+    await goHome();
     await fireEvent.press(screen.getByText('練習する'));
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
@@ -3137,9 +3121,10 @@ describe('the phrase sets screen', () => {
     const made = await preparedDatabase();
     const id = await seedSet(made.db, name, tags, phrases);
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     await fireEvent.press(screen.getByTestId(`set-open-${id}`));
+    await screen.findByTestId('set-contents');
     return { ...made, id };
   };
 
@@ -3300,7 +3285,7 @@ describe('the phrase sets screen', () => {
     const ids: string[] = [];
     for (const [i, n] of names.entries()) ids.push(await seedSet(db, n, i === 0 ? ['日常'] : []));
     await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
+    await screen.findByTestId('dashboard');
     await openSets();
     const order = treeOrder();
     const positions = ['#set-default', '#set-chunks-1', ...ids.map((id) => `#set-${id}`), '#set-mine', '#set-create'].map((x) => order.indexOf(x));
@@ -3371,8 +3356,9 @@ describe('the phrase sets screen', () => {
 
     // The phrases keep their cards; practice leaves them out.
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await openSet(id);
     expect(screen.getAllByTestId('leaf-off')).toHaveLength(2);
+    await goHome();
     await fireEvent.press(screen.getByText('練習する'));
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
@@ -3622,7 +3608,7 @@ describe('the phrase sets screen', () => {
     const { db, spy } = await withOwn();
     await seedSet(db, '旅行で使う');
     await render(<App />);
-    await screen.findByText('ありがとう');
+    await screen.findByTestId('dashboard');
     await openSets();
     for (const id of ['default', 'chunks-1', 'mine']) {
       await fireEvent.press(screen.getByTestId(`set-open-${id}`));
@@ -3631,17 +3617,6 @@ describe('the phrase sets screen', () => {
       expect(screen.queryByRole('button', { name: 'フレーズ集を直す' })).toBeNull();
       await fireEvent.press(screen.getByTestId('back-button'));
     }
-    spy.mockRestore();
-  });
-
-  test('the settings row counts the sets of the app', async () => {
-    const { db, spy } = await preparedDatabase();
-    await seedSet(db, '旅行で使う');
-    await seedSet(db, '会話', ['日常'], [THREE_PHRASES[0]]);
-    await render(<App />);
-    await screen.findByText(DEFAULT_FIRST);
-    await openSettings();
-    expect(within(screen.getByTestId('phrase-sets-row')).getByText('2つ')).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -3675,13 +3650,18 @@ test('no screen shows kotonoha', async () => {
   const noOldName = () => expect(screen.queryByText('kotonoha')).toBeNull();
   await onePhrase();
   noOldName();
+  await goHome();
+  noOldName();
   // Settings and the phrase sets.
+  await openSettings();
+  noOldName();
+  await fireEvent.press(screen.getByTestId('back-button'));
   await openSets();
   noOldName();
   await fireEvent.press(screen.getByTestId('back-button'));
-  await fireEvent.press(screen.getByTestId('back-button'));
   // Registering and pasting.
-  await fireEvent.press(screen.getByLabelText('フレーズを足す'));
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
   noOldName();
   await fireEvent.press(screen.getByText('まとめて足す'));
   noOldName();
@@ -3695,9 +3675,322 @@ test('no screen shows kotonoha', async () => {
   noOldName();
   await fireEvent.press(screen.getByText('閉じる'));
   // Practice.
+  await goHome();
   jest.useFakeTimers();
   fakeTimers = true;
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
   noOldName();
+});
+
+// ---- Spec 051: home is a dashboard ----
+
+type TestDb = Awaited<ReturnType<typeof preparedDatabase>>['db'];
+// A local time of 2026; months from 1.
+const localIso = (month: number, day: number, hour = 12) => new Date(2026, month - 1, day, hour).toISOString();
+// The clock of these tests: Wednesday 1 July 2026, noon. The week began on Monday 29 June.
+const WEDNESDAY = new Date(2026, 6, 1, 12);
+function setNow(now: Date) {
+  if (!fakeTimers) jest.useFakeTimers();
+  fakeTimers = true;
+  jest.setSystemTime(now);
+}
+let attemptSeq = 0;
+async function addPhraseRow(db: TestDb, id: string, setId: string | null = null) {
+  await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    id,
+    `n-${id}`,
+    `t-${id}`,
+    'ja',
+    'en',
+    '2026-01-01T00:00:00.000Z',
+    setId as never,
+  ]);
+}
+async function addAttemptRow(db: TestDb, phraseId: string, result: 'ok' | 'ng', at: string, times = 1) {
+  for (let i = 0; i < times; i++) {
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`dash-${attemptSeq++}`, phraseId, result, at]);
+  }
+}
+const textsIn = (testID: string) =>
+  orderUnder(screen.getByTestId(testID) as unknown as Instance).filter((x) => !x.startsWith('#'));
+
+// Five phrases of one's own: two turned (one of them this week), one turning, two pale.
+// Today has 12 tries, 9 of them 言えた; the run that ends today is 3 days, the longest is 5.
+async function seedDashboard(db: TestDb) {
+  for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) await addPhraseRow(db, id);
+  // p1 turned before this week.
+  await addAttemptRow(db, 'p1', 'ok', localIso(6, 25));
+  await addAttemptRow(db, 'p1', 'ok', localIso(6, 26));
+  // p4 stays pale, but its tries make a run of 5 days: 22 to 26 June.
+  for (const day of [22, 23, 24, 25, 26]) await addAttemptRow(db, 'p4', 'ng', localIso(6, day));
+  // p2 turned this week: 29 and 30 June and today.
+  await addAttemptRow(db, 'p2', 'ok', localIso(6, 29));
+  await addAttemptRow(db, 'p2', 'ok', localIso(6, 30));
+  await addAttemptRow(db, 'p2', 'ok', localIso(7, 1, 9), 4);
+  // p3 turning: said on one day only. p5 pale: its last try missed.
+  await addAttemptRow(db, 'p3', 'ok', localIso(7, 1, 10), 5);
+  await addAttemptRow(db, 'p5', 'ng', localIso(7, 1, 11), 3);
+}
+
+test('the dashboard', async () => {
+  const { db, spy } = await sharedDatabase();
+  await seedDashboard(db);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+  expect(screen.getByTestId('settings-button')).toBeTruthy();
+
+  // The panels, in order, with no title, and no list on home.
+  const order = treeOrder();
+  const at = ['#dash-leaves', '#dash-today', '#dash-streak', '#dash-weeks'].map((id) => order.indexOf(id));
+  expect(at.every((i) => i >= 0)).toBe(true);
+  expect([...at].sort((a, b) => a - b)).toEqual(at);
+  expect(order.indexOf('#dashboard')).toBeLessThan(at[0]);
+  expect(screen.queryByTestId('dash-patterns')).toBeNull();
+  expect(screen.queryByTestId('phrase-card')).toBeNull();
+  expect(screen.queryByText('書き出す')).toBeNull();
+  expect(screen.queryByTestId('add-button')).toBeNull();
+  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '今週 +1', 'もうちょい', '1', 'まだ', '2']);
+  expect(screen.getByTestId('dash-said').props.children).toBe('2');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('1');
+  expect(screen.getByTestId('dash-not-yet').props.children).toBe('2');
+  expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+  expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習', '言えた 9回']);
+  expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 5日']);
+  expect(textsIn('dash-weeks')).toEqual(['月', '火', '水', '木', '金', '土', '日']);
+  expect(screen.getAllByTestId('dash-day')).toHaveLength(28);
+  await screen.unmount();
+
+  // With no phrase turned this week there is no gain.
+  const second = await require('./storage/testDatabase').createTestDatabase();
+  spy.mockImplementation(async () => second);
+  await addPhraseRow(second, 'q1');
+  await addAttemptRow(second, 'q1', 'ok', localIso(6, 25));
+  await addAttemptRow(second, 'q1', 'ok', localIso(6, 26));
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-said').props.children).toBe('1');
+  expect(screen.queryByTestId('dash-gain')).toBeNull();
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '1', 'もうちょい', '0', 'まだ', '0']);
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  expect(textsIn('dash-streak')).toEqual(['続けて', '0', '日', 'いちばん長く 2日']);
+  spy.mockRestore();
+});
+
+test('the dashboard leaves out sets that are off', async () => {
+  const { db, spy } = await preparedDatabase();
+  // One phrase of the default set turned on 29 and 30 June. One of the chunk set, said on 30 June and today, is off with its set.
+  const defaultPhrase = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? LIMIT 1', ['default'])) as { id: string }[])[0].id;
+  const chunks = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['chunks-1'])) as { id: string }[];
+  await addAttemptRow(db, defaultPhrase, 'ok', localIso(6, 29));
+  await addAttemptRow(db, defaultPhrase, 'ok', localIso(6, 30));
+  await addAttemptRow(db, chunks[0].id, 'ok', localIso(6, 30));
+  await addAttemptRow(db, chunks[0].id, 'ok', localIso(7, 1, 9));
+  await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  // 30 phrases of the default set; the phrases of the set that is off are not counted, though two of its tries are.
+  expect(screen.getByTestId('dash-said').props.children).toBe('1');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
+  expect(screen.getByTestId('dash-not-yet').props.children).toBe('29');
+  expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+  expect(screen.queryByTestId('dash-patterns')).toBeNull();
+  expect(screen.queryByText('型の練習')).toBeNull();
+  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+  expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
+  const label = (text: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === text);
+  expect(label('6月29日 1回')).toBeTruthy();
+  expect(label('6月30日 2回')).toBeTruthy();
+  expect(label('7月1日 1回')).toBeTruthy();
+  spy.mockRestore();
+});
+
+// The panels, cells and bars have the look of spec 051.
+const dayCells = () => screen.getAllByTestId('dash-day');
+
+test('the look of the dashboard', async () => {
+  const { db, spy } = await preparedDatabase();
+  const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 4', ['default'])) as { id: string }[];
+  const chunk = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', ['chunks-1'])) as { id: string }[])[0].id;
+  // Three phrases turned (two of the default set, one of the pattern set), one turning; the others are pale.
+  await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 10));
+  await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 11));
+  await addAttemptRow(db, chunk, 'ok', localIso(6, 9));
+  await addAttemptRow(db, chunk, 'ok', localIso(6, 11));
+  await addAttemptRow(db, defaults[1].id, 'ok', localIso(6, 14), 7);
+  await addAttemptRow(db, defaults[3].id, 'ok', localIso(6, 30));
+  await addAttemptRow(db, defaults[3].id, 'ok', localIso(7, 1, 9));
+  // Tries per day for the cells: 9 June 1, 10 June 1, 11 June 4 (two above and two more), 12 June 5, 13 June 9,
+  // 14 June 10 (seven above and three more), 15 June none.
+  await addAttemptRow(db, defaults[2].id, 'ng', localIso(6, 11), 2);
+  await addAttemptRow(db, defaults[2].id, 'ng', localIso(6, 12), 5);
+  await addAttemptRow(db, defaults[2].id, 'ng', localIso(6, 13), 9);
+  await addAttemptRow(db, defaults[2].id, 'ng', localIso(6, 14), 3);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+
+  const panel = { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 };
+  for (const id of ['dash-leaves', 'dash-weeks', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
+  expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 10 });
+
+  // Leaves: three columns, each with a decorative leaf of 22, its name, and the count.
+  const leaves = within(screen.getByTestId('dash-leaves'));
+  const marks = leaves.getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(marks).toHaveLength(3);
+  for (const mark of marks) expect(Number(mark.props.width)).toBe(22);
+  for (const [name, count] of [['言えた', 'dash-said'], ['もうちょい', 'dash-almost'], ['まだ', 'dash-not-yet']] as const) {
+    const label = styleOf(leaves.getByText(name));
+    expect(label).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.text });
+    const column = leaves.getByText(name).parent!.parent!;
+    expect(styleOf(column)).toMatchObject({ flex: 1 });
+    expect(styleOf(leaves.getByText(name).parent!)).toMatchObject({ flexDirection: 'row', gap: 4 });
+    expect(styleOf(leaves.getByTestId(count))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30, color: palette.text });
+    expect(column.parent && styleOf(column.parent)).toMatchObject({ flexDirection: 'row', gap: 8 });
+  }
+  expect(leaves.getByTestId('dash-said').props.children).toBe('3');
+  expect(leaves.getByTestId('dash-almost').props.children).toBe('1');
+  expect(leaves.getByTestId('dash-not-yet').props.children).toBe('90');
+  expect(styleOf(leaves.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
+
+  // The bar, split in the ratio of the counts.
+  const bar = screen.getByTestId('dash-leaves-bar');
+  expect(styleOf(bar)).toMatchObject({ height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, marginTop: 8 });
+  const segment = (id: string) => styleOf(within(bar).getByTestId(id));
+  expect(segment('bar-said')).toMatchObject({ flex: 3, backgroundColor: palette.leafTurned });
+  expect(segment('bar-almost')).toMatchObject({ flex: 1, backgroundColor: palette.leafTurning });
+  expect(segment('bar-not-yet')).toMatchObject({ flex: 90, backgroundColor: palette.leafPale });
+  const barOrder = orderUnder(bar as unknown as Instance);
+  expect(barOrder).toEqual(['#dash-leaves-bar', '#bar-said', '#bar-almost', '#bar-not-yet']);
+
+  // Today and the streak.
+  for (const [id, background] of [['dash-today', palette.sticker1], ['dash-streak', palette.sticker2]] as const) {
+    expect(styleOf(screen.getByTestId(id))).toMatchObject({ ...panel, backgroundColor: background, flex: 1, paddingVertical: 10, paddingHorizontal: 14 });
+  }
+  expect(styleOf(screen.getByTestId('dash-today').parent!)).toMatchObject({ flexDirection: 'row', gap: 12 });
+  const soft14 = { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 };
+  for (const text of ['今日', '続けて']) expect(styleOf(screen.getByText(text))).toMatchObject(soft14);
+  expect(styleOf(screen.getByText('回練習'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+  expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('日'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+  expect(styleOf(within(screen.getByTestId('dash-today')).getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30 });
+  expect(styleOf(screen.getByText('言えた 1回'))).toMatchObject(soft14);
+  expect(styleOf(screen.getByText(/^いちばん長く/))).toMatchObject(soft14);
+
+  // The four weeks: 28 cells from 8 June; today is 1 July, the 22nd cell.
+  const cells = dayCells();
+  expect(cells).toHaveLength(28);
+  const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
+  const base = { height: 26, borderRadius: 6 };
+  // 0 tries.
+  expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
+  // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
+  expect(cell('6月9日 1回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
+  expect(cell('6月11日 4回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
+  expect(cell('6月12日 5回')).toMatchObject({ backgroundColor: palette.leafTurning, borderColor: palette.line });
+  expect(cell('6月13日 9回')).toMatchObject({ backgroundColor: palette.leafTurning, borderColor: palette.line });
+  expect(cell('6月14日 10回')).toMatchObject({ backgroundColor: palette.leafTurned, borderColor: palette.line });
+  // Today has its own frame; the future has no cell.
+  expect(cell('7月1日 1回')).toMatchObject({ ...base, borderWidth: 3, borderColor: palette.accent, backgroundColor: palette.leafPale });
+  const future = cells.filter((c) => c.props.accessibilityLabel === undefined);
+  expect(future).toHaveLength(4);
+  for (const c of future) expect(styleOf(c)).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+  expect(styleOf(cells[0].parent!.parent!)).toMatchObject({ gap: 5 });
+  expect(styleOf(cells[0].parent!)).toMatchObject({ flexDirection: 'row', gap: 5 });
+  for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
+    expect(styleOf(within(screen.getByTestId('dash-weeks')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
+  }
+
+  // The patterns: 1 of 32 patterns said.
+  const patterns = within(screen.getByTestId('dash-patterns'));
+  expect(styleOf(patterns.getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+  expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.card, marginTop: 8 });
+  expect(styleOf(screen.getByTestId('dash-patterns-fill'))).toMatchObject({ backgroundColor: palette.pattern, width: '3.125%' });
+  expectButton('型の練習', 'secondary');
+  const patternOrder = orderUnder(screen.getByTestId('dash-patterns') as unknown as Instance);
+  expect(patternOrder.indexOf('#dash-patterns-bar')).toBeLessThan(patternOrder.indexOf('型の練習'));
+  spy.mockRestore();
+});
+
+test('the look of the dashboard with nothing in it', async () => {
+  const { db, spy } = await preparedDatabase();
+  await db.runAsync('DELETE FROM phrases', []);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  // No phrase: the bar is all pale and has no segment.
+  const bar = screen.getByTestId('dash-leaves-bar');
+  expect(styleOf(bar).backgroundColor).toBe(palette.leafPale);
+  expect(orderUnder(bar as unknown as Instance)).toEqual(['#dash-leaves-bar']);
+  // The pattern set is on but has no phrase: no panel.
+  expect(screen.queryByTestId('dash-patterns')).toBeNull();
+  expect(screen.queryByText('練習する')).toBeNull();
+  spy.mockRestore();
+});
+
+test('the dashboard reads aloud', async () => {
+  const { db, spy } = await sharedDatabase();
+  await seedDashboard(db);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  const cells = dayCells();
+  const labels = cells.map((c) => c.props.accessibilityLabel as string | undefined);
+  expect(labels.slice(0, 3)).toEqual(['6月8日 0回', '6月9日 0回', '6月10日 0回']);
+  expect(labels).toContain('6月22日 1回');
+  expect(labels).toContain('6月29日 1回');
+  expect(labels).toContain('6月30日 1回');
+  expect(labels[23]).toBe('7月1日 12回');
+  expect(labels.slice(24)).toEqual([undefined, undefined, undefined, undefined]);
+  for (const c of cells.slice(24)) expect(c.props.accessible).toBeFalsy();
+  // The leaves are marks only: no leaf of the panel has a label, so the names are what is read.
+  const panel = within(screen.getByTestId('dash-leaves'));
+  expect(panel.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(3);
+  for (const mark of panel.getAllByTestId('leaf-mark', { includeHiddenElements: true })) {
+    expect(mark.props.accessible).toBe(false);
+    expect(mark.props.accessibilityElementsHidden).toBe(true);
+    expect(mark.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(mark.props.accessibilityLabel).toBeUndefined();
+  }
+  for (const state of ['pale', 'turning', 'turned']) expect(panel.queryByTestId(`leaf-${state}`)).toBeNull();
+  for (const name of ['言えた', 'もうちょい', 'まだ']) expect(panel.getByText(name)).toBeTruthy();
+  spy.mockRestore();
+});
+
+test('型の練習 in the patterns panel', async () => {
+  const { spy } = await bothSetsDatabase();
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  const button = within(screen.getByTestId('dash-patterns')).getByText('型の練習');
+  expect(button).toBeTruthy();
+  // The one button of that name is the one in the panel.
+  expect(screen.getAllByText('型の練習')).toHaveLength(1);
+  expect(within(screen.getByTestId('dash-patterns')).getByText(' / 32 の型が言えた')).toBeTruthy();
+  await fireEvent.press(button);
+  expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+  expect(screen.getByTestId('pattern-card')).toBeTruthy();
+  spy.mockRestore();
+});
+
+test('the dashboard looks themed', async () => {
+  const { db, spy } = await preparedDatabase();
+  const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+  await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 29));
+  await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 30));
+  await addAttemptRow(db, defaults[1].id, 'ng', localIso(7, 1, 9), 2);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-gain')).toBeTruthy();
+  expect(screen.getByTestId('dash-patterns')).toBeTruthy();
+  expect(rootBackground()).toBe(palette.ground);
+  expectEveryTextThemed();
+  spy.mockRestore();
 });
