@@ -72,6 +72,13 @@ On chunk (pattern) practice and chunk sets (2026-12-16, in the conversation with
 
 (In short: the owner wants chunk sets too, since registering patterns oneself is tedious, and proposes this practice: first show the pattern, then practise two phrases that use it.) In the same conversation the owner chose three of the assistant's recommendations: on the pattern card the pattern is said once and the card moves on after 3 seconds; the first chunk set has 20 patterns; the flow of spec 015, where pattern practice starts in the middle of phrase practice, is dropped in favour of a separate "pattern practice". Registering patterns oneself is left for later.
 
+On the cloud and user accounts (issue #202, 2026-12-18):
+
+> ユーザーの学習状況もクラウドに持ちたい。なので、サインイン、サインアップが必要。
+> フレーズ集の共有、販売もいたい。そうなるとフレーズのコンプライアンスチェックが必要。
+
+(In short: the owner wants each user's learning progress in the cloud, which needs sign-in and sign-up; the owner also wants to share and sell phrase collections, which needs a compliance check of the phrases.) In the same issue the owner answered the assistant's questions: only the operator sells phrase collections, users do not sell to each other; the order is the one the assistant recommended: first accounts and syncing learning progress, then free sharing, then selling. The owner named Cloudflare as the place to serve phrase collections from.
+
 ## Requirements
 
 "Version" says where a requirement belongs: 1.0 by the owner's decision (issue #54); 2.0 is the assistant's proposal for everything that needs users or a backend.
@@ -87,7 +94,7 @@ On chunk (pattern) practice and chunk sets (2026-12-16, in the conversation with
 | R-7 | Hot phrases are shown | 2.0 | Not started |
 | R-8 | Standard phrases are shown | 2.0 | Not started |
 | R-9 | I make my own phrase collection from the phrases I liked | 2.0 | Not started |
-| R-10 | Users register (user accounts) | 2.0 | Not started |
+| R-10 | Users register (user accounts: sign-in and sign-up) | 2.0 | Not started |
 | R-11 | The app is a native app for Android and iPhone | 1.0 | Partly met. The app is built with Expo ([decision 001](decisions/001-native-app-with-expo.md), [spec 004](../specs/004-rebuild-on-expo.md)) and runs in the iPhone simulator. Not yet on a real iPhone (#62); Android is not built yet (#59) |
 | R-12 | A PWA is not acceptable | 1.0 | Met: there is no web app any more ([spec 004](../specs/004-rebuild-on-expo.md)) |
 | R-13 | ~~AI features: explanations of example sentences~~ | — | Withdrawn by the owner: reading explanations leads to looking up grammar, and the time for output is gone |
@@ -98,9 +105,11 @@ On chunk (pattern) practice and chunk sets (2026-12-16, in the conversation with
 | R-18 | The look is not boring: rounded shapes, a leaf with a face, M PLUS Rounded 1c, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
 | R-19 | A default phrase collection is ready in the app | 1.0 (proposal) | Not started |
 | R-20 | Extra phrase sets are ready, and I add any of them when I like | After 1.0 (proposal) | Not started |
-| R-21 | Some phrase sets are paid | Later (proposal) | Not started |
+| R-21 | Some phrase sets are paid; only the operator sells them (#202) | Later (proposal) | Not started |
 | R-22 | Pattern practice: first the pattern is shown, then I practise two phrases that use it | 1.0 (proposal) | Not started |
 | R-23 | Chunk sets ship with the app, so I practise patterns without registering them myself | 1.0 (proposal) | Not started |
+| R-24 | My learning progress is kept in the cloud | 2.0 (proposal) | Not started |
+| R-25 | Phrases that are shared or sold go through a compliance check | 2.0 (proposal) | Not started |
 
 ## Version 1.0
 
@@ -127,6 +136,7 @@ These were added while planning and building. They are the assistant's proposals
 - **The leaf.** A phrase is shown as a leaf with three states that follow the saved results ([spec 007](../specs/007-leaf-states.md)). The owner chose how it looks (R-18); that a record is shown this way was proposed
 - **Phrase sets (R-19 to R-21).** The owner asked for the sets; the versions are proposals: the default collection in 1.0 so that a new user does not start from an empty list; extra sets after 1.0; paid sets later, because they need in-app purchases and the owner's agreements with Apple and Google. Proposed shape: each set is data inside the app (no server, as in 1.0), adding a set copies its phrases into my phrases and marks where they came from, so that a set can be removed again and is not added twice; a paid set is unlocked by a one-time purchase with "restore purchases". The phrases in the sets are written for this app, not copied from books or sites
 - **Chunk sets (R-22, R-23).** The owner asked for the practice and the sets; the versions are proposals. Proposed shape: like phrase sets (R-19 to R-21), the sets are data inside the app. A pattern has the pattern, a gloss, and two phrases that use it (a Japanese and an English sentence each). Adding a set copies its phrases into the user's phrases and records which pattern each came from; the copied phrases also come up in ordinary phrase practice. Because a pattern is no longer found from the first words of a phrase, patterns whose 「〜」 is in the middle can be included. Records stay per phrase, on today's leaf; the progress of a pattern comes from the leaves of its two phrases. In the answer the words of the pattern stand out. Pattern practice starts from the home screen. The first set has today's ten patterns (two of the three examples of each) and the ten patterns used most often in the owner's English chunk notebook. Its example sentences name companies and projects, so the phrases of the set are written for this app as general sentences
+- **Accounts, sync, sharing and selling (R-10, R-24, R-4, R-21, R-25).** The owner chose the order (#202): first R-10 and R-24, then free sharing (R-4), then selling (R-21). The rest is the assistant's proposal. Because store review requires it, an account can be deleted inside the app, and if Google sign-in is offered, Sign in with Apple is offered too ([App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) 5.1.1(v), 4.8). Sharing comes with a way to keep objectionable posts out, reporting, blocking and published contact details (1.2). The check has three layers: an automatic check before publishing (a word list and AI), a person looks at every collection before it is sold, and reports and takedowns after publishing. When sharing, the user agrees that the phrases are their own. Paid sets are sold through in-app purchase (3.1.1). Where the data lives (Cloudflare or Supabase) is compared and decided in #202, and [decision 002](decisions/002-cloud-and-costs.md) is changed then. The same rules on Google Play are not checked yet
 - **Details fixed in specs**: 2 seconds until the answer starts to appear; 0.24 seconds between its words; the language pair fixed to Japanese and English; newest first in the list; the ten patterns and their sentences (R-17)
 - **"An API for registering from ChatGPT"** was once planned in `CLAUDE.md`. The statement says what the owner wants to do (R-5), not how; pasting was built
 
@@ -137,7 +147,7 @@ These were added while planning and building. They are the assistant's proposals
 - **There is no phrase collection.** The statement speaks of collections (R-4, R-5, R-6, R-9). The app has one flat list of phrases. Nothing decides yet what a collection is
 - **R-8 (standard phrases) and R-19 may overlap.** R-8 comes from the part of the statement about other people's collections; R-19 is a collection that ships with the app. Whether the default collection meets R-8 is the owner's call
 - **There is no AI (R-15).** Which AI service and what is sent to it are not decided. When money is spent, and on what, is in [decision 002](decisions/002-cloud-and-costs.md)
-- **The data is on one device only.** The copy as text (spec 020) is made by hand and holds no results
+- **The data is on one device only.** The copy as text (spec 020) is made by hand and holds no results. Keeping learning progress in the cloud is R-24
 - **In no requirement, and not built**: choosing the language pair, choosing which phrases to practise, changing the number of seconds, registering patterns oneself (the owner left it for later). Whether these are wanted is the owner's call
 - **The end-to-end flows do not run by themselves.** They are off the gate since pull request #82 and run by hand (`npm run e2e:ios`); the points to look at when they run again are in #86
 
