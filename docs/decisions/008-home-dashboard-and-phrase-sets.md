@@ -29,7 +29,7 @@ Status: the owner decided these on 2026-12-18 in comments on #200 and pull reque
 
 - Phrases a learner added that belong to no set are shown as one set, 「自分のフレーズ」
 - A set that is off is left out of practice and of the counts on home; its counts are not deleted
-- An app set removed before is brought back, turned off
+- An app set removed before is not brought back (spec 047: on a device that began at version 1 the default phrases have no `setId`, so bringing the set back would show them twice)
 - The row 「フレーズ集」 in settings goes, since the book button opens the same screen
 
 ## Not decided here
