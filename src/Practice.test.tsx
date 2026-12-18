@@ -78,9 +78,9 @@ const expectNoTimerLeft = () => {
   expect(jest.getTimerCount()).toBe(0);
 };
 
-// Lets the answer flow in (spec 029): 2000 ms and then 240 ms a word; 6000 ms covers every phrase of these tests
-// from the moment it is shown (the longest has 16 words, 5840 ms).
-const reveal = () => advance(6000);
+// Lets the answer flow in (specs 029 and 052): 2000 ms, the first words, 1000 ms, then 240 ms a word; 7000 ms covers
+// every phrase of these tests from the moment it is shown (the longest has 16 words, 6600 ms at the fewest first words).
+const reveal = () => advance(7000);
 
 // The texts of the whole tree, in tree order.
 function textOrder(): string[] {
@@ -122,7 +122,7 @@ test('the answer appears after 2 seconds', async () => {
   await advance(1900);
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(100);
-  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(looks()).toEqual(['fresh', 'fresh']);
 });
 
 test('the answer waits for the delay given', async () => {
@@ -133,12 +133,10 @@ test('the answer waits for the delay given', async () => {
   await advance(2999);
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(1);
-  expect(looks()).toEqual(['fresh', 'hidden']);
-  await advance(239);
-  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(looks()).toEqual(['fresh', 'fresh']);
+  await advance(999);
+  expect(looks()).toEqual(['fresh', 'fresh']);
   await advance(1);
-  expect(looks()).toEqual(['shown', 'fresh']);
-  await advance(240);
   expect(looks()).toEqual(['shown', 'shown']);
 });
 
@@ -147,7 +145,7 @@ test('a delay of one second', async () => {
   await advance(999);
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(1);
-  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(looks()).toEqual(['fresh', 'fresh']);
 });
 
 test('the pattern card bar is in the accent', async () => {
@@ -169,8 +167,8 @@ test('mark buttons appear with the answer', async () => {
   const enabled = () => screen.getByRole('button', { name: '言えた' }).props.accessibilityState?.disabled !== true;
   expect(screen.getByText('言えなかった')).toBeTruthy();
   expect(enabled()).toBe(false);
-  // Good morning has two words: 2000 + 240 * 2
-  await advance(2479);
+  // Good morning has two words, both first words: 2000 + 1000
+  await advance(2999);
   expect(enabled()).toBe(false);
   await advance(1);
   expect(enabled()).toBe(true);
@@ -179,7 +177,7 @@ test('mark buttons appear with the answer', async () => {
 test('one press saves and shows the next phrase', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  await advance(2480);
+  await advance(3000);
   await fireEvent.press(screen.getByText('言えた'));
   expect(onMark).toHaveBeenCalledTimes(1);
   expect(onMark).toHaveBeenCalledWith('a', 'ok');
@@ -190,7 +188,7 @@ test('one press saves and shows the next phrase', async () => {
   await advance(1900);
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(100);
-  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(looks()).toEqual(['fresh', 'fresh']);
   expect(screen.queryByText('記録しました')).toBeNull();
   expect(screen.queryByText('次へ')).toBeNull();
 });
@@ -275,8 +273,8 @@ test('a phrase that was said does not come back', async () => {
 test('a phrase that could not be said comes back at the end', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
-  // the first showing is answered by the timers: 2000 + 240 * 2 ms have passed since practice started
-  await advance(2480);
+  // the first showing is answered by the timers: 2000 + 1000 ms have passed since practice started
+  await advance(3000);
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].resolve());
   expect(screen.getByText('ありがとう')).toBeTruthy();
@@ -288,8 +286,8 @@ test('a phrase that could not be said comes back at the end', async () => {
   await advance(1900);
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(100);
-  expect(looks()).toEqual(['fresh', 'hidden']);
-  await advance(480);
+  expect(looks()).toEqual(['fresh', 'fresh']);
+  await advance(1000);
   await fireEvent.press(screen.getByText('言えなかった'));
   expect(onMark).toHaveBeenCalledTimes(3);
   expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng');
@@ -339,7 +337,7 @@ test('the time-left bar is seen only while the answer is hidden', async () => {
   expect(bar.props.accessibilityRole).toBe('progressbar');
   expect(styleOf(bar).opacity).toBe(1);
   await advance(2000);
-  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(looks()).toEqual(['fresh', 'fresh']);
   expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
 });
 
@@ -550,23 +548,21 @@ test('nothing of the answer while waiting', async () => {
   }
 });
 
-test('the first word appears as a hint', async () => {
+test('the first words appear as a hint', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   await advance(2000);
   const card = screen.getByTestId('answer-card');
   expect(within(card).getAllByTestId(/^answer-word-/)).toHaveLength(4);
-  expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
   expect(wordTexts()).toEqual(['Nice', 'to', 'meet', 'you']);
 });
 
-test('the answer flows in after 2 seconds', async () => {
+test('the first words come first', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   const steps: [number, Kind[]][] = [
-    [2000, mark('fresh', 'hidden', 'hidden', 'hidden')],
-    [2240, mark('shown', 'fresh', 'hidden', 'hidden')],
-    [2480, mark('shown', 'shown', 'fresh', 'hidden')],
-    [2720, mark('shown', 'shown', 'shown', 'fresh')],
-    [2960, mark('shown', 'shown', 'shown', 'shown')],
+    [2000, mark('fresh', 'fresh', 'fresh', 'hidden')],
+    [3000, mark('shown', 'shown', 'shown', 'fresh')],
+    [3240, mark('shown', 'shown', 'shown', 'shown')],
   ];
   let before: Kind[] | null = mark('hidden', 'hidden', 'hidden', 'hidden');
   let now = 0;
@@ -578,15 +574,17 @@ test('the answer flows in after 2 seconds', async () => {
     now = at;
     expect(kinds()).toEqual(expected);
     before = expected;
+    if (at < 3240) expect(screen.queryByText('聞く')).toBeNull();
   }
+  expect(screen.getByText('聞く')).toBeTruthy();
 });
 
 test('the looks of the three kinds of word', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
-  await advance(2240);
+  await advance(3000);
   const colour = { shown: palette.text, fresh: palette.textSoft, hidden: palette.sticker1 };
   const words = wordElements();
-  expect(kinds()).toEqual(mark('shown', 'fresh', 'hidden', 'hidden'));
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
   words.forEach((w, i) => {
     const s = styleOf(w);
     expect(s.color).toBe(colour[kinds()[i]]);
@@ -615,10 +613,8 @@ test('the label holds only the words that are visible', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('');
   await advance(2000);
-  expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice');
-  await advance(480);
   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet');
-  await advance(480);
+  await advance(1240);
   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet you');
 });
 
@@ -633,7 +629,7 @@ test('the screen while the words appear', async () => {
 
 test('the marks are usable with the whole answer', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
-  await advance(2959);
+  await advance(3239);
   expect(marksShown()).toBe(false);
   await advance(1);
   expect(marksShown()).toBe(true);
@@ -653,7 +649,7 @@ test('one word', async () => {
   await render(<Practice phrases={[phraseOf('Hello')]} onMark={jest.fn()} onClose={jest.fn()} />);
   await advance(2000);
   expect(kinds()).toEqual(mark('fresh'));
-  await advance(239);
+  await advance(999);
   expect(kinds()).toEqual(mark('fresh'));
   expect(marksShown()).toBe(false);
   await advance(1);
@@ -666,7 +662,7 @@ test('whitespace does not make words', async () => {
     const view = await render(<Practice phrases={[phraseOf(target)]} onMark={jest.fn()} onClose={jest.fn()} />);
     await advance(2000);
     expect(wordTexts()).toEqual(['Nice', 'to', 'meet', 'you']);
-    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+    expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
     expect(screen.getByText('Nice to meet you')).toBeTruthy();
     await view.unmount();
   }
@@ -676,26 +672,26 @@ test('every showing starts with no hint', async () => {
   const { onMark, saves } = controlledSaves();
   // A phrase that comes back.
   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
-  await advance(2960);
+  await advance(3240);
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].resolve());
   expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
   await advance(1999);
   expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
   await advance(1);
-  expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
 });
 
 test('every showing starts with no hint, after a mark and after 次へ', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[nice, phraseOf('Thank you', 'm')]} onMark={onMark} onClose={jest.fn()} />);
-  await advance(2960);
+  await advance(3240);
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[0].resolve());
   expect(kinds()).toEqual(mark('hidden', 'hidden'));
   await advance(2000);
-  expect(kinds()).toEqual(mark('fresh', 'hidden'));
-  await advance(480);
+  expect(kinds()).toEqual(mark('fresh', 'fresh'));
+  await advance(1000);
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[1].reject(new Error('disk full')));
   await fireEvent.press(screen.getByText('次へ'));
@@ -703,13 +699,13 @@ test('every showing starts with no hint, after a mark and after 次へ', async (
   await advance(1999);
   expect(kinds()).toEqual(mark('hidden', 'hidden'));
   await advance(1);
-  expect(kinds()).toEqual(mark('fresh', 'hidden'));
+  expect(kinds()).toEqual(mark('fresh', 'fresh'));
 });
 
 test('the answer stays whole while saving and after a failed save', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
-  await advance(2960);
+  await advance(3240);
   await fireEvent.press(screen.getByText('言えた'));
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
   await advance(20000);
@@ -722,12 +718,81 @@ test('the answer stays whole while saving and after a failed save', async () => 
 });
 
 test('the hint timers are cleared when the view is closed', async () => {
-  for (const at of [1000, 2240, 2960]) {
+  for (const at of [1000, 2500, 3000, 3240]) {
     const view = await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
     await advance(at);
     await view.unmount();
     expectNoTimerLeft();
   }
+});
+
+// Spec 052: the first words come together, the rest a moment later.
+test('a phrase that is all first words', async () => {
+  await render(<Practice phrases={[phraseOf('Thanks.')]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(1999);
+  expect(kinds()).toEqual(mark('hidden'));
+  await advance(1);
+  expect(kinds()).toEqual(mark('fresh'));
+  await advance(999);
+  expect(kinds()).toEqual(mark('fresh'));
+  expect(marksShown()).toBe(false);
+  await advance(1);
+  expect(kinds()).toEqual(mark('shown'));
+  expect(marksShown()).toBe(true);
+});
+
+test('the first words wait for the delay given', async () => {
+  await render(<Practice phrases={[nice]} answerDelayMs={1000} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(999);
+  expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
+  await advance(1);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
+  await advance(999);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
+  await advance(1);
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
+});
+
+test('the pattern opens the answer', async () => {
+  const about = [
+    {
+      chunkId: 'about-to',
+      pattern: "I'm about to ~",
+      gloss: 'ちょうど〜するところ',
+      phrases: [targetOf('o1', 'ちょうど事務所を出るところです', "I'm about to leave the office.")],
+    },
+  ];
+  await render(<Practice patterns={about} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(3000);
+  expect(onCard()).toBe(false);
+  expect(kinds()).toEqual(hidden(6));
+  await advance(2000);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden', 'hidden', 'hidden'));
+  await advance(999);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden', 'hidden', 'hidden'));
+  await advance(1);
+  // The word after the first words (leave) is the fresh one.
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh', 'hidden', 'hidden'));
+  const p = palette.pattern;
+  expect(wordElements().slice(0, 3).map((w) => styleOf(w).color)).toEqual([p, p, p]);
+  expect(wordElements()[3] && styleOf(wordElements()[3]).color).toBe(palette.textSoft);
+  await advance(240 * 3 - 1);
+  expect(marksShown()).toBe(false);
+  await advance(1);
+  expect(kinds()).toEqual(Array(6).fill('shown'));
+  expect(marksShown()).toBe(true);
+});
+
+test('phrase practice with first patterns gives the first words of the pattern', async () => {
+  const slides = phraseOf("I'm still working on the slides.", 's');
+  await render(
+    <Practice phrases={[slides]} firstPatterns={{ s: "I'm still working on ~" }} onMark={jest.fn()} onClose={jest.fn()} />,
+  );
+  await advance(2000);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'fresh', 'hidden', 'hidden'));
+  expect(screen.queryByTestId('pattern-chip')).toBeNull();
+  await reveal();
+  expect(wordElements().map((w) => styleOf(w).color)).toEqual(Array(6).fill(palette.text));
 });
 
 // Spec 015: chunk practice.
@@ -760,14 +825,14 @@ const listen = () => screen.queryByText(LISTEN);
 const pressListen = () => fireEvent.press(screen.getByText(LISTEN));
 
 test('聞く comes with the whole answer', async () => {
-  // By time: Nice to meet you has four words, so the answer is whole at 2000 + 240 * 4.
+  // By time: Nice to meet you has four words and three first words, so the answer is whole at 2000 + 1000 + 240.
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   expect(listen()).toBeNull();
   await advance(2000);
   expect(kinds()).toContain('fresh');
   expect(marksShown()).toBe(false);
   expect(listen()).toBeNull();
-  await advance(959);
+  await advance(1239);
   expect(listen()).toBeNull();
   await advance(1);
   expect(marksShown()).toBe(true);
@@ -993,7 +1058,7 @@ test('the native sentence keeps its look', async () => {
   expectNativeLook();
   await advance(2240);
   expectNativeLook();
-  await advance(720);
+  await advance(1000);
   expectNativeLook();
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
 });
@@ -1018,7 +1083,7 @@ test('the time bar keeps its place', async () => {
 test('the marks wait for the whole answer', async () => {
   const onMark = jest.fn();
   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
-  for (const ms of [0, 2959]) {
+  for (const ms of [0, 3239]) {
     await advance(ms);
     expectMarksWaiting();
     const before = JSON.stringify(screen.toJSON());
@@ -1035,7 +1100,7 @@ test('the marks wait for the whole answer', async () => {
 
 test('聞く keeps its place', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
-  for (const ms of [0, 2959]) {
+  for (const ms of [0, 3239]) {
     await advance(ms);
     expect(screen.getByTestId('listen-space')).toBeTruthy();
     expect(listen()).toBeNull();
@@ -1131,8 +1196,8 @@ test('もう一度 starts the showing again', async () => {
   await render(<Practice phrases={[nice, other]} onMark={onMark} onClose={jest.fn()} />);
   const barRuns = () => timing.mock.calls.filter(([, c]) => c.duration === 2000 && c.toValue === 0).length;
   expect(barRuns()).toBe(1);
-  await advance(2480);
-  expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
+  await advance(3000);
+  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
   await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
   expect(kinds()).toEqual(hidden(4));
   expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(1);
@@ -1144,20 +1209,14 @@ test('もう一度 starts the showing again', async () => {
   await advance(1999);
   expect(kinds()).toEqual(hidden(4));
   await advance(1);
-  expect(kinds()).toEqual(['fresh', 'hidden', 'hidden', 'hidden']);
-  await advance(239);
-  expect(kinds()).toEqual(['fresh', 'hidden', 'hidden', 'hidden']);
-  await advance(1);
-  expect(kinds()).toEqual(['shown', 'fresh', 'hidden', 'hidden']);
-  await advance(239);
-  expect(kinds()).toEqual(['shown', 'fresh', 'hidden', 'hidden']);
-  await advance(1);
-  expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
-  await advance(239);
-  expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
+  expect(kinds()).toEqual(['fresh', 'fresh', 'fresh', 'hidden']);
+  await advance(999);
+  expect(kinds()).toEqual(['fresh', 'fresh', 'fresh', 'hidden']);
   await advance(1);
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
-  await advance(240);
+  await advance(239);
+  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
+  await advance(1);
   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
   expectMarksUsable();
   // When answered: after 聞く, the same showing starts again and the speech stops.
@@ -1205,10 +1264,12 @@ test('no もう一度 while saving or after a failed save', async () => {
 test('every showing starts on the card with nothing shown', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[nice, other]} onMark={onMark} onClose={jest.fn()} />);
+  // The first words are three for Nice to meet you and two for Thank you.
   const startsHidden = async (n: number) => {
+    const first = n === 4 ? 3 : 2;
     expect(kinds()).toEqual(hidden(n));
     await advance(2000);
-    expect(kinds()).toEqual(['fresh', ...hidden(n - 1)]);
+    expect(kinds()).toEqual([...Array<Kind>(first).fill('fresh'), ...hidden(n - first)]);
   };
   await startsHidden(4);
   await reveal();
@@ -1228,7 +1289,7 @@ test('every showing starts on the card with nothing shown', async () => {
   await fireEvent.press(screen.getByText('次へ'));
   expect(kinds()).toEqual(hidden(4));
   await advance(2000);
-  expect(kinds()).toEqual(['fresh', ...hidden(3)]);
+  expect(kinds()).toEqual(['fresh', 'fresh', 'fresh', 'hidden']);
 });
 
 // Look A (spec 030).
@@ -1244,12 +1305,15 @@ test('the answer card is a sticker', async () => {
     expect(styleOf(screen.getByText('Nice to meet you')).color).toBe(palette.text);
     wordElements().forEach((w, i) => expect(styleOf(w).color).toBe(colours[kinds()[i]]));
   };
-  // Waiting, hinting (one fresh word) and answered.
+  // Waiting, hinting (the first words fresh, then shown with one fresh word) and answered.
   check();
   expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
-  await advance(2240);
+  await advance(2000);
   check();
-  expect(kinds()).toEqual(mark('shown', 'fresh', 'hidden', 'hidden'));
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden'));
+  await advance(1000);
+  check();
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
   await reveal();
   check();
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
@@ -1262,10 +1326,11 @@ test('the time bars', async () => {
 });
 
 test('the timers are cleared when the view is closed', async () => {
-  for (const at of [1000, 2240, 2960, 'replay'] as const) {
+  // Waiting, the first words fresh (D + 500), the rest flowing in, answered, and after a replay.
+  for (const at of [1000, 2500, 3100, 3240, 'replay'] as const) {
     const view = await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
     if (at === 'replay') {
-      await advance(2240);
+      await advance(3100);
       await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
     } else {
       await advance(at);
@@ -1357,8 +1422,9 @@ test('a phrase of a pattern shows its answer like any phrase', async () => {
   await advance(1999);
   expect(kinds()).toEqual(hidden(9));
   await advance(1);
-  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
-  await advance(240 * 9 - 1);
+  // "Once we know ~, I'll ~": the first words are the three of the opening fixed part.
+  expect(kinds()).toEqual(['fresh', 'fresh', 'fresh', ...hidden(6)]);
+  await advance(1000 + 240 * 6 - 1);
   expect(marksShown()).toBe(false);
   await advance(1);
   expect(marksShown()).toBe(true);

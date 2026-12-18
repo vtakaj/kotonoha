@@ -128,14 +128,14 @@ function setClock(minute: number) {
   jest.setSystemTime(new Date(2026, 5, 1, 9, minute));
 }
 
-// Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (2000 + 240 ms a word;
-// 6000 ms covers every phrase of these tests).
+// Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (2000 ms, the first words,
+// 1000 ms, then 240 ms a word; 7000 ms covers every phrase of these tests).
 async function reveal() {
   await screen.findByText('言えた');
   if (!fakeTimers) jest.useFakeTimers();
   fakeTimers = true;
   await act(async () => {
-    jest.advanceTimersByTime(6000);
+    jest.advanceTimersByTime(7000);
   });
 }
 
@@ -1868,6 +1868,64 @@ test('no pattern practice without the chunk set', async () => {
   expect(screen.queryByTestId('pattern-card')).toBeNull();
 });
 
+// Spec 052: phrase practice knows the pattern of a phrase of the chunk set.
+test('phrase practice shows the first words of a pattern', async () => {
+  const { db, spy } = await bothSetsDatabase();
+  await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    'own-1',
+    'あとで話せます',
+    'We can talk about it later today.',
+    'ja',
+    'en',
+    '2026-01-01T00:00:00.000Z',
+    null as never,
+  ]);
+  // Every phrase but the two under test has been said, so these come first in the practice.
+  const slides = "I'm still working on the slides.";
+  const rows: { id: string; target: string }[] = await db.getAllAsync('SELECT id, target FROM phrases', []);
+  const at = new Date(2026, 5, 1, 9).toISOString();
+  let n = 0;
+  for (const r of rows) {
+    if (r.id === 'own-1' || r.target === slides) continue;
+    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`seed-${n++}`, r.id, 'ok', at]);
+  }
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByText('練習する');
+  await fireEvent.press(screen.getByText('練習する'));
+  await screen.findByText('言えた');
+  const words = () => screen.queryAllByTestId(/^answer-word-/);
+  const looksNow = () => words().map((w) => (w.props.testID as string).replace('answer-word-', ''));
+  const sentence = () => words().map((w) => w.props.children as string).join(' ');
+  const expected: Record<string, { fresh: number; hidden: number }> = {
+    [slides]: { fresh: 4, hidden: 2 },
+    'We can talk about it later today.': { fresh: 3, hidden: 4 },
+  };
+  const seen: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    const target = sentence();
+    seen.push(target);
+    expect(looksNow()).toEqual([
+      ...Array(expected[target].fresh).fill('fresh'),
+      ...Array(expected[target].hidden).fill('hidden'),
+    ]);
+    expect(screen.queryByTestId('pattern-chip')).toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(looksNow()).toEqual(Array(words().length).fill('shown'));
+    expect(words().map((w) => styleOf(w).color)).toEqual(Array(words().length).fill(palette.text));
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+  }
+  expect([...seen].sort()).toEqual(Object.keys(expected).sort());
+  spy.mockRestore();
+});
+
 test('pattern practice ends with the end screen', async () => {
   const { spy } = await bothSetsDatabase();
   jest.useFakeTimers();
@@ -2098,7 +2156,7 @@ test('the chosen delay is used and kept', async () => {
   await act(async () => {
     jest.advanceTimersByTime(1);
   });
-  expect(screen.getByTestId('answer-word-fresh')).toBeTruthy();
+  expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
   await screen.unmount();
 
   // A new App on the same database.
@@ -2133,7 +2191,7 @@ test('a practice started before the stored delay is read uses 2000', async () =>
   await act(async () => {
     jest.advanceTimersByTime(1);
   });
-  expect(screen.getByTestId('answer-word-fresh')).toBeTruthy();
+  expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
   await act(async () => {
     read.resolve();
   });
