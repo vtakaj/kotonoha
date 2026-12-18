@@ -10,7 +10,7 @@ Mocks of the screens, made before the code. A spec that changes how a screen loo
 - `settings.html`: the gear on the home screen and the settings screen with the seconds before the answer (spec 040), the phrase sets screen and its confirmation (spec 041).
 - `explain.html`: the explanation by the on-device AI (#166, on hold).
 - `tags.html`: tags on phrase sets, the filter row and the sheet to tag a set (spec 044).
-- `dashboard.html`: the home screen as a dashboard, the phrase sets behind the book button, one set opened, and the sheet that creates or edits a set (#200, proposal).
+- `dashboard.html`: the home screen as a dashboard, the phrase sets behind the book button (the app's sets read only, own sets created and edited in one sheet) (#200, proposal).
 
 Open a file in a browser from a checkout with `node_modules` installed (the typeface is read from there). Sizes are in points: one CSS pixel is one point of a 390 × 844 iPhone.
 
