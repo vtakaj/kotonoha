@@ -1,0 +1,10 @@
+{
+  "spec": "052",
+  "verdict": "pass",
+  "head": "40b3062f125793ef4f0763283b52fa5b7a00e9d5",
+  "at": "2026-12-18T19:13:31Z",
+  "follow_ups": [
+    "AC-8, `src/Practice.test.tsx` \"every showing starts on the card with nothing shown\": add the 「もう一度流す」 case, so this test covers all three showings its criterion names.",
+    "Spec 052, section \"Existing tests this spec changes\": it missed 11 changed tests in `src/Practice.test.tsx` (listed above), against the rule from issue #174. The spec skill's check should compare this list with the tests that actually assert on the affected timing."
+  ]
+}

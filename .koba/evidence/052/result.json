@@ -1,0 +1,27 @@
+{
+  "spec": "052",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-18T19:11:47.293Z",
+  "duration_ms": 9088,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/052-first-words-first",
+  "head": "40b3062f125793ef4f0763283b52fa5b7a00e9d5",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/firstWords.test.ts",
+    "src/firstWords.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
