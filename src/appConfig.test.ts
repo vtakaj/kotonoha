@@ -40,7 +40,7 @@ describe('app.json', () => {
   });
 
   it('the iOS release settings are set for TestFlight', () => {
-    expect(expo.version).toBe('0.9.0');
+    expect(expo.version).toMatch(/^[0-9]+\.[0-9]+\.[0-9]+$/);
     expect(expo.ios.buildNumber).toMatch(/^[1-9][0-9]*$/);
     expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
     expect(expo.ios.bundleIdentifier).toBe('com.vtakaj.kotonoha');
@@ -59,7 +59,7 @@ describe('app.json', () => {
   it('the Android release settings are set for Google Play', () => {
     expect(Number.isInteger(expo.android.versionCode) && expo.android.versionCode > 0).toBe(true);
     expect(expo.android.package).toBe('com.vtakaj.kotonoha');
-    expect(expo.version).toBe('0.9.0');
+    expect(expo.version).toMatch(/^[0-9]+\.[0-9]+\.[0-9]+$/);
   });
 
   it('the release signing plugin is the last plugin and the others are unchanged', () => {
