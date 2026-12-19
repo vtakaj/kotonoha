@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { dashboardOf, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
@@ -183,6 +183,27 @@ export default function App() {
     // eslint-disable-next-line react/set-state-in-effect
     void reload();
   }, [reload]);
+
+  // Home is counted against `now`, so it moves to the new day by itself: at the next local midnight, and when the
+  // app comes back on a later day. The records do not change at midnight, so nothing is read again.
+  useEffect(() => {
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = setTimeout(() => setNow(new Date()), nextMidnight.getTime() - now.getTime());
+    return () => clearTimeout(timer);
+  }, [now]);
+
+  const nowRef = useRef(now);
+  useEffect(() => {
+    nowRef.current = now;
+  }, [now]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      const current = new Date();
+      if (current.toDateString() !== nowRef.current.toDateString()) setNow(current);
+    });
+    return () => subscription.remove();
+  }, []);
 
   // A phrase added from the contents of a set of one's own goes into that set; anywhere else it has no set.
   const addSetId = contentsId !== null && ownSets.some((s) => s.id === contentsId) ? contentsId : undefined;
