@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { versionLabel } from './appVersion';
 import Icon from './Icon';
 import { DELAY_CHOICES } from './storage';
 import { fonts, palette } from './theme';
@@ -44,6 +45,9 @@ export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack }
       </View>
       <Text style={type.soft}>日本語が出てから、英語が流れはじめるまで。</Text>
       {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+      <Text testID="app-version" style={styles.version}>
+        {versionLabel(Platform.OS)}
+      </Text>
     </>
   );
 }
@@ -58,5 +62,6 @@ const styles = StyleSheet.create({
   chosen: { backgroundColor: palette.accent, borderColor: palette.accentEdge },
   other: { backgroundColor: 'transparent', borderColor: palette.line },
   chosenText: { fontFamily: fonts.heavy, color: palette.text, fontSize: 16 },
+  version: { ...type.soft, textAlign: 'center' },
   otherText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
 });

@@ -1,8 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BackHandler, processColor, ScrollView, Share } from 'react-native';
+import { BackHandler, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
+import { versionLabel } from './appVersion';
 import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -2071,6 +2072,14 @@ test('the settings screen', async () => {
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByTestId('settings-button')).toBeNull();
   expect(screen.queryByText('保存できませんでした')).toBeNull();
+
+  const version = screen.getByTestId('app-version');
+  expect(version).toHaveTextContent(versionLabel(Platform.OS));
+  expect(styleOf(version)).toEqual({ ...type.soft, textAlign: 'center' });
+  expect(version.props.accessibilityRole).not.toBe('button');
+  expect(version.props.onPress).toBeUndefined();
+  const order = treeOrder();
+  expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('#app-version'));
 });
 
 test('back from the settings', async () => {
@@ -2214,6 +2223,7 @@ test('a failed save of the delay', async () => {
   expect(checkedDelays()).toEqual([2000]);
   const order = treeOrder();
   expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('保存できませんでした'));
+  expect(order.indexOf('保存できませんでした')).toBeLessThan(order.indexOf('#app-version'));
 
   mockBeforeSetDelay = null;
   await fireEvent.press(screen.getByTestId('delay-5000'));
