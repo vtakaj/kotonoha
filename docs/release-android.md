@@ -9,6 +9,13 @@ After a pull request that raises `android.versionCode` in `app.json` is merged t
 - `ANDROID_UPLOAD_KEY_PASSWORD`: the password of the upload key
 - `PLAY_SERVICE_ACCOUNT_JSON`: the key file (JSON) of the service account that may release this app
 
+Setup outside the repository, done once:
+
+- The Google Cloud project of the service account has the IAM Service Account Credentials API (`iamcredentials.googleapis.com`) and the Google Play Android Developer API enabled.
+- The service account has the role "Service Account Token Creator" on itself (`google-github-actions/auth` with `token_format: access_token` makes the token through that API).
+- In Play Console, "Users and permissions", the service account has this app under "App permissions" with "Release apps to testing tracks".
+- The passwords in the secrets are the values in `~/.gradle/gradle.properties`, registered without spaces around `=` and without a line end.
+
 The upload key is created once, as in step 1 below. The rest of this page is the fallback: the same steps by hand, for when the workflow cannot be used.
 
 ## By hand (the fallback)

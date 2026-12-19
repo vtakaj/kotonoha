@@ -1,7 +1,7 @@
 ---
 id: 055
 title: The Android release docs list the setup the workflow needs, and a failed Play call leaves its error in the log
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/055-release-followups.md
 irreversible: []
 issues: [238]

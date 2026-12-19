@@ -1,0 +1,27 @@
+{
+  "spec": "055",
+  "branch": "koba/055-release-followups",
+  "at": "2026-12-19T05:14:22.465Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  },
+  "human_check": [
+    "none before the merge; the next release run shows the change",
+    "and a failed Play call is checked only when one fails"
+  ],
+  "via": "pull request"
+}

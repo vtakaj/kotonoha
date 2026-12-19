@@ -9,6 +9,13 @@
 - `ANDROID_UPLOAD_KEY_PASSWORD`：アップロードキーのパスワード
 - `PLAY_SERVICE_ACCOUNT_JSON`：このアプリをリリースできるサービスアカウントのキーファイル（JSON）
 
+リポジトリの外の設定（一度だけ）：
+
+- サービスアカウントのGoogle Cloudプロジェクトで、IAM Service Account Credentials APIとGoogle Play Android Developer APIを有効にする。
+- サービスアカウント自身に対して、ロール「Service Account Token Creator」を付ける（`token_format: access_token`を使う`google-github-actions/auth`は、このAPIでトークンを作る）。
+- Play Consoleの「Users and permissions」で、サービスアカウントにこのアプリを「App permissions」で加え、「Release apps to testing tracks」を付ける。
+- シークレットのパスワードは`~/.gradle/gradle.properties`の値にし、`=`の前後に空白を入れず、改行も入れない。
+
 アップロードキーは、下の手順1のとおり一度だけ作る。このページの残りは代わりの手順である。ワークフローが使えないときに、同じことを手作業で行う。
 
 ## 手作業で出す（代わりの手順）
