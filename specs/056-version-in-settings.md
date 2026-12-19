@@ -1,7 +1,7 @@
 ---
 id: 056
 title: The settings screen shows the version and the build number
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/056-version-in-settings.md
 irreversible: []
 issues: []
