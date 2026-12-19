@@ -1,0 +1,10 @@
+{
+  "spec": "057",
+  "verdict": "pass",
+  "head": "2d247d92ec5ebc02d9b735ccbba9dbd49ba7c3a3",
+  "at": "2026-12-19T11:01:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, \"home moves to the new day when the app comes back\": the final check (AC-2) cannot tell whether the `AppState` change re-armed the midnight timer. Fix: send `active` at, say, 7/3 23:00, then advance only past 7/4 00:00 and assert the highlighted cell.",
+    "`src/App.test.tsx`, the tests for spec 057 (AC-1, AC-2, AC-3): add `expect(before).toBeGreaterThan(0)` so the \"no new `phrases.list` call\" checks cannot pass trivially if the spy stops catching the gateway."
+  ]
+}
