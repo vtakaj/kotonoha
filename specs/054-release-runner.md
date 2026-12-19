@@ -1,7 +1,7 @@
 ---
 id: 054
 title: The release workflow builds iOS with Xcode 27.2 and compares app.json with the commit before the push
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/054-release-runner.md
 irreversible: []
 issues: [233]
