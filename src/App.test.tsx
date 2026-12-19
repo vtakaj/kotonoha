@@ -4057,3 +4057,127 @@ test('the dashboard looks themed', async () => {
   expectEveryTextThemed();
   spy.mockRestore();
 });
+
+// ---- Spec 057: home moves to the new day ----
+
+// Counts the reads of the phrases, by wrapping the repository the gateway is made from.
+function countPhraseReads() {
+  const mod = jest.requireMock('./storage/phraseRepository');
+  const make = mod.phraseRepository;
+  const reads = { n: 0 };
+  const spy = jest.spyOn(mod, 'phraseRepository').mockImplementation(((db: unknown) => {
+    const repo = make(db);
+    return {
+      ...repo,
+      list: async () => {
+        reads.n++;
+        return repo.list();
+      },
+    };
+  }) as never);
+  return { reads, spy };
+}
+
+// Catches the AppState listener the app adds, and the subscription it gets back.
+function catchAppState() {
+  const { AppState } = require('react-native');
+  const remove = jest.fn();
+  let handler: ((state: string) => void) | null = null;
+  const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((_name: string, h: (state: string) => void) => {
+    handler = h;
+    return { remove };
+  }) as never);
+  return { remove, spy, send: (state: string) => act(() => handler?.(state)) };
+}
+
+// The label of the highlighted cell of the four weeks.
+const todayCellLabel = () => {
+  const cell = screen
+    .getAllByTestId('dash-day')
+    .find((c) => styleOf(c).borderWidth === 3 && styleOf(c).borderColor === palette.accent);
+  return cell?.props.accessibilityLabel as string | undefined;
+};
+
+test('home moves to the new day at midnight', async () => {
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  await addAttemptRow(db, 'p1', 'ok', localIso(7, 1, 10));
+  const { reads, spy: readSpy } = countPhraseReads();
+  setNow(new Date(2026, 6, 1, 23, 59));
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+  expect(todayCellLabel()).toBe('7月1日 1回');
+  const before = reads.n;
+
+  await act(async () => {
+    jest.advanceTimersByTime(61 * 1000);
+  });
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  expect(todayCellLabel()).toBe('7月2日 0回');
+  expect(reads.n).toBe(before);
+  readSpy.mockRestore();
+  spy.mockRestore();
+});
+
+test('home moves to the new day when the app comes back', async () => {
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  await addAttemptRow(db, 'p1', 'ok', localIso(7, 1, 10));
+  const { reads, spy: readSpy } = countPhraseReads();
+  const app = catchAppState();
+  setNow(new Date(2026, 6, 1, 12));
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(textsIn('dash-today')[1]).toBe('1');
+  const before = reads.n;
+
+  // The same day: nothing is redone.
+  await app.send('active');
+  expect(textsIn('dash-today')[1]).toBe('1');
+  expect(reads.n).toBe(before);
+
+  // Two days later, without any timer run.
+  jest.setSystemTime(new Date(2026, 6, 3, 10));
+  await app.send('active');
+  expect(textsIn('dash-today')[1]).toBe('0');
+  expect(textsIn('dash-streak')[1]).toBe('0');
+  expect(todayCellLabel()).toBe('7月3日 0回');
+  expect(reads.n).toBe(before);
+
+  // The midnight timer was set again from the new now.
+  await act(async () => {
+    jest.advanceTimersByTime(15 * 60 * 60 * 1000);
+  });
+  expect(todayCellLabel()).toBe('7月4日 0回');
+  app.spy.mockRestore();
+  readSpy.mockRestore();
+  spy.mockRestore();
+});
+
+test('the midnight timer and the AppState listener are removed on unmount', async () => {
+  const { spy } = await sharedDatabase();
+  const app = catchAppState();
+  setNow(new Date(2026, 6, 1, 12));
+  // A first render and unmount, so that a timer the first render leaves behind for good is in the count before.
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  await screen.unmount();
+  await act(async () => {
+    jest.advanceTimersByTime(0);
+  });
+  app.remove.mockClear();
+  const timersBefore = jest.getTimerCount();
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(jest.getTimerCount()).toBeGreaterThan(timersBefore);
+  await screen.unmount();
+  // What React and the test library leave behind runs first (zero delay only), so that only the app's own timer is counted.
+  await act(async () => {
+    jest.advanceTimersByTime(0);
+  });
+  expect(jest.getTimerCount()).toBe(timersBefore);
+  expect(app.remove).toHaveBeenCalledTimes(1);
+  app.spy.mockRestore();
+  spy.mockRestore();
+});
