@@ -127,6 +127,31 @@ describe('the release workflow', () => {
     expect(echoFindings(wf(secret, `printf '%s' "$K" > "$RUNNER_TEMP/k"`))).toEqual([]);
   });
 
+  it('each Play call prints the error body and fails', () => {
+    const playSteps = androidJob.steps.filter((s) => /\$\{?PLAY_(UPLOAD_)?API\b/.test(s.run ?? ''));
+    expect(playSteps).toHaveLength(4);
+    for (const step of playSteps) {
+      const run = step.run ?? '';
+      expect(run).toMatch(/curl[^\n]*(\\\n[^\n]*)*-o "\$RUNNER_TEMP\//);
+      expect(run).toContain('%{http_code}');
+      expect(run).not.toContain('--fail-with-body');
+      expect(run).toMatch(/2\?\?|\^2/);
+      const status = /(\w+)=\$\(\s*curl/.exec(run)?.[1];
+      const out = /-o "(\$RUNNER_TEMP\/[^"]+)"/.exec(run)?.[1];
+      expect(status).toBeDefined();
+      expect(out).toBeDefined();
+      const exitAt = run.indexOf('exit 1');
+      expect(exitAt).toBeGreaterThan(0);
+      const before = run.slice(0, exitAt);
+      expect(before).toMatch(new RegExp(`echo[^\\n]*\\$\\{?${status}\\b`));
+      expect(before).toContain(`cat "${out}"`);
+    }
+    for (const step of [playSteps[0], playSteps[1]]) {
+      const out = /-o "(\$RUNNER_TEMP\/[^"]+)"/.exec(step.run ?? '')?.[1] as string;
+      expect(step.run).toMatch(new RegExp(`jq [^\\n]*"${out.replace(/[$/]/g, '\\$&')}"`));
+    }
+  });
+
   it('the iOS job uses Xcode 27.2', () => {
     const ios = iosJob as Job & { 'runs-on'?: string };
     expect(ios['runs-on']).toBe('xcode-27');

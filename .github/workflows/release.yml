@@ -184,10 +184,17 @@ jobs:
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          EDIT_ID=$(curl -sS --fail-with-body -X POST \
+          # The body goes to a file, so an error from Google reaches the log instead of a bare curl exit code.
+          STATUS=$(curl -sS -o "$RUNNER_TEMP/play-edit.json" -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $PLAY_ACCESS_TOKEN" \
             -H "Content-Type: application/json" -d '{}' \
-            "$PLAY_API/edits" | jq -r .id)
+            "$PLAY_API/edits")
+          if [[ ! "$STATUS" == 2?? ]]; then
+            echo "Play answered HTTP $STATUS"
+            cat "$RUNNER_TEMP/play-edit.json"
+            exit 1
+          fi
+          EDIT_ID=$(jq -r .id "$RUNNER_TEMP/play-edit.json")
           [ -n "$EDIT_ID" ] && [ "$EDIT_ID" != "null" ]
           echo "EDIT_ID=$EDIT_ID" >> "$GITHUB_ENV"
       - name: Play, upload the bundle
@@ -195,11 +202,17 @@ jobs:
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          VERSION_CODE=$(curl -sS --fail-with-body -X POST \
+          STATUS=$(curl -sS -o "$RUNNER_TEMP/play-bundle.json" -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $PLAY_ACCESS_TOKEN" \
             -H "Content-Type: application/octet-stream" \
             --data-binary @android/app/build/outputs/bundle/release/app-release.aab \
-            "$PLAY_UPLOAD_API/edits/$EDIT_ID/bundles?uploadType=media" | jq -r .versionCode)
+            "$PLAY_UPLOAD_API/edits/$EDIT_ID/bundles?uploadType=media")
+          if [[ ! "$STATUS" == 2?? ]]; then
+            echo "Play answered HTTP $STATUS"
+            cat "$RUNNER_TEMP/play-bundle.json"
+            exit 1
+          fi
+          VERSION_CODE=$(jq -r .versionCode "$RUNNER_TEMP/play-bundle.json")
           [ -n "$VERSION_CODE" ] && [ "$VERSION_CODE" != "null" ]
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
       - name: Play, set the internal testing track
@@ -210,18 +223,28 @@ jobs:
           NOTE='細かな改善と不具合の修正を行いました。'
           BODY=$(jq -n --arg code "$VERSION_CODE" --arg note "$NOTE" \
             '{track: "internal", releases: [{versionCodes: [$code], status: "completed", releaseNotes: [{language: "ja-JP", text: $note}]}]}')
-          curl -sS --fail-with-body -X PUT \
+          STATUS=$(curl -sS -o "$RUNNER_TEMP/play-track.json" -w '%{http_code}' -X PUT \
             -H "Authorization: Bearer $PLAY_ACCESS_TOKEN" \
             -H "Content-Type: application/json" -d "$BODY" \
-            "$PLAY_API/edits/$EDIT_ID/tracks/internal"
+            "$PLAY_API/edits/$EDIT_ID/tracks/internal")
+          if [[ ! "$STATUS" == 2?? ]]; then
+            echo "Play answered HTTP $STATUS"
+            cat "$RUNNER_TEMP/play-track.json"
+            exit 1
+          fi
       - name: Play, commit the edit
         shell: bash
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          curl -sS --fail-with-body -X POST \
+          STATUS=$(curl -sS -o "$RUNNER_TEMP/play-commit.json" -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $PLAY_ACCESS_TOKEN" \
-            "$PLAY_API/edits/$EDIT_ID:commit"
+            "$PLAY_API/edits/$EDIT_ID:commit")
+          if [[ ! "$STATUS" == 2?? ]]; then
+            echo "Play answered HTTP $STATUS"
+            cat "$RUNNER_TEMP/play-commit.json"
+            exit 1
+          fi
       - name: Remove the keystore
         if: always()
         shell: bash
