@@ -1,0 +1,22 @@
+{
+  "spec": "056",
+  "branch": "koba/056-version-in-settings",
+  "at": "2026-12-19T06:29:47.887Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the settings screen with the new line at the bottom (the operator attaches a screenshot in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

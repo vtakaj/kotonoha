@@ -1,0 +1,25 @@
+{
+  "spec": "056",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-19T06:29:39.661Z",
+  "duration_ms": 8023,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/056-version-in-settings",
+  "head": "451b143723968be3efca8988784cbf86942ae897",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Settings.tsx",
+    "src/appVersion.test.ts",
+    "src/appVersion.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
