@@ -1,7 +1,7 @@
 ---
 id: 057
 title: Home moves to the new day at midnight and when the app comes back on a later day
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/057-dashboard-new-day.md
 irreversible: []
 issues: [224]
