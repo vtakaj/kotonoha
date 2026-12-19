@@ -1,0 +1,28 @@
+{
+  "spec": "054",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-19T00:02:13.242Z",
+  "duration_ms": 8697,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/054-release-runner",
+  "head": "69257ca2ccbce61b79699041aeecd48039ddf7de",
+  "uncommitted": [],
+  "changed_files": [
+    ".github/workflows/release.yml",
+    "src/releaseWorkflow.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  }
+}

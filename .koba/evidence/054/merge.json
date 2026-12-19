@@ -1,0 +1,27 @@
+{
+  "spec": "054",
+  "branch": "koba/054-release-runner",
+  "at": "2026-12-19T00:02:22.134Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  },
+  "human_check": [
+    "none before the merge; the first run is the release of build 6",
+    "and the assistant reports it on that pull request"
+  ],
+  "via": "pull request"
+}

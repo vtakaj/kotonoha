@@ -5,7 +5,7 @@ import { join } from 'path';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const yaml = require('js-yaml') as { load: (text: string) => unknown };
 
-type Step = { uses?: string; run?: string; name?: string };
+type Step = { uses?: string; run?: string; name?: string; env?: Record<string, string> };
 type Job = {
   needs?: string | string[];
   if?: string;
@@ -57,6 +57,8 @@ describe('the release workflow', () => {
       expect(job.if).toContain('workflow_dispatch');
       expect(job.if).toMatch(new RegExp(`needs\\.${firstJobName}\\.outputs\\.[a-z_]+`));
     }
+    expect(iosJob.if).toContain('outputs.ios');
+    expect(androidJob.if).toContain('outputs.android');
     // Each job looks at its own output.
     expect(iosJob.if).not.toEqual(androidJob.if);
   });
@@ -102,5 +104,77 @@ describe('the release workflow', () => {
     for (const line of text.split('\n')) {
       if (line.includes('secrets.')) expect(line).not.toMatch(/echo|printf/);
     }
+    expect(echoFindings(text)).toEqual([]);
+  });
+
+  it('the echo check catches a secret printed through env', () => {
+    const wf = (env: string, run: string) =>
+      [
+        'jobs:',
+        '  j:',
+        '    steps:',
+        '      - name: s',
+        '        env:',
+        `          ${env}`,
+        '        run: |',
+        `          ${run}`,
+      ].join('\n');
+    const secret = 'K: "${{ secrets.K }}"';
+    const token = 'T: "${{ steps.auth.outputs.access_token }}"';
+    expect(echoFindings(wf(secret, 'echo "$K"'))).toHaveLength(1);
+    expect(echoFindings(wf(token, 'echo "$T"'))).toHaveLength(1);
+    expect(echoFindings(wf(secret, 'echo "$K" > /dev/stderr'))).toHaveLength(1);
+    expect(echoFindings(wf(secret, `printf '%s' "$K" > "$RUNNER_TEMP/k"`))).toEqual([]);
+  });
+
+  it('the iOS job uses Xcode 27.2', () => {
+    const ios = iosJob as Job & { 'runs-on'?: string };
+    expect(ios['runs-on']).toBe('xcode-27');
+    const at = ios.steps.findIndex((s) => /xcode-select -s \/Applications\/Xcode_27\.2\.app/.test(s.run ?? ''));
+    const installAt = ios.steps.findIndex((s) => /npm ci/.test(s.run ?? ''));
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(installAt).toBeGreaterThan(at);
+    const step = ios.steps[at] as Step & { 'continue-on-error'?: unknown };
+    expect(step.run).not.toMatch(/\|\|\s*true/);
+    expect(step['continue-on-error']).toBeUndefined();
+  });
+
+  it('the changes job reads the commit before the push through env', () => {
+    const steps = jobs[firstJobName].steps as (Step & { env?: Record<string, string> })[];
+    for (const s of steps) expect(s.run ?? '').not.toContain('github.event.before');
+    const step = steps.find((s) =>
+      Object.values(s.env ?? {}).some((v) => String(v).includes('github.event.before')),
+    );
+    expect(step).toBeDefined();
+    const key = Object.keys(step?.env ?? {}).find((k) =>
+      String(step?.env?.[k]).includes('github.event.before'),
+    ) as string;
+    const run = step?.run ?? '';
+    const ref = '\\$\\{?' + key + '\\}?';
+    expect(run).toMatch(new RegExp(`git fetch[^\\n]*${ref}`));
+    expect(run).toMatch(/git show "?\$\{?[A-Za-z_]+\}?:app\.json/);
+    expect(run).toContain('HEAD^');
+    expect(run).toContain('0000000000000000000000000000000000000000');
   });
 });
+
+// Lines of a `run` that print a variable set from a secret or the access token, unless redirected to a safe path.
+function echoFindings(workflowText: string): string[] {
+  type EnvStep = { run?: string; env?: Record<string, unknown> };
+  const wf = yaml.load(workflowText) as { jobs: Record<string, { steps: EnvStep[] }> };
+  const found: string[] = [];
+  for (const job of Object.values(wf.jobs)) {
+    for (const step of job.steps) {
+      const names = Object.entries(step.env ?? {})
+        .filter(([, v]) => /secrets\.|steps\.[\w-]+\.outputs\.access_token/.test(String(v)))
+        .map(([k]) => k);
+      for (const line of (step.run ?? '').split('\n')) {
+        if (!/\b(echo|printf)\b/.test(line)) continue;
+        if (!names.some((n) => new RegExp(`\\$\\{?${n}\\b`).test(line))) continue;
+        if (/>>?\s*["']?\$\{?(RUNNER_TEMP|GITHUB_OUTPUT|GITHUB_ENV)\b/.test(line)) continue;
+        found.push(line.trim());
+      }
+    }
+  }
+  return found;
+}
