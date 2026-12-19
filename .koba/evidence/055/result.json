@@ -1,0 +1,30 @@
+{
+  "spec": "055",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-19T05:12:51.277Z",
+  "duration_ms": 7997,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/055-release-followups",
+  "head": "31249843e55aeada27cbd24f44ff16a9d4ab16d4",
+  "uncommitted": [],
+  "changed_files": [
+    ".github/workflows/release.yml",
+    "docs/release-android.ja.md",
+    "docs/release-android.md",
+    "src/releaseWorkflow.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": ".github/workflows/release.yml",
+        "rule": ".github/**"
+      }
+    ]
+  }
+}

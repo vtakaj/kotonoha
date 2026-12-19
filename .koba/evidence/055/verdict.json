@@ -1,0 +1,1 @@
+{ "spec": "055", "verdict": "pass", "head": "31249843e55aeada27cbd24f44ff16a9d4ab16d4", "at": "2026-12-19T05:15:00Z", "follow_ups": ["In `src/releaseWorkflow.test.ts`, \"each Play call prints the error body and fails\" (AC-4) should check that the `echo` and `cat` sit inside the branch that runs when the status is not 2xx, not only somewhere before the first `exit 1`."] }
