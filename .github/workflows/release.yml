@@ -35,9 +35,16 @@ jobs:
         id: compare
         if: github.event_name == 'push'
         shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
+          # Compare with the commit before the push, so a push of several commits is seen whole.
+          # Fall back to HEAD^ when there is no such commit (a new branch) or it cannot be fetched.
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git fetch --depth=1 origin "$BEFORE"; then
+            BEFORE="HEAD^"
+          fi
           read_value() {
-            git show "HEAD^:app.json" | node -e "
+            git show "$BEFORE:app.json" | node -e "
               const app = JSON.parse(require('fs').readFileSync(0, 'utf8'));
               console.log($1);
             "
@@ -60,7 +67,7 @@ jobs:
     name: iOS to TestFlight
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.ios == 'true'
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 60
     environment: release
     steps:
@@ -69,6 +76,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Select Xcode 27.2
+        shell: bash
+        run: |
+          # 27.2 is pinned: the image default is 27.1, and 27.3 is a release candidate that App Store Connect rejects.
+          test -d /Applications/Xcode_27.2.app
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
       - name: Install packages
         run: npm ci
       - name: Generate the iOS project
