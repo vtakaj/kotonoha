@@ -1,0 +1,22 @@
+{
+  "spec": "064",
+  "branch": "koba/064-scenes",
+  "at": "2026-12-20T03:16:16.041Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at home on a build after the merge and compares the scene row with design/home-first-words.html (the row marked 案)",
+    "and checks that the grouping of the 32 patterns into scenes reads right"
+  ],
+  "via": "pull request"
+}
