@@ -1,0 +1,24 @@
+{
+  "spec": "069",
+  "branch": "koba/069-old-test-followups",
+  "at": "2026-12-20T04:31:55.488Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}
