@@ -1,7 +1,7 @@
 ---
 id: 069
 title: Older test follow-ups — an explicit version 5 database, an attempt on a pattern, named rows, every icon path, the exact transparent choice, and the old name in any case
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/069-old-test-followups.md
 irreversible: []
 issues: [174, 181, 183, 185, 193]
