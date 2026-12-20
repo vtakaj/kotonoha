@@ -6,7 +6,6 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
-import { CHUNK_SET } from './phraseSets/chunkSet';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
@@ -233,14 +232,6 @@ export default function App() {
   // Decided once here, so results saved during practice do not reshuffle the phrases.
   const onPhrases = phrases.filter((p) => !offIds.has(p.id));
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
-
-  // The pattern of each phrase of the chunk set, which phrase practice uses to find the first words.
-  const firstPatterns = Object.fromEntries(
-    chunkEntries.flatMap((e) => {
-      const chunk = CHUNK_SET.chunks.find((c) => c.id === e.chunkId);
-      return chunk ? [[e.phrase.id, chunk.pattern]] : [];
-    }),
-  );
 
   const startPractice = () => {
     setSelection(selectPractice(onPhrases, attempts));
@@ -773,7 +764,7 @@ export default function App() {
         </View>
       )}
       {practising ? (
-        <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} firstPatterns={firstPatterns} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           {loaded ? (

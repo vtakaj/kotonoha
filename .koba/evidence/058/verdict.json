@@ -1,0 +1,10 @@
+{
+  "spec": "058",
+  "verdict": "pass",
+  "head": "ad1d90b81f01e957f0de4205137ce26048e6f954",
+  "at": "2026-12-20T01:16:06Z",
+  "follow_ups": [
+    "AC-8: in `src/App.test.tsx` \"a practice started before the stored delay is read uses 7000\", assert `toHaveLength(1)` on `answer-word-fresh` at 7000 ms instead of `length > 0`, the same way AC-7's test does.",
+    "AC-4: add the もう一度流す (replay) case to `src/Practice.test.tsx` \"every showing starts on the card with nothing shown\", so that the test the spec names covers everything the criterion lists."
+  ]
+}
