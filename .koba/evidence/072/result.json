@@ -1,0 +1,25 @@
+{
+  "spec": "072",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T06:11:57.969Z",
+  "duration_ms": 11879,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/072-almost-review",
+  "head": "2a2fcb353f87639ec132c1a15f6ca27b1301a691",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
