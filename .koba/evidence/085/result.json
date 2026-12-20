@@ -1,0 +1,25 @@
+{
+  "spec": "085",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T15:29:06.074Z",
+  "duration_ms": 12941,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/085-footer-and-calendar",
+  "head": "b0d4fd03c844ccfd75ab4cc4981ebd78d4f80853",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
