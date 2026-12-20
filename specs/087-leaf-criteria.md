@@ -1,7 +1,7 @@
 ---
 id: 087
 title: Home says under each leaf count when a phrase is 言えた, もうちょい or まだ, and a ？ opens the rules
-status: done                 # draft / approved / done (only a human can set approved)
+status: approved             # draft / approved / done (only a human can set approved)
 work_item: work-items/087-leaf-criteria.md
 irreversible: []
 issues: [342]
