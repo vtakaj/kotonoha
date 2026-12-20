@@ -1,7 +1,7 @@
 ---
 id: 060
 title: Home shows the phrase said most recently, in words — 「昨日言えた」 and the phrase
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/060-last-said.md
 irreversible: []
 issues: [252]
