@@ -45,9 +45,13 @@ Someone who wants to feel "get the first words out fast" can take a short challe
 | AC-8 | With the chunk set on, home shows `challenge-entry` (role button, label 「3秒チャレンジ」, 「3秒で言える？」) before `dash-leaves`, checked in both layouts: with no `ok` attempt it comes right after `today-card`, and after a phrase was said it comes right after `last-said`; pressing it opens the challenge with 「残り 5」; closing brings home back | `src/App.test.tsx`: "home has the 3-second challenge" |
 | AC-9 | With the chunk set off there is no `challenge-entry` | `src/App.test.tsx`: "no challenge without the chunk set" |
 | AC-10 | The looks: the entry and the card in `palette.sticker4`; the bar in `palette.accent`; `challenge-first` heavy at 36; every text of the entry and the screen has a palette colour and the typeface; buttons at least 44 high | `src/Challenge.test.tsx`: "the look of the challenge"; `src/App.test.tsx`: "the look of the entry" |
-| AC-11 | Existing tests are not changed | `git diff --numstat origin/main...HEAD -- src/App.test.tsx src/practiceSelection.test.ts` shows 0 deleted lines |
+| AC-11 | Existing tests are not changed, except the one line named below | `git diff --numstat origin/main...HEAD -- src/practiceSelection.test.ts` shows 0 deleted lines; `git diff --numstat origin/main...HEAD -- src/App.test.tsx` shows 1 deleted line, the one of "the row sits under today's card" named below |
 | AC-12 | Nothing else changes | `git diff --name-only origin/main...HEAD` prints only `src/Challenge.tsx`, `src/Challenge.test.tsx`, `src/practiceSelection.ts`, `src/practiceSelection.test.ts`, `src/App.tsx`, `src/App.test.tsx`, `specs/061-three-second-challenge.md`, `work-items/061-three-second-challenge.md`, and files under `.koba/evidence/061/` |
 | AC-13 | The checks pass | `.koba/verify.sh` passes |
+
+## Existing tests this spec changes
+
+- `src/App.test.tsx` "the row sits under today's card" (spec 060): its line `expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('last-said') + 1);` asserts that the leaf counts come right after the row, and the entry now sits between them. That one line is replaced by `expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);` and `expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('challenge-entry') + 1);`. The rest of the test, including the part with the chunk set off (no entry there), stays as it is.
 
 ## Decisions for a human
 
