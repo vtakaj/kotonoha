@@ -13,6 +13,12 @@ In the owner's words:
 
 When a work item or a spec has to choose, it chooses by these two, in this order.
 
+Principles of practice (2026-12-20, issue #355). When a feature is added, it is also judged by these:
+
+- Does it take time away from output? Is it practice of saying chunks aloud?
+- Writing sentences from scratch is not the main practice. It is used only a little, to repair what could not be said
+- 言えた (said) is not graduation; it means "I can say it now"
+
 ## The owner's statement
 
 Stated by the owner in Japanese. These are the source; the table below only splits them.
@@ -79,6 +85,8 @@ On the cloud and user accounts (issue #202, 2026-12-18):
 
 (In short: the owner wants each user's learning progress in the cloud, which needs sign-in and sign-up; the owner also wants to share and sell phrase collections, which needs a compliance check of the phrases.) In the same issue the owner answered the assistant's questions: only the operator sells phrase collections, users do not sell to each other; the order is the one the assistant recommended: first accounts and syncing learning progress, then free sharing, then selling. The owner named Cloudflare as the place to serve phrase collections from.
 
+On the research and the discussion of 2026-12-20 (issues #345, #349, #350, #351, #355). The owner looked into how Japanese speakers automate English and what writing sentences does (summary in [docs/research](research/2026-12-20-speaking-automatization.md)) and set this direction: a phrase said comes again at longer intervals and goes back to もうちょい when it is missed (#345); practice that changes one slot of a chunk at a time (subject, object, tense and so on) becomes part of the main practice (#350); the Japanese prompt fades out, with practice that answers a conversation or describes a situation in English only, to move from passive to active English (#349); the research summary is kept as a reference the requirements can point to (#351).
+
 ## Requirements
 
 "Version" says where a requirement belongs: 1.0 by the owner's decision (issue #54); 2.0 is the assistant's proposal for everything that needs users or a backend.
@@ -110,6 +118,10 @@ On the cloud and user accounts (issue #202, 2026-12-18):
 | R-23 | Chunk sets ship with the app, so I practise patterns without registering them myself | 1.0 (proposal) | Not started |
 | R-24 | My learning progress is kept in the cloud | 2.0 (proposal) | Not started |
 | R-25 | Phrases that are shared or sold go through a compliance check | 2.0 (proposal) | Not started |
+| R-26 | A phrase said comes again at longer intervals (3 → 7 → 14 → 30 days) and goes back to もうちょい when it is missed (#345) | 1.0 (proposal) | Specified ([spec 083](../specs/083-spaced-said.md)); implementation in PR #353 |
+| R-27 | Slot substitution: say a chunk with one slot changed at a time (subject, object, tense and so on), as part of the main practice (#350) | After 1.0 (proposal) | Not started |
+| R-28 | The Japanese prompt fades out: practice answering a conversation and describing a situation in English only (#349) | After 1.0 (proposal) | Not started |
+| R-29 | Keep the research summary as a reference the requirements can point to (#351) | — | Done: [docs/research](research/2026-12-20-speaking-automatization.md) (PR #352) |
 
 ## Version 1.0
 
