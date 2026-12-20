@@ -1,0 +1,23 @@
+{
+  "spec": "084",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T14:48:58.781Z",
+  "duration_ms": 12313,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/084-due-tests",
+  "head": "abb2c7f667c8d7c3944e09bdac5bd4c6464e9f45",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/practiceSelection.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

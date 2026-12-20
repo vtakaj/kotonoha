@@ -1,0 +1,1 @@
+{ "spec": "084", "verdict": "pass", "head": "abb2c7f667c8d7c3944e09bdac5bd4c6464e9f45", "at": "2026-12-20T14:51:00Z", "follow_ups": ["`src/App.test.tsx`, test \"練習する puts a turned phrase not due yet after one that is due\": move `spy.mockRestore()` into a `finally` (or an `afterEach`) so a failing assertion does not leave the `openDatabase` spy active for later tests."] }
