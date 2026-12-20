@@ -8,6 +8,7 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
 import { leafState } from './leafState';
+import { LeafRulesButton, LeafRulesSheet } from './LeafRules';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
@@ -80,6 +81,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // The tab of the footer that is shown; the phrase sets open over it and give it back.
   const [tab, setTab] = useState<'home' | 'calendar'>('home');
+  // The sheet of the rules of the leaves (spec 087), over home.
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [delaySaveFailed, setDelaySaveFailed] = useState(false);
   // The value known to be in the database; a failed save shows this one again.
   const storedDelay = useRef(DEFAULT_DELAY_MS);
@@ -513,6 +516,10 @@ export default function App() {
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
+      if (rulesOpen) {
+        setRulesOpen(false);
+        return true;
+      }
       if (sheet) {
         if (askingDelete) setAskingDelete(false);
         else setSheet(null);
@@ -562,7 +569,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, tab]);
+  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, tab]);
 
   const countLines = (
     <>
@@ -889,6 +896,7 @@ export default function App() {
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
               scenes={sceneChips}
               onScene={startScenePractice}
+              onRules={() => setRulesOpen(true)}
             />
           ) : (
             <View style={styles.list} />
@@ -912,6 +920,7 @@ export default function App() {
           }}
         />
       )}
+      {rulesOpen && !practising && !challenge && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
       <StatusBar style="dark" />
     </View>
   );
@@ -934,6 +943,7 @@ function Dashboard({
   onChallenge,
   scenes,
   onScene,
+  onRules,
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
@@ -944,13 +954,14 @@ function Dashboard({
   onChallenge?: () => void;
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
+  onRules: () => void;
 }) {
   const { leaves, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
   const columns = [
-    { name: '言えた', state: 'turned' as const, count: leaves.said, id: 'dash-said' },
-    { name: 'もうちょい', state: 'turning' as const, count: leaves.almost, id: 'dash-almost' },
-    { name: 'まだ', state: 'pale' as const, count: leaves.notYet, id: 'dash-not-yet' },
+    { name: '言えた', state: 'turned' as const, count: leaves.said, id: 'dash-said', criterion: '2日以上つづけて' },
+    { name: 'もうちょい', state: 'turning' as const, count: leaves.almost, id: 'dash-almost', criterion: '1日だけ／やり直し' },
+    { name: 'まだ', state: 'pale' as const, count: leaves.notYet, id: 'dash-not-yet', criterion: 'はじめて／言えず' },
   ];
   const segments = [
     { id: 'bar-said', count: leaves.said, color: palette.leafTurned },
@@ -1070,6 +1081,9 @@ function Dashboard({
               <Text testID={c.id} style={dash.count}>
                 {String(c.count)}
               </Text>
+              <Text testID={`${c.id}-criterion`} style={dash.criterion}>
+                {c.criterion}
+              </Text>
               {c.state === 'turning' && onAlmost ? (
                 <Pressable
                   testID="almost-review"
@@ -1092,6 +1106,7 @@ function Dashboard({
               <View key={s.id} testID={s.id} style={{ flex: s.count, backgroundColor: s.color }} />
             ))}
         </View>
+        <LeafRulesButton onPress={onRules} />
       </View>
     </ScrollView>
   );
@@ -1367,6 +1382,7 @@ const dash = StyleSheet.create({
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   name: { ...type.heavy, fontSize: 14 },
   count: { ...type.heavy, fontSize: 30 },
+  criterion: { ...type.soft, fontSize: 11 },
   gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
   review: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44 },
   reviewText: { ...type.heavy, fontSize: 14, color: palette.textSoft },
