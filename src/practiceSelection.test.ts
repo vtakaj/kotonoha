@@ -227,3 +227,37 @@ test('the patterns of a practice', () => {
   expect(byPattern.map((e) => e.chunkId)).not.toEqual(base.map((e) => e.chunkId));
   expect(selectPatterns(byPattern, [...attempts].reverse())).toEqual(expected);
 });
+
+// ---- Spec 061: the phrases of the 3-second challenge ----
+
+const { selectChallenge } = require('./practiceSelection') as typeof import('./practiceSelection');
+
+test('the phrases of the challenge', () => {
+  const chunks = CHUNK_SET.chunks;
+  const idOf = (c: number, i: number) => `c${c}-${i}`;
+  const entriesFor = (cs: number[]) =>
+    cs.flatMap((c) => [0, 1].map((i) => ({ chunkId: chunks[c].id, phrase: phrase(idOf(c, i), registered(c * 2 + i)) })));
+  const turnedPhrase = (id: string) => [attempt(id, 'ok', day(1)), attempt(id, 'ok', day(2))];
+  const summary = (list: ReturnType<typeof selectChallenge>) => list.map((x) => x.phrase.id);
+  const seven = [0, 1, 2, 3, 4, 5, 6];
+
+  // Chunk 2 (index 1) is turned in both phrases: it goes after the rest, and the first five chunks left are taken.
+  const skipSecond = selectChallenge(entriesFor(seven), [...turnedPhrase(idOf(1, 0)), ...turnedPhrase(idOf(1, 1))]);
+  expect(summary(skipSecond)).toEqual([idOf(0, 0), idOf(2, 0), idOf(3, 0), idOf(4, 0), idOf(5, 0)]);
+  expect(skipSecond.map((x) => x.pattern)).toEqual([0, 2, 3, 4, 5].map((c) => chunks[c].pattern));
+
+  // Chunk 1 with its first phrase turned and its second not gives the second.
+  const second = selectChallenge(entriesFor(seven), turnedPhrase(idOf(0, 0)));
+  expect(summary(second)).toEqual([idOf(0, 1), idOf(1, 0), idOf(2, 0), idOf(3, 0), idOf(4, 0)]);
+  expect(second[0].pattern).toBe(chunks[0].pattern);
+
+  // Everything turned: the order of the entries, one phrase per chunk.
+  const all = seven.flatMap((c) => [0, 1].flatMap((i) => turnedPhrase(idOf(c, i))));
+  const turnedAll = selectChallenge(entriesFor(seven), all);
+  expect(summary(turnedAll)).toEqual([0, 1, 2, 3, 4].map((c) => idOf(c, 0)));
+  expect(turnedAll.map((x) => x.pattern)).toEqual([0, 1, 2, 3, 4].map((c) => chunks[c].pattern));
+
+  // Few chunks, few phrases; none, none.
+  expect(summary(selectChallenge(entriesFor([0, 1]), []))).toEqual([idOf(0, 0), idOf(1, 0)]);
+  expect(selectChallenge([], [])).toEqual([]);
+});

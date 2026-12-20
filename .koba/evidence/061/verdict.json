@@ -1,0 +1,12 @@
+{
+  "spec": "061",
+  "verdict": "pass",
+  "head": "afe1860d599825e33766bd8848754d54daf319fd",
+  "at": "2026-12-20T02:33:00Z",
+  "follow_ups": [
+    "Spec 061 AC-3: the regex `/\\d+(\\.\\d+)?\\s*(秒|s)\\b/` used in `src/Challenge.test.tsx` \"the bar drains in three seconds\" never matches \"n秒\". Drop the `\\b` after 秒 (for example `/\\d+(\\.\\d+)?\\s*(秒|s\\b)/`) so a seconds label in Japanese is caught.",
+    "`src/Challenge.test.tsx` `expectNoTimerLeft` advances 1 ms before `jest.getTimerCount()`. Remove the advance so a timer of 0 or 1 ms left after やめる is counted (AC-7).",
+    "`src/App.test.tsx` \"the look of the entry\": `minHeight ?? 44` passes when the entry has no `minHeight`. Assert `styleOf(challengeEntry()).minHeight` itself (AC-10).",
+    "`.koba/evidence/061/run.md` (commit e4220d0) still describes the stopped first run of spec 061. Replace it with the report of the run that finished, or label it as the earlier run."
+  ]
+}

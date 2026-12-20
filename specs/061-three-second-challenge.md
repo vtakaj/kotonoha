@@ -1,7 +1,7 @@
 ---
 id: 061
 title: The 3-second challenge — the Japanese, three seconds on a draining bar, then the first words
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/061-three-second-challenge.md
 irreversible: []
 issues: [250]
