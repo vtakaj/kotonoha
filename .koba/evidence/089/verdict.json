@@ -1,0 +1,1 @@
+{ "spec": "089", "verdict": "pass", "head": "5a7e06c93e15413fde6ec154c690002927f7b00d", "at": "2026-12-20T22:22:59Z", "follow_ups": ["In `src/App.test.tsx`, \"the look of the scenes\" checks the place to press as a sum (`minHeight + 2 × hitSlop.top >= 44`). It could assert `minHeight` 38 and `hitSlop` `toEqual({top:3,bottom:3})` exactly, as \"the look of 復習する\" does."] }

@@ -21,8 +21,9 @@ test('the all-season palette', () => {
     sticker4: '#A9D4FF',
     sticker5: '#C9B8FF',
     pattern: '#4B22B0',
+    flat: '#E6E9F0',
   });
-  expect(Object.keys(palettes.allSeason)).toHaveLength(19);
+  expect(Object.keys(palettes.allSeason)).toHaveLength(20);
   expect(palette).toBe(palettes.allSeason);
 });
 

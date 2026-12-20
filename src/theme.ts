@@ -22,6 +22,8 @@ export const palettes = {
     sticker4: '#A9D4FF',
     sticker5: '#C9B8FF',
     pattern: '#4B22B0',
+    // What is only shown, not pressed: a little darker than the ground.
+    flat: '#E6E9F0',
   },
 };
 
