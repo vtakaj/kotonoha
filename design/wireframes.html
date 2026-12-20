@@ -50,7 +50,7 @@
 </head>
 <body>
 <h1>Hitokotome — 現状のワイヤーフレーム（全画面と遷移）</h1>
-<p class="lead">#297。main（仕様071まで）の <code>src/App.tsx</code> と各画面のコンポーネントから起こした、いまのアプリの姿。見た目の提案ではなく、画面の構成と行き来を把握するための図。文言はソースのまま。配色・寸法は正確ではない（見た目は <code>kit.css</code> と各モックを参照）。</p>
+<p class="lead">#297。main（仕様082まで）の <code>src/App.tsx</code> と各画面のコンポーネントから起こした、いまのアプリの姿。見た目の提案ではなく、画面の構成と行き来を把握するための図。文言はソースのまま。配色・寸法は正確ではない（見た目は <code>kit.css</code> と各モックを参照）。</p>
 <p class="legend"><span>■ 濃いボタン＝primary</span><span>■ 薄いボタン＝secondary</span><span>□ 枠だけ＝outline</span><span style="color:var(--cond)">┅ 点線＝条件つきで出る</span></p>
 
 <h2>1. 画面の行き来</h2>
@@ -130,7 +130,7 @@
     <text x="1022" y="215">集を消す</text>
     <text x="540" y="175">戻る</text>
   </g>
-  <text x="20" y="630" fill="#777" font-size="11">戻る矢印・閉じる・やめる（練習・チャレンジの途中）は1つ前の画面へ（矢印は省略）。まとめて足すを閉じると、フレーズを足すではなくその下の画面（中身）に戻る。</text>
+  <text x="20" y="630" fill="#777" font-size="11">戻る矢印・閉じる・やめる（練習・チャレンジの途中）・Android の戻る（3秒チャレンジを含む）は1つ前の画面へ（矢印は省略）。まとめて足すを閉じるとフレーズを足すに戻る（登録に成功したときだけ中身）。</text>
 </svg>
 
 <h2>2. ホームと練習</h2>
@@ -146,7 +146,7 @@
   <div class="box cond"><span class="soft">今日言えた</span><br><b>I couldn't make it to…</b><div class="cond-note">言えたフレーズがあるとき（今日／昨日／N日前）</div></div>
   <div class="box cond row"><span><b>3秒で言える？</b><br><span class="soft">日本語を見て、出だしをすぐ口に</span></span><span style="flex:0">›</span></div>
   <div class="cond"><b>場面からえらぶ</b><div class="chips"><span class="chip">会議で 7</span><span class="chip">進み具合を伝える 11</span><span class="chip">考えを…</span></div><div class="cond-note">場面に型があるとき。横にスクロール</div></div>
-  <div class="box"><div class="row"><span>🍃言えた<br><b class="big">0</b></span><span>🍃もうちょい<br><b class="big">1</b></span><span>🍃まだ<br><b class="big">93</b></span></div><div class="bar"></div><div class="cond-note">「今週 +N」は言えたの下。#298 で「復習する ›」をもうちょいの下に追加予定</div></div>
+  <div class="box"><div class="row"><span>🍃言えた<br><b class="big">0</b></span><span>🍃もうちょい<br><b class="big">1</b><br><span class="soft cond">復習する ›</span></span><span>🍃まだ<br><b class="big">93</b></span></div><div class="bar"></div><div class="cond-note">「今週 +N」は言えたの下。「復習する ›」はもうちょいが1つ以上あるときだけ、もうちょいの数の下に出る（押すともうちょいのフレーズだけ練習）</div></div>
   <div class="row"><div class="box">今日<br><b>1</b> 回練習<br><span class="soft">言えた N回</span></div><div class="box">続けて<br><b>1</b> 日<br><span class="soft">いちばん長く N日</span></div></div>
   <div class="box">4週間のカレンダー（7×4、今日は太枠）<br><span class="soft">月 火 水 木 金 土 日</span></div>
   <div class="box cond">N / M の型が言えた<div class="bar"></div><div class="btn secondary">型の練習</div></div>
@@ -183,14 +183,15 @@
     <div class="row"><span></span><div class="btn outline" style="flex:0 0 96px">↻ もう一度</div></div>
     <div class="big" style="text-align:center;margin:18px 0">はじめまして</div>
     <div class="bar" style="background:linear-gradient(90deg,#888 40%,#fff 40%)"></div>
+    <div class="soft cond" style="text-align:center">3秒に短縮</div>
     <div class="soft" style="text-align:center">（英語は隠れている）</div>
   </div>
-  <div class="cond-note">型のチップは型の練習のときだけ。時間のバーは設定の秒数（既定7秒）で減る</div>
+  <div class="cond-note">型のチップは型の練習のときだけ。時間のバーは設定の秒数（既定7秒）で減る。言えた回数が増えたフレーズは短くなり（2〜3回→5秒、4〜5回→3秒、6回以上→2秒。設定のほうが短ければ設定のまま）、バーの下に「N秒に短縮」が出る。答えのカードをタップすると、待たずに答えがそろう</div>
   <div class="spacer"></div>
   <div class="row"><div class="btn secondary off">言えなかった</div><div class="btn primary off">言えた</div></div>
 </div></div>
 
-<div class="screen"><div class="id">P3. 単語が流れる → 答えがそろう</div><div class="from">秒数が過ぎると 240ms ごとに1語</div>
+<div class="screen"><div class="id">P3. 単語が流れる → 答えがそろう</div><div class="from">秒数が過ぎる（またはカードをタップ）と 240ms ごとに1語</div>
 <div class="phone">
   <div class="row"><span class="chip">残り 10</span><span></span><div class="btn outline" style="flex:0 0 90px">🚪 やめる</div></div>
   <div class="box" style="min-height:200px">
@@ -200,7 +201,7 @@
     <div class="soft" style="text-align:center">新しい語は灰色。型の語は色つき</div>
   </div>
   <div class="btn outline cond" style="align-self:center;width:110px">🔈 聞く</div>
-  <div class="cond-note">そろったら「聞く」が出て、印のボタンが押せる。もう一度で最初から流し直す</div>
+  <div class="cond-note">そろったら「聞く」が出て、印のボタンが押せる。そろったあとのカードのタップは何もしない。もう一度で最初から流し直す</div>
   <div class="spacer"></div>
   <div class="row"><div class="btn secondary">言えなかった</div><div class="btn primary">言えた</div></div>
 </div></div>
@@ -215,6 +216,32 @@
   <div class="cond-note">言えた→次へ。言えなかった→後ろに回す（最大3回）</div>
 </div></div>
 
+<div class="screen"><div class="id">P3a. ひと言目だけ（印の前）</div><div class="from">設定「判定するところ」が「ひと言目だけ」のとき</div>
+<div class="phone">
+  <div class="row"><span class="chip">残り 10</span><span></span><div class="btn outline" style="flex:0 0 90px">🚪 やめる</div></div>
+  <div class="box" style="min-height:200px">
+    <div class="row"><span></span><div class="btn outline" style="flex:0 0 96px">↻ もう一度</div></div>
+    <div class="big" style="text-align:center;margin:18px 0">はじめまして</div>
+    <div class="big" style="text-align:center">Nice to meet <span class="soft">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+    <div class="soft" style="text-align:center">出だしの数語だけ流れ、あとの語は隠れたまま</div>
+  </div>
+  <div class="cond-note">出だし＝型の練習は型の先頭の固定語、それ以外は先頭3語（3語以内にカンマで終わる語があればそこまで）。出だしがそろうと印が押せる。「聞く」はまだない。カードのタップで出だしがすぐそろう</div>
+  <div class="spacer"></div>
+  <div class="row"><div class="btn secondary">言えなかった</div><div class="btn primary">言えた</div></div>
+</div></div>
+
+<div class="screen"><div class="id">P3b. ひと言目だけ（印のあと）</div><div class="from">印を保存できたあと、1.5秒</div>
+<div class="phone">
+  <div class="row"><span class="chip">残り 10</span><span></span><div class="btn outline" style="flex:0 0 90px">🚪 やめる</div></div>
+  <div class="box" style="min-height:200px">
+    <div class="big" style="text-align:center;margin:18px 0">はじめまして</div>
+    <div class="big" style="text-align:center">Nice to meet you</div>
+  </div>
+  <div class="btn outline" style="align-self:center;width:110px">🔈 聞く</div>
+  <div class="cond-note">全文が1.5秒出てから次のフレーズへ（言えなかったは後ろに回す）。印のボタンは消える。保存に失敗したときは P4（出だしのまま）で、「もう一度」が成功すると全文を1.5秒出す</div>
+  <div class="spacer"></div>
+</div></div>
+
 <div class="screen"><div class="id">P5. 練習の終わり</div><div class="from">最後のフレーズのあと</div>
 <div class="phone">
   <div class="cond"><b>今日、言えた</b>
@@ -225,7 +252,7 @@
   <div class="btn primary">ホームに戻る</div>
 </div></div>
 
-<div class="screen"><div class="id">C1. 3秒チャレンジ（待ち）</div><div class="from">ホームの「3秒で言える？」。記録はしない</div>
+<div class="screen"><div class="id">C1. 3秒チャレンジ（待ち）</div><div class="from">ホームの「3秒で言える？」。記録はしない。Android の戻るでホームへ</div>
 <div class="phone">
   <div class="row"><span class="chip">残り 5</span><span></span><div class="btn outline" style="flex:0 0 90px">🚪 やめる</div></div>
   <div style="text-align:center"><b>3秒で、出だしを言ってみよう</b></div>
@@ -262,6 +289,11 @@
   <b>答えが出るまでの時間</b>
   <div class="box row"><span class="chip">3秒</span><span class="chip">5秒</span><span class="chip on">7秒</span><span class="chip">9秒</span></div>
   <div class="soft">日本語が出てから、英語が流れはじめるまで。</div>
+  <div class="soft">言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。</div>
+  <div class="soft cond">保存できませんでした<div class="cond-note">保存に失敗したとき（選択は戻る）</div></div>
+  <b>判定するところ</b>
+  <div class="box row"><span class="chip on">文ぜんぶ</span><span class="chip">ひと言目だけ</span></div>
+  <div class="soft">ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</div>
   <div class="soft cond">保存できませんでした<div class="cond-note">保存に失敗したとき（選択は戻る）</div></div>
   <div class="spacer"></div>
   <div class="soft" style="text-align:center">バージョン（ビルド番号）</div>
@@ -290,8 +322,9 @@
 <div class="phone">
   <div class="hdr"><span class="ic">←</span><span class="t">会議のひとこと</span><span style="width:26px"></span></div>
   <div class="chips"><span class="chip">ビジネス</span><span class="chip">会議</span></div>
-  <div class="box row"><span style="flex:0">🍃</span><span><b>Nice to meet you</b><br><span class="soft">はじめまして</span></span><span class="soft" style="flex:0">2回</span></div>
-  <div class="box row"><span style="flex:0">🍃</span><span><b>…</b><br><span class="soft">…</span></span></div>
+  <div class="box row"><span style="flex:0">🍃</span><span><b>はじめまして</b><br><span class="soft">タップで答え</span></span><span class="soft" style="flex:0">2回</span></div>
+  <div class="box row"><span style="flex:0">🍃</span><span><b>ありがとう</b><br><span class="soft">Thank you</span></span></div>
+  <div class="cond-note">カードの文をタップするとそのカードだけ答え（英語）が出る（2枚目）。もう一度タップで隠れる。答えがあった場所は空けたままで、カードの高さは変わらない。開くたびに全部隠れた状態から</div>
   <div class="spacer"></div>
   <div class="soft">アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</div>
 </div></div>
@@ -300,8 +333,8 @@
 <div class="phone">
   <div class="hdr"><span class="ic">←</span><span class="t">自分のフレーズ</span><span class="ic cond">✎</span></div>
   <div class="cond-note">右上の鉛筆は自分でつくった集だけ（シートを開く）</div>
-  <div class="box row"><span style="flex:0">🍃</span><span><b>Good morning</b><br><span class="soft">おはよう</span></span><span style="flex:0">✎</span></div>
-  <div class="box row"><span style="flex:0">🍃</span><span><b>Thank you</b><br><span class="soft">ありがとう</span></span><span style="flex:0">✎</span></div>
+  <div class="box row"><span style="flex:0">🍃</span><span><b>おはよう</b><br><span class="soft">タップで答え</span></span><span style="flex:0">✎</span></div>
+  <div class="box row"><span style="flex:0">🍃</span><span><b>ありがとう</b><br><span class="soft">タップで答え</span></span><span style="flex:0">✎</span></div>
   <div class="soft cond">最初の1枚から。<div class="cond-note">1つもないとき</div></div>
   <div class="spacer"></div>
   <div class="btn secondary">＋ フレーズを足す</div>
@@ -320,6 +353,7 @@
       <div class="soft cond" style="text-align:center">このフレーズ集を消す<div class="cond-note">直すときだけ</div></div>
     </div>
   </div>
+  <div class="cond-note">キーボードが出ると、シートはキーボードの上に持ち上がる（全プラットフォーム）</div>
 </div></div>
 
 <div class="screen"><div class="id">SD. 集を消す確認</div><div class="from">このフレーズ集を消す</div>
@@ -333,9 +367,9 @@
   </div>
 </div></div>
 
-<div class="screen"><div class="id">R. フレーズを足す</div><div class="from">中身の「フレーズを足す」</div>
+<div class="screen"><div class="id">R. フレーズを足す</div><div class="from">中身の「フレーズを足す」。まとめて足すを閉じるとここに戻る（入力は残る）</div>
 <div class="phone">
-  <div class="hdr"><span class="t">フレーズを足す</span></div>
+  <div class="hdr"><span class="ic">←</span><span class="t">フレーズを足す</span><span style="width:26px"></span></div>
   <span>母国語</span><div class="input">&nbsp;</div>
   <span>学習中の言語</span><div class="input">&nbsp;</div>
   <div class="btn primary">登録</div>
@@ -348,19 +382,19 @@
 
 <div class="screen"><div class="id">M1. まとめて足す（貼り付け）</div><div class="from">フレーズを足すの「まとめて足す」</div>
 <div class="phone">
-  <div class="hdr"><span class="t">まとめて足す</span></div>
+  <div class="hdr"><span class="ic">←</span><span class="t">まとめて足す</span><span style="width:26px"></span></div>
   <span>日本語と英語を貼り付ける</span>
   <div class="input" style="min-height:160px">&nbsp;</div>
   <div class="btn primary">読み取る</div>
   <div class="soft cond">組を読み取れませんでした<br>組にできなかったもの N件<br>重複していたもの N組</div>
   <div class="spacer"></div>
   <div class="btn outline">閉じる</div>
-  <div class="cond-note">閉じると「フレーズを足す」ではなく中身に戻る</div>
+  <div class="cond-note">← と閉じるは、開いた元の「フレーズを足す」に戻る（何も保存しない）</div>
 </div></div>
 
 <div class="screen"><div class="id">M2. まとめて足す（読み取り結果）</div><div class="from">読み取る（1組以上）</div>
 <div class="phone">
-  <div class="hdr"><span class="t">まとめて足す</span></div>
+  <div class="hdr"><span class="ic">←</span><span class="t">まとめて足す</span><span style="width:26px"></span></div>
   <b>3組を読み取りました</b>
   <div class="box row"><span>おはよう<br><b>Good morning</b></span><div class="btn outline" style="flex:0 0 50px">外す</div></div>
   <div class="box row"><span>ありがとう<br><b>Thank you</b></span><div class="btn outline" style="flex:0 0 50px">外す</div></div>
@@ -372,7 +406,7 @@
 
 <div class="screen"><div class="id">E. フレーズを直す</div><div class="from">中身のカードの鉛筆</div>
 <div class="phone">
-  <div class="hdr"><span class="t">フレーズを直す</span></div>
+  <div class="hdr"><span class="ic">←</span><span class="t">フレーズを直す</span><span style="width:26px"></span></div>
   <span>母国語</span><div class="input" style="color:var(--ink)">おはよう</div>
   <span>学習中の言語</span><div class="input" style="color:var(--ink)">Good morning</div>
   <div class="btn primary">保存</div>
@@ -384,12 +418,15 @@
 
 <div class="screen"><div class="id">E2. フレーズを消す確認</div><div class="from">このフレーズを消す</div>
 <div class="phone">
-  <div class="hdr"><span class="t">フレーズを直す</span></div>
+  <div class="hdr"><span class="ic">←</span><span class="t">フレーズを直す</span><span style="width:26px"></span></div>
   <span>母国語</span><div class="input" style="color:var(--ink)">おはよう</div>
   <span>学習中の言語</span><div class="input" style="color:var(--ink)">Good morning</div>
   <b>このフレーズを消しますか？</b>
   <span class="soft">練習の記録も消えます。元に戻せません。</span>
-  <div class="row"><div class="btn secondary">消す</div><div class="btn primary">消さない</div></div>
+  <div class="soft cond">消せませんでした</div>
+  <div class="btn primary">消さない</div>
+  <div class="btn secondary">消す</div>
+  <div class="cond-note">← は消す確認を閉じて「フレーズを直す」に戻る</div>
 </div></div>
 
 </div>
@@ -398,19 +435,23 @@
 <table>
 <tr><th>から</th><th>操作</th><th>へ</th></tr>
 <tr><td>ホーム</td><td>練習する</td><td>練習（フレーズ）P2</td></tr>
+<tr><td>ホーム</td><td>復習する（もうちょいの下）</td><td>練習（フレーズ）P2（もうちょいのフレーズだけ）</td></tr>
 <tr><td>ホーム</td><td>型の練習／場面のチップ／今日のカード</td><td>練習（型）P1（今日のカードは1つの型だけ）</td></tr>
 <tr><td>ホーム</td><td>3秒で言える？</td><td>3秒チャレンジ C1</td></tr>
 <tr><td>ホーム</td><td>歯車（設定）</td><td>設定</td></tr>
 <tr><td>ホーム</td><td>本のボタン（フレーズ集）</td><td>フレーズ集</td></tr>
 <tr><td>練習 P1</td><td>3秒後に自動</td><td>P2</td></tr>
 <tr><td>練習 P2→P3</td><td>設定の秒数後に自動、240msごとに1語</td><td>答えがそろう</td></tr>
+<tr><td>練習 P2</td><td>答えのカードをタップ</td><td>答えがそろう（P3）</td></tr>
 <tr><td>練習 P3</td><td>言えた／言えなかった</td><td>次のフレーズ（言えなかったは後ろに回す、最大3回）／最後なら P5</td></tr>
+<tr><td>練習 P3a（ひと言目だけ）</td><td>言えた／言えなかった</td><td>P3b（全文を1.5秒）→ 次のフレーズ／最後なら P5</td></tr>
 <tr><td>練習（どこでも）</td><td>やめる</td><td>ホーム（記録を読み直してから）</td></tr>
 <tr><td>練習 P5</td><td>ホームに戻る</td><td>ホーム</td></tr>
 <tr><td>チャレンジ C1</td><td>3秒後に自動</td><td>C2</td></tr>
 <tr><td>チャレンジ C2</td><td>言えた／言えなかった</td><td>次の問題 C1／最後なら C3</td></tr>
-<tr><td>チャレンジ（どこでも）／C3</td><td>やめる／ホームへ</td><td>ホーム</td></tr>
+<tr><td>チャレンジ（どこでも）／C3</td><td>やめる／ホームへ／Android の戻る</td><td>ホーム</td></tr>
 <tr><td>設定</td><td>← 戻る</td><td>ホーム</td></tr>
+<tr><td>設定</td><td>答えが出るまでの時間／判定するところ</td><td>選ぶとすぐ保存（練習には次に始めるときから効く）</td></tr>
 <tr><td>フレーズ集</td><td>← 戻る</td><td>ホーム</td></tr>
 <tr><td>フレーズ集</td><td>カード（〜を開く）／ ›</td><td>中身</td></tr>
 <tr><td>フレーズ集</td><td>フレーズ集をつくる</td><td>シート（つくる）</td></tr>
@@ -421,36 +462,38 @@
 <tr><td>シート（直す）</td><td>保存</td><td>中身</td></tr>
 <tr><td>シート（直す）</td><td>このフレーズ集を消す</td><td>集を消す確認</td></tr>
 <tr><td>集を消す確認</td><td>やめる／消す</td><td>シート／フレーズ集</td></tr>
+<tr><td>中身</td><td>カードの文をタップ</td><td>そのカードの答えを出す／隠す（保存しない）</td></tr>
 <tr><td>中身（自分のフレーズ・自分の集）</td><td>カードの鉛筆（直す）</td><td>フレーズを直す</td></tr>
 <tr><td>中身（自分のフレーズ・自分の集）</td><td>フレーズを足す</td><td>フレーズを足す</td></tr>
-<tr><td>フレーズを足す</td><td>閉じる</td><td>中身</td></tr>
+<tr><td>フレーズを足す</td><td>← ／閉じる</td><td>中身</td></tr>
 <tr><td>フレーズを足す</td><td>まとめて足す</td><td>まとめて足す M1</td></tr>
 <tr><td>まとめて足す M1</td><td>読み取る（1組以上）</td><td>M2（0組なら M1 のままメッセージ）</td></tr>
 <tr><td>まとめて足す M2</td><td>貼り直す</td><td>M1</td></tr>
-<tr><td>まとめて足す M1／M2</td><td>閉じる／N組を登録（成功）</td><td>中身（フレーズを足すには戻らない）</td></tr>
-<tr><td>フレーズを直す</td><td>保存（成功）／閉じる</td><td>中身</td></tr>
+<tr><td>まとめて足す M1／M2</td><td>← ／閉じる</td><td>フレーズを足す（入力は残る。何も保存しない）</td></tr>
+<tr><td>まとめて足す M2</td><td>N組を登録（成功）</td><td>中身（失敗したら M2 のまま）</td></tr>
+<tr><td>フレーズを直す</td><td>保存（成功）／← ／閉じる</td><td>中身（← と閉じるは保存しない）</td></tr>
 <tr><td>フレーズを直す</td><td>このフレーズを消す</td><td>消す確認 E2</td></tr>
-<tr><td>E2</td><td>消さない／消す（成功）</td><td>フレーズを直す／中身</td></tr>
+<tr><td>E2</td><td>消さない／←／消す（成功）</td><td>フレーズを直す／フレーズを直す／中身</td></tr>
 </table>
 
 <h3 style="margin-top:20px">Android の戻る操作（この順に判定）</h3>
 <ol>
 <li>シートが開いている：消す確認があれば閉じる。なければシートを閉じる</li>
 <li>フレーズを直す：消す確認なら直すに戻る。そうでなければ閉じる</li>
-<li>まとめて足す（どちらの段でも）：すぐ閉じる（M2 から M1 には戻らない）</li>
+<li>まとめて足す（どちらの段でも）：閉じてフレーズを足すに戻る（M2 から M1 には戻らない）</li>
 <li>フレーズを足す：閉じる</li>
 <li>中身：フレーズ集へ</li>
 <li>フレーズ集：ホームへ</li>
 <li>設定：ホームへ</li>
 <li>練習：読み上げを止めて練習を閉じる</li>
-<li>それ以外（ホーム、3秒チャレンジ）：OS に任せる（アプリが閉じる）。チャレンジ中の戻るは扱っていない</li>
+<li>3秒チャレンジ：チャレンジを閉じてホームへ（何も保存しない）</li>
+<li>それ以外（ホーム）：OS に任せる（アプリが閉じる）</li>
 </ol>
 
 <h3 style="margin-top:20px">ソースを読んで気づいた点（参考。改善案は別の issue にする）</h3>
 <ul>
-<li>3秒チャレンジ中の Android の戻る操作で、アプリが閉じる（練習と扱いが違う）</li>
-<li>まとめて足すを閉じると、開いた元の「フレーズを足す」ではなく中身に戻る</li>
-<li>フレーズを足す・まとめて足す・直すの画面には戻る矢印がなく、閉じるボタンだけ</li>
+<li>フレーズを足す・まとめて足す・直すの画面には、戻る矢印（上）と閉じる（下）の両方がある。どちらも同じ動き（直すの消す確認の中では、矢印は確認を閉じる）</li>
+<li>ひと言目だけのとき、「聞く」は印のあとの全文の1.5秒に出る</li>
 </ul>
 
 </body>
