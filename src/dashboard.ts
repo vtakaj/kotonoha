@@ -13,9 +13,9 @@ export type Dashboard = {
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
-const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 // A whole number for a local calendar day, so that a run of days is a run of numbers whatever the clock changes do.
-const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+export const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 
 // The figures of the home screen (spec 051). Days are local calendar days; a week starts on Monday at 0:00.
 export function dashboardOf({
