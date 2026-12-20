@@ -1,4 +1,5 @@
 import { CHUNK_SET } from './phraseSets/chunkSet';
+import { selectAlmost } from './practiceSelection';
 import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
 import { SCENES } from './scenes';
 import type { Attempt, AttemptResult, Phrase } from './storage/types';
@@ -283,4 +284,31 @@ test('pattern practice of a scene', () => {
   const at = CHUNKS.findIndex((c) => c.id === 'came-across');
   const turned = [0, 1].flatMap((k) => [attempt(idOf(at, k), 'ok', day(1)), attempt(idOf(at, k), 'ok', day(2))]);
   expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'came-across']);
+});
+
+test('the もうちょい phrases', () => {
+  const made = (id: string) => phrase(id, registered(0));
+  const phrases = ['n1', 'ng1', 't1', 't2', 't3', 'd1'].map(made);
+  const attempts = [
+    attempt('ng1', 'ok', day(1)),
+    attempt('ng1', 'ng', day(2)),
+    attempt('t1', 'ok', day(5)),
+    attempt('t2', 'ok', day(3)),
+    attempt('t3', 'ok', day(3)),
+    attempt('d1', 'ok', day(1)),
+    attempt('d1', 'ok', day(2)),
+  ];
+  // Only the turning ones: the oldest last attempt first, the id breaking the tie between t2 and t3.
+  expect(ids(selectAlmost(phrases, attempts))).toEqual(['t2', 't3', 't1']);
+  // The same for inputs in reverse order.
+  expect(ids(selectAlmost([...phrases].reverse(), [...attempts].reverse()))).toEqual(['t2', 't3', 't1']);
+
+  // At most ten of twelve: the ten with the oldest last attempts.
+  const twelve = Array.from({ length: 12 }, (_, i) => made(`m${String(i).padStart(2, '0')}`));
+  const seen = twelve.map((p, i) => attempt(p.id, 'ok', day(i + 1)));
+  expect(ids(selectAlmost(twelve, seen))).toEqual(twelve.slice(0, 10).map((p) => p.id));
+
+  // None turning.
+  expect(selectAlmost(phrases.filter((p) => !p.id.startsWith('t')), attempts)).toEqual([]);
+  expect(selectAlmost([], [])).toEqual([]);
 });

@@ -1,0 +1,21 @@
+{
+  "spec": "072",
+  "branch": "koba/072-almost-review",
+  "at": "2026-12-20T06:13:43.379Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at home on a build after the merge and checks that 「復習する」 under the もうちょい count reads as a button and is easy to find"
+  ],
+  "via": "pull request"
+}

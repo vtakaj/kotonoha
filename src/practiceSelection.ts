@@ -35,6 +35,16 @@ export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[]
   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
 }
 
+// The phrases home counts as もうちょい (spec 072): the turning ones, the last attempt oldest first. Group 2 of `rank` is
+// exactly the turning leaf, so the order is the one selectPractice gives them.
+export function selectAlmost(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
+  return rank(phrases, attempts)
+    .filter((r) => r.group === 2)
+    .sort((a, b) => byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id))
+    .slice(0, PRACTICE_SIZE)
+    .map((r) => r.phrase);
+}
+
 export const PATTERN_PRACTICE_SIZE = 5;
 
 export type PracticePattern = { chunkId: string; pattern: string; gloss: string; phrases: Phrase[] };
