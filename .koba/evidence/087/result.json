@@ -1,0 +1,24 @@
+{
+  "spec": "087",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T21:32:58.016Z",
+  "duration_ms": 13302,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/087-leaf-criteria",
+  "head": "80602fe32b88fb28a93e2eb3bb0486387fd31ea9",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/LeafRules.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "spec": "087",
+  "verdict": "pass",
+  "head": "80602fe32b88fb28a93e2eb3bb0486387fd31ea9",
+  "at": "2026-12-20T21:36:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, test \"the ？ opens the sheet 葉の色の決まり over home…\" (AC-3): it does not assert the 15-point body style of the もうちょい rule body or the text colour of the day tags. Add both so all three rule bodies and both tag kinds are pinned."
+  ]
+}
