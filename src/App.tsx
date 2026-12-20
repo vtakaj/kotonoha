@@ -110,6 +110,39 @@ export default function App() {
     }
   };
 
+  const [firstWordsOnly, setFirstWordsOnly] = useState(false);
+  const [firstWordsSaveFailed, setFirstWordsSaveFailed] = useState(false);
+  const storedFirstWords = useRef(false);
+  const firstWordsChosen = useRef(false);
+
+  useEffect(() => {
+    getGateway()
+      .then((g) => g.settings.firstWordsOnly())
+      .then((on) => {
+        // A choice made before the read finished is newer than what was read.
+        if (firstWordsChosen.current) return;
+        storedFirstWords.current = on;
+        setFirstWordsOnly(on);
+      })
+      .catch(() => {});
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const chooseFirstWords = async (on: boolean) => {
+    firstWordsChosen.current = true;
+    setFirstWordsOnly(on);
+    try {
+      const g = await getGateway();
+      await g.settings.setFirstWordsOnly(on);
+      storedFirstWords.current = on;
+      setFirstWordsSaveFailed(false);
+    } catch {
+      setFirstWordsOnly(storedFirstWords.current);
+      setFirstWordsSaveFailed(true);
+    }
+  };
+
   // The phrase sets screen (spec 041), opened from the book button on home.
   const [sets, setSets] = useState<PhraseSetInfo[]>([]);
   const [setsOpen, setSetsOpen] = useState(false);
@@ -785,6 +818,9 @@ export default function App() {
           answerDelayMs={answerDelayMs}
           saveFailed={delaySaveFailed}
           onChoose={(ms) => void chooseDelay(ms)}
+          firstWordsOnly={firstWordsOnly}
+          firstWordsSaveFailed={firstWordsSaveFailed}
+          onChooseFirstWords={(on) => void chooseFirstWords(on)}
           onBack={() => setSettingsOpen(false)}
         />
         <StatusBar style="dark" />
@@ -814,7 +850,7 @@ export default function App() {
       {challenge ? (
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
       ) : practising ? (
-        <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           {loaded ? (

@@ -39,6 +39,43 @@ test('a saved delay is read back', async () => {
   expect(await stored(db)).toEqual([{ key: 'answerDelayMs', value: '9000' }]);
 });
 
+test('first-words mode is off with no row and for any value but 1', async () => {
+  const db = await createTestDatabase();
+  const repo = settingsRepository(db);
+  expect(await repo.firstWordsOnly()).toBe(false);
+  for (const value of ['0', '', 'true', 'on', '2']) {
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['firstWordsOnly', value]);
+    expect(await repo.firstWordsOnly()).toBe(false);
+  }
+  await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['firstWordsOnly', '1']);
+  expect(await repo.firstWordsOnly()).toBe(true);
+});
+
+test('first-words mode is stored as 1 or 0, beside the delay', async () => {
+  const db = await createTestDatabase();
+  const repo = settingsRepository(db);
+  await repo.setAnswerDelayMs(5000);
+  await repo.setFirstWordsOnly(true);
+  expect(await repo.firstWordsOnly()).toBe(true);
+  expect(await repo.answerDelayMs()).toBe(5000);
+  expect(await stored(db)).toEqual(
+    expect.arrayContaining([
+      { key: 'answerDelayMs', value: '5000' },
+      { key: 'firstWordsOnly', value: '1' },
+    ]),
+  );
+  await repo.setFirstWordsOnly(false);
+  expect(await repo.firstWordsOnly()).toBe(false);
+  const rows = await stored(db);
+  expect(rows).toHaveLength(2);
+  expect(rows).toEqual(
+    expect.arrayContaining([
+      { key: 'answerDelayMs', value: '5000' },
+      { key: 'firstWordsOnly', value: '0' },
+    ]),
+  );
+});
+
 test('a delay outside the four is refused and nothing is written', async () => {
   const db = await createTestDatabase();
   const repo = settingsRepository(db);

@@ -10,10 +10,13 @@ type Props = {
   answerDelayMs: number;
   saveFailed: boolean;
   onChoose: (ms: number) => void;
+  firstWordsOnly: boolean;
+  firstWordsSaveFailed: boolean;
+  onChooseFirstWords: (on: boolean) => void;
   onBack: () => void;
 };
 
-export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack }: Props) {
+export default function Settings({ answerDelayMs, saveFailed, onChoose, firstWordsOnly, firstWordsSaveFailed, onChooseFirstWords, onBack }: Props) {
   return (
     <>
       <View style={styles.top}>
@@ -48,6 +51,35 @@ export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack }
         言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。
       </Text>
       {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+      <Text style={styles.label}>判定するところ</Text>
+      <View style={styles.panel}>
+        {(
+          [
+            { id: 'judge-whole', label: '文ぜんぶ', on: false },
+            { id: 'judge-first', label: 'ひと言目だけ', on: true },
+          ] as const
+        ).map(({ id, label, on }) => {
+          const checked = on === firstWordsOnly;
+          return (
+            <Pressable
+              key={id}
+              testID={id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked }}
+              onPress={() => onChooseFirstWords(on)}
+              style={[styles.choice, checked ? styles.chosen : styles.other]}
+            >
+              <Text style={checked ? styles.chosenText : styles.otherText}>{label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={type.soft}>ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</Text>
+      {firstWordsSaveFailed ? (
+        <Text testID="judge-save-failed" style={type.soft}>
+          保存できませんでした
+        </Text>
+      ) : null}
       <Text testID="app-version" style={styles.version}>
         {versionLabel(Platform.OS)}
       </Text>

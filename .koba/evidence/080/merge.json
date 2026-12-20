@@ -1,0 +1,33 @@
+{
+  "spec": "080",
+  "branch": "koba/080-first-words-only",
+  "at": "2026-12-20T08:31:14.100Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner turns on ひと言目だけ in the settings on a build after the merge",
+    "practises a few phrases of their own and of the chunk set",
+    "and checks that the first words shown are the right part of each sentence",
+    "and that the 1.5 s of the whole answer after a mark is long enough to read"
+  ],
+  "via": "pull request"
+}

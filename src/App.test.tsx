@@ -45,6 +45,8 @@ jest.mock('./storage/attemptRepository', () => {
 let mockBeforeReadDelay: (() => Promise<void>) | null = null;
 let mockBeforeSetDelay: ((ms: number) => Promise<void>) | null = null;
 let mockSetDelayCalls: number[] = [];
+let mockBeforeReadFirstWords: (() => Promise<void>) | null = null;
+let mockBeforeSetFirstWords: ((on: boolean) => Promise<void>) | null = null;
 jest.mock('./storage/settingsRepository', () => {
   const actual = jest.requireActual('./storage/settingsRepository');
   return {
@@ -52,6 +54,15 @@ jest.mock('./storage/settingsRepository', () => {
     settingsRepository: (db: unknown) => {
       const repo = actual.settingsRepository(db);
       return {
+        ...repo,
+        firstWordsOnly: async () => {
+          if (mockBeforeReadFirstWords) await mockBeforeReadFirstWords();
+          return repo.firstWordsOnly();
+        },
+        setFirstWordsOnly: async (on: boolean) => {
+          if (mockBeforeSetFirstWords) await mockBeforeSetFirstWords(on);
+          return repo.setFirstWordsOnly(on);
+        },
         answerDelayMs: async () => {
           if (mockBeforeReadDelay) await mockBeforeReadDelay();
           return repo.answerDelayMs();
@@ -119,6 +130,8 @@ afterEach(() => {
   mockBeforeReadDelay = null;
   mockBeforeSetDelay = null;
   mockSetDelayCalls = [];
+  mockBeforeReadFirstWords = null;
+  mockBeforeSetFirstWords = null;
   jest.useRealTimers();
   fakeTimers = false;
 });
@@ -2051,8 +2064,8 @@ test('the settings screen', async () => {
   expect(styleOf(screen.getByText('答えが出るまでの時間'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
 
   const radios = screen.getAllByRole('radio');
-  expect(radios).toHaveLength(4);
-  expect(radios.map((r) => r.props.testID)).toEqual(['delay-3000', 'delay-5000', 'delay-7000', 'delay-9000']);
+  expect(radios).toHaveLength(6);
+  expect(radios.map((r) => r.props.testID)).toEqual(['delay-3000', 'delay-5000', 'delay-7000', 'delay-9000', 'judge-whole', 'judge-first']);
   for (const [ms, label] of [[3000, '3秒'], [5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     expect(within(screen.getByTestId(`delay-${ms}`)).getByText(label)).toBeTruthy();
   }
@@ -5176,5 +5189,120 @@ describe('the keyboard and the set sheet', () => {
     expect(paddingOf()).toBe(0);
     await liftWith('keyboardWillShow');
     expect(paddingOf()).toBe(300);
+  });
+});
+
+// Spec 080: first-words mode, chosen in the settings.
+describe('first-words mode in the settings', () => {
+  const FIRST_NOTE = 'ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。';
+  const checkedJudge = () =>
+    ['judge-whole', 'judge-first'].filter((id) => screen.getByTestId(id).props.accessibilityState?.checked === true);
+  const storedFirstWords = async (db: { getAllAsync: <T>(sql: string, args: unknown[]) => Promise<T[]> }) =>
+    (await db.getAllAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', ['firstWordsOnly'])).map((r) => r.value);
+
+  test('it is chosen in the settings, kept, and given to practice', async () => {
+    const { db, spy } = await sharedDatabase();
+    jest.useFakeTimers();
+    fakeTimers = true;
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await addPhrase('はじめまして', 'Nice to meet you');
+    await screen.findByText('Nice to meet you');
+    await goHome();
+    await openSettings();
+
+    expect(checkedJudge()).toEqual(['judge-whole']);
+    const label = screen.getByText('判定するところ');
+    expect(styleOf(label)).toEqual(styleOf(screen.getByText('答えが出るまでの時間')));
+    expect(within(screen.getByTestId('judge-whole')).getByText('文ぜんぶ')).toBeTruthy();
+    expect(within(screen.getByTestId('judge-first')).getByText('ひと言目だけ')).toBeTruthy();
+    for (const id of ['judge-whole', 'judge-first']) {
+      expect(screen.getByTestId(id).props.accessibilityRole).toBe('radio');
+      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
+    }
+    const panel = screen.getByTestId('judge-whole').parent!;
+    expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
+    expect(within(panel).getAllByRole('radio')).toHaveLength(2);
+    expect(styleOf(screen.getByText(FIRST_NOTE))).toMatchObject(type.soft);
+    const order = treeOrder();
+    expect(order.indexOf('判定するところ')).toBeGreaterThan(order.indexOf('#delay-auto'));
+    expect(order.indexOf('#judge-whole')).toBeGreaterThan(order.indexOf('判定するところ'));
+    expect(order.indexOf('#judge-first')).toBeGreaterThan(order.indexOf('#judge-whole'));
+    expect(order.indexOf(FIRST_NOTE)).toBeGreaterThan(order.indexOf('#judge-first'));
+    expect(order.indexOf('#app-version')).toBeGreaterThan(order.indexOf(FIRST_NOTE));
+    expectEveryTextThemed();
+
+    await fireEvent.press(screen.getByTestId('judge-first'));
+    await act(async () => {});
+    expect(checkedJudge()).toEqual(['judge-first']);
+    expect(await storedFirstWords(db)).toEqual(['1']);
+    expect(styleOf(screen.getByTestId('judge-first')).backgroundColor).toBe(palette.accent);
+    expectEveryTextThemed();
+
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByText('練習する'));
+    expect(screen.getByTestId('native-sentence')).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(7720);
+    });
+    expect(screen.getAllByTestId('answer-word-shown')).toHaveLength(3);
+    expect(screen.getAllByTestId('answer-word-hidden')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: '言えた' }).props.accessibilityState?.disabled).not.toBe(true);
+    spy.mockRestore();
+  });
+
+  test('a stored 1 is read at the start', async () => {
+    const { db, spy } = await sharedDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['firstWordsOnly', '1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    expect(checkedJudge()).toEqual(['judge-first']);
+    spy.mockRestore();
+  });
+
+  test('a failed save puts the stored choice back', async () => {
+    const { db, spy } = await sharedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    expect(screen.queryByTestId('judge-save-failed')).toBeNull();
+    mockBeforeSetFirstWords = async () => {
+      throw new Error('disk full');
+    };
+    await fireEvent.press(screen.getByTestId('judge-first'));
+    expect(await screen.findByTestId('judge-save-failed')).toHaveTextContent('保存できませんでした');
+    expect(styleOf(screen.getByTestId('judge-save-failed'))).toMatchObject(type.soft);
+    expect(checkedJudge()).toEqual(['judge-whole']);
+    expect(await storedFirstWords(db)).toEqual([]);
+    const order = treeOrder();
+    expect(order.indexOf('#judge-save-failed')).toBeGreaterThan(order.indexOf('#judge-first'));
+    expect(order.indexOf('#judge-save-failed')).toBeLessThan(order.indexOf('#app-version'));
+
+    mockBeforeSetFirstWords = null;
+    await fireEvent.press(screen.getByTestId('judge-first'));
+    await act(async () => {});
+    expect(screen.queryByTestId('judge-save-failed')).toBeNull();
+    expect(checkedJudge()).toEqual(['judge-first']);
+    expect(await storedFirstWords(db)).toEqual(['1']);
+    spy.mockRestore();
+  });
+
+  test('a choice made before the stored value is read wins', async () => {
+    const { db, spy } = await sharedDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['firstWordsOnly', '1']);
+    const read = deferredPromise();
+    mockBeforeReadFirstWords = () => read.promise;
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    await fireEvent.press(screen.getByTestId('judge-whole'));
+    await act(async () => {});
+    await act(async () => {
+      read.resolve();
+    });
+    expect(checkedJudge()).toEqual(['judge-whole']);
+    expect(await storedFirstWords(db)).toEqual(['0']);
+    spy.mockRestore();
   });
 });

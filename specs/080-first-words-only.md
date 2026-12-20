@@ -1,7 +1,7 @@
 ---
 id: 080
 title: First-words mode — chosen in the settings, practice judges only the first words, and the whole answer follows the mark
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/080-first-words-only.md
 irreversible: []
 issues: [302]
