@@ -1,0 +1,22 @@
+{
+  "spec": "081",
+  "branch": "koba/081-sheet-above-keyboard",
+  "at": "2026-12-20T08:16:41.330Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner opens フレーズ集をつくる and the pencil of a set of their own on an Android phone with a build after the merge",
+    "and checks that the name field and the tag field stay above the keyboard and can be typed in"
+  ],
+  "via": "pull request"
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
@@ -174,7 +174,7 @@ export function SetSheet({ title, submitLabel, initialName, initialTags, knownTa
   return (
     <View style={styles.overlay}>
       <View testID="set-shade" style={styles.shade} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.avoid}>
+      <KeyboardAvoidingView behavior="padding" style={styles.avoid} testID="set-avoid">
         <View testID="set-sheet" style={styles.sheet}>
           <Text style={styles.sheetTitle}>{title}</Text>
           <Text style={styles.label}>名前</Text>
