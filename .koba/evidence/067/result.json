@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T04:13:11.608Z",
-  "duration_ms": 11549,
+  "started_at": "2026-12-20T04:14:19.676Z",
+  "duration_ms": 11265,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/067-release-test-followups",
-  "head": "6c65c01b4c5cf57c9c9135ba694d889e5ab89d85",
+  "head": "8db787f47b44edd1f2714ff33e5188ad9b7e4c93",
   "uncommitted": [],
   "changed_files": [
     "src/releaseWorkflow.test.ts"
