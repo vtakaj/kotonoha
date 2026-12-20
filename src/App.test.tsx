@@ -3871,7 +3871,7 @@ test('the dashboard', async () => {
   expect(screen.queryByTestId('add-button')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
 
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', 'もうちょい', '1', '復習する', 'まだ', '2']);
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '2日以上つづけて', 'もうちょい', '1', '1日だけ／やり直し', '復習する', 'まだ', '2', 'はじめて／言えず', '？']);
   expect(screen.getByTestId('dash-said').props.children).toBe('2');
   expect(screen.getByTestId('dash-almost').props.children).toBe('1');
   expect(screen.getByTestId('dash-not-yet').props.children).toBe('2');
@@ -3892,7 +3892,7 @@ test('the dashboard', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.getByTestId('dash-said').props.children).toBe('1');
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '1', 'もうちょい', '0', 'まだ', '0']);
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '1', '2日以上つづけて', 'もうちょい', '0', '1日だけ／やり直し', 'まだ', '0', 'はじめて／言えず', '？']);
   await openCalendar();
   expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
@@ -5777,6 +5777,334 @@ describe('the footer and the calendar', () => {
     expect(screen.queryByTestId('calendar')).toBeNull();
     expectTabShown('tab-home');
     expect(await pressBack()).toBe(false);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 087: under each leaf a line of criterion, and a ？ that opens the rules ----
+
+describe('the leaf criteria and the rules sheet', () => {
+  const absoluteFill = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 };
+  const CRITERIA = [
+    { id: 'dash-said', text: '2日以上つづけて' },
+    { id: 'dash-almost', text: '1日だけ／やり直し' },
+    { id: 'dash-not-yet', text: 'はじめて／言えず' },
+  ];
+  const ORDER_LINE =
+    '「練習する」は、はじめてのフレーズ → 最後に言えなかったフレーズ → もうちょい → 言えた の順に10問を出します。言えたは、また出す日が来たものが先です。';
+
+  let handlers: (() => boolean | null | undefined)[] = [];
+  let spyBack: jest.SpyInstance;
+  beforeEach(() => {
+    handlers = [];
+    spyBack = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return {
+        remove: () => {
+          handlers = handlers.filter((x) => x !== h);
+        },
+      };
+    }) as never);
+  });
+  afterEach(() => spyBack.mockRestore());
+  async function pressBack(): Promise<boolean> {
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    return handled;
+  }
+
+  // One phrase in each case: turned; said on one day; turned then missed; said on one day then missed; new; missed only.
+  async function seedCases(db: TestDb) {
+    for (const id of ['c-turned', 'c-one', 'c-turned-missed', 'c-one-missed', 'c-new', 'c-missed']) await addPhraseRow(db, id);
+    await addAttemptRow(db, 'c-turned', 'ok', localIso(6, 25));
+    await addAttemptRow(db, 'c-turned', 'ok', localIso(6, 26));
+    await addAttemptRow(db, 'c-one', 'ok', localIso(7, 1, 9));
+    await addAttemptRow(db, 'c-turned-missed', 'ok', localIso(6, 25));
+    await addAttemptRow(db, 'c-turned-missed', 'ok', localIso(6, 26));
+    await addAttemptRow(db, 'c-turned-missed', 'ng', localIso(6, 27));
+    await addAttemptRow(db, 'c-one-missed', 'ok', localIso(6, 30));
+    await addAttemptRow(db, 'c-one-missed', 'ng', localIso(7, 1, 9));
+    await addAttemptRow(db, 'c-missed', 'ng', localIso(7, 1, 10));
+  }
+
+  async function openHomeWithCases() {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await seedCases(db);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    return { db, spy };
+  }
+
+  const openRules = async () => {
+    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
+    expect(screen.getByTestId('leaf-rules')).toBeTruthy();
+  };
+
+  test('each count has its criterion in one soft line under it, and nothing else is added', async () => {
+    const { spy } = await openHomeWithCases();
+    expect(textsIn('dash-leaves')).toEqual([
+      '言えた', '1', '2日以上つづけて',
+      'もうちょい', '2', '1日だけ／やり直し', '復習する',
+      'まだ', '3', 'はじめて／言えず',
+      '？',
+    ]);
+    const ids = ['#dash-said', '#dash-said-criterion', '#dash-almost', '#dash-almost-criterion', '#almost-review', '#dash-not-yet', '#dash-not-yet-criterion', '#dash-leaves-bar'];
+    expect(orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance).filter((x) => ids.includes(x))).toEqual(ids);
+    for (const { id, text } of CRITERIA) {
+      const line = screen.getByTestId(`${id}-criterion`);
+      expect(line.props.children).toBe(text);
+      expect(line.props.numberOfLines).toBeUndefined();
+      expect(styleOf(line)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 11 });
+      expect(line.props.ellipsizeMode).toBeUndefined();
+      // Right under its count, in the same column.
+      expect(line.parent).toBe(screen.getByTestId(id).parent);
+      const column = orderUnder(line.parent as unknown as Instance);
+      expect(column.indexOf(`#${id}-criterion`)).toBe(column.indexOf(`#${id}`) + 2);
+    }
+    // 復習する is under the もうちょい line.
+    const almost = orderUnder(screen.getByTestId('dash-almost').parent as unknown as Instance);
+    expect(almost.indexOf('#almost-review')).toBeGreaterThan(almost.indexOf('#dash-almost-criterion'));
+    expect(screen.getByTestId('dash-leaves-bar')).toBeTruthy();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('the ？ is a small raised button at the top right of the leaves panel, with a hit area of 44', async () => {
+    const { spy } = await openHomeWithCases();
+    const button = screen.getByRole('button', { name: '葉の色の決まり' });
+    expect(button).toBe(screen.getByTestId('leaf-rules-button'));
+    expect(button.props.accessibilityLabel).toBe('葉の色の決まり');
+    expect(styleOf(button)).toMatchObject({ position: 'absolute', top: 0, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' });
+    expect(within(screen.getByTestId('dash-leaves')).getByTestId('leaf-rules-button')).toBe(button);
+    // The last child of the panel: after the bar.
+    const panel = orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance);
+    expect(panel.slice(-3)).toEqual(['#leaf-rules-button', '#leaf-rules-mark', '？']);
+    expect(panel.indexOf('#dash-leaves-bar')).toBeLessThan(panel.indexOf('#leaf-rules-button'));
+    expect(styleOf(screen.getByTestId('leaf-rules-mark'))).toMatchObject({
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: palette.card,
+      borderWidth: 2,
+      borderColor: palette.line,
+      borderBottomWidth: 4,
+    });
+    expect(styleOf(screen.getByText('？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
+    expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24 });
+    expect(screen.queryByTestId('leaf-rules')).toBeNull();
+    expect(screen.queryByText('葉の色の決まり')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the ？ opens the sheet 葉の色の決まり over home, with the three rules, the order of 練習する and 閉じる', async () => {
+    const { spy } = await openHomeWithCases();
+    await openRules();
+    // After the footer in the tree, over the whole screen.
+    const order = treeOrder();
+    expect(order.indexOf('#leaf-rules')).toBeGreaterThan(order.indexOf('#tabbar'));
+    const sheetRoot = screen.getByTestId('leaf-rules');
+    expect(styleOf(sheetRoot)).toMatchObject({ ...absoluteFill, justifyContent: 'flex-end' });
+    expect(sheetRoot.props.accessibilityViewIsModal).toBe(true);
+    // Home is hidden from a screen reader under it.
+    expect(screen.queryByTestId('dash-leaves')).toBeNull();
+    expect(screen.getByTestId('dash-leaves', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+
+    const shade = screen.getByTestId('leaf-rules-shade');
+    expect(styleOf(shade)).toMatchObject({ ...absoluteFill, backgroundColor: palette.text, opacity: 0.45 });
+    const sheet = screen.getByTestId('leaf-rules-sheet');
+    expect(styleOf(sheet)).toMatchObject({
+      backgroundColor: palette.card,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingTop: 20,
+      paddingHorizontal: 24,
+      paddingBottom: 34,
+      gap: 12,
+      maxHeight: '90%',
+    });
+
+    expect(textsIn('leaf-rules')).toEqual([
+      '葉の色の決まり',
+      '言えた',
+      '最後に「言えた」を続けて押した日が、2日以上ある',
+      '例：', '月 言えた', '水 言えた',
+      'もうちょい',
+      '続けて「言えた」を押したのが、まだ1日だけ。または、言えたの葉になったあとで「言えなかった」を押した',
+      '例：', '月 言えた', '月 言えた', '別の日にもう一度言えたら「言えた」',
+      '例：', '月 言えた', '水 言えた', '金 言えなかった', 'また2日つづけて言えたら「言えた」',
+      'まだ',
+      'まだ練習していない。または、言えたの葉になる前に「言えなかった」を押した',
+      '例：', '月 言えた', '火 言えなかった', '言えなかったら、数え直し',
+      ORDER_LINE,
+      '閉じる',
+    ]);
+    const title = screen.getByRole('header', { name: '葉の色の決まり' });
+    expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, color: palette.text });
+    // The rules come turned, turning, pale, each with a decorative leaf of 40.
+    const rules = ['turned', 'turning', 'pale'];
+    const ruleOrder = treeOrder();
+    const at = rules.map((r) => ruleOrder.indexOf(`#leaf-rule-${r}`));
+    expect(at[0]).toBeGreaterThan(-1);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const r of rules) {
+      const marks = within(screen.getByTestId(`leaf-rule-${r}`)).getAllByTestId('leaf-mark', { includeHiddenElements: true });
+      expect(marks).toHaveLength(1);
+      expect(Number(marks[0].props.width)).toBe(40);
+      expect(marks[0].props.accessibilityElementsHidden).toBe(true);
+    }
+    for (const name of ['言えた', 'もうちょい', 'まだ']) {
+      expect(styleOf(within(sheet).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, color: palette.text });
+    }
+    for (const body of ['最後に「言えた」を続けて押した日が、2日以上ある', 'まだ練習していない。または、言えたの葉になる前に「言えなかった」を押した']) {
+      expect(styleOf(within(sheet).getByText(body))).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.text });
+    }
+    expect(styleOf(within(sheet).getAllByText('例：')[0])).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    expect(styleOf(within(sheet).getByText('言えなかったら、数え直し'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    // The day tags.
+    const oks = within(sheet).getAllByTestId('day-tag-ok');
+    const ngs = within(sheet).getAllByTestId('day-tag-ng');
+    expect(oks).toHaveLength(7);
+    expect(ngs).toHaveLength(2);
+    for (const [tags, colour] of [[oks, palette.leafTurning], [ngs, palette.sticker3]] as const) {
+      for (const tag of tags) {
+        expect(styleOf(tag)).toMatchObject({ backgroundColor: colour, borderWidth: 1.5, borderColor: palette.line, borderRadius: 6 });
+        expect(styleOf(within(tag).getByText(/^[月火水木金] /))).toMatchObject({ fontSize: 12 });
+      }
+    }
+    // The order line.
+    expect(styleOf(screen.getByTestId('leaf-rules-order'))).toMatchObject({ backgroundColor: palette.ground, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 });
+    expect(styleOf(within(sheet).getByText(ORDER_LINE))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    // 閉じる is a secondary button, outside the scrolling part.
+    expectButton('閉じる', 'secondary');
+    // The content is in a ScrollView that comes first; 閉じる is after it.
+    const json = (function find(n: any): any {
+      if (!n || typeof n === 'string') return null;
+      if (n.props?.testID === 'leaf-rules-sheet') return n;
+      for (const c of n.children ?? []) {
+        const hit = find(c);
+        if (hit) return hit;
+      }
+      return null;
+    })(screen.toJSON());
+    expect(json.children[0].type).toBe('RCTScrollView');
+    expect(JSON.stringify(json.children[0])).not.toContain('閉じる');
+    expect(JSON.stringify(json.children[1])).toContain('閉じる');
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('the examples of the sheet are what the leaf rules make of them', async () => {
+    const { spy } = await openHomeWithCases();
+    await openRules();
+    // Monday 29 June to Friday 3 July 2026, at noon.
+    const DAY: Record<string, Date> = {
+      月: new Date(2026, 5, 29, 12),
+      火: new Date(2026, 5, 30, 12),
+      水: new Date(2026, 6, 1, 12),
+      木: new Date(2026, 6, 2, 12),
+      金: new Date(2026, 6, 3, 12),
+    };
+    const states = { turned: 'turned', turning: 'turning', pale: 'pale' } as const;
+    let seen = 0;
+    for (const [rule, state] of Object.entries(states)) {
+      for (const example of screen.getAllByTestId(`leaf-rule-${rule}-example`)) {
+        const tags = within(example).getAllByText(/^[月火水木金] 言え(た|なかった)$/);
+        const results = tags.map((t) => {
+          const [weekday, word] = (t.props.children as string).split(' ');
+          return { result: word === '言えた' ? ('ok' as const) : ('ng' as const), at: DAY[weekday].toISOString() };
+        });
+        expect(leafState(results)).toBe(state);
+        seen++;
+      }
+    }
+    expect(seen).toBe(4);
+    spy.mockRestore();
+  });
+
+  test('the order line follows the selection of 練習する', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    for (const id of ['o-fresh', 'o-due', 'o-one', 'o-miss', 'o-new']) await addPhraseRow(db, id);
+    // Turned and not due (run of 2 days, last today); turned and due; said on one day; missed; new.
+    await addAttemptRow(db, 'o-fresh', 'ok', localIso(6, 30));
+    await addAttemptRow(db, 'o-fresh', 'ok', localIso(7, 1, 9));
+    await addAttemptRow(db, 'o-due', 'ok', localIso(6, 20));
+    await addAttemptRow(db, 'o-due', 'ok', localIso(6, 21));
+    await addAttemptRow(db, 'o-one', 'ok', localIso(6, 30));
+    await addAttemptRow(db, 'o-miss', 'ng', localIso(6, 30));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openRules();
+    expect(screen.getByTestId('leaf-rules-order')).toBeTruthy();
+    expect(within(screen.getByTestId('leaf-rules-order')).getByText(ORDER_LINE)).toBeTruthy();
+    await fireEvent.press(screen.getByText('閉じる'));
+    await fireEvent.press(screen.getByText('練習する'));
+    expect(await screen.findByText('残り 5')).toBeTruthy();
+    const shown: unknown[] = [];
+    for (let i = 0; i < 5; i++) {
+      await reveal();
+      shown.push(screen.getByTestId('native-sentence').props.children);
+      await fireEvent.press(screen.getByText('言えなかった'));
+    }
+    expect(shown).toEqual(['n-o-new', 'n-o-miss', 'n-o-one', 'n-o-due', 'n-o-fresh']);
+    spy.mockRestore();
+  });
+
+  test('the sheet closes with 閉じる, a press on the shade, and the Android back', async () => {
+    const { spy } = await openHomeWithCases();
+    const closed = () => {
+      expect(screen.queryByTestId('leaf-rules')).toBeNull();
+      expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+      expect(screen.getByTestId('tabbar')).toBeTruthy();
+    };
+    await openRules();
+    await fireEvent.press(screen.getByText('閉じる'));
+    closed();
+    await openRules();
+    await fireEvent.press(screen.getByTestId('leaf-rules-shade'));
+    closed();
+    await openRules();
+    expect(await pressBack()).toBe(true);
+    closed();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(await pressBack()).toBe(false);
+    spy.mockRestore();
+  });
+
+  test('the ？ and the criteria are only on home: not on the calendar, in practice or in the 3-second challenge', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await addPhraseRow(db, 'e1');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('challenge-entry');
+    const only = () => {
+      for (const id of ['leaf-rules-button', 'leaf-rules', 'dash-said-criterion', 'dash-almost-criterion', 'dash-not-yet-criterion']) {
+        expect(screen.queryByTestId(id, { includeHiddenElements: true })).toBeNull();
+      }
+    };
+    expect(screen.getByTestId('leaf-rules-button')).toBeTruthy();
+    await openCalendar();
+    only();
+    await openHome();
+    await fireEvent.press(challengeEntry());
+    await screen.findByTestId('challenge-card');
+    only();
+    expect(await pressBack()).toBe(true);
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByTestId('native-sentence');
+    only();
     spy.mockRestore();
   });
 });
