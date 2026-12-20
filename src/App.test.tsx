@@ -5306,3 +5306,22 @@ describe('first-words mode in the settings', () => {
     spy.mockRestore();
   });
 });
+
+test('練習する puts a turned phrase not due yet after one that is due', async () => {
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'later');
+  await addPhraseRow(db, 'now');
+  await db.runAsync('UPDATE phrases SET native = ?, target = ? WHERE id = ?', ['あとで', 'Later', 'later']);
+  await db.runAsync('UPDATE phrases SET native = ?, target = ? WHERE id = ?', ['いま', 'Now', 'now']);
+  // あとで: run of 3 days ending on day 3, due on day 10. いま: run of 2 days ending on day 5, due on day 8.
+  for (const d of [1, 2, 3]) await addAttemptRow(db, 'later', 'ok', localIso(6, d));
+  for (const d of [4, 5]) await addAttemptRow(db, 'now', 'ok', localIso(6, d));
+  setNow(new Date(2026, 5, 9, 12));
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  await fireEvent.press(screen.getByText('練習する'));
+  expect(await screen.findByText('残り 2')).toBeTruthy();
+  expect(screen.getByTestId('native-sentence').props.children).toBe('いま');
+  expect(screen.queryByText('あとで')).toBeNull();
+  spy.mockRestore();
+});

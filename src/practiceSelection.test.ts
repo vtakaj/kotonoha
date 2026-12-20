@@ -104,10 +104,20 @@ test('a turned phrase not due yet comes last, after the turned ones that are due
   const byTime = ['fresh', 'missed', 'turning', 'notdue', 'due'];
   expect(ids(selectPractice(phrases, attempts, at12))).toEqual(byTime);
   expect(ids(selectPractice(phrases, attempts))).toEqual(byTime);
-  // Nine new phrases, then the one not due.
-  const nine = Array.from({ length: 9 }, (_, i) => phrase(`n${i}`, registered(i + 10)));
-  const selected = ids(selectPractice([phrases[4], ...nine], attempts, at10));
-  expect(selected).toEqual([...nine.map((p) => p.id), 'notdue']);
+  // Nine phrases practised after `notdue`: five turned (said on day 5 and 6, due on day 9) and four turning (said on day 9).
+  const turned = Array.from({ length: 5 }, (_, i) => phrase(`t${i}`, registered(i + 10)));
+  const turning = Array.from({ length: 4 }, (_, i) => phrase(`g${i}`, registered(i + 20)));
+  const nineAttempts = [
+    ...turned.flatMap((p) => [attempt(p.id, 'ok', day(5)), attempt(p.id, 'ok', day(6))]),
+    ...turning.map((p) => attempt(p.id, 'ok', day(9))),
+  ];
+  const all = [phrases[4], ...turned, ...turning];
+  const allAttempts = [...attempts.filter((a) => a.phraseId === 'notdue'), ...nineAttempts];
+  const turnedIds = turned.map((p) => p.id);
+  const turningIds = turning.map((p) => p.id);
+  expect(ids(selectPractice(all, allAttempts, at10))).toEqual([...turningIds, ...turnedIds, 'notdue']);
+  // Without `now` it goes by time: `notdue` was practised before the five.
+  expect(ids(selectPractice(all, allAttempts))).toEqual([...turningIds, 'notdue', ...turnedIds]);
 });
 
 test('もうちょい includes a turned phrase that was missed', () => {
