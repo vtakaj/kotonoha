@@ -16,6 +16,7 @@ import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type Attem
 import { stopSpeaking } from './speech';
 import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
+import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
 
 export default function App() {
@@ -249,6 +250,15 @@ export default function App() {
 
   const startPatternPractice = () => {
     setPatterns(selectPatterns(onChunkEntries, attempts));
+    setPractising(true);
+  };
+
+  const today = todayPattern({ entries: onChunkEntries, attempts, now });
+
+  // Practice of today's pattern alone (spec 059).
+  const startTodayPractice = () => {
+    if (!today) return;
+    setPatterns([{ chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases }]);
     setPractising(true);
   };
 
@@ -785,6 +795,8 @@ export default function App() {
                 now,
               })}
               onPatternPractice={onChunkEntries.length > 0 ? startPatternPractice : undefined}
+              today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
+              onToday={startTodayPractice}
             />
           ) : (
             <View style={styles.list} />
@@ -820,7 +832,17 @@ const dayFill = (tries: number) =>
   tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
 
 // Home (spec 051): how far the learner has come. The panels have no titles; the numbers and their order say what they are.
-function Dashboard({ figures, onPatternPractice }: { figures: Figures; onPatternPractice?: () => void }) {
+function Dashboard({
+  figures,
+  onPatternPractice,
+  today: card,
+  onToday,
+}: {
+  figures: Figures;
+  onPatternPractice?: () => void;
+  today?: TodayPattern & { date: string; firstTime: boolean };
+  onToday: () => void;
+}) {
   const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
   const todayIndex = days.findIndex((d) => d.future) === -1 ? days.length - 1 : days.findIndex((d) => d.future) - 1;
@@ -837,6 +859,42 @@ function Dashboard({ figures, onPatternPractice }: { figures: Figures; onPattern
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
+      {card ? (
+        <Pressable
+          testID="today-card"
+          accessibilityRole="button"
+          accessibilityLabel={`今日のひとこと目 ${card.first} を練習する`}
+          onPress={onToday}
+          style={dash.todayCard}
+        >
+          <View style={dash.todayHead}>
+            <Leaf state="turned" size={36} decorative />
+            <Text style={dash.todayTitle}>今日のひとこと目</Text>
+            <Text testID="today-date" style={dash.todayDate}>
+              {card.date}
+            </Text>
+          </View>
+          <View style={dash.todayBubble}>
+            <Text testID="today-first" style={dash.todayFirst}>
+              {card.first}
+            </Text>
+            <Text testID="today-cheer" style={dash.todayCheer}>
+              {card.firstTime ? 'はじめまして。出だしだけで十分だよ' : '出だしが言えたら、もう半分できてる！'}
+            </Text>
+          </View>
+          <View style={dash.todayFoot}>
+            <View style={dash.todayText}>
+              <Text testID="today-gloss" style={dash.todayGloss}>
+                {card.gloss}
+              </Text>
+              <Text style={dash.todayExample}>{card.example}</Text>
+            </View>
+            <View style={dash.todayPlay}>
+              <Icon name="play" size={24} color={palette.text} />
+            </View>
+          </View>
+        </Pressable>
+      ) : null}
       <View testID="dash-leaves" style={dash.panel}>
         <View style={dash.columns}>
           {columns.map((c) => (
@@ -960,6 +1018,29 @@ const dash = StyleSheet.create({
   said: { ...type.heavy, fontSize: 16 },
   of: { ...type.soft, fontSize: 16 },
   patternButton: { marginTop: 8 },
+  todayCard: { backgroundColor: palette.sticker1, borderWidth: 3, borderColor: palette.line, borderRadius: 24, padding: 12, gap: 10 },
+  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
+  todayDate: { ...type.soft, fontSize: 14 },
+  todayBubble: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 6 },
+  todayFirst: { ...type.heavy, fontSize: 32 },
+  todayCheer: { ...type.soft, fontSize: 14 },
+  todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  todayText: { flex: 1 },
+  todayGloss: { ...type.heavy, fontSize: 16 },
+  todayExample: { ...type.soft, fontSize: 13 },
+  todayPlay: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.accent,
+    borderWidth: 3,
+    borderColor: palette.accentEdge,
+    borderBottomWidth: 6,
+    borderBottomColor: palette.accentEdge,
+  },
 });
 
 const styles = StyleSheet.create({

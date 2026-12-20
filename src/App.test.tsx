@@ -4181,3 +4181,177 @@ test('the midnight timer and the AppState listener are removed on unmount', asyn
   app.spy.mockRestore();
   spy.mockRestore();
 });
+
+// ---- Spec 059: home opens with today's first words ----
+
+const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
+const dayNumberOf = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+// The chunk of the day when every chunk of `count` is on and nothing was said.
+const chunkOfDay = (d: Date, count = CHUNK_SET.chunks.length) => CHUNK_SET.chunks[dayNumberOf(d) % count];
+const monthDay = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
+// The AppState listener the tests of spec 057 caught is not given back by their restore, so these tests bring their own.
+const stubAppState = () =>
+  jest.spyOn(require('react-native').AppState, 'addEventListener').mockImplementation((() => ({ remove: () => {} })) as never);
+const todayCard = () => screen.getByTestId('today-card');
+const todayFirst = () => screen.getByTestId('today-first').props.children as string;
+
+// Only the first `count` chunks of the set stay on the device.
+async function onlyFirstChunks(db: Awaited<ReturnType<typeof bothSetsDatabase>>['db'], count: number) {
+  const keep = CHUNK_SET.chunks.slice(0, count).map((c) => c.id);
+  const marks = keep.map(() => '?').join(',');
+  await db.runAsync(`DELETE FROM phrases WHERE chunkId IS NOT NULL AND chunkId NOT IN (${marks})`, keep);
+}
+
+test("home opens with today's first words", async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  const chunk = chunkOfDay(WEDNESDAY);
+  const card = within(todayCard());
+  expect(card.getByText('今日のひとこと目')).toBeTruthy();
+  expect(card.getByTestId('today-date').props.children).toBe('7月1日');
+  expect(todayFirst()).toBe(firstOf(chunk.pattern));
+  expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
+  expect(card.getByText(chunk.phrases[0].native)).toBeTruthy();
+  expect(card.getByTestId('today-cheer').props.children).toBe('はじめまして。出だしだけで十分だよ');
+  expect(card.getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+  // It is the first thing in the dashboard, above the leaf counts.
+  const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+  const contents = (dashboard.children[0] as Instance).children as Instance[];
+  const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
+  expect(indexOf('today-card')).toBeGreaterThanOrEqual(0);
+  expect(indexOf('today-card')).toBeLessThan(indexOf('dash-leaves'));
+  const order = treeOrder();
+  expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#dash-leaves'));
+  spy.mockRestore();
+});
+
+test('the leaf cheers once something was said', async () => {
+  stubAppState();
+  const { db, spy } = await bothSetsDatabase();
+  const some =((await db.getAllAsync('SELECT id FROM phrases LIMIT 1', [])) as { id: string }[])[0].id;
+  await addAttemptRow(db, some, 'ng', localIso(6, 30));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  expect(screen.getByTestId('today-cheer').props.children).toBe('出だしが言えたら、もう半分できてる！');
+  expect(screen.queryByText('はじめまして。出だしだけで十分だよ')).toBeNull();
+  spy.mockRestore();
+});
+
+test("the card practises today's pattern", async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  const chunk = chunkOfDay(WEDNESDAY);
+  const first =firstOf(chunk.pattern);
+  const button = screen.getByRole('button', { name: `今日のひとこと目 ${first} を練習する` });
+  expect(button.props.testID).toBe('today-card');
+  // Nothing inside the card is a button of its own.
+  const buttonsInside = within(todayCard()).queryAllByRole('button', { includeHiddenElements: true }).filter((b) => b !== button);
+  expect(buttonsInside).toHaveLength(0);
+
+  await fireEvent.press(button);
+  expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+  expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
+  expect(screen.getByText('残り 2')).toBeTruthy();
+  await passCard();
+  for (let i = 0; i < 2; i++) {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+  }
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  for (const p of chunk.phrases) expect(screen.getByText(p.target)).toBeTruthy();
+  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(2);
+  expect(screen.queryByTestId('pattern-card')).toBeNull();
+
+  await fireEvent.press(screen.getByText('ホームに戻る'));
+  await screen.findByTestId('today-card');
+  expect(todayFirst()).toBe(first);
+  expect(screen.getByTestId('today-cheer').props.children).toBe('出だしが言えたら、もう半分できてる！');
+  spy.mockRestore();
+});
+
+test('no card without the chunk set', async () => {
+  // A new install of this test database has the default set only: no chunk phrase is on.
+  stubAppState();
+  const { spy } = await sharedDatabase();
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('today-card')).toBeNull();
+  expect(screen.queryByText('今日のひとこと目')).toBeNull();
+  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  await screen.unmount();
+
+  // The chunk set switched off.
+  const second = await bothSetsDatabase();
+  await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('today-card')).toBeNull();
+  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  expect(screen.queryByText('型の練習')).toBeNull();
+  spy.mockRestore();
+  second.spy.mockRestore();
+});
+
+test('the card moves to the next day at midnight', async () => {
+  stubAppState();
+  const { db, spy } = await bothSetsDatabase();
+  await onlyFirstChunks(db, 3);
+  const before = new Date(2026, 6, 1, 23, 59);
+  const after = new Date(2026, 6, 2, 0, 0);
+  setNow(before);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  expect(screen.getByTestId('today-date').props.children).toBe('7月1日');
+  expect(todayFirst()).toBe(firstOf(chunkOfDay(before, 3).pattern));
+  const firstDay = todayFirst();
+
+  await act(async () => {
+    jest.advanceTimersByTime(61 * 1000);
+  });
+  expect(screen.getByTestId('today-date').props.children).toBe(monthDay(after));
+  expect(todayFirst()).toBe(firstOf(chunkOfDay(after, 3).pattern));
+  expect(todayFirst()).not.toBe(firstDay);
+  spy.mockRestore();
+});
+
+test("the look of today's card", async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.line });
+  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 32, color: palette.text });
+  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
+  expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('today-date'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
+  // The leaf of the head is a decorative mark of 36.
+  const marks = within(todayCard()).getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(marks).toHaveLength(1);
+  expect(Number(marks[0].props.width)).toBe(36);
+  // Every text of the card takes a palette colour and the typeface.
+  type Json = { type: string; props: { testID?: string; style?: unknown }; children?: (Json | string)[] | null };
+  const texts: Json[] = [];
+  const walk = (n: Json | string | null | undefined, inside: boolean) => {
+    if (!n || typeof n === 'string') return;
+    const now = inside || n.props.testID === 'today-card';
+    if (now && n.type === 'Text') texts.push(n);
+    n.children?.forEach((c) => walk(c, now));
+  };
+  walk(screen.toJSON() as unknown as Json, false);
+  expect(texts).toHaveLength(6);
+  for (const t of texts) {
+    expect(Object.values(palette)).toContain(styleOf(t).color);
+    expect([fonts.body, fonts.heavy]).toContain(styleOf(t).fontFamily);
+  }
+  expectEveryTextThemed();
+  spy.mockRestore();
+});
