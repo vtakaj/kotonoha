@@ -1,7 +1,7 @@
 ---
 id: 063
 title: The tests of specs 059 and 060 state their expected values and check the leaf is decorative
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/063-059-060-test-followups.md
 irreversible: []
 issues: [262, 265]
