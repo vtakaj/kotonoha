@@ -4574,7 +4574,7 @@ test('the look of the entry', async () => {
   await render(<App />);
   await screen.findByTestId('challenge-entry');
   expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.sticker4, borderColor: palette.line });
-  expect(Number(styleOf(challengeEntry()).minHeight ?? 44)).toBeGreaterThanOrEqual(44);
+  expect(Number(styleOf(challengeEntry()).minHeight)).toBeGreaterThanOrEqual(44);
   expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18, color: palette.text });
   expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
   expect(styleOf(screen.getByTestId('challenge-entry-bar-fill')).backgroundColor).toBe(palette.accent);
@@ -4683,6 +4683,8 @@ test('the look of the scenes', async () => {
   // Walk up from a chip: a horizontal ScrollView sits between it and the row.
   let up = (screen.getByTestId('scene-meeting') as unknown as Instance).parent;
   while (up && up !== (row as unknown as Instance) && up.props.horizontal !== true) up = up.parent;
+  const upType = (up as unknown as { type: unknown } | null)?.type;
+  expect(upType === ScrollView || upType === 'RCTScrollView').toBe(true);
   expect(up?.props.horizontal).toBe(true);
   expect(up).not.toBe(row);
   expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
