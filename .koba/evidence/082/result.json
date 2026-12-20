@@ -1,0 +1,22 @@
+{
+  "spec": "082",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T08:04:35.568Z",
+  "duration_ms": 12948,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/082-back-arrow-test-followups",
+  "head": "32619e67ef223b386739dcf9feea2dd747ad1fba",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -5033,6 +5033,8 @@ describe('the back arrow on the screens under another', () => {
     expect(back.props.accessibilityRole).toBe('button');
     expect(back.props.accessibilityLabel).toBe('戻る');
     expect(styleOf(back)).toMatchObject({ width: 44, height: 44 });
+    expect(within(back).getByTestId('icon-back', { includeHiddenElements: true }).props.width).toBe(24);
+    expect(propsUnder('icon-back').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.text) });
     const row = back.parent!;
     const kids = row.children.filter((c) => typeof c !== 'string');
     expect(kids[0]).toBe(back);
@@ -5069,6 +5071,8 @@ describe('the back arrow on the screens under another', () => {
     expect(screen.queryByTestId('paste-input')).toBeNull();
 
     await fireEvent.press(screen.getByText('まとめて足す'));
+    expect(screen.getByTestId('paste-input')).toBeTruthy();
+    expect(screen.queryByTestId('pair-card')).toBeNull();
     await readText(THREE);
     expect(screen.getAllByTestId('pair-card')).toHaveLength(3);
     expectTop('まとめて足す');
