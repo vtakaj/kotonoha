@@ -1,7 +1,7 @@
 ---
 id: 078
 title: A tap on the answer card shows the whole answer at once, so practice in one's head keeps a quick one-hand tempo
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/078-tap-to-answer.md
 irreversible: []
 issues: [303]
