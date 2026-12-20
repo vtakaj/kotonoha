@@ -577,12 +577,16 @@ test('the end of practice lists the leaves that turned', async () => {
   expect(await screen.findByText('今日、言えた')).toBeTruthy();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
-  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
-  expect(screen.queryByTestId('leaf-pale')).toBeNull();
-  expect(screen.getByText('Good morning')).toBeTruthy();
-  expect(screen.getByText('おはよう')).toBeTruthy();
-  expect(screen.queryByText('Thank you')).toBeNull();
-  expect(screen.queryByText('ありがとう')).toBeNull();
+  const turned = within(screen.getByTestId('end-turned'));
+  expect(turned.getAllByTestId('leaf-turning')).toHaveLength(1);
+  expect(turned.queryByTestId('leaf-pale')).toBeNull();
+  expect(turned.getByText('Good morning')).toBeTruthy();
+  expect(turned.getByText('おはよう')).toBeTruthy();
+  expect(turned.queryByText('Thank you')).toBeNull();
+  expect(turned.queryByText('ありがとう')).toBeNull();
+  // The phrase that was missed is listed once, under 練習したフレーズ.
+  expect(screen.getAllByText('Thank you')).toHaveLength(1);
+  expect(within(screen.getByTestId('end-practised')).getByText('Thank you')).toBeTruthy();
 });
 
 test('practice starts with ten phrases, the oldest new one first', async () => {
@@ -643,10 +647,11 @@ test('the end of practice with no leaf turned', async () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
   }
-  expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
+  expect(await screen.findByText('1フレーズ、口に出した！')).toBeTruthy();
   expect(screen.queryByText('今日、言えた')).toBeNull();
+  expect(screen.queryByTestId('end-turned')).toBeNull();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
-  expect(screen.queryByTestId('leaf-pale')).toBeNull();
+  expect(within(screen.getByTestId('end-practised')).getByTestId('leaf-pale')).toBeTruthy();
   expect(screen.queryByTestId('leaf-turning')).toBeNull();
   expect(screen.queryByTestId('leaf-turned')).toBeNull();
 });
@@ -656,7 +661,7 @@ test('a failed save does not turn a leaf', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(await screen.findByText('次へ'));
-  expect(await screen.findByText('今日も口に出した。')).toBeTruthy();
+  expect(await screen.findByText('口に出した！')).toBeTruthy();
   expect(screen.queryByText('今日、言えた')).toBeNull();
   expect(screen.queryByText('Good morning')).toBeNull();
   await fireEvent.press(screen.getByText('ホームに戻る'));
@@ -685,7 +690,7 @@ test('a phrase that could not be said stays pale', async () => {
   await screen.findByText('練習する');
   await openMine();
   expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  expect(screen.queryByText('今日も口に出した。')).toBeNull();
+  expect(screen.queryByText('1フレーズ、口に出した！')).toBeNull();
 });
 
 test('no mark, pale leaf', async () => {

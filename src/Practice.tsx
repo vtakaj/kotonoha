@@ -153,17 +153,36 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   }, [showKey, finished, carding, waiting, bar, delayMs]);
 
   if (finished) {
-    const turned = phrases.flatMap((p) => {
+    // A phrase is practised when one of its marks was saved; `phrases` is in the order they were first shown.
+    const practised = phrases.flatMap((p) => {
       const mine = (a: { phraseId: string }) => a.phraseId === p.id;
+      const marks = saved.filter(mine);
+      if (marks.length === 0) return [];
       const was = leafState(before.filter(mine));
-      const now = leafState([...before.filter(mine), ...saved.filter(mine)]);
-      return LEAF_ORDER[now] > LEAF_ORDER[was] ? [{ phrase: p, state: now }] : [];
+      const now = leafState([...before.filter(mine), ...marks]);
+      return [{ phrase: p, state: now, grew: LEAF_ORDER[now] > LEAF_ORDER[was], result: marks[marks.length - 1].result }];
     });
+    const turned = practised.filter((r) => r.grew);
+    const rest = practised.filter((r) => !r.grew);
+    const okCount = practised.filter((r) => r.result === 'ok').length;
     return (
       <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.summary}>
-          {turned.length > 0 ? (
+          {practised.length > 0 ? (
             <>
+              <Text style={styles.endTitle}>{`${practised.length}フレーズ、口に出した！`}</Text>
+              <Text testID="end-counts" style={styles.endCounts}>
+                {`言えた ${okCount}・言えなかった ${practised.length - okCount}`}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.endTitle}>口に出した！</Text>
+              <Text testID="end-counts" style={styles.endCounts}>記録できませんでした</Text>
+            </>
+          )}
+          {turned.length > 0 ? (
+            <View testID="end-turned" style={styles.section}>
               <Text style={styles.endHeading}>今日、言えた</Text>
               {turned.map(({ phrase: p, state: s }) => (
                 <View key={p.id} style={styles.turned}>
@@ -174,10 +193,25 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
                   </View>
                 </View>
               ))}
-            </>
-          ) : (
-            <Text style={styles.endHeading}>今日も口に出した。</Text>
-          )}
+            </View>
+          ) : null}
+          {rest.length > 0 ? (
+            <View testID="end-practised" style={styles.section}>
+              <Text style={styles.endHeading}>練習したフレーズ</Text>
+              {rest.map(({ phrase: p, state: s, result: r }) => (
+                <View key={p.id} testID={`practised-${p.id}`} style={styles.turned}>
+                  <Leaf state={s} size={32} />
+                  <View style={styles.turnedText}>
+                    <Text style={styles.practisedTarget}>{p.target}</Text>
+                    <Text style={styles.practisedNative}>{p.native}</Text>
+                  </View>
+                  <View testID={r === 'ok' ? 'end-mark-ok' : 'end-mark-ng'} style={[styles.mark2, r === 'ok' ? styles.markOk : styles.markNg]}>
+                    <Text style={r === 'ok' ? styles.markOkText : styles.markNgText}>{r === 'ok' ? '言えた' : '言えなかった'}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </ScrollView>
         <Button kind="primary" label="ホームに戻る" onPress={close} />
       </View>
@@ -394,7 +428,17 @@ const styles = StyleSheet.create({
   track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },
-  endHeading: { ...type.heavy, fontSize: 34 },
+  endTitle: { ...type.heavy, fontSize: 26 },
+  endCounts: { ...type.soft, fontSize: 16 },
+  section: { gap: 16 },
+  endHeading: { ...type.heavy, fontSize: 20 },
+  practisedTarget: { ...type.heavy, fontSize: 17 },
+  practisedNative: { ...type.soft, fontSize: 14 },
+  mark2: { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 },
+  markOk: { backgroundColor: palette.sticker2 },
+  markNg: { backgroundColor: palette.flat },
+  markOkText: { ...type.heavy, fontSize: 13 },
+  markNgText: { ...type.soft, fontSize: 13 },
   turned: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   turnedText: { flex: 1, gap: 2 },
   endTarget: { ...type.body, fontSize: 20 },

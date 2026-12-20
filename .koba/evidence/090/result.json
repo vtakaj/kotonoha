@@ -1,0 +1,24 @@
+{
+  "spec": "090",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T23:24:50.839Z",
+  "duration_ms": 13966,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/090-end-screen-practised",
+  "head": "78435fe8bd225604bc355be1b1d608a7d596336f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

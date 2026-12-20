@@ -1,0 +1,26 @@
+{
+  "spec": "090",
+  "branch": "koba/090-end-screen-practised",
+  "at": "2026-12-20T23:25:05.016Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone",
+    "after a practice where no leaf grows and after one where some do",
+    "that the heading 「Nフレーズ、口に出した！」 fits on one line with a two-digit N",
+    "that the count line under it",
+    "the section 練習したフレーズ and its rows (small leaf, English over Japanese, the label 言えた or 言えなかった on the right) read well and do not look like things to press",
+    "and that the wording feels cheering"
+  ],
+  "via": "pull request"
+}

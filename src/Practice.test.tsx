@@ -303,7 +303,7 @@ test('a phrase is asked at most 3 times', async () => {
   await markAndSave(saves, '言えなかった');
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えなかった');
-  expect(screen.getByText('今日も口に出した。')).toBeTruthy();
+  expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(3);
 });
 
@@ -312,7 +312,7 @@ test('practice ends when the queue is empty', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={onClose} />);
   await markAndSave(saves, '言えなかった');
-  expect(screen.queryByText('今日も口に出した。')).toBeNull();
+  expect(screen.queryByText('1フレーズ、口に出した！')).toBeNull();
   expect(screen.getByText('おはよう')).toBeTruthy();
   await markAndSave(saves, '言えた');
   expect(screen.getByText('今日、言えた')).toBeTruthy();
@@ -430,9 +430,11 @@ test('the end of practice lists only the phrases whose state rose', async () => 
   await markAndSave(saves, '言えた');
   await markAndSave(saves, '言えた');
   expect(screen.getByText('今日、言えた')).toBeTruthy();
-  expect(screen.getAllByTestId('leaf-turned')).toHaveLength(1);
-  expect(screen.getByText('Good morning')).toBeTruthy();
-  expect(screen.queryByText('Thank you')).toBeNull();
+  const turned = within(screen.getByTestId('end-turned'));
+  expect(turned.getAllByTestId('leaf-turned')).toHaveLength(1);
+  expect(turned.getByText('Good morning')).toBeTruthy();
+  expect(turned.queryByText('Thank you')).toBeNull();
+  expect(within(screen.getByTestId('end-practised')).getByText('Thank you')).toBeTruthy();
 });
 
 test('the look of the end screen', async () => {
@@ -513,9 +515,9 @@ test('every text on the end screen with no leaf', async () => {
   const { onMark, saves } = controlledSaves();
   await render(<Practice phrases={[phrases[0]]} onMark={onMark} onClose={jest.fn()} />);
   for (let i = 0; i < 3; i++) await markAndSave(saves, '言えなかった');
-  expect(screen.getByText('今日も口に出した。')).toBeTruthy();
+  expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
   expectEveryTextThemed();
-  expectText('今日も口に出した。', 'text', 'heavy');
+  expectText('1フレーズ、口に出した！', 'text', 'heavy');
   expectText('ホームに戻る', 'text', 'heavy');
 });
 
@@ -1207,7 +1209,7 @@ test('もう一度 is not a showing', async () => {
     await fireEvent.press(screen.getByText('言えなかった'));
     await settle(() => saves[i].resolve());
   }
-  expect(screen.getByText('今日も口に出した。')).toBeTruthy();
+  expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(3);
 });
 
@@ -1866,5 +1868,159 @@ describe('first-words mode', () => {
     expect(kinds()).toEqual(['shown', 'shown', 'shown', ...hidden(6)]);
     expect(marksShown()).toBe(true);
     expect(listenShown()).toBe(false);
+  });
+});
+
+// Spec 090: the end screen counts the phrases said aloud and lists every phrase practised.
+describe('the end screen lists what was practised', () => {
+  const day = (d: number) => new Date(2026, 5, d, 12).toISOString();
+  const saidOn = (phraseId: string, days: number[]) =>
+    days.map((d, i) => ({ id: `${phraseId}${i}`, phraseId, result: 'ok' as const, at: day(d) }));
+  const turnedBefore = [...saidOn('a', [1, 2]), ...saidOn('b', [1, 2])];
+  const phraseC = targetOf('c', 'こんにちは', 'Hello');
+  const OK = '言えた';
+  const NG = '言えなかった';
+
+  const markAll = async (saves: ReturnType<typeof deferred>[], marks: ('言えた' | '言えなかった')[]) => {
+    for (const m of marks) await markAndSave(saves, m);
+  };
+  const practised = () => textsIn(screen.getByTestId('end-practised') as never);
+  const insideScroll = (node: unknown) => {
+    type Node = { type: unknown; parent: Node | null };
+    for (let n = (node as Node).parent; n; n = n.parent) if (n.type === ScrollView || n.type === 'RCTScrollView') return true;
+    return false;
+  };
+
+  test('with no leaf grown, the heading counts the phrases and every phrase is listed once, first shown first', async () => {
+    const onClose = jest.fn();
+    const { onMark, saves } = controlledSaves();
+    jest.setSystemTime(new Date(2026, 5, 3, 12));
+    await render(<Practice phrases={phrases} attempts={turnedBefore} onMark={onMark} onClose={onClose} />);
+    await markAll(saves, [OK, NG, NG, NG]);
+    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 1・言えなかった 1']);
+    expect(screen.queryByTestId('end-turned')).toBeNull();
+    expect(practised()).toEqual(['練習したフレーズ', 'Good morning', 'おはよう', '言えた', 'Thank you', 'ありがとう', '言えなかった']);
+    const a = within(screen.getByTestId('practised-a')).getByTestId('leaf-turned');
+    const b = within(screen.getByTestId('practised-b')).getByTestId('leaf-turning');
+    expect(a.props.width).toBe(32);
+    expect(b.props.width).toBe(32);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'ホームに戻る' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test('the count is by the last mark of each phrase in this practice', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    // おはよう: missed, then said. ありがとう: missed three times.
+    await markAll(saves, [NG, NG, OK, NG, NG]);
+    expect(onMark).toHaveBeenCalledTimes(5);
+    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 1・言えなかった 1']);
+  });
+
+  test('a leaf that grew is under 今日、言えた, the others under 練習したフレーズ, and no phrase twice', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await markAll(saves, [OK, NG, NG, NG]);
+    expect(textOrder().slice(0, 2)).toEqual(['2フレーズ、口に出した！', '言えた 1・言えなかった 1']);
+    const order = textOrder();
+    expect(order.indexOf('今日、言えた')).toBeLessThan(order.indexOf('練習したフレーズ'));
+    expect(textsIn(screen.getByTestId('end-turned') as never)).toEqual(['今日、言えた', 'Good morning', 'おはよう']);
+    expect(within(screen.getByTestId('end-turned')).getByTestId('leaf-turning').props.width).toBe(80);
+    expect(practised()).toEqual(['練習したフレーズ', 'Thank you', 'ありがとう', '言えなかった']);
+    expect(screen.getAllByText('Good morning')).toHaveLength(1);
+  });
+
+  test('when every leaf grew there is no 練習したフレーズ', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await markAll(saves, [OK, OK]);
+    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 2・言えなかった 0']);
+    expect(screen.getByTestId('end-turned')).toBeTruthy();
+    expect(screen.queryByTestId('end-practised')).toBeNull();
+  });
+
+  test('a phrase whose save failed is not counted or listed; with nothing saved there is no list', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    for (let i = 0; i < 2; i++) {
+      await reveal();
+      await fireEvent.press(screen.getByText(OK));
+      await settle(() => saves[i].reject(new Error('disk full')));
+      await fireEvent.press(screen.getByText('次へ'));
+    }
+    expect(screen.getByText('口に出した！')).toBeTruthy();
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['記録できませんでした']);
+    expect(screen.queryByTestId('end-turned')).toBeNull();
+    expect(screen.queryByTestId('end-practised')).toBeNull();
+    expect(screen.queryByText('Good morning')).toBeNull();
+    expect(screen.getByRole('button', { name: 'ホームに戻る' })).toBeTruthy();
+  });
+
+  test('pattern practice ends with the same list', async () => {
+    const attempts = [...saidOn('k1', [1, 2]), ...saidOn('k2', [1, 2]), ...saidOn('u1', [1, 2]), ...saidOn('u2', [1, 2])];
+    const { onMark, saves } = controlledSaves();
+    jest.setSystemTime(new Date(2026, 5, 3, 12));
+    await render(<Practice patterns={twoPatterns} attempts={attempts} onMark={onMark} onClose={jest.fn()} />);
+    await advance(3000);
+    await markAll(saves, [OK, OK]);
+    await advance(3000);
+    await markAll(saves, [OK, NG, NG, NG]);
+    expect(screen.getByText('4フレーズ、口に出した！')).toBeTruthy();
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 3・言えなかった 1']);
+    const targets = practised().filter((t) => [know1, know2, out1, out2].some((p) => p.target === t));
+    expect(targets).toEqual([know1.target, know2.target, out1.target, out2.target]);
+  });
+
+  test('the list follows the order first shown, not the order finished', async () => {
+    const { onMark, saves } = controlledSaves();
+    jest.setSystemTime(new Date(2026, 5, 3, 12));
+    await render(<Practice phrases={phrases} attempts={turnedBefore} onMark={onMark} onClose={jest.fn()} />);
+    // おはよう is missed and comes back last; ありがとう is finished first.
+    await markAll(saves, [NG, OK, OK]);
+    expect(practised()).toEqual(['練習したフレーズ', 'Good morning', 'おはよう', '言えた', 'Thank you', 'ありがとう', '言えた']);
+  });
+
+  test('the look of the end screen with the list', async () => {
+    const { onMark, saves } = controlledSaves();
+    jest.setSystemTime(new Date(2026, 5, 3, 12));
+    await render(<Practice phrases={[...phrases, phraseC]} attempts={turnedBefore} onMark={onMark} onClose={jest.fn()} />);
+    // おはよう said, ありがとう missed three times, こんにちは said for the first time (it grows).
+    await markAll(saves, [OK, NG, OK, NG, NG]);
+    expectEveryTextThemed();
+    const heading = styleOf(screen.getByText('3フレーズ、口に出した！'));
+    expect(heading.fontSize).toBe(26);
+    expectText('3フレーズ、口に出した！', 'text', 'heavy');
+    expectText('言えた 2・言えなかった 1', 'textSoft', 'body');
+    expect(styleOf(screen.getByText('言えた 2・言えなかった 1')).fontSize).toBe(16);
+    for (const title of ['今日、言えた', '練習したフレーズ']) {
+      expectText(title, 'text', 'heavy');
+      expect(styleOf(screen.getByText(title)).fontSize).toBe(20);
+    }
+    expectText('Good morning', 'text', 'heavy');
+    expect(styleOf(screen.getByText('Good morning')).fontSize).toBe(17);
+    expectText('おはよう', 'textSoft', 'body');
+    expect(styleOf(screen.getByText('おはよう')).fontSize).toBe(14);
+    // Hello is under 今日、言えた, in the larger look.
+    expectText('Hello', 'text', 'body');
+    expect(styleOf(screen.getByText('Hello')).fontSize).toBe(20);
+    expectText(OK, 'text', 'heavy');
+    expect(styleOf(screen.getByText(OK)).fontSize).toBe(13);
+    expectText(NG, 'textSoft', 'body');
+    expect(styleOf(screen.getByText(NG)).fontSize).toBe(13);
+    const shape = { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 };
+    const ok = styleOf(screen.getByTestId('end-mark-ok'));
+    const ng = styleOf(screen.getByTestId('end-mark-ng'));
+    expect(ok).toMatchObject({ ...shape, backgroundColor: palette.sticker2 });
+    expect(ng).toMatchObject({ ...shape, backgroundColor: palette.flat });
+    expect(ok.borderWidth).toBeUndefined();
+    expect(ng.borderWidth).toBeUndefined();
+    for (const id of ['end-counts', 'end-turned', 'end-practised', 'practised-a', 'practised-b']) {
+      expect(insideScroll(screen.getByTestId(id))).toBe(true);
+    }
+    expect(insideScroll(screen.getByRole('button', { name: 'ホームに戻る' }))).toBe(false);
   });
 });
