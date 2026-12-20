@@ -1,0 +1,10 @@
+{
+  "spec": "064",
+  "verdict": "pass",
+  "head": "103f0eb96e303cd3dd2d8e52076bfb4f14b3a9a2",
+  "at": "2026-12-20T03:20:00Z",
+  "follow_ups": [
+    "`src/scenes.test.ts` \"every pattern has one scene\" (AC-1) should compare the full `chunkIds` list of each of the five scenes, not only `chat`, so that a swap between scenes of equal size fails.",
+    "`src/App.test.tsx` \"the look of the scenes\" (AC-6) should check that the horizontal ancestor of a chip is a `ScrollView`, not only that it has `horizontal === true`."
+  ]
+}
