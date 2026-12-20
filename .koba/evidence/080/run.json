@@ -1,22 +1,22 @@
 {
   "spec": "080",
   "exit_code": 0,
-  "wall_ms": 312830,
+  "wall_ms": 226985,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "duration_api_ms": 238256,
+  "duration_api_ms": 165111,
   "stop_reason": "end_turn",
-  "session_id": "a40c9975-e81b-435e-b844-b5c4b752d05b",
-  "total_cost_usd": 1.5378066999999997,
+  "session_id": "d255f805-5aa1-4916-9107-2950d5e0f083",
+  "total_cost_usd": 1.3135077000000002,
   "usage": {
-    "input_tokens": 30,
-    "cache_creation_input_tokens": 40480,
-    "cache_read_input_tokens": 733698,
-    "output_tokens": 7026,
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 42762,
+    "cache_read_input_tokens": 788596,
+    "output_tokens": 7944,
     "output_tokens_details": {
-      "thinking_tokens": 437
+      "thinking_tokens": 749
     },
     "server_tool_use": {
       "web_search_requests": 0,
@@ -24,7 +24,7 @@
     },
     "service_tier": "standard",
     "cache_creation": {
-      "ephemeral_1h_input_tokens": 40480,
+      "ephemeral_1h_input_tokens": 42762,
       "ephemeral_5m_input_tokens": 0
     },
     "inference_geo": "global",
@@ -34,29 +34,29 @@
   },
   "modelUsage": {
     "claude-opus-5-5": {
-      "inputTokens": 48,
-      "outputTokens": 13324,
-      "cacheReadInputTokens": 935762,
-      "cacheCreationInputTokens": 78963,
+      "inputTokens": 56,
+      "outputTokens": 16544,
+      "cacheReadInputTokens": 1157707,
+      "cacheCreationInputTokens": 87696,
       "webSearchRequests": 0,
-      "costUSD": 0.9700793999999999,
+      "costUSD": 1.1294114000000002,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 2346,
+      "thinkingTokens": 3621,
       "canonicalModel": "claude-opus-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     },
     "claude-sonnet-5-5": {
-      "inputTokens": 34,
-      "outputTokens": 20737,
-      "cacheReadInputTokens": 1137068,
-      "cacheCreationInputTokens": 98633,
+      "inputTokens": 18,
+      "outputTokens": 2375,
+      "cacheReadInputTokens": 356178,
+      "cacheCreationInputTokens": 49877,
       "webSearchRequests": 0,
-      "costUSD": 0.5677273,
+      "costUSD": 0.1840963,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 2910,
+      "thinkingTokens": 187,
       "canonicalModel": "claude-sonnet-5-5",
       "provider": "firstParty",
       "costBasis": "list"
@@ -64,10 +64,12 @@
   },
   "permission_denials": [
     {
-      "tool_name": "Read",
-      "tool_use_id": "toolu_0116gJfNWVaUbv7ErWptcN49",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01NWS6Bcr7cfuhmsZ8mo7FMh",
       "tool_input": {
-        "file_path": "~/projects/koba/plugins/koba/skills/verify/SKILL.md"
+        "command": "S=/private/tmp/claude-502/~-projects-kotonoha-koba-080/d255f805-5aa1-4916-9107-2950d5e0f083/scratchpad/m; mkdir -p $S && cd ~/projects/kotonoha.koba/080 && rsync -a --exclude node_modules --exclude .git --exclude ios --exclude android ./ $S/ && ln -sf ~/projects/kotonoha.koba/080/node_modules $S/node_modules && cd $S && grep -n \"if (firstWordsChosen.current) return;\" src/App.tsx && sed -i '' 's/if (firstWordsChosen.current) return;/\\/\\/ removed/' src/App.tsx && npx jest src/App.test.tsx -t \"first-words mode in the settings\" 2>&1 | grep -E \"✓|✕|Tests:|●\" | head",
+        "timeout": 300000,
+        "description": "Mutation test: remove race guard in a scratch copy"
       }
     }
   ],
@@ -103,42 +105,42 @@
   },
   "safety_stops": 0,
   "is_error": false,
-  "num_turns": 17,
+  "num_turns": 18,
   "subtype": "success",
   "api_error_status": null,
-  "ttft_ms": 1421,
+  "ttft_ms": 1015,
   "type": "result",
-  "duration_ms": 310037,
-  "uuid": "99fea312-840b-49b4-a095-a9fd69a611ae",
-  "ttft_stream_ms": 824,
-  "time_to_request_ms": 51,
+  "duration_ms": 224445,
+  "uuid": "c9f789a4-7abe-4f1a-aed1-a8b43cff1a3b",
+  "ttft_stream_ms": 808,
+  "time_to_request_ms": 38,
   "time_to_request_phases_ms": {
-    "other": 10,
+    "other": 7,
     "system_prompt": 6,
     "resume_other": 0,
     "process_user_input": 1,
-    "input_command": 10,
+    "input_command": 8,
     "input_hooks": 0,
-    "transcript_persist": 8,
+    "transcript_persist": 4,
     "tool_pool_refresh": 1,
     "init_message": 1,
-    "engine_pickup": 1,
+    "engine_pickup": 0,
     "message_prep": 0,
     "model_config_wait": 1,
     "autocompact": 1,
     "query_setup": 0,
     "model_gates": 0,
-    "tool_schema_build": 6,
+    "tool_schema_build": 4,
     "message_normalization": 1,
     "client_creation": 1,
-    "request_build": 3
+    "request_build": 2
   },
   "turn_start_resume_kind": "none",
   "process_turn_index": 0,
-  "time_to_request_loop_lag_ms": 1,
-  "time_to_request_cpu_ms": 71,
-  "time_to_request_major_faults": 208,
-  "first_content_frame_ms": 824,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 61,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 809,
   "queued_turn_count": 0,
   "result_index": 0
 }
