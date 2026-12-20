@@ -288,7 +288,7 @@ export default function App() {
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
 
   const startPractice = () => {
-    setSelection(selectPractice(onPhrases, attempts));
+    setSelection(selectPractice(onPhrases, attempts, new Date()));
     setPractising(true);
   };
 

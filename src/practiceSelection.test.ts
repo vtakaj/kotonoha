@@ -1,3 +1,4 @@
+import { intervalDays, isDue } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { selectAlmost } from './practiceSelection';
 import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
@@ -68,6 +69,61 @@ test('the oldest new phrase first', () => {
   const b = phrase('b', registered(1));
   const c = phrase('c', registered(3));
   expect(ids(selectPractice([a, b, c], []))).toEqual(['b', 'c', 'a']);
+});
+
+test('a turned phrase comes again after 3, 7, 14, then 30 days, by the days in its run', () => {
+  expect([1, 2, 3, 4, 5, 9].map(intervalDays)).toEqual([3, 3, 7, 14, 30, 30]);
+  const local = (d: number, h: number, m = 0) => new Date(2026, 2, d, h, m).toISOString();
+  const res = (when: string) => ({ result: 'ok' as const, at: when });
+  const twoDays = [res(local(1, 12)), res(local(2, 23))];
+  expect(isDue(twoDays, new Date(2026, 2, 4, 23, 59))).toBe(false);
+  expect(isDue(twoDays, new Date(2026, 2, 5, 0, 1))).toBe(true);
+  const threeDays = [res(local(3, 12)), res(local(4, 12)), res(local(5, 12))];
+  expect(isDue(threeDays, new Date(2026, 2, 11, 12))).toBe(false);
+  expect(isDue(threeDays, new Date(2026, 2, 12, 12))).toBe(true);
+  expect(isDue(threeDays)).toBe(true);
+});
+
+test('a turned phrase not due yet comes last, after the turned ones that are due', () => {
+  const phrases = ['fresh', 'missed', 'turning', 'due', 'notdue'].map((id, i) => phrase(id, registered(i)));
+  const attempts = [
+    attempt('missed', 'ng', day(8)),
+    attempt('turning', 'ok', day(9)),
+    // due: run of 2 days ending on day 7, due on day 10
+    attempt('due', 'ok', day(6)),
+    attempt('due', 'ok', day(7)),
+    // notdue: run of 3 days ending on day 4, due on day 11; practiced earlier than `due`
+    attempt('notdue', 'ok', day(2)),
+    attempt('notdue', 'ok', day(3)),
+    attempt('notdue', 'ok', day(4)),
+  ];
+  const at10 = new Date(2026, 2, 10, 12);
+  expect(ids(selectPractice(phrases, attempts, at10))).toEqual(['fresh', 'missed', 'turning', 'due', 'notdue']);
+  // Both are due on day 12 and go by time; without `now` too.
+  const at12 = new Date(2026, 2, 12, 12);
+  const byTime = ['fresh', 'missed', 'turning', 'notdue', 'due'];
+  expect(ids(selectPractice(phrases, attempts, at12))).toEqual(byTime);
+  expect(ids(selectPractice(phrases, attempts))).toEqual(byTime);
+  // Nine new phrases, then the one not due.
+  const nine = Array.from({ length: 9 }, (_, i) => phrase(`n${i}`, registered(i + 10)));
+  const selected = ids(selectPractice([phrases[4], ...nine], attempts, at10));
+  expect(selected).toEqual([...nine.map((p) => p.id), 'notdue']);
+});
+
+test('もうちょい includes a turned phrase that was missed', () => {
+  const turning = phrase('turning', registered(0));
+  const back = phrase('back', registered(1));
+  const missed = phrase('missed', registered(2));
+  const attempts = [
+    attempt('turning', 'ok', day(3)),
+    attempt('back', 'ok', day(4)),
+    attempt('back', 'ok', day(5)),
+    attempt('back', 'ng', day(6)),
+    attempt('missed', 'ng', day(7)),
+  ];
+  const all = [turning, back, missed];
+  expect(ids(selectAlmost(all, attempts))).toEqual(['turning', 'back']);
+  expect(ids(selectPractice(all, attempts))).toEqual(['back', 'missed', 'turning']);
 });
 
 test('the one practiced longest ago first', () => {
