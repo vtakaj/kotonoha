@@ -1582,3 +1582,66 @@ test('ordinary practice has no group', async () => {
   expect(onMark).toHaveBeenCalledWith('h', 'ok');
   expect(nativeNow()).toBe('おはよう');
 });
+
+// Spec 078: a tap on the answer card shows the whole answer at once.
+describe('a tap on the card', () => {
+  test('while waiting, it shows the whole answer and the marks can be used', async () => {
+    const onMark = jest.fn();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await advance(500);
+    expect(marksShown()).toBe(false);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    expect(kinds()).toEqual(mark('shown', 'shown'));
+    expect(screen.getByRole('button', { name: '聞く' })).toBeTruthy();
+    expect(marksShown()).toBe(true);
+    expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
+    await advance(10000);
+    expect(kinds()).toEqual(mark('shown', 'shown'));
+    expect(marksShown()).toBe(true);
+    expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(onMark).toHaveBeenCalledWith('a', 'ok');
+  });
+
+  test('while the answer flows in, it shows the rest', async () => {
+    await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+    await advance(7000);
+    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+    expect(marksShown()).toBe(false);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    expect(marksShown()).toBe(true);
+  });
+
+  test('on the whole answer it changes nothing, and もう一度 still starts over', async () => {
+    await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    expect(marksShown()).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+    expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
+    expect(marksShown()).toBe(false);
+    await advance(6999);
+    expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
+    await advance(1);
+    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+  });
+
+  test('the card is not one element for a screen reader, so もう一度 inside stays reachable', async () => {
+    await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+    const card = screen.getByTestId('answer-card');
+    expect(card.props.accessible).toBe(false);
+    expect(within(card).getByRole('button', { name: 'もう一度' })).toBeTruthy();
+  });
+
+  test('the next phrase starts waiting again', async () => {
+    await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    await fireEvent.press(screen.getByText('言えた'));
+    await advance(0);
+    expect(nativeNow()).toBe('ありがとう');
+    expect(kinds()).toEqual(mark('hidden', 'hidden'));
+    expect(marksShown()).toBe(false);
+  });
+});
