@@ -1,7 +1,7 @@
 ---
 id: 084
 title: The tests check that a turned phrase not due goes last behind phrases already practised, and that 練習する reads the clock
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/084-due-tests.md
 irreversible: []
 issues: [354]
