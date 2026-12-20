@@ -1,4 +1,4 @@
-import { leafState } from './leafState';
+import { isDue, leafState, type LeafState } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import type { Attempt, Phrase } from './storage/types';
 
@@ -6,12 +6,13 @@ export const PRACTICE_SIZE = 10;
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-// Groups, in the order they are practiced: never practiced, missed, turning, turned.
+// Groups, in the order they are practiced: never practiced, missed, turning, turned and due, turned and not due.
 // Within a group the phrase registered (new) or practiced (others) longest ago comes first; the id breaks ties.
-// Nothing here reads the clock or the order of the inputs, so the same phrases and results always give the same selection.
-type Ranked = { phrase: Phrase; group: number; time: string };
+// Nothing here reads the clock (only the `now` it is given) or the order of the inputs, so the same phrases and results
+// always give the same selection. Without `now` every turned phrase is due.
+type Ranked = { phrase: Phrase; group: number; time: string; state: LeafState };
 
-function rank(phrases: Phrase[], attempts: Attempt[]): Ranked[] {
+function rank(phrases: Phrase[], attempts: Attempt[], now?: Date): Ranked[] {
   const byPhrase = new Map<string, Attempt[]>();
   for (const a of attempts) {
     const list = byPhrase.get(a.phraseId);
@@ -21,25 +22,25 @@ function rank(phrases: Phrase[], attempts: Attempt[]): Ranked[] {
 
   return phrases.map((phrase) => {
     const results = (byPhrase.get(phrase.id) ?? []).sort((a, b) => byText(a.at, b.at) || byText(a.id, b.id));
-    if (results.length === 0) return { phrase, group: 0, time: phrase.createdAt };
+    if (results.length === 0) return { phrase, group: 0, time: phrase.createdAt, state: 'pale' as const };
     const last = results[results.length - 1];
     const state = leafState(results);
-    const group = last.result === 'ng' ? 1 : state === 'turning' ? 2 : 3;
-    return { phrase, group, time: last.at };
+    const group = last.result === 'ng' ? 1 : state === 'turning' ? 2 : isDue(results, now) ? 3 : 4;
+    return { phrase, group, time: last.at, state };
   });
 }
 
-export function selectPractice(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
-  const ranked = rank(phrases, attempts);
+export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Date): Phrase[] {
+  const ranked = rank(phrases, attempts, now);
   ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
 }
 
-// The phrases home counts as もうちょい (spec 072): the turning ones, the last attempt oldest first. Group 2 of `rank` is
-// exactly the turning leaf, so the order is the one selectPractice gives them.
+// The phrases home counts as もうちょい (spec 072): the turning leaf (a turned phrase that was missed too), the last
+// attempt oldest first.
 export function selectAlmost(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
   return rank(phrases, attempts)
-    .filter((r) => r.group === 2)
+    .filter((r) => r.state === 'turning')
     .sort((a, b) => byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id))
     .slice(0, PRACTICE_SIZE)
     .map((r) => r.phrase);
@@ -85,7 +86,7 @@ export function selectChallenge(
   const patternOf = new Map(CHUNK_SET.chunks.map((c) => [c.id, c.pattern]));
   const group = new Map(rank(entries.map((e) => e.phrase), attempts).map((r) => [r.phrase.id, r.group]));
   const known = entries.filter((e) => patternOf.has(e.chunkId));
-  const turned = (e: { phrase: Phrase }) => (group.get(e.phrase.id) === 3 ? 1 : 0);
+  const turned = (e: { phrase: Phrase }) => (group.get(e.phrase.id)! >= 3 ? 1 : 0);
   // Array.prototype.sort is stable, so each group keeps the order of the entries.
   const ordered = [...known].sort((a, b) => turned(a) - turned(b));
   const seen = new Set<string>();

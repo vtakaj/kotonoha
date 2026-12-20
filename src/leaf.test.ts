@@ -1,4 +1,4 @@
-import { leafState } from './leafState';
+import { leafState, runDays } from './leafState';
 import type { AttemptResult } from './storage/types';
 
 // Times are built from local date parts so the tests pass in any time zone.
@@ -11,7 +11,22 @@ test('no results is pale', () => {
 
 test('a miss at the end is pale', () => {
   expect(leafState([r('ng', at(1))])).toBe('pale');
-  expect(leafState([r('ok', at(1)), r('ok', at(2)), r('ng', at(3))])).toBe('pale');
+  expect(leafState([r('ok', at(1)), r('ng', at(2))])).toBe('pale');
+});
+
+test('a turned phrase that is missed goes back to turning, not to pale', () => {
+  const turned = [r('ok', at(1)), r('ok', at(2))];
+  expect(leafState([...turned, r('ng', at(3))])).toBe('turning');
+  expect(leafState([...turned, r('ng', at(3)), r('ng', at(4))])).toBe('turning');
+  expect(leafState([...turned, r('ng', at(3)), r('ng', at(4)), r('ok', at(5))])).toBe('turning');
+  expect(leafState([...turned, r('ng', at(3)), r('ng', at(4)), r('ok', at(5)), r('ok', at(6))])).toBe('turned');
+});
+
+test('runDays counts the days of the latest run of 言えた', () => {
+  expect(runDays([])).toBe(0);
+  expect(runDays([r('ok', at(1)), r('ng', at(2))])).toBe(0);
+  expect(runDays([r('ok', at(1, 8)), r('ok', at(1, 9))])).toBe(1);
+  expect(runDays([r('ok', at(1)), r('ng', at(2)), r('ok', at(3)), r('ok', at(4)), r('ok', at(6))])).toBe(3);
 });
 
 test('said within one day is turning', () => {

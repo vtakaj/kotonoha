@@ -29,6 +29,20 @@ test('leaves', () => {
   expect(dashboardOf({ ...empty, now: WED }).leaves).toEqual({ said: 0, almost: 0, notYet: 0 });
 });
 
+test('a turned phrase that was missed counts as もうちょい', () => {
+  const phrases = [{ id: 'a' }, { id: 'b' }];
+  const attempts = [
+    // a: turned, then missed: もうちょい
+    attempt('a', 'ok', at(2026, 5, 20)),
+    attempt('a', 'ok', at(2026, 5, 21)),
+    attempt('a', 'ng', at(2026, 5, 22)),
+    // b: said on one day, then missed: まだ
+    attempt('b', 'ok', at(2026, 5, 21)),
+    attempt('b', 'ng', at(2026, 5, 22)),
+  ];
+  expect(dashboardOf({ phrases, attempts, patterns: [], now: WED }).leaves).toEqual({ said: 0, almost: 1, notYet: 1 });
+});
+
 test('gain this week', () => {
   const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
   const attempts = [

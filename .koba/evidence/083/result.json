@@ -1,0 +1,27 @@
+{
+  "spec": "083",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T14:26:41.525Z",
+  "duration_ms": 12073,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/083-spaced-said",
+  "head": "f19060afbab15ac0764ee469d0a0abcfd8d2011a",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.tsx",
+    "src/dashboard.test.ts",
+    "src/leaf.test.ts",
+    "src/leafState.ts",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
