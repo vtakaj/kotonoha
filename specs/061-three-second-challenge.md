@@ -10,7 +10,7 @@ human_check: [the owner tries the challenge on a build after the merge and compa
 
 ## Order
 
-This spec needs the code of specs 059 (`today-card`, `firstOf` in `src/todayPattern.ts`) and 060 (`last-said`) on the base branch: it is run only after both are merged.
+This spec needs the code of specs 059 (`today-card`, `firstOf` in `src/todayPattern.ts`) and 060 (`last-said`) on the base branch: it is run only after both are merged. Before the run, the order tests of 059 and 060 are read again; if one asserts that two panels are next to each other or gives the exact list of the dashboard's children, this spec is amended to name it as a test that changes (issue #174).
 
 ## Purpose
 
@@ -35,14 +35,14 @@ Someone who wants to feel "get the first words out fast" can take a short challe
 
 | ID | Criterion | How to verify (test name or scenario) |
 |---|---|---|
-| AC-1 | `selectChallenge` with 7 chunks of two phrases each, chunk 2's phrases `turned`: 5 phrases, one per chunk, chunks 1, 3, 4, 5, 6 in that order; with all `turned`, chunks 1 to 5; with 2 chunks, 2 phrases; with none, an empty list | `src/practiceSelection.test.ts`: "the phrases of the challenge" |
-| AC-2 | Waiting: at 0 ms 「残り 5」, the native, `challenge-bar`, both marks disabled, no `challenge-first`; at 2999 ms the same | `src/Challenge.test.tsx`: "three seconds with the Japanese only" |
-| AC-3 | The bar runs one `Animated.timing` to 0 over 3000 ms from full; no text on the screen is a number of seconds | `src/Challenge.test.tsx`: "the bar drains in three seconds" |
+| AC-1 | `selectChallenge` with 7 chunks of two phrases each, chunk 2's phrases `turned`: 5 phrases, one per chunk, chunks 1, 3, 4, 5, 6 in that order, each `pattern` equal to its chunk's pattern in `CHUNK_SET`; when chunk 1's first phrase is `turned` and its second is not, chunk 1 gives its second phrase; with all `turned`, chunks 1 to 5; with 2 chunks, 2 phrases; with none, an empty list | `src/practiceSelection.test.ts`: "the phrases of the challenge" |
+| AC-2 | Waiting: at 0 ms 「残り 5」, 「3秒で、出だしを言ってみよう」, the native, `challenge-bar`, both marks disabled, and no `challenge-first`, no `challenge-target`, no text of the target and no 「聞く」; at 2999 ms the same | `src/Challenge.test.tsx`: "three seconds with the Japanese only" |
+| AC-3 | The bar runs one `Animated.timing` to 0 over 3000 ms from full; no text other than 「3秒で、出だしを言ってみよう」 matches `/\d+(\.\d+)?\s*(秒|s)\b/`, and no text changes between 0 ms and 2999 ms | `src/Challenge.test.tsx`: "the bar drains in three seconds" |
 | AC-4 | At 3000 ms: 「出だしはこれ」, `challenge-first` equals `firstOf(pattern)`, `challenge-target` the target, the cheer, 「聞く」 (pressing it calls `speak` with the target), both marks enabled | `src/Challenge.test.tsx`: "the first words when time is up" |
-| AC-5 | 「言えた」 on phrase 1 and 「言えなかった」 on phrase 2 show phrase 2 then 3 at waiting, with 「残り 4」 then 「残り 3」; no gateway or `onMark`-like call saves anything (the screen takes no save callback; in `App.test.tsx` the attempts in storage are the same before and after a whole challenge) | `src/Challenge.test.tsx`: "the marks go on"; `src/App.test.tsx`: "the challenge saves nothing" |
+| AC-5 | 「言えた」 on phrase 1 and 「言えなかった」 on phrase 2 show phrase 2 then 3 at waiting, with 「残り 4」 then 「残り 3」; the screen takes no save callback in its props, and in `App.test.tsx` the attempts in storage are the same before and after a whole challenge | `src/Challenge.test.tsx`: "the marks go on"; `src/App.test.tsx`: "the challenge saves nothing" |
 | AC-6 | After five marks (3 言えた): `challenge-score` reads 「3 / 5 言えた」 and 「ホームへ」 closes the challenge | `src/Challenge.test.tsx`: "the end of the challenge" |
 | AC-7 | 「やめる」 while waiting, at time up and on the end screen closes it; after each, `jest.getTimerCount()` is 0 and `stopSpeaking` was called | `src/Challenge.test.tsx`: "やめる closes and leaves no timer" |
-| AC-8 | With the chunk set on, home shows `challenge-entry` (role button, label 「3秒チャレンジ」, 「3秒で言える？」) after `today-card` and, when there, after `last-said`, and before `dash-leaves`; pressing it opens the challenge with 「残り 5」; closing brings home back | `src/App.test.tsx`: "home has the 3-second challenge" |
+| AC-8 | With the chunk set on, home shows `challenge-entry` (role button, label 「3秒チャレンジ」, 「3秒で言える？」) before `dash-leaves`, checked in both layouts: with no `ok` attempt it comes right after `today-card`, and after a phrase was said it comes right after `last-said`; pressing it opens the challenge with 「残り 5」; closing brings home back | `src/App.test.tsx`: "home has the 3-second challenge" |
 | AC-9 | With the chunk set off there is no `challenge-entry` | `src/App.test.tsx`: "no challenge without the chunk set" |
 | AC-10 | The looks: the entry and the card in `palette.sticker4`; the bar in `palette.accent`; `challenge-first` heavy at 36; every text of the entry and the screen has a palette colour and the typeface; buttons at least 44 high | `src/Challenge.test.tsx`: "the look of the challenge"; `src/App.test.tsx`: "the look of the entry" |
 | AC-11 | Existing tests are not changed | `git diff --numstat origin/main...HEAD -- src/App.test.tsx src/practiceSelection.test.ts` shows 0 deleted lines |
