@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
 import Leaf from './Leaf';
@@ -27,6 +28,14 @@ type Props = {
 
 export default function SetContents({ id, name, tags, phrases, off, leafOf, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
   const mine = id === 'mine' || onEditSet !== undefined;
+  // Not saved: the contents open with every answer hidden.
+  const [shown, setShown] = useState<Set<string>>(new Set());
+  const toggle = (phraseId: string) =>
+    setShown((s) => {
+      const next = new Set(s);
+      if (!next.delete(phraseId)) next.add(phraseId);
+      return next;
+    });
   return (
     <>
       <View style={styles.top}>
@@ -54,12 +63,29 @@ export default function SetContents({ id, name, tags, phrases, off, leafOf, said
         {phrases.map((p, i) => (
           <View key={p.id} testID="phrase-card" style={[styles.card, { backgroundColor: stickerAt(i) }]}>
             <Leaf state={leafOf(p.id)} masked={off} />
-            <View style={styles.itemText}>
+            <Pressable
+              testID="phrase-reveal"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: shown.has(p.id) }}
+              accessibilityLabel={shown.has(p.id) ? `${p.native}の答え ${p.target}` : `${p.native}の答えを見る`}
+              onPress={() => toggle(p.id)}
+              style={styles.itemText}
+            >
               <Text testID="phrase-native" style={styles.native}>
                 {p.native}
               </Text>
-              <Text style={styles.target}>{p.target}</Text>
-            </View>
+              {/* The answer keeps its place while hidden, so the card does not change its height. */}
+              <View>
+                <Text testID="phrase-target" style={[styles.target, { opacity: shown.has(p.id) ? 1 : 0 }]}>
+                  {p.target}
+                </Text>
+                {shown.has(p.id) ? null : (
+                  <Text testID="phrase-hint" style={[styles.target, styles.hint]}>
+                    タップで答え
+                  </Text>
+                )}
+              </View>
+            </Pressable>
             <View testID="card-side" style={styles.cardSide}>
               {mine ? (
                 <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => onEdit(p)} style={styles.pencil}>
@@ -108,6 +134,7 @@ const styles = StyleSheet.create({
   itemText: { flex: 1, gap: 2 },
   native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
   target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  hint: { position: 'absolute', top: 0, left: 0 },
   cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
   pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },

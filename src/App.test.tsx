@@ -4890,3 +4890,94 @@ test('the look of 復習する', async () => {
   expectEveryTextThemed();
   spy.mockRestore();
 });
+
+// ---- Spec 076: the contents of a set hide each answer until the card is tapped ----
+describe('the answers in the list', () => {
+  async function openedOwn() {
+    const made = await preparedDatabase();
+    for (const [id, native, target, at] of [
+      ['own-1', 'おはよう', 'Good morning', '2026-01-01T00:00:00.000Z'],
+      ['own-2', 'ありがとう', 'Thank you', '2026-01-02T00:00:00.000Z'],
+    ]) {
+      await made.db.runAsync(
+        'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
+        [id, native, target, 'ja', 'en', at],
+      );
+    }
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('mine');
+    return made;
+  }
+  const cardOf = (i: number) => screen.getAllByTestId('phrase-card')[i];
+  const expectHidden = (card: ReturnType<typeof cardOf>, native: string, target: string) => {
+    expect(styleOf(within(card).getByTestId('phrase-target')).opacity).toBe(0);
+    expect(within(card).getByTestId('phrase-target').props.children).toBe(target);
+    const hint = within(card).getByTestId('phrase-hint');
+    expect(hint.props.children).toBe('タップで答え');
+    expect(styleOf(hint)).toMatchObject({ position: 'absolute', top: 0, left: 0 });
+    const reveal = within(card).getByTestId('phrase-reveal');
+    expect(reveal.props.accessibilityLabel).toBe(`${native}の答えを見る`);
+    expect(reveal.props.accessibilityState).toMatchObject({ expanded: false });
+    expect(reveal.props.accessibilityRole).toBe('button');
+  };
+
+  test('a tap shows the answer of that card only, and a second tap hides it', async () => {
+    const { spy } = await openedOwn();
+    expectHidden(cardOf(0), 'ありがとう', 'Thank you');
+    expectHidden(cardOf(1), 'おはよう', 'Good morning');
+    for (const card of [cardOf(0), cardOf(1)]) {
+      for (const id of ['phrase-hint', 'phrase-target']) {
+        expect(styleOf(within(card).getByTestId(id))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 });
+      }
+    }
+    expectEveryTextThemed();
+
+    await fireEvent.press(within(cardOf(1)).getByTestId('phrase-reveal'));
+    expect(styleOf(within(cardOf(1)).getByTestId('phrase-target')).opacity).toBe(1);
+    expect(within(cardOf(1)).queryByTestId('phrase-hint')).toBeNull();
+    const shown = within(cardOf(1)).getByTestId('phrase-reveal');
+    expect(shown.props.accessibilityLabel).toBe('おはようの答え Good morning');
+    expect(shown.props.accessibilityState).toMatchObject({ expanded: true });
+    expect(styleOf(within(cardOf(1)).getByTestId('phrase-target'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 });
+    // The other card stays hidden.
+    expectHidden(cardOf(0), 'ありがとう', 'Thank you');
+    expectEveryTextThemed();
+
+    await fireEvent.press(within(cardOf(1)).getByTestId('phrase-reveal'));
+    expectHidden(cardOf(1), 'おはよう', 'Good morning');
+    expectHidden(cardOf(0), 'ありがとう', 'Thank you');
+
+    expect(mockUpdateCalls).toEqual([]);
+    expect(mockRemoveCalls).toEqual([]);
+
+    await fireEvent.press(within(cardOf(0)).getByRole('button', { name: '直す' }));
+    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the contents open with every answer hidden again', async () => {
+    const { spy } = await openedOwn();
+    await fireEvent.press(within(cardOf(0)).getByTestId('phrase-reveal'));
+    expect(styleOf(within(cardOf(0)).getByTestId('phrase-target')).opacity).toBe(1);
+    await goHome();
+    await openSet('mine');
+    expectHidden(cardOf(0), 'ありがとう', 'Thank you');
+    expectHidden(cardOf(1), 'おはよう', 'Good morning');
+    spy.mockRestore();
+  });
+
+  test('the sets of the app hide their answers too', async () => {
+    const { db, spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('default');
+    const targets = screen.getAllByTestId('phrase-target');
+    expect(targets.length).toBeGreaterThan(0);
+    for (const t of targets) expect(styleOf(t).opacity).toBe(0);
+    const ids = (await require('./storage/phraseSetRepository').phraseSetRepository(db).phraseIds('default')) as string[];
+    const row = ((await db.getAllAsync('SELECT native, target FROM phrases WHERE id = ?', [ids[0]])) as { native: string; target: string }[])[0];
+    expectHidden(cardOf(0), row.native, row.target);
+    spy.mockRestore();
+  });
+});

@@ -17,7 +17,8 @@ appId: com.vtakaj.kotonoha
 - tapOn: '登録'
 - assertVisible: '足しました'
 - tapOn: '閉じる'
-- assertVisible: 'Hello-en'
+- tapOn: 'Hello-jaの答えを見る'
+- assertVisible: '.*Hello-en.*'
 - takeScreenshot: 018-home
 - tapOn: '直す'
 - assertVisible: 'フレーズを直す'
@@ -28,11 +29,13 @@ appId: com.vtakaj.kotonoha
 - inputText: 'Hi-en'
 - hideKeyboard
 - tapOn: '保存'
-- assertVisible: 'Hi-en'
-- assertNotVisible: 'Hello-en'
+- tapOn: 'Hello-jaの答えを見る'
+- assertVisible: '.*Hi-en.*'
+- assertNotVisible: '.*Hello-en.*'
 - stopApp
 - launchApp
-- assertVisible: 'Hi-en'
+- tapOn: 'Hello-jaの答えを見る'
+- assertVisible: '.*Hi-en.*'
 - tapOn: '直す'
 - tapOn: 'このフレーズを消す'
 - assertVisible: 'このフレーズを消しますか？'
@@ -42,7 +45,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: 'このフレーズを消す'
 - tapOn: '消す'
 - assertVisible: '最初の1枚から。'
-- assertNotVisible: 'Hello-ja'
+- assertNotVisible: '.*Hello-ja.*'
 - stopApp
 - launchApp
 - assertVisible: '最初の1枚から。'

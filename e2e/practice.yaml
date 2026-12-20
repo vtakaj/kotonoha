@@ -29,4 +29,4 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
 - assertVisible: 'フレーズを足す'
-- assertVisible: 'Hello-ja'
+- assertVisible: '.*Hello-ja.*'
