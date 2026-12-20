@@ -8,6 +8,7 @@ import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
+import { PRACTICE_SIZE } from './practiceSelection';
 import { type } from './textStyles';
 import * as speech from './speech';
 
@@ -1182,6 +1183,7 @@ test('the status bar is dark', async () => {
   await readText(THREE);
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
   await addPhraseAndPractice();
@@ -3132,15 +3134,12 @@ describe('the phrase sets screen', () => {
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('back-button'));
     await fireEvent.press(screen.getByText('練習する'));
-    let shown = 0;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
-      shown += 1;
       expect(screen.getByTestId('native-sentence').props.children).not.toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
     }
     expect(await screen.findByText('今日、言えた')).toBeTruthy();
-    expect(shown).toBe(10);
     expect(screen.queryByTestId('native-sentence')).toBeNull();
     spy.mockRestore();
   });
@@ -4877,6 +4876,13 @@ test('home has no 復習する when the only もうちょい phrase is in a set 
   await screen.findByTestId('dashboard');
   expect(screen.getByTestId('dash-almost').props.children).toBe('0');
   expect(screen.queryByTestId('almost-review')).toBeNull();
+  await openSets();
+  await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+  await act(async () => {});
+  await fireEvent.press(screen.getByTestId('back-button'));
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('1');
+  expect(screen.getByTestId('almost-review')).toBeTruthy();
   spy.mockRestore();
 });
 
