@@ -877,6 +877,8 @@ test('a failed save of the batch saves nothing', async () => {
   await fireEvent.press(screen.getByText('3組を登録'));
   await screen.findByText('登録できませんでした');
   await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+  await fireEvent.press(screen.getByText('閉じる'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
 });
@@ -915,12 +917,16 @@ test('back to the text, and closing', async () => {
   expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
   expect(screen.queryByText(/読み取りました/)).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+  await fireEvent.press(screen.getByText('閉じる'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
   await openPaste();
   expect(screen.getByTestId('paste-input').props.value).toBe('');
   expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
   await readText(THREE);
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   await fireEvent.press(screen.getByText('閉じる'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
@@ -1176,6 +1182,8 @@ test('the status bar is dark', async () => {
   await readText(THREE);
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
+  expect(bar()).toBe('dark');
+  await fireEvent.press(screen.getByText('閉じる'));
   await addPhraseAndPractice();
   expect(bar()).toBe('dark');
 });
@@ -1199,6 +1207,25 @@ test('phrases are stickers', async () => {
     expect(style.borderColor).toBe(palette.card);
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
   });
+});
+
+test('closing まとめて足す shows フレーズを足す as it was left', async () => {
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  await openMine();
+  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+  await fireEvent.changeText(screen.getByTestId('native-input'), '書きかけ');
+  await fireEvent.changeText(screen.getByTestId('target-input'), 'Half done');
+  await fireEvent.press(screen.getByText('まとめて足す'));
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+  expect(screen.getByTestId('native-input').props.value).toBe('書きかけ');
+  expect(screen.getByTestId('target-input').props.value).toBe('Half done');
+  expect(screen.queryByTestId('paste-input')).toBeNull();
+  await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByTestId('set-contents')).toBeTruthy();
+  expect(mockAddManyCalls).toBe(0);
+  expect(screen.queryByText('書きかけ')).toBeNull();
 });
 
 test('pairs are stickers', async () => {
@@ -1231,6 +1258,7 @@ test('the fields', async () => {
   check('target-input');
   await fireEvent.press(screen.getByText('まとめて足す'));
   check('paste-input');
+  await fireEvent.press(screen.getByText('閉じる'));
   await fireEvent.press(screen.getByText('閉じる'));
   await fireEvent.press(screen.getByRole('button', { name: '直す' }));
   check('edit-native-input');
@@ -1708,11 +1736,13 @@ describe('the system back on Android', () => {
     expect(screen.queryByTestId('native-input')).toBeNull();
   });
 
-  test('back on まとめて足す, the text step, shows the list', async () => {
+  test('back on まとめて足す, the text step, shows フレーズを足す, and back again the list', async () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openPaste();
     await fireEvent.changeText(screen.getByTestId('paste-input'), THREE);
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expectList();
     expect(mockAddManyCalls).toBe(0);
@@ -1720,9 +1750,11 @@ describe('the system back on Android', () => {
     expect(screen.getByText('最初の1枚から。')).toBeTruthy();
   });
 
-  test('back on まとめて足す, the preview step, shows the list', async () => {
+  test('back on まとめて足す, the preview step, shows フレーズを足す, and back again the list', async () => {
     await previewOf(THREE);
     expect(screen.getByText('3組を登録')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expectList();
     expect(mockAddManyCalls).toBe(0);
@@ -1978,6 +2010,8 @@ test('the gear opens the settings', async () => {
   await fireEvent.changeText(screen.getByTestId('paste-input'), 'こんにちは\nHello');
   await fireEvent.press(screen.getByText('読み取る'));
   expect(screen.getByText('1組を登録')).toBeTruthy();
+  expect(screen.queryByTestId('settings-button')).toBeNull();
+  await fireEvent.press(screen.getByText('閉じる'));
   expect(screen.queryByTestId('settings-button')).toBeNull();
   await fireEvent.press(screen.getByText('閉じる'));
   await fireEvent.press(screen.getByLabelText('直す'));
@@ -3031,6 +3065,8 @@ describe('the phrase sets screen', () => {
     await fireEvent.press(screen.getByTestId('set-add-phrase'));
     await fireEvent.press(screen.getByText('まとめて足す'));
     expect(await pressBack()).toBe(true);
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+    expect(await pressBack()).toBe(true);
     expect(screen.getByTestId('set-contents')).toBeTruthy();
 
     await fireEvent.press(within(screen.getAllByTestId('phrase-card')[0]).getByRole('button', { name: '直す' }));
@@ -3735,6 +3771,8 @@ test('no screen shows kotonoha', async () => {
   await fireEvent.press(screen.getByText('まとめて足す'));
   noOldName();
   await readText('こんにちは\nHello');
+  noOldName();
+  await fireEvent.press(screen.getByText('閉じる'));
   noOldName();
   await fireEvent.press(screen.getByText('閉じる'));
   // Editing.

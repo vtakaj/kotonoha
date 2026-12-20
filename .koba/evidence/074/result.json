@@ -1,0 +1,23 @@
+{
+  "spec": "074",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T06:43:17.044Z",
+  "duration_ms": 12481,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/074-paste-close-back",
+  "head": "8089bea9c7387c230c932aa350f9930a08df82a6",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

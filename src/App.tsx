@@ -321,7 +321,6 @@ export default function App() {
     setPasteCounts({ unpaired: 0, duplicates: 0 });
     setNothingRead(false);
     setSaveFailed(false);
-    setRegistering(false);
     setPasting(true);
   };
 
@@ -347,6 +346,7 @@ export default function App() {
       await g.phrases.addMany(pairs, addSetId);
       await reload();
       setPasting(false);
+      setRegistering(false);
     } catch {
       setSaveFailed(true);
     } finally {
