@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BackHandler, Platform, processColor, ScrollView, Share } from 'react-native';
+import { BackHandler, Keyboard, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { versionLabel } from './appVersion';
 import { leafState } from './leafState';
@@ -5095,5 +5095,68 @@ describe('the back arrow on the screens under another', () => {
     expect(screen.queryByTestId('edit-native-input')).toBeNull();
     expect(mockRemoveCalls).toEqual([]);
     expect(mockUpdateCalls).toEqual([]);
+  });
+});
+
+// ---- Spec 081: the set sheet rises above the keyboard on Android too ----
+describe('the keyboard and the set sheet', () => {
+  let listeners: Record<string, ((e: unknown) => void)[]> = {};
+  let addSpy: jest.SpyInstance;
+  let dbSpy: jest.SpyInstance;
+  beforeEach(() => {
+    listeners = {};
+    const realAdd = Keyboard.addListener.bind(Keyboard);
+    addSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, cb: (e: unknown) => void) => {
+      (listeners[name] ??= []).push(cb);
+      return realAdd(name as never, cb as never);
+    }) as never);
+  });
+  afterEach(() => {
+    addSpy.mockRestore();
+    dbSpy?.mockRestore();
+    jest.restoreAllMocks();
+  });
+
+  const paddingOf = () => {
+    const style = styleOf(screen.getByTestId('set-avoid')) as { paddingBottom?: number };
+    return style.paddingBottom ?? 0;
+  };
+  const openSheet = async () => {
+    const made = await preparedDatabase();
+    dbSpy = made.spy;
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSets();
+    await fireEvent.press(screen.getByTestId('set-create'));
+  };
+  const liftWith = async (eventName: string) => {
+    await act(async () => {
+      screen.getByTestId('set-avoid').props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+        persist: () => {},
+      });
+    });
+    await act(async () => {
+      for (const cb of listeners[eventName] ?? []) cb({ endCoordinates: { screenY: 500, height: 300, screenX: 0, width: 400 }, duration: 0 });
+    });
+  };
+
+  test('on Android the sheet is lifted above the keyboard', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await openSheet();
+    const avoid = screen.getByTestId('set-avoid');
+    expect(within(avoid).getByTestId('set-sheet')).toBeTruthy();
+    expect(within(avoid).getByTestId('set-name-input')).toBeTruthy();
+    expect(paddingOf()).toBe(0);
+    await liftWith('keyboardDidShow');
+    expect(paddingOf()).toBe(300);
+  });
+
+  test('on iOS the sheet is lifted as before', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await openSheet();
+    expect(paddingOf()).toBe(0);
+    await liftWith('keyboardWillShow');
+    expect(paddingOf()).toBe(300);
   });
 });
