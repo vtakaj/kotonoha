@@ -1249,6 +1249,15 @@ test('every showing starts on the card with nothing shown', async () => {
   expect(kinds()).toEqual(hidden(4));
   await advance(7000);
   expect(kinds()).toEqual(['fresh', 'hidden', 'hidden', 'hidden']);
+  // The replay, once the answer is whole.
+  await reveal();
+  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
+  await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
+  expect(kinds()).toEqual(hidden(4));
+  await advance(6999);
+  expect(kinds()).toEqual(hidden(4));
+  await advance(1);
+  expect(kinds()).toEqual(['fresh', ...hidden(3)]);
 });
 
 // Look A (spec 030).
