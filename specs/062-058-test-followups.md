@@ -1,7 +1,7 @@
 ---
 id: 062
 title: Two tests of spec 058 check exactly what the spec says
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/062-058-test-followups.md
 irreversible: []
 issues: [257]
