@@ -1,0 +1,1 @@
+{ "spec": "082", "verdict": "pass", "head": "070767a6bfacf8c266fab41b233fcb34b792bafb", "at": "2026-12-20T08:05:00Z", "follow_ups": ["`src/App.test.tsx` line 5073: `expect(screen.getByTestId('paste-input')).toBeTruthy()` could be just `screen.getByTestId('paste-input')` (optional cleanup, matches the existing style)."] }
