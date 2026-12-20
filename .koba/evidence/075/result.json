@@ -1,0 +1,23 @@
+{
+  "spec": "075",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T07:26:11.764Z",
+  "duration_ms": 13763,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/075-back-arrow",
+  "head": "62e4ee2a7aa043a0eaf23e58909330d7580b0ad2",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

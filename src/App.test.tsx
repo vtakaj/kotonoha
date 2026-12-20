@@ -8,6 +8,7 @@ import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
+import { PRACTICE_SIZE } from './practiceSelection';
 import { type } from './textStyles';
 import * as speech from './speech';
 
@@ -1182,6 +1183,7 @@ test('the status bar is dark', async () => {
   await readText(THREE);
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
+  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
   expect(bar()).toBe('dark');
   await fireEvent.press(screen.getByText('閉じる'));
   await addPhraseAndPractice();
@@ -3132,15 +3134,12 @@ describe('the phrase sets screen', () => {
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('back-button'));
     await fireEvent.press(screen.getByText('練習する'));
-    let shown = 0;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
-      shown += 1;
       expect(screen.getByTestId('native-sentence').props.children).not.toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
     }
     expect(await screen.findByText('今日、言えた')).toBeTruthy();
-    expect(shown).toBe(10);
     expect(screen.queryByTestId('native-sentence')).toBeNull();
     spy.mockRestore();
   });
@@ -4877,6 +4876,13 @@ test('home has no 復習する when the only もうちょい phrase is in a set 
   await screen.findByTestId('dashboard');
   expect(screen.getByTestId('dash-almost').props.children).toBe('0');
   expect(screen.queryByTestId('almost-review')).toBeNull();
+  await openSets();
+  await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+  await act(async () => {});
+  await fireEvent.press(screen.getByTestId('back-button'));
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('1');
+  expect(screen.getByTestId('almost-review')).toBeTruthy();
   spy.mockRestore();
 });
 
@@ -5017,6 +5023,78 @@ describe('the answers in the list', () => {
     const row = ((await db.getAllAsync('SELECT native, target FROM phrases WHERE id = ?', [ids[0]])) as { native: string; target: string }[])[0];
     expectHidden(cardOf(0), row.native, row.target);
     spy.mockRestore();
+  });
+});
+
+describe('the back arrow on the screens under another', () => {
+  // The top is the row that holds the arrow: the arrow, the header, and an empty view of the arrow's size.
+  const expectTop = (title: string) => {
+    const back = screen.getByTestId('back-button');
+    expect(back.props.accessibilityRole).toBe('button');
+    expect(back.props.accessibilityLabel).toBe('戻る');
+    expect(styleOf(back)).toMatchObject({ width: 44, height: 44 });
+    const row = back.parent!;
+    const kids = row.children.filter((c) => typeof c !== 'string');
+    expect(kids[0]).toBe(back);
+    const header = screen.getByRole('header', { name: title });
+    expect(kids[1]).toBe(header);
+    expect(styleOf(header)).toMatchObject({ fontSize: 20, flex: 1, textAlign: 'center' });
+    const last = kids[kids.length - 1] as { props: { style?: unknown; children?: unknown } };
+    expect(kids).toHaveLength(3);
+    expect(styleOf(last)).toMatchObject({ width: 44, height: 44 });
+    expect(last.props.children).toBeUndefined();
+    expectEveryTextThemed();
+  };
+
+  test('フレーズを足す: the arrow shows the contents', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openMine();
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    expect(screen.getByTestId('native-input')).toBeTruthy();
+    expectTop('フレーズを足す');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('set-contents')).toBeTruthy();
+    expect(screen.queryByTestId('native-input')).toBeNull();
+  });
+
+  test('まとめて足す: the arrow on both steps shows フレーズを足す, and saves nothing', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openPaste();
+    expect(screen.getByTestId('paste-input')).toBeTruthy();
+    expectTop('まとめて足す');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+    expect(screen.queryByTestId('paste-input')).toBeNull();
+
+    await fireEvent.press(screen.getByText('まとめて足す'));
+    await readText(THREE);
+    expect(screen.getAllByTestId('pair-card')).toHaveLength(3);
+    expectTop('まとめて足す');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+    expect(screen.queryByTestId('pair-card')).toBeNull();
+    expect(screen.queryByTestId('paste-input')).toBeNull();
+    expect(mockAddManyCalls).toBe(0);
+  });
+
+  test('フレーズを直す: the arrow closes the question first, then the screen, saving nothing', async () => {
+    await onePhrase();
+    await fireEvent.press(fixButtonOf(0));
+    expectTop('フレーズを直す');
+    await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+    await fireEvent.press(screen.getByText('このフレーズを消す'));
+    expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+    expectTop('フレーズを直す');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('set-contents')).toBeTruthy();
+    expect(screen.queryByTestId('edit-native-input')).toBeNull();
+    expect(mockRemoveCalls).toEqual([]);
+    expect(mockUpdateCalls).toEqual([]);
   });
 });
 
