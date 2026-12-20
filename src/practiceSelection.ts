@@ -42,7 +42,13 @@ export type PracticePattern = { chunkId: string; pattern: string; gloss: string;
 // A pattern takes the smallest group of its phrases and, within that group, the earliest time (rank of selectPractice).
 // Ties go by the place in CHUNK_SET, so a new install starts with the first patterns; the order of the entries across
 // patterns does not matter, and no clock is read.
-export function selectPatterns(entries: { chunkId: string; phrase: Phrase }[], attempts: Attempt[]): PracticePattern[] {
+// With `chunkIds` (a scene, spec 064) only the entries of those chunks are considered.
+export function selectPatterns(
+  allEntries: { chunkId: string; phrase: Phrase }[],
+  attempts: Attempt[],
+  chunkIds?: string[],
+): PracticePattern[] {
+  const entries = chunkIds ? allEntries.filter((e) => chunkIds.includes(e.chunkId)) : allEntries;
   const ranks = new Map(rank(entries.map((e) => e.phrase), attempts).map((r) => [r.phrase.id, r]));
   const chunks = CHUNK_SET.chunks.flatMap((chunk, place) => {
     const mine = entries.filter((e) => e.chunkId === chunk.id);

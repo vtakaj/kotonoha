@@ -4377,7 +4377,8 @@ test("the row sits under today's card", async () => {
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
   expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);
-  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('challenge-entry') + 1);
+  expect(contents.indexOf('scene-row')).toBe(contents.indexOf('challenge-entry') + 1);
+  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('scene-row') + 1);
   await screen.unmount();
 
   // With the chunk set off there is no card, and the row is above the leaf counts.
@@ -4491,7 +4492,8 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
   let children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('today-card') + 1);
-  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
 
   await fireEvent.press(entry);
   expect(await screen.findByText('残り 5')).toBeTruthy();
@@ -4513,7 +4515,8 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
   children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('last-said') + 1);
-  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -4576,6 +4579,135 @@ test('the look of the entry', async () => {
   expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
   expect(styleOf(screen.getByTestId('challenge-entry-bar-fill')).backgroundColor).toBe(palette.accent);
   expect(within(challengeEntry()).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+  expectEveryTextThemed();
+  spy.mockRestore();
+});
+
+// ---- Spec 064: start from a scene ----
+
+const sceneChipIds = () => {
+  const row = screen.getByTestId('scene-row');
+  return orderUnder(row as unknown as Instance)
+    .filter((x) => x.startsWith('#scene-'))
+    .filter((x) => x !== '#scene-row');
+};
+const sceneChip = (id: string) => ({ name: textsIn(`scene-${id}`)[0], count: String(textsIn(`scene-${id}`)[1]) });
+
+test('home has the scenes', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('scene-row');
+  expect(within(screen.getByTestId('scene-row')).getByText('場面からえらぶ')).toBeTruthy();
+  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
+  const chips = ['meeting', 'progress', 'thoughts', 'chat', 'travel'].map(sceneChip);
+  expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える', '雑談で', '旅行で']);
+  expect(chips.map((c) => c.count)).toEqual(['7', '11', '6', '4', '4']);
+  const children = dashboardChildren();
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+  spy.mockRestore();
+});
+
+test('a scene practises its patterns', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByTestId('scene-chat');
+  await fireEvent.press(screen.getByRole('button', { name: '雑談での型を練習する' }));
+  const seen: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    await screen.findByText(PATTERN_CARD_TEXT);
+    seen.push(...textsIn('pattern-card').filter((t) => t.includes('~')));
+    await passCard();
+    for (let phrase = 0; phrase < 2; phrase++) {
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+  }
+  const chat = ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'].map((id) => CHUNK_SET.chunks.find((c) => c.id === id)!.pattern);
+  expect(seen).toEqual(chat);
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  await fireEvent.press(screen.getByText('ホームに戻る'));
+  await screen.findByTestId('scene-row');
+  expect(screen.queryByText('今日、言えた')).toBeNull();
+  spy.mockRestore();
+});
+
+test('only scenes with phrases on', async () => {
+  stubAppState();
+  const first = await bothSetsDatabase();
+  await onlyFirstChunks(first.db, 6);
+  await render(<App />);
+  await screen.findByTestId('scene-row');
+  expect(sceneChipIds()).toEqual(['#scene-progress', '#scene-thoughts']);
+  expect(sceneChip('progress')).toEqual({ name: '進み具合を伝える', count: '4' });
+  expect(sceneChip('thoughts')).toEqual({ name: '考えを伝える', count: '2' });
+  expect(styleOf(screen.getByTestId('scene-progress')).backgroundColor).toBe(palette.sticker3);
+  expect(styleOf(screen.getByTestId('scene-thoughts')).backgroundColor).toBe(palette.sticker5);
+  await screen.unmount();
+  first.spy.mockRestore();
+
+  // 28 chunks: no travel.
+  const second = await bothSetsDatabase();
+  const travel = ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'];
+  await second.db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${travel.map(() => '?').join(',')})`, travel);
+  await render(<App />);
+  await screen.findByTestId('scene-row');
+  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat']);
+  expect(['meeting', 'progress', 'thoughts', 'chat'].map((id) => sceneChip(id).count)).toEqual(['7', '11', '6', '4']);
+  expect(screen.queryByTestId('scene-travel')).toBeNull();
+  await screen.unmount();
+  second.spy.mockRestore();
+
+  // The chunk set off.
+  const third = await bothSetsDatabase();
+  await third.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('scene-row')).toBeNull();
+  third.spy.mockRestore();
+});
+
+test('the look of the scenes', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('scene-row');
+  const row = screen.getByTestId('scene-row');
+  // Walk up from a chip: a horizontal ScrollView sits between it and the row.
+  let up = (screen.getByTestId('scene-meeting') as unknown as Instance).parent;
+  while (up && up !== (row as unknown as Instance) && up.props.horizontal !== true) up = up.parent;
+  expect(up?.props.horizontal).toBe(true);
+  expect(up).not.toBe(row);
+  expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
+  const colours: Record<string, string> = {
+    meeting: palette.sticker2,
+    progress: palette.sticker3,
+    thoughts: palette.sticker5,
+    chat: palette.sticker1,
+    travel: palette.sticker4,
+  };
+  for (const [id, colour] of Object.entries(colours)) {
+    const chip = screen.getByTestId(`scene-${id}`);
+    expect(chip.props.accessibilityRole).toBe('button');
+    expect(styleOf(chip)).toMatchObject({ backgroundColor: colour, borderColor: palette.line });
+    expect(Number(styleOf(chip).minHeight)).toBeGreaterThanOrEqual(44);
+    expect(styleOf(chip).borderStyle).not.toBe('dashed');
+    const name = textsIn(`scene-${id}`)[0];
+    expect(chip.props.accessibilityLabel).toBe(`${name}の型を練習する`);
+    expect(screen.getByRole('button', { name: `${name}の型を練習する` })).toBe(chip);
+    expect(styleOf(within(chip).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
+    const count = within(chip).getByText(String(textsIn(`scene-${id}`)[1]));
+    expect(styleOf(count)).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+  }
+  expect(styleOf(row).borderStyle).not.toBe('dashed');
+  expect(within(row).queryByText('案')).toBeNull();
   expectEveryTextThemed();
   spy.mockRestore();
 });
