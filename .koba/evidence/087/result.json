@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T21:42:13.881Z",
-  "duration_ms": 13230,
+  "started_at": "2026-12-20T21:44:30.025Z",
+  "duration_ms": 12956,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/087-leaf-criteria",
-  "head": "f66741ed940545cf3a589f452fd3e47e12287725",
+  "head": "5256f55e3f2d89f745d24b28a13b76d63372cac3",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
