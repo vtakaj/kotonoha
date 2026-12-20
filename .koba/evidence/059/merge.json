@@ -1,0 +1,24 @@
+{
+  "spec": "059",
+  "branch": "koba/059-today-first-words",
+  "at": "2026-12-20T01:29:18.248Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at home on a build after the merge and compares it with the top card of design/home-first-words.html (PR #255; if that PR is not merged yet, on its branch) — the leaf at 36 with the title left and the date right",
+    "the white bubble",
+    "the line-colour border",
+    "the 56-wide play button"
+  ],
+  "via": "pull request"
+}

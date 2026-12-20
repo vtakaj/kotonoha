@@ -1,7 +1,7 @@
 ---
 id: 059
 title: Home opens with today's first words — the leaf says one pattern in a bubble, and a tap practises it
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/059-today-first-words.md
 irreversible: []
 issues: [249, 253]

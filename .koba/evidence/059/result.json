@@ -1,0 +1,25 @@
+{
+  "spec": "059",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T01:29:09.296Z",
+  "duration_ms": 8742,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/059-today-first-words",
+  "head": "c77f915eec143716acd0fed0eada11e5250b5a75",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/todayPattern.test.ts",
+    "src/todayPattern.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
