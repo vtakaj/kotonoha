@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T07:15:36.377Z",
-  "duration_ms": 12224,
+  "started_at": "2026-12-20T07:17:04.068Z",
+  "duration_ms": 11469,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/078-tap-to-answer",
-  "head": "c8da674587931bcd1fee52c905c7e533cbfc739e",
+  "head": "d7521e564a019b5ec801d96a3f9887ec8c217d30",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.test.tsx",
