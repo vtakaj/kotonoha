@@ -1,0 +1,1 @@
+{ "spec": "074", "verdict": "pass", "head": "4a1b2e7a9e20672eccd3618753e4a275500f67ed", "at": "2026-12-20T06:45:00Z", "follow_ups": ["`src/App.test.tsx`, \"the status bar is dark\": after the first 閉じる from まとめて足す, also check the header フレーズを足す, so the `bar()` check is known to run on that screen."] }
