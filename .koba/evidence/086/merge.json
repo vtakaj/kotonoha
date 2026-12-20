@@ -1,0 +1,25 @@
+{
+  "spec": "086",
+  "branch": "koba/086-calendar-month",
+  "at": "2026-12-20T21:25:13.273Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a device that the month fits the screen with its key",
+    "that the days are easy to hit (44 high, a seventh of the panel wide)",
+    "that the chosen day is easy to see on every fill and on today's frame",
+    "that ＜ and ＞ read well",
+    "and that the list of a busy day (dozens of tries) reads as the phrases said and not as the tries"
+  ],
+  "via": "pull request"
+}
