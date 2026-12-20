@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
 import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
@@ -1739,4 +1740,143 @@ test('a phrase said six times waits two seconds, from three in the settings', as
   expect(looks()).toEqual(['hidden', 'hidden']);
   await advance(1);
   expect(looks()).toEqual(['fresh', 'hidden']);
+});
+
+// Spec 080: first-words mode. The answer flows in only as far as its first words; the whole answer follows the mark.
+describe('first-words mode', () => {
+  const second = phrases[1];
+  const listenShown = () => screen.queryByRole('button', { name: '聞く' }) !== null;
+  const firstWordsOnlyView = (props: Partial<ComponentProps<typeof Practice>> = {}) => (
+    <Practice phrases={[nice, second]} firstWordsOnly onMark={jest.fn()} onClose={jest.fn()} {...props} />
+  );
+
+  test('only the first words flow in, then the marks can be used', async () => {
+    await render(firstWordsOnlyView({ phrases: [nice] }));
+    await advance(7000);
+    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+    await advance(480);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'fresh', 'hidden'));
+    await advance(239);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'fresh', 'hidden'));
+    expect(marksShown()).toBe(false);
+    await advance(1);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+    expect(listenShown()).toBe(false);
+    await advance(10000);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+    expect(listenShown()).toBe(false);
+  });
+
+  test('after the mark the whole answer shows for 1500 ms, then the next phrase', async () => {
+    const onMark = jest.fn();
+    await render(firstWordsOnlyView({ onMark }));
+    await advance(7720);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(onMark).toHaveBeenCalledWith('n', 'ok');
+    expect(onMark).toHaveBeenCalledTimes(1);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    expect(listenShown()).toBe(true);
+    expect(screen.queryByText('言えた')).toBeNull();
+    expect(screen.queryByText('言えなかった')).toBeNull();
+    await advance(1499);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    await advance(1);
+    expect(nativeNow()).toBe('ありがとう');
+    expect(kinds()).toEqual(mark('hidden', 'hidden'));
+    expect(listenShown()).toBe(false);
+  });
+
+  test('a phrase missed comes back and is judged on its first words again', async () => {
+    const onMark = jest.fn();
+    await render(firstWordsOnlyView({ phrases: [nice], onMark }));
+    await advance(7720);
+    await fireEvent.press(screen.getByText('言えなかった'));
+    expect(onMark).toHaveBeenCalledWith('n', 'ng');
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    expect(screen.queryByText('言えなかった')).toBeNull();
+    await advance(1500);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
+    expect(marksShown()).toBe(false);
+    await advance(7720);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+    expect(listenShown()).toBe(false);
+  });
+
+  test('a tap on the card shows the first words only', async () => {
+    await render(firstWordsOnlyView({ phrases: [nice] }));
+    await advance(500);
+    expect(marksShown()).toBe(false);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+    expect(listenShown()).toBe(false);
+    await advance(10000);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+  });
+
+  test('a failed save shows no whole answer, and もう一度 saves and then shows it', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(firstWordsOnlyView({ onMark }));
+    await advance(7720);
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[0].reject(new Error('disk full')));
+    expect(screen.getByText('記録できませんでした')).toBeTruthy();
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(listenShown()).toBe(false);
+    await advance(5000);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+    await settle(() => saves[1].resolve());
+    expect(onMark).toHaveBeenCalledTimes(2);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    expect(listenShown()).toBe(true);
+    await advance(1499);
+    expect(nativeNow()).toBe('はじめまして');
+    await advance(1);
+    expect(nativeNow()).toBe('ありがとう');
+    expect(kinds()).toEqual(mark('hidden', 'hidden'));
+  });
+
+  test('a phrase said often waits its shorter time, then its first words', async () => {
+    await render(firstWordsOnlyView({ phrases: [nice], attempts: sayings('n', 4) }));
+    expect(screen.getByTestId('delay-note')).toHaveTextContent('3秒に短縮');
+    await advance(2999);
+    expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
+    await advance(721);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+    expect(marksShown()).toBe(true);
+  });
+
+  test('in pattern practice the first words are the opening of the pattern', async () => {
+    await render(
+      <Practice patterns={twoPatterns} firstWordsOnly onMark={jest.fn()} onClose={jest.fn()} />,
+    );
+    await advance(3000);
+    expect(nativeNow()).toBe('日程がわかったら知らせます');
+    await advance(7000 + 240 * 3);
+    expect(kinds()).toEqual(['shown', 'shown', 'shown', ...hidden(6)]);
+    expect(marksShown()).toBe(true);
+    expect(listenShown()).toBe(false);
+  });
+
+  test('the timer of the whole answer is cleared when the view closes', async () => {
+    const onClose = jest.fn();
+    const onMark = jest.fn();
+    const view = await render(firstWordsOnlyView({ onClose, onMark }));
+    await advance(7720);
+    await fireEvent.press(screen.getByText('言えた'));
+    await view.unmount();
+    await advance(5000);
+    expect(onMark).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

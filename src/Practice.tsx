@@ -4,6 +4,7 @@ import { splitWords } from './chunks';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
 import { answerDelayFor } from './answerDelay';
+import { firstWordCount } from './firstWords';
 import { patternWords } from './patternWords';
 import type { PracticePattern } from './practiceSelection';
 import { speak, stopSpeaking } from './speech';
@@ -19,6 +20,9 @@ const STEP_MS = 240;
 
 // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
 const PATTERN_CARD_MS = 3000;
+
+// First-words mode: how long the whole answer shows after the mark, before the next phrase.
+const WHOLE_ANSWER_MS = 1500;
 
 // The look of the i-th word (from 1) at `step`. Step 0 is waiting; at step k the k-th word is fresh and the words before
 // it are shown; the last step is the whole answer.
@@ -36,13 +40,18 @@ type Props = {
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
   answerDelayMs?: number;
+  // Spec 080: only the first words of the answer are shown before the mark; the whole answer follows it.
+  firstWordsOnly?: boolean;
   onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
+  const [firstOnly] = useState(firstWordsOnly);
+  // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode).
+  const [revealing, setRevealing] = useState<AttemptResult | null>(null);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
   // The saved results as they were when practice began; the end screen compares against them.
   const [before] = useState(attempts);
@@ -71,7 +80,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const head = finished ? undefined : queue[0];
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
   const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
-  const answeredAt = words.length + 1;
+  const shownCount = firstOnly && head ? firstWordCount(head.phrase.target, head.pattern?.pattern) : words.length;
+  const answeredAt = shownCount + 1;
+  // Before the mark only the first words can show; after it, all of them.
+  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step));
   // Counted from `before` only, so a phrase keeps its time through one practice.
   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
   const delayMs = answerDelayFor(settingMs, saidCount);
@@ -90,9 +102,26 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     setStep(0);
     setSave('none');
     setResult(null);
+    setRevealing(null);
+  };
+
+  const advance = (r: AttemptResult) => {
+    setQueue((q) => {
+      const [head, ...rest] = q;
+      return r === 'ng' && head.shown < MAX_SHOWINGS ? [...rest, { ...head, shown: head.shown + 1 }] : rest;
+    });
+    showNext();
   };
 
   useEffect(() => () => stopSpeaking(), []);
+
+  useEffect(() => {
+    if (!revealing) return;
+    const timer = setTimeout(() => advance(revealing), WHOLE_ANSWER_MS);
+    return () => clearTimeout(timer);
+    // advance only calls setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealing]);
 
   useEffect(() => {
     if (!carding) return;
@@ -160,13 +189,6 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
 
-  const advance = (r: AttemptResult) => {
-    setQueue((q) => {
-      const [head, ...rest] = q;
-      return r === 'ng' && head.shown < MAX_SHOWINGS ? [...rest, { ...head, shown: head.shown + 1 }] : rest;
-    });
-    showNext();
-  };
   const skipSave = () => {
     if (handled.current === showKey) return;
     handled.current = showKey;
@@ -183,7 +205,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       .then(
         () => {
           setSaved((s) => [...s, { phraseId: phrase.id, result: r, at: new Date().toISOString() }]);
-          advance(r);
+          if (firstOnly) setRevealing(r);
+          else advance(r);
         },
         () => {
           busy.current = false;
@@ -236,7 +259,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   }
 
   const wordStyleOf = (i: number) => {
-    const look = wordLook(i + 1, step);
+    const look = lookOf(i + 1);
     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
   };
 
@@ -287,18 +310,18 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               {`${delayMs / 1000}秒に短縮`}
             </Text>
           ) : null}
-          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => wordLook(i + 1, step) !== 'hidden').join(' ')}>
+          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => lookOf(i + 1) !== 'hidden').join(' ')}>
             {words.map((word, i) => (
               <Fragment key={i}>
                 {i > 0 ? ' ' : null}
-                <Text testID={`answer-word-${wordLook(i + 1, step)}`} style={wordStyleOf(i)}>
+                <Text testID={`answer-word-${lookOf(i + 1)}`} style={wordStyleOf(i)}>
                   {word}
                 </Text>
               </Fragment>
             ))}
           </Text>
         </Pressable>
-        {answered ? (
+        {answered && (!firstOnly || revealing) ? (
           <Button
             kind="outline"
             label="聞く"
