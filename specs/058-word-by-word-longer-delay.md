@@ -1,7 +1,7 @@
 ---
 id: 058
 title: The answer flows in one word at a time again, and the delay before it is 3, 5, 7 or 9 seconds (7 by default)
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/058-word-by-word-longer-delay.md
 irreversible: []
 issues: [248]
