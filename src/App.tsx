@@ -21,6 +21,21 @@ import { type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
 
+// The top of the screens opened over another: the same as the settings have.
+function BackTop({ title, onBack }: { title: string; onBack: () => void }) {
+  return (
+    <View style={styles.top}>
+      <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
+        <Icon name="back" size={24} color={palette.text} />
+      </Pressable>
+      <Text accessibilityRole="header" style={styles.topTitle}>
+        {title}
+      </Text>
+      <View style={styles.side} />
+    </View>
+  );
+}
+
 export default function App() {
   const gateway = useRef<Promise<Gateway> | null>(null);
   const [phrases, setPhrases] = useState<Phrase[]>([]);
@@ -552,9 +567,7 @@ export default function App() {
   if (editing) {
     return (
       <View style={styles.container}>
-        <Text accessibilityRole="header" style={styles.title}>
-          フレーズを直す
-        </Text>
+        <BackTop title="フレーズを直す" onBack={() => (asking ? setAsking(false) : setEditing(null))} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={type.soft}>母国語</Text>
           <TextInput
@@ -613,9 +626,7 @@ export default function App() {
   if (pasting && pairs) {
     return (
       <View style={styles.container}>
-        <Text accessibilityRole="header" style={styles.title}>
-          まとめて足す
-        </Text>
+        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
         <ScrollView style={styles.list} contentContainerStyle={styles.content}>
           {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
           {countLines}
@@ -652,9 +663,7 @@ export default function App() {
   if (pasting) {
     return (
       <View style={styles.container}>
-        <Text accessibilityRole="header" style={styles.title}>
-          まとめて足す
-        </Text>
+        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={type.soft}>日本語と英語を貼り付ける</Text>
           <TextInput
@@ -685,9 +694,7 @@ export default function App() {
   if (registering) {
     return (
       <View style={styles.container}>
-        <Text accessibilityRole="header" style={styles.title}>
-          フレーズを足す
-        </Text>
+        <BackTop title="フレーズを足す" onBack={() => setRegistering(false)} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={type.soft}>母国語</Text>
           <TextInput
@@ -1184,7 +1191,9 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   appName: { ...type.heavy, fontSize: 24 },
-  title: { ...type.heavy, fontSize: 32 },
+  top: { flexDirection: 'row', alignItems: 'center' },
+  side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topTitle: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   input: {
     fontFamily: fonts.body,
     color: palette.text,

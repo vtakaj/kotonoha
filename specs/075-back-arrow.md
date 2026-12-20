@@ -1,7 +1,7 @@
 ---
 id: 075
 title: フレーズを足す, まとめて足す and フレーズを直す get the back arrow at the top, as the settings, the sets and the contents have
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/075-back-arrow.md
 irreversible: []
 issues: [307]

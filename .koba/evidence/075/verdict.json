@@ -1,0 +1,10 @@
+{
+  "spec": "075",
+  "verdict": "pass",
+  "head": "90a2d4da9015f3421aeb463a41f99ff05c016828",
+  "at": "2026-12-20T07:27:00Z",
+  "follow_ups": [
+    "In `src/App.test.tsx`, \"the back arrow on the screens under another\" does not check the arrow's Icon (name `back`, size 24, color `palette.text`). Spec 075 change 1 describes it. Add a check in `expectTop`.",
+    "In `src/App.test.tsx`, the まとめて足す test (\"the arrow on both steps…\") does not check that reopening まとめて足す after the arrow shows the text step (`paste-input`, no `pair-card`). Add that check before `readText`."
+  ]
+}
