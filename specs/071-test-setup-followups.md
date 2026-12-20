@@ -1,7 +1,7 @@
 ---
 id: 071
 title: Test set-up follow-ups — reveal() needs fake timers, one database wrapper, a spy restored in finally, no addMany on back, and no time bar during the words
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/071-test-setup-followups.md
 issues: [109, 135, 148]   # #119 stays open for its E2E points
 irreversible: []
