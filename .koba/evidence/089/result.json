@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T22:21:26.417Z",
-  "duration_ms": 13530,
+  "started_at": "2026-12-20T22:23:35.734Z",
+  "duration_ms": 13901,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/089-raised-and-flat",
-  "head": "5a7e06c93e15413fde6ec154c690002927f7b00d",
+  "head": "9e5ad7c5d58d9ea8a55d0fc291589105303c1de7",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",

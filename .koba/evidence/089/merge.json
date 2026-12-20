@@ -1,0 +1,24 @@
+{
+  "spec": "089",
+  "branch": "koba/089-raised-and-flat",
+  "at": "2026-12-20T22:23:49.826Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone that home fits on one screen down to the bar of the leaves panel with nothing cut or wrapped (the criteria and the last-said row on one line each)",
+    "that the raised cards and chips read as things to press and the flat panels as things to read (the flat grey is seen against the ground)",
+    "that the ▶ of 3秒で言える？ and of 復習する read well",
+    "and that the chips and 復習する are easy to press"
+  ],
+  "via": "pull request"
+}
