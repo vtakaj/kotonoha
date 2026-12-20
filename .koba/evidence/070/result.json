@@ -1,0 +1,23 @@
+{
+  "spec": "070",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T04:35:47.763Z",
+  "duration_ms": 10966,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/070-icon-colour-followups",
+  "head": "423fb3beacdfdd95e26b174d248ab88d8f92b72c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Icon.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
