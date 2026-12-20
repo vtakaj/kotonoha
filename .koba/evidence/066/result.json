@@ -1,0 +1,22 @@
+{
+  "spec": "066",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T04:09:38.730Z",
+  "duration_ms": 11222,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/066-057-test-followups",
+  "head": "96e2029e6cf60ccc06da4b419099f72ea020e80f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -4052,6 +4052,7 @@ test('home moves to the new day at midnight', async () => {
   expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
   expect(todayCellLabel()).toBe('7月1日 1回');
   const before = reads.n;
+  expect(before).toBeGreaterThan(0);
 
   await act(async () => {
     jest.advanceTimersByTime(61 * 1000);
@@ -4074,6 +4075,7 @@ test('home moves to the new day when the app comes back', async () => {
   await screen.findByTestId('dashboard');
   expect(textsIn('dash-today')[1]).toBe('1');
   const before = reads.n;
+  expect(before).toBeGreaterThan(0);
 
   // The same day: nothing is redone.
   await app.send('active');
@@ -4081,7 +4083,7 @@ test('home moves to the new day when the app comes back', async () => {
   expect(reads.n).toBe(before);
 
   // Two days later, without any timer run.
-  jest.setSystemTime(new Date(2026, 6, 3, 10));
+  jest.setSystemTime(new Date(2026, 6, 3, 23, 59));
   await app.send('active');
   expect(textsIn('dash-today')[1]).toBe('0');
   expect(textsIn('dash-streak')[1]).toBe('0');
@@ -4090,7 +4092,7 @@ test('home moves to the new day when the app comes back', async () => {
 
   // The midnight timer was set again from the new now.
   await act(async () => {
-    jest.advanceTimersByTime(15 * 60 * 60 * 1000);
+    jest.advanceTimersByTime(61 * 1000);
   });
   expect(todayCellLabel()).toBe('7月4日 0回');
   app.spy.mockRestore();

@@ -1,7 +1,7 @@
 ---
 id: 066
 title: The tests of spec 057 prove the midnight timer is set again on return, and that the phrase reads are counted
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/066-057-test-followups.md
 irreversible: []
 issues: [247]

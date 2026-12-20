@@ -1,0 +1,19 @@
+{
+  "spec": "066",
+  "branch": "koba/066-057-test-followups",
+  "at": "2026-12-20T04:09:50.147Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}
