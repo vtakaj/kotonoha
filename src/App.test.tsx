@@ -6442,3 +6442,134 @@ describe('the leaf criteria and the rules sheet', () => {
     spy.mockRestore();
   });
 });
+
+describe('what 練習する practises', () => {
+  const ORDER_LINE = 'はじめて → 言えず → もうちょい → 言えた の順';
+  const target = () => screen.getByTestId('practice-target');
+  const countLine = () => screen.getByTestId('practice-target-count');
+  const orderLine = () => screen.getByTestId('practice-target-order');
+  const targetTexts = () => orderUnder(target() as unknown as Instance).filter((x) => !x.startsWith('#'));
+  const countTexts = (n: string, m: string) => ['オンのフレーズ集の ', n, ' フレーズから ', m, ' 問'];
+  const ownPhrases = async (db: TestDb, ids: string[]) => {
+    for (const id of ids) await addPhraseRow(db, id);
+  };
+
+  test('above 練習する, two soft centred lines say how many phrases are on, how many questions, and the order', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await ownPhrases(db, ['p1', 'p2', 'p3']);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(targetTexts()).toEqual([...countTexts('3', '3'), ORDER_LINE]);
+    for (const line of [countLine(), orderLine()]) {
+      expect(styleOf(line)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17, textAlign: 'center' });
+      expect(line.props.numberOfLines).toBeUndefined();
+    }
+    for (const id of ['practice-target-on', 'practice-target-size']) {
+      expect(styleOf(screen.getByTestId(id))).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 13 });
+    }
+    expect(screen.getByTestId('practice-target-on').props.children).toBe(3);
+    expect(screen.getByTestId('practice-target-size').props.children).toBe(3);
+    // After the dashboard and before the row of 練習する, inside a bottom area with a gap of 4.
+    const order = treeOrder();
+    expect(order.indexOf('#practice-target')).toBeGreaterThan(order.indexOf('#dashboard'));
+    expect(order.indexOf('#practice-target')).toBeLessThan(order.indexOf('#home-bottom'));
+    const row = screen.getByTestId('home-bottom') as unknown as Instance;
+    expect(row.children).toHaveLength(1);
+    let area: Instance | null = row.parent;
+    while (area && styleOf(area as never).gap === undefined) area = area.parent;
+    expect(styleOf(area as never).gap).toBe(4);
+    expect(area!.children.map((c) => (c as Instance).props?.testID)).toEqual(['practice-target', 'home-bottom']);
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('the count is the phrases on, and the questions are PRACTICE_SIZE at most', async () => {
+    stubAppState();
+    const { db, spy } = await preparedDatabase();
+    await ownPhrases(db, ['p1', 'p2']);
+    setNow(WEDNESDAY);
+    const { DEFAULT_SET } = require('./phraseSets/defaultSet');
+    await render(<App />);
+    await screen.findByText('練習する');
+    const on = DEFAULT_SET.phrases.length + CHUNK_SET.chunks.length * 2 + 2;
+    expect(on).toBeGreaterThan(PRACTICE_SIZE);
+    expect(targetTexts().slice(0, 5)).toEqual(countTexts(String(on), String(PRACTICE_SIZE)));
+    await screen.unmount();
+
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(targetTexts().slice(0, 5)).toEqual(countTexts('2', '2'));
+    spy.mockRestore();
+  });
+
+  test('the order line follows the selection of 練習する', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    // Ids are not in the order they come in; the groups decide.
+    await ownPhrases(db, ['f-notdue', 'e-due', 'd-one', 'c-missed-turned', 'b-missed-pale', 'a-new']);
+    await addAttemptRow(db, 'b-missed-pale', 'ng', localIso(6, 20));
+    await addAttemptRow(db, 'c-missed-turned', 'ok', localIso(6, 10));
+    await addAttemptRow(db, 'c-missed-turned', 'ok', localIso(6, 11));
+    await addAttemptRow(db, 'c-missed-turned', 'ng', localIso(6, 25));
+    await addAttemptRow(db, 'd-one', 'ok', localIso(6, 30));
+    await addAttemptRow(db, 'e-due', 'ok', localIso(6, 20));
+    await addAttemptRow(db, 'e-due', 'ok', localIso(6, 21));
+    await addAttemptRow(db, 'f-notdue', 'ok', localIso(6, 29));
+    await addAttemptRow(db, 'f-notdue', 'ok', localIso(6, 30));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(targetTexts()[targetTexts().length - 1]).toBe('はじめて → 言えず → もうちょい → 言えた の順');
+    await fireEvent.press(screen.getByText('練習する'));
+    const shown: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      await screen.findByText('言えた');
+      shown.push(screen.getByTestId('native-sentence').props.children as string);
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    expect(shown).toEqual(['n-a-new', 'n-b-missed-pale', 'n-c-missed-turned', 'n-d-one', 'n-e-due', 'n-f-notdue']);
+    spy.mockRestore();
+  });
+
+  test('the lines are only with 練習する: not with no phrase on, on the calendar, in practice or in the 3-second challenge', async () => {
+    stubAppState();
+    const { db, spy } = await preparedDatabase();
+    setNow(WEDNESDAY);
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByTestId('practice-target')).toBeNull();
+    expect((screen.getByTestId('home-bottom') as unknown as Instance).children).toHaveLength(0);
+    await screen.unmount();
+
+    await db.runAsync('DELETE FROM set_off', []);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(screen.getByTestId('practice-target')).toBeTruthy();
+    await openCalendar();
+    expect(screen.queryByTestId('practice-target')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tab-home'));
+    await screen.findByText('練習する');
+    expect(screen.getByTestId('practice-target')).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText('言えた');
+    expect(screen.queryByTestId('practice-target')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByText('練習する');
+    expect(screen.getByTestId('practice-target')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    expect(await screen.findByText('残り 5')).toBeTruthy();
+    expect(screen.queryByTestId('practice-target')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+    await screen.findByTestId('challenge-entry');
+    expect(screen.getByTestId('practice-target')).toBeTruthy();
+    spy.mockRestore();
+  });
+});

@@ -1,0 +1,10 @@
+{
+  "spec": "088",
+  "verdict": "pass",
+  "head": "5e07ce0a8d23c8f0ab9b7a04a39247069a107389",
+  "at": "2026-12-20T21:55:18Z",
+  "follow_ups": [
+    "In `src/App.test.tsx`, the AC-3 test \"the order line follows the selection of 練習する\" uses ids whose alphabetical order equals the expected order, and the due phrase is also older than the not-due one. Rename the ids or reorder the timestamps so the test fails if selection sorts only by id or only by time.",
+    "In `src/App.tsx`, the comment \"// The footer (spec 085): three tabs…\" now sits above `PracticeTarget` instead of `TabBar`. Move it back above `TabBar`."
+  ]
+}

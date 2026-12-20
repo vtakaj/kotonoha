@@ -12,7 +12,7 @@ import { LeafRulesButton, LeafRulesSheet } from './LeafRules';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { selectAlmost, selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
+import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import { SCENES } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
@@ -902,6 +902,7 @@ export default function App() {
             <View style={styles.list} />
           )}
           <View style={styles.bottomArea}>
+            {onPhrases.length > 0 ? <PracticeTarget on={onPhrases.length} /> : null}
             <View testID="home-bottom" style={styles.bottom}>
               {onPhrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
             </View>
@@ -1303,6 +1304,21 @@ function Calendar({
 }
 
 // The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
+function PracticeTarget({ on }: { on: number }) {
+  return (
+    <View testID="practice-target">
+      <Text testID="practice-target-count" style={styles.targetLine}>
+        オンのフレーズ集の <Text testID="practice-target-on" style={styles.targetNumber}>{on}</Text>{' フレーズから '}
+        <Text testID="practice-target-size" style={styles.targetNumber}>{Math.min(PRACTICE_SIZE, on)}</Text>
+        {' 問'}
+      </Text>
+      <Text testID="practice-target-order" style={styles.targetLine}>
+        はじめて → 言えず → もうちょい → 言えた の順
+      </Text>
+    </View>
+  );
+}
+
 function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
   const items = [
     { id: 'tab-home', label: 'ホーム', icon: 'home' as const, on: shown === 'home', onPress: onHome },
@@ -1472,7 +1488,9 @@ const styles = StyleSheet.create({
   pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
-  bottomArea: { gap: 12 },
+  bottomArea: { gap: 4 },
+  targetLine: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17, textAlign: 'center' },
+  targetNumber: { fontFamily: fonts.heavy, color: palette.text, fontSize: 13 },
   bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56 },
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },

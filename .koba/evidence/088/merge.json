@@ -1,0 +1,24 @@
+{
+  "spec": "088",
+  "branch": "koba/088-practice-target",
+  "at": "2026-12-20T21:56:06.498Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a device that the two lines above 練習する each fit on one line on a 375-point-wide iPhone (no wrap, no cut)",
+    "with the two numbers standing out",
+    "that they sit close above the button and read well",
+    "and that they are gone when no phrase is on"
+  ],
+  "via": "pull request"
+}

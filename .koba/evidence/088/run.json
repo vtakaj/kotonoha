@@ -1,0 +1,136 @@
+{
+  "spec": "088",
+  "exit_code": 0,
+  "wall_ms": 143085,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "duration_api_ms": 103838,
+  "stop_reason": "end_turn",
+  "session_id": "f9939fac-1141-4b3e-9c1b-17db6d5992bc",
+  "total_cost_usd": 0.9085580000000001,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 40579,
+    "cache_read_input_tokens": 727731,
+    "output_tokens": 6108,
+    "output_tokens_details": {
+      "thinking_tokens": 497
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 40579,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 42,
+      "outputTokens": 9937,
+      "cacheReadInputTokens": 827360,
+      "cacheCreationInputTokens": 62596,
+      "webSearchRequests": 0,
+      "costUSD": 0.7990970000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1572,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 14,
+      "outputTokens": 1411,
+      "cacheReadInputTokens": 270780,
+      "cacheCreationInputTokens": 27298,
+      "webSearchRequests": 0,
+      "costUSD": 0.109461,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 76,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 18,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 1104,
+  "type": "result",
+  "duration_ms": 140508,
+  "uuid": "254be96e-0857-4fc2-be47-5d2f2fe52555",
+  "ttft_stream_ms": 749,
+  "time_to_request_ms": 49,
+  "time_to_request_phases_ms": {
+    "other": 10,
+    "system_prompt": 5,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 10,
+    "input_hooks": 0,
+    "transcript_persist": 8,
+    "tool_pool_refresh": 1,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 0,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 6,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 2
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 67,
+  "time_to_request_major_faults": 209,
+  "first_content_frame_ms": 749,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
