@@ -853,7 +853,7 @@ export default function App() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, styles.screen]}>
       {practising || challenge ? null : tab === 'calendar' ? (
         <View style={styles.calendarTop}>
           <Text accessibilityRole="header" style={styles.calendarTitle}>
@@ -980,7 +980,7 @@ function Dashboard({
           style={dash.todayCard}
         >
           <View style={dash.todayHead}>
-            <Leaf state="turned" size={36} decorative />
+            <Leaf state="turned" size={28} decorative />
             <Text style={dash.todayTitle}>今日のひとこと目</Text>
             <Text testID="today-date" style={dash.todayDate}>
               {card.date}
@@ -1001,15 +1001,15 @@ function Dashboard({
               </Text>
               <Text style={dash.todayExample}>{card.example}</Text>
             </View>
-            <View style={dash.todayPlay}>
-              <Icon name="play" size={24} color={palette.text} />
+            <View testID="today-play" style={dash.todayPlay}>
+              <Icon name="play" size={28} color={palette.text} />
             </View>
           </View>
         </Pressable>
       ) : null}
       {said ? (
         <View testID="last-said" style={dash.saidRow}>
-          <Leaf state="turned" size={30} decorative />
+          <Leaf state="turned" size={24} decorative />
           <View style={dash.saidText}>
             <Text testID="last-said-label" style={dash.saidLabel}>
               {said.label}
@@ -1035,7 +1035,9 @@ function Dashboard({
             <Text style={dash.challengeTitle}>3秒で言える？</Text>
             <Text style={dash.challengeSub}>日本語を見て、出だしをすぐ口に</Text>
           </View>
-          <Icon name="chevron" size={22} color={palette.text} />
+          <View testID="challenge-entry-mark" style={dash.challengeMark}>
+            <Icon name="play" size={16} color={palette.text} />
+          </View>
         </Pressable>
       ) : null}
       {scenes.length > 0 || onPatternPractice ? (
@@ -1048,6 +1050,7 @@ function Dashboard({
                 accessibilityRole="button"
                 accessibilityLabel="すべての型を練習する"
                 onPress={onPatternPractice}
+                hitSlop={CHIP_SLOP}
                 style={[dash.sceneChip, { backgroundColor: palette.card }]}
               >
                 <Text style={dash.sceneName}>型の練習</Text>
@@ -1061,6 +1064,7 @@ function Dashboard({
                 accessibilityRole="button"
                 accessibilityLabel={`${s.name}の型を練習する`}
                 onPress={() => onScene(s.id)}
+                hitSlop={CHIP_SLOP}
                 style={[dash.sceneChip, { backgroundColor: SCENE_COLOURS[s.id] }]}
               >
                 <Text style={dash.sceneName}>{s.name}</Text>
@@ -1070,15 +1074,15 @@ function Dashboard({
           </ScrollView>
         </View>
       ) : null}
-      <View testID="dash-leaves" style={dash.panel}>
+      <View testID="dash-leaves" style={[dash.panel, dash.leavesPanel]}>
         <View style={dash.columns}>
           {columns.map((c) => (
             <View key={c.id} style={dash.column}>
               <View style={dash.nameRow}>
-                <Leaf state={c.state} size={22} decorative />
-                <Text style={dash.name}>{c.name}</Text>
+                <Leaf state={c.state} size={18} decorative />
+                <Text style={dash.leafName}>{c.name}</Text>
               </View>
-              <Text testID={c.id} style={dash.count}>
+              <Text testID={c.id} style={dash.leafCount}>
                 {String(c.count)}
               </Text>
               <Text testID={`${c.id}-criterion`} style={dash.criterion}>
@@ -1090,16 +1094,17 @@ function Dashboard({
                   accessibilityRole="button"
                   accessibilityLabel="もうちょいを復習する"
                   onPress={onAlmost}
+                  hitSlop={REVIEW_SLOP}
                   style={dash.review}
                 >
                   <Text style={dash.reviewText}>復習する</Text>
-                  <Icon name="chevron" size={16} color={palette.textSoft} />
+                  <Icon name="play" size={12} color={palette.text} />
                 </Pressable>
               ) : null}
             </View>
           ))}
         </View>
-        <View testID="dash-leaves-bar" style={[dash.bar, total === 0 ? { backgroundColor: palette.leafPale } : null]}>
+        <View testID="dash-leaves-bar" style={[dash.leavesBar, total === 0 ? { backgroundColor: palette.leafPale } : null]}>
           {segments
             .filter((s) => s.count > 0)
             .map((s) => (
@@ -1303,7 +1308,7 @@ function Calendar({
   );
 }
 
-// The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
+// The two soft lines above 練習する (spec 088): how many phrases are on, how many questions, and the order.
 function PracticeTarget({ on }: { on: number }) {
   return (
     <View testID="practice-target">
@@ -1319,6 +1324,7 @@ function PracticeTarget({ on }: { on: number }) {
   );
 }
 
+// The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
 function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
   const items = [
     { id: 'tab-home', label: 'ホーム', icon: 'home' as const, on: shown === 'home', onPress: onHome },
@@ -1374,19 +1380,41 @@ const SCENE_COLOURS: Record<string, string> = {
   travel: palette.sticker4,
 };
 
+// What can be tapped is raised (an edge all round and a thicker one below); what is only shown is flat, with no edge (spec 089).
+const RAISED = { borderWidth: 3, borderColor: palette.line, borderBottomWidth: 6, borderBottomColor: palette.line, borderRadius: 24 };
+const SMALL_RAISED = { borderWidth: 2, borderColor: palette.line, borderBottomWidth: 4, borderBottomColor: palette.line, borderRadius: 18 };
+// The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
+const CHIP_SLOP = { top: 3, bottom: 3 };
+const REVIEW_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
+
 const dash = StyleSheet.create({
-  content: { gap: 10 },
-  panel: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
-  columns: { flexDirection: 'row', gap: 8 },
+  content: { gap: 8 },
+  panel: { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 },
+  leavesPanel: { paddingVertical: 8, paddingHorizontal: 12 },
+  columns: { flexDirection: 'row', gap: 6 },
   column: { flex: 1 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   name: { ...type.heavy, fontSize: 14 },
   count: { ...type.heavy, fontSize: 30 },
-  criterion: { ...type.soft, fontSize: 11 },
+  leafName: { ...type.heavy, fontSize: 13, lineHeight: 17 },
+  leafCount: { ...type.heavy, fontSize: 22, lineHeight: 24 },
+  criterion: { ...type.soft, fontSize: 11, lineHeight: 14 },
   gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
-  review: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44 },
-  reviewText: { ...type.heavy, fontSize: 14, color: palette.textSoft },
+  review: {
+    ...SMALL_RAISED,
+    backgroundColor: palette.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    minHeight: 24,
+    marginTop: 3,
+    paddingVertical: 1,
+    paddingHorizontal: 8,
+  },
+  reviewText: { ...type.heavy, fontSize: 13, color: palette.text },
   bar: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
+  leavesBar: { height: 8, borderRadius: 4, marginTop: 6, overflow: 'hidden', flexDirection: 'row' },
   pair: { flexDirection: 'row', gap: 12 },
   half: { flex: 1, paddingHorizontal: 14 },
   small: { ...type.soft, fontSize: 14 },
@@ -1417,37 +1445,38 @@ const dash = StyleSheet.create({
   said: { ...type.heavy, fontSize: 16 },
   of: { ...type.soft, fontSize: 16 },
   gainRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
-  saidText: { flex: 1 },
-  saidLabel: { ...type.soft, fontSize: 13 },
-  saidTarget: { ...type.heavy, fontSize: 20 },
-  challenge: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
+  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+  saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+  saidTarget: { ...type.heavy, fontSize: 18, lineHeight: 24, flexShrink: 1 },
+  challenge: { ...RAISED, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
   challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
   challengeText: { flex: 1 },
-  challengeTitle: { ...type.heavy, fontSize: 18 },
-  challengeSub: { ...type.soft, fontSize: 13 },
-  sceneRow: { gap: 8 },
-  sceneHeading: { ...type.heavy, fontSize: 15 },
+  challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
+  challengeSub: { ...type.soft, fontSize: 13, lineHeight: 17 },
+  challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, borderWidth: 2, borderColor: palette.line },
+  sceneRow: { gap: 4 },
+  sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   sceneChips: { gap: 8 },
-  sceneChip: { minHeight: 44, justifyContent: 'center', borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 8, paddingHorizontal: 16 },
+  sceneChip: { ...SMALL_RAISED, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
-  todayCard: { backgroundColor: palette.sticker1, borderWidth: 3, borderColor: palette.line, borderRadius: 24, padding: 12, gap: 10 },
-  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  todayCard: { ...RAISED, backgroundColor: palette.sticker1, paddingVertical: 8, paddingHorizontal: 12, gap: 6 },
+  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
   todayDate: { ...type.soft, fontSize: 14 },
-  todayBubble: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16, gap: 6 },
-  todayFirst: { ...type.heavy, fontSize: 32 },
-  todayCheer: { ...type.soft, fontSize: 14 },
+  todayBubble: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
+  todayFirst: { ...type.heavy, fontSize: 28, lineHeight: 32 },
+  todayCheer: { ...type.soft, fontSize: 14, lineHeight: 18 },
   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   todayText: { flex: 1 },
   todayGloss: { ...type.heavy, fontSize: 16 },
   todayExample: { ...type.soft, fontSize: 13 },
   todayPlay: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.accent,
@@ -1466,6 +1495,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 16,
   },
+  // Home, the calendar, practice and the 3-second challenge share one root; the mock's screens have a gap of 8 (spec 089).
+  screen: { gap: 8 },
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
