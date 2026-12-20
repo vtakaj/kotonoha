@@ -9,6 +9,7 @@ import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackgr
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
 import { type } from './textStyles';
+import * as speech from './speech';
 
 // A stand-in that shows which style the app asks for.
 jest.mock('expo-status-bar', () => {
@@ -1788,6 +1789,25 @@ describe('the system back on Android', () => {
     expect(await screen.findByText('練習する')).toBeTruthy();
     expect(screen.queryByText('今日、言えた')).toBeNull();
     expectHome();
+  });
+
+  test('back during the 3-second challenge brings home back', async () => {
+    stubAppState();
+    const { db, spy: dbSpy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('challenge-entry');
+    await fireEvent.press(challengeEntry());
+    await screen.findByTestId('challenge-card');
+    const stop = jest.spyOn(speech, 'stopSpeaking');
+    expect(await pressBack()).toBe(true);
+    expect(screen.queryByTestId('challenge-card')).toBeNull();
+    expect(stop).toHaveBeenCalled();
+    expect(await attemptCount(db)).toBe(0);
+    expect(screen.getByTestId('challenge-entry')).toBeTruthy();
+    expect(await pressBack()).toBe(false);
+    stop.mockRestore();
+    dbSpy.mockRestore();
   });
 
   test('back on the list is not handled', async () => {
