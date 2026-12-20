@@ -1,9 +1,10 @@
 {
   "spec": "087",
   "verdict": "pass",
-  "head": "80602fe32b88fb28a93e2eb3bb0486387fd31ea9",
-  "at": "2026-12-20T21:36:00Z",
+  "head": "f66741ed940545cf3a589f452fd3e47e12287725",
+  "at": "2026-12-20T21:43:56Z",
   "follow_ups": [
-    "`src/App.test.tsx`, test \"the ？ opens the sheet 葉の色の決まり over home…\" (AC-3): it does not assert the 15-point body style of the もうちょい rule body or the text colour of the day tags. Add both so all three rule bodies and both tag kinds are pinned."
+    "In `src/App.test.tsx`, the test \"the ？ opens the sheet 葉の色の決まり over home…\" should also assert the もうちょい rule body's style (body 15 `text`). Today only the 言えた and まだ bodies are checked.",
+    "The ？ is absolutely placed at top 0 / right 0 of `dash-leaves`, and no unit test checks whether it overlaps the まだ column's name or count. Check this on the device, and if it overlaps, add padding or a test in a later spec."
   ]
 }
