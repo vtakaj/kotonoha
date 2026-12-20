@@ -1,0 +1,40 @@
+{
+  "spec": "058",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T01:14:53.562Z",
+  "duration_ms": 10283,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/058-word-by-word-longer-delay",
+  "head": "ad1d90b81f01e957f0de4205137ce26048e6f954",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/requirements.ja.md",
+    "docs/requirements.md",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/firstWords.test.ts",
+    "src/firstWords.ts",
+    "src/storage/settingsRepository.test.ts",
+    "src/storage/settingsRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
