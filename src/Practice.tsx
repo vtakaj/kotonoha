@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
@@ -246,7 +246,14 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             <Text style={styles.chipPattern}>{pattern.pattern}</Text>
           </View>
         ) : null}
-        <View testID="answer-card" style={styles.answerCard}>
+        <Pressable
+          testID="answer-card"
+          accessible={false}
+          style={styles.answerCard}
+          onPress={() => {
+            if (!answered) setStep(answeredAt);
+          }}
+        >
           {save === 'none' ? (
             <Button
               kind="outline"
@@ -281,7 +288,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               </Fragment>
             ))}
           </Text>
-        </View>
+        </Pressable>
         {answered ? (
           <Button
             kind="outline"

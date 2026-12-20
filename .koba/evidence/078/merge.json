@@ -1,0 +1,23 @@
+{
+  "spec": "078",
+  "branch": "koba/078-tap-to-answer",
+  "at": "2026-12-20T07:17:15.724Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner practises ten phrases on a build after the merge holding the phone in one hand",
+    "saying them in the head",
+    "and checks that a tap on the card then 言えた or 言えなかった keeps a good tempo"
+  ],
+  "via": "pull request"
+}
