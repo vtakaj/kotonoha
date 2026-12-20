@@ -2189,7 +2189,7 @@ test('the look of the choices', async () => {
   expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, fontFamily: fonts.heavy });
   for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     const style = styleOf(screen.getByTestId(`delay-${ms}`));
-    expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    expect(style.backgroundColor).toBe('transparent');
     expect(style.borderColor).toBe(palette.line);
     expect(style.borderWidth).toBe(2);
     expect(styleOf(screen.getByText(label)).color).toBe(palette.textSoft);
@@ -3649,7 +3649,7 @@ describe('the phrase sets screen', () => {
 });
 
 test('no screen shows kotonoha', async () => {
-  const noOldName = () => expect(screen.queryByText('kotonoha')).toBeNull();
+  const noOldName = () => expect(screen.queryByText(/kotonoha/i)).toBeNull();
   await onePhrase();
   noOldName();
   await goHome();

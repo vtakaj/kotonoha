@@ -130,7 +130,9 @@ describe('database', () => {
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: 'default', chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
     ]);
-    expect(all.slice(2).every((r) => r.setId === 'chunks-1' && r.chunkId !== null)).toBe(true);
+    expect(all.slice(2).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
+      Array(64).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
+    );
     expect(all.filter((r) => r.setId === 'default')).toHaveLength(1);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -148,7 +150,9 @@ describe('database', () => {
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: null, chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
     ]);
-    expect(v1Rows.slice(2).every((r) => r.setId === 'chunks-1' && r.chunkId !== null)).toBe(true);
+    expect(v1Rows.slice(2).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
+      Array(64).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
+    );
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
@@ -443,17 +447,17 @@ describe('database', () => {
     );
   const SCHEMA_V3_ONLY = `${V2_SCHEMA}\nALTER TABLE phrases ADD COLUMN chunkId TEXT;\nPRAGMA user_version = 3;`;
   const SCHEMA_V4_ONLY = `${SCHEMA_V3_ONLY}\nCREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);\nPRAGMA user_version = 4;`;
+  const SCHEMA_V5_ONLY =
+    `${SCHEMA_V4_ONLY}\n` +
+    'CREATE TABLE set_tags (setId TEXT NOT NULL, tag TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (setId, tag));\n' +
+    "INSERT INTO set_tags (setId, tag, position) VALUES ('default', 'ビジネス', 0), ('default', '会議', 1);\n" +
+    "INSERT INTO set_tags (setId, tag, position) VALUES ('chunks-1', 'ビジネス', 0), ('chunks-1', '日常', 1);\n" +
+    'PRAGMA user_version = 5;';
 
   // A database at the given version (3, 4 or 5) with a phrase of the learner, an attempt, and the 20 old patterns when `chunksIn`.
   async function oldDatabase(v: 3 | 4 | 5, chunksIn: boolean): Promise<Database> {
     const db = emptyDatabase();
-    if (v === 5) {
-      await migrate(db);
-      // migrate has made set_off (version 7) and phrase_sets (version 8) already; a real version 5 database has not.
-      await db.execAsync('DROP TABLE set_off; DROP TABLE phrase_sets; PRAGMA user_version = 5;');
-    } else {
-      await db.execAsync(v === 3 ? SCHEMA_V3_ONLY : SCHEMA_V4_ONLY);
-    }
+    await db.execAsync(v === 3 ? SCHEMA_V3_ONLY : v === 4 ? SCHEMA_V4_ONLY : SCHEMA_V5_ONLY);
     await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
       'p1',
       'ひとつ',
@@ -464,6 +468,10 @@ describe('database', () => {
     ]);
     if (chunksIn) await addChunkSet(db, OLD_CHUNK_SET);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+    if (chunksIn) {
+      const [first] = await db.getAllAsync<{ id: string }>("SELECT id FROM phrases WHERE setId = 'chunks-1' ORDER BY rowid LIMIT 1", []);
+      await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a2', first.id, 'ng', '2026-01-04T00:00:00.000Z']);
+    }
     return db;
   }
 
@@ -482,6 +490,7 @@ describe('database', () => {
     expect(new Set(added.map((r) => r.createdAt)).size).toBe(1);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+      { id: 'a2', phraseId: before[1].id, result: 'ng', at: '2026-01-04T00:00:00.000Z' },
     ]);
     return db;
   }
