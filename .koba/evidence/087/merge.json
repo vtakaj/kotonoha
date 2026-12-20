@@ -1,0 +1,27 @@
+{
+  "spec": "087",
+  "branch": "koba/087-leaf-criteria",
+  "at": "2026-12-20T21:35:25.467Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a device that each of the three criterion lines fits on one line under its count on a 375-point-wide iPhone (no wrap, no cut) and reads well",
+    "that the ？ sits at the top right of the leaves panel and is easy to hit",
+    "that the sheet 葉の色の決まり comes up over home with the dim shade",
+    "that its rules",
+    "day tags and order line read well",
+    "and that 閉じる",
+    "a tap on the shade and the Android back close it"
+  ],
+  "via": "pull request"
+}
