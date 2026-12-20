@@ -1,7 +1,7 @@
 ---
 id: 081
 title: The set sheet rises above the keyboard on Android too, so its name field can be typed in
-status: done                 # draft / approved / done (only a human can set approved)
+status: approved             # draft / approved / done (only a human can set approved)
 work_item: work-items/081-sheet-above-keyboard.md
 irreversible: []
 issues: [326]
