@@ -4376,7 +4376,8 @@ test("the row sits under today's card", async () => {
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
-  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('last-said') + 1);
+  expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);
+  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('challenge-entry') + 1);
   await screen.unmount();
 
   // With the chunk set off there is no card, and the row is above the leaf counts.
