@@ -2,7 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Challenge, { type ChallengeItem } from './Challenge';
-import { dashboardOf, type Dashboard as Figures } from './dashboard';
+import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
+import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
@@ -881,7 +882,7 @@ export default function App() {
       ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
-        loaded ? <Calendar figures={figures} showPatterns={showPatterns} /> : <View style={styles.list} />
+        loaded ? <Calendar figures={figures} showPatterns={showPatterns} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (
         <>
           {loaded ? (
@@ -1112,9 +1113,32 @@ function Dashboard({
 
 // The calendar (spec 085): what looks back, for reading only. Today's tries, the streak, the four weeks, this week's gain
 // and the patterns said.
-function Calendar({ figures, showPatterns }: { figures: Figures; showPatterns: boolean }) {
-  const { gainThisWeek, today, streak, days, patterns } = figures;
-  const todayIndex = days.findIndex((d) => d.future) === -1 ? days.length - 1 : days.findIndex((d) => d.future) - 1;
+function Calendar({
+  figures,
+  showPatterns,
+  attempts,
+  phrases,
+  now,
+}: {
+  figures: Figures;
+  showPatterns: boolean;
+  attempts: Attempt[];
+  phrases: Phrase[];
+  now: Date;
+}) {
+  const { gainThisWeek, today, streak, patterns } = figures;
+  // Null follows `now`: this month with today chosen. A press on a month or a day pins it (spec 086).
+  const [pick, setPick] = useState<{ month: number; date: string | null } | null>(null);
+  const thisMonth = monthIndex(now);
+  const index = pick?.month ?? thisMonth;
+  const month = monthOf({ attempts, index, now });
+  const first = firstMonthOf(attempts, now);
+  const chosen = pick === null ? dateKey(now) : pick.date;
+  const go = (to: number) => setPick(to === thisMonth ? null : { month: to, date: null });
+  const canBack = index > first;
+  const canOn = index < thisMonth;
+  const day = chosen === null ? null : dayOf({ attempts, phrases, date: chosen });
+  const dayName = chosen === null ? '' : `${Number(chosen.slice(5, 7))}月${Number(chosen.slice(8, 10))}日`;
   return (
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
@@ -1136,35 +1160,37 @@ function Calendar({ figures, showPatterns }: { figures: Figures; showPatterns: b
         </View>
       </View>
 
-      <View testID="dash-weeks" style={dash.panel}>
-        <View style={dash.grid}>
-          {[0, 1, 2, 3].map((row) => (
-            <View key={row} style={dash.gridRow}>
-              {days.slice(row * 7, row * 7 + 7).map((d, col) => {
-                const index = row * 7 + col;
-                const isToday = index === todayIndex;
-                const month = Number(d.date.slice(5, 7));
-                const day = Number(d.date.slice(8, 10));
-                if (d.future) {
-                  return <View key={d.date} testID="dash-day" style={[dash.cell, { backgroundColor: 'transparent', borderWidth: 0 }]} />;
-                }
-                return (
-                  <View
-                    key={d.date}
-                    testID="dash-day"
-                    accessible
-                    accessibilityLabel={`${month}月${day}日 ${d.tries}回`}
-                    style={[
-                      dash.cell,
-                      { backgroundColor: dayFill(d.tries), borderColor: d.tries > 0 ? palette.line : palette.leafOff },
-                      isToday ? { borderWidth: 3, borderColor: palette.accent } : null,
-                    ]}
-                  />
-                );
-              })}
-            </View>
-          ))}
+      <View testID="dash-month" style={[dash.panel, dash.monthPanel]}>
+        <View style={dash.monthHead}>
+          <Pressable
+            testID="month-back"
+            accessibilityRole="button"
+            accessibilityLabel="前の月"
+            accessibilityState={{ disabled: !canBack }}
+            disabled={!canBack}
+            onPress={() => go(index - 1)}
+            style={dash.monthStep}
+          >
+            <Icon name="back" size={22} color={canBack ? palette.text : palette.leafOff} />
+          </Pressable>
+          <Text testID="month-title" accessibilityRole="header" style={dash.monthTitle}>
+            {`${month.year}年${month.month}月`}
+          </Text>
+          <Pressable
+            testID="month-on"
+            accessibilityRole="button"
+            accessibilityLabel="次の月"
+            accessibilityState={{ disabled: !canOn }}
+            disabled={!canOn}
+            onPress={() => go(index + 1)}
+            style={dash.monthStep}
+          >
+            <Icon name="chevron" size={22} color={canOn ? palette.text : palette.leafOff} />
+          </Pressable>
         </View>
+        <Text testID="month-total" style={dash.monthTotal}>
+          {`${index === thisMonth ? '今月' : `${month.month}月`} ${month.tries}回練習・言えた ${month.said}個`}
+        </Text>
         <View style={dash.gridRow}>
           {WEEKDAYS.map((w) => (
             <Text key={w} style={dash.weekday}>
@@ -1172,7 +1198,84 @@ function Calendar({ figures, showPatterns }: { figures: Figures; showPatterns: b
             </Text>
           ))}
         </View>
+        <View style={dash.grid}>
+          {month.weeks.map((week, row) => (
+            <View key={row} style={dash.gridRow}>
+              {week.map((d, col) => {
+                if (d === null) return <View key={col} testID="month-blank" style={dash.cell} />;
+                if (d.future) {
+                  return (
+                    <View key={d.date} testID="dash-day" style={[dash.cell, dash.cellMiddle, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+                      <Text style={dash.futureNumber}>{String(d.number)}</Text>
+                    </View>
+                  );
+                }
+                const isChosen = d.date === chosen;
+                return (
+                  <Pressable
+                    key={d.date}
+                    testID="dash-day"
+                    accessibilityRole="button"
+                    accessibilityLabel={`${month.month}月${d.number}日 ${d.tries}回`}
+                    accessibilityState={{ selected: isChosen }}
+                    onPress={() => setPick({ month: index, date: d.date })}
+                    style={[
+                      dash.cell,
+                      dash.cellMiddle,
+                      dash.dayCell,
+                      { backgroundColor: dayFill(d.tries), borderColor: d.tries > 0 ? palette.line : palette.leafOff },
+                      d.today ? { borderWidth: 3, borderColor: palette.accent } : null,
+                    ]}
+                  >
+                    {isChosen ? (
+                      <View testID="day-chosen" style={dash.badge}>
+                        <Text style={[dash.dayNumber, { color: palette.card }]}>{String(d.number)}</Text>
+                      </View>
+                    ) : (
+                      <Text style={dash.dayNumber}>{String(d.number)}</Text>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+        <View testID="month-key" style={dash.key}>
+          {[
+            { label: '0回', fill: palette.card, border: palette.leafOff, width: 1.5 },
+            { label: '1〜4回', fill: palette.leafPale, border: palette.line, width: 1.5 },
+            { label: '5〜9回', fill: palette.leafTurning, border: palette.line, width: 1.5 },
+            { label: '10回〜', fill: palette.leafTurned, border: palette.line, width: 1.5 },
+            { label: '今日', fill: palette.card, border: palette.accent, width: 2.5 },
+          ].map((k) => (
+            <View key={k.label} style={dash.keyItem}>
+              <View testID="month-key-swatch" style={[dash.swatch, { backgroundColor: k.fill, borderColor: k.border, borderWidth: k.width }]} />
+              <Text style={dash.keyLabel}>{k.label}</Text>
+            </View>
+          ))}
+        </View>
       </View>
+
+      {day ? (
+        <View testID="day-said" style={[dash.panel, dash.daySaid]}>
+          <Text testID="day-title" style={dash.dayTitle}>
+            {dayName}
+          </Text>
+          {day.phrases.length > 0 ? (
+            day.phrases.map((p) => (
+              <View key={p.id} testID="day-phrase">
+                <Text style={dash.dayTarget}>{p.target}</Text>
+                <Text style={dash.dayNative}>{p.native}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={dash.small}>この日に言えたフレーズはありません</Text>
+          )}
+          <Text testID="day-total" style={dash.dayNative}>
+            {`練習 ${day.tries}回・言えた ${day.phrases.length}個`}
+          </Text>
+        </View>
+      ) : null}
 
       {gainThisWeek > 0 ? (
         <View testID="dash-gain-row" style={[dash.panel, dash.gainRow]}>
@@ -1273,9 +1376,27 @@ const dash = StyleSheet.create({
   small: { ...type.soft, fontSize: 14 },
   numberRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   unit: { ...type.heavy, fontSize: 16 },
-  grid: { gap: 5, marginBottom: 5 },
+  grid: { gap: 5 },
   gridRow: { flexDirection: 'row', gap: 5 },
-  cell: { flex: 1, height: 26, borderRadius: 6, borderWidth: 1.5 },
+  cell: { flex: 1, height: 44, borderRadius: 8 },
+  cellMiddle: { alignItems: 'center', justifyContent: 'center' },
+  dayCell: { borderWidth: 1.5 },
+  dayNumber: { ...type.heavy, fontSize: 13 },
+  futureNumber: { ...type.soft, fontSize: 13 },
+  badge: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line, alignItems: 'center', justifyContent: 'center' },
+  monthPanel: { gap: 8 },
+  monthHead: { flexDirection: 'row', alignItems: 'center' },
+  monthStep: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  monthTitle: { ...type.heavy, fontSize: 16, textAlign: 'center', flex: 1 },
+  monthTotal: { ...type.soft, fontSize: 14, textAlign: 'center' },
+  key: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
+  keyItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  swatch: { width: 12, height: 12, borderRadius: 3 },
+  keyLabel: { ...type.soft, fontSize: 11 },
+  daySaid: { gap: 8 },
+  dayTitle: { ...type.heavy, fontSize: 16 },
+  dayTarget: { ...type.heavy, fontSize: 16 },
+  dayNative: { ...type.soft, fontSize: 13 },
   weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
   said: { ...type.heavy, fontSize: 16 },
   of: { ...type.soft, fontSize: 16 },

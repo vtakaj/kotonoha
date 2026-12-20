@@ -9,7 +9,6 @@ import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackgr
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
-import { SCENES } from './scenes';
 import { type } from './textStyles';
 import * as speech from './speech';
 
@@ -23,6 +22,14 @@ jest.mock('expo-status-bar', () => {
 jest.mock('./storage/openDatabase', () => ({
   openDatabase: () => require('./storage/testDatabase').createTestDatabase(),
 }));
+
+// A test that needs a state with no scene chip sets this; every chunk is in a scene, so a seed cannot give it (#362).
+let mockNoScenes = false;
+jest.mock('./scenes', () => {
+  const actual = jest.requireActual('./scenes');
+  // defineProperty, so that the getter itself is kept and not the value it gives when the module is made.
+  return Object.defineProperty({ ...actual }, 'SCENES', { enumerable: true, get: () => (mockNoScenes ? [] : actual.SCENES) });
+});
 
 // The save goes to the real repository unless a test puts something in front of it.
 let mockBeforeAdd: (() => Promise<void>) | null = null;
@@ -120,6 +127,7 @@ jest.mock('./storage/phraseRepository', () => {
 });
 
 afterEach(() => {
+  mockNoScenes = false;
   mockBeforeAddMany = null;
   mockAddManyCalls = 0;
   mockBeforeUpdate = null;
@@ -3879,8 +3887,8 @@ test('the dashboard', async () => {
   expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
   expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習', '言えた 9回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 5日']);
-  expect(textsIn('dash-weeks')).toEqual(['月', '火', '水', '木', '金', '土', '日']);
-  expect(screen.getAllByTestId('dash-day')).toHaveLength(28);
+  expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
+  expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
   await screen.unmount();
 
   // With no phrase turned this week there is no gain.
@@ -3924,9 +3932,10 @@ test('the dashboard leaves out sets that are off', async () => {
   expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
   const label = (text: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === text);
+  expect(label('7月1日 1回')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('month-back'));
   expect(label('6月29日 1回')).toBeTruthy();
   expect(label('6月30日 2回')).toBeTruthy();
-  expect(label('7月1日 1回')).toBeTruthy();
   spy.mockRestore();
 });
 
@@ -3991,9 +4000,9 @@ test('the look of the dashboard', async () => {
 
   // The rest is on the calendar.
   await openCalendar();
-  for (const id of ['dash-weeks', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
+  for (const id of ['dash-month', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
   const panelOrder = treeOrder();
-  const panelAt = ['#dash-today', '#dash-streak', '#dash-weeks', '#dash-gain-row', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
+  const panelAt = ['#dash-today', '#dash-streak', '#dash-month', '#dash-gain-row', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
   expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
   expect(panelAt[0]).toBeGreaterThanOrEqual(0);
   expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
@@ -4004,18 +4013,40 @@ test('the look of the dashboard', async () => {
   }
   expect(styleOf(screen.getByTestId('dash-today').parent!)).toMatchObject({ flexDirection: 'row', gap: 12 });
   const soft14 = { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 };
-  for (const text of ['今日', '続けて']) expect(styleOf(screen.getByText(text))).toMatchObject(soft14);
+  expect(styleOf(within(screen.getByTestId('dash-today')).getByText('今日'))).toMatchObject(soft14);
+  expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('続けて'))).toMatchObject(soft14);
   expect(styleOf(screen.getByText('回練習'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
   expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('日'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
   expect(styleOf(within(screen.getByTestId('dash-today')).getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30 });
   expect(styleOf(screen.getByText('言えた 1回'))).toMatchObject(soft14);
   expect(styleOf(screen.getByText(/^いちばん長く/))).toMatchObject(soft14);
 
-  // The four weeks: 28 cells from 8 June; today is 1 July, the 22nd cell.
+  // July: today is the 1st, and the 30 days to come have no fill or border.
+  const july = dayCells();
+  expect(july).toHaveLength(31);
+  const future = july.filter((c) => c.props.accessibilityLabel === undefined);
+  expect(future).toHaveLength(30);
+  for (const c of future) expect(styleOf(c)).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+  expect(styleOf(july.find((c) => c.props.accessibilityLabel === '7月1日 1回')!)).toMatchObject({
+    height: 44,
+    borderRadius: 8,
+    borderWidth: 3,
+    borderColor: palette.accent,
+    backgroundColor: palette.leafPale,
+  });
+  const blank = screen.getAllByTestId('month-blank')[0];
+  expect(styleOf(blank.parent!.parent!)).toMatchObject({ gap: 5 });
+  expect(styleOf(blank.parent!)).toMatchObject({ flexDirection: 'row', gap: 5 });
+  for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
+    expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
+  }
+
+  // June, after ＜: the days with tries are read there.
+  await fireEvent.press(screen.getByTestId('month-back'));
   const cells = dayCells();
-  expect(cells).toHaveLength(28);
+  expect(cells).toHaveLength(30);
   const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
-  const base = { height: 26, borderRadius: 6 };
+  const base = { height: 44, borderRadius: 8 };
   // 0 tries.
   expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
   // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
@@ -4024,16 +4055,7 @@ test('the look of the dashboard', async () => {
   expect(cell('6月12日 5回')).toMatchObject({ backgroundColor: palette.leafTurning, borderColor: palette.line });
   expect(cell('6月13日 9回')).toMatchObject({ backgroundColor: palette.leafTurning, borderColor: palette.line });
   expect(cell('6月14日 10回')).toMatchObject({ backgroundColor: palette.leafTurned, borderColor: palette.line });
-  // Today has its own frame; the future has no cell.
-  expect(cell('7月1日 1回')).toMatchObject({ ...base, borderWidth: 3, borderColor: palette.accent, backgroundColor: palette.leafPale });
-  const future = cells.filter((c) => c.props.accessibilityLabel === undefined);
-  expect(future).toHaveLength(4);
-  for (const c of future) expect(styleOf(c)).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
-  expect(styleOf(cells[0].parent!.parent!)).toMatchObject({ gap: 5 });
-  expect(styleOf(cells[0].parent!)).toMatchObject({ flexDirection: 'row', gap: 5 });
-  for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
-    expect(styleOf(within(screen.getByTestId('dash-weeks')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
-  }
+  expect(cell('6月10日 1回')).toMatchObject({ ...base, borderWidth: 1.5 });
 
   // The patterns: 1 of 32 patterns said.
   const patterns = within(screen.getByTestId('dash-patterns'));
@@ -4083,13 +4105,19 @@ test('the dashboard reads aloud', async () => {
   await openCalendar();
   const cells = dayCells();
   const labels = cells.map((c) => c.props.accessibilityLabel as string | undefined);
-  expect(labels.slice(0, 3)).toEqual(['6月8日 0回', '6月9日 0回', '6月10日 0回']);
-  expect(labels).toContain('6月22日 1回');
-  expect(labels).toContain('6月29日 1回');
-  expect(labels).toContain('6月30日 1回');
-  expect(labels[23]).toBe('7月1日 12回');
-  expect(labels.slice(24)).toEqual([undefined, undefined, undefined, undefined]);
-  for (const c of cells.slice(24)) expect(c.props.accessible).toBeFalsy();
+  expect(labels[0]).toBe('7月1日 12回');
+  expect(labels.slice(1)).toEqual(Array(30).fill(undefined));
+  for (const c of cells.slice(1)) {
+    expect(c.props.accessible).toBeFalsy();
+    expect(c.props.accessibilityRole).toBeUndefined();
+  }
+  await fireEvent.press(screen.getByTestId('month-back'));
+  const june = dayCells().map((c) => c.props.accessibilityLabel as string | undefined);
+  expect(june).toHaveLength(30);
+  expect(june.slice(0, 3)).toEqual(['6月1日 0回', '6月2日 0回', '6月3日 0回']);
+  expect(june).toContain('6月22日 1回');
+  expect(june).toContain('6月29日 1回');
+  expect(june).toContain('6月30日 1回');
   spy.mockRestore();
 });
 
@@ -5479,7 +5507,7 @@ describe('the footer and the calendar', () => {
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     expect(screen.getByText('復習する')).toBeTruthy();
     for (const name of ['言えた', 'もうちょい', 'まだ']) expect(within(screen.getByTestId('dash-leaves')).getByText(name)).toBeTruthy();
-    for (const id of ['dash-today', 'dash-streak', 'dash-weeks', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
     // 今週 +N is not under 言えた, nor anywhere on home.
@@ -5548,7 +5576,7 @@ describe('the footer and the calendar', () => {
     spy.mockRestore();
   });
 
-  test('the calendar shows what moved off home, in order, and nothing on it can be pressed', async () => {
+  test('the calendar shows what moved off home, in order, and only the days and the months can be pressed', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     await seedCalendar(db);
@@ -5557,14 +5585,14 @@ describe('the footer and the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
     const order = treeOrder();
-    const at = ['#dash-today', '#dash-streak', '#dash-weeks', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
+    const at = ['#dash-today', '#dash-streak', '#dash-month', '#day-said', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(order.indexOf('#calendar')).toBeLessThan(at[0]);
     expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
     expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
-    expect(textsIn('dash-weeks')).toEqual(['月', '火', '水', '木', '金', '土', '日']);
-    expect(screen.getAllByTestId('dash-day')).toHaveLength(28);
+    expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
+    expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
     expect(todayCellLabel()).toBe('7月1日 1回');
     // 今週 +N: a turned leaf, 言えた, and the gain in leafTurned.
     expect(textsIn('dash-gain-row')).toEqual(['言えた', '今週 +1']);
@@ -5578,8 +5606,10 @@ describe('the footer and the calendar', () => {
     expect(textsIn('dash-patterns')).toEqual(['1', ' / 32 の型が言えた']);
     expect(within(screen.getByTestId('dash-patterns')).queryByRole('button')).toBeNull();
     expect(screen.getByTestId('dash-patterns-bar')).toBeTruthy();
-    // Nothing on the calendar is a button, and the leaves panel stays on home.
-    expect(screen.queryAllByRole('button', { includeHiddenElements: true })).toHaveLength(0);
+    // Only the months and the days up to today are buttons, and the leaves panel stays on home.
+    const buttons = screen.queryAllByRole('button', { includeHiddenElements: true }).map((b) => b.props.testID);
+    expect(buttons).toEqual(['month-back', 'month-on', 'dash-day']);
+    expect(within(screen.getByTestId('dash-patterns')).queryByRole('button')).toBeNull();
     for (const id of ['dash-leaves', 'almost-review', 'scene-row', 'challenge-entry']) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.queryByText('復習する')).toBeNull();
     expect(screen.queryByText('型の練習')).toBeNull();
@@ -5596,7 +5626,7 @@ describe('the footer and the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
     expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
-    expect(screen.getByTestId('dash-weeks')).toBeTruthy();
+    expect(screen.getByTestId('dash-month')).toBeTruthy();
     expect(screen.queryByTestId('dash-gain-row')).toBeNull();
     expect(screen.queryByTestId('dash-gain')).toBeNull();
     expect(screen.queryByTestId('dash-patterns')).toBeNull();
@@ -5650,7 +5680,7 @@ describe('the footer and the calendar', () => {
     // Chunk phrases on but no scene chip: the row shows with the chip alone.
     const second = await bothSetsDatabase();
     await onlyFirstChunks(second.db, 6);
-    const scenes = SCENES.splice(0);
+    mockNoScenes = true;
     try {
       await render(<App />);
       await screen.findByTestId('scene-patterns');
@@ -5659,7 +5689,7 @@ describe('the footer and the calendar', () => {
       expect(ids).toEqual(['#scene-patterns']);
       await screen.unmount();
     } finally {
-      SCENES.push(...scenes);
+      mockNoScenes = false;
       second.spy.mockRestore();
     }
 
@@ -5777,6 +5807,310 @@ describe('the footer and the calendar', () => {
     expect(screen.queryByTestId('calendar')).toBeNull();
     expectTabShown('tab-home');
     expect(await pressBack()).toBe(false);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 086: the calendar shows a month ----
+
+describe('the month view of the calendar', () => {
+  const strokeOf = (colour: string) => ({ type: 0, payload: processColor(colour) });
+  const dayByLabel = (label: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === label)!;
+  const selectedDays = () => screen.getAllByTestId('dash-day').filter((d) => d.props.accessibilityState?.selected === true);
+  const title = () => screen.getByTestId('month-title').props.children as string;
+  const total = () => screen.getByTestId('month-total').props.children as string;
+  const phraseTexts = () => textsIn('day-said');
+
+  // Wednesday 15 July 2026, noon. July: 24 tries, 3 phrases said (p1, p2 and one of the chunk set, which is off).
+  // June: 2 tries, 1 phrase said (p5), the first month of the records.
+  const TODAY = new Date(2026, 6, 15, 12);
+  let chunkPhrase: { id: string; native: string; target: string };
+  async function seedMonth(db: TestDb) {
+    for (const id of ['p1', 'p2', 'p3', 'p5']) await addPhraseRow(db, id);
+    chunkPhrase = ((await db.getAllAsync('SELECT id, native, target FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', ['chunks-1'])) as (typeof chunkPhrase)[])[0];
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await addAttemptRow(db, 'p5', 'ok', localIso(6, 20));
+    await addAttemptRow(db, 'p5', 'ng', localIso(6, 21));
+    await addAttemptRow(db, 'p3', 'ng', localIso(7, 3), 1);
+    await addAttemptRow(db, 'p3', 'ng', localIso(7, 4), 10);
+    await addAttemptRow(db, 'p3', 'ng', localIso(7, 10), 6);
+    await addAttemptRow(db, chunkPhrase.id, 'ok', localIso(7, 12), 2);
+    // Today: p1 said at 9 and 11, p2 said at 10 and then missed, p3 missed.
+    await addAttemptRow(db, 'p1', 'ok', localIso(7, 15, 9));
+    await addAttemptRow(db, 'p2', 'ok', localIso(7, 15, 10));
+    await addAttemptRow(db, 'p2', 'ng', new Date(2026, 6, 15, 10, 30).toISOString());
+    await addAttemptRow(db, 'p1', 'ok', localIso(7, 15, 11));
+    await addAttemptRow(db, 'p3', 'ng', localIso(7, 15, 8));
+  }
+  async function openMonth() {
+    stubAppState();
+    const { db, spy } = await preparedDatabase();
+    await seedMonth(db);
+    setNow(TODAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    return spy;
+  }
+
+  test('the month: its title, the weekdays, the days filled by tries, today framed, the key and the total', async () => {
+    const spy = await openMonth();
+    const panel = { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 };
+    expect(styleOf(screen.getByTestId('dash-month'))).toMatchObject(panel);
+    expect(screen.queryByTestId('dash-weeks')).toBeNull();
+
+    const heading = screen.getByRole('header', { name: '2026年7月' });
+    expect(heading.props.testID).toBe('month-title');
+    expect(title()).toBe('2026年7月');
+    expect(styleOf(heading)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text, textAlign: 'center', flex: 1 });
+    expect(total()).toBe('今月 24回練習・言えた 3個');
+    expect(styleOf(screen.getByTestId('month-total'))).toMatchObject({ fontFamily: fonts.body, fontSize: 14, color: palette.textSoft, textAlign: 'center' });
+
+    // The head row, the total, the weekdays, the days, the key.
+    const order = orderUnder(screen.getByTestId('dash-month') as unknown as Instance);
+    const at = ['#month-back', '#month-title', '#month-on', '#month-total', '月', '日', '#month-blank', '#month-key'].map((x) => order.indexOf(x));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
+      expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
+    }
+
+    // July 2026 starts on Wednesday and ends on Friday: two blanks, 31 days, two blanks, in 5 rows.
+    const cells = screen.getAllByTestId('dash-day');
+    expect(cells).toHaveLength(31);
+    const blanks = screen.getAllByTestId('month-blank');
+    expect(blanks).toHaveLength(4);
+    const month = orderUnder(screen.getByTestId('dash-month') as unknown as Instance).filter((x) => x === '#month-blank' || x === '#dash-day');
+    expect(month.slice(0, 3)).toEqual(['#month-blank', '#month-blank', '#dash-day']);
+    expect(month.slice(-3)).toEqual(['#dash-day', '#month-blank', '#month-blank']);
+    for (const b of blanks) {
+      const style = styleOf(b);
+      expect(style.backgroundColor ?? 'transparent').toBe('transparent');
+      expect(style.borderWidth ?? 0).toBe(0);
+      expect((b as unknown as Instance).children).toHaveLength(0);
+    }
+    expect(styleOf(blanks[0].parent!)).toMatchObject({ flexDirection: 'row', gap: 5 });
+    expect(styleOf(blanks[0].parent!.parent!)).toMatchObject({ gap: 5 });
+    expect(blanks[0].parent!.parent!.children).toHaveLength(5);
+
+    const base = { flex: 1, height: 44, borderRadius: 8, borderWidth: 1.5 };
+    expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.card, borderColor: palette.leafOff });
+    expect(styleOf(dayByLabel('7月3日 1回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+    expect(styleOf(dayByLabel('7月12日 2回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+    expect(styleOf(dayByLabel('7月10日 6回'))).toMatchObject({ ...base, backgroundColor: palette.leafTurning, borderColor: palette.line });
+    expect(styleOf(dayByLabel('7月4日 10回'))).toMatchObject({ ...base, backgroundColor: palette.leafTurned, borderColor: palette.line });
+    // Today, with 5 tries: turning, and the 3-point frame.
+    expect(styleOf(dayByLabel('7月15日 5回'))).toMatchObject({ ...base, borderWidth: 3, borderColor: palette.accent, backgroundColor: palette.leafTurning });
+    for (const d of cells.filter((c) => c.props.accessibilityLabel !== undefined && !c.props.accessibilityLabel.startsWith('7月15日'))) {
+      expect(styleOf(d).borderColor).not.toBe(palette.accent);
+    }
+    // The numbers: heavy 13.
+    expect(styleOf(within(dayByLabel('7月3日 1回')).getByText('3'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
+
+    // 16 days to come: the number only.
+    const future = cells.filter((c) => c.props.accessibilityLabel === undefined);
+    expect(future).toHaveLength(16);
+    for (const c of future) {
+      const style = styleOf(c);
+      expect(style.backgroundColor).toBe('transparent');
+      expect(style.borderWidth).toBe(0);
+      expect(c.props.accessibilityRole).toBeUndefined();
+      expect(c.props.accessible).toBeFalsy();
+    }
+    expect(styleOf(within(future[0]).getByText('16'))).toMatchObject({ fontFamily: fonts.body, fontSize: 11 + 2, color: palette.textSoft });
+    expect(textsIn('month-key')).toEqual(['0回', '1〜4回', '5〜9回', '10回〜', '今日']);
+
+    // The key: a swatch before each label.
+    const swatches = screen.getAllByTestId('month-key-swatch');
+    expect(swatches).toHaveLength(5);
+    const looks = [
+      { backgroundColor: palette.card, borderColor: palette.leafOff, borderWidth: 1.5 },
+      { backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 },
+      { backgroundColor: palette.leafTurning, borderColor: palette.line, borderWidth: 1.5 },
+      { backgroundColor: palette.leafTurned, borderColor: palette.line, borderWidth: 1.5 },
+      { borderColor: palette.accent, borderWidth: 2.5 },
+    ];
+    swatches.forEach((s, i) => expect(styleOf(s)).toMatchObject({ width: 12, height: 12, borderRadius: 3, ...looks[i] }));
+    const keyOrder = orderUnder(screen.getByTestId('month-key') as unknown as Instance);
+    expect(keyOrder.filter((x) => x === '#month-key-swatch')).toHaveLength(5);
+    expect(keyOrder.indexOf('#month-key-swatch')).toBeLessThan(keyOrder.indexOf('0回'));
+    for (const label of ['0回', '1〜4回', '5〜9回', '10回〜', '今日']) {
+      expect(styleOf(within(screen.getByTestId('month-key')).getByText(label))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft });
+    }
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('＜ and ＞ go through the months, from the month of the first try to this month', async () => {
+    const spy = await openMonth();
+    const back = screen.getByRole('button', { name: '前の月' });
+    const on = screen.getByRole('button', { name: '次の月' });
+    expect(back.props.testID).toBe('month-back');
+    expect(on.props.testID).toBe('month-on');
+    for (const b of [back, on]) expect(styleOf(b)).toMatchObject({ width: 44, height: 44 });
+    expect(within(back).getByTestId('icon-back', { includeHiddenElements: true }).props.width).toBe(22);
+    expect(within(on).getByTestId('icon-chevron', { includeHiddenElements: true }).props.width).toBe(22);
+    // ＞ is disabled in this month, in leafOff; ＜ is enabled, in text.
+    expect(on.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(back.props.accessibilityState).toMatchObject({ disabled: false });
+    expect(propsUnder('month-on').map((p) => p.stroke)).toContainEqual(strokeOf(palette.leafOff));
+    expect(propsUnder('month-on').map((p) => p.stroke)).not.toContainEqual(strokeOf(palette.text));
+    expect(propsUnder('month-back').map((p) => p.stroke)).toContainEqual(strokeOf(palette.text));
+    await fireEvent.press(on);
+    expect(title()).toBe('2026年7月');
+
+    // June: no day is chosen, there is no list, and every day is past.
+    await fireEvent.press(back);
+    expect(title()).toBe('2026年6月');
+    expect(total()).toBe('6月 2回練習・言えた 1個');
+    expect(screen.getAllByTestId('dash-day')).toHaveLength(30);
+    expect(screen.getAllByTestId('dash-day').every((d) => d.props.accessibilityLabel !== undefined)).toBe(true);
+    expect(screen.queryByTestId('day-chosen')).toBeNull();
+    expect(selectedDays()).toHaveLength(0);
+    expect(screen.queryByTestId('day-said')).toBeNull();
+    expect(dayByLabel('6月20日 1回')).toBeTruthy();
+    // The first try is in June: ＜ is disabled and a press does nothing; ＞ is enabled.
+    const backNow = screen.getByRole('button', { name: '前の月' });
+    expect(backNow.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(propsUnder('month-back').map((p) => p.stroke)).toContainEqual(strokeOf(palette.leafOff));
+    await fireEvent.press(backNow);
+    expect(title()).toBe('2026年6月');
+    expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: false });
+    expect(propsUnder('month-on').map((p) => p.stroke)).toContainEqual(strokeOf(palette.text));
+
+    // Back to this month: today is chosen again.
+    await fireEvent.press(screen.getByRole('button', { name: '次の月' }));
+    expect(title()).toBe('2026年7月');
+    expect(total()).toBe('今月 24回練習・言えた 3個');
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
+    expect(screen.getByTestId('day-said')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: true });
+    spy.mockRestore();
+  });
+
+  test('with no try at all, the month is this month and neither ＜ nor ＞ moves', async () => {
+    stubAppState();
+    const { spy } = await sharedDatabase();
+    setNow(TODAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    expect(title()).toBe('2026年7月');
+    expect(total()).toBe('今月 0回練習・言えた 0個');
+    for (const name of ['前の月', '次の月']) {
+      const button = screen.getByRole('button', { name });
+      expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+      await fireEvent.press(button);
+      expect(title()).toBe('2026年7月');
+    }
+    expect(textsIn('day-said')).toEqual(['7月15日', 'この日に言えたフレーズはありません', '練習 0回・言えた 0個']);
+    spy.mockRestore();
+  });
+
+  test('today is chosen when the calendar opens, and its list shows the phrases said, each once, the last said first', async () => {
+    const spy = await openMonth();
+    const today = dayByLabel('7月15日 5回');
+    expect(today.props.accessibilityState).toMatchObject({ selected: true });
+    expect(selectedDays()).toHaveLength(1);
+    const badges = screen.getAllByTestId('day-chosen');
+    expect(badges).toHaveLength(1);
+    expect(within(today).getByTestId('day-chosen')).toBe(badges[0]);
+    expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line });
+    expect(styleOf(within(badges[0]).getByText('15'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.card });
+    // Today keeps its frame while chosen.
+    expect(styleOf(today)).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
+
+    // The list: after the month, before the footer, in the panel look.
+    const order = treeOrder();
+    const at = ['#dash-month', '#day-said', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
+    expect(at[0]).toBeGreaterThanOrEqual(0);
+    expect(at[1]).toBeGreaterThan(at[0]);
+    expect(at[4]).toBeGreaterThan(at[1]);
+    expect(styleOf(screen.getByTestId('day-said'))).toMatchObject({
+      backgroundColor: palette.card,
+      borderWidth: 3,
+      borderColor: palette.line,
+      borderRadius: 24,
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+      gap: 8,
+    });
+    expect(styleOf(screen.getByTestId('day-title'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+    // p1 was said last at 11, p2 at 10 (and missed after that): each once, p1 first. p3 was only missed.
+    expect(phraseTexts()).toEqual(['7月15日', 't-p1', 'n-p1', 't-p2', 'n-p2', '練習 5回・言えた 2個']);
+    expect(screen.getAllByTestId('day-phrase')).toHaveLength(2);
+    expect(styleOf(screen.getByText('t-p1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+    expect(styleOf(screen.getByText('n-p1'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    expect(styleOf(screen.getByTestId('day-total'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    expect(screen.queryByText('この日に言えたフレーズはありません')).toBeNull();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('pressing a day chooses it and shows its list; a day with nothing said says so', async () => {
+    const spy = await openMonth();
+    // A day with tries and nothing said.
+    await fireEvent.press(dayByLabel('7月10日 6回'));
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月10日 6回']);
+    expect(screen.getAllByTestId('day-chosen')).toHaveLength(1);
+    expect(within(dayByLabel('7月10日 6回')).getByTestId('day-chosen')).toBeTruthy();
+    expect(within(dayByLabel('7月15日 5回')).queryByTestId('day-chosen')).toBeNull();
+    expect(styleOf(dayByLabel('7月15日 5回'))).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
+    expect(phraseTexts()).toEqual(['7月10日', 'この日に言えたフレーズはありません', '練習 6回・言えた 0個']);
+    expect(styleOf(screen.getByText('この日に言えたフレーズはありません'))).toMatchObject({ fontFamily: fonts.body, fontSize: 14, color: palette.textSoft });
+    expect(screen.queryAllByTestId('day-phrase')).toHaveLength(0);
+
+    // A phrase of a set that is off, said that day, is in the list, and its tries count.
+    await fireEvent.press(dayByLabel('7月12日 2回'));
+    expect(phraseTexts()).toEqual(['7月12日', chunkPhrase.target, chunkPhrase.native, '練習 2回・言えた 1個']);
+
+    // A day of a past month can be chosen.
+    await fireEvent.press(screen.getByTestId('month-back'));
+    await fireEvent.press(dayByLabel('6月20日 1回'));
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['6月20日 1回']);
+    expect(phraseTexts()).toEqual(['6月20日', 't-p5', 'n-p5', '練習 1回・言えた 1個']);
+    await fireEvent.press(dayByLabel('6月21日 1回'));
+    expect(phraseTexts()).toEqual(['6月21日', 'この日に言えたフレーズはありません', '練習 1回・言えた 0個']);
+
+    // ホーム and カレンダー again: this month, with today chosen.
+    await openHome();
+    await openCalendar();
+    expect(title()).toBe('2026年7月');
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
+
+    // フレーズ集 over it, and back.
+    await fireEvent.press(screen.getByTestId('month-back'));
+    await fireEvent.press(dayByLabel('6月20日 1回'));
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('back-button');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('calendar');
+    expect(title()).toBe('2026年7月');
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
+    spy.mockRestore();
+  });
+
+  test('the month and the day chosen follow the clock into a new month', async () => {
+    stubAppState();
+    const { db, spy } = await preparedDatabase();
+    await seedMonth(db);
+    setNow(new Date(2026, 6, 31, 23, 59));
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    expect(title()).toBe('2026年7月');
+    expect(screen.getByTestId('day-title').props.children).toBe('7月31日');
+    expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: true });
+
+    await act(async () => {
+      jest.advanceTimersByTime(61 * 1000);
+    });
+    expect(title()).toBe('2026年8月');
+    expect(total()).toBe('今月 0回練習・言えた 0個');
+    expect(screen.getByTestId('day-title').props.children).toBe('8月1日');
+    expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['8月1日 0回']);
+    expect(screen.getByRole('button', { name: '前の月' }).props.accessibilityState).toMatchObject({ disabled: false });
+    expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: true });
     spy.mockRestore();
   });
 });

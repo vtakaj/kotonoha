@@ -1,7 +1,7 @@
 ---
 id: 086
 title: The calendar shows a month, and a day pressed shows the phrases said on it
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/086-calendar-month.md
 irreversible: []
 issues: [343, 362]
