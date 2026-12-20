@@ -1,7 +1,7 @@
 ---
 id: 074
 title: Closing まとめて足す goes back to フレーズを足す, the screen it was opened from
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/074-paste-close-back.md
 irreversible: []
 issues: [306]
