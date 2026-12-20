@@ -1,7 +1,7 @@
 ---
 id: 082
 title: The back-arrow tests check the arrow's icon, and that まとめて足す opens on the text step again
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/082-back-arrow-test-followups.md
 irreversible: []
 issues: [324]
