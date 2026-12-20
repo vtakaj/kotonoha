@@ -1,0 +1,29 @@
+{
+  "spec": "069",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T04:30:10.486Z",
+  "duration_ms": 11379,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/069-old-test-followups",
+  "head": "4322d572ececc9d3ec529f06fa11d0b5a2fd2345",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Icon.test.tsx",
+    "src/storage/database.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}
