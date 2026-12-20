@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T21:54:15.447Z",
-  "duration_ms": 13511,
+  "started_at": "2026-12-20T21:55:53.171Z",
+  "duration_ms": 13123,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/088-practice-target",
-  "head": "5e07ce0a8d23c8f0ab9b7a04a39247069a107389",
+  "head": "d31a072541d3a174302ff806d342baf8858ddb41",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
