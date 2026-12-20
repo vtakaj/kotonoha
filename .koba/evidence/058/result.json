@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T01:14:53.562Z",
-  "duration_ms": 10283,
+  "started_at": "2026-12-20T01:16:41.194Z",
+  "duration_ms": 10315,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/058-word-by-word-longer-delay",
-  "head": "ad1d90b81f01e957f0de4205137ce26048e6f954",
+  "head": "a506feeb439bf8ee4d42eeb8e859a456ea0adf6a",
   "uncommitted": [],
   "changed_files": [
     "docs/requirements.ja.md",
