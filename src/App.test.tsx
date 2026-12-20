@@ -4127,10 +4127,8 @@ test('the midnight timer and the AppState listener are removed on unmount', asyn
 
 // ---- Spec 059: home opens with today's first words ----
 
-const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
-const dayNumberOf = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-// The chunk of the day when every chunk of `count` is on and nothing was said.
-const chunkOfDay = (d: Date, count = CHUNK_SET.chunks.length) => CHUNK_SET.chunks[dayNumberOf(d) % count];
+// The chunk of WEDNESDAY (2026-07-01) with all 32 chunks on, and nothing said.
+const feelLike = () => CHUNK_SET.chunks.find((c) => c.id === 'feel-like')!;
 const monthDay = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
 // The AppState listener the tests of spec 057 caught is not given back by their restore, so these tests bring their own.
 const stubAppState = () =>
@@ -4151,11 +4149,12 @@ test("home opens with today's first words", async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('today-card');
-  const chunk = chunkOfDay(WEDNESDAY);
+  const chunk = feelLike();
   const card = within(todayCard());
   expect(card.getByText('今日のひとこと目')).toBeTruthy();
   expect(card.getByTestId('today-date').props.children).toBe('7月1日');
-  expect(todayFirst()).toBe(firstOf(chunk.pattern));
+  expect(chunk.pattern).toBe('I feel like ~');
+  expect(todayFirst()).toBe('I feel like...');
   expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
   expect(card.getByText(chunk.phrases[0].native)).toBeTruthy();
   expect(card.getByTestId('today-cheer').props.children).toBe('はじめまして。出だしだけで十分だよ');
@@ -4174,7 +4173,7 @@ test("home opens with today's first words", async () => {
 test('the leaf cheers once something was said', async () => {
   stubAppState();
   const { db, spy } = await bothSetsDatabase();
-  const some =((await db.getAllAsync('SELECT id FROM phrases LIMIT 1', [])) as { id: string }[])[0].id;
+  const some = ((await db.getAllAsync('SELECT id FROM phrases LIMIT 1', [])) as { id: string }[])[0].id;
   await addAttemptRow(db, some, 'ng', localIso(6, 30));
   setNow(WEDNESDAY);
   await render(<App />);
@@ -4190,8 +4189,9 @@ test("the card practises today's pattern", async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('today-card');
-  const chunk = chunkOfDay(WEDNESDAY);
-  const first =firstOf(chunk.pattern);
+  const chunk = feelLike();
+  expect(todayFirst()).toBe('I feel like...');
+  const first = 'I feel like...';
   const button = screen.getByRole('button', { name: `今日のひとこと目 ${first} を練習する` });
   expect(button.props.testID).toBe('today-card');
   // Nothing inside the card is a button of its own.
@@ -4253,14 +4253,14 @@ test('the card moves to the next day at midnight', async () => {
   await render(<App />);
   await screen.findByTestId('today-card');
   expect(screen.getByTestId('today-date').props.children).toBe('7月1日');
-  expect(todayFirst()).toBe(firstOf(chunkOfDay(before, 3).pattern));
+  expect(todayFirst()).toBe("I'm still working on...");
   const firstDay = todayFirst();
 
   await act(async () => {
     jest.advanceTimersByTime(61 * 1000);
   });
   expect(screen.getByTestId('today-date').props.children).toBe(monthDay(after));
-  expect(todayFirst()).toBe(firstOf(chunkOfDay(after, 3).pattern));
+  expect(todayFirst()).toBe("I'm figuring out how to...");
   expect(todayFirst()).not.toBe(firstDay);
   spy.mockRestore();
 });
@@ -4431,6 +4431,8 @@ test('the look of the row', async () => {
   expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20 });
   expect(target.props.numberOfLines).toBe(1);
   expect(target.props.ellipsizeMode).toBe('tail');
+  // The leaf is decorative: hidden from accessibility, so it is found only when hidden elements count.
+  expect(within(lastSaidRow()).queryByTestId('leaf-mark')).toBeNull();
   const marks = within(lastSaidRow()).getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(marks).toHaveLength(1);
   expect(Number(marks[0].props.width)).toBe(30);
