@@ -1,7 +1,7 @@
 ---
 id: 072
 title: Home lets the learner review only the phrases at 「もうちょい」 — a 「復習する」 button under that count
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/072-almost-review.md
 irreversible: []
 issues: [295]
