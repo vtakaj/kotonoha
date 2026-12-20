@@ -1,7 +1,7 @@
 ---
 id: 083
 title: A phrase said comes again after 3, 7, 14, then 30 days, and goes back to もうちょい when it is missed
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/083-spaced-said.md
 irreversible: []
 issues: [345]
