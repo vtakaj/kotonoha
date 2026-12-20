@@ -1,0 +1,22 @@
+{
+  "spec": "067",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T04:13:11.608Z",
+  "duration_ms": 11549,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/067-release-test-followups",
+  "head": "6c65c01b4c5cf57c9c9135ba694d889e5ab89d85",
+  "uncommitted": [],
+  "changed_files": [
+    "src/releaseWorkflow.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
