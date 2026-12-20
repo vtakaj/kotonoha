@@ -2143,7 +2143,7 @@ test('a practice started before the stored delay is read uses 7000', async () =>
   await act(async () => {
     jest.advanceTimersByTime(1);
   });
-  expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+  expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
   await act(async () => {
     read.resolve();
   });
