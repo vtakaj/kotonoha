@@ -1309,7 +1309,15 @@ test('a card is corrected with the pencil', async () => {
     expect(pencil.props.width).toBe(22);
     expect(pencil.props.height).toBe(22);
     // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
-    expect(propsUnder('icon-pencil').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.text) });
+    const strokes: unknown[] = [];
+    const collect = (n: Instance | string) => {
+      if (typeof n === 'string') return;
+      if (n.props?.stroke !== undefined) strokes.push(n.props.stroke);
+      n.children.forEach(collect);
+    };
+    collect(pencil as unknown as Instance);
+    expect(strokes.length).toBeGreaterThan(0);
+    for (const stroke of strokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.text) });
     expect(card.props.accessibilityRole).toBeUndefined();
     expect(card.props.accessible).toBeFalsy();
     expect(inside.getByTestId('leaf-pale')).toBeTruthy();
@@ -1395,8 +1403,18 @@ test('the times said, as a number', async () => {
 });
 
 test('the count follows a practice', async () => {
-  await startPractice();
+  // startPractice written out, so the check below runs on the list of 自分のフレーズ before any practice.
+  jest.useFakeTimers();
+  fakeTimers = true;
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  await addPhrase('おはよう', 'Good morning');
+  await screen.findByText('Good morning');
+  // Before any practice: no count yet.
   expect(screen.queryByTestId('said-count')).toBeNull();
+  await goHome();
+  await fireEvent.press(screen.getByText('練習する'));
+  await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(await screen.findByText('ホームに戻る'));
   await screen.findByTestId('dashboard');
