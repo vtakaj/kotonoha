@@ -1,0 +1,27 @@
+{
+  "spec": "077",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T07:35:24.083Z",
+  "duration_ms": 22201,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/077-delay-by-said",
+  "head": "6b55d187a73083511b6bdd3e680c94479f4a0400",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/Settings.tsx",
+    "src/answerDelay.test.ts",
+    "src/answerDelay.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
