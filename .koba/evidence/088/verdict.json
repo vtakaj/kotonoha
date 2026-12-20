@@ -1,0 +1,10 @@
+{
+  "spec": "088",
+  "verdict": "pass",
+  "head": "e63c471499abced24638e067e24a12fed2db3a32",
+  "at": "2026-12-20T21:53:00Z",
+  "follow_ups": [
+    "AC-3 (`src/App.test.tsx`, \"the order line follows the selection of 練習する\"): give `f-notdue` an earlier last attempt than `e-due`, or assert `isDue` for each, so the test shows that a due turned phrase comes before a not-due one regardless of time.",
+    "`src/App.tsx`: `PracticeTarget` was inserted between the comment \"// The footer (spec 085): three tabs…\" and `TabBar`. That comment now sits above the wrong function and should be moved back above `TabBar`."
+  ]
+}
