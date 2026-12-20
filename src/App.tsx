@@ -11,6 +11,7 @@ import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
+import { SCENES } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
 import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
@@ -247,6 +248,18 @@ export default function App() {
     setPatterns(selectPatterns(onChunkEntries, attempts));
     setPractising(true);
   };
+
+  // Pattern practice of one scene (spec 064).
+  const startScenePractice = (sceneId: string) => {
+    const scene = SCENES.find((s) => s.id === sceneId);
+    if (!scene) return;
+    setPatterns(selectPatterns(onChunkEntries, attempts, scene.chunkIds));
+    setPractising(true);
+  };
+  const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
+  const sceneChips = SCENES.map((s) => ({ id: s.id, name: s.name, count: s.chunkIds.filter((c) => onChunkIds.has(c)).length })).filter(
+    (s) => s.count > 0,
+  );
 
   const today = todayPattern({ entries: onChunkEntries, attempts, now });
   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
@@ -800,6 +813,8 @@ export default function App() {
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
+              scenes={sceneChips}
+              onScene={startScenePractice}
             />
           ) : (
             <View style={styles.list} />
@@ -842,6 +857,8 @@ function Dashboard({
   onToday,
   said,
   onChallenge,
+  scenes,
+  onScene,
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
@@ -849,6 +866,8 @@ function Dashboard({
   onToday: () => void;
   said?: { label: string; target: string };
   onChallenge?: () => void;
+  scenes: { id: string; name: string; count: number }[];
+  onScene: (id: string) => void;
 }) {
   const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
@@ -932,6 +951,26 @@ function Dashboard({
           </View>
           <Icon name="chevron" size={22} color={palette.text} />
         </Pressable>
+      ) : null}
+      {scenes.length > 0 ? (
+        <View testID="scene-row" style={dash.sceneRow}>
+          <Text style={dash.sceneHeading}>場面からえらぶ</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
+            {scenes.map((s) => (
+              <Pressable
+                key={s.id}
+                testID={`scene-${s.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={`${s.name}の型を練習する`}
+                onPress={() => onScene(s.id)}
+                style={[dash.sceneChip, { backgroundColor: SCENE_COLOURS[s.id] }]}
+              >
+                <Text style={dash.sceneName}>{s.name}</Text>
+                <Text style={dash.sceneCount}>{s.count}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
       ) : null}
       <View testID="dash-leaves" style={dash.panel}>
         <View style={dash.columns}>
@@ -1034,6 +1073,15 @@ function Dashboard({
   );
 }
 
+// Fixed by the scene, not by the chips shown, so a colour does not move when another scene is hidden.
+const SCENE_COLOURS: Record<string, string> = {
+  meeting: palette.sticker2,
+  progress: palette.sticker3,
+  thoughts: palette.sticker5,
+  chat: palette.sticker1,
+  travel: palette.sticker4,
+};
+
 const dash = StyleSheet.create({
   content: { gap: 10 },
   panel: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
@@ -1066,6 +1114,12 @@ const dash = StyleSheet.create({
   challengeText: { flex: 1 },
   challengeTitle: { ...type.heavy, fontSize: 18 },
   challengeSub: { ...type.soft, fontSize: 13 },
+  sceneRow: { gap: 8 },
+  sceneHeading: { ...type.heavy, fontSize: 15 },
+  sceneChips: { gap: 8 },
+  sceneChip: { minHeight: 44, justifyContent: 'center', borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 8, paddingHorizontal: 16 },
+  sceneName: { ...type.heavy, fontSize: 15 },
+  sceneCount: { ...type.soft, fontSize: 13 },
   todayCard: { backgroundColor: palette.sticker1, borderWidth: 3, borderColor: palette.line, borderRadius: 24, padding: 12, gap: 10 },
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },

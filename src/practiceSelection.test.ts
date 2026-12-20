@@ -1,5 +1,6 @@
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
+import { SCENES } from './scenes';
 import type { Attempt, AttemptResult, Phrase } from './storage/types';
 
 const phrase = (id: string, createdAt: string): Phrase => ({
@@ -260,4 +261,26 @@ test('the phrases of the challenge', () => {
   // Few chunks, few phrases; none, none.
   expect(summary(selectChallenge(entriesFor([0, 1]), []))).toEqual([idOf(0, 0), idOf(1, 0)]);
   expect(selectChallenge([], [])).toEqual([]);
+});
+
+// Spec 064: pattern practice of a scene.
+test('pattern practice of a scene', () => {
+  const all = entriesOf(CHUNKS.map((_, i) => i));
+  const chat = SCENES.find((s) => s.id === 'chat')!;
+  const progress = SCENES.find((s) => s.id === 'progress')!;
+
+  const inChat = selectPatterns(all, [], chat.chunkIds);
+  expect(chunkIds(inChat)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
+  expect(inChat.every((p) => p.phrases.length === 2)).toBe(true);
+
+  const inProgress = selectPatterns(all, [], progress.chunkIds);
+  expect(chunkIds(inProgress)).toEqual(['about-to', 'still-working-on', 'figuring-out-how-to', 'planning-to', 'still-looking-for']);
+
+  // Without chunkIds nothing changes.
+  expect(chunkIds(selectPatterns(all, []))).toEqual(CHUNKS.slice(0, 5).map((c) => c.id));
+
+  // The order inside a scene follows the usual ranking: a pattern with every phrase turned goes last.
+  const at = CHUNKS.findIndex((c) => c.id === 'came-across');
+  const turned = [0, 1].flatMap((k) => [attempt(idOf(at, k), 'ok', day(1)), attempt(idOf(at, k), 'ok', day(2))]);
+  expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'came-across']);
 });
