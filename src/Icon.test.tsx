@@ -180,6 +180,34 @@ test('book', async () => {
   expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
 });
 
+// The drawing props of a line icon of the footer: one G with stroke 2, round caps and joins, no fill; the paths carry none.
+function expectLineIcon(name: string, paths: string[]) {
+  expectSvg(name, 22);
+  const parts = drawing(name);
+  expect(parts.filter((p) => p.d !== undefined).map((p) => p.d)).toEqual(paths);
+  const groups = parts.filter((p) => p.d === undefined);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({ stroke: '#123456', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' });
+  for (const p of parts.filter((x) => x.d !== undefined)) {
+    expect(p.stroke).toBeUndefined();
+    expect(p.fill).toBeUndefined();
+  }
+}
+
+test('the home icon of the footer', async () => {
+  await render(<Icon name="home" color="#123456" size={22} />);
+  expectLineIcon('home', ['M4 11l8-7 8 7', 'M6 9.5V20h12V9.5', 'M10 20v-5h4v5']);
+});
+
+// The rounded rect of the mock (x 4, y 5.5, 16 x 15, rx 2.5) is a path; the mock's Rect is not in this mock, so a Rect would not render.
+test('the calendar icon of the footer', async () => {
+  await render(<Icon name="calendar" color="#123456" size={22} />);
+  expectLineIcon('calendar', [
+    'M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18V8a2.5 2.5 0 0 1 2.5-2.5z',
+    'M4 10h16M8.5 3.5v4M15.5 3.5v4',
+  ]);
+});
+
 test('the default colour is the palette text', async () => {
   await render(<Icon name="pencil" />);
   expect(drawing('pencil').some((p) => p.stroke === palette.text)).toBe(true);

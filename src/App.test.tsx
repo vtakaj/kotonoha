@@ -9,6 +9,7 @@ import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackgr
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
+import { SCENES } from './scenes';
 import { type } from './textStyles';
 import * as speech from './speech';
 
@@ -162,11 +163,22 @@ async function register(native: string, target: string) {
   await fireEvent.press(screen.getByText('登録'));
 }
 
-// From home: opens the contents of a set through the book button, and waits for them.
+// From home: opens the contents of a set through the フレーズ集 tab, and waits for them.
 async function openSet(id: string) {
-  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(screen.getByTestId('tab-sets'));
   await fireEvent.press(await screen.findByTestId(`set-open-${id}`));
   await screen.findByTestId('set-contents');
+}
+
+// The calendar tab of the footer, and the ホーム tab that brings home back.
+async function openCalendar() {
+  await fireEvent.press(screen.getByTestId('tab-calendar'));
+  await screen.findByTestId('calendar');
+}
+
+async function openHome() {
+  await fireEvent.press(screen.getByTestId('tab-home'));
+  await screen.findByTestId('dashboard');
 }
 
 const openMine = () => openSet('mine');
@@ -251,25 +263,14 @@ test('the top screen has no form', async () => {
   expect(screen.queryByText('登録')).toBeNull();
 });
 
-// The book button as a secondary button: round, with the edge of its kind, and no text.
+// The フレーズ集 tab of the footer: role tab, its label, and the book at 22.
 function expectBookButton() {
-  const add = screen.getByTestId('sets-button');
-  const style = styleOf(add);
-  expect(add.props.accessibilityRole).toBe('button');
-  expect(add.props.accessibilityLabel).toBe('フレーズ集');
-  expect(style.backgroundColor).toBe(palette.raised);
-  expect(style.borderColor).toBe(palette.raisedEdge);
-  expect(style.borderWidth).toBe(3);
-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(28);
-  expect(style.width).toBe(56);
-  expect(style.height).toBe(56);
-  expect(style.position).toBe('absolute');
-  expect(style.right).toBe(0);
-  expect(style.top).toBe(0);
-  expect(within(add).queryByText(/./)).toBeNull();
-  const icon = within(add).getByTestId('icon-book', { includeHiddenElements: true });
-  expect(icon.props.width).toBe(26);
-  expect(icon.props.height).toBe(26);
+  const tab = screen.getByTestId('tab-sets');
+  expect(tab.props.accessibilityRole).toBe('tab');
+  expect(tab.props.accessibilityLabel).toBe('フレーズ集');
+  const icon = within(tab).getByTestId('icon-book', { includeHiddenElements: true });
+  expect(icon.props.width).toBe(22);
+  expect(icon.props.height).toBe(22);
 }
 
 test('フレーズを足す is always on the top screen', async () => {
@@ -291,16 +292,17 @@ test('練習する in the middle, フレーズを足す as a + button', async ()
   await goHome();
   expectButton('練習する', 'primary');
   const practise = screen.getByRole('button', { name: '練習する' });
-  expect(styleOf(practise).width).toBe(200);
+  expect(styleOf(practise).flex).toBe(1);
+  expect(styleOf(practise).width).toBeUndefined();
   expect(within(practise).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
   const row = screen.getByTestId('home-bottom');
   expect(styleOf(row).justifyContent).toBe('center');
   expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
   const order = orderUnder(row as unknown as Instance);
   expect(order.indexOf('練習する')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('#sets-button')).toBeGreaterThan(order.indexOf('練習する'));
+  expect(order.indexOf('#tab-sets')).toBe(-1);
   expectBookButton();
-  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(screen.getByTestId('tab-sets'));
   expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
 });
 
@@ -308,8 +310,8 @@ test('the + button with no phrase', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.queryByText('練習する')).toBeNull();
-  expect(screen.getByTestId('sets-button')).toBeTruthy();
-  await fireEvent.press(screen.getByTestId('sets-button'));
+  expect(screen.getByTestId('tab-sets')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('tab-sets'));
   expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
 });
 
@@ -351,7 +353,7 @@ test('the registration screen', async () => {
   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
-  expect(screen.queryByTestId('sets-button')).toBeNull();
+  expect(screen.queryByTestId('tab-sets')).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   expectButton('登録', 'primary');
@@ -1737,7 +1739,7 @@ describe('the system back on Android', () => {
   const expectHome = () => {
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
-    expect(screen.getByTestId('sets-button')).toBeTruthy();
+    expect(screen.getByTestId('tab-sets')).toBeTruthy();
   };
 
   test('back on フレーズを足す shows the list', async () => {
@@ -1903,12 +1905,12 @@ test('pattern practice starts from the home screen', async () => {
   fakeTimers = true;
   await render(<App />);
   await screen.findByText('練習する');
-  expectButton('型の練習', 'secondary');
+  expect(within(screen.getByTestId('scene-patterns')).getByText('型の練習')).toBeTruthy();
   const order = treeOrder();
   expect(order.indexOf('型の練習')).toBeGreaterThanOrEqual(0);
   expect(order.indexOf('型の練習')).toBeLessThan(order.indexOf('練習する'));
 
-  await fireEvent.press(screen.getByText('型の練習'));
+  await fireEvent.press(screen.getByTestId('scene-patterns'));
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
   expect(within(screen.getByTestId('pattern-card')).getByText("Once we know ~, I'll ~")).toBeTruthy();
   expect(screen.getByText('残り 10')).toBeTruthy();
@@ -2342,7 +2344,7 @@ async function preparedDatabase() {
 
 const DEFAULT_FIRST = require('./phraseSets/defaultSet').DEFAULT_SET.phrases[0].native as string;
 const openSets = async () => {
-  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(screen.getByTestId('tab-sets'));
 };
 const setCount = async (db: { getAllAsync: (s: string, p: (string | number)[]) => Promise<unknown[]> }, setId: string) =>
   ((await db.getAllAsync('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [setId])) as { n: number }[])[0].n;
@@ -2386,7 +2388,7 @@ describe('the phrase sets screen', () => {
     await fireEvent.press(back);
     expect(screen.getByTestId('dashboard')).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId('sets-button'));
+    await fireEvent.press(screen.getByTestId('tab-sets'));
     expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expect(screen.getByTestId('dashboard')).toBeTruthy();
@@ -2398,11 +2400,10 @@ describe('the phrase sets screen', () => {
     const { spy } = await preparedDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
-    const book = screen.getByRole('button', { name: 'フレーズ集' });
-    expect(book).toBe(screen.getByTestId('sets-button'));
+    const book = screen.getByRole('tab', { name: 'フレーズ集' });
+    expect(book).toBe(screen.getByTestId('tab-sets'));
     expect(book.props.accessibilityLabel).toBe('フレーズ集');
-    expect(styleOf(book)).toMatchObject({ width: 56, height: 56 });
-    expect(within(book).getByTestId('icon-book', { includeHiddenElements: true }).props.width).toBe(26);
+    expect(within(book).getByTestId('icon-book', { includeHiddenElements: true }).props.width).toBe(22);
     expect(screen.queryByTestId('add-button')).toBeNull();
 
     await fireEvent.press(book);
@@ -2414,7 +2415,7 @@ describe('the phrase sets screen', () => {
     expect(screen.queryByTestId('set-default')).toBeNull();
 
     // The Android back does the same.
-    await fireEvent.press(screen.getByTestId('sets-button'));
+    await fireEvent.press(screen.getByTestId('tab-sets'));
     expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expect(screen.getByTestId('dashboard')).toBeTruthy();
@@ -3861,22 +3862,20 @@ test('the dashboard', async () => {
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.getByTestId('settings-button')).toBeTruthy();
 
-  // The panels, in order, with no title, and no list on home.
+  // The panels, with no title, and no list on home.
   const order = treeOrder();
-  const at = ['#dash-leaves', '#dash-today', '#dash-streak', '#dash-weeks'].map((id) => order.indexOf(id));
-  expect(at.every((i) => i >= 0)).toBe(true);
-  expect([...at].sort((a, b) => a - b)).toEqual(at);
-  expect(order.indexOf('#dashboard')).toBeLessThan(at[0]);
+  expect(order.indexOf('#dash-leaves')).toBeGreaterThan(order.indexOf('#dashboard'));
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
   expect(screen.queryByTestId('phrase-card')).toBeNull();
   expect(screen.queryByText('書き出す')).toBeNull();
   expect(screen.queryByTestId('add-button')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
 
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '今週 +1', 'もうちょい', '1', '復習する', 'まだ', '2']);
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', 'もうちょい', '1', '復習する', 'まだ', '2']);
   expect(screen.getByTestId('dash-said').props.children).toBe('2');
   expect(screen.getByTestId('dash-almost').props.children).toBe('1');
   expect(screen.getByTestId('dash-not-yet').props.children).toBe('2');
+  await openCalendar();
   expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
   expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習', '言えた 9回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 5日']);
@@ -3893,8 +3892,9 @@ test('the dashboard', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.getByTestId('dash-said').props.children).toBe('1');
-  expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(textsIn('dash-leaves')).toEqual(['言えた', '1', 'もうちょい', '0', 'まだ', '0']);
+  await openCalendar();
+  expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '0', '日', 'いちばん長く 2日']);
   spy.mockRestore();
@@ -3917,9 +3917,10 @@ test('the dashboard leaves out sets that are off', async () => {
   expect(screen.getByTestId('dash-said').props.children).toBe('1');
   expect(screen.getByTestId('dash-almost').props.children).toBe('0');
   expect(screen.getByTestId('dash-not-yet').props.children).toBe('29');
+  expect(screen.queryByText('型の練習')).toBeNull();
+  await openCalendar();
   expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
-  expect(screen.queryByText('型の練習')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
   const label = (text: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === text);
@@ -3955,11 +3956,8 @@ test('the look of the dashboard', async () => {
   await screen.findByTestId('dashboard');
 
   const panel = { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 };
-  for (const id of ['dash-leaves', 'dash-weeks', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
-  const panelOrder = treeOrder();
-  const panelAt = ['#dash-leaves', '#dash-today', '#dash-streak', '#dash-weeks', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
-  expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
-  expect(panelAt[0]).toBeGreaterThanOrEqual(0);
+  expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject(panel);
+  expect(treeOrder().indexOf('#dash-leaves')).toBeGreaterThanOrEqual(0);
   expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 10 });
 
   // Leaves: three columns, each with a decorative leaf of 22, its name, and the count.
@@ -3979,7 +3977,7 @@ test('the look of the dashboard', async () => {
   expect(leaves.getByTestId('dash-said').props.children).toBe('3');
   expect(leaves.getByTestId('dash-almost').props.children).toBe('1');
   expect(leaves.getByTestId('dash-not-yet').props.children).toBe('90');
-  expect(styleOf(leaves.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
+  expect(leaves.queryByTestId('dash-gain')).toBeNull();
 
   // The bar, split in the ratio of the counts.
   const bar = screen.getByTestId('dash-leaves-bar');
@@ -3990,6 +3988,15 @@ test('the look of the dashboard', async () => {
   expect(segment('bar-not-yet')).toMatchObject({ flex: 90, backgroundColor: palette.leafPale });
   const barOrder = orderUnder(bar as unknown as Instance);
   expect(barOrder).toEqual(['#dash-leaves-bar', '#bar-said', '#bar-almost', '#bar-not-yet']);
+
+  // The rest is on the calendar.
+  await openCalendar();
+  for (const id of ['dash-weeks', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
+  const panelOrder = treeOrder();
+  const panelAt = ['#dash-today', '#dash-streak', '#dash-weeks', '#dash-gain-row', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
+  expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
+  expect(panelAt[0]).toBeGreaterThanOrEqual(0);
+  expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
 
   // Today and the streak.
   for (const [id, background] of [['dash-today', palette.sticker1], ['dash-streak', palette.sticker2]] as const) {
@@ -4034,9 +4041,7 @@ test('the look of the dashboard', async () => {
   expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
   expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.card, marginTop: 8 });
   expect(styleOf(screen.getByTestId('dash-patterns-fill'))).toMatchObject({ backgroundColor: palette.pattern, width: '3.125%' });
-  expectButton('型の練習', 'secondary');
-  const patternOrder = orderUnder(screen.getByTestId('dash-patterns') as unknown as Instance);
-  expect(patternOrder.indexOf('#dash-patterns-bar')).toBeLessThan(patternOrder.indexOf('型の練習'));
+  expect(screen.queryByText('型の練習')).toBeNull();
   spy.mockRestore();
 });
 
@@ -4050,9 +4055,11 @@ test('the look of the dashboard with nothing in it', async () => {
   const bar = screen.getByTestId('dash-leaves-bar');
   expect(styleOf(bar).backgroundColor).toBe(palette.leafPale);
   expect(orderUnder(bar as unknown as Instance)).toEqual(['#dash-leaves-bar']);
-  // The pattern set is on but has no phrase: no panel.
-  expect(screen.queryByTestId('dash-patterns')).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
+  // The pattern set is on but has no phrase: no panel, and no chip.
+  expect(screen.queryByTestId('scene-patterns')).toBeNull();
+  await openCalendar();
+  expect(screen.queryByTestId('dash-patterns')).toBeNull();
   spy.mockRestore();
 });
 
@@ -4062,15 +4069,6 @@ test('the dashboard reads aloud', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  const cells = dayCells();
-  const labels = cells.map((c) => c.props.accessibilityLabel as string | undefined);
-  expect(labels.slice(0, 3)).toEqual(['6月8日 0回', '6月9日 0回', '6月10日 0回']);
-  expect(labels).toContain('6月22日 1回');
-  expect(labels).toContain('6月29日 1回');
-  expect(labels).toContain('6月30日 1回');
-  expect(labels[23]).toBe('7月1日 12回');
-  expect(labels.slice(24)).toEqual([undefined, undefined, undefined, undefined]);
-  for (const c of cells.slice(24)) expect(c.props.accessible).toBeFalsy();
   // The leaves are marks only: no leaf of the panel has a label, so the names are what is read.
   const panel = within(screen.getByTestId('dash-leaves'));
   expect(panel.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(3);
@@ -4082,6 +4080,16 @@ test('the dashboard reads aloud', async () => {
   }
   for (const state of ['pale', 'turning', 'turned']) expect(panel.queryByTestId(`leaf-${state}`)).toBeNull();
   for (const name of ['言えた', 'もうちょい', 'まだ']) expect(panel.getByText(name)).toBeTruthy();
+  await openCalendar();
+  const cells = dayCells();
+  const labels = cells.map((c) => c.props.accessibilityLabel as string | undefined);
+  expect(labels.slice(0, 3)).toEqual(['6月8日 0回', '6月9日 0回', '6月10日 0回']);
+  expect(labels).toContain('6月22日 1回');
+  expect(labels).toContain('6月29日 1回');
+  expect(labels).toContain('6月30日 1回');
+  expect(labels[23]).toBe('7月1日 12回');
+  expect(labels.slice(24)).toEqual([undefined, undefined, undefined, undefined]);
+  for (const c of cells.slice(24)) expect(c.props.accessible).toBeFalsy();
   spy.mockRestore();
 });
 
@@ -4091,12 +4099,15 @@ test('型の練習 in the patterns panel', async () => {
   fakeTimers = true;
   await render(<App />);
   await screen.findByTestId('dashboard');
-  const button = within(screen.getByTestId('dash-patterns')).getByText('型の練習');
+  const button = within(screen.getByTestId('scene-patterns')).getByText('型の練習');
   expect(button).toBeTruthy();
-  // The one button of that name is the one in the panel.
+  // The one place of that name is the chip; the patterns count is read on the calendar.
   expect(screen.getAllByText('型の練習')).toHaveLength(1);
+  await openCalendar();
   expect(within(screen.getByTestId('dash-patterns')).getByText(' / 32 の型が言えた')).toBeTruthy();
-  await fireEvent.press(button);
+  expect(screen.queryByText('型の練習')).toBeNull();
+  await openHome();
+  await fireEvent.press(screen.getByTestId('scene-patterns'));
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
   expect(screen.getByTestId('pattern-card')).toBeTruthy();
   spy.mockRestore();
@@ -4111,6 +4122,9 @@ test('the dashboard looks themed', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
+  expect(rootBackground()).toBe(palette.ground);
+  expectEveryTextThemed();
+  await openCalendar();
   expect(screen.getByTestId('dash-gain')).toBeTruthy();
   expect(screen.getByTestId('dash-patterns')).toBeTruthy();
   expect(rootBackground()).toBe(palette.ground);
@@ -4166,6 +4180,7 @@ test('home moves to the new day at midnight', async () => {
   setNow(new Date(2026, 6, 1, 23, 59));
   await render(<App />);
   await screen.findByTestId('dashboard');
+  await openCalendar();
   expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
   expect(todayCellLabel()).toBe('7月1日 1回');
   const before = reads.n;
@@ -4190,6 +4205,7 @@ test('home moves to the new day when the app comes back', async () => {
   setNow(new Date(2026, 6, 1, 12));
   await render(<App />);
   await screen.findByTestId('dashboard');
+  await openCalendar();
   expect(textsIn('dash-today')[1]).toBe('1');
   const before = reads.n;
   expect(before).toBeGreaterThan(0);
@@ -4347,6 +4363,7 @@ test('no card without the chunk set', async () => {
   expect(screen.queryByTestId('today-card')).toBeNull();
   expect(screen.queryByText('今日のひとこと目')).toBeNull();
   expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  await openCalendar();
   expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
   await screen.unmount();
 
@@ -4470,7 +4487,7 @@ test('a phrase of a set that is off is not shown', async () => {
   await screen.findByTestId('last-said');
   expect(screen.getByTestId('last-said-target').props.children).toBe(chunkPhrase.target);
 
-  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(screen.getByTestId('tab-sets'));
   await fireEvent.press(await screen.findByTestId('set-switch-chunks-1'));
   await act(async () => {});
   await goHome();
@@ -4667,8 +4684,15 @@ test('the challenge saves nothing', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('challenge-entry');
-  const figures = () => ({ today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves: textsIn('dash-leaves') });
-  const figuresBefore = figures();
+  // The leaves are on home, today and the streak on the calendar.
+  const figures = async () => {
+    const leaves = textsIn('dash-leaves');
+    await openCalendar();
+    const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+    await openHome();
+    return seen;
+  };
+  const figuresBefore = await figures();
   expect(await attemptCount(db)).toBe(0);
 
   await fireEvent.press(challengeEntry());
@@ -4683,7 +4707,7 @@ test('the challenge saves nothing', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
   await screen.findByTestId('challenge-entry');
   expect(await attemptCount(db)).toBe(0);
-  expect(figures()).toEqual(figuresBefore);
+  expect(await figures()).toEqual(figuresBefore);
   expect(screen.queryByTestId('last-said')).toBeNull();
   spy.mockRestore();
 });
@@ -4710,7 +4734,7 @@ const sceneChipIds = () => {
   const row = screen.getByTestId('scene-row');
   return orderUnder(row as unknown as Instance)
     .filter((x) => x.startsWith('#scene-'))
-    .filter((x) => x !== '#scene-row');
+    .filter((x) => x !== '#scene-row' && x !== '#scene-patterns');
 };
 const sceneChip = (id: string) => ({ name: textsIn(`scene-${id}`)[0], count: String(textsIn(`scene-${id}`)[1]) });
 
@@ -5324,4 +5348,435 @@ test('練習する puts a turned phrase not due yet after one that is due', asyn
   expect(screen.getByTestId('native-sentence').props.children).toBe('いま');
   expect(screen.queryByText('あとで')).toBeNull();
   spy.mockRestore();
+});
+
+// ---- Spec 085: the footer, and the calendar ----
+
+describe('the footer and the calendar', () => {
+  const stroke = (id: string) => ({ type: 0, payload: processColor(id) });
+  const tabs = [
+    { id: 'tab-home', label: 'ホーム', icon: 'icon-home' },
+    { id: 'tab-calendar', label: 'カレンダー', icon: 'icon-calendar' },
+    { id: 'tab-sets', label: 'フレーズ集', icon: 'icon-book' },
+  ] as const;
+
+  // The tab shown has the filled pill, the icon and the label in text; the others have neither fill nor border.
+  function expectTabShown(shown: (typeof tabs)[number]['id'] | null) {
+    for (const t of tabs) {
+      const tab = screen.getByTestId(t.id);
+      const on = t.id === shown;
+      expect(tab.props.accessibilityState).toMatchObject({ selected: on });
+      const pill = styleOf(screen.getByTestId(`${t.id}-pill`));
+      expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: 15 });
+      if (on) expect(pill).toMatchObject({ backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.line });
+      else {
+        expect([undefined, 'transparent']).toContain(pill.backgroundColor);
+        expect(pill.borderWidth ?? 0).toBe(0);
+      }
+      expect(propsUnder(t.icon).map((p) => p.stroke)).toContainEqual(stroke(on ? palette.text : palette.textSoft));
+      expect(styleOf(within(tab).getByText(t.label))).toMatchObject(
+        on ? { fontFamily: fonts.heavy, color: palette.text, fontSize: 12 } : { fontFamily: fonts.body, color: palette.textSoft, fontSize: 12 },
+      );
+    }
+  }
+
+  // Both sets in; the phrases of the default set and of one pattern are said, so that home and the calendar have figures.
+  // Wednesday 1 July 2026: the default phrase turned this week (29 and 30 June, and today), one pattern said on 9 and 11 June.
+  async function seedCalendar(db: TestDb) {
+    const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+    const chunk = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', ['chunks-1'])) as { id: string }[])[0].id;
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 29));
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 30));
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(7, 1, 9));
+    await addAttemptRow(db, chunk, 'ok', localIso(6, 9));
+    await addAttemptRow(db, chunk, 'ok', localIso(6, 11));
+    return defaults;
+  }
+
+  let handlers: (() => boolean | null | undefined)[] = [];
+  let spyBack: jest.SpyInstance;
+  beforeEach(() => {
+    handlers = [];
+    spyBack = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return {
+        remove: () => {
+          handlers = handlers.filter((x) => x !== h);
+        },
+      };
+    }) as never);
+  });
+  afterEach(() => spyBack.mockRestore());
+  async function pressBack(): Promise<boolean> {
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    return handled;
+  }
+
+  test('the footer has ホーム, カレンダー and フレーズ集, with ホーム shown', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await addPhraseRow(db, 'p1');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    const bar = screen.getByTestId('tabbar');
+    expect(bar.props.accessibilityRole).toBe('tabbar');
+    expect(styleOf(bar)).toMatchObject({
+      backgroundColor: palette.card,
+      borderTopWidth: 2,
+      borderTopColor: palette.line,
+      marginHorizontal: -24,
+      paddingTop: 4,
+      paddingHorizontal: 12,
+      paddingBottom: 18,
+    });
+    // Three tabs, in order, with role tab and their label.
+    const found = screen.getAllByRole('tab');
+    expect(found.map((t) => t.props.testID)).toEqual(['tab-home', 'tab-calendar', 'tab-sets']);
+    expect(found.map((t) => t.props.accessibilityLabel)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
+    for (const t of tabs) {
+      const tab = screen.getByTestId(t.id);
+      expect(styleOf(tab)).toMatchObject({ flex: 1 });
+      expect(Number(styleOf(tab).minHeight)).toBeGreaterThanOrEqual(44);
+      const icon = within(tab).getByTestId(t.icon, { includeHiddenElements: true });
+      expect(icon.props.width).toBe(22);
+      expect(icon.props.height).toBe(22);
+      // The icon is over the label: the pill comes first.
+      const order = orderUnder(tab as unknown as Instance);
+      expect(order.indexOf(`#${t.id}-pill`)).toBeLessThan(order.indexOf(t.label));
+    }
+    expectTabShown('tab-home');
+    // At the foot of home, under 練習する.
+    const order = treeOrder();
+    expect(order.indexOf('練習する')).toBeLessThan(order.indexOf('#tabbar'));
+    expect(order.indexOf('#tabbar')).toBeLessThan(order.indexOf('#tab-home'));
+    expect(order.indexOf('#tab-home')).toBeLessThan(order.indexOf('#tab-calendar'));
+    expect(order.indexOf('#tab-calendar')).toBeLessThan(order.indexOf('#tab-sets'));
+    spy.mockRestore();
+  });
+
+  test('home keeps the ways into practice and the leaves, and loses what moved to the calendar', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    const defaults = await seedCalendar(db);
+    // One more phrase said on one day only: もうちょい, so 復習する shows; and it is the one said last.
+    await addAttemptRow(db, defaults[1].id, 'ok', localIso(7, 1, 10));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    for (const id of ['today-card', 'last-said', 'challenge-entry', 'scene-row', 'dash-leaves', 'almost-review', 'settings-button']) {
+      expect(screen.getByTestId(id)).toBeTruthy();
+    }
+    expect(screen.getByText('練習する')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+    expect(screen.getByText('復習する')).toBeTruthy();
+    for (const name of ['言えた', 'もうちょい', 'まだ']) expect(within(screen.getByTestId('dash-leaves')).getByText(name)).toBeTruthy();
+    for (const id of ['dash-today', 'dash-streak', 'dash-weeks', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
+      expect(screen.queryByTestId(id)).toBeNull();
+    }
+    // 今週 +N is not under 言えた, nor anywhere on home.
+    expect(screen.queryByText(/今週/)).toBeNull();
+    expect(screen.queryByText(/の型が言えた/)).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('練習する is full width, with no book beside it', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await addPhraseRow(db, 'p1');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    const practise = screen.getByRole('button', { name: '練習する' });
+    expect(styleOf(practise).flex).toBe(1);
+    expect(styleOf(practise).width).toBeUndefined();
+    const row = screen.getByTestId('home-bottom');
+    expect((row as unknown as Instance).children).toHaveLength(1);
+    expect(within(row).getByRole('button', { name: '練習する' })).toBe(practise);
+    expect(styleOf(row).marginBottom ?? 0).toBe(0);
+    expect(screen.queryByTestId('sets-button')).toBeNull();
+    await screen.unmount();
+    spy.mockRestore();
+
+    // With no phrase on, the row stays 56 points high and holds nothing.
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByText('練習する')).toBeNull();
+    const empty = screen.getByTestId('home-bottom');
+    expect(Number(styleOf(empty).minHeight)).toBe(56);
+    expect(styleOf(empty).marginBottom ?? 0).toBe(0);
+    expect((empty as unknown as Instance).children).toHaveLength(0);
+    expect(screen.queryByTestId('sets-button')).toBeNull();
+    expect(screen.getByTestId('tab-sets')).toBeTruthy();
+  });
+
+  test('the カレンダー tab opens the calendar, and ホーム brings home back', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await seedCalendar(db);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    expect(screen.queryByTestId('today-card')).toBeNull();
+    expect(screen.queryByText('練習する')).toBeNull();
+    // The title: a header, heavy 22, centred in a row of 44 points.
+    const title = screen.getByRole('header', { name: 'カレンダー' });
+    expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 22, color: palette.text, textAlign: 'center' });
+    expect(styleOf(title.parent!)).toMatchObject({ height: 44, alignItems: 'center', justifyContent: 'center' });
+    expect(screen.queryByText('Hitokotome')).toBeNull();
+    // No back arrow and no gear; the footer shows カレンダー.
+    expect(screen.queryByTestId('back-button')).toBeNull();
+    expect(screen.queryByTestId('settings-button')).toBeNull();
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+    expectTabShown('tab-calendar');
+
+    await openHome();
+    expect(screen.queryByTestId('calendar')).toBeNull();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+    expect(screen.getByTestId('settings-button')).toBeTruthy();
+    expectTabShown('tab-home');
+    spy.mockRestore();
+  });
+
+  test('the calendar shows what moved off home, in order, and nothing on it can be pressed', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await seedCalendar(db);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    const order = treeOrder();
+    const at = ['#dash-today', '#dash-streak', '#dash-weeks', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(order.indexOf('#calendar')).toBeLessThan(at[0]);
+    expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+    expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
+    expect(textsIn('dash-weeks')).toEqual(['月', '火', '水', '木', '金', '土', '日']);
+    expect(screen.getAllByTestId('dash-day')).toHaveLength(28);
+    expect(todayCellLabel()).toBe('7月1日 1回');
+    // 今週 +N: a turned leaf, 言えた, and the gain in leafTurned.
+    expect(textsIn('dash-gain-row')).toEqual(['言えた', '今週 +1']);
+    const gainRow = within(screen.getByTestId('dash-gain-row'));
+    expect(gainRow.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
+    expect(gainRow.getAllByTestId('leaf-body', { includeHiddenElements: true })[0].props.fill).toEqual(stroke(palette.leafTurned));
+    expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
+    expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+    expect(styleOf(screen.getByTestId('dash-gain-row'))).toMatchObject({ backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24 });
+    // The patterns: 1 of the 32 of the chunk set, with its bar and no button.
+    expect(textsIn('dash-patterns')).toEqual(['1', ' / 32 の型が言えた']);
+    expect(within(screen.getByTestId('dash-patterns')).queryByRole('button')).toBeNull();
+    expect(screen.getByTestId('dash-patterns-bar')).toBeTruthy();
+    // Nothing on the calendar is a button, and the leaves panel stays on home.
+    expect(screen.queryAllByRole('button', { includeHiddenElements: true })).toHaveLength(0);
+    for (const id of ['dash-leaves', 'almost-review', 'scene-row', 'challenge-entry']) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByText('復習する')).toBeNull();
+    expect(screen.queryByText('型の練習')).toBeNull();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('the calendar has no gain line and no patterns when there are none', async () => {
+    stubAppState();
+    // The default set only: no pattern, and nothing said this week.
+    const { spy } = await sharedDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+    expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+    expect(screen.getByTestId('dash-weeks')).toBeTruthy();
+    expect(screen.queryByTestId('dash-gain-row')).toBeNull();
+    expect(screen.queryByTestId('dash-gain')).toBeNull();
+    expect(screen.queryByTestId('dash-patterns')).toBeNull();
+    expect(screen.queryByText(/今週/)).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the 型の練習 chip comes first in the scenes, and starts pattern practice', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('scene-patterns');
+    const chip = screen.getByTestId('scene-patterns');
+    // First in the row, before every scene.
+    const ids = orderUnder(screen.getByTestId('scene-row') as unknown as Instance).filter((x) => x.startsWith('#scene-') && x !== '#scene-row');
+    expect(ids).toEqual(['#scene-patterns', '#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
+    expect(textsIn('scene-patterns')).toEqual(['型の練習', 'すべて 32']);
+    expect(chip.props.accessibilityRole).toBe('button');
+    expect(chip.props.accessibilityLabel).toBe('すべての型を練習する');
+    expect(screen.getByRole('button', { name: 'すべての型を練習する' })).toBe(chip);
+    const meeting = styleOf(screen.getByTestId('scene-meeting'));
+    expect(styleOf(chip)).toMatchObject({
+      backgroundColor: palette.card,
+      borderColor: palette.line,
+      borderWidth: meeting.borderWidth,
+      borderRadius: meeting.borderRadius,
+      minHeight: meeting.minHeight,
+    });
+    expect(styleOf(within(chip).getByText('型の練習'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
+    expect(styleOf(within(chip).getByText('すべて 32'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+    expect(screen.getAllByText('型の練習')).toHaveLength(1);
+    expect(screen.queryByTestId('dash-patterns')).toBeNull();
+
+    await fireEvent.press(chip);
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(screen.getByTestId('pattern-card')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the 型の練習 chip counts the patterns on, and is not there without them', async () => {
+    stubAppState();
+    const first = await bothSetsDatabase();
+    await onlyFirstChunks(first.db, 6);
+    await render(<App />);
+    await screen.findByTestId('scene-patterns');
+    expect(textsIn('scene-patterns')).toEqual(['型の練習', 'すべて 6']);
+    await screen.unmount();
+    first.spy.mockRestore();
+
+    // Chunk phrases on but no scene chip: the row shows with the chip alone.
+    const second = await bothSetsDatabase();
+    await onlyFirstChunks(second.db, 6);
+    const scenes = SCENES.splice(0);
+    try {
+      await render(<App />);
+      await screen.findByTestId('scene-patterns');
+      expect(textsIn('scene-patterns')).toEqual(['型の練習', 'すべて 6']);
+      const ids = orderUnder(screen.getByTestId('scene-row') as unknown as Instance).filter((x) => x.startsWith('#scene-') && x !== '#scene-row');
+      expect(ids).toEqual(['#scene-patterns']);
+      await screen.unmount();
+    } finally {
+      SCENES.push(...scenes);
+      second.spy.mockRestore();
+    }
+
+    // The chunk set off.
+    const third = await bothSetsDatabase();
+    await third.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('scene-patterns')).toBeNull();
+    expect(screen.queryByTestId('scene-row')).toBeNull();
+    await screen.unmount();
+    third.spy.mockRestore();
+
+    // No chunk set at all.
+    const { spy } = await sharedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('scene-patterns')).toBeNull();
+    expect(screen.queryByTestId('scene-row')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the footer is not shown in practice, in the 3-second challenge, or on the screens opened over home', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('challenge-entry');
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+
+    // The 3-second challenge.
+    await fireEvent.press(challengeEntry());
+    await screen.findByTestId('challenge-card');
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('challenge-entry');
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+
+    // Practice.
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByLabelText('やめる');
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('tabbar');
+
+    // The settings.
+    await fireEvent.press(screen.getByTestId('settings-button'));
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+
+    // The phrase sets, and the contents of a set opened from them.
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    await fireEvent.press(await screen.findByTestId('set-open-default'));
+    await screen.findByTestId('set-contents');
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    await goHome();
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('フレーズ集 opens the phrase sets from the calendar too, and its back arrow comes back to the calendar', async () => {
+    stubAppState();
+    const { spy } = await preparedDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openCalendar();
+
+    // The tab is never the one shown, and it opens the sets over the calendar.
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(screen.queryByTestId('calendar')).toBeNull();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('calendar')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    expectTabShown('tab-calendar');
+
+    // The Android back does the same, and again from the contents of a set.
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByTestId('calendar')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await fireEvent.press(await screen.findByTestId('set-open-default'));
+    await screen.findByTestId('set-contents');
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByTestId('set-default')).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByTestId('calendar')).toBeTruthy();
+    expectTabShown('tab-calendar');
+
+    // From home, the arrow still brings home back.
+    await openHome();
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await fireEvent.press(screen.getByTestId('back-button'));
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expectTabShown('tab-home');
+    spy.mockRestore();
+  });
+
+  test('the Android back on the calendar goes to home, and on home is left to the system', async () => {
+    stubAppState();
+    const { spy } = await sharedDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(await pressBack()).toBe(false);
+    await openCalendar();
+    expect(await pressBack()).toBe(true);
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.queryByTestId('calendar')).toBeNull();
+    expectTabShown('tab-home');
+    expect(await pressBack()).toBe(false);
+    spy.mockRestore();
+  });
 });

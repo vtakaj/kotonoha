@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { palette } from './theme';
 
-export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book';
+export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book' | 'home' | 'calendar';
 
 // The paths are those of design/kit.js, on a 24 x 24 view box.
 export default function Icon({ name, size = 20, color = palette.text }: { name: IconName; size?: number; color?: string }) {
@@ -79,6 +79,19 @@ export default function Icon({ name, size = 20, color = palette.text }: { name: 
         <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <Path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z" />
           <Path d="M12 6.5v13" />
+        </G>
+      ) : null}
+      {name === 'home' ? (
+        <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d="M4 11l8-7 8 7" />
+          <Path d="M6 9.5V20h12V9.5" />
+          <Path d="M10 20v-5h4v5" />
+        </G>
+      ) : null}
+      {name === 'calendar' ? (
+        <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d="M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18V8a2.5 2.5 0 0 1 2.5-2.5z" />
+          <Path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
         </G>
       ) : null}
       {name === 'play' ? (

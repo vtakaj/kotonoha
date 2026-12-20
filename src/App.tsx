@@ -77,6 +77,8 @@ export default function App() {
   // The seconds before the answer (spec 040). Until the stored value is read, the default is used.
   const [answerDelayMs, setAnswerDelayMs] = useState(DEFAULT_DELAY_MS);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The tab of the footer that is shown; the phrase sets open over it and give it back.
+  const [tab, setTab] = useState<'home' | 'calendar'>('home');
   const [delaySaveFailed, setDelaySaveFailed] = useState(false);
   // The value known to be in the database; a failed save shows this one again.
   const storedDelay = useRef(DEFAULT_DELAY_MS);
@@ -549,13 +551,17 @@ export default function App() {
         setChallenge(null);
         return true;
       }
+      if (tab === 'calendar') {
+        setTab('home');
+        return true;
+      }
       return false;
     };
     const subscription = BackHandler.addEventListener('hardwareBackPress', onBack);
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, tab]);
 
   const countLines = (
     <>
@@ -596,6 +602,16 @@ export default function App() {
       </>
     );
   };
+
+  // The figures of home and of the calendar, counted against the same `now`.
+  const figures = dashboardOf({
+    phrases: onPhrases,
+    attempts,
+    patterns: onChunkEntries.map((e) => ({ chunkId: e.chunkId, phraseId: e.phrase.id })),
+    now,
+  });
+  // 型の練習 (the chip on home, and the patterns panel of the calendar) shows while some chunk phrase is on.
+  const showPatterns = onChunkEntries.length > 0 && figures.patterns.total > 0;
 
   if (editing) {
     return (
@@ -830,7 +846,13 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      {practising || challenge ? null : (
+      {practising || challenge ? null : tab === 'calendar' ? (
+        <View style={styles.calendarTop}>
+          <Text accessibilityRole="header" style={styles.calendarTitle}>
+            カレンダー
+          </Text>
+        </View>
+      ) : (
         <View style={styles.brand}>
           <Leaf state="turned" size={30} decorative />
           <Text accessibilityRole="header" style={styles.appName}>
@@ -851,17 +873,14 @@ export default function App() {
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
       ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+      ) : tab === 'calendar' ? (
+        loaded ? <Calendar figures={figures} showPatterns={showPatterns} /> : <View style={styles.list} />
       ) : (
         <>
           {loaded ? (
             <Dashboard
-              figures={dashboardOf({
-                phrases: onPhrases,
-                attempts,
-                patterns: onChunkEntries.map((e) => ({ chunkId: e.chunkId, phraseId: e.phrase.id })),
-                now,
-              })}
-              onPatternPractice={onChunkEntries.length > 0 ? startPatternPractice : undefined}
+              figures={figures}
+              onPatternPractice={showPatterns ? startPatternPractice : undefined}
               onAlmost={hasAlmost ? startAlmostPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
@@ -876,21 +895,20 @@ export default function App() {
           <View style={styles.bottomArea}>
             <View testID="home-bottom" style={styles.bottom}>
               {onPhrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
-              <Button
-                kind="secondary"
-                icon="book"
-                iconSize={26}
-                testID="sets-button"
-                accessibilityLabel="フレーズ集"
-                onPress={() => {
-                  setSetsMessage('');
-                  setSetsOpen(true);
-                }}
-                style={styles.setsButton}
-              />
             </View>
           </View>
         </>
+      )}
+      {practising || challenge ? null : (
+        <TabBar
+          shown={tab}
+          onHome={() => setTab('home')}
+          onCalendar={() => setTab('calendar')}
+          onSets={() => {
+            setSetsMessage('');
+            setSetsOpen(true);
+          }}
+        />
       )}
       <StatusBar style="dark" />
     </View>
@@ -925,9 +943,8 @@ function Dashboard({
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
 }) {
-  const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
+  const { leaves, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
-  const todayIndex = days.findIndex((d) => d.future) === -1 ? days.length - 1 : days.findIndex((d) => d.future) - 1;
   const columns = [
     { name: '言えた', state: 'turned' as const, count: leaves.said, id: 'dash-said' },
     { name: 'もうちょい', state: 'turning' as const, count: leaves.almost, id: 'dash-almost' },
@@ -1008,10 +1025,22 @@ function Dashboard({
           <Icon name="chevron" size={22} color={palette.text} />
         </Pressable>
       ) : null}
-      {scenes.length > 0 ? (
+      {scenes.length > 0 || onPatternPractice ? (
         <View testID="scene-row" style={dash.sceneRow}>
           <Text style={dash.sceneHeading}>場面からえらぶ</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
+            {onPatternPractice ? (
+              <Pressable
+                testID="scene-patterns"
+                accessibilityRole="button"
+                accessibilityLabel="すべての型を練習する"
+                onPress={onPatternPractice}
+                style={[dash.sceneChip, { backgroundColor: palette.card }]}
+              >
+                <Text style={dash.sceneName}>型の練習</Text>
+                <Text style={dash.sceneCount}>{`すべて ${patterns.total}`}</Text>
+              </Pressable>
+            ) : null}
             {scenes.map((s) => (
               <Pressable
                 key={s.id}
@@ -1039,11 +1068,6 @@ function Dashboard({
               <Text testID={c.id} style={dash.count}>
                 {String(c.count)}
               </Text>
-              {c.state === 'turned' && gainThisWeek > 0 ? (
-                <Text testID="dash-gain" style={dash.gain}>
-                  {`今週 +${gainThisWeek}`}
-                </Text>
-              ) : null}
               {c.state === 'turning' && onAlmost ? (
                 <Pressable
                   testID="almost-review"
@@ -1067,7 +1091,17 @@ function Dashboard({
             ))}
         </View>
       </View>
+    </ScrollView>
+  );
+}
 
+// The calendar (spec 085): what looks back, for reading only. Today's tries, the streak, the four weeks, this week's gain
+// and the patterns said.
+function Calendar({ figures, showPatterns }: { figures: Figures; showPatterns: boolean }) {
+  const { gainThisWeek, today, streak, days, patterns } = figures;
+  const todayIndex = days.findIndex((d) => d.future) === -1 ? days.length - 1 : days.findIndex((d) => d.future) - 1;
+  return (
+    <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
         <View testID="dash-today" style={[dash.panel, dash.half, { backgroundColor: palette.sticker1 }]}>
           <Text style={dash.small}>今日</Text>
@@ -1125,7 +1159,17 @@ function Dashboard({
         </View>
       </View>
 
-      {onPatternPractice && patterns.total > 0 ? (
+      {gainThisWeek > 0 ? (
+        <View testID="dash-gain-row" style={[dash.panel, dash.gainRow]}>
+          <Leaf state="turned" size={22} decorative />
+          <Text style={dash.name}>言えた</Text>
+          <Text testID="dash-gain" style={dash.gain}>
+            {`今週 +${gainThisWeek}`}
+          </Text>
+        </View>
+      ) : null}
+
+      {showPatterns ? (
         <View testID="dash-patterns" style={dash.panel}>
           <View style={dash.numberRow}>
             <Text style={dash.said}>{String(patterns.said)}</Text>
@@ -1134,12 +1178,58 @@ function Dashboard({
           <View testID="dash-patterns-bar" style={[dash.bar, { backgroundColor: palette.card }]}>
             <View testID="dash-patterns-fill" style={{ width: `${(patterns.said / patterns.total) * 100}%`, backgroundColor: palette.pattern }} />
           </View>
-          <Button kind="secondary" label="型の練習" onPress={onPatternPractice} style={dash.patternButton} />
         </View>
       ) : null}
     </ScrollView>
   );
 }
+
+// The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
+function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
+  const items = [
+    { id: 'tab-home', label: 'ホーム', icon: 'home' as const, on: shown === 'home', onPress: onHome },
+    { id: 'tab-calendar', label: 'カレンダー', icon: 'calendar' as const, on: shown === 'calendar', onPress: onCalendar },
+    { id: 'tab-sets', label: 'フレーズ集', icon: 'book' as const, on: false, onPress: onSets },
+  ];
+  return (
+    <View testID="tabbar" accessibilityRole="tabbar" style={tabs.bar}>
+      {items.map((t) => (
+        <Pressable
+          key={t.id}
+          testID={t.id}
+          accessibilityRole="tab"
+          accessibilityLabel={t.label}
+          accessibilityState={{ selected: t.on }}
+          onPress={t.onPress}
+          style={tabs.tab}
+        >
+          <View testID={`${t.id}-pill`} style={[tabs.pill, t.on ? tabs.pillOn : null]}>
+            <Icon name={t.icon} size={22} color={t.on ? palette.text : palette.textSoft} />
+          </View>
+          <Text style={t.on ? tabs.labelOn : tabs.label}>{t.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+const tabs = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    marginHorizontal: -24,
+    backgroundColor: palette.card,
+    borderTopWidth: 2,
+    borderTopColor: palette.line,
+    paddingTop: 4,
+    paddingHorizontal: 12,
+    paddingBottom: 18,
+  },
+  tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
+  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pillOn: { backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.line },
+  label: { ...type.soft, fontSize: 12 },
+  labelOn: { ...type.heavy, fontSize: 12 },
+});
 
 // Fixed by the scene, not by the chips shown, so a colour does not move when another scene is hidden.
 const SCENE_COLOURS: Record<string, string> = {
@@ -1173,7 +1263,7 @@ const dash = StyleSheet.create({
   weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
   said: { ...type.heavy, fontSize: 16 },
   of: { ...type.soft, fontSize: 16 },
-  patternButton: { marginTop: 8 },
+  gainRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   saidRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
   saidText: { flex: 1 },
   saidLabel: { ...type.soft, fontSize: 13 },
@@ -1246,9 +1336,10 @@ const styles = StyleSheet.create({
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
   bottomArea: { gap: 12 },
-  bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56, marginBottom: 24 },
-  practiseButton: { width: 200 },
-  setsButton: { position: 'absolute', right: 0, top: 0, width: 56, height: 56, borderRadius: 28, paddingHorizontal: 0 },
+  bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56 },
+  practiseButton: { flex: 1 },
+  calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
