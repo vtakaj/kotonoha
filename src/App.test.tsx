@@ -3803,7 +3803,7 @@ test('the dashboard', async () => {
   expect(screen.queryByTestId('add-button')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
 
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '今週 +1', 'もうちょい', '1', 'まだ', '2']);
+  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '今週 +1', 'もうちょい', '1', '復習する', 'まだ', '2']);
   expect(screen.getByTestId('dash-said').props.children).toBe('2');
   expect(screen.getByTestId('dash-almost').props.children).toBe('1');
   expect(screen.getByTestId('dash-not-yet').props.children).toBe('2');
@@ -4761,6 +4761,112 @@ test('the look of the scenes', async () => {
   }
   expect(styleOf(row).borderStyle).not.toBe('dashed');
   expect(within(row).queryByText('案')).toBeNull();
+  expectEveryTextThemed();
+  spy.mockRestore();
+});
+
+// Spec 072: 復習する under the もうちょい count.
+// One new, one missed last, two turning (the older one on 25 June), one turned.
+async function seedAlmost(db: TestDb) {
+  for (const id of ['n1', 'g1', 't1', 't2', 'd1']) await addPhraseRow(db, id);
+  await addAttemptRow(db, 'g1', 'ok', localIso(6, 20));
+  await addAttemptRow(db, 'g1', 'ng', localIso(6, 21));
+  await addAttemptRow(db, 't1', 'ok', localIso(6, 28));
+  await addAttemptRow(db, 't2', 'ok', localIso(6, 25));
+  await addAttemptRow(db, 'd1', 'ok', localIso(6, 24));
+  await addAttemptRow(db, 'd1', 'ok', localIso(6, 26));
+}
+
+test('home has 復習する under もうちょい', async () => {
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  await addAttemptRow(db, 'p1', 'ok', localIso(6, 30));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  const inside = within(screen.getByTestId('dash-leaves'));
+  expect(inside.getByTestId('almost-review')).toBeTruthy();
+  const order = orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance);
+  expect(order.indexOf('#dash-almost')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('#almost-review')).toBeGreaterThan(order.indexOf('#dash-almost'));
+  expect(order.indexOf('まだ')).toBeGreaterThan(order.indexOf('#almost-review'));
+  await screen.unmount();
+
+  // All new, then all turned: none.
+  for (const turned of [false, true]) {
+    const next = await require('./storage/testDatabase').createTestDatabase();
+    spy.mockImplementation(async () => next);
+    await addPhraseRow(next, 'q1');
+    if (turned) {
+      await addAttemptRow(next, 'q1', 'ok', localIso(6, 25));
+      await addAttemptRow(next, 'q1', 'ok', localIso(6, 26));
+    }
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('almost-review')).toBeNull();
+    await screen.unmount();
+  }
+  spy.mockRestore();
+});
+
+test('home has no 復習する when the only もうちょい phrase is in a set that is off', async () => {
+  const { db, spy } = await preparedDatabase();
+  await addPhraseRow(db, 'x1', 'chunks-1');
+  await addAttemptRow(db, 'x1', 'ok', localIso(6, 30));
+  await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
+  expect(screen.queryByTestId('almost-review')).toBeNull();
+  spy.mockRestore();
+});
+
+test('復習する practises the もうちょい phrases', async () => {
+  const { db, spy } = await sharedDatabase();
+  await seedAlmost(db);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('2');
+  await fireEvent.press(screen.getByTestId('almost-review'));
+  expect(await screen.findByText('残り 2')).toBeTruthy();
+  // Both are missed until the limit: the two turning phrases alternate, the older one first, and nothing else shows.
+  const shown: unknown[] = [];
+  for (let i = 0; i < 6; i++) {
+    await reveal();
+    shown.push(screen.getByTestId('native-sentence').props.children);
+    await fireEvent.press(screen.getByText('言えなかった'));
+  }
+  expect(shown).toEqual(['n-t2', 'n-t1', 'n-t2', 'n-t1', 'n-t2', 'n-t1']);
+  await fireEvent.press(await screen.findByText('ホームに戻る'));
+  await screen.findByTestId('dashboard');
+  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
+  expect(screen.queryByTestId('almost-review')).toBeNull();
+  spy.mockRestore();
+});
+
+test('the look of 復習する', async () => {
+  const { db, spy } = await sharedDatabase();
+  await seedAlmost(db);
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  const button = screen.getByRole('button', { name: 'もうちょいを復習する' });
+  expect(button).toBe(screen.getByTestId('almost-review'));
+  expect(Number(styleOf(button).minHeight)).toBeGreaterThanOrEqual(44);
+  expect(styleOf(button)).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-start' });
+  expect(styleOf(within(button).getByText('復習する'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.textSoft });
+  const chevrons = within(button).getAllByTestId('icon-chevron', { includeHiddenElements: true });
+  expect(chevrons).toHaveLength(1);
+  expect(chevrons[0].props.width).toBe(16);
+  const strokes = propsUnder('almost-review')
+    .map((p) => p.stroke)
+    .filter((s) => s !== undefined);
+  expect(strokes.length).toBeGreaterThanOrEqual(1);
+  for (const stroke of strokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
+  // It sits in the もうちょい column, which keeps its width.
+  expect(styleOf(button.parent!)).toMatchObject({ flex: 1 });
   expectEveryTextThemed();
   spy.mockRestore();
 });

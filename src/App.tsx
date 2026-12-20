@@ -10,7 +10,7 @@ import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
+import { selectAlmost, selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import { SCENES } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
@@ -241,6 +241,12 @@ export default function App() {
 
   const startPractice = () => {
     setSelection(selectPractice(onPhrases, attempts));
+    setPractising(true);
+  };
+
+  const hasAlmost = selectAlmost(onPhrases, attempts).length > 0;
+  const startAlmostPractice = () => {
+    setSelection(selectAlmost(onPhrases, attempts));
     setPractising(true);
   };
 
@@ -809,6 +815,7 @@ export default function App() {
                 now,
               })}
               onPatternPractice={onChunkEntries.length > 0 ? startPatternPractice : undefined}
+              onAlmost={hasAlmost ? startAlmostPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
@@ -853,6 +860,7 @@ const dayFill = (tries: number) =>
 function Dashboard({
   figures,
   onPatternPractice,
+  onAlmost,
   today: card,
   onToday,
   said,
@@ -862,6 +870,7 @@ function Dashboard({
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
+  onAlmost?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
   said?: { label: string; target: string };
@@ -988,6 +997,18 @@ function Dashboard({
                   {`今週 +${gainThisWeek}`}
                 </Text>
               ) : null}
+              {c.state === 'turning' && onAlmost ? (
+                <Pressable
+                  testID="almost-review"
+                  accessibilityRole="button"
+                  accessibilityLabel="もうちょいを復習する"
+                  onPress={onAlmost}
+                  style={dash.review}
+                >
+                  <Text style={dash.reviewText}>復習する</Text>
+                  <Icon name="chevron" size={16} color={palette.textSoft} />
+                </Pressable>
+              ) : null}
             </View>
           ))}
         </View>
@@ -1091,6 +1112,8 @@ const dash = StyleSheet.create({
   name: { ...type.heavy, fontSize: 14 },
   count: { ...type.heavy, fontSize: 30 },
   gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
+  review: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 44 },
+  reviewText: { ...type.heavy, fontSize: 14, color: palette.textSoft },
   bar: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
   pair: { flexDirection: 'row', gap: 12 },
   half: { flex: 1, paddingHorizontal: 14 },
