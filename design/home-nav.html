@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Hitokotome — home with a footer nav, one look for what can be tapped (#340–#343, proposal)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* The page around the frames. */
+  .intro { max-width: 1290px; background: var(--card); border-radius: 20px; padding: 20px 24px; margin-bottom: 28px; line-height: 1.6; font-size: 14px; }
+  .intro h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .intro h2 { font-size: 16px; font-weight: 800; margin: 14px 0 4px; }
+  .intro ol, .intro ul { padding-left: 22px; }
+  .intro li { margin: 2px 0; }
+  .intro table { border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  .intro td, .intro th { border: 1px solid #C9CBD6; padding: 4px 8px; text-align: left; vertical-align: top; }
+  .intro th { background: var(--ground); font-weight: 800; }
+  .rec { font-weight: 800; color: var(--card); background: var(--accent); border-radius: 6px; padding: 0 6px; font-size: 12px; margin-right: 4px; }
+  /* Texts that do not exist in the app yet (proposed). */
+  .new { text-decoration: underline dotted var(--pattern) 2px; text-underline-offset: 3px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 8px; background: var(--ground); border-radius: 16px; padding: 12px; }
+  .legend .item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--textSoft); width: 150px; text-align: center; }
+
+  /* Header of a screen, as App.tsx. */
+  .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; flex: none; }
+  .brand .name { font-weight: 800; font-size: 24px; }
+  .brand .gear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .phone { gap: 8px; }
+  .scroll { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow: hidden; min-height: 0; }
+  .label { font-size: 14px; color: var(--textSoft); }
+
+  /* ===== The one rule (proposal) =====
+     Tappable = raised: a 3-point edge and a 6-point bottom edge, as the buttons of src/ui.tsx.
+     Main (starts practice, the strongest): accent fill.  Entry card: colour or white, ends in a mark (▶ starts, ＞ opens).
+     Small (chip, 復習する, ？): 2-point edge, 4-point bottom edge.  Display only: flat, no edge, no mark. */
+  .t-card { border: 3px solid var(--line); border-bottom-width: 6px; border-radius: 24px; }
+  .t-small { border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 18px; background: var(--card); display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+  .flat { background: #E6E9F0; border-radius: 18px; }
+  .mark { width: 36px; height: 36px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+
+  /* 今日のひとこと目: the main entry (raised card + accent play). */
+  .hero { background: var(--sticker1); padding: 8px 12px 8px; display: flex; flex-direction: column; gap: 6px; flex: none; }
+  .hero-head { display: flex; align-items: center; gap: 6px; }
+  .hero-head .title { font-weight: 800; font-size: 16px; flex: 1; }
+  .bubble { background: var(--card); border: 3px solid var(--line); border-radius: 22px; padding: 6px 14px 8px; }
+  .first { font-weight: 800; font-size: 28px; line-height: 1.15; }
+  .say { font-size: 14px; color: var(--textSoft); margin-top: 2px; }
+  .hero-foot { display: flex; align-items: center; gap: 12px; }
+  .gloss { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .gloss .ja { font-weight: 800; font-size: 16px; }
+  .gloss .ex { font-size: 13px; color: var(--textSoft); }
+  .go { width: 60px; min-height: 60px; padding: 0; border-radius: 30px; flex: none; }
+
+  /* 昨日言えた: display only. */
+  .said { display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex: none; }
+  .said .words { font-weight: 800; font-size: 18px; }
+
+  /* 3秒で言える？: an entry card. */
+  .entry { display: flex; align-items: center; gap: 12px; padding: 4px 10px 4px 14px; flex: none; }
+  .entry .text { flex: 1; display: flex; flex-direction: column; }
+  .entry .q { font-weight: 800; font-size: 17px; }
+  .minibar { width: 40px; height: 14px; border-radius: 7px; border: 2px solid var(--line); background: var(--card); overflow: hidden; flex: none; }
+  .minibar span { display: block; height: 100%; width: 60%; background: var(--accent); }
+
+  /* 場面からえらぶ: small raised chips. */
+  .scenes { flex: none; }
+  .scenes .title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+  .chips { display: flex; gap: 8px; overflow: hidden; padding-bottom: 2px; }
+  .chip { flex: none; min-height: 38px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+  .chip .c { font-weight: 500; font-size: 12px; color: var(--textSoft); margin-left: 2px; }
+
+  /* The leaf counts: display only, flat, with the criteria under each. */
+  .counts { padding: 8px 12px 8px; flex: none; position: relative; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .col { display: flex; flex-direction: column; gap: 1px; }
+  .col .name { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 800; }
+  .col .n { font-weight: 800; font-size: 22px; line-height: 1.1; }
+  .col .crit { font-size: 11px; color: var(--textSoft); line-height: 1.25; }
+  .col .review { align-self: flex-start; font-size: 13px; padding: 1px 8px; margin-top: 3px; }
+  .leafbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .leafbar span { display: block; height: 100%; }
+  .help { position: absolute; right: 10px; top: 8px; width: 28px; height: 28px; border-radius: 14px; justify-content: center; font-size: 15px; padding: 0; }
+
+  /* Bottom: the target of 練習する, the button, the footer. */
+  .bottom { flex: none; display: flex; flex-direction: column; gap: 4px; }
+  .target { font-size: 13px; color: var(--textSoft); text-align: center; line-height: 1.3; }
+  .target b { color: var(--text); }
+  .practise { width: 100%; }
+
+  /* Footer navigation (new): system navigation, so it is not raised; the tab shown has a filled pill. */
+  .tabbar { flex: none; margin: 0 -24px; background: var(--card); border-top: 2px solid var(--line); display: flex; padding: 4px 12px 18px; }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--textSoft); min-height: 44px; }
+  .tab .pill { width: 56px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+  .tab.on { color: var(--text); font-weight: 800; }
+  .tab.on .pill { background: var(--sticker1); border: 2px solid var(--line); }
+
+  /* The sheet of the criteria. */
+  .dim { position: absolute; inset: 0; background: rgba(29,27,46,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0; padding: 12px 24px 34px; display: flex; flex-direction: column; gap: 12px; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: #C9CBD6; align-self: center; }
+  .sheet h3 { font-size: 20px; font-weight: 800; }
+  .rule { display: flex; gap: 12px; align-items: flex-start; }
+  .rule .body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .rule .nm { font-weight: 800; font-size: 17px; }
+  .rule .tx { font-size: 15px; line-height: 1.45; }
+  .rule .ex { font-size: 13px; color: var(--textSoft); line-height: 1.45; }
+  .days { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .days i { font-style: normal; font-size: 11px; border-radius: 6px; padding: 0 5px; border: 1.5px solid var(--line); }
+  .days .ok { background: var(--leafTurning); }
+  .days .ng { background: var(--sticker3); }
+  .sheet .foot { font-size: 13px; color: var(--textSoft); line-height: 1.5; background: var(--ground); border-radius: 14px; padding: 8px 12px; }
+
+  /* Calendar screen. */
+  .screen-title { font-weight: 800; font-size: 22px; text-align: center; min-height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .pair { display: flex; gap: 10px; flex: none; }
+  .pair .flat { flex: 1; padding: 10px 14px; }
+  .big { font-weight: 800; font-size: 30px; line-height: 1.1; }
+  .unit { font-size: 16px; font-weight: 800; margin-left: 2px; }
+  .weeks-box { padding: 12px 14px; flex: none; }
+  .weeks-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+  .weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .weeks span { height: 30px; border-radius: 6px; border: 1.5px solid var(--line); }
+  .weeks .d0 { background: var(--card); border-color: #C9CBD6; }
+  .weeks .d1 { background: var(--leafPale); }
+  .weeks .d5 { background: var(--leafTurning); }
+  .weeks .d10 { background: var(--leafTurned); }
+  .weeks .today { border: 3px solid var(--accent); }
+  .weeks .future { background: transparent; border: 0; }
+  .wd { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12px; color: var(--textSoft); margin-top: 4px; }
+  .key { display: flex; gap: 10px; font-size: 11px; color: var(--textSoft); margin-top: 8px; align-items: center; }
+  .key span { display: inline-flex; align-items: center; gap: 3px; }
+  .key i { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line); display: inline-block; }
+  .pat { padding: 10px 14px; flex: none; }
+  .patbar { height: 10px; border-radius: 5px; background: var(--card); overflow: hidden; margin-top: 6px; }
+  .patbar span { display: block; height: 100%; background: var(--pattern); }
+  .gainline { padding: 10px 14px; flex: none; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>ホームの入口とフッターのナビ（#340・#341・#342・#343、案）</h1>
+  <div>オーナーの指摘4件への答え。#340 押せる場所が分からない／見た目の統一。#341 「練習する」の対象が分からない。#342 言えた・もうちょい・まだの基準が見えない。#343 カレンダーを別画面にしてフッターにナビを置く。
+  今のホームは <code>wireframes.html</code> の H。<span class="new">紫の点線の下線</span>は、アプリにまだない文言（案）。下線のない文言はアプリの今の文言。数はすべて例。</div>
+
+  <h2>押せるものと表示だけのもののルール（#340、案）</h2>
+  <ol>
+    <li><b>押せるものは「浮いている」。</b>太い枠（3）と、下だけ厚い縁（6）をつける。今の <code>src/ui.tsx</code> のボタンと同じ形を、カードにも使う。</li>
+    <li><b>押せるカードは右端に印を置く。</b>▶ は押すと練習が始まる。＞ は別の画面や説明が開く。印のないカードは押せない。</li>
+    <li><b>強さは3段。</b>主（アクセント色で塗る）は「今日のひとこと目」の ▶ と「練習する」の2つだけ。副は色か白のカードに印。小（チップ、復習する、？）は細い枠（2）と下の縁（4）。</li>
+    <li><b>表示だけのものは「平ら」。</b>枠なし・下の縁なし・印なし。地より少し濃い灰の面に置く（数、昨日言えた、カレンダー）。</li>
+    <li><b>例外は2つ。</b>右上の歯車と、フッターのタブ。どの画面でも同じ場所にあるナビなので、浮かせずアイコンと文字で出す。いま開いているタブだけ塗る。</li>
+  </ol>
+  <div class="legend">
+    <div class="item"><div class="btn primary" style="width:140px;white-space:nowrap"><span data-icon="play" data-size="20"></span>練習する</div>主：練習が始まる（2つだけ）</div>
+    <div class="item"><div class="t-card" style="background:var(--sticker4);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;width:140px;font-weight:800;font-size:14px"><span style="flex:1">入口カード</span><span class="mark"><span data-icon="play" data-size="16"></span></span></div>副：▶ 始まる／＞ 開く</div>
+    <div class="item"><span class="t-small chip">会議で<span class="c">7</span></span>小：チップ・復習する・？</div>
+    <div class="item"><div class="flat" style="width:130px;padding:8px 10px;font-size:13px">言えた <b style="font-size:20px">2</b></div>表示だけ：平ら、印なし</div>
+    <div class="item"><div class="tab on" style="flex:none"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><g stroke="#1D1B2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></g></svg></span>ホーム</div>例外：タブと歯車</div>
+  </div>
+
+  <h2>今のホームの要素の行き先</h2>
+  <table>
+    <tr><th>今のホーム（H）</th><th>案</th></tr>
+    <tr><td>今日のひとこと目（カード全体が押せる）</td><td>ホームのいちばん上。主の入口。カードを浮かせ、▶ を大きく（64）</td></tr>
+    <tr><td>今日言えた／昨日言えた／N日前に言えた</td><td>ホーム。表示だけなので平らに</td></tr>
+    <tr><td>3秒で言える？（＞）</td><td>ホーム。副の入口。印は ▶（押すとすぐチャレンジが始まるため）</td></tr>
+    <tr><td>場面からえらぶ（チップ）</td><td>ホーム。小のチップ。先頭に<span class="new">すべての型</span>のチップを足し、「型の練習」ボタンの代わりにする</td></tr>
+    <tr><td>言えた／もうちょい／まだ、今週 +N、復習する</td><td>数と復習するはホーム（平らな欄、基準の1行と ？ を足す）。今週 +N はカレンダーへ</td></tr>
+    <tr><td>今日 N回練習／続けて N日</td><td>カレンダー</td></tr>
+    <tr><td>4週間のカレンダー</td><td>カレンダー（色の凡例を足す）</td></tr>
+    <tr><td>N / M の型が言えた、型の練習</td><td>数はカレンダー。ボタンはホームの<span class="new">すべての型</span>チップ</td></tr>
+    <tr><td>練習する＋本のボタン（フレーズ集）</td><td>練習するは全幅にして対象を上に書く。本はフッターのタブへ</td></tr>
+  </table>
+</div>
+
+<div class="board">
+
+  <!-- 1. Home, proposed. -->
+  <div>
+    <div class="frame-title">1. ホーム（案）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">Hitokotome</span><span class="gear" aria-label="設定" data-icon="gear" data-size="24" data-color="--textSoft"></span></div>
+      <div class="scroll">
+        <div class="hero t-card">
+          <div class="hero-head"><span data-leaf="turned" data-size="32"></span><span class="title">今日のひとこと目</span><span class="label">12月20日</span></div>
+          <div class="bubble"><div class="first">I'm about to...</div><div class="say">出だしが言えたら、もう半分できてる！</div></div>
+          <div class="hero-foot">
+            <div class="gloss"><span class="ja">ちょうど〜するところ</span><span class="ex">ちょうど会議に入るところです</span></div>
+            <div class="btn primary go" aria-label="今日のひとこと目を練習する"><span data-icon="play" data-size="28"></span></div>
+          </div>
+        </div>
+        <div class="flat said">
+          <span data-leaf="turned" data-size="24"></span>
+          <span class="label">昨日言えた</span><span class="words">I'm waiting for...</span>
+        </div>
+        <div class="t-card entry" style="background:var(--sticker4)">
+          <span class="minibar"><span></span></span>
+          <div class="text"><span class="q">3秒で言える？</span><span class="label">日本語を見て、出だしをすぐ口に</span></div>
+          <span class="mark"><span data-icon="play" data-size="16"></span></span>
+        </div>
+        <div class="scenes">
+          <div class="title">場面からえらぶ</div>
+          <div class="chips">
+            <span class="t-small chip" style="background:var(--card)"><span class="new">すべての型</span><span class="c">32</span></span>
+            <span class="t-small chip" style="background:var(--sticker2)">会議で<span class="c">7</span></span>
+            <span class="t-small chip" style="background:var(--sticker3)">進み具合を伝える<span class="c">11</span></span>
+            <span class="t-small chip" style="background:var(--sticker5)">雑談で<span class="c">4</span></span>
+          </div>
+        </div>
+        <div class="flat counts">
+          <span class="t-small help" aria-label="葉の色の決まり">？</span>
+          <div class="cols">
+            <div class="col"><span class="name"><span data-leaf="turned" data-size="18"></span>言えた</span><span class="n">2</span><span class="crit new">2日以上つづけて言えた</span></div>
+            <div class="col"><span class="name"><span data-leaf="turning" data-size="18"></span>もうちょい</span><span class="n">34</span><span class="crit new">言えたのは1日だけ</span><span class="t-small review">復習する<span data-icon="play" data-size="12"></span></span></div>
+            <div class="col"><span class="name"><span data-leaf="pale" data-size="18"></span>まだ</span><span class="n">29</span><span class="crit new">はじめて／最後が言えなかった</span></div>
+          </div>
+          <div class="leafbar"><span style="width:3%;background:var(--leafTurned)"></span><span style="width:52%;background:var(--leafTurning)"></span><span style="flex:1;background:var(--leafPale)"></span></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="target new">オンのフレーズ集の <b>65</b> フレーズから <b>10</b> 問<br>まだ → もうちょい → 言えた の順に出る</div>
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><g stroke="#1D1B2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></g></svg></span>ホーム</div>
+        <div class="tab"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><g stroke="#4A4860" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></svg></span><span class="new">カレンダー</span></div>
+        <div class="tab"><span class="pill" data-icon="book" data-size="22" data-color="--textSoft"></span>フレーズ集</div>
+      </div>
+    </div>
+    <div class="frame-note">上から、主の入口「今日のひとこと目」（浮いたカードと大きな ▶）、平らな「昨日言えた」、副の入口「3秒で言える？」（▶ の印）、小のチップ「場面からえらぶ」（先頭に<span class="new">すべての型</span>）、平らな数の欄。数の欄はそれ自体は押せず、押せるのは小の「？」（基準のシートを開く）と「復習する」（もうちょいのフレーズだけ練習）だけ。数の下に基準を1行ずつ書く（#342）。<br>
+    「練習する」の上に対象を2行で書く（#341）。<code>src/practiceSelection.ts</code> のとおり、オンのフレーズ集から <code>PRACTICE_SIZE</code>＝10問、はじめて・前回言えなかった（どちらも「まだ」）→ もうちょい → 言えた の順。数はオンのフレーズの数（例は 2＋34＋29＝65）。「練習する」は全幅にし、右の本のボタンはフッターのタブに移す。<br>
+    カレンダー・今日の回数・続けての日数・型の数はホームから外す（#343）。フッターは新しい部品で、練習中と3秒チャレンジ中は出さない。ホームとカレンダーのアイコン（家・暦）は新しい線のアイコン（kit.js と <code>src/Icon.tsx</code> にはまだない）。</div>
+  </div>
+
+  <!-- 2. The criteria sheet. -->
+  <div>
+    <div class="frame-title">2. 「？」で開く、葉の色の決まり（#342）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">Hitokotome</span></div>
+      <div class="scroll">
+        <div class="hero t-card" style="height:240px"></div>
+        <div class="flat said" style="height:58px"></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <span class="grab"></span>
+        <h3 class="new">葉の色の決まり</h3>
+        <div class="rule"><span data-leaf="turned" data-size="40"></span><div class="body"><span class="nm">言えた</span><span class="tx new">最後に「言えた」を続けて押した日が、2日以上ある</span><span class="ex new">例：<span class="days"><i class="ok">月 言えた</i><i class="ok">水 言えた</i></span></span></div></div>
+        <div class="rule"><span data-leaf="turning" data-size="40"></span><div class="body"><span class="nm">もうちょい</span><span class="tx new">続けて「言えた」を押したのが、まだ1日だけ</span><span class="ex new">例：<span class="days"><i class="ok">月 言えた</i><i class="ok">月 言えた</i></span>　別の日にもう一度言えたら「言えた」</span></div></div>
+        <div class="rule"><span data-leaf="pale" data-size="40"></span><div class="body"><span class="nm">まだ</span><span class="tx new">まだ練習していない。または、最後が「言えなかった」</span><span class="ex new">例：<span class="days"><i class="ok">月 言えた</i><i class="ok">水 言えた</i><i class="ng">金 言えなかった</i></span>　言えなかったら、数え直し</span></div></div>
+        <div class="foot new">「練習する」は、まだ → もうちょい → 言えた の順に10問を出します。</div>
+        <div class="btn secondary">閉じる</div>
+      </div>
+    </div>
+    <div class="frame-note">ホームの数の欄の「？」を押すと下から出るシート（新しい）。基準は <code>src/leafState.ts</code> のとおり：最後に続いた「言えた」の日数が2日以上なら言えた、1日だけならもうちょい、言えたが続いていない（まだ練習していない／最後が言えなかった）ならまだ。同じ日に何回言えても1日と数える。例は日付と押したボタンを小さな札で見せ、「日をまたいで言えたら葉が育つ」ことが一目で分かるようにする。最後の行で #341 の「練習する」の順番とつなぐ。「閉じる」はアプリの今の文言。後ろのホームは略。</div>
+  </div>
+
+  <!-- 3. Calendar screen. -->
+  <div>
+    <div class="frame-title">3. カレンダー（案、フッターから）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="screen-title new">カレンダー</div>
+      <div class="scroll">
+        <div class="pair">
+          <div class="flat" style="background:var(--sticker1)"><div class="label">今日</div><div><span class="big">12</span><span class="unit">回練習</span></div><div class="label">言えた 9回</div></div>
+          <div class="flat" style="background:var(--sticker2)"><div class="label">続けて</div><div><span class="big">6</span><span class="unit">日</span></div><div class="label">いちばん長く 9日</div></div>
+        </div>
+        <div class="flat weeks-box">
+          <div class="weeks-head"><span class="new">4週間</span><span class="label new">11月23日〜12月20日</span></div>
+          <div class="weeks">
+            <span class="d1"></span><span class="d5"></span><span class="d0"></span><span class="d1"></span><span class="d5"></span><span class="d10"></span><span class="d0"></span>
+            <span class="d0"></span><span class="d1"></span><span class="d1"></span><span class="d5"></span><span class="d0"></span><span class="d0"></span><span class="d1"></span>
+            <span class="d5"></span><span class="d10"></span><span class="d0"></span><span class="d1"></span><span class="d1"></span><span class="d5"></span><span class="d10"></span>
+            <span class="d1"></span><span class="d5"></span><span class="d5"></span><span class="d10"></span><span class="d5"></span><span class="d1"></span><span class="d10 today"></span>
+          </div>
+          <div class="wd"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+          <div class="key new"><span><i style="background:var(--card);border-color:#C9CBD6"></i>0回</span><span><i style="background:var(--leafPale)"></i>1〜4回</span><span><i style="background:var(--leafTurning)"></i>5〜9回</span><span><i style="background:var(--leafTurned)"></i>10回〜</span><span><i style="border:2.5px solid var(--accent)"></i>今日</span></div>
+        </div>
+        <div class="flat gainline"><span data-leaf="turned" data-size="22"></span><span>言えた</span><b style="color:var(--leafTurned)">今週 +2</b></div>
+        <div class="flat pat">
+          <div><span class="big" style="font-size:24px">11</span><span class="label"> / 32 の型が言えた</span></div>
+          <div class="patbar"><span style="width:34%"></span></div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><g stroke="#4A4860" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></g></svg></span>ホーム</div>
+        <div class="tab on"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24"><g stroke="#1D1B2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></svg></span><span class="new">カレンダー</span></div>
+        <div class="tab"><span class="pill" data-icon="book" data-size="22" data-color="--textSoft"></span>フレーズ集</div>
+      </div>
+    </div>
+    <div class="frame-note">フッターの<span class="new">カレンダー</span>で開く。ここに移すのは「これまでどれだけやったか」の数：今日の回数、続けての日数、4週間のカレンダー、言えたの今週 +N、型の数（N / 32 の型が言えた）。どれも次に何を練習するかを選ぶ材料ではなく、振り返りの数なので、ホームから外してもひとこと目への入口は弱くならない。一方、言えた・もうちょい・まだはホームに残す。「練習する」の対象と順番、「復習する」に直接つながるため（#341・#342）。<br>
+    すべて表示だけなので平らに置き、押せるものは画面にない（日のマスも押せない）。カレンダーの色の分け方（0／1〜4／5〜9／10回〜）は今の <code>dayFill</code> のとおりで、凡例を足すだけ。日付の範囲の1行も新しい。この画面はタブなので「←戻る」はなく、Android の戻るはホームへ（案）。</div>
+  </div>
+
+</div>
+
+<div class="intro" style="margin-top:28px">
+  <h2>オーナーに決めてほしいこと</h2>
+  <ol>
+    <li><b>フッターのタブ。</b><span class="rec">推奨</span>ホーム／カレンダー／フレーズ集の3つ。／ホーム／カレンダーの2つ（本は今の場所）。／設定も入れて4つ。</li>
+    <li><b>フレーズ集の本のボタン。</b><span class="rec">推奨</span>フッターのタブに移し、「練習する」を全幅にする。「練習する」の対象を決めるのはオンのフレーズ集なので、タブから行き来しやすい。／今のまま「練習する」の右に置く。</li>
+    <li><b>歯車（設定）。</b><span class="rec">推奨</span>ホームの右上のまま（開く回数が少ない）。／フッターのタブにする。</li>
+    <li><b>型の練習の行き先。</b><span class="rec">推奨</span>場面の列の先頭に<span class="new">すべての型</span>チップを置いてボタンの代わりにし、型の数（N / 32）はカレンダーへ。／今のボタンをホームのいちばん下に残す。／外す（今日のひとこと目と場面のチップで足りる）。</li>
+    <li><b>言えた・もうちょい・まだの基準の見せ方。</b><span class="rec">推奨</span>数の下の1行と、「？」で開くシートの両方。／1行だけ。／シートだけ（「？」のみ）。</li>
+    <li><b>数の欄（言えた・もうちょい・まだ）の置き場所。</b><span class="rec">推奨</span>ホームに残す（「練習する」の対象と「復習する」につながる）。／カレンダーへ移し、ホームはひとこと目の入口だけにする。</li>
+    <li><b>今日の回数と続けての日数。</b><span class="rec">推奨</span>カレンダーへ。／ホームの「練習する」の上に1行で残す（続ける気持ちを支える）。</li>
+    <li><b>「練習する」の対象の書き方。</b><span class="rec">推奨</span>数と順番の2行（オンのフレーズ集の N フレーズから10問／まだ → もうちょい → 言えた の順）。／1行目だけ。／ボタンの中に小さく「10問」とだけ書く。</li>
+    <li><b>2つ目のタブの名前。</b><span class="rec">推奨</span>カレンダー（#343 の言葉のまま）。／きろく。</li>
+    <li><b>3秒で言える？の印。</b><span class="rec">推奨</span>▶（押すとすぐ始まるので、ルール2のとおり）。／今の ＞ のまま。</li>
+  </ol>
+</div>
+
+<script src="kit.js"></script>
+</body>
+</html>
