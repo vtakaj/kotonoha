@@ -1,0 +1,23 @@
+{
+  "spec": "078",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T07:15:36.377Z",
+  "duration_ms": 12224,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/078-tap-to-answer",
+  "head": "c8da674587931bcd1fee52c905c7e533cbfc739e",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
