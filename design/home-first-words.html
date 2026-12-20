@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Hitokotome — home with the first words (#249–#253, proposal)</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* Header, bottom bar and panels as in dashboard.html. */
+  .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+  .brand .name { font-weight: 800; font-size: 24px; }
+  .brand .gear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .scroll { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .panel { background: var(--card); border: 3px solid var(--line); border-radius: 24px; padding: 10px 16px; }
+  .label { font-size: 14px; color: var(--textSoft); }
+  .bottom { position: relative; display: flex; justify-content: center; align-items: center; padding-bottom: 24px; }
+  .bottom .practise { width: 200px; }
+  .bottom .add { position: absolute; right: 0; top: 0; width: 56px; padding: 0; }
+  .chev { width: 28px; display: flex; justify-content: center; flex: none; }
+
+  /* #249 + #253: one hero. The leaf says today's first words; the bubble is the big text. The whole card starts practice. */
+  .hero { background: var(--sticker1); border: 3px solid var(--line); border-radius: 28px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .hero-head { display: flex; justify-content: space-between; align-items: center; }
+  .hero-head .title { font-weight: 800; font-size: 16px; }
+  .hero-head .who { display: flex; align-items: center; gap: 6px; }
+  .bubble { position: relative; background: var(--card); border: 2.5px solid var(--line); border-radius: 22px; padding: 8px 14px 10px; margin-top: 2px; }
+  .bubble::before { content: ''; position: absolute; left: 14px; top: -12px; border: 9px solid transparent; border-bottom: 11px solid var(--line); border-top: 0; }
+  .bubble::after { content: ''; position: absolute; left: 16px; top: -7px; border: 7px solid transparent; border-bottom: 8px solid var(--card); border-top: 0; }
+  .first { font-weight: 800; font-size: 32px; line-height: 1.15; letter-spacing: -0.3px; }
+  .say { font-size: 15px; color: var(--textSoft); margin-top: 4px; }
+  .hero-foot { display: flex; align-items: center; gap: 12px; }
+  .hero-foot .gloss { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .gloss .ja { font-weight: 800; font-size: 16px; }
+  .gloss .ex { font-size: 13px; color: var(--textSoft); }
+  .go { width: 56px; padding: 0; flex: none; }
+
+  /* #252: the last phrase said, as words. */
+  .said { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; }
+  .said .text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .said .words { font-weight: 800; font-size: 20px; }
+  .placeholder { border: 2px dashed var(--textSoft); background: transparent; }
+  .placeholder .words { font-weight: 500; font-size: 15px; color: var(--textSoft); }
+
+  /* #250: the entry to the 3-second challenge. */
+  .three { display: flex; align-items: center; gap: 12px; background: var(--sticker4); padding: 10px 8px 10px 14px; }
+  .three .text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .three .q { font-weight: 800; font-size: 18px; }
+  .minibar { width: 40px; height: 14px; border-radius: 7px; border: 2px solid var(--line); background: var(--card); overflow: hidden; flex: none; }
+  .minibar span { display: block; height: 100%; width: 45%; background: var(--accent); }
+
+  /* #251 (proposal): scenes. Dashed and tagged 案. */
+  .scenes { border: 2px dashed var(--pattern); border-radius: 24px; padding: 6px 0 8px 12px; }
+  .scenes-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .scenes-head .title { font-weight: 800; font-size: 15px; }
+  .an { font-size: 12px; font-weight: 800; color: var(--card); background: var(--pattern); border-radius: 8px; padding: 1px 8px; }
+  .scene-row { display: flex; gap: 8px; overflow: hidden; }
+  .scene { flex: none; border: 2.5px solid var(--line); border-radius: 18px; padding: 6px 12px; display: flex; align-items: baseline; gap: 6px; }
+  .scene .n { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .scene .c { font-size: 12px; color: var(--textSoft); }
+
+  /* The old dashboard, made small: three leaf counts, today, streak, patterns. */
+  .stats { padding: 8px 12px 10px; }
+  .stats .counts { display: flex; justify-content: space-between; }
+  .stats .cnt { display: flex; align-items: center; gap: 3px; font-size: 13px; color: var(--textSoft); }
+  .stats .cnt b { font-weight: 800; font-size: 16px; color: var(--text); }
+  .leafbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--line); margin: 6px 0; }
+  .leafbar span { display: block; height: 100%; }
+  .stats .line { display: flex; justify-content: space-between; font-size: 13px; color: var(--textSoft); }
+  .stats .line b { font-weight: 800; color: var(--text); }
+
+  /* The 3-second challenge, as practice.html and timer-bar.html. */
+  .pphone { padding-bottom: 32px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .pill { background: var(--card); border-radius: 20px; padding: 8px 16px; font-size: 16px; }
+  .middle { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .ask { text-align: center; font-weight: 800; font-size: 18px; }
+  .answer-card { background: var(--sticker4); border: 4px solid var(--card); border-radius: 36px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .native { font-weight: 800; font-size: 24px; text-align: center; }
+  .track { height: 24px; border-radius: 12px; background: var(--raised); overflow: hidden; }
+  .fill { height: 24px; background: var(--accent); }
+  .target { font-weight: 800; font-size: 36px; text-align: center; line-height: 1.2; }
+  .rest { font-size: 20px; text-align: center; color: var(--textSoft); margin-top: -8px; }
+  .hidden { color: var(--sticker4); }
+  .cheer { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .cheer .small-bubble { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: 15px; }
+  .listen-space { height: 44px; }
+  .marks .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. Home, proposed. -->
+  <div>
+    <div class="frame-title">ホーム：ひとこと目が主役（案）</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">Hitokotome</span><span class="gear" aria-label="設定" data-icon="gear" data-size="24" data-color="--textSoft"></span></div>
+      <div class="scroll">
+        <div class="hero" aria-label="今日のひとこと目 I'm about to... 押すと練習が始まる">
+          <div class="hero-head"><span class="who"><span data-leaf="turning" data-size="36"></span><span class="title">今日のひとこと目</span></span><span class="label">12月20日</span></div>
+          <div class="bubble"><div class="first">I'm about to...</div><div class="say">出だしが言えたら、もう半分できてる！</div></div>
+          <div class="hero-foot">
+            <div class="gloss"><span class="ja">ちょうど〜するところ</span><span class="ex">ちょうど会議に入るところです</span></div>
+            <div class="btn primary go" aria-label="言ってみる"><span data-icon="play" data-size="22"></span></div>
+          </div>
+        </div>
+        <div class="panel said">
+          <span data-leaf="turned" data-size="30"></span>
+          <div class="text"><span class="label">昨日言えた</span><span class="words">I'm waiting for...</span></div>
+          <span class="chev" data-icon="chevron" data-size="20" data-color="--textSoft"></span>
+        </div>
+        <div class="panel three">
+          <span class="minibar"><span></span></span>
+          <div class="text"><span class="q">3秒で言える？</span><span class="label">日本語を見て、出だしをすぐ口に</span></div>
+          <span class="chev" data-icon="chevron" data-size="20"></span>
+        </div>
+        <div class="scenes">
+          <div class="scenes-head"><span class="an">案</span><span class="title">場面からえらぶ</span></div>
+          <div class="scene-row">
+            <div class="scene" style="background: var(--sticker2)"><span class="n">会議で</span><span class="c">7</span></div>
+            <div class="scene" style="background: var(--sticker3)"><span class="n">進み具合を伝える</span><span class="c">11</span></div>
+            <div class="scene" style="background: var(--sticker5)"><span class="n">雑談で</span><span class="c">4</span></div>
+            <div class="scene" style="background: var(--sticker1)"><span class="n">旅行で</span><span class="c">4</span></div>
+          </div>
+        </div>
+        <div class="panel stats">
+          <div class="counts">
+            <span class="cnt"><span data-leaf="turned" data-size="18"></span>言えた <b>18</b></span>
+            <span class="cnt"><span data-leaf="turning" data-size="18"></span>もうちょい <b>13</b></span>
+            <span class="cnt"><span data-leaf="pale" data-size="18"></span>まだ <b>63</b></span>
+          </div>
+          <div class="leafbar"><span style="width:19%;background:var(--leafTurned)"></span><span style="width:14%;background:var(--leafTurning)"></span><span style="flex:1;background:var(--leafPale)"></span></div>
+          <div class="line"><span>今日 <b>12</b>回（言えた 9）</span><span>続けて <b>6</b>日</span><span>型 <b>11</b>/32</span></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+        <div class="btn secondary add" aria-label="フレーズ集"><span data-icon="book" data-size="26"></span></div>
+      </div>
+    </div>
+    <div class="frame-note">上から順に：#249＋#253 「今日のひとこと目」。葉がふきだしで出だしを言い、ふきだしの英語がいちばん大きい字（32）。ふきだしは葉の下に出す。カードのどこを押しても、この型の練習（2フレーズ）がすぐ始まる。毎日かわる。#252 「昨日言えた」は数字ではなくフレーズで出す。#250 「3秒で言える？」から3秒チャレンジへ。#251 場面のカードは案（点線と「案」）。場面は今の32の型を割り振ったもの（数字は型の数）で、新しいフレーズは足していない。いちばん下に、今のダッシュボードの数を1枚に縮めて置く。4週間のカレンダーはホームから外し、この数の欄を押すと開く「記録」の画面に移す（案）。「型の練習」ボタンはヒーローが代わりになるので外す。下のバーと右上の歯車は今のまま。<br>確認したいこと：今日の型はどう選ぶか（まだ言えていない型から順に、など）。カレンダーを記録の画面に移してよいか。</div>
+  </div>
+
+  <!-- 2. First launch, nothing said yet. -->
+  <div>
+    <div class="frame-title">ホーム：はじめて開いたとき</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="brand"><span data-leaf="turned" data-size="30"></span><span class="name">Hitokotome</span><span class="gear" aria-label="設定" data-icon="gear" data-size="24" data-color="--textSoft"></span></div>
+      <div class="scroll">
+        <div class="hero">
+          <div class="hero-head"><span class="who"><span data-leaf="pale" data-size="36"></span><span class="title">今日のひとこと目</span></span><span class="label">12月20日</span></div>
+          <div class="bubble"><div class="first">I'm about to...</div><div class="say">はじめまして。出だしだけで十分だよ</div></div>
+          <div class="hero-foot">
+            <div class="gloss"><span class="ja">ちょうど〜するところ</span><span class="ex">ちょうど会議に入るところです</span></div>
+            <div class="btn primary go" aria-label="言ってみる"><span data-icon="play" data-size="22"></span></div>
+          </div>
+        </div>
+        <div class="panel said placeholder">
+          <span data-leaf="pale" data-size="30"></span>
+          <div class="text"><span class="words">言えたフレーズが、ここに大きく出るよ</span></div>
+        </div>
+        <div class="panel three">
+          <span class="minibar"><span></span></span>
+          <div class="text"><span class="q">3秒で言える？</span><span class="label">日本語を見て、出だしをすぐ口に</span></div>
+          <span class="chev" data-icon="chevron" data-size="20"></span>
+        </div>
+        <div class="scenes">
+          <div class="scenes-head"><span class="an">案</span><span class="title">場面からえらぶ</span></div>
+          <div class="scene-row">
+            <div class="scene" style="background: var(--sticker2)"><span class="n">会議で</span><span class="c">7</span></div>
+            <div class="scene" style="background: var(--sticker3)"><span class="n">進み具合を伝える</span><span class="c">11</span></div>
+            <div class="scene" style="background: var(--sticker5)"><span class="n">雑談で</span><span class="c">4</span></div>
+            <div class="scene" style="background: var(--sticker1)"><span class="n">旅行で</span><span class="c">4</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="btn primary practise"><span data-icon="play" data-size="20"></span>練習する</div>
+        <div class="btn secondary add" aria-label="フレーズ集"><span data-icon="book" data-size="26"></span></div>
+      </div>
+    </div>
+    <div class="frame-note">まだ何も言えていないとき。葉はまだの顔で、ふきだしは「はじめまして」から。「昨日言えた」の場所は点線の枠にして、言えたフレーズがここに出ることを先に見せる。数の欄（言えた・もうちょい・まだ、今日、続けて）は0ばかりなので出さず、はじめて練習したあとに出す。<br>確認したいこと：数の欄は0のまま出すか、隠すか。昨日は言えていないが前に言えたことがある日は、「最近言えた（3日前）」にするか、枠ごと隠すか。</div>
+  </div>
+
+  <!-- 3a. 3-second challenge, waiting. -->
+  <div>
+    <div class="frame-title">3秒チャレンジ：待っている間（#250）</div>
+    <div class="phone pphone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="top"><div class="pill">残り 5</div><div class="btn outline"><span data-icon="door" data-color="--textSoft"></span>やめる</div></div>
+      <div class="middle">
+        <div class="ask">3秒で、出だしを言ってみよう</div>
+        <div class="answer-card">
+          <div class="native">ちょうど会議に入るところです</div>
+          <div class="track"><div class="fill" style="width: 40%"></div></div>
+          <div class="target hidden">I'm about to...</div>
+        </div>
+        <div class="listen-space"></div>
+      </div>
+      <div class="row marks"><div class="btn secondary disabled">言えなかった</div><div class="btn primary disabled">言えた</div></div>
+    </div>
+    <div class="frame-note">日本語だけを出し、アクセントのバー（timer-bar.html と同じ色）が3秒で満タンから空になる（絵は残り1.2秒のところ）。言うのは文の全部ではなく出だしだけ。練習のカード（黄）と見分けるため、カードは青（sticker4）。秒数の数字は出さない。<br>確認したいこと：1回に何問か（絵は5問）。どの型から出すか（言えた・もうちょいの型だけ、など）。</div>
+  </div>
+
+  <!-- 3b. Time up. -->
+  <div>
+    <div class="frame-title">3秒チャレンジ：時間になったとき</div>
+    <div class="phone pphone">
+      <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+      <div class="top"><div class="pill">残り 5</div><div class="btn outline"><span data-icon="door" data-color="--textSoft"></span>やめる</div></div>
+      <div class="middle">
+        <div class="ask">出だしはこれ</div>
+        <div class="answer-card">
+          <div class="native">ちょうど会議に入るところです</div>
+          <div class="track"><div class="fill" style="width: 0"></div></div>
+          <div class="target">I'm about to...</div>
+          <div class="rest">join a meeting.</div>
+        </div>
+        <div class="cheer"><span data-leaf="turning" data-size="36"></span><span class="small-bubble">出だしが出れば、あとは続くよ</span></div>
+        <div class="btn outline" style="align-self:center;width:140px"><span data-icon="speaker" data-color="--textSoft"></span>聞く</div>
+      </div>
+      <div class="row marks"><div class="btn secondary">言えなかった</div><div class="btn primary">言えた</div></div>
+    </div>
+    <div class="frame-note">バーが空になったら、出だし（36の太字）を出し、文の残りは小さく薄く添える。葉は責めずに、ほめる言い方でひとこと（#253と同じ調子）。「言えた／言えなかった」は自分で押す。<br>確認したいこと：3秒チャレンジの結果を、葉の色（言えた・もうちょい・まだ）と今日の回数に入れるか、別に数えるか。</div>
+  </div>
+
+</div>
+<script src="kit.js"></script>
+</body>
+</html>

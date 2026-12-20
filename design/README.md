@@ -11,6 +11,7 @@ Mocks of the screens, made before the code. A spec that changes how a screen loo
 - `explain.html`: the explanation by the on-device AI (#166, on hold).
 - `tags.html`: tags on phrase sets, the filter row and the sheet to tag a set (spec 044).
 - `dashboard.html`: the home screen as a dashboard, the phrase sets behind the book button (the app's sets read only, own sets created and edited in one sheet) (#200, proposal).
+- `home-first-words.html`: home with the first words as the hero: today's first words said by the leaf (#249, #253), the phrase said yesterday (#252), the 3-second challenge and its entry (#250), scenes (#251), the stats made small; the first launch (proposal).
 
 Open a file in a browser from a checkout with `node_modules` installed (the typeface is read from there). Sizes are in points: one CSS pixel is one point of a 390 × 844 iPhone.
 
