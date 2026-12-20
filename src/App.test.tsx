@@ -133,8 +133,8 @@ function setClock(minute: number) {
 // word; 11000 ms covers every phrase of these tests: 7000 + 240 * 16 = 10840 ms for the longest).
 async function reveal() {
   await screen.findByText('言えた');
-  if (!fakeTimers) jest.useFakeTimers();
-  fakeTimers = true;
+  // Turning fake timers on here would leave the timers the practice already started real, so they must be on before.
+  if (!fakeTimers) throw new Error('reveal() needs fake timers from before the practice starts');
   await act(async () => {
     jest.advanceTimersByTime(11000);
   });
@@ -197,30 +197,23 @@ test('a new install shows the default set', async () => {
   const { DatabaseSync } = require('node:sqlite');
   const { prepareDatabase } = require('./storage/phraseSets');
   const { DEFAULT_SET } = require('./phraseSets/defaultSet');
-  const raw = new DatabaseSync(':memory:');
-  const db = {
-    async execAsync(sql: string) {
-      raw.exec(sql);
-    },
-    async runAsync(sql: string, params: (string | number)[]) {
-      return raw.prepare(sql).run(...params);
-    },
-    async getAllAsync(sql: string, params: (string | number)[]) {
-      return raw.prepare(sql).all(...params);
-    },
-  };
+  const { wrapDatabase } = require('./storage/testDatabase');
+  const db = wrapDatabase(new DatabaseSync(':memory:'));
   await prepareDatabase(db);
   const spy = jest
     .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
     .mockImplementationOnce(async () => db);
-  await render(<App />);
-  await screen.findByTestId('dashboard');
-  await openSet('default');
-  expect(await screen.findByText(DEFAULT_SET.phrases[0].native)).toBeTruthy();
-  await goHome();
-  expect(screen.getByText('練習する')).toBeTruthy();
-  expect(screen.queryByText('最初の1枚から。')).toBeNull();
-  spy.mockRestore();
+  try {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('default');
+    expect(await screen.findByText(DEFAULT_SET.phrases[0].native)).toBeTruthy();
+    await goHome();
+    expect(screen.getByText('練習する')).toBeTruthy();
+    expect(screen.queryByText('最初の1枚から。')).toBeNull();
+  } finally {
+    spy.mockRestore();
+  }
 });
 
 test('the top screen shows the app name and the tagline', async () => {
@@ -1703,6 +1696,7 @@ describe('the system back on Android', () => {
     await fireEvent.changeText(screen.getByTestId('paste-input'), THREE);
     expect(await pressBack()).toBe(true);
     expectList();
+    expect(mockAddManyCalls).toBe(0);
     expect(screen.queryByTestId('phrase-card')).toBeNull();
     expect(screen.getByText('最初の1枚から。')).toBeTruthy();
   });
@@ -1712,6 +1706,7 @@ describe('the system back on Android', () => {
     expect(screen.getByText('3組を登録')).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expectList();
+    expect(mockAddManyCalls).toBe(0);
     expect(screen.queryByTestId('phrase-card')).toBeNull();
     expect(screen.queryByTestId('pair-card')).toBeNull();
     expect(screen.getByText('最初の1枚から。')).toBeTruthy();
@@ -1792,18 +1787,8 @@ describe('the system back on Android', () => {
 async function bothSetsDatabase() {
   const { DatabaseSync } = require('node:sqlite');
   const { prepareDatabase } = require('./storage/phraseSets');
-  const raw = new DatabaseSync(':memory:');
-  const db = {
-    async execAsync(sql: string) {
-      raw.exec(sql);
-    },
-    async runAsync(sql: string, params: (string | number)[]) {
-      return raw.prepare(sql).run(...params);
-    },
-    async getAllAsync(sql: string, params: (string | number)[]) {
-      return raw.prepare(sql).all(...params);
-    },
-  };
+  const { wrapDatabase } = require('./storage/testDatabase');
+  const db = wrapDatabase(new DatabaseSync(':memory:'));
   await prepareDatabase(db);
   const spy = jest
     .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')

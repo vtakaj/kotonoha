@@ -622,6 +622,7 @@ test('the screen while the words appear', async () => {
     await advance(ms);
     expect(marksShown()).toBe(false);
     expect(styleOf(screen.getByText('はじめまして')).color).toBe(palette.text);
+    expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
   }
 });
 
