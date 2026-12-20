@@ -1,7 +1,7 @@
 import type { Database } from './database';
 
-export const DELAY_CHOICES = [1000, 2000, 3000, 5000] as const;
-export const DEFAULT_DELAY_MS = 2000;
+export const DELAY_CHOICES = [3000, 5000, 7000, 9000] as const;
+export const DEFAULT_DELAY_MS = 7000;
 const KEY = 'answerDelayMs';
 
 export function settingsRepository(db: Database) {

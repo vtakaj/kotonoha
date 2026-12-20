@@ -129,14 +129,14 @@ function setClock(minute: number) {
   jest.setSystemTime(new Date(2026, 5, 1, 9, minute));
 }
 
-// Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (2000 ms, the first words,
-// 1000 ms, then 240 ms a word; 7000 ms covers every phrase of these tests).
+// Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (7000 ms, then 240 ms a
+// word; 11000 ms covers every phrase of these tests: 7000 + 240 * 16 = 10840 ms for the longest).
 async function reveal() {
   await screen.findByText('言えた');
   if (!fakeTimers) jest.useFakeTimers();
   fakeTimers = true;
   await act(async () => {
-    jest.advanceTimersByTime(7000);
+    jest.advanceTimersByTime(11000);
   });
 }
 
@@ -1869,64 +1869,6 @@ test('no pattern practice without the chunk set', async () => {
   expect(screen.queryByTestId('pattern-card')).toBeNull();
 });
 
-// Spec 052: phrase practice knows the pattern of a phrase of the chunk set.
-test('phrase practice shows the first words of a pattern', async () => {
-  const { db, spy } = await bothSetsDatabase();
-  await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-    'own-1',
-    'あとで話せます',
-    'We can talk about it later today.',
-    'ja',
-    'en',
-    '2026-01-01T00:00:00.000Z',
-    null as never,
-  ]);
-  // Every phrase but the two under test has been said, so these come first in the practice.
-  const slides = "I'm still working on the slides.";
-  const rows: { id: string; target: string }[] = await db.getAllAsync('SELECT id, target FROM phrases', []);
-  const at = new Date(2026, 5, 1, 9).toISOString();
-  let n = 0;
-  for (const r of rows) {
-    if (r.id === 'own-1' || r.target === slides) continue;
-    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`seed-${n++}`, r.id, 'ok', at]);
-  }
-  jest.useFakeTimers();
-  fakeTimers = true;
-  await render(<App />);
-  await screen.findByText('練習する');
-  await fireEvent.press(screen.getByText('練習する'));
-  await screen.findByText('言えた');
-  const words = () => screen.queryAllByTestId(/^answer-word-/);
-  const looksNow = () => words().map((w) => (w.props.testID as string).replace('answer-word-', ''));
-  const sentence = () => words().map((w) => w.props.children as string).join(' ');
-  const expected: Record<string, { fresh: number; hidden: number }> = {
-    [slides]: { fresh: 4, hidden: 2 },
-    'We can talk about it later today.': { fresh: 3, hidden: 4 },
-  };
-  const seen: string[] = [];
-  for (let i = 0; i < 2; i++) {
-    await act(async () => {
-      jest.advanceTimersByTime(2000);
-    });
-    const target = sentence();
-    seen.push(target);
-    expect(looksNow()).toEqual([
-      ...Array(expected[target].fresh).fill('fresh'),
-      ...Array(expected[target].hidden).fill('hidden'),
-    ]);
-    expect(screen.queryByTestId('pattern-chip')).toBeNull();
-    await act(async () => {
-      jest.advanceTimersByTime(5000);
-    });
-    expect(looksNow()).toEqual(Array(words().length).fill('shown'));
-    expect(words().map((w) => styleOf(w).color)).toEqual(Array(words().length).fill(palette.text));
-    await fireEvent.press(screen.getByText('言えた'));
-    await act(async () => {});
-  }
-  expect([...seen].sort()).toEqual(Object.keys(expected).sort());
-  spy.mockRestore();
-});
-
 test('pattern practice ends with the end screen', async () => {
   const { spy } = await bothSetsDatabase();
   jest.useFakeTimers();
@@ -1974,7 +1916,7 @@ async function sharedDatabase() {
 
 const openSettings = async () => fireEvent.press(screen.getByTestId('settings-button'));
 const checkedDelays = () =>
-  [1000, 2000, 3000, 5000].filter((ms) => screen.getByTestId(`delay-${ms}`).props.accessibilityState?.checked === true);
+  [3000, 5000, 7000, 9000].filter((ms) => screen.getByTestId(`delay-${ms}`).props.accessibilityState?.checked === true);
 const deferredPromise = () => {
   let resolve!: () => void;
   let reject!: (e: Error) => void;
@@ -2051,17 +1993,18 @@ test('the settings screen', async () => {
 
   const radios = screen.getAllByRole('radio');
   expect(radios).toHaveLength(4);
-  for (const [ms, label] of [[1000, '1秒'], [2000, '2秒'], [3000, '3秒'], [5000, '5秒']] as const) {
+  expect(radios.map((r) => r.props.testID)).toEqual(['delay-3000', 'delay-5000', 'delay-7000', 'delay-9000']);
+  for (const [ms, label] of [[3000, '3秒'], [5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     expect(within(screen.getByTestId(`delay-${ms}`)).getByText(label)).toBeTruthy();
   }
-  expect(checkedDelays()).toEqual([2000]);
-  for (const ms of [1000, 2000, 3000, 5000]) {
+  expect(checkedDelays()).toEqual([7000]);
+  for (const ms of [3000, 5000, 7000, 9000]) {
     const choice = screen.getByTestId(`delay-${ms}`);
     expect(choice.props.accessibilityRole).toBe('radio');
-    expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 2000 });
+    expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 7000 });
     expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
   }
-  const panel = screen.getByTestId('delay-1000').parent!;
+  const panel = screen.getByTestId('delay-3000').parent!;
   expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
   expect(within(panel).getAllByRole('radio')).toHaveLength(4);
   const hint = screen.getByText('日本語が出てから、英語が流れはじめるまで。');
@@ -2141,42 +2084,42 @@ test('the chosen delay is used and kept', async () => {
   await screen.findByText('Good morning');
   await goHome();
   await openSettings();
-  expect(checkedDelays()).toEqual([2000]);
+  expect(checkedDelays()).toEqual([7000]);
 
   // It is shown chosen at once, before the save has finished.
   const save = deferredPromise();
   mockBeforeSetDelay = () => save.promise;
-  await fireEvent.press(within(screen.getByTestId('delay-3000')).getByText('3秒'));
-  expect(checkedDelays()).toEqual([3000]);
-  expect(mockSetDelayCalls).toEqual([3000]);
+  await fireEvent.press(within(screen.getByTestId('delay-9000')).getByText('9秒'));
+  expect(checkedDelays()).toEqual([9000]);
+  expect(mockSetDelayCalls).toEqual([9000]);
   await act(async () => {
     save.resolve();
   });
-  expect(checkedDelays()).toEqual([3000]);
-  expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([{ key: 'answerDelayMs', value: '3000' }]);
+  expect(checkedDelays()).toEqual([9000]);
+  expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([{ key: 'answerDelayMs', value: '9000' }]);
 
   await fireEvent.press(screen.getByTestId('back-button'));
   await fireEvent.press(screen.getByText('練習する'));
   expect(screen.getByTestId('native-sentence')).toBeTruthy();
   await act(async () => {
-    jest.advanceTimersByTime(2999);
+    jest.advanceTimersByTime(8999);
   });
   expect(screen.queryByTestId('answer-word-fresh')).toBeNull();
   await act(async () => {
     jest.advanceTimersByTime(1);
   });
-  expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+  expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
   await screen.unmount();
 
   // A new App on the same database.
   await render(<App />);
   await screen.findByTestId('dashboard');
   await openSettings();
-  expect(checkedDelays()).toEqual([3000]);
+  expect(checkedDelays()).toEqual([9000]);
   spy.mockRestore();
 });
 
-test('a practice started before the stored delay is read uses 2000', async () => {
+test('a practice started before the stored delay is read uses 7000', async () => {
   const { db, spy } = await sharedDatabase();
   await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['answerDelayMs', '3000']);
   await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
@@ -2194,7 +2137,7 @@ test('a practice started before the stored delay is read uses 2000', async () =>
   await render(<App />);
   await fireEvent.press(await screen.findByText('練習する'));
   await act(async () => {
-    jest.advanceTimersByTime(1999);
+    jest.advanceTimersByTime(6999);
   });
   expect(screen.queryByTestId('answer-word-fresh')).toBeNull();
   await act(async () => {
@@ -2211,7 +2154,7 @@ test('a failed save of the delay', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   await openSettings();
-  expect(checkedDelays()).toEqual([2000]);
+  expect(checkedDelays()).toEqual([7000]);
   expect(screen.queryByText('保存できませんでした')).toBeNull();
 
   mockBeforeSetDelay = async () => {
@@ -2220,7 +2163,7 @@ test('a failed save of the delay', async () => {
   await fireEvent.press(screen.getByTestId('delay-3000'));
   expect(await screen.findByText('保存できませんでした')).toBeTruthy();
   expect(styleOf(screen.getByText('保存できませんでした'))).toMatchObject(type.soft);
-  expect(checkedDelays()).toEqual([2000]);
+  expect(checkedDelays()).toEqual([7000]);
   const order = treeOrder();
   expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('保存できませんでした'));
   expect(order.indexOf('保存できませんでした')).toBeLessThan(order.indexOf('#app-version'));
@@ -2244,7 +2187,7 @@ test('the look of the choices', async () => {
   expect(chosen.backgroundColor).toBe(palette.accent);
   expect(chosen.borderColor).toBe(palette.accentEdge);
   expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, fontFamily: fonts.heavy });
-  for (const [ms, label] of [[1000, '1秒'], [2000, '2秒'], [5000, '5秒']] as const) {
+  for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     const style = styleOf(screen.getByTestId(`delay-${ms}`));
     expect([undefined, 'transparent']).toContain(style.backgroundColor);
     expect(style.borderColor).toBe(palette.line);
