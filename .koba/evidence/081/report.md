@@ -4,23 +4,23 @@
 - Verifier's verdict: pass
 - Human approval: not required (risk.human_review is false in result.json)
 - koba version: v0.11.0
-- Date and time: 2026-12-20T07:49:05Z
+- Date and time: 2026-12-20T08:15:50Z
 
 ## Cross-check of acceptance criteria
 
 | ID | Criterion | What was checked | Verdict | Basis |
 |---|---|---|---|---|
-| AC-1 | On Android, `set-avoid` holds `set-sheet` and `set-name-input`, padding 0, then 300 after layout 800 and `keyboardDidShow` at `screenY` 500 | `src/App.test.tsx`, describe "the keyboard and the set sheet": "on Android the sheet is lifted above the keyboard" | met | It sets `Platform.OS` to `android` with `jest.replaceProperty` and opens the sheet with `set-create`. It checks that `set-sheet` and `set-name-input` sit inside `set-avoid` (`within(...).getByTestId`, which throws if they are missing) and that the padding is 0. It then sends a layout of height 800 at y 0 and a `keyboardDidShow` with `screenY` 500, and expects padding 300. Re-run of the describe: 2 passed. In `src/PhraseSets.tsx:177`, `behavior="padding"` is set with no platform check and `testID="set-avoid"` is there. |
-| AC-2 | The same on iOS with `keyboardWillShow`: padding 300 | "on iOS the sheet is lifted as before" | met | It sets `Platform.OS` to `ios`, sends `keyboardWillShow`, and expects 300 (and 0 before that). It passed when re-run. |
-| AC-3 | Existing tests do not change | `git diff -U0 origin/main...HEAD -- src/App.test.tsx` | met | Only line 4 changes, and the only change there is adding `Keyboard`. The other hunk is `@@ -5099,0 +5100,63`, and `origin/main:src/App.test.tsx` is 5099 lines long, so every added line comes after its last line. |
-| AC-4 | Nothing else changes | `git diff --name-only origin/main...HEAD` | met | It prints only `src/App.test.tsx` and `src/PhraseSets.tsx`, both in the allowed list. The spec and the work item were already on main (b533f4b), and `.koba/evidence/081/` is untracked. |
-| AC-5 | The checks pass | `.koba/evidence/081/verify.log` and `result.json` | met | Lint, type check and unit tests ran: 32 suites, 477 tests passed. `ok: true`, `exit_code: 0`, head `cde6fc6` with no uncommitted changes. E2E was skipped, which follows the project rule. |
+| AC-1 | With Android set, after 「フレーズ集をつくる」, `set-avoid` holds the sheet and the name input. Padding is 0 at first and 300 after `keyboardDidShow` (screenY 500, layout height 800) | `src/App.test.tsx`, describe "the keyboard and the set sheet", test "on Android the sheet is lifted above the keyboard" | met | The test sets Android with `jest.replaceProperty(Platform, 'OS', 'android')`. It checks with `within(avoid).getByTestId` that `set-sheet` and `set-name-input` are inside `set-avoid`. It asserts `paddingOf()` is `0`, then sends the layout (height 800) and a `keyboardDidShow` with screenY 500, then asserts `toBe(300)`. 300 is 800 − 500 from the spec's own figures, not copied from the code. React Native's `KeyboardAvoidingView.js` (lines 220–221) listens for `keyboardDidShow` on Android. Re-run now: 2 passed. Without the change, Android's `behavior` would be `undefined` and the padding would stay 0, so the test would fail. |
+| AC-2 | The same on iOS with `keyboardWillShow`: padding 300 | Same describe, test "on iOS the sheet is lifted as before" | met | The test sets iOS, asserts 0, then 300 after `keyboardWillShow`. React Native's KAV (lines 215–216) listens for `keyboardWillShow` on iOS. The test does not check again that the sheet is inside `set-avoid` (see Follow-ups). |
+| AC-3 | Existing tests do not change | `git diff -U0 origin/main...HEAD -- src/App.test.tsx` (origin/main = 0de64fd, the merge base) | met | The diff has two parts. One changes only the import line (adds `Keyboard`). The other adds lines at `@@ -5113,0 +5114,63 @@`, after the last line of the file on origin/main. |
+| AC-4 | Nothing else changes | `git diff --name-only origin/main...HEAD` | met | It prints only `src/App.test.tsx`, `src/PhraseSets.tsx` and files under `.koba/evidence/081/`. The spec and the work item are already on main, so they do not show; the list is still within what AC-4 allows. In `PhraseSets.tsx` the KAV gets `behavior="padding"` and `testID="set-avoid"`, and the `Platform` import is removed. |
+| AC-5 | The checks pass | `.koba/evidence/081/verify.log`, `.koba/evidence/081/result.json` | met | `result.json`: `ok: true`, `exit_code: 0`, `head: bf14375` (the current HEAD), `uncommitted: []`. The log shows lint, type check and unit tests ran, with 497 of 497 passing. E2E was skipped, which follows the project's rule that E2E is off the gate. |
 
 ## Files touched
 
-- Changed: `src/App.test.tsx`, `src/PhraseSets.tsx`
-- Changes not in the spec: no. The change in `src/PhraseSets.tsx` is limited to the import (`Platform` removed; nothing else in the file uses it) and the `KeyboardAvoidingView` line.
-- Changes to tests or verification settings: no. Nothing changed in `.koba/`, `package.json` or the lint and Jest settings. No existing test was changed.
+- Changed: `src/App.test.tsx`, `src/PhraseSets.tsx` (changed_files in result.json)
+- Changes not in the spec: no
+- Changes to tests or verification settings: no. Compared with origin/main, nothing changed in `.koba/verify.sh`, `.koba/config.json`, `package.json`, `tsconfig.json` or the lint and jest configs. No existing test was changed.
 
 ## Screenshots
 
@@ -28,15 +28,15 @@ None (E2E is off the gate; the spec asks for no screenshot).
 
 ## Verifier's findings
 
-- Weak tests: none that matter. Both tests compare exact values (0 and 300). They catch the keyboard listeners with a spy that still calls the real `Keyboard.addListener`, and they restore the mocks in `afterEach`.
-- Could not be checked from the evidence: the spec's claim that both tests fail without the change, because that means changing the working tree. On reading the code it holds: with `behavior` undefined on Android, `KeyboardAvoidingView` does not apply `paddingBottom`, and without the `testID` the iOS test cannot find `set-avoid`.
-- Conditional instructions in the spec: none.
-- Conflicts with the project's testing rules: none. The criteria are checked in unit tests, with no E2E, no screenshot, and no timing dependence (the keyboard events have `duration: 0` and are sent inside `act`).
+- Weak tests: "on iOS the sheet is lifted as before" does not check that `set-sheet` and `set-name-input` are inside `set-avoid`. AC-2 says "the same", but only the Android test checks this. Because the component is the same on both platforms, the risk is low.
+- Weak tests: the tests call the captured listener callbacks directly instead of emitting through `Keyboard`. The spec describes this approach in its prototype note, so it is acceptable.
+- Conditional instructions in the spec: none. Change 1 says to remove `Platform` "if nothing else uses it". It was removed, and nothing else in `PhraseSets.tsx` uses `Platform`.
+- Conflicts with the project's testing rules: none. `render` is awaited, the tests use no E2E or screenshots, no test presses a button twice, and mocks are restored in `afterEach`.
 
 ## Things for a human to check
 
-- From the spec's `human_check`: with a build made after the merge, on an Android phone, open フレーズ集をつくる and the pencil of one of your own sets. Check that the name field and the tag field stay above the keyboard and can be typed in. The unit tests only simulate the keyboard event, so how this looks on a real edge-to-edge Android window has not been checked.
+- The spec's `human_check`: on an Android phone, with a build made after the merge, open フレーズ集をつくる and the pencil of a set of your own. Check that the name field and the tag field stay above the keyboard and can be typed in. Unit tests cannot show how this behaves on a real device with the edge-to-edge window.
 
 ## Follow-ups
 
-- None
+- AC-2 / `src/App.test.tsx` "on iOS the sheet is lifted as before": the test does not assert that `set-sheet` and `set-name-input` are inside `set-avoid`, as the Android test does.
