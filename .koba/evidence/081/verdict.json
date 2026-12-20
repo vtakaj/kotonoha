@@ -1,0 +1,1 @@
+{ "spec": "081", "verdict": "pass", "head": "bf1437525834e256716bf662a382d756a3f03623", "at": "2026-12-20T08:15:50Z", "follow_ups": ["AC-2 / `src/App.test.tsx` \"on iOS the sheet is lifted as before\": the test does not assert that `set-sheet` and `set-name-input` are inside `set-avoid`, as the Android test does."] }

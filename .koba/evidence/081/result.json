@@ -1,0 +1,23 @@
+{
+  "spec": "081",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T08:16:16.455Z",
+  "duration_ms": 24415,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/081-sheet-above-keyboard",
+  "head": "c66666cfddfa3a905219048099622c81105c647d",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/PhraseSets.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
