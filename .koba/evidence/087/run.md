@@ -1,22 +1,19 @@
-spec 087 は最後まで通りました。検証は合格で、verifier の判定も pass です。修正のやり直しはありませんでした。
+Spec 087 passed both checks again on this branch, now that main (spec 086, PR #366) is merged into it. No code changed in this run.
 
-- **検証**：`koba-verify 087` は終了コード0で合格しました。lint と型チェックが通り、単体テストは539件（新規7件）すべて緑です。E2Eは手順の対象外なので実行していません。
-- **verifier の判定**：pass です。AC-1〜AC-10はすべて「met」でした。spec にない変更も、検証を弱める変更もありません。
-- **コミット**：実装（`80602fe`）と証拠（`8d44d63`）の2つです。ユーザーの CLAUDE.md に従い、Co-Authored-By はつけていません。
-- **証拠ページ**：`.koba/evidence/087/report.md`（判定は `.koba/evidence/087/verdict.json`）
-- **変更したファイル**：`src/LeafRules.tsx`（新規）、`src/App.tsx`、`src/App.test.tsx`
+- **Verification:** `koba-verify 087` passed (exit code 0, koba v0.11.0): lint, type check and all 551 unit tests.
+- **Verifier's verdict:** pass. All 10 acceptance criteria are met, with no changes outside the spec and nothing that weakens verification.
+- **What was done:** the implementation and tests from the earlier run were already committed, so the implementer only ran verification. I committed the refreshed evidence and verdict as `033e2c8 Evidence: spec 087`. Following your CLAUDE.md, the commit has no Claude signature.
+- **Evidence page:** `.koba/evidence/087/report.md`
+- **Merge:** I did not push, open a PR, or run the merge. If this run was not started by `koba-run`, please run `koba-merge 087` on this branch.
 
-**人が確認すること（実機、spec の `human_check`）**
-- 幅375ptの iPhone で、3つの基準の行がどれもカウントの下に1行で収まる（折り返しも欠けもない）こと。読みやすいかどうかも見てください
-- 「？」が葉のパネルの右上にあり、押しやすいこと
-- 「葉の色の決まり」のシートが、暗い背景の上でホームに重なって出ること。決まり、曜日のタグ、出題順の行が読みやすいこと
-- 閉じる、背景のタップ、Android の戻るのどれでも閉じること
+**Things for a human to check (on a device):**
+- On a 375-point-wide iPhone, each of the three criterion lines fits on one line under its count, with no wrap and nothing cut, and reads well.
+- The ？ at the top right of the leaves panel is easy to hit and does not crowd the name of the まだ column.
+- The 葉の色の決まり sheet comes up over home with the dim shade, and its rules, day tags and order line read well.
+- 閉じる, a tap on the shade, and the Android back button each close the sheet.
 
-**後で直すこと（verifier の指摘。マージは止めない）**
-- AC-3のテストに足りない検証が2つあります。もうちょいの決まりの本文が15ptであることと、曜日タグの文字色です。
+**Follow-ups (these did not block the merge):**
+- The test for the sheet should also check the text style of the もうちょい rule body (body font, 15, `text`). Today only the 言えた and まだ rule bodies are checked.
+- No unit test checks whether the ？ overlaps the まだ column's name or count. Check this on the device; if it overlaps, add padding or a test in a later spec.
 
-**記録**：書いた記録は0件です。そのため、Draft retro もありません。
-
-なお、実装を担当したエージェントの報告では、テストの編集のうち1か所を Python の heredoc で書いていました。ルールでは避けるよう求めている方法です。権限チェックでは止められず、結果も検証済みです。記録の対象（停止、人の修正、検証のすり抜け）にはあたらないので、ここに書いておくだけにします。
-
-push、PR の作成、`koba-merge` はしていません。`koba-run` から起動されていない場合は、このブランチで `koba-merge 087` を実行してください。
+No records were written in this run, so there is no draft retro.
