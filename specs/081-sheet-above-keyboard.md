@@ -26,7 +26,7 @@ On Android the keyboard covers the name field of the set sheet (新しいフレ�
 
 | ID | Criterion | How to verify (test name or scenario) |
 |---|---|---|
-| AC-1 | With `Platform.OS` set to `android` (`jest.replaceProperty`), after 「フレーズ集をつくる」, `set-avoid` holds `set-sheet` and `set-name-input` and has no bottom padding; after a layout of height 800 at y 0 and a `keyboardDidShow` with `endCoordinates.screenY` 500, its `paddingBottom` is 300 | `src/App.test.tsx`, describe "the keyboard and the set sheet": "on Android the sheet is lifted above the keyboard" |
+| AC-1 | With `Platform.OS` set to `android` (`jest.replaceProperty`), after 「フレーズ集をつくる」, `set-avoid` holds `set-sheet` and `set-name-input` and its `paddingBottom` is 0 (or not set); after a layout of height 800 at y 0 and a `keyboardDidShow` with `endCoordinates.screenY` 500, its `paddingBottom` is 300 | `src/App.test.tsx`, describe "the keyboard and the set sheet": "on Android the sheet is lifted above the keyboard" |
 | AC-2 | The same on iOS with `keyboardWillShow`: `paddingBottom` 300 | same describe: "on iOS the sheet is lifted as before" |
 | AC-3 | Existing tests do not change | `git diff -U0 origin/main...HEAD -- src/App.test.tsx` changes only the `react-native` import line (adding `Keyboard`) and adds lines only after the last line of the file on `origin/main` |
 | AC-4 | Nothing else changes | `git diff --name-only origin/main...HEAD` prints only `src/PhraseSets.tsx`, `src/App.test.tsx`, `specs/081-sheet-above-keyboard.md`, `work-items/081-sheet-above-keyboard.md`, and files under `.koba/evidence/081/` |
