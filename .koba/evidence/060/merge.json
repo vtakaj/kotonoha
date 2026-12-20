@@ -1,0 +1,21 @@
+{
+  "spec": "060",
+  "branch": "koba/060-last-said",
+  "at": "2026-12-20T01:46:21.231Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at home on a build after the merge and compares the 「昨日言えた」 row with design/home-first-words.html (PR #255; if not merged, on its branch)"
+  ],
+  "via": "pull request"
+}

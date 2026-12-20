@@ -4298,3 +4298,168 @@ test("the look of today's card", async () => {
   expectEveryTextThemed();
   spy.mockRestore();
 });
+
+// ---- Spec 060: home shows the phrase said last ----
+
+const lastSaidRow = () => screen.getByTestId('last-said');
+const lastSaidIds = () => ['today-card', 'last-said', 'dash-leaves'].map((id) => treeOrder().indexOf(`#${id}`));
+// The id of a phrase of a set, in the order the database keeps them.
+const phraseOfSet = async (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db'], setId: string) =>
+  ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', [setId])) as { id: string; target: string }[])[0];
+
+test('home shows the phrase said last', async () => {
+  stubAppState();
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('last-said')).toBeNull();
+
+  await fireEvent.press(screen.getByText('練習する'));
+  await reveal();
+  await fireEvent.press(screen.getByText('言えた'));
+  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  await fireEvent.press(screen.getByText('ホームに戻る'));
+  await screen.findByTestId('last-said');
+  expect(screen.getByTestId('last-said-label').props.children).toBe('今日言えた');
+  expect(screen.getByTestId('last-said-target').props.children).toBe('t-p1');
+  spy.mockRestore();
+});
+
+test('no row before anything was said', async () => {
+  stubAppState();
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  // A miss is not something said.
+  await addAttemptRow(db, 'p1', 'ng', localIso(7, 1, 9));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('dash-leaves');
+  expect(screen.queryByTestId('last-said')).toBeNull();
+  expect(screen.queryByText('今日言えた')).toBeNull();
+  spy.mockRestore();
+});
+
+test('a phrase of a set that is off is not shown', async () => {
+  stubAppState();
+  const { db, spy } = await bothSetsDatabase();
+  const chunkPhrase = await phraseOfSet(db, 'chunks-1');
+  await addAttemptRow(db, chunkPhrase.id, 'ok', localIso(7, 1, 9));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('last-said');
+  expect(screen.getByTestId('last-said-target').props.children).toBe(chunkPhrase.target);
+
+  await fireEvent.press(screen.getByTestId('sets-button'));
+  await fireEvent.press(await screen.findByTestId('set-switch-chunks-1'));
+  await act(async () => {});
+  await goHome();
+  expect(screen.queryByTestId('last-said')).toBeNull();
+  expect(screen.queryByText('今日言えた')).toBeNull();
+  spy.mockRestore();
+});
+
+test("the row sits under today's card", async () => {
+  stubAppState();
+  const { db, spy } = await bothSetsDatabase();
+  const chunkPhrase = await phraseOfSet(db, 'chunks-1');
+  await addAttemptRow(db, chunkPhrase.id, 'ok', localIso(7, 1, 9));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('today-card');
+  const [card, row, leaves] = lastSaidIds();
+  expect(card).toBeGreaterThanOrEqual(0);
+  expect(row).toBeGreaterThan(card);
+  expect(leaves).toBeGreaterThan(row);
+  // The same among the children of the dashboard.
+  const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+  const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+  expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
+  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('last-said') + 1);
+  await screen.unmount();
+
+  // With the chunk set off there is no card, and the row is above the leaf counts.
+  const second = await bothSetsDatabase();
+  await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  const own = await phraseOfSet(second.db, 'default');
+  await addAttemptRow(second.db, own.id, 'ok', localIso(7, 1, 9));
+  await render(<App />);
+  await screen.findByTestId('last-said');
+  expect(screen.queryByTestId('today-card')).toBeNull();
+  const order = treeOrder();
+  expect(order.indexOf('#last-said')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#dash-leaves'));
+  const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
+  const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+  expect(contents2.indexOf('last-said')).toBe(0);
+  spy.mockRestore();
+  second.spy.mockRestore();
+});
+
+test('the row moves to yesterday at midnight', async () => {
+  stubAppState();
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  await addAttemptRow(db, 'p1', 'ok', localIso(7, 1, 10));
+  setNow(new Date(2026, 6, 1, 23, 59));
+  await render(<App />);
+  await screen.findByTestId('last-said');
+  expect(screen.getByTestId('last-said-label').props.children).toBe('今日言えた');
+
+  await act(async () => {
+    jest.advanceTimersByTime(61 * 1000);
+  });
+  expect(screen.getByTestId('last-said-label').props.children).toBe('昨日言えた');
+  expect(screen.getByTestId('last-said-target').props.children).toBe('t-p1');
+  spy.mockRestore();
+});
+
+test('the look of the row', async () => {
+  stubAppState();
+  const { db, spy } = await sharedDatabase();
+  await addPhraseRow(db, 'p1');
+  await addAttemptRow(db, 'p1', 'ok', localIso(7, 1, 10));
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('last-said');
+  expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.card, borderColor: palette.line });
+  expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 13 });
+  const target = screen.getByTestId('last-said-target');
+  expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20 });
+  expect(target.props.numberOfLines).toBe(1);
+  expect(target.props.ellipsizeMode).toBe('tail');
+  const marks = within(lastSaidRow()).getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(marks).toHaveLength(1);
+  expect(Number(marks[0].props.width)).toBe(30);
+  // The state of a decorative leaf shows in the fill of its body.
+  const bodies = within(lastSaidRow()).getAllByTestId('leaf-body', { includeHiddenElements: true });
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0].props.fill).toEqual({ type: 0, payload: processColor(palette.leafTurned) });
+  // Every text of the row takes a palette colour and the typeface.
+  type Json = { type: string; props: { testID?: string; style?: unknown }; children?: (Json | string)[] | null };
+  const texts: Json[] = [];
+  const walk = (n: Json | string | null | undefined, inside: boolean) => {
+    if (!n || typeof n === 'string') return;
+    const here = inside || n.props.testID === 'last-said';
+    if (here && n.type === 'Text') texts.push(n);
+    n.children?.forEach((c) => walk(c, here));
+  };
+  walk(screen.toJSON() as unknown as Json, false);
+  expect(texts).toHaveLength(2);
+  for (const t of texts) {
+    expect(Object.values(palette)).toContain(styleOf(t).color);
+    expect([fonts.body, fonts.heavy]).toContain(styleOf(t).fontFamily);
+  }
+  // Nothing in the row is a button or can be pressed.
+  expect(within(lastSaidRow()).queryAllByRole('button', { includeHiddenElements: true })).toHaveLength(0);
+  for (const props of propsUnder('last-said')) {
+    expect(props.accessibilityRole).not.toBe('button');
+    expect(props.role).not.toBe('button');
+    expect(props.onPress).toBeUndefined();
+    expect(props.onClick).toBeUndefined();
+    expect(props.onResponderRelease).toBeUndefined();
+  }
+  expectEveryTextThemed();
+  spy.mockRestore();
+});

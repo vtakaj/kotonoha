@@ -1,0 +1,25 @@
+{
+  "spec": "060",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T01:46:10.773Z",
+  "duration_ms": 10259,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/060-last-said",
+  "head": "1bd8bf4af24edcf5f1ce1a32ced1aa6b6143e1d8",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/lastSaid.test.ts",
+    "src/lastSaid.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
