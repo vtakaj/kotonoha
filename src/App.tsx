@@ -4,6 +4,7 @@ import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInp
 import { dashboardOf, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
+import { lastSaid } from './lastSaid';
 import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
@@ -245,6 +246,7 @@ export default function App() {
   };
 
   const today = todayPattern({ entries: onChunkEntries, attempts, now });
+  const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
 
   // Practice of today's pattern alone (spec 059).
   const startTodayPractice = () => {
@@ -788,6 +790,7 @@ export default function App() {
               onPatternPractice={onChunkEntries.length > 0 ? startPatternPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
+              said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
             />
           ) : (
             <View style={styles.list} />
@@ -828,11 +831,13 @@ function Dashboard({
   onPatternPractice,
   today: card,
   onToday,
+  said,
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
+  said?: { label: string; target: string };
 }) {
   const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
@@ -885,6 +890,19 @@ function Dashboard({
             </View>
           </View>
         </Pressable>
+      ) : null}
+      {said ? (
+        <View testID="last-said" style={dash.saidRow}>
+          <Leaf state="turned" size={30} decorative />
+          <View style={dash.saidText}>
+            <Text testID="last-said-label" style={dash.saidLabel}>
+              {said.label}
+            </Text>
+            <Text testID="last-said-target" numberOfLines={1} ellipsizeMode="tail" style={dash.saidTarget}>
+              {said.target}
+            </Text>
+          </View>
+        </View>
       ) : null}
       <View testID="dash-leaves" style={dash.panel}>
         <View style={dash.columns}>
@@ -1009,6 +1027,10 @@ const dash = StyleSheet.create({
   said: { ...type.heavy, fontSize: 16 },
   of: { ...type.soft, fontSize: 16 },
   patternButton: { marginTop: 8 },
+  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
+  saidText: { flex: 1 },
+  saidLabel: { ...type.soft, fontSize: 13 },
+  saidTarget: { ...type.heavy, fontSize: 20 },
   todayCard: { backgroundColor: palette.sticker1, borderWidth: 3, borderColor: palette.line, borderRadius: 24, padding: 12, gap: 10 },
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
