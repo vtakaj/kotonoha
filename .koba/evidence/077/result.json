@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-20T07:35:24.083Z",
-  "duration_ms": 22201,
+  "started_at": "2026-12-20T07:37:07.914Z",
+  "duration_ms": 12266,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/077-delay-by-said",
-  "head": "6b55d187a73083511b6bdd3e680c94479f4a0400",
+  "head": "137e73da0d710061ff1e37caa5dfe54a3cfdcab3",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
