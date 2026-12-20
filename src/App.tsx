@@ -850,7 +850,7 @@ export default function App() {
       {challenge ? (
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
       ) : practising ? (
-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly}phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
           {loaded ? (

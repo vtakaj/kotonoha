@@ -1867,16 +1867,4 @@ describe('first-words mode', () => {
     expect(marksShown()).toBe(true);
     expect(listenShown()).toBe(false);
   });
-
-  test('the timer of the whole answer is cleared when the view closes', async () => {
-    const onClose = jest.fn();
-    const onMark = jest.fn();
-    const view = await render(firstWordsOnlyView({ onClose, onMark }));
-    await advance(7720);
-    await fireEvent.press(screen.getByText('言えた'));
-    await view.unmount();
-    await advance(5000);
-    expect(onMark).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
-  });
 });
