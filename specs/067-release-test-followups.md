@@ -1,7 +1,7 @@
 ---
 id: 067
 title: The release workflow tests check the error branch of each Play call, the ref of git show, and each command of a line for an echoed secret
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/067-release-test-followups.md
 irreversible: []
 issues: [241, 236]

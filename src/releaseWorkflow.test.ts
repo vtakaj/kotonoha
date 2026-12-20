@@ -125,6 +125,13 @@ describe('the release workflow', () => {
     expect(echoFindings(wf(token, 'echo "$T"'))).toHaveLength(1);
     expect(echoFindings(wf(secret, 'echo "$K" > /dev/stderr'))).toHaveLength(1);
     expect(echoFindings(wf(secret, `printf '%s' "$K" > "$RUNNER_TEMP/k"`))).toEqual([]);
+    expect(echoFindings(wf(secret, 'echo "$K"; echo done > "$RUNNER_TEMP/k"'))).toHaveLength(1);
+    expect(echoFindings(wf(secret, `printf '%s' "$K" > "$RUNNER_TEMP/k" && echo "$K"`))).toHaveLength(1);
+    expect(
+      echoFindings(wf(secret, `printf "%s" "$K" | base64 --decode > "$RUNNER_TEMP/k"`)),
+    ).toEqual([]);
+    expect(echoFindings(wf(secret, 'false || echo "$K"'))).toHaveLength(1);
+    expect(echoFindings(wf(secret, 'echo "$K"; echo "$K"'))).toHaveLength(1);
   });
 
   it('each Play call prints the error body and fails', () => {
@@ -140,11 +147,13 @@ describe('the release workflow', () => {
       const out = /-o "(\$RUNNER_TEMP\/[^"]+)"/.exec(run)?.[1];
       expect(status).toBeDefined();
       expect(out).toBeDefined();
-      const exitAt = run.indexOf('exit 1');
-      expect(exitAt).toBeGreaterThan(0);
-      const before = run.slice(0, exitAt);
-      expect(before).toMatch(new RegExp(`echo[^\\n]*\\$\\{?${status}\\b`));
-      expect(before).toContain(`cat "${out}"`);
+      const branch = new RegExp(
+        `if \\[\\[ ! "\\$\\{?${status}\\}?" == 2\\?\\? \\]\\]; then\\n([\\s\\S]*?)\\n\\s*fi\\b`,
+      ).exec(run)?.[1];
+      expect(branch).toBeDefined();
+      expect(branch).toMatch(new RegExp(`echo[^\\n]*\\$\\{?${status}\\b`));
+      expect(branch).toContain(`cat "${out}"`);
+      expect(branch).toContain('exit 1');
     }
     for (const step of [playSteps[0], playSteps[1]]) {
       const out = /-o "(\$RUNNER_TEMP\/[^"]+)"/.exec(step.run ?? '')?.[1] as string;
@@ -177,7 +186,7 @@ describe('the release workflow', () => {
     const run = step?.run ?? '';
     const ref = '\\$\\{?' + key + '\\}?';
     expect(run).toMatch(new RegExp(`git fetch[^\\n]*${ref}`));
-    expect(run).toMatch(/git show "?\$\{?[A-Za-z_]+\}?:app\.json/);
+    expect(run).toMatch(new RegExp(`git show "?${ref}:app\\.json`));
     expect(run).toContain('HEAD^');
     expect(run).toContain('0000000000000000000000000000000000000000');
   });
@@ -194,10 +203,14 @@ function echoFindings(workflowText: string): string[] {
         .filter(([, v]) => /secrets\.|steps\.[\w-]+\.outputs\.access_token/.test(String(v)))
         .map(([k]) => k);
       for (const line of (step.run ?? '').split('\n')) {
-        if (!/\b(echo|printf)\b/.test(line)) continue;
-        if (!names.some((n) => new RegExp(`\\$\\{?${n}\\b`).test(line))) continue;
-        if (/>>?\s*["']?\$\{?(RUNNER_TEMP|GITHUB_OUTPUT|GITHUB_ENV)\b/.test(line)) continue;
-        found.push(line.trim());
+        // A pipeline stays one command: its output goes where its last command sends it.
+        const leaks = line.split(/;|&&|\|\|/).some(
+          (command) =>
+            /\b(echo|printf)\b/.test(command) &&
+            names.some((n) => new RegExp(`\\$\\{?${n}\\b`).test(command)) &&
+            !/>>?\s*["']?\$\{?(RUNNER_TEMP|GITHUB_OUTPUT|GITHUB_ENV)\b/.test(command),
+        );
+        if (leaks) found.push(line.trim());
       }
     }
   }
