@@ -1,0 +1,22 @@
+{
+  "spec": "083",
+  "branch": "koba/083-spaced-said",
+  "at": "2026-12-20T14:26:53.775Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner practises for a few days on a build after the merge and checks that phrases said on two days stop coming every day",
+    "that a phrase said and then missed shows as もうちょい on home and in 復習する"
+  ],
+  "via": "pull request"
+}
