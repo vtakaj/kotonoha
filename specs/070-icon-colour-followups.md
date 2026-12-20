@@ -29,7 +29,7 @@ The points of the follow-ups of specs 037 (#164) and 038 (#169) that still apply
 
 | ID | Criterion | How to verify (test name or scenario) |
 |---|---|---|
-| AC-1 | One group carries stroke and fill | The three icon tests named in change 1 assert `toHaveLength(1)` on the parts without a `d`, `toMatchObject` with stroke, width and `fill: 'none'` on it, at least one path, and no own `stroke`/`fill` on each path; none of them keeps a `.length).toBeGreaterThan(0)` |
+| AC-1 | One group carries stroke and fill | The three icon tests named in change 1 assert `toHaveLength(1)` on the parts without a `d`, `toMatchObject` with stroke, width and `fill: 'none'` on it, at least one path, and no own `stroke`/`fill` on each path; none of them keeps a `.filter(…).length).toBeGreaterThan(0)` count on `stroke`, `fill` or `strokeWidth` |
 | AC-2 | The pencil's colour is read in the button | "a card is corrected with the pencil" no longer calls `propsUnder('icon-pencil')`, and asserts every stroke under `pencil` equals `palette.text` (at least one) |
 | AC-3 | The count is absent before practice | In "the count follows a practice" the `said-count` null check comes before 練習する is pressed; the test no longer calls `startPractice()` |
 | AC-4 | Only the named tests change | `git diff --name-only origin/main...HEAD` prints only `src/Icon.test.tsx`, `src/App.test.tsx`, `specs/070-icon-colour-followups.md`, `work-items/070-icon-colour-followups.md`, and files under `.koba/evidence/070/`; every hunk falls inside the five named tests |
