@@ -1,7 +1,7 @@
 ---
 id: 088
 title: Above 練習する, two lines say how many phrases it practises from, how many questions, and in which order
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/088-practice-target.md
 irreversible: []
 issues: [341]
