@@ -1,7 +1,7 @@
 ---
 id: 064
 title: Home lets the learner start from a scene — 会議で, 進み具合を伝える, 雑談で, 旅行で, 考えを伝える
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/064-scenes.md
 irreversible: []
 issues: [251]
