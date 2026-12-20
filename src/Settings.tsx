@@ -44,6 +44,9 @@ export default function Settings({ answerDelayMs, saveFailed, onChoose, onBack }
         })}
       </View>
       <Text style={type.soft}>日本語が出てから、英語が流れはじめるまで。</Text>
+      <Text testID="delay-auto" style={type.soft}>
+        言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。
+      </Text>
       {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
       <Text testID="app-version" style={styles.version}>
         {versionLabel(Platform.OS)}

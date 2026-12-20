@@ -1,0 +1,21 @@
+{
+  "spec": "077",
+  "branch": "koba/077-delay-by-said",
+  "at": "2026-12-20T07:54:24.328Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner practises on a build after the merge with a phrase said four times or more and checks that 「3秒に短縮」 (or 2秒) under the bar is easy to read and that the shorter wait feels right"
+  ],
+  "via": "pull request"
+}

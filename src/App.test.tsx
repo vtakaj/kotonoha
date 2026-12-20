@@ -5097,3 +5097,17 @@ describe('the back arrow on the screens under another', () => {
     expect(mockUpdateCalls).toEqual([]);
   });
 });
+
+// Spec 077
+test('the settings say the time gets shorter as a phrase is said', async () => {
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  await openSettings();
+  const note = screen.getByTestId('delay-auto');
+  expect(note).toHaveTextContent('言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。');
+  expect(styleOf(note)).toMatchObject(type.soft);
+  const order = treeOrder();
+  expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('#delay-auto')).toBeGreaterThan(order.indexOf('日本語が出てから、英語が流れはじめるまで。'));
+  expectEveryTextThemed();
+});

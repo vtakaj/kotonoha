@@ -3,6 +3,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { splitWords } from './chunks';
 import Leaf from './Leaf';
 import { LEAF_ORDER, leafState } from './leafState';
+import { answerDelayFor } from './answerDelay';
 import { patternWords } from './patternWords';
 import type { PracticePattern } from './practiceSelection';
 import { speak, stopSpeaking } from './speech';
@@ -41,7 +42,7 @@ type Props = {
 
 export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
-  const [delayMs] = useState(answerDelayMs);
+  const [settingMs] = useState(answerDelayMs);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
   // The saved results as they were when practice began; the end screen compares against them.
   const [before] = useState(attempts);
@@ -71,6 +72,9 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
   const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
   const answeredAt = words.length + 1;
+  // Counted from `before` only, so a phrase keeps its time through one practice.
+  const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
+  const delayMs = answerDelayFor(settingMs, saidCount);
   const waiting = step === 0;
   const answered = step >= answeredAt;
 
@@ -278,6 +282,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               style={[styles.fill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
             />
           </View>
+          {delayMs < settingMs ? (
+            <Text testID="delay-note" style={[styles.delayNote, { opacity: waiting ? 1 : 0 }]}>
+              {`${delayMs / 1000}秒に短縮`}
+            </Text>
+          ) : null}
           <Text style={styles.target} accessibilityLabel={words.filter((_, i) => wordLook(i + 1, step) !== 'hidden').join(' ')}>
             {words.map((word, i) => (
               <Fragment key={i}>
@@ -343,6 +352,7 @@ const styles = StyleSheet.create({
   replay: { alignSelf: 'flex-end' },
   // Inside the card, a track of the card's own colour could not be seen.
   cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.raised, overflow: 'hidden' },
+  delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
   target: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
   shown: { fontFamily: fonts.heavy, color: palette.text },
