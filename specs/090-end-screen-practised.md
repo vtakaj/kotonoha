@@ -1,7 +1,7 @@
 ---
 id: 090
 title: The end of practice counts the phrases said aloud and lists every phrase practised, with 言えた or 言えなかった
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/090-end-screen-practised.md
 irreversible: []
 issues: [376, 377]
