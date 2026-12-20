@@ -1,0 +1,10 @@
+{
+  "spec": "083",
+  "verdict": "pass",
+  "head": "78a739b7602e3866f4e45082592f982a2740d049",
+  "at": "2026-12-20T14:28:00Z",
+  "follow_ups": [
+    "`src/practiceSelection.test.ts`, \"a turned phrase not due yet comes last…\": the nine-new-phrases case would pass without the change. Use nine phrases that are due or turning, so it checks that a not-due turned phrase goes last behind phrases that were already practised.",
+    "`src/App.tsx` `startPractice`: no test checks that `selectPractice` gets the current time. Add a component test with Jest fake timers that checks a not-due turned phrase is placed last when 練習する is pressed."
+  ]
+}
