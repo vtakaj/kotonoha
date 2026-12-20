@@ -1,0 +1,1 @@
+{ "spec": "068", "verdict": "pass", "head": "668c68a7c5f1127f23dc34d264389e192ea80366", "at": "2026-12-20T04:21:00Z", "follow_ups": ["`src/App.test.tsx`, \"自分のフレーズ off, the app's phrases on\" (spec 068, AC-5): remove the `shown` counter, which can never fail, and use `PRACTICE_SIZE` instead of the literal `10` in the loop bound."] }

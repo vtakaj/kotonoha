@@ -2413,6 +2413,10 @@ describe('the phrase sets screen', () => {
       expect(styleOf(card).borderStyle).not.toBe('dashed');
       expect(within(card).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
       expect(hasMask(card)).toBe(false);
+      expect(within(card).getByTestId('leaf-body', { includeHiddenElements: true }).props.fill).toEqual({
+        type: 0,
+        payload: processColor(palette.leafTurning),
+      });
       expect(styleOf(within(card).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
       expect(styleOf(within(card).getByText(size))).toMatchObject({ ...type.soft, fontSize: 14 });
       expect(within(card).getByTestId(`set-tags-${id}`)).toBeTruthy();
@@ -2455,7 +2459,13 @@ describe('the phrase sets screen', () => {
       const chevron = within(card).getByTestId('icon-chevron', { includeHiddenElements: true });
       expect(chevron.props.width).toBe(22);
     }
-    expect(propsUnder('icon-chevron').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+    const chevronStrokes = propsUnder('icon-chevron')
+      .map((p) => p.stroke)
+      .filter((s) => s !== undefined);
+    expect(chevronStrokes.length).toBeGreaterThanOrEqual(3);
+    for (const stroke of chevronStrokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
+    const leafTurning = { type: 0, payload: processColor(palette.leafTurning) };
+    expect(within(screen.getByTestId('set-mine')).getByTestId('leaf-body', { includeHiddenElements: true }).props.fill).toEqual(leafTurning);
     const order = treeOrder();
     expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#set-chunks-1'));
     expect(order.indexOf('#set-chunks-1')).toBeLessThan(order.indexOf('#set-mine'));
@@ -2896,6 +2906,11 @@ describe('the phrase sets screen', () => {
     expect(screen.queryByText('最初の1枚から。')).toBeNull();
     // Only the header's back button is at the top.
     expect(screen.queryByTestId('settings-button')).toBeNull();
+    const back = screen.getByTestId('back-button');
+    let top = back.parent;
+    while (top && within(top).queryByRole('header', { name: '自分のフレーズ' }) === null) top = top.parent;
+    expect(top).toBeTruthy();
+    expect(within(top!).getAllByRole('button')).toEqual([back]);
     spy.mockRestore();
   });
 
@@ -3040,6 +3055,37 @@ describe('the phrase sets screen', () => {
     spy.mockRestore();
   });
 
+  test("自分のフレーズ off, the app's phrases on", async () => {
+    const { db, spy } = await preparedDatabase();
+    await db.runAsync('DELETE FROM phrases WHERE setId = ?', ['chunks-1']);
+    // Older than every phrase of default: it would be first in the session if the switch were ignored.
+    await db.runAsync(
+      'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)',
+      ['own-1', 'おはよう', 'Good morning', 'ja', 'en', '2000-01-01T00:00:00.000Z'],
+    );
+    jest.useFakeTimers();
+    fakeTimers = true;
+    await render(<App />);
+    await screen.findByText('練習する');
+    await openSets();
+    await fireEvent.press(screen.getByTestId('set-switch-mine'));
+    await act(async () => {});
+    expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByText('練習する'));
+    let shown = 0;
+    for (let i = 0; i < 10; i++) {
+      await reveal();
+      shown += 1;
+      expect(screen.getByTestId('native-sentence').props.children).not.toBe('おはよう');
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    expect(await screen.findByText('今日、言えた')).toBeTruthy();
+    expect(shown).toBe(10);
+    expect(screen.queryByTestId('native-sentence')).toBeNull();
+    spy.mockRestore();
+  });
+
   test('the contents look themed', async () => {
     const { spy } = await openedMine();
     expectEveryTextThemed();
@@ -3115,7 +3161,7 @@ describe('the phrase sets screen', () => {
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
     } else {
       expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.line });
-      expect([undefined, 'transparent']).toContain(styleOf(chip).backgroundColor);
+      expect(styleOf(chip).backgroundColor).toBe('transparent');
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.textSoft });
     }
   };
@@ -3422,9 +3468,7 @@ describe('the phrase sets screen', () => {
     expect(edit.props.accessibilityRole).toBe('button');
     expect(edit.props.accessibilityLabel).toBe('フレーズ集を直す');
     expect(within(edit).getByTestId('icon-pencil', { includeHiddenElements: true }).props.width).toBe(22);
-    const hit = styleOf(edit);
-    expect(Number(hit.width ?? hit.minWidth)).toBeGreaterThanOrEqual(44);
-    expect(Number(hit.height ?? hit.minHeight)).toBeGreaterThanOrEqual(44);
+    expect(styleOf(edit)).toMatchObject({ width: 44, height: 44 });
     expect(contentsNatives()).toEqual(THREE_NATIVES);
     expect(screen.getAllByRole('button', { name: '直す' })).toHaveLength(3);
 

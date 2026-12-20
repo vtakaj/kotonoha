@@ -1,0 +1,22 @@
+{
+  "spec": "068",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T04:20:15.733Z",
+  "duration_ms": 11921,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/068-phrase-set-test-followups",
+  "head": "8dccbfd7636282b86bfea907c641c02684c97a21",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

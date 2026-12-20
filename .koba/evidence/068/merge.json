@@ -1,0 +1,19 @@
+{
+  "spec": "068",
+  "branch": "koba/068-phrase-set-test-followups",
+  "at": "2026-12-20T04:20:27.857Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

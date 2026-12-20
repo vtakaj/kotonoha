@@ -1,7 +1,7 @@
 ---
 id: 068
 title: The phrase-set tests check the exact colours and sizes, every chevron, the top row of 自分のフレーズ, and practice with only 自分のフレーズ off
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/068-phrase-set-test-followups.md
 irreversible: []
 issues: [208, 211, 216]
