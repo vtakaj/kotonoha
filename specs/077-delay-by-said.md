@@ -1,7 +1,7 @@
 ---
 id: 077
 title: The time before the answer gets shorter, phrase by phrase, as the phrase is said
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/077-delay-by-said.md
 irreversible: []
 issues: [304]

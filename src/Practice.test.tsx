@@ -1645,3 +1645,98 @@ describe('a tap on the card', () => {
     expect(marksShown()).toBe(false);
   });
 });
+
+// Spec 077: the time before the answer gets shorter as a phrase is said.
+const sayings = (phraseId: string, ok: number, ng = 0) => [
+  ...Array.from({ length: ok }, (_, i) => ({ id: `${phraseId}-ok-${i}`, phraseId, result: 'ok' as const, at: '2026-12-10T00:00:00.000Z' })),
+  ...Array.from({ length: ng }, (_, i) => ({ id: `${phraseId}-ng-${i}`, phraseId, result: 'ng' as const, at: '2026-12-10T00:00:00.000Z' })),
+];
+const testIDOrder = () => {
+  const out: string[] = [];
+  const walk = (node: unknown) => {
+    if (!node || typeof node === 'string') return;
+    const n = node as { props?: { testID?: string }; children?: unknown[] | null };
+    if (n.props?.testID) out.push(n.props.testID);
+    n.children?.forEach(walk);
+  };
+  [screen.toJSON()].flat().forEach(walk);
+  return out;
+};
+const delayNote = () => screen.queryByTestId('delay-note');
+
+test('a phrase said four times waits three seconds, and says so while waiting', async () => {
+  const timing = jest.spyOn(Animated, 'timing');
+  await render(<Practice phrases={phrases} attempts={sayings('a', 4, 3)} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 3000, toValue: 0 }));
+  expect(timing.mock.calls.filter(([, c]) => c.duration === 7000)).toHaveLength(0);
+  const note = screen.getByTestId('delay-note');
+  expect(note).toHaveTextContent('3秒に短縮');
+  expect(styleOf(note)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14, opacity: 1 });
+  await advance(2999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(1);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(0);
+
+  await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+  expect(timing.mock.calls.filter(([, c]) => c.duration === 3000)).toHaveLength(2);
+  expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(1);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(2999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(0);
+});
+
+test('the note sits right under the bar, centred', async () => {
+  await render(<Practice phrases={phrases} attempts={sayings('a', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
+  const order = testIDOrder();
+  const at = order.indexOf('time-left');
+  expect(at).toBeGreaterThanOrEqual(0);
+  expect(order.slice(at, at + 3)).toEqual(['time-left', 'time-left-fill', 'delay-note']);
+  expect(styleOf(screen.getByTestId('delay-note')).textAlign).toBe('center');
+});
+
+test('pattern practice shortens the time too, after the pattern card', async () => {
+  await render(<Practice patterns={twoPatterns} attempts={sayings('k1', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(onCard()).toBe(true);
+  await advance(3000);
+  expect(onCard()).toBe(false);
+  expect(nativeNow()).toBe('日程がわかったら知らせます');
+  expect(screen.getByTestId('delay-note')).toHaveTextContent('3秒に短縮');
+  await advance(2999);
+  expect(kinds()).toEqual(hidden(9));
+  await advance(1);
+  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
+});
+
+test('a phrase said less than twice waits the time of the settings, with no note', async () => {
+  await render(<Practice phrases={phrases} attempts={[...sayings('a', 1), ...sayings('b', 6)]} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(nativeNow()).toBe('おはよう');
+  expect(delayNote()).toBeNull();
+  await advance(6999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+  expect(delayNote()).toBeNull();
+});
+
+test('the settings stay the longest time', async () => {
+  await render(<Practice phrases={phrases} answerDelayMs={3000} attempts={sayings('a', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(delayNote()).toBeNull();
+  await advance(2999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+});
+
+test('a phrase said six times waits two seconds, from three in the settings', async () => {
+  await render(<Practice phrases={phrases} answerDelayMs={3000} attempts={sayings('a', 6)} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByTestId('delay-note')).toHaveTextContent('2秒に短縮');
+  await advance(1999);
+  expect(looks()).toEqual(['hidden', 'hidden']);
+  await advance(1);
+  expect(looks()).toEqual(['fresh', 'hidden']);
+});
