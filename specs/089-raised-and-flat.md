@@ -1,7 +1,7 @@
 ---
 id: 089
 title: What can be tapped is raised and what is only shown is flat, on home and the calendar, and 3秒で言える？ ends with ▶
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/089-raised-and-flat.md
 irreversible: []
 issues: [340, 369, 371]
