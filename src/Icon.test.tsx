@@ -44,10 +44,16 @@ test('the pencil icon', async () => {
   await render(<Icon name="pencil" color="#123456" />);
   expectSvg('pencil', 20);
   const parts = drawing('pencil');
-  expect(parts.length).toBeGreaterThan(0);
-  expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
-  expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
-  expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
+  // One group carries stroke, width and fill; the paths carry neither stroke nor fill.
+  const groups = parts.filter((p) => p.d === undefined);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({ stroke: '#123456', strokeWidth: 2, fill: 'none' });
+  const paths = parts.filter((p) => p.d !== undefined);
+  expect(paths.length).toBeGreaterThan(0);
+  for (const p of paths) {
+    expect(p.stroke).toBeUndefined();
+    expect(p.fill).toBeUndefined();
+  }
   await screen.unmount();
   await render(<Icon name="pencil" size={22} />);
   expectSvg('pencil', 22);
@@ -57,9 +63,16 @@ test('the plus icon', async () => {
   await render(<Icon name="plus" color="#123456" />);
   expectSvg('plus', 20);
   const parts = drawing('plus');
-  expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
-  expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
-  expect(parts.filter((p) => p.strokeWidth === 2.4).length).toBeGreaterThan(0);
+  // One group carries stroke, width and fill; the paths carry neither stroke nor fill.
+  const groups = parts.filter((p) => p.d === undefined);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({ stroke: '#123456', strokeWidth: 2.4, fill: 'none' });
+  const paths = parts.filter((p) => p.d !== undefined);
+  expect(paths.length).toBeGreaterThan(0);
+  for (const p of paths) {
+    expect(p.stroke).toBeUndefined();
+    expect(p.fill).toBeUndefined();
+  }
 });
 
 test('the play icon', async () => {
@@ -75,11 +88,16 @@ test('the refresh, speaker and door icons', async () => {
     await render(<Icon name={name} color="#123456" />);
     expectSvg(name, 20);
     const parts = drawing(name);
-    expect(parts.length).toBeGreaterThan(0);
-    expect(parts.filter((p) => p.stroke === '#123456').length).toBeGreaterThan(0);
-    expect(parts.filter((p) => p.fill === 'none').length).toBeGreaterThan(0);
-    expect(parts.some((p) => p.fill !== undefined && p.fill !== 'none')).toBe(false);
-    expect(parts.filter((p) => p.strokeWidth === 2).length).toBeGreaterThan(0);
+    // One group carries stroke, width and fill; the paths carry neither stroke nor fill.
+    const groups = parts.filter((p) => p.d === undefined);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ stroke: '#123456', strokeWidth: 2, fill: 'none' });
+    const paths = parts.filter((p) => p.d !== undefined);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) {
+      expect(p.stroke).toBeUndefined();
+      expect(p.fill).toBeUndefined();
+    }
     await screen.unmount();
   }
 });

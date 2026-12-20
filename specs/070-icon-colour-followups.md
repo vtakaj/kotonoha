@@ -1,7 +1,7 @@
 ---
 id: 070
 title: The icon tests check the one group that carries stroke and fill, the pencil's colour inside its own button, and the count before practice
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/070-icon-colour-followups.md
 irreversible: []
 issues: [164, 169]
