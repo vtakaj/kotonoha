@@ -1,0 +1,27 @@
+{
+  "spec": "085",
+  "branch": "koba/085-footer-and-calendar",
+  "at": "2026-12-20T15:31:51.856Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a device that the footer sits at the foot of home and of the calendar above the home indicator",
+    "that each tab is easy to hit",
+    "that the tab shown has the yellow pill",
+    "that 練習する is full width",
+    "that the 型の練習 chip is first in 場面からえらぶ and starts 型の練習",
+    "that the calendar shows 今日・続けて・the four weeks・今週 +N・the patterns",
+    "and that the Android back on the calendar goes to home"
+  ],
+  "via": "pull request"
+}

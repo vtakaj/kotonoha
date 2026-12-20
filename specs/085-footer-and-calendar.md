@@ -1,7 +1,7 @@
 ---
 id: 085
 title: Home gets a footer with ホーム, カレンダー and フレーズ集, and what looks back moves to a calendar screen
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/085-footer-and-calendar.md
 irreversible: []
 issues: [340, 343]
