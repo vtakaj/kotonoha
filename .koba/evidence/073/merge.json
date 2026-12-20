@@ -1,0 +1,19 @@
+{
+  "spec": "073",
+  "branch": "koba/073-challenge-back",
+  "at": "2026-12-20T06:36:02.768Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

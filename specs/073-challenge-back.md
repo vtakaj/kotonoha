@@ -1,7 +1,7 @@
 ---
 id: 073
 title: The Android back closes the 3-second challenge and brings home back, as やめる does
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/073-challenge-back.md
 irreversible: []
 issues: [305]

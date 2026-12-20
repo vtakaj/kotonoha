@@ -497,13 +497,17 @@ export default function App() {
         void closePractice();
         return true;
       }
+      if (challenge) {
+        setChallenge(null);
+        return true;
+      }
       return false;
     };
     const subscription = BackHandler.addEventListener('hardwareBackPress', onBack);
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge]);
 
   const countLines = (
     <>
