@@ -44,5 +44,6 @@ human_check: [the owner practises for a few days on a build after the merge and 
 
 ## Decisions for a human
 
+- The end of practice (「今日、言えた」) lists the phrases whose leaf rose, as today. A phrase once 言えた, then missed (so もうちょい), then said again stays もうちょい, so it is not listed; it is listed when it is 言えた again on a second day. The practice screen's code does not change.
 - The intervals after 14 days: 30 days for a run of 5 days or more (the issue stops at "two weeks …"). Change `intervalDays` if another value is wanted.
 - The criteria texts in the home proposal (#344, #342) say まだ is "never practised, or the last was 言えなかった"; after this spec a phrase once 言えた and then missed is もうちょい. The proposal should say so before #342 is specified.
