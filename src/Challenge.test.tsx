@@ -74,7 +74,8 @@ function Harness({ list, onClosed }: { list: ReturnType<typeof items>; onClosed?
 }
 
 const expectNoTimerLeft = () => {
-  jest.advanceTimersByTime(1);
+  // Runs only the 0 ms timers React Native queues, so a timer of 1 ms or more left after やめる is still counted.
+  jest.advanceTimersByTime(0);
   expect(jest.getTimerCount()).toBe(0);
 };
 
@@ -111,7 +112,7 @@ test('the bar drains in three seconds', async () => {
   expect(startValues).toEqual([1]);
 
   const before = texts();
-  const stray = before.filter((t) => t !== '3秒で、出だしを言ってみよう' && /\d+(\.\d+)?\s*(秒|s)\b/.test(t));
+  const stray = before.filter((t) => t !== '3秒で、出だしを言ってみよう' && /\d+(\.\d+)?\s*(秒|s\b)/.test(t));
   expect(stray).toEqual([]);
   await advance(1500);
   expect(texts()).toEqual(before);

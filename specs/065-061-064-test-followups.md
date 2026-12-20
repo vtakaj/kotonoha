@@ -1,7 +1,7 @@
 ---
 id: 065
 title: The tests of specs 061 and 064 catch a seconds label, a 1 ms timer, a missing minHeight, a swap of scenes and a row that is not a ScrollView
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/065-061-064-test-followups.md
 irreversible: []
 issues: [271, 274]
