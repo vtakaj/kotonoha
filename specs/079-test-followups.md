@@ -1,7 +1,7 @@
 ---
 id: 079
 title: Three tests of App check what they claim — the status bar on フレーズを足す, 復習する after the set is back on, and practice with only 自分のフレーズ off
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/079-test-followups.md
 irreversible: []
 issues: [313, 299, 284]
