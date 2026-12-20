@@ -21,13 +21,15 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '足しました'
 - takeScreenshot: 009-register
 - tapOn: '閉じる'
-- assertVisible: 'Hello-ja'
-- assertVisible: 'Hello-en'
+- assertVisible: '.*Hello-ja.*'
+- tapOn: 'Hello-jaの答えを見る'
+- assertVisible: '.*Hello-en.*'
 - assertNotVisible: '最初の1枚から。'
 - assertVisible:
     id: 'leaf-pale'
 - takeScreenshot: 011-home
 - stopApp
 - launchApp
-- assertVisible: 'Hello-ja'
-- assertVisible: 'Hello-en'
+- assertVisible: '.*Hello-ja.*'
+- tapOn: 'Hello-jaの答えを見る'
+- assertVisible: '.*Hello-en.*'

@@ -1,0 +1,23 @@
+{
+  "spec": "076",
+  "branch": "koba/076-hide-answers",
+  "at": "2026-12-20T07:07:28.513Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at the contents of a set on a build after the merge and checks that 「タップで答え」 reads as a hint",
+    "that a tap on a card shows and hides its answer",
+    "and that the card does not change its height; the owner may re-run the four flows of change 4 on a device"
+  ],
+  "via": "pull request"
+}

@@ -1,7 +1,7 @@
 ---
 id: 076
 title: The contents of a set hide each answer until the card is tapped
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/076-hide-answers.md
 irreversible: []
 issues: [301]

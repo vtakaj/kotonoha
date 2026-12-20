@@ -1,0 +1,27 @@
+{
+  "spec": "076",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T07:07:16.525Z",
+  "duration_ms": 11793,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/076-hide-answers",
+  "head": "76bb9565e46530d626d4142a39b6cdbb22926930",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/edit.yaml",
+    "e2e/listen.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/SetContents.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
