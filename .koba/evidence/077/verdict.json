@@ -1,1 +1,1 @@
-{ "spec": "077", "verdict": "pass", "head": "6b55d187a73083511b6bdd3e680c94479f4a0400", "at": "2026-12-20T07:36:39Z", "follow_ups": [] }
+{ "spec": "077", "verdict": "pass", "head": "ee85e0d474f2a7e3d9844cf81d27cf1a11468648", "at": "2026-12-20T07:53:41Z", "follow_ups": ["Spec 077, `src/Practice.test.tsx`: add a test that re-renders `Practice` with more `ok` results in the middle of a practice and checks the shown phrase's wait and its `delay-note` stay the same. This checks that only results from `before` are counted."] }
