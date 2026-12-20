@@ -1,0 +1,23 @@
+{
+  "spec": "073",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T06:34:44.788Z",
+  "duration_ms": 11808,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/073-challenge-back",
+  "head": "0ca8146d467eb34673fd64cf77209aac0fc2b362",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
