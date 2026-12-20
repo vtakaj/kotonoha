@@ -1,0 +1,25 @@
+{
+  "spec": "089",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-20T22:21:26.417Z",
+  "duration_ms": 13530,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/089-raised-and-flat",
+  "head": "5a7e06c93e15413fde6ec154c690002927f7b00d",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/theme.test.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
