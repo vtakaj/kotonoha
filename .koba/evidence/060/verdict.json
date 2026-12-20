@@ -1,0 +1,1 @@
+{ "spec": "060", "verdict": "pass", "head": "64e86cd182c9054e596692404dffeb5c8c9dd9d9", "at": "2026-12-20T01:47:00Z", "follow_ups": ["In `src/App.test.tsx`, \"the look of the row\" (spec 060, AC-8) should assert that the leaf in `last-said` is decorative (hidden from accessibility). Today it only finds it with `includeHiddenElements: true`."] }
