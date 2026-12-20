@@ -57,3 +57,28 @@ export function selectPatterns(entries: { chunkId: string; phrase: Phrase }[], a
     .slice(0, PATTERN_PRACTICE_SIZE)
     .map(({ chunk, phrases }) => ({ chunkId: chunk.id, pattern: chunk.pattern, gloss: chunk.gloss, phrases }));
 }
+
+export const CHALLENGE_SIZE = 5;
+
+// The phrases of the 3-second challenge (spec 061): phrases whose leaf is not turned first, then the others, each group
+// in the order of `entries`; one phrase per chunk.
+export function selectChallenge(
+  entries: { chunkId: string; phrase: Phrase }[],
+  attempts: Attempt[],
+): { phrase: Phrase; pattern: string }[] {
+  const patternOf = new Map(CHUNK_SET.chunks.map((c) => [c.id, c.pattern]));
+  const group = new Map(rank(entries.map((e) => e.phrase), attempts).map((r) => [r.phrase.id, r.group]));
+  const known = entries.filter((e) => patternOf.has(e.chunkId));
+  const turned = (e: { phrase: Phrase }) => (group.get(e.phrase.id) === 3 ? 1 : 0);
+  // Array.prototype.sort is stable, so each group keeps the order of the entries.
+  const ordered = [...known].sort((a, b) => turned(a) - turned(b));
+  const seen = new Set<string>();
+  const out: { phrase: Phrase; pattern: string }[] = [];
+  for (const e of ordered) {
+    if (seen.has(e.chunkId)) continue;
+    seen.add(e.chunkId);
+    out.push({ phrase: e.phrase, pattern: patternOf.get(e.chunkId)! });
+    if (out.length === CHALLENGE_SIZE) break;
+  }
+  return out;
+}

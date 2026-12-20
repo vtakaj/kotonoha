@@ -4463,3 +4463,118 @@ test('the look of the row', async () => {
   expectEveryTextThemed();
   spy.mockRestore();
 });
+
+// ---- Spec 061: the 3-second challenge on home ----
+
+const challengeEntry = () => screen.getByTestId('challenge-entry');
+const dashboardChildren = () => {
+  const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+  return ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+};
+const attemptCount = async (db: TestDb) => ((await db.getAllAsync('SELECT COUNT(*) AS n FROM attempts', [])) as { n: number }[])[0].n;
+
+test('home has the 3-second challenge', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('challenge-entry');
+  const entry = screen.getByRole('button', { name: '3秒チャレンジ' });
+  expect(entry.props.testID).toBe('challenge-entry');
+  expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
+  expect(within(entry).getByText('日本語を見て、出だしをすぐ口に')).toBeTruthy();
+
+  // With nothing said, right after today's card and before the leaf counts: in the tree and among the dashboard's children.
+  let order = treeOrder();
+  expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#today-card'));
+  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
+  let children = dashboardChildren();
+  expect(children.indexOf('challenge-entry')).toBe(children.indexOf('today-card') + 1);
+  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('challenge-entry') + 1);
+
+  await fireEvent.press(entry);
+  expect(await screen.findByText('残り 5')).toBeTruthy();
+  expect(screen.getByText('3秒で、出だしを言ってみよう')).toBeTruthy();
+  expect(screen.queryByTestId('dashboard')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+  await screen.findByTestId('challenge-entry');
+  expect(screen.queryByText('残り 5')).toBeNull();
+  await screen.unmount();
+
+  // After a phrase was said, it comes right after the row of the phrase said last.
+  const second = await bothSetsDatabase();
+  await addAttemptRow(second.db, (await phraseOfSet(second.db, 'chunks-1')).id, 'ok', localIso(7, 1, 9));
+  await render(<App />);
+  await screen.findByTestId('challenge-entry');
+  order = treeOrder();
+  expect(order.indexOf('#last-said')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#last-said'));
+  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
+  children = dashboardChildren();
+  expect(children.indexOf('challenge-entry')).toBe(children.indexOf('last-said') + 1);
+  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('challenge-entry') + 1);
+  spy.mockRestore();
+  second.spy.mockRestore();
+});
+
+test('no challenge without the chunk set', async () => {
+  stubAppState();
+  const { spy } = await sharedDatabase();
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('challenge-entry')).toBeNull();
+  expect(screen.queryByText('3秒で言える？')).toBeNull();
+  await screen.unmount();
+
+  const second = await bothSetsDatabase();
+  await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+  await render(<App />);
+  await screen.findByTestId('dashboard');
+  expect(screen.queryByTestId('challenge-entry')).toBeNull();
+  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  spy.mockRestore();
+  second.spy.mockRestore();
+});
+
+test('the challenge saves nothing', async () => {
+  stubAppState();
+  const { db, spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('challenge-entry');
+  const figures = () => ({ today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves: textsIn('dash-leaves') });
+  const figuresBefore = figures();
+  expect(await attemptCount(db)).toBe(0);
+
+  await fireEvent.press(challengeEntry());
+  await screen.findByText('残り 5');
+  for (let i = 0; i < 5; i++) {
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    await fireEvent.press(screen.getByRole('button', { name: i % 2 === 0 ? '言えた' : '言えなかった' }));
+  }
+  expect(screen.getByTestId('challenge-score').props.children).toBe('3 / 5 言えた');
+  await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
+  await screen.findByTestId('challenge-entry');
+  expect(await attemptCount(db)).toBe(0);
+  expect(figures()).toEqual(figuresBefore);
+  expect(screen.queryByTestId('last-said')).toBeNull();
+  spy.mockRestore();
+});
+
+test('the look of the entry', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('challenge-entry');
+  expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.sticker4, borderColor: palette.line });
+  expect(Number(styleOf(challengeEntry()).minHeight ?? 44)).toBeGreaterThanOrEqual(44);
+  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18, color: palette.text });
+  expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('challenge-entry-bar-fill')).backgroundColor).toBe(palette.accent);
+  expect(within(challengeEntry()).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+  expectEveryTextThemed();
+  spy.mockRestore();
+});

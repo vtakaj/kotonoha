@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Challenge, { type ChallengeItem } from './Challenge';
 import { dashboardOf, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
@@ -9,7 +10,7 @@ import { leafState } from './leafState';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
+import { selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
 import Settings from './Settings';
 import SetContents from './SetContents';
 import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
@@ -35,6 +36,8 @@ export default function App() {
   // Set while the practice is a pattern practice.
   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The phrases of the 3-second challenge, fixed when it opens; null while it is closed.
+  const [challenge, setChallenge] = useState<ChallengeItem[] | null>(null);
   // The time of the last read; the figures of home are worked out against it.
   const [now, setNow] = useState(() => new Date());
   const [pasting, setPasting] = useState(false);
@@ -254,6 +257,9 @@ export default function App() {
     setPatterns([{ chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases }]);
     setPractising(true);
   };
+
+  const challengeItems = selectChallenge(onChunkEntries, attempts);
+  const startChallenge = () => setChallenge(challengeItems);
 
   const closePractice = async () => {
     await reload();
@@ -758,7 +764,7 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      {practising ? null : (
+      {practising || challenge ? null : (
         <View style={styles.brand}>
           <Leaf state="turned" size={30} decorative />
           <Text accessibilityRole="header" style={styles.appName}>
@@ -775,7 +781,9 @@ export default function App() {
           </Pressable>
         </View>
       )}
-      {practising ? (
+      {challenge ? (
+        <Challenge items={challenge} onClose={() => setChallenge(null)} />
+      ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : (
         <>
@@ -791,6 +799,7 @@ export default function App() {
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
+              onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
             />
           ) : (
             <View style={styles.list} />
@@ -832,12 +841,14 @@ function Dashboard({
   today: card,
   onToday,
   said,
+  onChallenge,
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
   said?: { label: string; target: string };
+  onChallenge?: () => void;
 }) {
   const { leaves, gainThisWeek, today, streak, days, patterns } = figures;
   const total = leaves.said + leaves.almost + leaves.notYet;
@@ -903,6 +914,24 @@ function Dashboard({
             </Text>
           </View>
         </View>
+      ) : null}
+      {onChallenge ? (
+        <Pressable
+          testID="challenge-entry"
+          accessibilityRole="button"
+          accessibilityLabel="3秒チャレンジ"
+          onPress={onChallenge}
+          style={dash.challenge}
+        >
+          <View testID="challenge-entry-bar" style={dash.challengeIcon}>
+            <View testID="challenge-entry-bar-fill" style={dash.challengeIconFill} />
+          </View>
+          <View style={dash.challengeText}>
+            <Text style={dash.challengeTitle}>3秒で言える？</Text>
+            <Text style={dash.challengeSub}>日本語を見て、出だしをすぐ口に</Text>
+          </View>
+          <Icon name="chevron" size={22} color={palette.text} />
+        </Pressable>
       ) : null}
       <View testID="dash-leaves" style={dash.panel}>
         <View style={dash.columns}>
@@ -1031,6 +1060,12 @@ const dash = StyleSheet.create({
   saidText: { flex: 1 },
   saidLabel: { ...type.soft, fontSize: 13 },
   saidTarget: { ...type.heavy, fontSize: 20 },
+  challenge: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingVertical: 10, paddingHorizontal: 16 },
+  challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
+  challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
+  challengeText: { flex: 1 },
+  challengeTitle: { ...type.heavy, fontSize: 18 },
+  challengeSub: { ...type.soft, fontSize: 13 },
   todayCard: { backgroundColor: palette.sticker1, borderWidth: 3, borderColor: palette.line, borderRadius: 24, padding: 12, gap: 10 },
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
