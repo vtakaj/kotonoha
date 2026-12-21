@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-21T15:56:19.405Z",
-  "duration_ms": 16439,
+  "started_at": "2026-12-21T15:59:06.491Z",
+  "duration_ms": 16084,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/101-scene-say",
-  "head": "f20c41ede78bf99f57b069612a239fa6d6bfc6db",
+  "head": "2d90cd2d187c10218c9e2c70e95546800680b749",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
