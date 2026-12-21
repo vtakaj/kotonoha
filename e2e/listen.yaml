@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: '閉じる'
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hello-en.*'
-- tapOn: '練習する'
+- tapOn: '[0-9]+問.*練習する'
 - extendedWaitUntil:
     visible: '聞く'
     timeout: 20000

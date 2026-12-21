@@ -1361,7 +1361,7 @@ const tabs = StyleSheet.create({
   },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
   pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  pillOn: { backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.line },
+  pillOn: { backgroundColor: palette.sticker1, ...TAPPABLE },
   label: { ...type.soft, fontSize: 12 },
   labelOn: { ...type.heavy, fontSize: 12 },
 });
@@ -1450,7 +1450,7 @@ const dash = StyleSheet.create({
   challengeText: { flex: 1 },
   challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
   challengeSub: { ...type.soft, fontSize: 13, lineHeight: 17 },
-  challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, borderWidth: 2, borderColor: palette.line },
+  challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
   sceneRow: { gap: 4 },
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   sceneChips: { gap: 8 },

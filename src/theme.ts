@@ -35,7 +35,7 @@ export const palette: Palette = palettes.allSeason;
 // It is here, not in ui.tsx, because lint refuses a shared object exported from a file of components.
 export const TAPPABLE = { borderWidth: 2, borderColor: palette.text };
 
-const STICKERS =[palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5] as const;
+const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5] as const;
 
 // The n-th card of a list (from 0) takes the sticker colours in turn.
 export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];

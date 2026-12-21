@@ -1,0 +1,33 @@
+{
+  "spec": "095",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T13:57:39.343Z",
+  "duration_ms": 16356,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/095-test-follow-ups",
+  "head": "1aeb2fda4232d2f5f6ef25bd1f5a715f5fe66c9c",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/default-set.yaml",
+    "e2e/hint.yaml",
+    "e2e/listen.yaml",
+    "e2e/look.yaml",
+    "e2e/paste.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/lookHelpers.testutil.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
