@@ -1,0 +1,23 @@
+{
+  "spec": "100",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T15:45:42.261Z",
+  "duration_ms": 16295,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/100-small-follow-ups",
+  "head": "4df59b7732cd0f6ddd58e68f9c805d4aaa6eced0",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
