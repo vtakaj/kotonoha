@@ -1,0 +1,12 @@
+# Work item 097: Two more test follow-ups, a version 9 database built from the version 9 steps and an absence check in register.yaml that cannot pass vacuously
+
+## Request
+
+#417 (from the verifier of spec 096): the tests of the step from version 9 to 10 make a version 9 database by deleting the version 10 rows from a version 10 database; they should build it from the version 9 steps, so that a real difference between version 9 and version 10 data would be caught. #414 (from the verifier of spec 095): in `e2e/register.yaml`, `assertNotVisible: '[0-9]+問.*練習する'` passes whether or not the regex matches the real label; the absence check should not be able to pass vacuously.
+
+## Decisions
+
+1. One shared helper, `versionNineDatabase()` in `src/storage/testDatabase.ts`, builds the database: the shipped `migrate` runs on a wrapper that holds back the version 10 step (so the schema comes from the shipped SQL, steps 1 to 9), then the chunk set, the eight sets and the default set go in with the functions `prepareDatabase` used at version 9. The two tests that built a version 9 device by deleting rows use it, and `prepareDatabase` brings it to 10.
+2. `migrate` has no "up to" argument and `database.ts` does not export its steps; adding either would change the app for a test. The wrapper keeps `src/storage/database.ts` untouched (assistant's choice).
+3. The 練習する button of home has no id, so a label regex is the only handle for the absence check, and it cannot be shown to match. The assistant adds `testID="practise-button"` to that `Button` in `src/App.tsx` (one attribute; `Button` already passes `testID` to its `Pressable`; nothing the user sees changes), and `register.yaml` asserts `id: 'practise-button'` is not visible. Two unit tests pin the id, so that renaming it fails the gate and not only a flow nobody runs. Without the id, the alternative is to leave the regex and rely on `default-set.yaml`, which asserts the same regex visible; that was not chosen (see Decisions for a human in the spec).
+4. Run on the simulator, the flow `register` stopped at its first check: since home was simplified, the empty home shows neither 「最初の1枚から。」 nor フレーズを足す, which are in the contents of 自分のフレーズ. The flow is brought up to date (through フレーズ集 › 自分のフレーズ), and it also asserts the button visible by its id once a phrase is on, so the absence check is known to bind to a real element (assistant's choice). The new flow passed on the simulator.
