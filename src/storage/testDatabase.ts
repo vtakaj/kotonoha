@@ -20,7 +20,7 @@ export function wrapDatabase(raw: DatabaseSync): Database {
   };
 }
 
-// A device left at version 9: the shipped steps run, with the one that sets user_version = 10 held back, then the
+// A device left at version 9: the shipped steps run, with the last one held back, then the
 // calls prepareDatabase made at version 9. It has no phrase, tag or OFF row of 体調が悪いとき.
 export async function versionNineDatabase(): Promise<Database> {
   const db = wrapDatabase(new DatabaseSync(':memory:'));
