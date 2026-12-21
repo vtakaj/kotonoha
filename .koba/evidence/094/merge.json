@@ -1,0 +1,45 @@
+{
+  "spec": "094",
+  "branch": "koba/094-more-sets",
+  "at": "2026-12-21T13:47:30.641Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner reads the 71 phrases of change 1 (Japanese and English)",
+    "in particular the slots filled with an example and the three wordings asked about under Decisions; on a 375 x 812 iPhone the owner checks that the phrase sets now scroll",
+    "that every card down to 自分のフレーズ and フレーズ集をつくる can be reached above the footer",
+    "and that the eight cards look right off (dashed) and on (their colour)"
+  ],
+  "via": "pull request"
+}

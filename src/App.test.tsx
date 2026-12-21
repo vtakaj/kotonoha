@@ -5824,7 +5824,10 @@ describe('the footer and the calendar', () => {
       expect(bar.props.accessibilityRole).toBe('tabbar');
       expect(styleOf(bar)).toMatchObject({ backgroundColor: palette.card, borderTopWidth: 2, borderTopColor: palette.line, marginHorizontal: -24 });
       expectTabShown('tab-sets');
-      expect(styleOf(screen.getByTestId('sets-list'))).toMatchObject({ flex: 1, gap: 16 });
+      const list = screen.getByTestId('sets-list');
+      expect(list.type).toBe('RCTScrollView');
+      expect(styleOf(list)).toMatchObject({ flex: 1 });
+      expect(styleOf({ props: { style: list.props.contentContainerStyle } })).toMatchObject({ gap: 16 });
       expect(within(screen.getByTestId('sets-list')).queryByTestId('tabbar')).toBeNull();
       const order = treeOrder();
       expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#tabbar'));
@@ -7184,6 +7187,118 @@ describe('one flat look on every screen', () => {
     const track = upTo(screen.getByTestId('challenge-bar').parent, (s) => s.height === 24);
     expect(track).not.toBeNull();
     expect(styleOf(track as never).backgroundColor).toBe(palette.flat);
+    spy.mockRestore();
+  });
+});
+
+describe('the sets of spec 094', () => {
+  const { MORE_SETS } = require('./phraseSets/moreSets') as typeof import('./phraseSets/moreSets');
+  const STICKERS = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
+
+  // A new install: the two sets and the eight more sets, as prepareDatabase puts them in (the test database is migrated already).
+  const newInstall = async () => {
+    const made = await preparedDatabase();
+    await require('./storage/phraseSets').addMoreSets(made.db, MORE_SETS);
+    return made;
+  };
+  const openedSets = async () => {
+    const made = await newInstall();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    return made;
+  };
+  const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+
+  test('the phrase sets show the eight sets after the two, off, with their sizes and tags', async () => {
+    const { spy } = await openedSets();
+    const list = screen.getByTestId('sets-list');
+    expect(list.type).toBe('RCTScrollView');
+    expect(within(list).queryByTestId('tabbar')).toBeNull();
+    const order = treeOrder();
+    const ids = ['default', 'chunks-1', ...MORE_SETS.map((s) => s.id), 'mine'];
+    const at = ids.map((id) => order.indexOf(`#set-${id}`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
+    expect(order.indexOf('#set-create')).toBeLessThan(order.indexOf('#tabbar'));
+    for (const id of [...ids, 'create']) expect(within(list).getByTestId(`set-${id}`)).toBeTruthy();
+
+    for (const s of MORE_SETS) {
+      const card = within(list).getByTestId(`set-${s.id}`);
+      expect(within(card).getByText(s.name)).toBeTruthy();
+      expect(within(card).getByText(`${s.phrases.length}フレーズ`)).toBeTruthy();
+      expect(within(card).getByTestId(`set-tags-${s.id}`)).toBeTruthy();
+      for (const t of s.tags) expect(within(within(card).getByTestId(`set-tags-${s.id}`)).getByText(t)).toBeTruthy();
+      expect(screen.getByTestId(`set-switch-${s.id}`).props.accessibilityState).toMatchObject({ checked: false });
+      expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft });
+      expect(hasMask(card)).toBe(true);
+    }
+    // The two sets of the app are still on.
+    for (const id of ['default', 'chunks-1']) expect(hasMask(screen.getByTestId(`set-${id}`))).toBe(false);
+
+    expect(screen.getAllByTestId(/^tag-filter-/).map((n) => n.props.testID)).toEqual([
+      'tag-filter-all',
+      'tag-filter-ビジネス',
+      'tag-filter-会議',
+      'tag-filter-日常',
+    ]);
+    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+    expect(screen.getAllByTestId(/^set-(?!switch|tags|open|create|mine)/)).toHaveLength(4);
+    expect(screen.getByTestId('set-run-meetings')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('turned on, a set takes its colour and its phrases are practised', async () => {
+    const { db, spy } = await newInstall();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['default']);
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    // The two sets off and the eight off: nothing to practise.
+    expect(screen.queryByText('練習する')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+
+    for (const [i, s] of MORE_SETS.entries()) {
+      await fireEvent.press(screen.getByTestId(`set-switch-${s.id}`));
+      await act(async () => {});
+      const card = screen.getByTestId(`set-${s.id}`);
+      expect(styleOf(card).backgroundColor).toBe(STICKERS[i]);
+      expect(styleOf(card).borderStyle).not.toBe('dashed');
+      expect(hasMask(card)).toBe(false);
+      await fireEvent.press(screen.getByTestId(`set-switch-${s.id}`));
+      await act(async () => {});
+      expect(hasMask(screen.getByTestId(`set-${s.id}`))).toBe(true);
+    }
+
+    await fireEvent.press(screen.getByTestId('set-switch-family'));
+    await act(async () => {});
+    await fireEvent.press(screen.getByTestId('tab-home'));
+    await screen.findByTestId('dashboard');
+    expect(screen.getByRole('button', { name: '9問 練習する' })).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the contents of one of them list its phrases in order', async () => {
+    const { spy } = await newInstall();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('prepositions');
+    const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+    expect(natives).toEqual([
+      '帰る途中で',
+      '朝に',
+      '結局のところ／一日の終わりに',
+      '今週中に',
+      '駅の前で',
+      'ドアの隣に',
+      '銀行と郵便局の間に',
+      '月曜日から金曜日まで',
+      '2階に',
+      '約10分後に',
+    ]);
     spy.mockRestore();
   });
 });

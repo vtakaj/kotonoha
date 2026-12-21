@@ -1,21 +1,45 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { MORE_SETS, type MoreSet } from '../phraseSets/moreSets';
 import { migrate, type Database } from './database';
 import { uuid } from './uuid';
 
 type PhraseSet = { id: string; phrases: { native: string; target: string }[] };
 type ChunkSet = { id: string; chunks: { id: string; phrases: { native: string; target: string }[] }[] };
 
+const insertPhrases = async (db: Database, set: PhraseSet, createdAt: string) => {
+  for (const p of [...set.phrases].reverse()) {
+    await db.runAsync(
+      'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [uuid(), p.native, p.target, 'ja', 'en', createdAt, set.id],
+    );
+  }
+};
+
 // All or none. The pairs share one createdAt and go in last-first, so the first pair is listed on top.
 export async function addPhraseSet(db: Database, set: PhraseSet): Promise<void> {
   const createdAt = new Date().toISOString();
   await db.execAsync('BEGIN');
   try {
-    for (const p of [...set.phrases].reverse()) {
-      await db.runAsync(
-        'INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [uuid(), p.native, p.target, 'ja', 'en', createdAt, set.id],
-      );
+    await insertPhrases(db, set, createdAt);
+    await db.execAsync('COMMIT');
+  } catch (e) {
+    await db.execAsync('ROLLBACK');
+    throw e;
+  }
+}
+
+// Spec 094: the phrases, tags and an OFF row of each set, all or none. The sets share one createdAt.
+export async function addMoreSets(db: Database, sets: MoreSet[]): Promise<void> {
+  const createdAt = new Date().toISOString();
+  await db.execAsync('BEGIN');
+  try {
+    for (const set of sets) {
+      await insertPhrases(db, set, createdAt);
+      for (const [position, tag] of set.tags.entries()) {
+        await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', [set.id, tag, position]);
+      }
+      await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', [set.id]);
     }
     await db.execAsync('COMMIT');
   } catch (e) {
@@ -76,5 +100,6 @@ export async function prepareDatabase(db: Database, options?: { skipDefaultSet?:
       await addChunkSet(db, { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.filter((c) => CHUNKS_ADDED_IN_V6.includes(c.id)) });
     }
   }
+  if (before < 9) await addMoreSets(db, MORE_SETS);
   if (created) await addPhraseSet(db, DEFAULT_SET);
 }
