@@ -1,0 +1,35 @@
+{
+  "spec": "097",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T15:00:50.240Z",
+  "duration_ms": 17305,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/097-test-follow-ups-2",
+  "head": "91c85fed5111ec9b3a20e314d3ca8cb2a05a12f5",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/storage/database.test.ts",
+    "src/storage/testDatabase.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

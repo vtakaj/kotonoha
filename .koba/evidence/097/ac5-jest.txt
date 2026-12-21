@@ -1,0 +1,176 @@
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+(node:53186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/storage/database.test.ts
+  ● the sets of spec 096 › version 9 to 10 adds 体調が悪いとき, off, and keeps every row
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 176
+    Received length: 166
+    Received array:  [{"chunkId": "more-slowly", "createdAt": "2026-12-21T14:56:37.551Z", "id": "774019de-c414-4462-8b3a-6cb75663d162", "native": "もっとゆっくり言ってください", "nativeLang": "ja", "setId": "chunks-1", "target": "Please say it more slowly.", "targetLang": "en"}, {"chunkId": "more-slowly", "createdAt": "2026-12-21T14:56:37.551Z", "id": "5229e460-1a1a-4e85-abc7-25c8e1c42648", "native": "もっとゆっくり話してください", "nativeLang": "ja", "setId": "chunks-1", "target": "Please speak more slowly.", "targetLang": "en"}, {"chunkId": "recommendation-for", "createdAt": "2026-12-21T14:56:37.551Z", "id": "3ae93395-df5f-4e68-b9e9-2183ab7714e7", "native": "スキースクールのおすすめはありますか", "nativeLang": "ja", "setId": "chunks-1", "target": "Do you have a recommendation for a ski school?", "targetLang": "en"}, {"chunkId": "recommendation-for", "createdAt": "2026-12-21T14:56:37.551Z", "id": "1fe7fa58-aba9-4b6b-8ef0-14b1fcbda4fc", "native": "ランチのおすすめはありますか", "nativeLang": "ja", "setId": "chunks-1", "target": "Do you have a recommendation for lunch?", "targetLang": "en"}, {"chunkId": "first-time", "createdAt": "2026-12-21T14:56:37.551Z", "id": "0996ef41-2748-4fda-b94c-a47b7f247618", "native": "ここに来るのは初めてです", "nativeLang": "ja", "setId": "chunks-1", "target": "This is our first time here.", "targetLang": "en"}, {"chunkId": "first-time", "createdAt": "2026-12-21T14:56:37.551Z", "id": "a213192e-0948-46af-b7eb-39a3e5e1889d", "native": "スキーは初めてです", "nativeLang": "ja", "setId": "chunks-1", "target": "This is our first time skiing.", "targetLang": "en"}, {"chunkId": "takes-about", "createdAt": "2026-12-21T14:56:37.551Z", "id": "4047343d-f12a-4c5e-95bd-3204a123c321", "native": "電車で約20分かかります", "nativeLang": "ja", "setId": "chunks-1", "target": "It takes about 20 minutes by train.", "targetLang": "en"}, {"chunkId": "takes-about", "createdAt": "2026-12-21T14:56:37.551Z", "id": "57fe4cbd-0fc6-445f-bec3-e0a732220079", "native": "駅まで約10分かかります", "nativeLang": "ja", "setId": "chunks-1", "target": "It takes about 10 minutes to get to the station.", "targetLang": "en"}, {"chunkId": "feel-like", "createdAt": "2026-12-21T14:56:37.551Z", "id": "1bc59f77-84c8-49c4-a3fe-dab3d482e650", "native": "今日は早く寝たい気分です", "nativeLang": "ja", "setId": "chunks-1", "target": "I feel like going to bed early today.", "targetLang": "en"}, {"chunkId": "feel-like", "createdAt": "2026-12-21T14:56:37.551Z", "id": "29463630-5bf4-469d-9a39-1828b5026bb1", "native": "ビールが飲みたい気分です", "nativeLang": "ja", "setId": "chunks-1", "target": "I feel like having a beer.", "targetLang": "en"}, …]
+
+      895 |     expect(await version(db)).toBe(10);
+      896 |     const after = await fullRows(db);
+    > 897 |     expect(after).toHaveLength(before.length + 10);
+          |                   ^
+      898 |     expect(after.slice(0, before.length)).toEqual(before);
+      899 |     expect(after.slice(before.length).every((r) => r.setId === 'feeling-unwell')).toBe(true);
+      900 |     await expectHealthSetIn(db);
+
+      at Object.toHaveLength (src/storage/database.test.ts:897:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+(node:53185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/App.test.tsx
+  ● the sets of spec 096 › an existing device upgraded from version 9 shows 体調が悪いとき after the eight, off, with its size and tag
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 10
+    Received: 0
+
+      7315 |     expect(await setCount(db, 'feeling-unwell')).toBe(0);
+      7316 |     await require('./storage/phraseSets').prepareDatabase(db);
+    > 7317 |     expect(await setCount(db, 'feeling-unwell')).toBe(10);
+           |                                                  ^
+      7318 |     const spy = jest
+      7319 |       .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+      7320 |       .mockImplementationOnce(async () => db);
+
+      at toBe (src/App.test.tsx:7317:50)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 272 skipped, 274 total
+Snapshots:   0 total
+Time:        1.531 s, estimated 5 s
+Ran all test suites matching src/storage/database.test.ts|src/App.test.tsx with tests matching "version 9 to 10 adds|upgraded from version 9".
