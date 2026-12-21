@@ -1109,7 +1109,7 @@ test('buttons of the top, registration and paste screens', async () => {
   for (const button of screen.getAllByRole('button', { name: '外す' })) {
     const style = styleOf(button);
     expect(style.backgroundColor).toBe(palette.card);
-    expect(style.borderColor).toBe(palette.line);
+    expect(style.borderColor).toBe(palette.text);
     expect(style.borderWidth).toBe(2);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
@@ -2276,7 +2276,7 @@ test('the look of the choices', async () => {
   for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     const style = styleOf(screen.getByTestId(`delay-${ms}`));
     expect(style.backgroundColor).toBe(palette.card);
-    expect(style.borderColor).toBe(palette.line);
+    expect(style.borderColor).toBe(palette.text);
     expect(style.borderWidth).toBe(2);
     expect(styleOf(screen.getByText(label)).color).toBe(palette.textSoft);
   }
@@ -2444,7 +2444,7 @@ describe('the phrase sets screen', () => {
     if (on) {
       expect(style).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
     } else {
-      expect(style).toMatchObject({ backgroundColor: palette.card, borderWidth: 2, borderColor: palette.line });
+      expect(style).toMatchObject({ backgroundColor: palette.card, borderWidth: 2, borderColor: palette.text });
     }
   };
   const chipText = (chip: Parameters<typeof within>[0], text: string) => styleOf(within(chip).getByText(text));
@@ -3241,7 +3241,7 @@ describe('the phrase sets screen', () => {
       expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
     } else {
-      expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.line });
+      expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.text });
       expect(styleOf(chip).backgroundColor).toBe(palette.card);
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.textSoft });
     }
@@ -3307,7 +3307,7 @@ describe('the phrase sets screen', () => {
     expectField('new-tag-input');
     const add = screen.getByTestId('new-tag-add');
     expect(add.props.accessibilityRole).toBe('button');
-    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.line });
+    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
     expect(styleOf(within(add).getByText('新しいタグ'))).toMatchObject({ color: palette.textSoft });
     expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true }).props.width).toBe(16);
     expect(propsUnder('new-tag-add').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
@@ -4442,7 +4442,7 @@ test("the look of today's card", async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('today-card');
-  expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.line });
+  expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text });
   expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
   expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
   expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
@@ -4745,7 +4745,7 @@ test('the look of the entry', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('challenge-entry');
-  expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.sticker4, borderColor: palette.line });
+  expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.sticker4, borderColor: palette.text });
   expect(Number(styleOf(challengeEntry()).minHeight)).toBeGreaterThanOrEqual(44);
   expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
   expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
@@ -4872,7 +4872,7 @@ test('the look of the scenes', async () => {
   for (const [id, colour] of Object.entries(colours)) {
     const chip = screen.getByTestId(`scene-${id}`);
     expect(chip.props.accessibilityRole).toBe('button');
-    expect(styleOf(chip)).toMatchObject({ backgroundColor: colour, borderColor: palette.line });
+    expect(styleOf(chip)).toMatchObject({ backgroundColor: colour, borderColor: palette.text });
     // 38 high, with a hit slop of 3 above and below, so the place to press stays 44.
     expect(Number(styleOf(chip).minHeight) + Number((chip.props.hitSlop as { top: number }).top) * 2).toBeGreaterThanOrEqual(44);
     expect(styleOf(chip).borderStyle).not.toBe('dashed');
@@ -5402,7 +5402,7 @@ describe('the footer and the calendar', () => {
       expect(tab.props.accessibilityState).toMatchObject({ selected: on });
       const pill = styleOf(screen.getByTestId(`${t.id}-pill`));
       expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: 15 });
-      if (on) expect(pill).toMatchObject({ backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.line });
+      if (on) expect(pill).toMatchObject({ backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.text });
       else {
         expect([undefined, 'transparent']).toContain(pill.backgroundColor);
         expect(pill.borderWidth ?? 0).toBe(0);
@@ -5658,7 +5658,7 @@ describe('the footer and the calendar', () => {
     const meeting = styleOf(screen.getByTestId('scene-meeting'));
     expect(styleOf(chip)).toMatchObject({
       backgroundColor: palette.card,
-      borderColor: palette.line,
+      borderColor: palette.text,
       borderWidth: meeting.borderWidth,
       borderRadius: meeting.borderRadius,
       minHeight: meeting.minHeight,
@@ -6348,7 +6348,7 @@ describe('the leaf criteria and the rules sheet', () => {
       borderRadius: 14,
       backgroundColor: palette.card,
       borderWidth: 2,
-      borderColor: palette.line,
+      borderColor: palette.text,
     });
     expect(styleOf(screen.getByTestId('leaf-rules-mark')).borderBottomWidth).toBeUndefined();
     expect(styleOf(screen.getByText('？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
@@ -6574,7 +6574,7 @@ describe('what 練習する practises', () => {
     for (const id of ids) await addPhraseRow(db, id);
   };
 
-  test('the order line follows the selection of 練習する', async () => {
+  test('練習する gives the groups in order: new, missed, one try, due, then not due yet', async () => {
     stubAppState();
     const { db, spy } = await sharedDatabase();
     // Ids are not in the order they come in; the groups decide.
@@ -6683,7 +6683,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
       height: 36,
       borderRadius: 18,
       borderWidth: 2,
-      borderColor: palette.line,
+      borderColor: palette.text,
       backgroundColor: palette.card,
     });
     const mark = within(screen.getByTestId('challenge-entry-mark')).getByTestId('icon-play', { includeHiddenElements: true });
@@ -6939,6 +6939,7 @@ describe('home is simpler', () => {
     expectButton(`${PRACTICE_SIZE}問 練習する`, 'primary');
     const order = treeOrder();
     const from = order.indexOf('#home-bottom');
+    expect(order.indexOf('#icon-play', from)).toBeGreaterThanOrEqual(0);
     expect(order.indexOf('#icon-play', from)).toBeLessThan(order.indexOf('10問', from));
     expect(order.indexOf('10問', from)).toBeLessThan(order.indexOf('練習する', from));
     for (const text of ['10問', '練習する']) {
@@ -6956,7 +6957,7 @@ describe('home is simpler', () => {
     await screen.findByText('練習する');
     expect(screen.getByText('3問')).toBeTruthy();
     const button = screen.getByRole('button', { name: '3問 練習する' });
-    expect(button.props.accessibilityState?.disabled).toBeFalsy();
+    expect(button).toBeEnabled();
     await fireEvent.press(button);
     const shown: unknown[] = [];
     for (let i = 0; i < 3; i++) {

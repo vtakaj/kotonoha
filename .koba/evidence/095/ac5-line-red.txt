@@ -1,0 +1,65 @@
+(node:40916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  console.error
+    An update to Animated(View) inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at node_modules/react-reconciler/cjs/react-reconciler.development.js:17864:19
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17863:9)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at dispatchReducerAction (node_modules/react-reconciler/cjs/react-reconciler.development.js:6963:13)
+      at Object.scheduleUpdate [as current] (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:128:20)
+      at AnimatedProps._callback (node_modules/react-native/src/private/animated/createAnimatedPropsHook.js:68:36)
+      at AnimatedProps._callback [as update] (node_modules/react-native/Libraries/Animated/nodes/AnimatedProps.js:238:10)
+      at update (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:31)
+          at Set.forEach (<anonymous>)
+      at forEach (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:66:10)
+      at AnimatedValue.flushValue [as _updateValue] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:310:7)
+      at TimingAnimation._updateValue [as _onUpdate] (node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:270:14)
+      at TimingAnimation._onUpdate [as onUpdate] (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:167:10)
+      at onUpdate (node_modules/react-native/Libraries/Animated/animations/TimingAnimation.js:142:67)
+      at Timeout.callback [as _onTimeout] (node_modules/@react-native/jest-preset/jest/setup.js:61:31)
+
+FAIL src/App.test.tsx (11.637 s)
+  ● one flat look on every screen › the phrase sets, a set, its sheet and the delete dialog, registering, pasting and editing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "View#set-switch-track-default",
+    -   true,
+    +   false,
+      ]
+
+      100 |     // A card or panel that is not tapped itself is white, flat or on the ground, unless it holds what is tapped and has the border of it.
+      101 |     if (!n.role && hasFace(s) && Number(s.borderRadius ?? 0) >= 14 && !shownFaces.includes(s.backgroundColor as string)) {
+    > 102 |       expect([label, isTappable(s) && aroundRole(n)]).toEqual([label, true]);
+          |                                                       ^
+      103 |     }
+      104 |   });
+      105 |
+
+      at toEqual (src/lookHelpers.testutil.ts:102:55)
+          at Array.forEach (<anonymous>)
+      at forEach (src/lookHelpers.testutil.ts:81:7)
+      at Object.<anonymous> (src/App.test.tsx:7101:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 230 passed, 231 total
+Snapshots:   0 total
+Time:        11.703 s
+Ran all test suites matching src/App.test.tsx.

@@ -18,9 +18,9 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '3組を読み取りました'
 - takeScreenshot: 013-preview
 - tapOn: '3組を登録'
-- assertVisible: '練習する'
+- assertVisible: '[0-9]+問.*練習する'
 # The first phrase is registered first, so practice starts with it.
-- tapOn: '練習する'
+- tapOn: '[0-9]+問.*練習する'
 # Taken at once: the answer appears by itself after the default delay of 2 seconds. If it is already there, this shows the answer.
 - takeScreenshot: 013-ask
 - extendedWaitUntil:
@@ -35,7 +35,7 @@ appId: com.vtakaj.kotonoha
     id: 'leaf-pale'
 - takeScreenshot: 013-home
 # All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
-- tapOn: '練習する'
+- tapOn: '[0-9]+問.*練習する'
 - extendedWaitUntil:
     visible: '聞く'
     timeout: 15000
