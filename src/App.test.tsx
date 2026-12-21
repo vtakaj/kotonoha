@@ -4546,7 +4546,8 @@ test("the row sits under today's card", async () => {
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
   expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);
-  expect(contents.indexOf('scene-row')).toBe(contents.indexOf('challenge-entry') + 1);
+  expect(contents.indexOf('continue-entry')).toBe(contents.indexOf('challenge-entry') + 1);
+  expect(contents.indexOf('scene-row')).toBe(contents.indexOf('continue-entry') + 1);
   expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('scene-row') + 1);
   await screen.unmount();
 
@@ -4657,7 +4658,8 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
   let children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('today-card') + 1);
-  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
   expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
 
   await fireEvent.press(entry);
@@ -4680,7 +4682,8 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
   children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('last-said') + 1);
-  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
   expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
   spy.mockRestore();
   second.spy.mockRestore();
@@ -4779,7 +4782,8 @@ test('home has the scenes', async () => {
   expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える', '雑談で', '旅行で']);
   expect(chips.map((c) => c.count)).toEqual(['7', '11', '6', '4', '4']);
   const children = dashboardChildren();
-  expect(children.indexOf('scene-row')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+  expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
   expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
   spy.mockRestore();
 });
@@ -7402,5 +7406,170 @@ describe('the id of the 練習する button (spec 097)', () => {
     await screen.findByTestId('dashboard');
     expect(screen.getByText('はじめて／言えず')).toBeTruthy();
     expect(screen.queryByTestId('practise-button')).toBeNull();
+  });
+});
+
+// ---- Spec 099: 続きを言う ----
+
+describe('続きを言う', () => {
+  const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
+  const JAPANESE = /[぀-ヿ㐀-鿿]/;
+  const FIXED = ['やめる', '自分の言葉で続けよう', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
+  const japaneseOutsideFixed = () =>
+    treeOrder().filter((t) => !t.startsWith('#') && JAPANESE.test(t) && !FIXED.includes(t) && !/^残り \d+$/.test(t) && !/^\d+ \/ \d+ 言えた$/.test(t));
+  const chunkOfExamples = (examples: unknown[]) => {
+    const chunk = CHUNK_SET.chunks.find((c) => JSON.stringify(c.phrases.map((p) => p.target)) === JSON.stringify(examples));
+    expect(chunk).toBeDefined();
+    return chunk!;
+  };
+  const shownExamples = () => screen.getAllByTestId('continue-example').map((n) => n.props.children);
+  const entry = () => screen.getByTestId('continue-entry');
+
+  test('home has one card 続きを言う, right under 3秒で言える？, that opens ten English openings', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('continue-entry');
+    expect(screen.getAllByTestId('continue-entry')).toHaveLength(1);
+    const button = screen.getByRole('button', { name: '続きを言う' });
+    expect(button).toBe(entry());
+    expect(within(button).getByText('続きを言う')).toBeTruthy();
+    expect(within(button).getByText('英語の出だしから、自分の言葉で')).toBeTruthy();
+    const children = dashboardChildren();
+    expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+    expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+
+    await fireEvent.press(button);
+    expect(await screen.findByText('残り 10')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Hitokotome' })).toBeNull();
+    expect(japaneseOutsideFixed()).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: '例を見る' }));
+    const chunk = chunkOfExamples(shownExamples());
+    expect(screen.getByTestId('continue-opening').props.children).toBe(firstOf(chunk.pattern));
+    expect(japaneseOutsideFixed()).toEqual([]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+    await screen.findByTestId('continue-entry');
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+    expect(screen.queryByText('残り 10')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a whole round: ten questions from ten chunks, the count of 言えた at the end, back to home, and nothing saved', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('continue-entry');
+    const figures = async () => {
+      const leaves = textsIn('dash-leaves');
+      await openCalendar();
+      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+      await openHome();
+      return seen;
+    };
+    const before = await figures();
+    expect(await attemptCount(db)).toBe(0);
+
+    await fireEvent.press(entry());
+    await screen.findByText('残り 10');
+    const chunks: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      expect(screen.getByText(`残り ${10 - i}`)).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: '例を見る' }));
+      chunks.push(chunkOfExamples(shownExamples()).id);
+      await fireEvent.press(screen.getByRole('button', { name: i < 7 ? '言えた' : '言えなかった' }));
+    }
+    expect(new Set(chunks).size).toBe(10);
+    expect(chunks).not.toContain('turned-out-to-be');
+    expect(screen.getByTestId('continue-score').props.children).toBe('7 / 10 言えた');
+    await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
+    await screen.findByTestId('continue-entry');
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(await attemptCount(db)).toBe(0);
+    expect(await figures()).toEqual(before);
+    expect(screen.queryByTestId('last-said')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the back button closes it and brings home back', async () => {
+    let handlers: (() => boolean | null | undefined)[] = [];
+    const backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return { remove: () => (handlers = handlers.filter((x) => x !== h)) };
+    }) as never);
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('continue-entry');
+    await fireEvent.press(entry());
+    await screen.findByTestId('continue-card');
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    expect(handled).toBe(true);
+    expect(screen.queryByTestId('continue-card')).toBeNull();
+    expect(screen.getByTestId('continue-entry')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(await attemptCount(db)).toBe(0);
+    backSpy.mockRestore();
+    spy.mockRestore();
+  });
+
+  test('no 続きを言う without the chunk set', async () => {
+    stubAppState();
+    const { spy } = await sharedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('continue-entry')).toBeNull();
+    expect(screen.queryByText('続きを言う')).toBeNull();
+    await screen.unmount();
+
+    const second = await bothSetsDatabase();
+    await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('continue-entry')).toBeNull();
+    expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+    spy.mockRestore();
+    second.spy.mockRestore();
+  });
+
+  test('the look of the card: the shape of 3秒で言える？ in its own colour, ending in a ▶ mark, and one flat look', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('continue-entry');
+    expect(styleOf(entry())).toEqual({ ...styleOf(screen.getByTestId('challenge-entry')), backgroundColor: palette.sticker5 });
+    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: 24 });
+    expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
+    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
+    expect(styleOf(screen.getByText('英語の出だしから、自分の言葉で'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+
+    const node = entry() as unknown as Instance;
+    const last = node.children[node.children.length - 1] as Instance;
+    expect(last.props.testID).toBe('continue-entry-mark');
+    expect(styleOf(last as never)).toEqual(styleOf(screen.getByTestId('challenge-entry-mark')));
+    expect(within(screen.getByTestId('continue-entry-mark')).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(16);
+    expect(within(entry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
+    expectEveryTextThemed();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+
+    await fireEvent.press(entry());
+    await screen.findByTestId('continue-card');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    spy.mockRestore();
   });
 });

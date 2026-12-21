@@ -1,6 +1,7 @@
 import { isDue, leafState, type LeafState } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import type { Attempt, Phrase } from './storage/types';
+import { firstOf } from './todayPattern';
 
 export const PRACTICE_SIZE = 10;
 
@@ -98,4 +99,22 @@ export function selectChallenge(
     if (out.length === CHALLENGE_SIZE) break;
   }
   return out;
+}
+
+export const CONTINUE_SIZE = 10;
+
+export type ContinueItem = { chunkId: string; opening: string; examples: string[] };
+
+// The questions of 続きを言う (spec 099): one per chunk that has a phrase on, in a random order. A pattern that starts with
+// ~ has no English to start from, so it is left out.
+export function selectContinue(entries: { chunkId: string; phrase: Phrase }[], random: () => number = Math.random): ContinueItem[] {
+  const on = new Set(entries.map((e) => e.chunkId));
+  const items = CHUNK_SET.chunks
+    .filter((c) => on.has(c.id) && !c.pattern.trim().startsWith('~'))
+    .map((c) => ({ chunkId: c.id, opening: firstOf(c.pattern), examples: c.phrases.map((p) => p.target) }));
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items.slice(0, CONTINUE_SIZE);
 }

@@ -1,0 +1,1 @@
+{ "spec": "099", "verdict": "pass", "head": "26c29de637957c84040c16763fb2e4628643b15b", "at": "2026-12-21T15:19:18Z", "follow_ups": ["AC-14 test \"続きを言う › no 続きを言う without the chunk set\" in `src/App.test.tsx` uses an empty database for \"only own phrases\". It should add at least one own phrase before asserting that `continue-entry` is missing."] }

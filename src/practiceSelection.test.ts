@@ -378,3 +378,75 @@ test('the もうちょい phrases', () => {
   expect(selectAlmost(phrases.filter((p) => !p.id.startsWith('t')), attempts)).toEqual([]);
   expect(selectAlmost([], [])).toEqual([]);
 });
+
+// ---- Spec 099: the questions of 続きを言う ----
+
+describe('the questions of 続きを言う', () => {
+  const { selectContinue, CONTINUE_SIZE } = require('./practiceSelection') as typeof import('./practiceSelection');
+  const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
+  const allEntries = () => CHUNK_SET.chunks.map((c, i) => ({ chunkId: c.id, phrase: phrase(`k${i}`, registered(i)) }));
+  const chunkOf = (id: string) => CHUNK_SET.chunks.find((c) => c.id === id)!;
+  // A small deterministic generator, so that a test can give the same numbers twice.
+  const seeded = (seed: number) => {
+    let s = seed;
+    return () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+  };
+
+  test('ten chunks of those on, each once, with the first words of the chunk and its two sentences as they are', () => {
+    expect(CONTINUE_SIZE).toBe(10);
+    const items = selectContinue(allEntries(), seeded(1));
+    expect(items).toHaveLength(10);
+    expect(new Set(items.map((i) => i.chunkId)).size).toBe(10);
+    for (const item of items) {
+      const chunk = chunkOf(item.chunkId);
+      expect(item.opening).toBe(firstOf(chunk.pattern));
+      expect(item.examples).toEqual(chunk.phrases.map((p) => p.target));
+      expect(item.examples).toHaveLength(2);
+    }
+    const one = selectContinue(allEntries().filter((e) => e.chunkId === 'about-to'), seeded(1));
+    expect(one).toEqual([
+      { chunkId: 'about-to', opening: "I'm about to...", examples: ["I'm about to make a call.", "I'm about to join a meeting."] },
+    ]);
+  });
+
+  test('a pattern that starts with ~ is left out, as it has no English to start from', () => {
+    const starting = CHUNK_SET.chunks.filter((c) => c.pattern.trim().startsWith('~')).map((c) => c.id);
+    expect(starting).toEqual(['turned-out-to-be']);
+    // Over many orders, and with only the chunks that are left, it is never given.
+    for (let seed = 1; seed <= 30; seed++) {
+      expect(selectContinue(allEntries(), seeded(seed)).map((i) => i.chunkId)).not.toContain('turned-out-to-be');
+    }
+    const rest = allEntries().filter((e) => e.chunkId !== 'turned-out-to-be');
+    expect(selectContinue(allEntries().filter((e) => e.chunkId === 'turned-out-to-be'), seeded(1))).toEqual([]);
+    expect(selectContinue(rest, seeded(1)).every((i) => !i.opening.startsWith('~'))).toBe(true);
+  });
+
+  test('only chunks with a phrase on; fewer than ten gives fewer; none gives none', () => {
+    const [a, b, c] = CHUNK_SET.chunks;
+    const three = [a, b, c].map((chunk, i) => ({ chunkId: chunk.id, phrase: phrase(`t${i}`, registered(i)) }));
+    const duplicated = [...three, { chunkId: a.id, phrase: phrase('again', registered(9)) }, { chunkId: 'unknown-id', phrase: phrase('x', registered(8)) }];
+    const items = selectContinue(duplicated, seeded(2));
+    expect(items.map((i) => i.chunkId).sort()).toEqual([a.id, b.id, c.id].sort());
+    expect(selectContinue([], seeded(2))).toEqual([]);
+    expect(selectContinue([{ chunkId: 'unknown-id', phrase: phrase('x', registered(0)) }], seeded(2))).toEqual([]);
+  });
+
+  test('the order is random: it follows the random numbers it is given', () => {
+    const ids = (random: () => number) => selectContinue(allEntries(), random).map((i) => i.chunkId);
+    expect(ids(seeded(7))).toEqual(ids(seeded(7)));
+    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => ids(seeded(seed)).join(',')));
+    expect(orders.size).toBeGreaterThan(1);
+    expect(ids(() => 0)).not.toEqual(ids(() => 0.999999));
+    const random = jest.fn(() => 0.5);
+    selectContinue(allEntries(), random);
+    expect(random).toHaveBeenCalled();
+    // Without a random function Math.random is used.
+    const spy = jest.spyOn(Math, 'random');
+    selectContinue(allEntries());
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});

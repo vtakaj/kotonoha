@@ -1,0 +1,27 @@
+{
+  "spec": "099",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T15:19:58.777Z",
+  "duration_ms": 16406,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/099-continue-it",
+  "head": "a6f1a69216c24c28ae964cd60214373a9b1249ca",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

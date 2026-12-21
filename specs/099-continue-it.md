@@ -1,7 +1,7 @@
 ---
 id: 099
 title: 続きを言う - an English opening only, continued aloud in the learner's own words, with two examples on request
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/099-continue-it.md
 irreversible: []
 issues: [349]
