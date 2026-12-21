@@ -1,0 +1,33 @@
+{
+  "spec": "093",
+  "branch": "koba/093-flat-2d",
+  "at": "2026-12-21T13:31:41.834Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone",
+    "on home (今日のひとこと目, 3秒で言える？, the scene chips, 復習する, ？, 練習する)",
+    "the calendar",
+    "practice (the answer card, 聞く, 言えた and 言えなかった, the pattern card)",
+    "the 3-second challenge",
+    "the phrase sets (cards, tag chips, the sheet, the delete dialog)",
+    "the contents of a set",
+    "the paste preview and the settings",
+    "that what can be tapped reads as tappable by its colour and black border without the thick bottom edge",
+    "that the white or light grey cards read as only shown",
+    "that the screens do not look heavy",
+    "that 言えた and 言えなかった look like one pair",
+    "and that home still fits on one screen down to the bar of the leaves panel"
+  ],
+  "via": "pull request"
+}
