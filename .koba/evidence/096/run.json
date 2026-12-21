@@ -1,22 +1,22 @@
 {
   "spec": "096",
   "exit_code": 0,
-  "wall_ms": 398073,
+  "wall_ms": 243255,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "duration_api_ms": 302857,
+  "duration_api_ms": 169361,
   "stop_reason": "end_turn",
-  "session_id": "9eb142f1-2415-4de6-8095-c049fed566ba",
-  "total_cost_usd": 1.8872672000000006,
+  "session_id": "8343cce7-2bb9-4edb-a01f-662134cf8f3c",
+  "total_cost_usd": 1.5237403999999999,
   "usage": {
-    "input_tokens": 26,
-    "cache_creation_input_tokens": 38486,
-    "cache_read_input_tokens": 597172,
-    "output_tokens": 6742,
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 47450,
+    "cache_read_input_tokens": 735356,
+    "output_tokens": 7644,
     "output_tokens_details": {
-      "thinking_tokens": 70
+      "thinking_tokens": 608
     },
     "server_tool_use": {
       "web_search_requests": 0,
@@ -24,7 +24,7 @@
     },
     "service_tier": "standard",
     "cache_creation": {
-      "ephemeral_1h_input_tokens": 38486,
+      "ephemeral_1h_input_tokens": 47450,
       "ephemeral_5m_input_tokens": 0
     },
     "inference_geo": "global",
@@ -34,35 +34,50 @@
   },
   "modelUsage": {
     "claude-opus-5-5": {
-      "inputTokens": 46,
-      "outputTokens": 14211,
-      "cacheReadInputTokens": 907244,
-      "cacheCreationInputTokens": 91497,
+      "inputTokens": 60,
+      "outputTokens": 17118,
+      "cacheReadInputTokens": 1375372,
+      "cacheCreationInputTokens": 110808,
       "webSearchRequests": 0,
-      "costUSD": 1.0387958000000004,
+      "costUSD": 1.3140643999999997,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 1950,
+      "thinkingTokens": 3299,
       "canonicalModel": "claude-opus-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     },
     "claude-sonnet-5-5": {
-      "inputTokens": 50,
-      "outputTokens": 31627,
-      "cacheReadInputTokens": 2125189,
-      "cacheCreationInputTokens": 127833,
+      "inputTokens": 18,
+      "outputTokens": 2471,
+      "cacheReadInputTokens": 413900,
+      "cacheCreationInputTokens": 57416,
       "webSearchRequests": 0,
-      "costUSD": 0.8484714,
+      "costUSD": 0.209676,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 2577,
+      "thinkingTokens": 378,
       "canonicalModel": "claude-sonnet-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     }
   },
-  "permission_denials": [],
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Xrr8gao8GXgSj2nnUpdgiY",
+      "tool_input": {
+        "command": "cd ~/projects/kotonoha.koba/096 && koba-verify 096"
+      }
+    },
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_017iogJCtSdZmfrVtzmZuLoE",
+      "tool_input": {
+        "command": "koba-verify --help 2>&1 | head -20; pwd"
+      }
+    }
+  ],
   "terminal_reason": "completed",
   "fast_mode_state": "off",
   "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -95,30 +110,30 @@
   },
   "safety_stops": 0,
   "is_error": false,
-  "num_turns": 15,
+  "num_turns": 19,
   "subtype": "success",
   "api_error_status": null,
-  "ttft_ms": 1528,
+  "ttft_ms": 1187,
   "type": "result",
-  "duration_ms": 395368,
-  "uuid": "9abb93da-a900-4eae-b4f1-a7fbbb2278a6",
-  "ttft_stream_ms": 815,
-  "time_to_request_ms": 58,
+  "duration_ms": 240665,
+  "uuid": "a09aeaa0-e362-458c-b436-178ad3da1e53",
+  "ttft_stream_ms": 879,
+  "time_to_request_ms": 72,
   "time_to_request_phases_ms": {
-    "other": 9,
+    "other": 11,
     "system_prompt": 9,
     "resume_other": 0,
     "process_user_input": 1,
-    "input_command": 12,
+    "input_command": 14,
     "input_hooks": 0,
-    "transcript_persist": 9,
+    "transcript_persist": 19,
     "tool_pool_refresh": 2,
     "init_message": 2,
-    "engine_pickup": 0,
+    "engine_pickup": 1,
     "message_prep": 0,
-    "model_config_wait": 2,
-    "autocompact": 0,
-    "query_setup": 1,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
     "model_gates": 0,
     "tool_schema_build": 6,
     "message_normalization": 1,
@@ -127,10 +142,10 @@
   },
   "turn_start_resume_kind": "none",
   "process_turn_index": 0,
-  "time_to_request_loop_lag_ms": 8,
-  "time_to_request_cpu_ms": 85,
-  "time_to_request_major_faults": 0,
-  "first_content_frame_ms": 815,
+  "time_to_request_loop_lag_ms": 22,
+  "time_to_request_cpu_ms": 88,
+  "time_to_request_major_faults": 210,
+  "first_content_frame_ms": 880,
   "queued_turn_count": 0,
   "result_index": 0
 }
