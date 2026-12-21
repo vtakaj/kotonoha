@@ -1,0 +1,1111 @@
+diff --git a/app.json b/app.json
+index 4e05b76..be05b92 100644
+--- a/app.json
++++ b/app.json
+@@ -7,15 +7,6 @@
+     "icon": "./assets/icon.png",
+     "userInterfaceStyle": "light",
+     "plugins": [
+-      [
+-        "expo-font",
+-        {
+-          "fonts": [
+-            "./node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf",
+-            "./node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf"
+-          ]
+-        }
+-      ],
+       [
+         "expo-splash-screen",
+         {
+diff --git a/design/kit.css b/design/kit.css
+index be13953..c2d1070 100644
+--- a/design/kit.css
++++ b/design/kit.css
+@@ -1,6 +1,4 @@
+ /* The palette and type of src/theme.ts, src/textStyles.ts and src/ui.tsx, for the mocks. Sizes are in points (1 px = 1 pt). */
+-@font-face { font-family: 'Rounded'; font-weight: 500; src: url('../node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf'); }
+-@font-face { font-family: 'Rounded'; font-weight: 800; src: url('../node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf'); }
+ 
+ :root {
+   --ground: #F3F5F9; --card: #FFFFFF; --raised: #FFFFFF; --raisedEdge: #1D1B2E; --line: #1D1B2E;
+@@ -10,24 +8,24 @@
+   --pattern: #4B22B0;
+ }
+ * { box-sizing: border-box; margin: 0; }
+-body { font-family: 'Rounded', sans-serif; font-weight: 500; color: var(--text); background: #DADDE5; padding: 32px; }
++body { font-family: -apple-system, 'Hiragino Sans', system-ui, sans-serif; font-weight: 400; color: var(--text); background: #DADDE5; padding: 32px; }
+ .board { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
+-.frame-title { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
++.frame-title { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+ .frame-note { font-size: 13px; color: var(--textSoft); margin-top: 8px; width: 390px; line-height: 1.5; }
+ 
+ /* One screen: an iPhone of 390 x 844 points. paddingTop 80 and paddingHorizontal 24, as the container of App.tsx. */
+ .phone { width: 390px; height: 844px; background: var(--ground); border-radius: 44px; overflow: hidden; position: relative;
+   padding: 80px 24px 0; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+-.statusbar { position: absolute; top: 18px; left: 40px; right: 34px; display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
++.statusbar { position: absolute; top: 18px; left: 40px; right: 34px; display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; }
+ 
+-.heavy { font-weight: 800; color: var(--text); }
++.heavy { font-weight: 700; color: var(--text); }
+ .soft { color: var(--textSoft); }
+ .row { display: flex; gap: 12px; }
+ 
+ /* Buttons of src/ui.tsx */
+-.btn { min-height: 56px; padding: 0 12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 800; color: var(--text); }
++.btn { min-height: 56px; padding: 0 12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 700; color: var(--text); }
+ .btn.primary { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 6px; }
+ .btn.secondary { background: var(--raised); border: 3px solid var(--raisedEdge); border-bottom-width: 6px; }
+-.btn.outline { min-height: 44px; background: transparent; border: 2px solid var(--line); font-weight: 500; font-size: 16px; color: var(--textSoft); }
++.btn.outline { min-height: 44px; background: transparent; border: 2px solid var(--line); font-weight: 400; font-size: 16px; color: var(--textSoft); }
+ .btn.disabled { opacity: .35; }
+ .btn > span[data-icon] { display: flex; }
+diff --git a/package-lock.json b/package-lock.json
+index cbf2427..451769a 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,7 +8,6 @@
+       "name": "kotonoha",
+       "version": "0.0.0",
+       "dependencies": {
+-        "@expo-google-fonts/m-plus-rounded-1c": "^0.4.4",
+         "expo": "~58.1.1",
+         "expo-font": "~58.0.12",
+         "expo-speech": "~58.0.4",
+@@ -1395,12 +1394,6 @@
+         "node": ">=18"
+       }
+     },
+-    "node_modules/@expo-google-fonts/m-plus-rounded-1c": {
+-      "version": "0.4.4",
+-      "resolved": "https://registry.npmjs.org/@expo-google-fonts/m-plus-rounded-1c/-/m-plus-rounded-1c-0.4.4.tgz",
+-      "integrity": "sha512-qGl+hIQLzVL73svgaTktKN8AyQYjYxBG3W2axoxhpVo/KmcICrnVlgFGfuc0r3flQ4KJlnv1UKzmYoRV7sPRpA==",
+-      "license": "MIT AND OFL-1.1"
+-    },
+     "node_modules/@expo/code-signing-certificates": {
+       "version": "0.0.7",
+       "resolved": "https://registry.npmjs.org/@expo/code-signing-certificates/-/code-signing-certificates-0.0.7.tgz",
+diff --git a/package.json b/package.json
+index 79635a6..f62bd4e 100644
+--- a/package.json
++++ b/package.json
+@@ -14,7 +14,6 @@
+     "verify": "bash .koba/verify.sh"
+   },
+   "dependencies": {
+-    "@expo-google-fonts/m-plus-rounded-1c": "^0.4.4",
+     "expo": "~58.1.1",
+     "expo-font": "~58.0.12",
+     "expo-speech": "~58.0.4",
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 79f2a14..e158034 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1444,7 +1444,7 @@ test('the times said, as a number', async () => {
+   expect(count.props.children).toBe('3回');
+   expect(count.props.accessibilityLabel).toBe('言えた回数 3');
+   const style = styleOf(count);
+-  expect(style.fontFamily).toBe(fonts.body);
++  expect(style.fontWeight).toBe(fonts.body.fontWeight);
+   expect(style.color).toBe(palette.textSoft);
+   expect(style.fontSize).toBe(14);
+   const ids = orderUnder(sideOf(0) as unknown as Instance).filter((x) => x.startsWith('#icon-'));
+@@ -2073,9 +2073,9 @@ test('the settings screen', async () => {
+   expect(within(back).getByTestId('icon-back', { includeHiddenElements: true }).props.width).toBe(24);
+   expect(propsUnder('icon-back').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.text) });
+   const title = screen.getByRole('header', { name: '設定' });
+-  expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20 });
++  expect(styleOf(title)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 20 });
+   expect(screen.getByText('答えが出るまでの時間')).toBeTruthy();
+-  expect(styleOf(screen.getByText('答えが出るまでの時間'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
++  expect(styleOf(screen.getByText('答えが出るまでの時間'))).toMatchObject({ ...fonts.heavy, fontSize: 16 });
+ 
+   const radios = screen.getAllByRole('radio');
+   expect(radios).toHaveLength(6);
+@@ -2272,7 +2272,7 @@ test('the look of the choices', async () => {
+   const chosen = styleOf(screen.getByTestId('delay-3000'));
+   expect(chosen.backgroundColor).toBe(palette.accent);
+   expect(chosen.borderColor).toBe(palette.text);
+-  expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, fontFamily: fonts.heavy });
++  expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, ...fonts.heavy });
+   for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
+     const style = styleOf(screen.getByTestId(`delay-${ms}`));
+     expect(style.backgroundColor).toBe(palette.card);
+@@ -2463,7 +2463,7 @@ describe('the phrase sets screen', () => {
+     expect(all.props.accessibilityRole).toBe('button');
+     expect(all.props.accessibilityState).toMatchObject({ selected: true });
+     expectChip(all, true);
+-    expect(chipText(all, 'すべて')).toMatchObject({ fontFamily: fonts.heavy });
++    expect(chipText(all, 'すべて')).toMatchObject({ ...fonts.heavy });
+     for (const t of ['ビジネス', '会議', '日常']) {
+       const chip = screen.getByTestId(`tag-filter-${t}`);
+       expect(chip.props.accessibilityRole).toBe('button');
+@@ -2499,7 +2499,7 @@ describe('the phrase sets screen', () => {
+         type: 0,
+         payload: processColor(palette.leafTurning),
+       });
+-      expect(styleOf(within(card).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
++      expect(styleOf(within(card).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 18 });
+       expect(styleOf(within(card).getByText(size))).toMatchObject({ ...type.soft, fontSize: 14 });
+       expect(within(card).getByTestId(`set-tags-${id}`)).toBeTruthy();
+ 
+@@ -2938,7 +2938,7 @@ describe('the phrase sets screen', () => {
+ 
+     await fireEvent.press(screen.getByTestId('set-open-default'));
+     expect(screen.getByRole('header', { name: '会議のひとこと' })).toBeTruthy();
+-    expect(styleOf(screen.getByRole('header', { name: '会議のひとこと' }))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20 });
++    expect(styleOf(screen.getByRole('header', { name: '会議のひとこと' }))).toMatchObject({ ...fonts.heavy, fontSize: 20 });
+     expect(screen.getByTestId('set-tags-default')).toBeTruthy();
+     expect(screen.getByText('ビジネス')).toBeTruthy();
+     expect(screen.getByText('会議')).toBeTruthy();
+@@ -3221,7 +3221,7 @@ describe('the phrase sets screen', () => {
+     (await db.getAllAsync('SELECT id, name FROM phrase_sets ORDER BY rowid', [])) as { id: string; name: string }[];
+   const expectField = (testID: string) => {
+     expect(styleOf(screen.getByTestId(testID))).toMatchObject({
+-      fontFamily: fonts.body,
++      ...fonts.body,
+       fontSize: 16,
+       color: palette.text,
+       minHeight: 48,
+@@ -3239,11 +3239,11 @@ describe('the phrase sets screen', () => {
+     expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: 20, paddingHorizontal: 16 });
+     if (on) {
+       expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
+-      expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
++      expect(chipText(chip, tag)).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+     } else {
+       expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.text });
+       expect(styleOf(chip).backgroundColor).toBe(palette.card);
+-      expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.textSoft });
++      expect(chipText(chip, tag)).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.textSoft });
+     }
+   };
+   // The contents of a set of one's own, from the top screen.
+@@ -3287,7 +3287,7 @@ describe('the phrase sets screen', () => {
+     expect(s.borderTopWidth).toBeUndefined();
+     expect(s.borderTopColor).toBeUndefined();
+     expect(styleOf(screen.getByTestId('set-shade'))).toMatchObject({ backgroundColor: palette.text, opacity: 0.45, position: 'absolute' });
+-    expect(styleOf(inSheet().getByText('新しいフレーズ集'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
++    expect(styleOf(inSheet().getByText('新しいフレーズ集'))).toMatchObject({ ...fonts.heavy, fontSize: 18 });
+     expect(inSheet().queryByText('フレーズ集を直す')).toBeNull();
+     expect(styleOf(inSheet().getByText('名前'))).toMatchObject({ ...type.soft, fontSize: 14 });
+     expect(styleOf(inSheet().getByText('タグ'))).toMatchObject({ ...type.soft, fontSize: 14 });
+@@ -3554,7 +3554,7 @@ describe('the phrase sets screen', () => {
+     expect(screen.getAllByRole('button', { name: '直す' })).toHaveLength(3);
+ 
+     await fireEvent.press(edit);
+-    expect(styleOf(inSheet().getByText('フレーズ集を直す'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
++    expect(styleOf(inSheet().getByText('フレーズ集を直す'))).toMatchObject({ ...fonts.heavy, fontSize: 18 });
+     expect(inSheet().queryByText('新しいフレーズ集')).toBeNull();
+     expect(screen.getByTestId('set-name-input').props.value).toBe('旅行で使う');
+     expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常']);
+@@ -3566,7 +3566,7 @@ describe('the phrase sets screen', () => {
+     expect(styleOf(primary('保存'))).toMatchObject({ backgroundColor: palette.accent, flex: 1 });
+     const del = screen.getByTestId('set-delete');
+     expect(del.props.accessibilityRole).toBe('button');
+-    expect(styleOf(within(del).getByText('このフレーズ集を消す'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.accentEdge });
++    expect(styleOf(within(del).getByText('このフレーズ集を消す'))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.accentEdge });
+     const order = treeOrder();
+     expect(order.indexOf('保存')).toBeLessThan(order.indexOf('#set-delete'));
+ 
+@@ -3980,11 +3980,11 @@ test('the look of the dashboard', async () => {
+   for (const mark of marks) expect(Number(mark.props.width)).toBe(18);
+   for (const [name, count] of [['言えた', 'dash-said'], ['もうちょい', 'dash-almost'], ['まだ', 'dash-not-yet']] as const) {
+     const label = styleOf(leaves.getByText(name));
+-    expect(label).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, lineHeight: 17, color: palette.text });
++    expect(label).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 17, color: palette.text });
+     const column = leaves.getByText(name).parent!.parent!;
+     expect(styleOf(column)).toMatchObject({ flex: 1 });
+     expect(styleOf(leaves.getByText(name).parent!)).toMatchObject({ flexDirection: 'row', gap: 3 });
+-    expect(styleOf(leaves.getByTestId(count))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 22, lineHeight: 24, color: palette.text });
++    expect(styleOf(leaves.getByTestId(count))).toMatchObject({ ...fonts.heavy, fontSize: 22, lineHeight: 24, color: palette.text });
+     expect(column.parent && styleOf(column.parent)).toMatchObject({ flexDirection: 'row', gap: 6 });
+   }
+   expect(leaves.getByTestId('dash-said').props.children).toBe('3');
+@@ -4010,7 +4010,7 @@ test('the look of the dashboard', async () => {
+   const panelAt = ['#dash-today', '#dash-streak', '#dash-month', '#dash-gain-row', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
+   expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
+   expect(panelAt[0]).toBeGreaterThanOrEqual(0);
+-  expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
++  expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ ...fonts.heavy, fontSize: 14, color: palette.leafTurned });
+ 
+   // Today and the streak: flat like the other panels (spec 093).
+   for (const id of ['dash-today', 'dash-streak']) {
+@@ -4018,12 +4018,12 @@ test('the look of the dashboard', async () => {
+     expect(styleOf(screen.getByTestId(id)).borderWidth).toBeUndefined();
+   }
+   expect(styleOf(screen.getByTestId('dash-today').parent!)).toMatchObject({ flexDirection: 'row', gap: 12 });
+-  const soft14 = { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 };
++  const soft14 = { ...fonts.body, color: palette.textSoft, fontSize: 14 };
+   expect(styleOf(within(screen.getByTestId('dash-today')).getByText('今日'))).toMatchObject(soft14);
+   expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('続けて'))).toMatchObject(soft14);
+-  expect(styleOf(screen.getByText('回練習'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+-  expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('日'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+-  expect(styleOf(within(screen.getByTestId('dash-today')).getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30 });
++  expect(styleOf(screen.getByText('回練習'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
++  expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('日'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
++  expect(styleOf(within(screen.getByTestId('dash-today')).getByText('1'))).toMatchObject({ ...fonts.heavy, fontSize: 30 });
+   expect(styleOf(screen.getByText('言えた 1回'))).toMatchObject(soft14);
+   expect(styleOf(screen.getByText(/^いちばん長く/))).toMatchObject(soft14);
+ 
+@@ -4044,7 +4044,7 @@ test('the look of the dashboard', async () => {
+   expect(styleOf(blank.parent!.parent!)).toMatchObject({ gap: 5 });
+   expect(styleOf(blank.parent!)).toMatchObject({ flexDirection: 'row', gap: 5 });
+   for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
+-    expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
++    expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ ...fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
+   }
+ 
+   // June, after ＜: the days with tries are read there.
+@@ -4065,8 +4065,8 @@ test('the look of the dashboard', async () => {
+ 
+   // The patterns: 1 of 32 patterns said.
+   const patterns = within(screen.getByTestId('dash-patterns'));
+-  expect(styleOf(patterns.getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+-  expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
++  expect(styleOf(patterns.getByText('1'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
++  expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
+   expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, backgroundColor: palette.card, marginTop: 8 });
+   expect(styleOf(screen.getByTestId('dash-patterns-bar')).borderWidth).toBeUndefined();
+   expect(styleOf(screen.getByTestId('dash-patterns-fill'))).toMatchObject({ backgroundColor: palette.pattern, width: '3.125%' });
+@@ -4443,10 +4443,10 @@ test("the look of today's card", async () => {
+   await render(<App />);
+   await screen.findByTestId('today-card');
+   expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text });
+-  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
+-  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
+-  expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
+-  expect(styleOf(screen.getByTestId('today-date'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
++  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
++  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.heavy, fontSize: 16 });
++  expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ ...fonts.body, color: palette.textSoft });
++  expect(styleOf(screen.getByTestId('today-date'))).toMatchObject({ ...fonts.body, color: palette.textSoft });
+   // The head holds no leaf.
+   expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+   // Every text of the card takes a palette colour and the typeface.
+@@ -4462,7 +4462,7 @@ test("the look of today's card", async () => {
+   expect(texts).toHaveLength(6);
+   for (const t of texts) {
+     expect(Object.values(palette)).toContain(styleOf(t).color);
+-    expect([fonts.body, fonts.heavy]).toContain(styleOf(t).fontFamily);
++    expect([fonts.body.fontWeight, fonts.heavy.fontWeight]).toContain(styleOf(t).fontWeight);
+   }
+   expectEveryTextThemed();
+   spy.mockRestore();
+@@ -4597,9 +4597,9 @@ test('the look of the row', async () => {
+   await screen.findByTestId('last-said');
+   expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
+   expect(styleOf(lastSaidRow()).borderWidth).toBeUndefined();
+-  expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17 });
++  expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17 });
+   const target = screen.getByTestId('last-said-target');
+-  expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20, lineHeight: 26 });
++  expect(styleOf(target)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 20, lineHeight: 26 });
+   expect(target.props.numberOfLines).toBe(1);
+   expect(target.props.ellipsizeMode).toBe('tail');
+   // The row holds no leaf.
+@@ -4617,7 +4617,7 @@ test('the look of the row', async () => {
+   expect(texts).toHaveLength(2);
+   for (const t of texts) {
+     expect(Object.values(palette)).toContain(styleOf(t).color);
+-    expect([fonts.body, fonts.heavy]).toContain(styleOf(t).fontFamily);
++    expect([fonts.body.fontWeight, fonts.heavy.fontWeight]).toContain(styleOf(t).fontWeight);
+   }
+   // Nothing in the row is a button or can be pressed.
+   expect(within(lastSaidRow()).queryAllByRole('button', { includeHiddenElements: true })).toHaveLength(0);
+@@ -4750,8 +4750,8 @@ test('the look of the entry', async () => {
+   await screen.findByTestId('challenge-entry');
+   expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.sticker4, borderColor: palette.text });
+   expect(Number(styleOf(challengeEntry()).minHeight)).toBeGreaterThanOrEqual(44);
+-  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
+-  expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
++  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ ...fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
++  expect(styleOf(screen.getByText('日本語を見て、出だしをすぐ口に'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+   expect(styleOf(screen.getByTestId('challenge-entry-bar-fill')).backgroundColor).toBe(palette.accent);
+   // It ends with ▶ (decision #10), not ＞.
+   expect(within(challengeEntry()).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+@@ -4865,7 +4865,7 @@ test('the look of the scenes', async () => {
+   expect(upType === ScrollView || upType === 'RCTScrollView').toBe(true);
+   expect(up?.props.horizontal).toBe(true);
+   expect(up).not.toBe(row);
+-  expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, lineHeight: 20, color: palette.text });
++  expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ ...fonts.heavy, fontSize: 15, lineHeight: 20, color: palette.text });
+   const colours: Record<string, string> = {
+     meeting: palette.sticker2,
+     progress: palette.sticker3,
+@@ -4883,9 +4883,9 @@ test('the look of the scenes', async () => {
+     const name = textsIn(`scene-${id}`)[0];
+     expect(chip.props.accessibilityLabel).toBe(`${name}の型を練習する`);
+     expect(screen.getByRole('button', { name: `${name}の型を練習する` })).toBe(chip);
+-    expect(styleOf(within(chip).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
++    expect(styleOf(within(chip).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+     const count = within(chip).getByText(String(textsIn(`scene-${id}`)[1]));
+-    expect(styleOf(count)).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(count)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+   }
+   expect(styleOf(row).borderStyle).not.toBe('dashed');
+   expect(within(row).queryByText('案')).toBeNull();
+@@ -4993,7 +4993,7 @@ test('the look of 復習する', async () => {
+   expect(styleOf(button).minHeight).toBe(24);
+   expect(button.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 4, right: 4 });
+   expect(styleOf(button)).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-start' });
+-  expect(styleOf(within(button).getByText('復習する'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
++  expect(styleOf(within(button).getByText('復習する'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+   // It starts practice, so it ends with ▶.
+   const plays = within(button).getAllByTestId('icon-play', { includeHiddenElements: true });
+   expect(plays).toHaveLength(1);
+@@ -5047,7 +5047,7 @@ describe('the answers in the list', () => {
+     expectHidden(cardOf(1), 'おはよう', 'Good morning');
+     for (const card of [cardOf(0), cardOf(1)]) {
+       for (const id of ['phrase-hint', 'phrase-target']) {
+-        expect(styleOf(within(card).getByTestId(id))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 });
++        expect(styleOf(within(card).getByTestId(id))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14 });
+       }
+     }
+     expectEveryTextThemed();
+@@ -5058,7 +5058,7 @@ describe('the answers in the list', () => {
+     const shown = within(cardOf(1)).getByTestId('phrase-reveal');
+     expect(shown.props.accessibilityLabel).toBe('おはようの答え Good morning');
+     expect(shown.props.accessibilityState).toMatchObject({ expanded: true });
+-    expect(styleOf(within(cardOf(1)).getByTestId('phrase-target'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 });
++    expect(styleOf(within(cardOf(1)).getByTestId('phrase-target'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14 });
+     // The other card stays hidden.
+     expectHidden(cardOf(0), 'ありがとう', 'Thank you');
+     expectEveryTextThemed();
+@@ -5413,7 +5413,7 @@ describe('the footer and the calendar', () => {
+       }
+       expect(propsUnder(t.icon).map((p) => p.stroke)).toContainEqual(stroke(on ? palette.text : palette.textSoft));
+       expect(styleOf(within(tab).getByText(t.label))).toMatchObject(
+-        on ? { fontFamily: fonts.heavy, color: palette.text, fontSize: 12 } : { fontFamily: fonts.body, color: palette.textSoft, fontSize: 12 },
++        on ? { ...fonts.heavy, color: palette.text, fontSize: 12 } : { ...fonts.body, color: palette.textSoft, fontSize: 12 },
+       );
+     }
+   }
+@@ -5569,7 +5569,7 @@ describe('the footer and the calendar', () => {
+     expect(screen.queryByText('練習する')).toBeNull();
+     // The title: a header, heavy 22, centred in a row of 44 points.
+     const title = screen.getByRole('header', { name: 'カレンダー' });
+-    expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 22, color: palette.text, textAlign: 'center' });
++    expect(styleOf(title)).toMatchObject({ ...fonts.heavy, fontSize: 22, color: palette.text, textAlign: 'center' });
+     expect(styleOf(title.parent!)).toMatchObject({ height: 44, alignItems: 'center', justifyContent: 'center' });
+     expect(screen.queryByText('Hitokotome')).toBeNull();
+     // No back arrow and no gear; the footer shows カレンダー.
+@@ -5609,7 +5609,7 @@ describe('the footer and the calendar', () => {
+     const gainRow = within(screen.getByTestId('dash-gain-row'));
+     expect(gainRow.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
+     expect(gainRow.getAllByTestId('leaf-body', { includeHiddenElements: true })[0].props.fill).toEqual(stroke(palette.leafTurned));
+-    expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
++    expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ ...fonts.heavy, fontSize: 14, color: palette.leafTurned });
+     expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+     expect(styleOf(screen.getByTestId('dash-gain-row'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
+     expect(styleOf(screen.getByTestId('dash-gain-row')).borderWidth).toBeUndefined();
+@@ -5667,8 +5667,8 @@ describe('the footer and the calendar', () => {
+       borderRadius: meeting.borderRadius,
+       minHeight: meeting.minHeight,
+     });
+-    expect(styleOf(within(chip).getByText('型の練習'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
+-    expect(styleOf(within(chip).getByText('すべて 32'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(within(chip).getByText('型の練習'))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
++    expect(styleOf(within(chip).getByText('すべて 32'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+     expect(screen.getAllByText('型の練習')).toHaveLength(1);
+     expect(screen.queryByTestId('dash-patterns')).toBeNull();
+ 
+@@ -5986,9 +5986,9 @@ describe('the month view of the calendar', () => {
+     const heading = screen.getByRole('header', { name: '2026年7月' });
+     expect(heading.props.testID).toBe('month-title');
+     expect(title()).toBe('2026年7月');
+-    expect(styleOf(heading)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text, textAlign: 'center', flex: 1 });
++    expect(styleOf(heading)).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text, textAlign: 'center', flex: 1 });
+     expect(total()).toBe('今月 24回練習・言えた 3個');
+-    expect(styleOf(screen.getByTestId('month-total'))).toMatchObject({ fontFamily: fonts.body, fontSize: 14, color: palette.textSoft, textAlign: 'center' });
++    expect(styleOf(screen.getByTestId('month-total'))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft, textAlign: 'center' });
+ 
+     // The head row, the total, the weekdays, the days, the key.
+     const order = orderUnder(screen.getByTestId('dash-month') as unknown as Instance);
+@@ -5996,7 +5996,7 @@ describe('the month view of the calendar', () => {
+     expect(at.every((i) => i >= 0)).toBe(true);
+     expect([...at].sort((a, b) => a - b)).toEqual(at);
+     for (const w of ['月', '火', '水', '木', '金', '土', '日']) {
+-      expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
++      expect(styleOf(within(screen.getByTestId('dash-month')).getByText(w))).toMatchObject({ ...fonts.body, fontSize: 11, color: palette.textSoft, textAlign: 'center', flex: 1 });
+     }
+ 
+     // July 2026 starts on Wednesday and ends on Friday: two blanks, 31 days, two blanks, in 5 rows.
+@@ -6029,7 +6029,7 @@ describe('the month view of the calendar', () => {
+       expect(styleOf(d).borderColor).not.toBe(palette.accent);
+     }
+     // The numbers: heavy 13.
+-    expect(styleOf(within(dayByLabel('7月3日 1回')).getByText('3'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
++    expect(styleOf(within(dayByLabel('7月3日 1回')).getByText('3'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+ 
+     // 16 days to come: the number only.
+     const future = cells.filter((c) => c.props.accessibilityLabel === undefined);
+@@ -6041,7 +6041,7 @@ describe('the month view of the calendar', () => {
+       expect(c.props.accessibilityRole).toBeUndefined();
+       expect(c.props.accessible).toBeFalsy();
+     }
+-    expect(styleOf(within(future[0]).getByText('16'))).toMatchObject({ fontFamily: fonts.body, fontSize: 11 + 2, color: palette.textSoft });
++    expect(styleOf(within(future[0]).getByText('16'))).toMatchObject({ ...fonts.body, fontSize: 11 + 2, color: palette.textSoft });
+     expect(textsIn('month-key')).toEqual(['0回', '1〜4回', '5〜9回', '10回〜', '今日']);
+ 
+     // The key: a swatch before each label.
+@@ -6059,7 +6059,7 @@ describe('the month view of the calendar', () => {
+     expect(keyOrder.filter((x) => x === '#month-key-swatch')).toHaveLength(5);
+     expect(keyOrder.indexOf('#month-key-swatch')).toBeLessThan(keyOrder.indexOf('0回'));
+     for (const label of ['0回', '1〜4回', '5〜9回', '10回〜', '今日']) {
+-      expect(styleOf(within(screen.getByTestId('month-key')).getByText(label))).toMatchObject({ fontFamily: fonts.body, fontSize: 11, color: palette.textSoft });
++      expect(styleOf(within(screen.getByTestId('month-key')).getByText(label))).toMatchObject({ ...fonts.body, fontSize: 11, color: palette.textSoft });
+     }
+     expectEveryTextThemed();
+     spy.mockRestore();
+@@ -6140,7 +6140,7 @@ describe('the month view of the calendar', () => {
+     expect(badges).toHaveLength(1);
+     expect(within(today).getByTestId('day-chosen')).toBe(badges[0]);
+     expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line });
+-    expect(styleOf(within(badges[0]).getByText('15'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.card });
++    expect(styleOf(within(badges[0]).getByText('15'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.card });
+     // Today keeps its frame while chosen.
+     expect(styleOf(today)).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
+ 
+@@ -6158,13 +6158,13 @@ describe('the month view of the calendar', () => {
+       gap: 8,
+     });
+     expect(styleOf(screen.getByTestId('day-said')).borderWidth).toBeUndefined();
+-    expect(styleOf(screen.getByTestId('day-title'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
++    expect(styleOf(screen.getByTestId('day-title'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
+     // p1 was said last at 11, p2 at 10 (and missed after that): each once, p1 first. p3 was only missed.
+     expect(phraseTexts()).toEqual(['7月15日', 't-p1', 'n-p1', 't-p2', 'n-p2', '練習 5回・言えた 2個']);
+     expect(screen.getAllByTestId('day-phrase')).toHaveLength(2);
+-    expect(styleOf(screen.getByText('t-p1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
+-    expect(styleOf(screen.getByText('n-p1'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+-    expect(styleOf(screen.getByTestId('day-total'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(screen.getByText('t-p1'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
++    expect(styleOf(screen.getByText('n-p1'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(screen.getByTestId('day-total'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+     expect(screen.queryByText('この日に言えたフレーズはありません')).toBeNull();
+     expectEveryTextThemed();
+     spy.mockRestore();
+@@ -6180,7 +6180,7 @@ describe('the month view of the calendar', () => {
+     expect(within(dayByLabel('7月15日 5回')).queryByTestId('day-chosen')).toBeNull();
+     expect(styleOf(dayByLabel('7月15日 5回'))).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
+     expect(phraseTexts()).toEqual(['7月10日', 'この日に言えたフレーズはありません', '練習 6回・言えた 0個']);
+-    expect(styleOf(screen.getByText('この日に言えたフレーズはありません'))).toMatchObject({ fontFamily: fonts.body, fontSize: 14, color: palette.textSoft });
++    expect(styleOf(screen.getByText('この日に言えたフレーズはありません'))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
+     expect(screen.queryAllByTestId('day-phrase')).toHaveLength(0);
+ 
+     // A phrase of a set that is off, said that day, is in the list, and its tries count.
+@@ -6320,7 +6320,7 @@ describe('the leaf criteria and the rules sheet', () => {
+       const line = screen.getByTestId(`${id}-criterion`);
+       expect(line.props.children).toBe(text);
+       expect(line.props.numberOfLines).toBeUndefined();
+-      expect(styleOf(line)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 11 });
++      expect(styleOf(line)).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 11 });
+       expect(line.props.ellipsizeMode).toBeUndefined();
+       // Right under its count, in the same column.
+       expect(line.parent).toBe(screen.getByTestId(id).parent);
+@@ -6355,7 +6355,7 @@ describe('the leaf criteria and the rules sheet', () => {
+       borderColor: palette.text,
+     });
+     expect(styleOf(screen.getByTestId('leaf-rules-mark')).borderBottomWidth).toBeUndefined();
+-    expect(styleOf(screen.getByText('？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
++    expect(styleOf(screen.getByText('？'))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+     expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
+     expect(styleOf(screen.getByTestId('dash-leaves')).borderWidth).toBeUndefined();
+     expect(screen.queryByTestId('leaf-rules')).toBeNull();
+@@ -6407,7 +6407,7 @@ describe('the leaf criteria and the rules sheet', () => {
+       '閉じる',
+     ]);
+     const title = screen.getByRole('header', { name: '葉の色の決まり' });
+-    expect(styleOf(title)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, color: palette.text });
++    expect(styleOf(title)).toMatchObject({ ...fonts.heavy, fontSize: 20, color: palette.text });
+     // The rules come turned, turning, pale, each with a decorative leaf of 40.
+     const rules = ['turned', 'turning', 'pale'];
+     const ruleOrder = treeOrder();
+@@ -6421,17 +6421,17 @@ describe('the leaf criteria and the rules sheet', () => {
+       expect(marks[0].props.accessibilityElementsHidden).toBe(true);
+     }
+     for (const name of ['言えた', 'もうちょい', 'まだ']) {
+-      expect(styleOf(within(sheet).getByText(name))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, color: palette.text });
++      expect(styleOf(within(sheet).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 17, color: palette.text });
+     }
+     for (const body of [
+       '最後に「言えた」を続けて押した日が、2日以上ある',
+       '続けて「言えた」を押したのが、まだ1日だけ。または、言えたの葉になったあとで「言えなかった」を押した',
+       'まだ練習していない。または、言えたの葉になる前に「言えなかった」を押した',
+     ]) {
+-      expect(styleOf(within(sheet).getByText(body))).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.text });
++      expect(styleOf(within(sheet).getByText(body))).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.text });
+     }
+-    expect(styleOf(within(sheet).getAllByText('例：')[0])).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
+-    expect(styleOf(within(sheet).getByText('言えなかったら、数え直し'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(within(sheet).getAllByText('例：')[0])).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(within(sheet).getByText('言えなかったら、数え直し'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+     // The day tags.
+     const oks = within(sheet).getAllByTestId('day-tag-ok');
+     const ngs = within(sheet).getAllByTestId('day-tag-ng');
+@@ -6442,12 +6442,12 @@ describe('the leaf criteria and the rules sheet', () => {
+         expect(styleOf(tag)).toMatchObject({ backgroundColor: colour, borderRadius: 6 });
+         expect(styleOf(tag).borderWidth).toBeUndefined();
+         expect(styleOf(tag).borderColor).toBeUndefined();
+-        expect(styleOf(within(tag).getByText(/^[月火水木金] /))).toMatchObject({ fontFamily: fonts.body, fontSize: 12, color: palette.text });
++        expect(styleOf(within(tag).getByText(/^[月火水木金] /))).toMatchObject({ ...fonts.body, fontSize: 12, color: palette.text });
+       }
+     }
+     // The order line.
+     expect(styleOf(screen.getByTestId('leaf-rules-order'))).toMatchObject({ backgroundColor: palette.ground, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 });
+-    expect(styleOf(within(sheet).getByText(ORDER_LINE))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, color: palette.textSoft });
++    expect(styleOf(within(sheet).getByText(ORDER_LINE))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+     // 閉じる is a secondary button, outside the scrolling part.
+     expectButton('閉じる', 'secondary');
+     // The content is in a ScrollView that comes first; 閉じる is after it.
+@@ -6709,7 +6709,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     const review = screen.getByTestId('almost-review');
+     expect(styleOf(review).minHeight).toBe(24);
+     expect(review.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 4, right: 4 });
+-    expect(styleOf(within(review).getByText('復習する'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
++    expect(styleOf(within(review).getByText('復習する'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+     expect(within(review).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(12);
+     expect(within(review).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
+     expectTapped('leaf-rules-mark', 14);
+@@ -6913,12 +6913,12 @@ describe('home is simpler', () => {
+   test("today's phrase is heavy 36 with line height 42, and the last-said phrase heavy 20 with line height 26 on one line", async () => {
+     const { spy } = await openHome();
+     const first = screen.getByTestId('today-first');
+-    expect(styleOf(first)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
++    expect(styleOf(first)).toMatchObject({ ...fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
+     expect(first.props.numberOfLines).toBeUndefined();
+     const target = screen.getByTestId('last-said-target');
+-    expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, lineHeight: 26, color: palette.text });
++    expect(styleOf(target)).toMatchObject({ ...fonts.heavy, fontSize: 20, lineHeight: 26, color: palette.text });
+     expect(target.props.numberOfLines).toBe(1);
+-    expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
++    expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+     expectEveryTextThemed();
+     spy.mockRestore();
+   });
+@@ -6947,7 +6947,7 @@ describe('home is simpler', () => {
+     expect(order.indexOf('#icon-play', from)).toBeLessThan(order.indexOf('10問', from));
+     expect(order.indexOf('10問', from)).toBeLessThan(order.indexOf('練習する', from));
+     for (const text of ['10問', '練習する']) {
+-      expect(styleOf(screen.getByText(text))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18, color: palette.text });
++      expect(styleOf(screen.getByText(text))).toMatchObject({ ...fonts.heavy, fontSize: 18, color: palette.text });
+     }
+     spy.mockRestore();
+   });
+@@ -7558,8 +7558,8 @@ describe('続きを言う', () => {
+     expect(styleOf(entry())).toEqual({ ...styleOf(screen.getByTestId('challenge-entry')), backgroundColor: palette.sticker5 });
+     expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: 24 });
+     expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
+-    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
+-    expect(styleOf(screen.getByText('英語の出だしから、自分の言葉で'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
++    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
++    expect(styleOf(screen.getByText('英語の出だしから、自分の言葉で'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+ 
+     const node = entry() as unknown as Instance;
+     const last = node.children[node.children.length - 1] as Instance;
+@@ -7746,7 +7746,7 @@ describe('場面で言う', () => {
+     expect(slop.top).toBe(10);
+     expect(slop.bottom).toBe(10);
+     expect(Number(style.minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+-    expect(styleOf(screen.getByText('場面で言う'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
++    expect(styleOf(screen.getByText('場面で言う'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+     expect(within(sayEntry()).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(12);
+ 
+     // The heading and the button share one row, with the heading first and the button at the end.
+diff --git a/src/App.tsx b/src/App.tsx
+index 4d57066..2846553 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1561,7 +1561,7 @@ const styles = StyleSheet.create({
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   topTitle: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   input: {
+-    fontFamily: fonts.body,
++    ...fonts.body,
+     color: palette.text,
+     fontSize: 18,
+     borderWidth: 2,
+@@ -1582,6 +1582,6 @@ const styles = StyleSheet.create({
+   card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+   itemText: { flex: 1, gap: 2 },
+-  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
+-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
++  native: { ...fonts.body, color: palette.text, fontSize: 18 },
++  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+ });
+diff --git a/src/Challenge.test.tsx b/src/Challenge.test.tsx
+index 95dcfb4..d3eb1e6 100644
+--- a/src/Challenge.test.tsx
++++ b/src/Challenge.test.tsx
+@@ -211,15 +211,15 @@ test('the look of the challenge', async () => {
+   await render(<Challenge items={list} onClose={jest.fn()} />);
+   expect(styleOf(screen.getByTestId('challenge-card')).backgroundColor).toBe(palette.card);
+   expect(styleOf(screen.getByTestId('challenge-bar')).backgroundColor).toBe(palette.accent);
+-  expect(styleOf(screen.getByText('日本語1'))).toMatchObject({ fontFamily: fonts.heavy, color: palette.text });
++  expect(styleOf(screen.getByText('日本語1'))).toMatchObject({ ...fonts.heavy, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectButton('言えなかった', 'secondary');
+   expectButton('言えた', 'primary');
+   expectEveryTextThemed();
+ 
+   await advance(3000);
+-  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, color: palette.text });
+-  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
++  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
++  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
+   expect(Number(styleOf(screen.getByRole('button', { name: '聞く' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectEveryTextThemed();
+ 
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index c94f1b5..5759d63 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -132,9 +132,9 @@ const styles = StyleSheet.create({
+   quit: { minWidth: 44 },
+   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+-  native: { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+-  first: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
++  native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
++  first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
+   // Inside the card, a track of the card's own colour could not be seen.
+   track: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
+   fill: { height: 24, backgroundColor: palette.accent },
+diff --git a/src/ContinueIt.test.tsx b/src/ContinueIt.test.tsx
+index db6cc80..342c1aa 100644
+--- a/src/ContinueIt.test.tsx
++++ b/src/ContinueIt.test.tsx
+@@ -172,7 +172,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+   for (const key of ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth']) {
+     expect(card[key]).toBeUndefined();
+   }
+-  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, color: palette.text });
++  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectButton('例を見る', 'outline');
+   expectButton('言えなかった', 'secondary');
+@@ -187,7 +187,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+     expect(panel[key]).toBeUndefined();
+   }
+   for (const example of screen.getAllByTestId('continue-example')) {
+-    expect(styleOf(example)).toMatchObject({ fontFamily: fonts.body, fontSize: 18, color: palette.text });
++    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
+   }
+   expectButton('言えなかった', 'secondary');
+   expectButton('言えた', 'primary');
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index b895f02..b0d3742 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -84,9 +84,9 @@ const styles = StyleSheet.create({
+   quit: { minWidth: 44 },
+   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
+-  opening: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  opening: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+   examples: { backgroundColor: palette.flat, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+-  example: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
++  example: { ...fonts.body, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1 },
+   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index d591ae8..9ee716d 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
+   chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+   chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
+   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
+-  chipTextOn: { fontFamily: fonts.heavy, color: palette.text, fontSize: 15 },
+-  chipTextOff: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 15 },
++  chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
++  chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: 15 },
+   card: {
+     flexDirection: 'row',
+     alignItems: 'center',
+@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
+   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+   small: { borderRadius: 10, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
+-  smallText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 12 },
++  smallText: { ...fonts.body, color: palette.textSoft, fontSize: 12 },
+   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+   shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.text, opacity: 0.45 },
+   avoid: { flex: 1, justifyContent: 'flex-end' },
+@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
+   sheetTitle: { ...type.heavy, fontSize: 18 },
+   label: { ...type.soft, fontSize: 14 },
+   field: {
+-    fontFamily: fonts.body,
++    ...fonts.body,
+     color: palette.text,
+     fontSize: 16,
+     minHeight: 48,
+@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
+   row: { flexDirection: 'row', gap: 12 },
+   grow: { flex: 1 },
+   deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+-  deleteText: { fontFamily: fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
++  deleteText: { ...fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
+   dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+   dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: 32 },
+   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 3a343ab..aa5d8eb 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -587,13 +587,13 @@ test('the looks of the three kinds of word', async () => {
+   words.forEach((w, i) => {
+     const s = styleOf(w);
+     expect(s.color).toBe(colour[kinds()[i]]);
+-    expect(s.fontFamily).toBe(fonts.heavy);
+-    expect(s.fontWeight).toBeUndefined();
++    expect(s.fontWeight).toBe(fonts.heavy.fontWeight);
++    expect(s.fontFamily).toBeUndefined();
+   });
+   const sentence = screen.getByText('Nice to meet you');
+   expect(styleOf(sentence).color).toBe(palette.text);
+-  expect(styleOf(sentence).fontFamily).toBe(fonts.heavy);
+-  expect(styleOf(sentence).fontWeight).toBeUndefined();
++  expect(styleOf(sentence).fontWeight).toBe(fonts.heavy.fontWeight);
++  expect(styleOf(sentence).fontFamily).toBeUndefined();
+   expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
+   expectEveryTextThemed();
+ });
+@@ -966,7 +966,7 @@ const expectIcon = (button: Parameters<typeof within>[0], name: string, colour:
+   walk(icon);
+   expect(strokes).toContainEqual({ type: 0, payload: processColor(colour) });
+ };
+-const NATIVE_LOOK = { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
++const NATIVE_LOOK = { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
+ const other = phraseOf('Thank you', 'm');
+ 
+ type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
+@@ -1356,7 +1356,7 @@ test('the pattern card comes first', async () => {
+   expectShownCard('pattern-card');
+   const pattern = within(card).getByText(KNOW_PATTERN);
+   expect(styleOf(pattern).color).toBe(palette.pattern);
+-  expect(styleOf(pattern).fontFamily).toBe(fonts.heavy);
++  expect(styleOf(pattern).fontWeight).toBe(fonts.heavy.fontWeight);
+   expect(styleOf(within(card).getByText('〜がわかったら〜する'))).toMatchObject(type.soft);
+   expect(styleOf(screen.getByTestId('say-time')).backgroundColor).toBe(palette.card);
+   expect(styleOf(screen.getByTestId('say-time-fill')).backgroundColor).toBe(palette.accent);
+@@ -1674,7 +1674,7 @@ test('a phrase said four times waits three seconds, and says so while waiting',
+   expect(timing.mock.calls.filter(([, c]) => c.duration === 7000)).toHaveLength(0);
+   const note = screen.getByTestId('delay-note');
+   expect(note).toHaveTextContent('3秒に短縮');
+-  expect(styleOf(note)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14, opacity: 1 });
++  expect(styleOf(note)).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14, opacity: 1 });
+   await advance(2999);
+   expect(looks()).toEqual(['hidden', 'hidden']);
+   expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(1);
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index bdbe0bc..f873289 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -404,25 +404,25 @@ const styles = StyleSheet.create({
+   middle: { flex: 1, justifyContent: 'center', gap: 16 },
+   bottom: { gap: 12 },
+   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+-  native: { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
++  native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+   answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+   replay: { alignSelf: 'flex-end' },
+   // Inside the card, a track of the card's own colour could not be seen.
+   cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
+   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
+-  target: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
+-  shown: { fontFamily: fonts.heavy, color: palette.text },
+-  fresh: { fontFamily: fonts.heavy, color: palette.textSoft },
+-  hidden: { fontFamily: fonts.heavy, color: palette.card },
++  shown: { ...fonts.heavy, color: palette.text },
++  fresh: { ...fonts.heavy, color: palette.textSoft },
++  hidden: { ...fonts.heavy, color: palette.card },
+   // A shown word of the pattern of a phrase of pattern practice.
+-  shownPattern: { fontFamily: fonts.heavy, color: palette.pattern },
++  shownPattern: { ...fonts.heavy, color: palette.pattern },
+   sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+   patternCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+-  patternBig: { fontFamily: fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
++  patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
+   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+-  chipLabel: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+-  chipPattern: { fontFamily: fonts.heavy, color: palette.pattern, fontSize: 18 },
++  chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
++  chipPattern: { ...fonts.heavy, color: palette.pattern, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1, opacity: 1 },
+   track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index e0fded5..afeec3c 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -227,7 +227,7 @@ test('the scene mark: an existing icon where one fits, else a dot, in a ring of
+         backgroundColor: SCENE_COLOURS[scene.id],
+       });
+     }
+-    expect(styleOf(screen.getByTestId('say-scene-label'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, color: palette.text });
++    expect(styleOf(screen.getByTestId('say-scene-label'))).toMatchObject({ ...fonts.heavy, fontSize: 20, color: palette.text });
+     await view.unmount();
+   }
+   expect(SCENE_LOOKS.meeting.icon).toBe('calendar');
+@@ -241,7 +241,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   const card = styleOf(screen.getByTestId('say-card'));
+   expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
+   for (const key of NO_BORDER) expect(card[key]).toBeUndefined();
+-  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30, color: palette.text });
++  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.heavy, fontSize: 30, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectButton('例を見る', 'outline');
+   expectButton('言えなかった', 'secondary');
+@@ -254,7 +254,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   expect(panel.backgroundColor).toBe(palette.flat);
+   for (const key of NO_BORDER) expect(panel[key]).toBeUndefined();
+   for (const example of screen.getAllByTestId('say-example')) {
+-    expect(styleOf(example)).toMatchObject({ fontFamily: fonts.body, fontSize: 18, color: palette.text });
++    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
+   }
+   expectButton('言えなかった', 'secondary');
+   expectButton('言えた', 'primary');
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index 2d52eac..409c113 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -97,9 +97,9 @@ const styles = StyleSheet.create({
+   dot: { width: 24, height: 24, borderRadius: 12 },
+   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
+-  question: { fontFamily: fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
++  question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+   examples: { backgroundColor: palette.flat, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+-  example: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
++  example: { ...fonts.body, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   markButton: { flex: 1 },
+   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },
+diff --git a/src/SetContents.tsx b/src/SetContents.tsx
+index 62ec94a..8f8746b 100644
+--- a/src/SetContents.tsx
++++ b/src/SetContents.tsx
+@@ -131,10 +131,10 @@ const styles = StyleSheet.create({
+     minHeight: 72,
+   },
+   itemText: { flex: 1, gap: 2 },
+-  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
+-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
++  native: { ...fonts.body, color: palette.text, fontSize: 18 },
++  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+   hint: { position: 'absolute', top: 0, left: 0 },
+   cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
+   pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+-  saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
++  saidCount: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+ });
+diff --git a/src/Settings.tsx b/src/Settings.tsx
+index 92fbdda..e598893 100644
+--- a/src/Settings.tsx
++++ b/src/Settings.tsx
+@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
+   choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+   chosen: { backgroundColor: palette.accent },
+   other: { backgroundColor: palette.card },
+-  chosenText: { fontFamily: fonts.heavy, color: palette.text, fontSize: 16 },
++  chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
+   version: { ...type.soft, textAlign: 'center' },
+-  otherText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
++  otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+ });
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index 74f6861..aedc501 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -5,11 +5,6 @@ import { palette } from './theme';
+ const root = join(__dirname, '..');
+ const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
+ 
+-const FONT_FILES = [
+-  './node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf',
+-  './node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf',
+-];
+-
+ describe('app.json', () => {
+   it('the launch screen is the leaf on the ground colour', () => {
+     const splash = expo.plugins.find(
+@@ -20,9 +15,6 @@ describe('app.json', () => {
+       { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
+     ]);
+     expect(splash[1].backgroundColor).toBe(palette.ground);
+-    const font = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
+-    expect(font).toEqual(['expo-font', { fonts: FONT_FILES }]);
+-    for (const file of FONT_FILES) expect(existsSync(join(root, file))).toBe(true);
+   });
+ 
+   it('the app is called Hitokotome', () => {
+@@ -32,11 +24,11 @@ describe('app.json', () => {
+     expect(expo.android.package).toBe('com.vtakaj.kotonoha');
+   });
+ 
+-  it('the font package is M PLUS Rounded 1c and not Zen Maru Gothic', () => {
++  it('no font is bundled: no font package and no expo-font plugin', () => {
+     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+-    expect(pkg.dependencies['@expo-google-fonts/m-plus-rounded-1c']).toMatch(/^\^?0\.4\.4$/);
+-    expect(pkg.dependencies['@expo-google-fonts/zen-maru-gothic']).toBeUndefined();
+-    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toContain('zen-maru-gothic');
++    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual([]);
++    expect(expo.plugins.some((p: unknown) => p === 'expo-font' || (Array.isArray(p) && p[0] === 'expo-font'))).toBe(false);
++    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
+   });
+ 
+   it('the iOS release settings are set for TestFlight', () => {
+@@ -65,12 +57,6 @@ describe('app.json', () => {
+   it('the release signing plugin is the last plugin and the others are unchanged', () => {
+     expect(expo.plugins[expo.plugins.length - 1]).toBe('./plugins/with-release-signing');
+     expect(expo.plugins.slice(0, -1)).toEqual([
+-      [
+-        'expo-font',
+-        {
+-          fonts: FONT_FILES,
+-        },
+-      ],
+       [
+         'expo-splash-screen',
+         { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index 5fcfa59..a9b8daa 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -108,10 +108,10 @@ export function expectOneFlatLook(): number {
+   return roles;
+ }
+ 
+-// Every Text and TextInput of the rendered tree must take its colour from the palette and its typeface from `fonts`.
++// Every Text and TextInput of the rendered tree must take its colour from the palette and its weight from `fonts`, with no typeface of its own.
+ export function expectEveryTextThemed() {
+   const colours = Object.values(palette);
+-  const faces = [fonts.body, fonts.heavy];
++  const faces = [fonts.body.fontWeight, fonts.heavy.fontWeight];
+   let count = 0;
+   const walk = (n: Json | string | null | undefined) => {
+     if (!n || typeof n === 'string') return;
+@@ -119,8 +119,8 @@ export function expectEveryTextThemed() {
+       count++;
+       const s = styleOf(n);
+       expect(colours).toContain(s.color);
+-      expect(faces).toContain(s.fontFamily);
+-      expect(s.fontWeight).toBeUndefined();
++      expect(faces).toContain(s.fontWeight);
++      expect(s.fontFamily).toBeUndefined();
+     }
+     n.children?.forEach(walk);
+   };
+@@ -132,8 +132,8 @@ export function expectEveryTextThemed() {
+ export function expectText(text: string, colour: keyof Palette, face: 'body' | 'heavy') {
+   const s = styleOf(screen.getByText(text));
+   expect(s.color).toBe(palette[colour]);
+-  expect(s.fontFamily).toBe(fonts[face]);
+-  expect(s.fontWeight).toBeUndefined();
++  expect(s.fontWeight).toBe(fonts[face].fontWeight);
++  expect(s.fontFamily).toBeUndefined();
+ }
+ 
+ // The props of every element under (and including) the one with this testID, found through the rendered tree.
+diff --git a/src/textStyles.ts b/src/textStyles.ts
+index b1ac577..3f8b8cf 100644
+--- a/src/textStyles.ts
++++ b/src/textStyles.ts
+@@ -1,9 +1,9 @@
+ import { StyleSheet } from 'react-native';
+ import { fonts, palette } from './theme';
+ 
+-// Every text takes its colour from the palette and its typeface from `fonts`; the weight is in the font file.
++// Every text takes its colour from the palette and its weight from `fonts`; the typeface is the system one.
+ export const type = StyleSheet.create({
+-  body: { fontFamily: fonts.body, color: palette.text, fontSize: 16 },
+-  soft: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
+-  heavy: { fontFamily: fonts.heavy, color: palette.text },
++  body: { ...fonts.body, color: palette.text, fontSize: 16 },
++  soft: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
++  heavy: { ...fonts.heavy, color: palette.text },
+ });
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 0fce2db..7dcfc7a 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -1,4 +1,4 @@
+-import { palette, palettes } from './theme';
++import { fonts, palette, palettes } from './theme';
+ 
+ test('the all-season palette', () => {
+   expect(palettes.allSeason).toEqual({
+@@ -32,21 +32,7 @@ test('every palette has every role', () => {
+   for (const entry of Object.values(palettes)) expect(Object.keys(entry).sort()).toEqual(roles);
+ });
+ 
+-// `fonts` is chosen when the module loads, so each platform loads it again; the choice is made here, from
+-// the table given to `Platform.select`, as the platform would make it.
+-function fontsOn(os: 'ios' | 'android') {
+-  let loaded!: { body: string; heavy: string };
+-  jest.isolateModules(() => {
+-    jest.doMock('react-native', () => ({
+-      Platform: { OS: os, select: (spec: Record<string, unknown>) => (os in spec ? spec[os] : spec.default) },
+-    }));
+-    loaded = require('./theme').fonts;
+-  });
+-  jest.dontMock('react-native');
+-  return loaded;
+-}
+-
+-test('two typefaces', () => {
+-  expect(fontsOn('ios')).toEqual({ body: 'RoundedMplus1c-Medium', heavy: 'RoundedMplus1c-ExtraBold' });
+-  expect(fontsOn('android')).toEqual({ body: 'MPLUSRounded1c_500Medium', heavy: 'MPLUSRounded1c_800ExtraBold' });
++test('the system typeface in two weights, with no font file', () => {
++  expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
++  expect(JSON.stringify(fonts)).not.toContain('fontFamily');
+ });
+diff --git a/src/theme.ts b/src/theme.ts
+index 70763c5..bf70f1d 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -1,5 +1,3 @@
+-import { Platform } from 'react-native';
+-
+ // A seasonal palette is one more entry here; nothing chooses between palettes yet.
+ export const palettes = {
+   allSeason: {
+@@ -40,9 +38,9 @@ const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.
+ // The n-th card of a list (from 0) takes the sticker colours in turn.
+ export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
+ 
+-// The fonts are embedded at build time (app.json). On iOS the name is the one inside the font file
+-// (its PostScript name); on Android it is the file name without the extension.
+-export const fonts = Platform.select({
+-  android: { body: 'MPLUSRounded1c_500Medium', heavy: 'MPLUSRounded1c_800ExtraBold' },
+-  default: { body: 'RoundedMplus1c-Medium', heavy: 'RoundedMplus1c-ExtraBold' },
+-});
++// The system typeface of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK).
++// No font file is bundled and no fontFamily is set; the two faces differ only in weight.
++export const fonts = {
++  body: { fontWeight: '400' },
++  heavy: { fontWeight: '700' },
++} as const;
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 49db2e4..3e22306 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
+ });
+ 
+ const labels = StyleSheet.create({
+-  primary: { fontFamily: fonts.heavy, color: palette.text },
+-  secondary: { fontFamily: fonts.heavy, color: palette.text },
+-  outline: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
++  primary: { ...fonts.heavy, color: palette.text },
++  secondary: { ...fonts.heavy, color: palette.text },
++  outline: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+ }) as Record<ButtonKind, TextStyle>;
