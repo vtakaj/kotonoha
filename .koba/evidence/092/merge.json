@@ -1,0 +1,27 @@
+{
+  "spec": "092",
+  "branch": "koba/092-home-simpler",
+  "at": "2026-12-21T13:01:15.099Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone that home still fits on one screen down to the bar of the leaves panel",
+    "with a short and a long phrase of 今日のひとこと目 (for example 「I'm going to...」 and 「Do you have a recommendation for...」)",
+    "that the phrase reads more easily at 36 and the last-said phrase at 20 is not cut more than before",
+    "that the head of the card and the last-said row look right without their leaf",
+    "that 「▶ 10問 練習する」 reads as one label on the button",
+    "and runs `npm run e2e:ios` after the merge",
+    "as the Maestro flows that find 「練習する」 may no longer match (a follow-up issue is opened for this when the implementation merges)"
+  ],
+  "via": "pull request"
+}

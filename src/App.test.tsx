@@ -299,14 +299,14 @@ test('練習する in the middle, フレーズを足す as a + button', async ()
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
-  expectButton('練習する', 'primary');
-  const practise = screen.getByRole('button', { name: '練習する' });
+  expectButton('1問 練習する', 'primary');
+  const practise = screen.getByRole('button', { name: '1問 練習する' });
   expect(styleOf(practise).flex).toBe(1);
   expect(styleOf(practise).width).toBeUndefined();
   expect(within(practise).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
   const row = screen.getByTestId('home-bottom');
   expect(styleOf(row).justifyContent).toBe('center');
-  expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
+  expect(within(row).getByRole('button', { name: '1問 練習する' })).toBeTruthy();
   const order = orderUnder(row as unknown as Instance);
   expect(order.indexOf('練習する')).toBeGreaterThanOrEqual(0);
   expect(order.indexOf('#tab-sets')).toBe(-1);
@@ -1091,7 +1091,7 @@ test('buttons of the top, registration and paste screens', async () => {
   await screen.findByText('Good morning');
   await goHome();
   expectBookButton();
-  expectButton('練習する', 'primary');
+  expectButton('1問 練習する', 'primary');
 
   await openMine();
   await fireEvent.press(screen.getByTestId('set-add-phrase'));
@@ -4443,14 +4443,12 @@ test("the look of today's card", async () => {
   await render(<App />);
   await screen.findByTestId('today-card');
   expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.line });
-  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 28, lineHeight: 32, color: palette.text });
+  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
   expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16 });
   expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
   expect(styleOf(screen.getByTestId('today-date'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft });
-  // The leaf of the head is a decorative mark of 28.
-  const marks = within(todayCard()).getAllByTestId('leaf-mark', { includeHiddenElements: true });
-  expect(marks).toHaveLength(1);
-  expect(Number(marks[0].props.width)).toBe(28);
+  // The head holds no leaf.
+  expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
   // Every text of the card takes a palette colour and the typeface.
   type Json = { type: string; props: { testID?: string; style?: unknown }; children?: (Json | string)[] | null };
   const texts: Json[] = [];
@@ -4600,18 +4598,11 @@ test('the look of the row', async () => {
   expect(styleOf(lastSaidRow()).borderWidth).toBeUndefined();
   expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17 });
   const target = screen.getByTestId('last-said-target');
-  expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 18, lineHeight: 24 });
+  expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 20, lineHeight: 26 });
   expect(target.props.numberOfLines).toBe(1);
   expect(target.props.ellipsizeMode).toBe('tail');
-  // The leaf is decorative: hidden from accessibility, so it is found only when hidden elements count.
-  expect(within(lastSaidRow()).queryByTestId('leaf-mark')).toBeNull();
-  const marks = within(lastSaidRow()).getAllByTestId('leaf-mark', { includeHiddenElements: true });
-  expect(marks).toHaveLength(1);
-  expect(Number(marks[0].props.width)).toBe(24);
-  // The state of a decorative leaf shows in the fill of its body.
-  const bodies = within(lastSaidRow()).getAllByTestId('leaf-body', { includeHiddenElements: true });
-  expect(bodies).toHaveLength(1);
-  expect(bodies[0].props.fill).toEqual({ type: 0, payload: processColor(palette.leafTurned) });
+  // The row holds no leaf.
+  expect(within(lastSaidRow()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
   // Every text of the row takes a palette colour and the typeface.
   type Json = { type: string; props: { testID?: string; style?: unknown }; children?: (Json | string)[] | null };
   const texts: Json[] = [];
@@ -5538,12 +5529,12 @@ describe('the footer and the calendar', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByText('練習する');
-    const practise = screen.getByRole('button', { name: '練習する' });
+    const practise = screen.getByRole('button', { name: '1問 練習する' });
     expect(styleOf(practise).flex).toBe(1);
     expect(styleOf(practise).width).toBeUndefined();
     const row = screen.getByTestId('home-bottom');
     expect((row as unknown as Instance).children).toHaveLength(1);
-    expect(within(row).getByRole('button', { name: '練習する' })).toBe(practise);
+    expect(within(row).getByRole('button', { name: '1問 練習する' })).toBe(practise);
     expect(styleOf(row).marginBottom ?? 0).toBe(0);
     expect(screen.queryByTestId('sets-button')).toBeNull();
     await screen.unmount();
@@ -6574,66 +6565,9 @@ describe('the leaf criteria and the rules sheet', () => {
 });
 
 describe('what 練習する practises', () => {
-  const ORDER_LINE = 'はじめて → 言えず → もうちょい → 言えた の順';
-  const target = () => screen.getByTestId('practice-target');
-  const countLine = () => screen.getByTestId('practice-target-count');
-  const orderLine = () => screen.getByTestId('practice-target-order');
-  const targetTexts = () => orderUnder(target() as unknown as Instance).filter((x) => !x.startsWith('#'));
-  const countTexts = (n: string, m: string) => ['オンのフレーズ集の ', n, ' フレーズから ', m, ' 問'];
   const ownPhrases = async (db: TestDb, ids: string[]) => {
     for (const id of ids) await addPhraseRow(db, id);
   };
-
-  test('above 練習する, two soft centred lines say how many phrases are on, how many questions, and the order', async () => {
-    stubAppState();
-    const { db, spy } = await sharedDatabase();
-    await ownPhrases(db, ['p1', 'p2', 'p3']);
-    setNow(WEDNESDAY);
-    await render(<App />);
-    await screen.findByText('練習する');
-    expect(targetTexts()).toEqual([...countTexts('3', '3'), ORDER_LINE]);
-    for (const line of [countLine(), orderLine()]) {
-      expect(styleOf(line)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17, textAlign: 'center' });
-      expect(line.props.numberOfLines).toBeUndefined();
-    }
-    for (const id of ['practice-target-on', 'practice-target-size']) {
-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ fontFamily: fonts.heavy, color: palette.text, fontSize: 13 });
-    }
-    expect(screen.getByTestId('practice-target-on').props.children).toBe(3);
-    expect(screen.getByTestId('practice-target-size').props.children).toBe(3);
-    // After the dashboard and before the row of 練習する, inside a bottom area with a gap of 4.
-    const order = treeOrder();
-    expect(order.indexOf('#practice-target')).toBeGreaterThan(order.indexOf('#dashboard'));
-    expect(order.indexOf('#practice-target')).toBeLessThan(order.indexOf('#home-bottom'));
-    const row = screen.getByTestId('home-bottom') as unknown as Instance;
-    expect(row.children).toHaveLength(1);
-    let area: Instance | null = row.parent;
-    while (area && styleOf(area as never).gap === undefined) area = area.parent;
-    expect(styleOf(area as never).gap).toBe(4);
-    expect(area!.children.map((c) => (c as Instance).props?.testID)).toEqual(['practice-target', 'home-bottom']);
-    expectEveryTextThemed();
-    spy.mockRestore();
-  });
-
-  test('the count is the phrases on, and the questions are PRACTICE_SIZE at most', async () => {
-    stubAppState();
-    const { db, spy } = await preparedDatabase();
-    await ownPhrases(db, ['p1', 'p2']);
-    setNow(WEDNESDAY);
-    const { DEFAULT_SET } = require('./phraseSets/defaultSet');
-    await render(<App />);
-    await screen.findByText('練習する');
-    const on = DEFAULT_SET.phrases.length + CHUNK_SET.chunks.length * 2 + 2;
-    expect(on).toBeGreaterThan(PRACTICE_SIZE);
-    expect(targetTexts().slice(0, 5)).toEqual(countTexts(String(on), String(PRACTICE_SIZE)));
-    await screen.unmount();
-
-    await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
-    await render(<App />);
-    await screen.findByText('練習する');
-    expect(targetTexts().slice(0, 5)).toEqual(countTexts('2', '2'));
-    spy.mockRestore();
-  });
 
   test('the order line follows the selection of 練習する', async () => {
     stubAppState();
@@ -6652,7 +6586,6 @@ describe('what 練習する practises', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByText('練習する');
-    expect(targetTexts()[targetTexts().length - 1]).toBe('はじめて → 言えず → もうちょい → 言えた の順');
     await fireEvent.press(screen.getByText('練習する'));
     const shown: string[] = [];
     for (let i = 0; i < 6; i++) {
@@ -6662,44 +6595,6 @@ describe('what 練習する practises', () => {
       await fireEvent.press(screen.getByText('言えた'));
     }
     expect(shown).toEqual(['n-a-new', 'n-b-missed-pale', 'n-c-missed-turned', 'n-d-one', 'n-e-due', 'n-f-notdue']);
-    spy.mockRestore();
-  });
-
-  test('the lines are only with 練習する: not with no phrase on, on the calendar, in practice or in the 3-second challenge', async () => {
-    stubAppState();
-    const { db, spy } = await preparedDatabase();
-    setNow(WEDNESDAY);
-    await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
-    await render(<App />);
-    await screen.findByTestId('dashboard');
-    expect(screen.queryByText('練習する')).toBeNull();
-    expect(screen.queryByTestId('practice-target')).toBeNull();
-    expect((screen.getByTestId('home-bottom') as unknown as Instance).children).toHaveLength(0);
-    await screen.unmount();
-
-    await db.runAsync('DELETE FROM set_off', []);
-    await render(<App />);
-    await screen.findByText('練習する');
-    expect(screen.getByTestId('practice-target')).toBeTruthy();
-    await openCalendar();
-    expect(screen.queryByTestId('practice-target')).toBeNull();
-    await fireEvent.press(screen.getByTestId('tab-home'));
-    await screen.findByText('練習する');
-    expect(screen.getByTestId('practice-target')).toBeTruthy();
-
-    await fireEvent.press(screen.getByText('練習する'));
-    await screen.findByText('言えた');
-    expect(screen.queryByTestId('practice-target')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('やめる'));
-    await screen.findByText('練習する');
-    expect(screen.getByTestId('practice-target')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
-    expect(await screen.findByText('残り 5')).toBeTruthy();
-    expect(screen.queryByTestId('practice-target')).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
-    await screen.findByTestId('challenge-entry');
-    expect(screen.getByTestId('practice-target')).toBeTruthy();
     spy.mockRestore();
   });
 });
@@ -6880,21 +6775,19 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(todayCard())).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12, gap: 6 });
     const title = screen.getByText('今日のひとこと目');
     expect(styleOf(title.parent as never)).toMatchObject({ flexDirection: 'row', gap: 6 });
-    expect(Number(within(todayCard()).getAllByTestId('leaf-mark', { includeHiddenElements: true })[0].props.width)).toBe(28);
     const first = screen.getByTestId('today-first');
-    expect(styleOf(first)).toMatchObject({ fontSize: 28, lineHeight: 32 });
+    expect(styleOf(first)).toMatchObject({ fontSize: 36, lineHeight: 42 });
     expect(styleOf(first.parent as never)).toMatchObject({ paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 });
     expect(styleOf(screen.getByTestId('today-cheer'))).toMatchObject({ lineHeight: 18 });
 
     // The last-said row: the label and the phrase on one line.
     expect(styleOf(screen.getByTestId('last-said'))).toMatchObject({ paddingVertical: 6, paddingHorizontal: 14, gap: 8 });
-    expect(Number(within(screen.getByTestId('last-said')).getAllByTestId('leaf-mark', { includeHiddenElements: true })[0].props.width)).toBe(24);
     const label = screen.getByTestId('last-said-label');
     const target = screen.getByTestId('last-said-target');
     expect(label.parent).toBe(target.parent);
     expect(styleOf(label.parent as never)).toMatchObject({ flexDirection: 'row', gap: 8, alignItems: 'baseline' });
     expect(styleOf(label)).toMatchObject({ fontSize: 13, lineHeight: 17 });
-    expect(styleOf(target)).toMatchObject({ fontSize: 18, lineHeight: 24 });
+    expect(styleOf(target)).toMatchObject({ fontSize: 20, lineHeight: 26 });
     expect(target.props.numberOfLines).toBe(1);
     expect(target.props.ellipsizeMode).toBe('tail');
 
@@ -6947,13 +6840,166 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const order = treeOrder();
     const parts = [
       '#settings-button', '#today-card', '#last-said', '#challenge-entry', '3秒で言える？', '日本語を見て、出だしをすぐ口に',
-      '#scene-row', '場面からえらぶ', '#dash-leaves', '#almost-review', '復習する', '#practice-target-count', '#practice-target-order',
+      '#scene-row', '場面からえらぶ', '#dash-leaves', '#almost-review', '復習する',
       '練習する', '#tabbar',
     ];
     const at = parts.map((p) => order.indexOf(p));
     expect(at.filter((i) => i < 0)).toEqual([]);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect(screen.getByTestId('practice-target-order').props.children).toBe('はじめて → 言えず → もうちょい → 言えた の順');
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 092: home is simpler ----
+
+describe('home is simpler', () => {
+  type Node = { type: string; props: { testID?: string; style?: unknown }; children?: (Node | string)[] | null };
+
+  // Every host element of the rendered tree (hidden ones too) with the testIDs of the elements around it.
+  const walkTree = (visit: (n: Node, above: string[]) => void) => {
+    const go = (n: Node | string | null | undefined, above: string[]) => {
+      if (!n || typeof n === 'string') return;
+      visit(n, above);
+      const next = n.props.testID ? [...above, n.props.testID] : above;
+      n.children?.forEach((c) => go(c, next));
+    };
+    [screen.toJSON()].flat().forEach((n) => go(n as Node, []));
+  };
+  const nodeOf = (testID: string): Node => {
+    let found: Node | null = null;
+    walkTree((n) => {
+      if (n.props.testID === testID) found = n;
+    });
+    if (!found) throw new Error(`no ${testID}`);
+    return found;
+  };
+
+  // Both sets are on (more than PRACTICE_SIZE phrases), and a phrase was said today: 今日のひとこと目 and the last-said row are there.
+  async function openHome() {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    const defaults = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+    await addAttemptRow(made.db, defaults[0].id, 'ok', localIso(7, 1, 10));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await screen.findByTestId('last-said');
+    return made;
+  }
+
+  test('on home, the leaves are only in the leaves panel: none on 今日のひとこと目 or on the last-said row', async () => {
+    const { spy } = await openHome();
+    const marks: { above: string[] }[] = [];
+    walkTree((n, above) => {
+      if (n.props.testID === 'leaf-mark') marks.push({ above });
+    });
+    expect(marks.length).toBeGreaterThan(0);
+    for (const m of marks.filter((x) => x.above.includes('dashboard'))) {
+      expect(m.above.includes('dash-leaves') || m.above.includes('dash-gain-row')).toBe(true);
+      expect(m.above).not.toContain('today-card');
+      expect(m.above).not.toContain('last-said');
+    }
+    expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+    expect(within(lastSaidRow()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+    expect(within(todayCard()).getByText('今日のひとこと目')).toBeTruthy();
+    expect(screen.getByTestId('today-date')).toBeTruthy();
+    expect(screen.getByTestId('last-said-label').props.children).toBe('今日言えた');
+    expect(screen.getByTestId('last-said-target')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test("today's phrase is heavy 36 with line height 42, and the last-said phrase heavy 20 with line height 26 on one line", async () => {
+    const { spy } = await openHome();
+    const first = screen.getByTestId('today-first');
+    expect(styleOf(first)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.text });
+    expect(first.props.numberOfLines).toBeUndefined();
+    const target = screen.getByTestId('last-said-target');
+    expect(styleOf(target)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, lineHeight: 26, color: palette.text });
+    expect(target.props.numberOfLines).toBe(1);
+    expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('there are no lines above 練習する; the button says how many questions, in the look of its label', async () => {
+    const { spy } = await openHome();
+    expect(screen.queryByTestId('practice-target')).toBeNull();
+    expect(screen.queryByText(/オンのフレーズ集/)).toBeNull();
+    expect(screen.queryByText(/→/)).toBeNull();
+    // home-bottom is a child of the root, right after the dashboard, with one child.
+    expect(nodeOf('home-bottom').children).toHaveLength(1);
+    let root: Node | null = null;
+    walkTree((n) => {
+      if ((n.children as Node[] | null)?.some((c) => c.props?.testID === 'home-bottom')) root = n;
+    });
+    expect(styleOf(root as unknown as Node)).toMatchObject({ paddingTop: 80 });
+    const kids = (root as unknown as Node).children as Node[];
+    const at = kids.findIndex((c) => c.props?.testID === 'home-bottom');
+    expect(kids[at - 1].props.testID).toBe('dashboard');
+    // The button.
+    expect(PRACTICE_SIZE).toBe(10);
+    expectButton(`${PRACTICE_SIZE}問 練習する`, 'primary');
+    const order = treeOrder();
+    const from = order.indexOf('#home-bottom');
+    expect(order.indexOf('#icon-play', from)).toBeLessThan(order.indexOf('10問', from));
+    expect(order.indexOf('10問', from)).toBeLessThan(order.indexOf('練習する', from));
+    for (const text of ['10問', '練習する']) {
+      expect(styleOf(screen.getByText(text))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18, color: palette.text });
+    }
+    spy.mockRestore();
+  });
+
+  test('the count is the questions 練習する gives: PRACTICE_SIZE at most, fewer when fewer phrases are on', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    for (const id of ['p1', 'p2', 'p3']) await addPhraseRow(db, id);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(screen.getByText('3問')).toBeTruthy();
+    const button = screen.getByRole('button', { name: '3問 練習する' });
+    expect(button.props.accessibilityState?.disabled).toBeFalsy();
+    await fireEvent.press(button);
+    const shown: unknown[] = [];
+    for (let i = 0; i < 3; i++) {
+      await reveal();
+      shown.push(screen.getByTestId('native-sentence').props.children);
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    expect(new Set(shown).size).toBe(3);
+    expect(await screen.findByText('3フレーズ、口に出した！')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('with no phrase on there is no button and no count; the count is not shown on the calendar', async () => {
+    stubAppState();
+    const { db, spy } = await preparedDatabase();
+    setNow(WEDNESDAY);
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText(/^\d+問$/)).toBeNull();
+    expect((screen.getByTestId('home-bottom') as unknown as Instance).children).toHaveLength(0);
+    await screen.unmount();
+
+    await db.runAsync('DELETE FROM set_off', []);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(screen.getByText('10問')).toBeTruthy();
+    await openCalendar();
+    expect(screen.queryByText('10問')).toBeNull();
+    expect(screen.queryByText('練習する')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the order of 練習する is told only in the ？ sheet', async () => {
+    const { spy } = await openHome();
+    expect(screen.queryByText(/の順/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
+    const found = screen.getAllByText(/の順/);
+    expect(found).toHaveLength(1);
+    expect(within(screen.getByTestId('leaf-rules-order')).getAllByText(/の順/)).toHaveLength(1);
     spy.mockRestore();
   });
 });
