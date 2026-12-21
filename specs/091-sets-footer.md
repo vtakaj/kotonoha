@@ -1,7 +1,7 @@
 ---
 id: 091
 title: The phrase sets show the footer, with フレーズ集 as the tab shown
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/091-sets-footer.md
 irreversible: []
 issues: [382]

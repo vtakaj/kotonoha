@@ -1,0 +1,24 @@
+{
+  "spec": "091",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T12:48:23.353Z",
+  "duration_ms": 14563,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/091-sets-footer",
+  "head": "1355506ee135ea57a86023384f27a989aea6b2ab",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/PhraseSets.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

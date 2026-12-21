@@ -191,10 +191,11 @@ async function openHome() {
 
 const openMine = () => openSet('mine');
 
-// Presses back until home shows.
+// Presses back until home shows; the phrase sets have no back arrow, so there the ホーム tab is pressed.
 async function goHome() {
   for (let i = 0; i < 5 && !screen.queryByTestId('dashboard'); i++) {
-    await fireEvent.press(screen.getByTestId('back-button'));
+    const back = screen.queryByTestId('back-button');
+    await fireEvent.press(back ?? screen.getByTestId('tab-home'));
   }
   await screen.findByTestId('dashboard');
 }
@@ -2395,10 +2396,8 @@ describe('the phrase sets screen', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openSets();
-    const back = screen.getByTestId('back-button');
-    expect(back.props.accessibilityRole).toBe('button');
-    expect(back.props.accessibilityLabel).toBe('戻る');
-    await fireEvent.press(back);
+    expect(screen.queryByTestId('back-button')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tab-home'));
     expect(screen.getByTestId('dashboard')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('tab-sets'));
@@ -2423,7 +2422,7 @@ describe('the phrase sets screen', () => {
     expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
     expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(screen.queryByTestId('dashboard')).toBeNull();
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.queryByTestId('set-default')).toBeNull();
 
@@ -2708,7 +2707,7 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
 
     // The contents: the phrases of the set keep their cards and count; only the leaf is masked.
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     await screen.findByTestId('dashboard');
     await openSet('chunks-1');
     const cards = () => screen.getAllByTestId('phrase-card');
@@ -2736,7 +2735,7 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByTestId('set-switch-knob-chunks-1')).alignSelf).toBe('flex-end');
     expect(styleOf(screen.getByTestId('set-chunks-1')).backgroundColor).toBe(palette.sticker5);
     expect(hasMask(screen.getByTestId('set-chunks-1'))).toBe(false);
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     await openSet('chunks-1');
     expect(screen.queryByTestId('leaf-off')).toBeNull();
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
@@ -2844,7 +2843,7 @@ describe('the phrase sets screen', () => {
       await openSets();
       await fireEvent.press(screen.getByTestId('set-switch-default'));
       await act(async () => {});
-      await fireEvent.press(screen.getByTestId('back-button'));
+      await fireEvent.press(screen.getByTestId('tab-home'));
       expect(screen.getByText('練習する')).toBeTruthy();
       expect(screen.queryByText('型の練習')).toBeNull();
       spy.mockRestore();
@@ -3122,7 +3121,7 @@ describe('the phrase sets screen', () => {
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     // No phrase to practise, and the leaf is masked.
     expect(screen.queryByText('練習する')).toBeNull();
     await openMine();
@@ -3133,7 +3132,7 @@ describe('the phrase sets screen', () => {
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     await openMine();
     expect(screen.queryByTestId('leaf-off')).toBeNull();
     await goHome();
@@ -3159,7 +3158,7 @@ describe('the phrase sets screen', () => {
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     await fireEvent.press(screen.getByText('練習する'));
     for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
@@ -3488,7 +3487,7 @@ describe('the phrase sets screen', () => {
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: id }]);
 
     // The phrases keep their cards; practice leaves them out.
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     await openSet(id);
     expect(screen.getAllByTestId('leaf-off')).toHaveLength(2);
     await goHome();
@@ -3789,7 +3788,7 @@ test('no screen shows kotonoha', async () => {
   await fireEvent.press(screen.getByTestId('back-button'));
   await openSets();
   noOldName();
-  await fireEvent.press(screen.getByTestId('back-button'));
+  await fireEvent.press(screen.getByTestId('tab-home'));
   // Registering and pasting.
   await openMine();
   await fireEvent.press(screen.getByTestId('set-add-phrase'));
@@ -4947,7 +4946,7 @@ test('home has no 復習する when the only もうちょい phrase is in a set 
   await openSets();
   await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
   await act(async () => {});
-  await fireEvent.press(screen.getByTestId('back-button'));
+  await fireEvent.press(screen.getByTestId('tab-home'));
   await screen.findByTestId('dashboard');
   expect(screen.getByTestId('dash-almost').props.children).toBe('1');
   expect(screen.getByTestId('almost-review')).toBeTruthy();
@@ -5720,7 +5719,7 @@ describe('the footer and the calendar', () => {
     spy.mockRestore();
   });
 
-  test('the footer is not shown in practice, in the 3-second challenge, or on the screens opened over home', async () => {
+  test('the footer is not shown in practice, in the 3-second challenge, on the settings, or on the contents of a set', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
@@ -5752,7 +5751,7 @@ describe('the footer and the calendar', () => {
     // The phrase sets, and the contents of a set opened from them.
     await fireEvent.press(screen.getByTestId('tab-sets'));
     await screen.findByTestId('set-default');
-    expect(screen.queryByTestId('tabbar')).toBeNull();
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
     await fireEvent.press(await screen.findByTestId('set-open-default'));
     await screen.findByTestId('set-contents');
     expect(screen.queryByTestId('tabbar')).toBeNull();
@@ -5761,7 +5760,7 @@ describe('the footer and the calendar', () => {
     spy.mockRestore();
   });
 
-  test('フレーズ集 opens the phrase sets from the calendar too, and its back arrow comes back to the calendar', async () => {
+  test('フレーズ集 opens the phrase sets from the calendar too, and the カレンダー tab comes back to the calendar', async () => {
     stubAppState();
     const { spy } = await preparedDatabase();
     setNow(WEDNESDAY);
@@ -5769,37 +5768,146 @@ describe('the footer and the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
 
-    // The tab is never the one shown, and it opens the sets over the calendar.
+    // It opens the sets over the calendar, with フレーズ集 shown.
     await fireEvent.press(screen.getByTestId('tab-sets'));
     expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
     expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(screen.queryByTestId('calendar')).toBeNull();
-    await fireEvent.press(screen.getByTestId('back-button'));
+    expectTabShown('tab-sets');
+    await fireEvent.press(screen.getByTestId('tab-calendar'));
     expect(screen.getByTestId('calendar')).toBeTruthy();
     expect(screen.queryByTestId('dashboard')).toBeNull();
     expectTabShown('tab-calendar');
 
-    // The Android back does the same, and again from the contents of a set.
+    // The Android back on the sets goes to home, and from the contents of a set it comes back to the sets first.
     await fireEvent.press(screen.getByTestId('tab-sets'));
     expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(await pressBack()).toBe(true);
-    expect(screen.getByTestId('calendar')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expectTabShown('tab-home');
+    await openCalendar();
     await fireEvent.press(screen.getByTestId('tab-sets'));
     await fireEvent.press(await screen.findByTestId('set-open-default'));
     await screen.findByTestId('set-contents');
     expect(await pressBack()).toBe(true);
     expect(screen.getByTestId('set-default')).toBeTruthy();
     expect(await pressBack()).toBe(true);
-    expect(screen.getByTestId('calendar')).toBeTruthy();
-    expectTabShown('tab-calendar');
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expectTabShown('tab-home');
 
-    // From home, the arrow still brings home back.
-    await openHome();
+    // From home, ホーム brings home back.
     await fireEvent.press(screen.getByTestId('tab-sets'));
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('tab-home'));
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expectTabShown('tab-home');
     spy.mockRestore();
+  });
+
+  describe('the footer on the phrase sets', () => {
+    const opened = async () => {
+      stubAppState();
+      const made = await preparedDatabase();
+      setNow(WEDNESDAY);
+      await render(<App />);
+      await screen.findByTestId('dashboard');
+      await fireEvent.press(screen.getByTestId('tab-sets'));
+      await screen.findByTestId('set-default');
+      return made;
+    };
+
+    test('the phrase sets show the footer at their foot, with フレーズ集 shown, and no back arrow', async () => {
+      const { spy } = await opened();
+      expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+      expect(screen.queryByTestId('back-button')).toBeNull();
+      expect(screen.queryByRole('button', { name: '戻る' })).toBeNull();
+      const bar = screen.getByTestId('tabbar');
+      expect(bar.props.accessibilityRole).toBe('tabbar');
+      expect(styleOf(bar)).toMatchObject({ backgroundColor: palette.card, borderTopWidth: 2, borderTopColor: palette.line, marginHorizontal: -24 });
+      expectTabShown('tab-sets');
+      expect(styleOf(screen.getByTestId('sets-list'))).toMatchObject({ flex: 1, gap: 16 });
+      expect(within(screen.getByTestId('sets-list')).queryByTestId('tabbar')).toBeNull();
+      const order = treeOrder();
+      expect(order.indexOf('#set-default')).toBeLessThan(order.indexOf('#tabbar'));
+      expect(order.indexOf('#set-create')).toBeLessThan(order.indexOf('#tabbar'));
+      spy.mockRestore();
+    });
+
+    test('from the phrase sets, ホーム and カレンダー go straight there', async () => {
+      const { spy } = await opened();
+      await fireEvent.press(screen.getByTestId('tab-home'));
+      expect(await screen.findByTestId('dashboard')).toBeTruthy();
+      expect(screen.queryByTestId('set-default')).toBeNull();
+      expectTabShown('tab-home');
+      await fireEvent.press(screen.getByTestId('tab-sets'));
+      await screen.findByTestId('set-default');
+      await fireEvent.press(screen.getByTestId('tab-calendar'));
+      expect(await screen.findByTestId('calendar')).toBeTruthy();
+      expect(screen.queryByTestId('set-default')).toBeNull();
+      expectTabShown('tab-calendar');
+      spy.mockRestore();
+    });
+
+    test('moving between the three tabs always shows the footer and the tab of the place', async () => {
+      const { spy } = await opened();
+      await fireEvent.press(screen.getByTestId('tab-sets'));
+      const place = { 'tab-calendar': 'calendar', 'tab-sets': 'set-default', 'tab-home': 'dashboard' } as const;
+      const route = ['tab-calendar', 'tab-sets', 'tab-home', 'tab-sets', 'tab-calendar', 'tab-home'] as const;
+      for (const id of route) {
+        await fireEvent.press(screen.getByTestId(id));
+        expect(await screen.findByTestId(place[id])).toBeTruthy();
+        expect(screen.getByTestId('tabbar')).toBeTruthy();
+        expectTabShown(id);
+      }
+      spy.mockRestore();
+    });
+
+    test('pressing フレーズ集 on the phrase sets leaves them as they are', async () => {
+      const { spy } = await opened();
+      const expectTagChosen = () => {
+        expect(screen.getByTestId('tag-filter-会議').props.accessibilityState).toMatchObject({ selected: true });
+        expect(screen.getByText('「会議」のフレーズ集 1つ')).toBeTruthy();
+        expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+      };
+      await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+      expectTagChosen();
+      await fireEvent.press(screen.getByTestId('tab-sets'));
+      expect(screen.getByTestId('set-default')).toBeTruthy();
+      expect(screen.queryByTestId('dashboard')).toBeNull();
+      expect(screen.queryByTestId('calendar')).toBeNull();
+      expectTabShown('tab-sets');
+      expectTagChosen();
+      spy.mockRestore();
+    });
+
+    test('the contents of a set have no footer, and their back arrow comes back to the phrase sets with the footer', async () => {
+      const { spy } = await opened();
+      await fireEvent.press(screen.getByTestId('set-open-default'));
+      await screen.findByTestId('set-contents');
+      expect(screen.queryByTestId('tabbar')).toBeNull();
+      expect(screen.getByTestId('back-button')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('back-button'));
+      expect(screen.getByTestId('set-default')).toBeTruthy();
+      expect(screen.queryByTestId('set-contents')).toBeNull();
+      expectTabShown('tab-sets');
+      spy.mockRestore();
+    });
+
+    test('the Android back on the phrase sets goes to home, whichever tab they were opened from', async () => {
+      const { spy } = await opened();
+      expect(await pressBack()).toBe(true);
+      expect(screen.getByTestId('dashboard')).toBeTruthy();
+      expect(screen.queryByTestId('set-default')).toBeNull();
+      expectTabShown('tab-home');
+      await openCalendar();
+      await fireEvent.press(screen.getByTestId('tab-sets'));
+      await screen.findByTestId('set-default');
+      expect(await pressBack()).toBe(true);
+      expect(screen.getByTestId('dashboard')).toBeTruthy();
+      expect(screen.queryByTestId('calendar')).toBeNull();
+      expectTabShown('tab-home');
+      expect(await pressBack()).toBe(false);
+      spy.mockRestore();
+    });
   });
 
   test('the Android back on the calendar goes to home, and on home is left to the system', async () => {
@@ -6090,8 +6198,8 @@ describe('the month view of the calendar', () => {
     await fireEvent.press(screen.getByTestId('month-back'));
     await fireEvent.press(dayByLabel('6月20日 1回'));
     await fireEvent.press(screen.getByTestId('tab-sets'));
-    await screen.findByTestId('back-button');
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('set-default');
+    await fireEvent.press(screen.getByTestId('tab-calendar'));
     await screen.findByTestId('calendar');
     expect(title()).toBe('2026年7月');
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
