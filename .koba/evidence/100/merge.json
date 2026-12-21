@@ -1,0 +1,22 @@
+{
+  "spec": "100",
+  "branch": "koba/100-small-follow-ups",
+  "at": "2026-12-21T15:47:16.323Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner runs `npm run e2e:ios` and sees the flow attempts pass",
+    "with the screenshot 008-set"
+  ],
+  "via": "pull request"
+}

@@ -1,0 +1,26 @@
+(node:45432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/App.test.tsx
+  ● 続きを言う › no 続きを言う without the chunk set
+
+    expect(received).toBeNull()
+
+    Received: <View accessibilityLabel="続きを言う" accessibilityRole="button" accessibilityState={{"busy": undefined, "checked": undefined, "disabled": undefined, "expanded": undefined, "selected": undefined}} accessibilityValue={{"max": undefined, "min": undefined, "now": undefined, "text": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]} onResponderTerminate={[Function onResponderTerminate]} onResponderTerminationRequest={[Function onResponderTerminationRequest]} onStartShouldSetResponder={[Function onStartShouldSetResponder]} style={[{"alignItems": "center", "backgroundColor": "#A9D4FF", "borderColor": "#1D1B2E", "borderRadius": 24, "borderWidth": 2, "flexDirection": "row", "gap": 12, "minHeight": 44, "paddingLeft": 14, "paddingRight": 10, "paddingVertical": 4}, {"backgroundColor": "#C9B8FF"}]} testID="continue-entry"><View style={{"alignItems": "center", "backgroundColor": "#FFFFFF", "borderRadius": 7, "height": 14, "justifyContent": "center", "width": 40}}><Text style={{"color": "#1D1B2E", "fontFamily": "RoundedMplus1c-ExtraBold", "fontSize": 11, "lineHeight": 12}}>…</Text></View><View style={{"flex": 1}}><Text style={{"color": "#1D1B2E", "fontFamily": "RoundedMplus1c-ExtraBold", "fontSize": 17, "lineHeight": 22}}>続きを言う</Text><Text style={{"color": "#4A4860", "fontFamily": "RoundedMplus1c-Medium", "fontSize": 13, "lineHeight": 17}}>英語の出だしから、自分の言葉で</Text></View><View style={{"alignItems": "center", "backgroundColor": "#FFFFFF", "borderColor": "#1D1B2E", "borderRadius": 18, "borderWidth": 2, "height": 36, "justifyContent": "center", "width": 36}} testID="continue-entry-mark"><RNSVGSvgView accessibilityElementsHidden={true} align="xMidYMid" bbHeight={16} bbWidth={16} focusable={false} height={16} importantForAccessibility="no-hide-descendants" meetOrSlice={0} minX={0} minY={0} style={[{"backgroundColor": "transparent", "borderWidth": 0}, {"flex": 0, "height": 16, "width": 16}]} testID="icon-play" vbHeight={24} vbWidth={24} width={16}><RNSVGGroup fill={{"payload": 4278190080, "type": 0}}><RNSVGPath d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill={{"payload": 4280097582, "type": 0}} propList={["fill", "stroke", "strokeWidth", "strokeLinejoin"]} stroke={{"payload": 4280097582, "type": 0}} strokeLinejoin={1} strokeWidth={1.5} /></RNSVGGroup></RNSVGSvgView></View></View>
+
+      7536 |     await goHome();
+      7537 |     expect(screen.getByTestId('practise-button')).toBeTruthy();
+    > 7538 |     expect(screen.queryByTestId('continue-entry')).toBeNull();
+           |                                                    ^
+      7539 |     expect(screen.queryByText('続きを言う')).toBeNull();
+      7540 |     await screen.unmount();
+      7541 |
+
+      at Object.toBeNull (src/App.test.tsx:7538:52)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 241 skipped, 242 total
+Snapshots:   0 total
+Time:        2.554 s, estimated 4 s
+Ran all test suites matching src/App.test.tsx with tests matching "no 続きを言う without the chunk set".

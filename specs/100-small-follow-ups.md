@@ -1,7 +1,7 @@
 ---
 id: 100
 title: The test of no 続きを言う registers an own phrase first, and the screenshot of attempts is named for where it is taken
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/100-small-follow-ups.md
 irreversible: []
 issues: [423, 426]
