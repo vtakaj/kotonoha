@@ -7532,6 +7532,9 @@ describe('続きを言う', () => {
     const { spy } = await sharedDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
+    await addPhrase('おはよう', 'Good morning');
+    await goHome();
+    expect(screen.getByTestId('practise-button')).toBeTruthy();
     expect(screen.queryByTestId('continue-entry')).toBeNull();
     expect(screen.queryByText('続きを言う')).toBeNull();
     await screen.unmount();

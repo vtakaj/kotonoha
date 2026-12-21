@@ -45,7 +45,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: '自分のフレーズを開く'
 - assertVisible:
     id: 'leaf-turning'
-- takeScreenshot: 008-list
+- takeScreenshot: 008-set
 - stopApp
 - launchApp
 - tapOn: 'フレーズ集'
