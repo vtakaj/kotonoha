@@ -19,7 +19,6 @@ type Props = {
   message: string;
   // The tag the screen is narrowed by, or null for すべて.
   filter: string | null;
-  onBack: () => void;
   onFilter: (tag: string | null) => void;
   onSwitch: (id: string, on: boolean) => void;
 };
@@ -77,7 +76,7 @@ function Switch({ set, onPress }: { set: PhraseSetInfo; onPress: () => void }) {
   );
 }
 
-export default function PhraseSets({ sets, own, onCreate, mine, message, filter, onBack, onFilter, onSwitch, onOpen }: Props) {
+export default function PhraseSets({ sets, own, onCreate, mine, message, filter, onFilter, onSwitch, onOpen }: Props) {
   const everySet = [...sets, ...own];
   const tags = allTagsOf(everySet);
   // A tag that no set has any more narrows nothing.
@@ -94,9 +93,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
   return (
     <>
       <View style={styles.top}>
-        <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
-          <Icon name="back" size={24} color={palette.text} />
-        </Pressable>
+        <View style={styles.side} />
         <Text accessibilityRole="header" style={styles.title}>
           フレーズ集
         </Text>

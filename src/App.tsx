@@ -544,6 +544,7 @@ export default function App() {
       }
       if (setsOpen) {
         setSetsOpen(false);
+        setTab('home');
         return true;
       }
       if (settingsOpen) {
@@ -816,18 +817,31 @@ export default function App() {
 
   if (setsOpen) {
     return (
-      <View style={styles.container}>
-        <PhraseSets
-          sets={sets}
-          own={ownSets}
-          onCreate={() => openSheet({ mode: 'make' })}
-          mine={mine}
-          message={setsMessage}
-          filter={tagFilter}
-          onFilter={setTagFilter}
-          onBack={() => setSetsOpen(false)}
-          onSwitch={(id, on) => void switchSet(id, on)}
-          onOpen={(id) => void openContents(id)}
+      <View style={[styles.container, styles.screen]}>
+        <View testID="sets-list" style={styles.setsList}>
+          <PhraseSets
+            sets={sets}
+            own={ownSets}
+            onCreate={() => openSheet({ mode: 'make' })}
+            mine={mine}
+            message={setsMessage}
+            filter={tagFilter}
+            onFilter={setTagFilter}
+            onSwitch={(id, on) => void switchSet(id, on)}
+            onOpen={(id) => void openContents(id)}
+          />
+        </View>
+        <TabBar
+          shown="sets"
+          onHome={() => {
+            setSetsOpen(false);
+            setTab('home');
+          }}
+          onCalendar={() => {
+            setSetsOpen(false);
+            setTab('calendar');
+          }}
+          onSets={() => {}}
         />
         {sheet?.mode === 'make' ? renderSheet() : null}
         <StatusBar style="dark" />
@@ -1324,12 +1338,12 @@ function PracticeTarget({ on }: { on: number }) {
   );
 }
 
-// The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
-function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
+// The footer (spec 085): three tabs, of the same level (spec 091).
+function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar' | 'sets'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
   const items = [
     { id: 'tab-home', label: 'ホーム', icon: 'home' as const, on: shown === 'home', onPress: onHome },
     { id: 'tab-calendar', label: 'カレンダー', icon: 'calendar' as const, on: shown === 'calendar', onPress: onCalendar },
-    { id: 'tab-sets', label: 'フレーズ集', icon: 'book' as const, on: false, onPress: onSets },
+    { id: 'tab-sets', label: 'フレーズ集', icon: 'book' as const, on: shown === 'sets', onPress: onSets },
   ];
   return (
     <View testID="tabbar" accessibilityRole="tabbar" style={tabs.bar}>
@@ -1497,6 +1511,7 @@ const styles = StyleSheet.create({
   },
   // Home, the calendar, practice and the 3-second challenge share one root; the mock's screens have a gap of 8 (spec 089).
   screen: { gap: 8 },
+  setsList: { flex: 1, gap: 16 },
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
