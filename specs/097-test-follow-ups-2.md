@@ -1,7 +1,7 @@
 ---
 id: 097
 title: The tests of the step from version 9 to 10 start from a version 9 database built from the version 9 steps, and register.yaml checks the absence of 練習する by an id and reaches 自分のフレーズ the way the app now does
-status: approved            # draft / approved / done (only a human can set approved)
+status: done                # draft / approved / done (only a human can set approved)
 work_item: work-items/097-test-follow-ups-2.md
 irreversible: []
 issues: [414, 417]
