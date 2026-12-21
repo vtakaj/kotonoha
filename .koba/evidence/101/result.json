@@ -1,0 +1,30 @@
+{
+  "spec": "101",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T15:56:19.405Z",
+  "duration_ms": 16439,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/101-scene-say",
+  "head": "f20c41ede78bf99f57b069612a239fa6d6bfc6db",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/SceneSay.test.tsx",
+    "src/SceneSay.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts",
+    "src/sceneQuestions.test.ts",
+    "src/sceneQuestions.ts",
+    "src/scenes.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
