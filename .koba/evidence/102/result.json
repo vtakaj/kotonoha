@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-21T23:24:28.226Z",
-  "duration_ms": 16482,
+  "started_at": "2026-12-21T23:27:09.646Z",
+  "duration_ms": 16936,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/102-system-font",
-  "head": "ca230d04adafd271a439cca79774ccf4245d4ed4",
+  "head": "6dee29243167e3795bd1014bb8a61eb7548ccf02",
   "uncommitted": [],
   "changed_files": [
     "app.json",
