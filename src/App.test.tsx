@@ -5,7 +5,7 @@ import { BackHandler, Keyboard, Platform, processColor, ScrollView, Share } from
 import App from './App';
 import { versionLabel } from './appVersion';
 import { leafState } from './leafState';
-import { expectButton, expectEveryTextThemed, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
+import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
@@ -1070,9 +1070,9 @@ test('a pair is a card', async () => {
   expect(rootBackground()).toBe(palette.ground);
   const cards = screen.getAllByTestId('pair-card');
   expect(cards).toHaveLength(3);
-  for (const [i, card] of cards.entries()) {
+  for (const card of cards) {
     const style = styleOf(card);
-    expect(style.backgroundColor).toBe(palette[`sticker${(i % 5) + 1}` as keyof typeof palette]);
+    expect(style.backgroundColor).toBe(palette.card);
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
     expect(style.height).toBeUndefined();
@@ -1108,7 +1108,7 @@ test('buttons of the top, registration and paste screens', async () => {
   expectButton('閉じる', 'outline');
   for (const button of screen.getAllByRole('button', { name: '外す' })) {
     const style = styleOf(button);
-    expect([undefined, 'transparent']).toContain(style.backgroundColor);
+    expect(style.backgroundColor).toBe(palette.card);
     expect(style.borderColor).toBe(palette.line);
     expect(style.borderWidth).toBe(2);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
@@ -1221,8 +1221,6 @@ test('the status bar is dark', async () => {
 
 // Look A (spec 030).
 
-const stickerOf = (n: number) => palette[`sticker${((n - 1) % 5) + 1}` as 'sticker1'];
-
 test('phrases are stickers', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
@@ -1234,8 +1232,8 @@ test('phrases are stickers', async () => {
   cards.forEach((card, i) => {
     const style = styleOf(card);
     expect(style.backgroundColor).toBe(expected[i]);
-    expect(style.borderWidth).toBe(4);
-    expect(style.borderColor).toBe(palette.card);
+    expect(style.borderWidth).toBe(2);
+    expect(style.borderColor).toBe(palette.text);
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
   });
 });
@@ -1259,16 +1257,16 @@ test('closing まとめて足す shows フレーズを足す as it was left', as
   expect(screen.queryByText('書きかけ')).toBeNull();
 });
 
-test('pairs are stickers', async () => {
+test('pairs are white cards, with no border', async () => {
   const seven = Array.from({ length: 7 }, (_, i) => `日本語${i + 1} / English ${i + 1}`).join('\n');
   await previewOf(seven);
   const cards = screen.getAllByTestId('pair-card');
   expect(cards).toHaveLength(7);
-  cards.forEach((card, i) => {
+  cards.forEach((card) => {
     const style = styleOf(card);
-    expect(style.backgroundColor).toBe(stickerOf(i + 1));
-    expect(style.borderWidth).toBe(4);
-    expect(style.borderColor).toBe(palette.card);
+    expect(style.backgroundColor).toBe(palette.card);
+    expect(style.borderWidth).toBeUndefined();
+    expect(style.borderColor).toBeUndefined();
     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
   });
 });
@@ -2273,11 +2271,11 @@ test('the look of the choices', async () => {
   expectEveryTextThemed();
   const chosen = styleOf(screen.getByTestId('delay-3000'));
   expect(chosen.backgroundColor).toBe(palette.accent);
-  expect(chosen.borderColor).toBe(palette.accentEdge);
+  expect(chosen.borderColor).toBe(palette.text);
   expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, fontFamily: fonts.heavy });
   for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
     const style = styleOf(screen.getByTestId(`delay-${ms}`));
-    expect(style.backgroundColor).toBe('transparent');
+    expect(style.backgroundColor).toBe(palette.card);
     expect(style.borderColor).toBe(palette.line);
     expect(style.borderWidth).toBe(2);
     expect(styleOf(screen.getByText(label)).color).toBe(palette.textSoft);
@@ -2444,10 +2442,9 @@ describe('the phrase sets screen', () => {
     const style = styleOf(chip);
     expect(style).toMatchObject({ height: 40, borderRadius: 20 });
     if (on) {
-      expect(style).toMatchObject({ backgroundColor: palette.accent, borderColor: palette.accentEdge });
+      expect(style).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
     } else {
-      expect(style).toMatchObject({ borderWidth: 2, borderColor: palette.line });
-      expect([undefined, 'transparent']).toContain(style.backgroundColor);
+      expect(style).toMatchObject({ backgroundColor: palette.card, borderWidth: 2, borderColor: palette.line });
     }
   };
   const chipText = (chip: Parameters<typeof within>[0], text: string) => styleOf(within(chip).getByText(text));
@@ -2494,7 +2491,7 @@ describe('the phrase sets screen', () => {
     const { spy } = await openedSets();
     for (const [id, name, size, colour] of SETS) {
       const card = screen.getByTestId(`set-${id}`);
-      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
       expect(styleOf(card).borderStyle).not.toBe('dashed');
       expect(within(card).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
       expect(hasMask(card)).toBe(false);
@@ -2898,7 +2895,7 @@ describe('the phrase sets screen', () => {
     await screen.findByTestId('dashboard');
     await openSets();
     const card = screen.getByTestId('set-mine');
-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
     expect(within(card).getByText('自分のフレーズ')).toBeTruthy();
     expect(within(card).getByText('2フレーズ')).toBeTruthy();
     const sw = within(card).getByTestId('set-switch-mine');
@@ -3241,11 +3238,11 @@ describe('the phrase sets screen', () => {
     expect(chip.props.accessibilityState).toMatchObject({ checked: on });
     expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: 20, paddingHorizontal: 16 });
     if (on) {
-      expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 3, borderColor: palette.accentEdge });
+      expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
     } else {
       expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.line });
-      expect(styleOf(chip).backgroundColor).toBe('transparent');
+      expect(styleOf(chip).backgroundColor).toBe(palette.card);
       expect(chipText(chip, tag)).toMatchObject({ fontFamily: fonts.body, fontSize: 15, color: palette.textSoft });
     }
   };
@@ -3267,7 +3264,7 @@ describe('the phrase sets screen', () => {
     expect(create.props.accessibilityRole).toBe('button');
     expect(within(create).getByText('フレーズ集をつくる')).toBeTruthy();
     expect(within(create).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
-    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.raisedEdge, borderWidth: 3 });
+    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.text, borderWidth: 2 });
     const order = treeOrder();
     expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
     await fireEvent.press(screen.getByTestId('tag-filter-会議'));
@@ -3281,14 +3278,14 @@ describe('the phrase sets screen', () => {
     const s = styleOf(sheet());
     expect(s).toMatchObject({
       backgroundColor: palette.ground,
-      borderTopWidth: 4,
-      borderTopColor: palette.card,
       borderTopLeftRadius: 32,
       borderTopRightRadius: 32,
       gap: 14,
       padding: 24,
       paddingBottom: 40,
     });
+    expect(s.borderTopWidth).toBeUndefined();
+    expect(s.borderTopColor).toBeUndefined();
     expect(styleOf(screen.getByTestId('set-shade'))).toMatchObject({ backgroundColor: palette.text, opacity: 0.45, position: 'absolute' });
     expect(styleOf(inSheet().getByText('新しいフレーズ集'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 18 });
     expect(inSheet().queryByText('フレーズ集を直す')).toBeNull();
@@ -3426,7 +3423,7 @@ describe('the phrase sets screen', () => {
     const colours = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2];
     ids.forEach((id, i) => {
       const card = screen.getByTestId(`set-${id}`);
-      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.card, borderWidth: 4, borderRadius: 28 });
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
       expect(styleOf(card).backgroundColor).toBe(stickerAt(1 + (i % 4)));
       expect(styleOf(card).backgroundColor).not.toBe(palette.sticker1);
       expect(within(card).getByText(names[i])).toBeTruthy();
@@ -3654,7 +3651,9 @@ describe('the phrase sets screen', () => {
     expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
     await fireEvent.press(screen.getByTestId('set-delete'));
     const d = styleOf(dialog());
-    expect(d).toMatchObject({ backgroundColor: palette.ground, borderWidth: 4, borderColor: palette.card, borderRadius: 32, gap: 14, padding: 24 });
+    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: 32, gap: 14, padding: 24 });
+    expect(d.borderWidth).toBeUndefined();
+    expect(d.borderColor).toBeUndefined();
     expect(d.width).toBe('100%');
     expect(within(dialog()).getByText('「旅行」を消しますか？')).toBeTruthy();
     expect(within(dialog()).getByText('3フレーズと、言えた回数も消えます。元に戻せません。')).toBeTruthy();
@@ -4013,9 +4012,9 @@ test('the look of the dashboard', async () => {
   expect(panelAt[0]).toBeGreaterThanOrEqual(0);
   expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 14, color: palette.leafTurned });
 
-  // Today and the streak: flat, on their sticker colours.
-  for (const [id, background] of [['dash-today', palette.sticker1], ['dash-streak', palette.sticker2]] as const) {
-    expect(styleOf(screen.getByTestId(id))).toMatchObject({ ...panel, backgroundColor: background, flex: 1, paddingVertical: 10, paddingHorizontal: 14 });
+  // Today and the streak: flat like the other panels (spec 093).
+  for (const id of ['dash-today', 'dash-streak']) {
+    expect(styleOf(screen.getByTestId(id))).toMatchObject({ ...panel, backgroundColor: palette.flat, flex: 1, paddingVertical: 10, paddingHorizontal: 14 });
     expect(styleOf(screen.getByTestId(id)).borderWidth).toBeUndefined();
   }
   expect(styleOf(screen.getByTestId('dash-today').parent!)).toMatchObject({ flexDirection: 'row', gap: 12 });
@@ -4068,7 +4067,8 @@ test('the look of the dashboard', async () => {
   const patterns = within(screen.getByTestId('dash-patterns'));
   expect(styleOf(patterns.getByText('1'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 16, color: palette.text });
   expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
-  expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, backgroundColor: palette.card, marginTop: 8 });
+  expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, backgroundColor: palette.card, marginTop: 8 });
+  expect(styleOf(screen.getByTestId('dash-patterns-bar')).borderWidth).toBeUndefined();
   expect(styleOf(screen.getByTestId('dash-patterns-fill'))).toMatchObject({ backgroundColor: palette.pattern, width: '3.125%' });
   expect(screen.queryByText('型の練習')).toBeNull();
   spy.mockRestore();
@@ -6331,7 +6331,7 @@ describe('the leaf criteria and the rules sheet', () => {
     spy.mockRestore();
   });
 
-  test('the ？ is a small raised button at the top right of the leaves panel, with a hit area of 44', async () => {
+  test('the ？ is a small button with a 2-point border at the top right of the leaves panel, with a hit area of 44', async () => {
     const { spy } = await openHomeWithCases();
     const button = screen.getByRole('button', { name: '葉の色の決まり' });
     expect(button).toBe(screen.getByTestId('leaf-rules-button'));
@@ -6349,8 +6349,8 @@ describe('the leaf criteria and the rules sheet', () => {
       backgroundColor: palette.card,
       borderWidth: 2,
       borderColor: palette.line,
-      borderBottomWidth: 4,
     });
+    expect(styleOf(screen.getByTestId('leaf-rules-mark')).borderBottomWidth).toBeUndefined();
     expect(styleOf(screen.getByText('？'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 15, color: palette.text });
     expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
     expect(styleOf(screen.getByTestId('dash-leaves')).borderWidth).toBeUndefined();
@@ -6435,7 +6435,9 @@ describe('the leaf criteria and the rules sheet', () => {
     expect(ngs).toHaveLength(2);
     for (const [tags, colour] of [[oks, palette.leafTurning], [ngs, palette.sticker3]] as const) {
       for (const tag of tags) {
-        expect(styleOf(tag)).toMatchObject({ backgroundColor: colour, borderWidth: 1.5, borderColor: palette.line, borderRadius: 6 });
+        expect(styleOf(tag)).toMatchObject({ backgroundColor: colour, borderRadius: 6 });
+        expect(styleOf(tag).borderWidth).toBeUndefined();
+        expect(styleOf(tag).borderColor).toBeUndefined();
         expect(styleOf(within(tag).getByText(/^[月火水木金] /))).toMatchObject({ fontFamily: fonts.body, fontSize: 12, color: palette.text });
       }
     }
@@ -6614,15 +6616,11 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(style).toMatchObject({ backgroundColor: background, borderRadius: 18 });
     for (const key of EDGES) expect(style[key]).toBeUndefined();
   };
-  const expectRaised = (id: string, width: number, bottom: number, radius: number, background?: string) => {
+  const expectTapped = (id: string, radius: number, background?: string) => {
     const style = styleOf(screen.getByTestId(id));
-    expect(style).toMatchObject({
-      borderWidth: width,
-      borderBottomWidth: bottom,
-      borderColor: palette.line,
-      borderBottomColor: palette.line,
-      borderRadius: radius,
-    });
+    expect(style).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: radius });
+    expect(style.borderBottomWidth).toBeUndefined();
+    expect(style.borderBottomColor).toBeUndefined();
     if (background) expect(style.backgroundColor).toBe(background);
   };
   const strokesUnder = (id: string) => propsUnder(id).map((p) => p.stroke).filter((s) => s !== undefined);
@@ -6661,21 +6659,20 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(palette.flat).not.toBe(palette.leafOff);
   });
 
-  test('on home, the entries are raised cards: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark', async () => {
+  test('on home, the entries are cards that can be tapped: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark', async () => {
     const { spy } = await openHomeWithEverything();
-    expectRaised('today-card', 3, 6, 24, palette.sticker1);
-    expectRaised('challenge-entry', 3, 6, 24, palette.sticker4);
+    expectTapped('today-card', 24, palette.sticker1);
+    expectTapped('challenge-entry', 24, palette.sticker4);
     const play = screen.getByTestId('today-play');
     expect(styleOf(play)).toMatchObject({
       width: 60,
       height: 60,
       borderRadius: 30,
       backgroundColor: palette.accent,
-      borderWidth: 3,
-      borderBottomWidth: 6,
-      borderColor: palette.accentEdge,
-      borderBottomColor: palette.accentEdge,
+      borderWidth: 2,
+      borderColor: palette.text,
     });
+    expect(styleOf(play).borderBottomWidth).toBeUndefined();
     expect(within(play).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(28);
 
     const entry = screen.getByTestId('challenge-entry') as unknown as Instance;
@@ -6696,23 +6693,22 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     spy.mockRestore();
   });
 
-  test('on home, the small things that can be tapped have a 2-point edge and a 4-point bottom edge: the chips, 復習する and ？', async () => {
+  test('on home, the small things that can be tapped have a 2-point border and no edge below: the chips, 復習する and ？', async () => {
     const { spy } = await openHomeWithEverything();
     const chips = ['scene-patterns', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
     for (const id of chips) {
-      expectRaised(id, 2, 4, 18);
+      expectTapped(id, 18);
       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
       expect(screen.getByTestId(id).props.hitSlop).toMatchObject({ top: 3, bottom: 3 });
     }
-    expectRaised('almost-review', 2, 4, 18, palette.card);
+    expectTapped('almost-review', 18, palette.card);
     const review = screen.getByTestId('almost-review');
     expect(styleOf(review).minHeight).toBe(24);
     expect(review.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 4, right: 4 });
     expect(styleOf(within(review).getByText('復習する'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
     expect(within(review).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(12);
     expect(within(review).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
-    // The ？ is unchanged.
-    expect(styleOf(screen.getByTestId('leaf-rules-mark'))).toMatchObject({ borderWidth: 2, borderBottomWidth: 4, borderColor: palette.line });
+    expectTapped('leaf-rules-mark', 14);
     spy.mockRestore();
   });
 
@@ -6742,16 +6738,15 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openCalendar();
-    expectFlat('dash-today', palette.sticker1);
-    expectFlat('dash-streak', palette.sticker2);
-    for (const id of ['dash-month', 'day-said', 'dash-gain-row', 'dash-patterns']) expectFlat(id, palette.flat);
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said', 'dash-gain-row', 'dash-patterns']) expectFlat(id, palette.flat);
     expect(styleOf(screen.getByTestId('dash-today'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
     expect(styleOf(screen.getByTestId('dash-streak'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
     for (const id of ['dash-month', 'day-said', 'dash-gain-row', 'dash-patterns']) {
       expect(styleOf(screen.getByTestId(id))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 16 });
     }
-    // The bar of the patterns keeps its edge.
-    expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line });
+    // The bar of the patterns has no border.
+    expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6 });
+    expect(styleOf(screen.getByTestId('dash-patterns-bar')).borderWidth).toBeUndefined();
     const today = screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === '7月1日 1回')!;
     expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: 8, borderWidth: 3, borderColor: palette.accent });
     spy.mockRestore();
@@ -7003,6 +6998,195 @@ describe('home is simpler', () => {
     const found = screen.getAllByText(/の順/);
     expect(found).toHaveLength(1);
     expect(within(screen.getByTestId('leaf-rules-order')).getAllByText(/の順/)).toHaveLength(1);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 093: one flat look on every screen ----
+
+describe('one flat look on every screen', () => {
+  const EDGES = ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth'];
+  const expectFlat = (id: string) => {
+    const style = styleOf(screen.getByTestId(id));
+    expect(style.backgroundColor).toBe(palette.flat);
+    for (const key of EDGES) expect(style[key]).toBeUndefined();
+  };
+  const expectTapped = (id: string) => {
+    const style = styleOf(screen.getByTestId(id));
+    expect(style.borderWidth).toBe(2);
+    expect(style.borderColor).toBe(palette.text);
+    expect(style.borderBottomWidth).toBeUndefined();
+  };
+  // Same style but the face: the pair of 言えなかった and 言えた.
+  const expectOnePair = () => {
+    const ng = styleOf(screen.getByRole('button', { name: '言えなかった' }));
+    const ok = styleOf(screen.getByRole('button', { name: '言えた' }));
+    expect(ng.backgroundColor).not.toBe(ok.backgroundColor);
+    expect({ ...ng, backgroundColor: undefined }).toEqual({ ...ok, backgroundColor: undefined });
+  };
+  const upTo = (start: unknown, test: (style: Record<string, unknown>) => boolean) => {
+    let node = start as Instance | null;
+    while (node && !test(styleOf(node as never))) node = node.parent;
+    return node;
+  };
+
+  test('home, the rules sheet, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+    const chunk = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', ['chunks-1'])) as { id: string }[])[0].id;
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 29));
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 30));
+    await addAttemptRow(db, defaults[0].id, 'ok', localIso(7, 1, 9));
+    await addAttemptRow(db, defaults[1].id, 'ok', localIso(7, 1, 10));
+    await addAttemptRow(db, chunk, 'ok', localIso(6, 9));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await screen.findByTestId('almost-review');
+
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    for (const id of ['today-card', 'today-play', 'challenge-entry', 'scene-patterns', 'scene-meeting', 'almost-review', 'leaf-rules-mark']) expectTapped(id);
+    expectButton('10問 練習する', 'primary');
+    expectFlat('last-said');
+    expectFlat('dash-leaves');
+
+    // The rules sheet.
+    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
+    await screen.findByTestId('leaf-rules');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('button', { name: '閉じる' }));
+    await screen.findByTestId('dash-leaves');
+
+    // The calendar.
+    await openCalendar();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said']) expectFlat(id);
+
+    // The settings.
+    await openHome();
+    await openSettings();
+    await screen.findByTestId('delay-3000');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
+
+  test('the phrase sets, a set, its sheet and the delete dialog, registering, pasting and editing', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+
+    // The contents of 自分のフレーズ, registering, pasting, the pairs read, and editing a phrase.
+    await addPhrase('おはよう', 'Good morning');
+    await screen.findByText('Good morning');
+    expect(screen.getAllByTestId('phrase-card').length).toBeGreaterThan(0);
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByText('まとめて足す'));
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await readText(THREE);
+    expect(screen.getAllByTestId('pair-card')).toHaveLength(3);
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await goHome();
+    await openMine();
+    await fireEvent.press(screen.getByRole('button', { name: '直す' }));
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await goHome();
+
+    // The phrase sets, the sheet that makes a set, and the set made.
+    await openSets();
+    expect(screen.getByTestId('set-mine')).toBeTruthy();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId('set-create'));
+    await screen.findByTestId('set-sheet');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.changeText(screen.getByTestId('set-name-input'), '旅行で使う');
+    await fireEvent.press(within(screen.getByTestId('set-sheet')).getByRole('button', { name: 'つくる' }));
+    await screen.findByTestId('set-contents');
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    await register('ひとつ', 'one');
+    await screen.findByText('足しました');
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('phrase-card');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+
+    // The delete dialog over the sheet that changes the set.
+    await fireEvent.press(screen.getByTestId('set-edit'));
+    await screen.findByTestId('set-sheet');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId('set-delete'));
+    await screen.findByTestId('set-delete-dialog');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
+
+  test('practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+
+    // Practice, before and after the answer.
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText('言えた');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectOnePair();
+    await reveal();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectOnePair();
+    expectButton('聞く', 'outline');
+    expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('today-card');
+
+    // The pattern card, a phrase of the pattern before the answer, and the end of practice.
+    await fireEvent.press(screen.getByTestId('today-card'));
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await passCard();
+    await screen.findByText('言えた');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectOnePair();
+    for (let i = 0; i < 2; i++) {
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    expect(await screen.findByText('今日、言えた')).toBeTruthy();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByText('ホームに戻る'));
+    await screen.findByTestId('challenge-entry');
+
+    // The 3-second challenge, before and after the time.
+    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await screen.findByTestId('challenge-card');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectOnePair();
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectOnePair();
+    expectButton('聞く', 'outline');
+    spy.mockRestore();
+  });
+
+  test('the bubble of 今日のひとこと目 and the track of the challenge bar are flat', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    const bubble = styleOf(screen.getByTestId('today-first').parent as never);
+    expect(bubble.backgroundColor).toBe(palette.card);
+    for (const key of EDGES) expect(bubble[key]).toBeUndefined();
+
+    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await screen.findByTestId('challenge-card');
+    const track = upTo(screen.getByTestId('challenge-bar').parent, (s) => s.height === 24);
+    expect(track).not.toBeNull();
+    expect(styleOf(track as never).backgroundColor).toBe(palette.flat);
     spy.mockRestore();
   });
 });

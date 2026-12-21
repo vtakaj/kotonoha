@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { versionLabel } from './appVersion';
 import Icon from './Icon';
 import { DELAY_CHOICES } from './storage';
-import { fonts, palette } from './theme';
+import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
 
 type Props = {
@@ -93,9 +93,9 @@ const styles = StyleSheet.create({
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
   panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: 24, padding: 16 },
-  choice: { flex: 1, height: 48, borderRadius: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  chosen: { backgroundColor: palette.accent, borderColor: palette.accentEdge },
-  other: { backgroundColor: 'transparent', borderColor: palette.line },
+  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  chosen: { backgroundColor: palette.accent },
+  other: { backgroundColor: palette.card },
   chosenText: { fontFamily: fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
   otherText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },

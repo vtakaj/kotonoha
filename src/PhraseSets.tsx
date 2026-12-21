@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } fr
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
-import { fonts, palette, stickerAt } from './theme';
+import { fonts, palette, stickerAt, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -272,23 +272,27 @@ const styles = StyleSheet.create({
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: palette.accent, borderWidth: 3, borderColor: palette.accentEdge },
-  chipOff: { backgroundColor: 'transparent', borderWidth: 2, borderColor: palette.line },
+  chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
+  chipOff: { ...TAPPABLE, backgroundColor: palette.card },
   chipTextOn: { fontFamily: fonts.heavy, color: palette.text, fontSize: 15 },
   chipTextOff: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 15 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderWidth: 4,
-    borderColor: palette.card,
+    ...TAPPABLE,
     borderRadius: 28,
     minHeight: 72,
     paddingVertical: 14,
     paddingLeft: 18,
     paddingRight: 8,
   },
-  off: { backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft },
+  off: {
+    backgroundColor: palette.card,
+    borderStyle: 'dashed',
+    borderWidth: 2,
+    borderColor: palette.textSoft,
+  },
   open: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   names: { flex: 1, gap: 2 },
   name: { ...type.heavy, fontSize: 18 },
@@ -306,8 +310,6 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingBottom: 40,
     backgroundColor: palette.ground,
-    borderTopWidth: 4,
-    borderTopColor: palette.card,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
   },
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
   deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   deleteText: { fontFamily: fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
   dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderWidth: 4, borderColor: palette.card, borderRadius: 32 },
+  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: 32 },
   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
   knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },

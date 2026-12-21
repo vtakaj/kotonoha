@@ -400,8 +400,8 @@ test('the look before the answer', async () => {
   const pill = screen.getByTestId('remaining-pill');
   expect(styleOf(pill).backgroundColor).toBe(palette.card);
   expect(within(pill).getByText('残り 2')).toBeTruthy();
-  // Inside the card the track is raised, so that it can be seen against the card (spec 029).
-  expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.raised);
+  // Inside the white card the track is flat (a little darker), so that it can be seen against the card (spec 029, 093).
+  expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.flat);
   expect(Number(styleOf(screen.getByTestId('time-left')).height)).toBeGreaterThanOrEqual(16);
   expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
   expect(within(screen.getByTestId('answer-card')).getByTestId('time-left')).toBeTruthy();
@@ -411,7 +411,7 @@ test('the look after the answer', async () => {
   await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
   await reveal();
   const card = screen.getByTestId('answer-card');
-  expect(styleOf(card).backgroundColor).toBe(palette.sticker1);
+  expect(styleOf(card).backgroundColor).toBe(palette.card);
   expect(within(card).getByText('Good morning')).toBeTruthy();
   expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
 });
@@ -581,7 +581,7 @@ test('the answer flows in one word at a time', async () => {
 test('the looks of the three kinds of word', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   await advance(7720);
-  const colour = { shown: palette.text, fresh: palette.textSoft, hidden: palette.sticker1 };
+  const colour = { shown: palette.text, fresh: palette.textSoft, hidden: palette.card };
   const words = wordElements();
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
   words.forEach((w, i) => {
@@ -594,7 +594,7 @@ test('the looks of the three kinds of word', async () => {
   expect(styleOf(sentence).color).toBe(palette.text);
   expect(styleOf(sentence).fontFamily).toBe(fonts.heavy);
   expect(styleOf(sentence).fontWeight).toBeUndefined();
-  expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.sticker1);
+  expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
   expectEveryTextThemed();
 });
 
@@ -1033,7 +1033,7 @@ test('the time bar keeps its place', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   expect(timing).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 7000, toValue: 0 }));
   const bar = screen.getByTestId('time-left');
-  expect(styleOf(bar).backgroundColor).toBe(palette.raised);
+  expect(styleOf(bar).backgroundColor).toBe(palette.flat);
   expect(styleOf(bar).opacity).toBe(1);
   expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
   await advance(6999);
@@ -1266,14 +1266,14 @@ test('every showing starts on the card with nothing shown', async () => {
 
 // Look A (spec 030).
 
-test('the answer card is a sticker', async () => {
+test('the answer card is white, with no border', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
-  const colours = { shown: palette.text, fresh: palette.textSoft, hidden: palette.sticker1 };
+  const colours = { shown: palette.text, fresh: palette.textSoft, hidden: palette.card };
   const check = () => {
     const card = styleOf(screen.getByTestId('answer-card'));
-    expect(card.backgroundColor).toBe(palette.sticker1);
-    expect(card.borderWidth).toBe(4);
-    expect(card.borderColor).toBe(palette.card);
+    expect(card.backgroundColor).toBe(palette.card);
+    expect(card.borderWidth).toBeUndefined();
+    expect(card.borderColor).toBeUndefined();
     expect(styleOf(screen.getByText('Nice to meet you')).color).toBe(palette.text);
     wordElements().forEach((w, i) => expect(styleOf(w).color).toBe(colours[kinds()[i]]));
   };
@@ -1293,7 +1293,7 @@ test('the answer card is a sticker', async () => {
 
 test('the time bars', async () => {
   await render(<Practice phrases={[headOut]} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.raised);
+  expect(styleOf(screen.getByTestId('time-left')).backgroundColor).toBe(palette.flat);
   expect(styleOf(screen.getByTestId('time-left-fill')).backgroundColor).toBe(palette.accent);
 });
 
@@ -1334,14 +1334,14 @@ const twoPatterns = [
 const CARD_TEXT = 'この型を1回、声に出そう';
 const onCard = () => screen.queryByTestId('pattern-card') !== null;
 const nativeNow = () => screen.getByTestId('native-sentence').props.children;
-const expectSticker = (testID: string) => {
+const expectShownCard = (testID: string) => {
   const style = styleOf(screen.getByTestId(testID));
-  expect(style.backgroundColor).toBe(palette.sticker1);
-  expect(style.borderWidth).toBe(4);
-  expect(style.borderColor).toBe(palette.card);
+  expect(style.backgroundColor).toBe(palette.card);
+  expect(style.borderWidth).toBeUndefined();
+  expect(style.borderColor).toBeUndefined();
 };
 const expectChip = (pattern: string) => {
-  expectSticker('pattern-chip');
+  expectShownCard('pattern-chip');
   const chip = within(screen.getByTestId('pattern-chip'));
   expect(chip.getByText('型')).toBeTruthy();
   expect(styleOf(chip.getByText(pattern)).color).toBe(palette.pattern);
@@ -1353,7 +1353,7 @@ test('the pattern card comes first', async () => {
   await render(<Practice patterns={twoPatterns} onMark={onMark} onClose={jest.fn()} />);
   expect(screen.getByText(CARD_TEXT)).toBeTruthy();
   const card = screen.getByTestId('pattern-card');
-  expectSticker('pattern-card');
+  expectShownCard('pattern-card');
   const pattern = within(card).getByText(KNOW_PATTERN);
   expect(styleOf(pattern).color).toBe(palette.pattern);
   expect(styleOf(pattern).fontFamily).toBe(fonts.heavy);

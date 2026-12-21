@@ -18,7 +18,7 @@ import Settings from './Settings';
 import SetContents from './SetContents';
 import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
-import { fonts, palette, stickerAt } from './theme';
+import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
@@ -689,7 +689,7 @@ export default function App() {
           {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
           {countLines}
           {pairs.map((p, i) => (
-            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard, { backgroundColor: stickerAt(i) }]}>
+            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard]}>
               <View style={styles.itemText}>
                 <Text style={styles.native}>{p.native}</Text>
                 <Text style={styles.target}>{p.target}</Text>
@@ -1159,7 +1159,7 @@ function Calendar({
   return (
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
-        <View testID="dash-today" style={[dash.panel, dash.half, { backgroundColor: palette.sticker1 }]}>
+        <View testID="dash-today" style={[dash.panel, dash.half]}>
           <Text style={dash.small}>今日</Text>
           <View style={dash.numberRow}>
             <Text style={dash.count}>{String(today.tries)}</Text>
@@ -1167,7 +1167,7 @@ function Calendar({
           </View>
           <Text style={dash.small}>{`言えた ${today.said}回`}</Text>
         </View>
-        <View testID="dash-streak" style={[dash.panel, dash.half, { backgroundColor: palette.sticker2 }]}>
+        <View testID="dash-streak" style={[dash.panel, dash.half]}>
           <Text style={dash.small}>続けて</Text>
           <View style={dash.numberRow}>
             <Text style={dash.count}>{String(streak.current)}</Text>
@@ -1375,9 +1375,9 @@ const SCENE_COLOURS: Record<string, string> = {
   travel: palette.sticker4,
 };
 
-// What can be tapped is raised (an edge all round and a thicker one below); what is only shown is flat, with no edge (spec 089).
-const RAISED = { borderWidth: 3, borderColor: palette.line, borderBottomWidth: 6, borderBottomColor: palette.line, borderRadius: 24 };
-const SMALL_RAISED = { borderWidth: 2, borderColor: palette.line, borderBottomWidth: 4, borderBottomColor: palette.line, borderRadius: 18 };
+// What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
+const CARD = { ...TAPPABLE, borderRadius: 24 };
+const SMALL = { ...TAPPABLE, borderRadius: 18 };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
 const REVIEW_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
@@ -1396,7 +1396,7 @@ const dash = StyleSheet.create({
   criterion: { ...type.soft, fontSize: 11, lineHeight: 14 },
   gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
   review: {
-    ...SMALL_RAISED,
+    ...SMALL,
     backgroundColor: palette.card,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1408,7 +1408,7 @@ const dash = StyleSheet.create({
     paddingHorizontal: 8,
   },
   reviewText: { ...type.heavy, fontSize: 13, color: palette.text },
-  bar: { height: 12, borderRadius: 6, borderWidth: 2, borderColor: palette.line, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
+  bar: { height: 12, borderRadius: 6, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
   leavesBar: { height: 8, borderRadius: 4, marginTop: 6, overflow: 'hidden', flexDirection: 'row' },
   pair: { flexDirection: 'row', gap: 12 },
   half: { flex: 1, paddingHorizontal: 14 },
@@ -1444,7 +1444,7 @@ const dash = StyleSheet.create({
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
   saidTarget: { ...type.heavy, fontSize: 20, lineHeight: 26, flexShrink: 1 },
-  challenge: { ...RAISED, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
+  challenge: { ...CARD, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
   challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
   challengeText: { flex: 1 },
@@ -1454,14 +1454,14 @@ const dash = StyleSheet.create({
   sceneRow: { gap: 4 },
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   sceneChips: { gap: 8 },
-  sceneChip: { ...SMALL_RAISED, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
+  sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
-  todayCard: { ...RAISED, backgroundColor: palette.sticker1, paddingVertical: 8, paddingHorizontal: 12, gap: 6 },
+  todayCard: { ...CARD, backgroundColor: palette.sticker1, paddingVertical: 8, paddingHorizontal: 12, gap: 6 },
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
   todayDate: { ...type.soft, fontSize: 14 },
-  todayBubble: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
+  todayBubble: { backgroundColor: palette.card, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
   todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
   todayCheer: { ...type.soft, fontSize: 14, lineHeight: 18 },
   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -1475,10 +1475,7 @@ const dash = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.accent,
-    borderWidth: 3,
-    borderColor: palette.accentEdge,
-    borderBottomWidth: 6,
-    borderBottomColor: palette.accentEdge,
+    ...TAPPABLE,
   },
 });
 
@@ -1520,7 +1517,7 @@ const styles = StyleSheet.create({
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
-  card: { backgroundColor: palette.card, borderWidth: 4, borderColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+  card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
   native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },

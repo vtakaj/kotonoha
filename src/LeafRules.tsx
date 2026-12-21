@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Leaf from './Leaf';
 import { LEAF_LABEL, type LeafState } from './leafState';
 import { type } from './textStyles';
-import { palette } from './theme';
+import { palette, TAPPABLE } from './theme';
 import { Button } from './ui';
 
 // The mark at the top right of the leaves panel (spec 087). The hit area is 44; the mark is 28.
@@ -110,9 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.card,
-    borderWidth: 2,
-    borderColor: palette.line,
-    borderBottomWidth: 4,
+    ...TAPPABLE,
   },
   markText: { ...type.heavy, fontSize: 15 },
   overlay: { ...fill, justifyContent: 'flex-end' },
@@ -136,7 +134,7 @@ const styles = StyleSheet.create({
   body: { ...type.body, fontSize: 15 },
   example: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   small: { ...type.soft, fontSize: 13 },
-  tag: { borderWidth: 1.5, borderColor: palette.line, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  tag: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   tagText: { ...type.body, fontSize: 12 },
   order: { backgroundColor: palette.ground, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 },
 });
