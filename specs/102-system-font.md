@@ -1,7 +1,7 @@
 ---
 id: 102
 title: Every text is in the system typeface, in two weights, and the bundled M PLUS Rounded 1c is removed
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/102-system-font.md
 irreversible: []
 issues: [393]
