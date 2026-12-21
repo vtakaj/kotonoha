@@ -1,4 +1,4 @@
-# Practice: the answer appears by itself; finishing returns to the list.
+# Practice: the answer appears by itself; finishing returns to home.
 # Maestro cannot advance time, so this only waits for the answer. That the answer is hidden at first, and the
 # 2-second delay, are unit tests (src/Practice.test.tsx): on a slow machine more than 2 seconds pass between
 # the tap and the next step, so "not visible yet" cannot be asserted here (record 2026-12-09-04).
@@ -8,7 +8,10 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
-- tapOn: 'フレーズを足す'
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
+- tapOn:
+    id: 'set-add-phrase'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
@@ -18,6 +21,8 @@ appId: com.vtakaj.kotonoha
 - hideKeyboard
 - tapOn: '登録'
 - tapOn: '閉じる'
+- tapOn: '戻る'
+- tapOn: 'ホーム'
 - tapOn: '[0-9]+問.*練習する'
 - assertVisible: 'Hello-ja'
 - extendedWaitUntil:
@@ -28,5 +33,5 @@ appId: com.vtakaj.kotonoha
     timeout: 10000
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
-- assertVisible: 'フレーズを足す'
-- assertVisible: '.*Hello-ja.*'
+- assertVisible: '1問.*練習する'
+- assertVisible: 'はじめて／言えず'

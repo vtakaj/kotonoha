@@ -7,8 +7,11 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible: '最初の1枚から。'
-- tapOn: 'フレーズを足す'
+- tapOn:
+    id: 'set-add-phrase'
 - takeScreenshot: 012-register
 - tapOn: 'まとめて足す'
 - tapOn:
@@ -22,12 +25,16 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '重複していたもの 1組'
 - takeScreenshot: 012-preview
 - tapOn: '2組を登録'
-- assertVisible: '[0-9]+問.*練習する'
 - assertVisible: '聞き取れなかった'
 - assertVisible: 'もう一度お願いします'
 - assertNotVisible: '最初の1枚から。'
-- takeScreenshot: 012-home
+- takeScreenshot: 012-set
+- tapOn: '戻る'
+- tapOn: 'ホーム'
+- assertVisible: '[0-9]+問.*練習する'
 - stopApp
 - launchApp
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible: '聞き取れなかった'
 - assertVisible: 'もう一度お願いします'

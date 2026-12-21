@@ -6,7 +6,10 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
-- tapOn: 'フレーズを足す'
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
+- tapOn:
+    id: 'set-add-phrase'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
@@ -34,6 +37,8 @@ appId: com.vtakaj.kotonoha
 - assertNotVisible: '.*Hello-en.*'
 - stopApp
 - launchApp
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hi-en.*'
 - tapOn: '直す'
@@ -48,4 +53,6 @@ appId: com.vtakaj.kotonoha
 - assertNotVisible: '.*Hello-ja.*'
 - stopApp
 - launchApp
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible: '最初の1枚から。'
