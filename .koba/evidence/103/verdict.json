@@ -1,0 +1,9 @@
+{
+  "spec": "103",
+  "verdict": "pass",
+  "head": "cb8f03216dd026b8e170f12fa867d5f9c1e8d9c6",
+  "at": "2026-12-21T23:59:06Z",
+  "follow_ups": [
+    "In `src/Practice.test.tsx` › \"after 言えなかった\" › \"a failed save of 言えなかった: 次へ goes on at once; もう一度 saves, then the answer stays\", the 次へ shown after a failed save is never pressed. Add a press of it and assert the next phrase shows at once, with no 言い直した step."
+  ]
+}
