@@ -3,18 +3,19 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-21T13:46:30.954Z",
-  "duration_ms": 16268,
+  "started_at": "2026-12-21T13:47:14.992Z",
+  "duration_ms": 15457,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/094-more-sets",
-  "head": "2f759b5eb89a79cb6d5534e2dc829cf218cb31c6",
+  "head": "fd32027da6e29d0b6c08d8f29601112a86b72962",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/004-data-on-device.ja.md",
     "docs/decisions/004-data-on-device.md",
+    "specs/094-more-sets.md",
     "src/App.test.tsx",
     "src/App.tsx",
     "src/PhraseSets.tsx",
