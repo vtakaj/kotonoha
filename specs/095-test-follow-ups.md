@@ -1,7 +1,7 @@
 ---
 id: 095
 title: The tests of specs 092 and 093 check what they meant to, and the e2e flows match the new label of 練習する
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/095-test-follow-ups.md
 irreversible: []
 issues: [395, 409]
