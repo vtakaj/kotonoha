@@ -1,0 +1,26 @@
+{
+  "spec": "091",
+  "branch": "koba/091-sets-footer",
+  "at": "2026-12-21T12:48:38.119Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone that the footer sits at the foot of the phrase sets above the home indicator as on home and the calendar",
+    "that フレーズ集 has the yellow pill there",
+    "that the title フレーズ集 stays centred with no back arrow",
+    "that moving between ホーム",
+    "カレンダー and フレーズ集 feels like moving between places of the same level",
+    "and that with every set in (and a set of one's own) nothing the learner needs is hidden under the footer (the list does not scroll, as today)"
+  ],
+  "via": "pull request"
+}
