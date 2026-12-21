@@ -34,6 +34,7 @@ const STICKER: Record<string, string> = {
   family: palette.sticker3,
   'travel-trouble': palette.sticker4,
   prepositions: palette.sticker5,
+  'feeling-unwell': palette.sticker2,
 };
 
 // Every tag that some set has, once, in order of first appearance.

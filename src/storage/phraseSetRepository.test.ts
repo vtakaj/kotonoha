@@ -1,11 +1,12 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS } from '../phraseSets/moreSets';
 import { attemptRepository } from './attemptRepository';
 import type { Database } from './database';
 import { phraseRepository } from './phraseRepository';
 import { NameTakenError, phraseSetRepository } from './phraseSetRepository';
-import { addChunkSet, addPhraseSet, prepareDatabase } from './phraseSets';
+import { addChunkSet, addMoreSets, addPhraseSet, prepareDatabase } from './phraseSets';
 import { createTestDatabase } from './testDatabase';
 
 const CHUNK_PHRASES = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
@@ -584,6 +585,8 @@ describe('the sets of spec 094', () => {
     on: false,
     tags: s.tags,
   }));
+  // 体調が悪いとき (spec 096) is listed after the eight.
+  const HEALTH_INFO = { id: 'feeling-unwell', name: '体調が悪いとき', size: '10フレーズ', on: false, tags: ['日常'] };
 
   test('list gives the eight sets after the two, off, with their names, sizes and tags', async () => {
     const sets = phraseSetRepository(await databaseWithMore());
@@ -591,6 +594,7 @@ describe('the sets of spec 094', () => {
       { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
       { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
       ...MORE_INFO,
+      HEALTH_INFO,
     ]);
     expect((await sets.list()).slice(2).map((s) => s.size)).toEqual([
       '9フレーズ',
@@ -601,19 +605,20 @@ describe('the sets of spec 094', () => {
       '9フレーズ',
       '9フレーズ',
       '10フレーズ',
+      '10フレーズ',
     ]);
   });
 
   test('their phrases are off until a set is turned on', async () => {
     const db = await databaseWithMore();
     const sets = phraseSetRepository(db);
-    const all = (await Promise.all(MORE_SETS.map((s) => sets.phraseIds(s.id)))).flat();
-    expect(all).toHaveLength(71);
+    const all = (await Promise.all([...MORE_SETS, HEALTH_SET].map((s) => sets.phraseIds(s.id)))).flat();
+    expect(all).toHaveLength(81);
     expect([...(await sets.offPhraseIds())].sort()).toEqual([...all].sort());
     await sets.setOn('family', true);
     const family = await sets.phraseIds('family');
     expect(family).toHaveLength(9);
-    expect(await sets.offPhraseIds()).toHaveLength(62);
+    expect(await sets.offPhraseIds()).toHaveLength(72);
     expect(await sets.offPhraseIds()).not.toContain(family[0]);
     expect((await sets.list()).find((s) => s.id === 'family')?.on).toBe(true);
     await sets.setTags('family', ['日常', '家族']);
@@ -639,12 +644,12 @@ describe('the sets of spec 094', () => {
       on: false,
       tags: ['日常'],
     });
-    expect(await sets.offPhraseIds()).toHaveLength(71);
+    expect(await sets.offPhraseIds()).toHaveLength(81);
   });
 
   test('a set of one\'s own cannot take the name of one of them', async () => {
     const sets = phraseSetRepository(await databaseWithMore());
-    for (const s of MORE_SETS) {
+    for (const s of [...MORE_SETS, HEALTH_SET]) {
       await expect(sets.create(s.name, [])).rejects.toBeInstanceOf(NameTakenError);
     }
     const id = await sets.create('私のセット', []);
@@ -663,5 +668,74 @@ describe('the sets of spec 094', () => {
     await expect(sets.create('家族と話す', [])).rejects.toBeInstanceOf(NameTakenError);
     // Both are listed.
     expect((await sets.list()).some((s) => s.name === '家族と話す')).toBe(true);
+  });
+});
+
+describe('the sets of spec 096', () => {
+  // A database that was at version 9 with both sets and the eight, brought to 10 by prepareDatabase.
+  async function databaseWithHealth() {
+    const db = await newDatabase();
+    await addMoreSets(db, MORE_SETS);
+    await db.execAsync('PRAGMA user_version = 9');
+    await prepareDatabase(db);
+    return db;
+  }
+
+  test('list gives 体調が悪いとき last, off, with its name, size and tag', async () => {
+    const list = await phraseSetRepository(await databaseWithHealth()).list();
+    expect(list).toHaveLength(11);
+    expect(list.slice(0, 10).map((s) => s.id)).toEqual(['default', 'chunks-1', ...MORE_SETS.map((s) => s.id)]);
+    expect(list[10]).toEqual({ id: 'feeling-unwell', name: '体調が悪いとき', size: '10フレーズ', on: false, tags: ['日常'] });
+  });
+
+  test('its phrases are off until the set is turned on', async () => {
+    const db = await databaseWithHealth();
+    const sets = phraseSetRepository(db);
+    const health = await sets.phraseIds('feeling-unwell');
+    expect(health).toHaveLength(10);
+    const all = (await Promise.all(MORE_SETS.map((s) => sets.phraseIds(s.id)))).flat();
+    expect([...(await sets.offPhraseIds())].sort()).toEqual([...all, ...health].sort());
+    await sets.setOn('feeling-unwell', true);
+    expect(await sets.offPhraseIds()).toHaveLength(71);
+    expect(await sets.offPhraseIds()).not.toContain(health[0]);
+    expect((await sets.list()).find((s) => s.id === 'feeling-unwell')?.on).toBe(true);
+    await sets.setTags('feeling-unwell', ['日常', '体調']);
+    expect((await sets.list()).find((s) => s.id === 'feeling-unwell')?.tags).toEqual(['日常', '体調']);
+    // The phrases are in the order of the set.
+    const rows = await Promise.all(health.map((id) => db.getAllAsync<{ native: string }>('SELECT native FROM phrases WHERE id = ?', [id])));
+    expect(rows.map((r) => r[0].native)).toEqual(HEALTH_SET.phrases.map((p) => p.native));
+  });
+
+  test('remove and add put it back once, keeping its OFF and tag', async () => {
+    const db = await databaseWithHealth();
+    const sets = phraseSetRepository(db);
+    await sets.remove('feeling-unwell');
+    expect(await sets.count('feeling-unwell')).toBe(0);
+    expect((await sets.list()).map((s) => s.id)).not.toContain('feeling-unwell');
+    await sets.add('feeling-unwell');
+    await sets.add('feeling-unwell');
+    expect(await sets.count('feeling-unwell')).toBe(10);
+    expect((await sets.list()).find((s) => s.id === 'feeling-unwell')).toEqual({
+      id: 'feeling-unwell',
+      name: '体調が悪いとき',
+      size: '10フレーズ',
+      on: false,
+      tags: ['日常'],
+    });
+    expect(await sets.offPhraseIds()).toHaveLength(81);
+  });
+
+  test('a set of one\'s own cannot take its name, but one made before keeps it when its tags change', async () => {
+    const db = await databaseWithHealth();
+    const sets = phraseSetRepository(db);
+    await expect(sets.create('体調が悪いとき', [])).rejects.toBeInstanceOf(NameTakenError);
+    const id = await sets.create('私のセット', []);
+    await expect(sets.update(id, '体調が悪いとき', [])).rejects.toBeInstanceOf(NameTakenError);
+    // Made before this version, when the name was free.
+    await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', ['mine-1', '体調が悪いとき', '2026-01-01T00:00:00.000Z']);
+    await sets.update('mine-1', '体調が悪いとき', ['体調']);
+    expect((await sets.own()).find((s) => s.id === 'mine-1')).toEqual({ id: 'mine-1', name: '体調が悪いとき', size: '0フレーズ', on: true, tags: ['体調'] });
+    // Both are kept: the set of the app in list, the one made before in own.
+    expect((await sets.list()).filter((s) => s.name === '体調が悪いとき').map((s) => s.id)).toEqual(['feeling-unwell']);
   });
 });

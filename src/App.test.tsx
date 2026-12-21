@@ -7195,12 +7195,8 @@ describe('the sets of spec 094', () => {
   const { MORE_SETS } = require('./phraseSets/moreSets') as typeof import('./phraseSets/moreSets');
   const STICKERS = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
 
-  // A new install: the two sets and the eight more sets, as prepareDatabase puts them in (the test database is migrated already).
-  const newInstall = async () => {
-    const made = await preparedDatabase();
-    await require('./storage/phraseSets').addMoreSets(made.db, MORE_SETS);
-    return made;
-  };
+  // A new install: an empty database brought up by prepareDatabase, the real install path.
+  const newInstall = bothSetsDatabase;
   const openedSets = async () => {
     const made = await newInstall();
     await render(<App />);
@@ -7217,7 +7213,7 @@ describe('the sets of spec 094', () => {
     expect(list.type).toBe('RCTScrollView');
     expect(within(list).queryByTestId('tabbar')).toBeNull();
     const order = treeOrder();
-    const ids = ['default', 'chunks-1', ...MORE_SETS.map((s) => s.id), 'mine'];
+    const ids = ['default', 'chunks-1', ...MORE_SETS.map((s) => s.id), 'feeling-unwell', 'mine'];
     const at = ids.map((id) => order.indexOf(`#set-${id}`));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -7245,8 +7241,9 @@ describe('the sets of spec 094', () => {
       'tag-filter-日常',
     ]);
     await fireEvent.press(screen.getByTestId('tag-filter-会議'));
-    expect(screen.getAllByTestId(/^set-(?!switch|tags|open|create|mine)/)).toHaveLength(4);
-    expect(screen.getByTestId('set-run-meetings')).toBeTruthy();
+    const left = screen.getAllByTestId(/^set-(?!switch|tags|open|create|mine)/);
+    expect(left).toHaveLength(4);
+    expect(left.map((n) => n.props.testID)).toEqual(['set-default', 'set-run-meetings', 'set-ask-and-check', 'set-give-opinions']);
     spy.mockRestore();
   });
 
@@ -7299,6 +7296,89 @@ describe('the sets of spec 094', () => {
       '2階に',
       '約10分後に',
     ]);
+    spy.mockRestore();
+  });
+});
+
+describe('the sets of spec 096', () => {
+  const { MORE_SETS } = require('./phraseSets/moreSets') as typeof import('./phraseSets/moreSets');
+  const { HEALTH_SET } = require('./phraseSets/healthSet') as typeof import('./phraseSets/healthSet');
+  const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+
+  // A device at version 9: both sets and the eight, without 体調が悪いとき; prepareDatabase brings it to 10 as on launch.
+  async function upgradedFromNine() {
+    const made = await bothSetsDatabase();
+    await made.db.execAsync(
+      "DELETE FROM phrases WHERE setId = 'feeling-unwell'; DELETE FROM set_tags WHERE setId = 'feeling-unwell'; DELETE FROM set_off WHERE setId = 'feeling-unwell'; PRAGMA user_version = 9;",
+    );
+    expect(await setCount(made.db, 'feeling-unwell')).toBe(0);
+    await require('./storage/phraseSets').prepareDatabase(made.db);
+    expect(await setCount(made.db, 'feeling-unwell')).toBe(10);
+    return made;
+  }
+
+  async function expectListedOff() {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    const order = treeOrder();
+    const at = ['prepositions', 'feeling-unwell', 'mine'].map((id) => order.indexOf(`#set-${id}`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    const card = screen.getByTestId('set-feeling-unwell');
+    expect(within(card).getByText('体調が悪いとき')).toBeTruthy();
+    expect(within(card).getByText('10フレーズ')).toBeTruthy();
+    expect(within(within(card).getByTestId('set-tags-feeling-unwell')).getByText('日常')).toBeTruthy();
+    expect(screen.getByTestId('set-switch-feeling-unwell').props.accessibilityState).toMatchObject({ checked: false });
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft });
+    expect(hasMask(card)).toBe(true);
+    await fireEvent.press(screen.getByTestId('tag-filter-日常'));
+    const shown = screen.getAllByTestId(/^set-(?!switch|tags|open|create|mine)/).map((n) => n.props.testID);
+    expect(shown).toEqual(['set-chunks-1', 'set-small-talk', 'set-family', 'set-travel-trouble', 'set-prepositions', 'set-feeling-unwell']);
+  }
+
+  test('a new install shows 体調が悪いとき after the eight, off, with its size and tag', async () => {
+    const { spy } = await bothSetsDatabase();
+    await expectListedOff();
+    spy.mockRestore();
+  });
+
+  test('an existing device upgraded from version 9 shows 体調が悪いとき after the eight, off, with its size and tag', async () => {
+    const { spy } = await upgradedFromNine();
+    await expectListedOff();
+    spy.mockRestore();
+  });
+
+  test('turned on, 体調が悪いとき takes its colour and its 10 phrases are practised', async () => {
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['default']);
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByText('練習する')).toBeNull();
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    await fireEvent.press(screen.getByTestId('set-switch-feeling-unwell'));
+    await act(async () => {});
+    const card = screen.getByTestId('set-feeling-unwell');
+    expect(styleOf(card).backgroundColor).toBe(palette.sticker2);
+    expect(styleOf(card).borderStyle).not.toBe('dashed');
+    expect(hasMask(card)).toBe(false);
+    for (const s of MORE_SETS) expect(hasMask(screen.getByTestId(`set-${s.id}`))).toBe(true);
+    await fireEvent.press(screen.getByTestId('tab-home'));
+    await screen.findByTestId('dashboard');
+    expect(screen.getByRole('button', { name: '10問 練習する' })).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the contents of 体調が悪いとき list its phrases in order', async () => {
+    const { spy } = await bothSetsDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('feeling-unwell');
+    const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+    expect(natives).toEqual(HEALTH_SET.phrases.map((p) => p.native));
     spy.mockRestore();
   });
 });
