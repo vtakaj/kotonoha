@@ -1,22 +1,22 @@
 {
   "spec": "094",
   "exit_code": 0,
-  "wall_ms": 459550,
+  "wall_ms": 220852,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
-  "duration_api_ms": 338357,
+  "duration_api_ms": 157081,
   "stop_reason": "end_turn",
-  "session_id": "eb5c78cb-1adc-4b1c-9d1c-11249c4dd4fd",
-  "total_cost_usd": 2.0733293,
+  "session_id": "561bc299-a28b-41fa-be61-5dd690893a90",
+  "total_cost_usd": 1.3886573000000002,
   "usage": {
-    "input_tokens": 26,
-    "cache_creation_input_tokens": 46809,
-    "cache_read_input_tokens": 669996,
-    "output_tokens": 6440,
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 49012,
+    "cache_read_input_tokens": 559234,
+    "output_tokens": 7055,
     "output_tokens_details": {
-      "thinking_tokens": 84
+      "thinking_tokens": 300
     },
     "server_tool_use": {
       "web_search_requests": 0,
@@ -24,7 +24,7 @@
     },
     "service_tier": "standard",
     "cache_creation": {
-      "ephemeral_1h_input_tokens": 46809,
+      "ephemeral_1h_input_tokens": 49012,
       "ephemeral_5m_input_tokens": 0
     },
     "inference_geo": "global",
@@ -35,42 +35,34 @@
   "modelUsage": {
     "claude-opus-5-5": {
       "inputTokens": 46,
-      "outputTokens": 12706,
-      "cacheReadInputTokens": 1026584,
-      "cacheCreationInputTokens": 102247,
+      "outputTokens": 16072,
+      "cacheReadInputTokens": 1010180,
+      "cacheCreationInputTokens": 105530,
       "webSearchRequests": 0,
-      "costUSD": 1.1112828,
+      "costUSD": 1.1983460000000001,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 1690,
+      "thinkingTokens": 3459,
       "canonicalModel": "claude-opus-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     },
     "claude-sonnet-5-5": {
-      "inputTokens": 66,
-      "outputTokens": 37282,
-      "cacheReadInputTokens": 3056370,
-      "cacheCreationInputTokens": 113383,
+      "inputTokens": 14,
+      "outputTokens": 2458,
+      "cacheReadInputTokens": 293708,
+      "cacheCreationInputTokens": 54533,
       "webSearchRequests": 0,
-      "costUSD": 0.9620465000000001,
+      "costUSD": 0.1903113,
       "contextWindow": 1000000,
       "maxOutputTokens": 128000,
-      "thinkingTokens": 7523,
+      "thinkingTokens": 202,
       "canonicalModel": "claude-sonnet-5-5",
       "provider": "firstParty",
       "costBasis": "list"
     }
   },
-  "permission_denials": [
-    {
-      "tool_name": "Bash",
-      "tool_use_id": "toolu_01H2x3Hynmu65GUmx72dY9ir",
-      "tool_input": {
-        "command": "git add -A && git commit -q -m \"Spec 094: eight more phrase sets (71 phrases), added off in schema version 9; the phrase sets scroll\" && git log --oneline | head -1"
-      }
-    }
-  ],
+  "permission_denials": [],
   "terminal_reason": "completed",
   "fast_mode_state": "off",
   "fast_mode_disabled_reason": "sdk_opt_in_required",
@@ -106,39 +98,39 @@
   "num_turns": 15,
   "subtype": "success",
   "api_error_status": null,
-  "ttft_ms": 1240,
+  "ttft_ms": 938,
   "type": "result",
-  "duration_ms": 456864,
-  "uuid": "30cc330c-0a56-4bcd-be7f-de4c1c7d1c6f",
-  "ttft_stream_ms": 874,
-  "time_to_request_ms": 63,
+  "duration_ms": 217978,
+  "uuid": "73727e3f-5cec-440f-beac-fa2696b13767",
+  "ttft_stream_ms": 772,
+  "time_to_request_ms": 58,
   "time_to_request_phases_ms": {
-    "other": 10,
+    "other": 11,
     "system_prompt": 9,
     "resume_other": 0,
     "process_user_input": 1,
-    "input_command": 14,
+    "input_command": 13,
     "input_hooks": 0,
-    "transcript_persist": 10,
-    "tool_pool_refresh": 2,
-    "init_message": 1,
-    "engine_pickup": 1,
+    "transcript_persist": 8,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
     "message_prep": 1,
     "model_config_wait": 1,
     "autocompact": 1,
     "query_setup": 0,
     "model_gates": 0,
     "tool_schema_build": 6,
-    "message_normalization": 1,
-    "client_creation": 1,
-    "request_build": 4
+    "message_normalization": 0,
+    "client_creation": 2,
+    "request_build": 2
   },
   "turn_start_resume_kind": "none",
   "process_turn_index": 0,
-  "time_to_request_loop_lag_ms": 13,
-  "time_to_request_cpu_ms": 86,
-  "time_to_request_major_faults": 211,
-  "first_content_frame_ms": 875,
+  "time_to_request_loop_lag_ms": 8,
+  "time_to_request_cpu_ms": 82,
+  "time_to_request_major_faults": 209,
+  "first_content_frame_ms": 772,
   "queued_turn_count": 0,
   "result_index": 0
 }
