@@ -1,0 +1,21 @@
+{
+  "spec": "098",
+  "branch": "koba/098-e2e-flows",
+  "at": "2026-12-21T15:09:24.334Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner runs `npm run e2e:ios` and sees every flow pass (attempts, default-set, edit, hint, listen, look, paste, practice, smoke; register is checked with spec 097)"
+  ],
+  "via": "pull request"
+}

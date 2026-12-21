@@ -1,7 +1,7 @@
 ---
 id: 098
 title: The e2e flows reach 自分のフレーズ, 会議のひとこと and home the way the app now does
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/098-e2e-flows.md
 irreversible: []
 issues: [418]

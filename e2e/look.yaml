@@ -1,14 +1,17 @@
 # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
 # the answer, the top screen with a まだ leaf and a もうちょい leaf, and the end screen with leaves that rose.
-# Maestro cannot advance time, so no 言えた leaf is shown in the list; the decorative leaf beside the app name wears that face.
+# Maestro cannot advance time, so no 言えた leaf is shown in 自分のフレーズ; the decorative leaf beside the app name wears that face.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible: '最初の1枚から。'
-- tapOn: 'フレーズを足す'
+- tapOn:
+    id: 'set-add-phrase'
 - takeScreenshot: 013-register
 - tapOn: 'まとめて足す'
 - tapOn:
@@ -18,6 +21,8 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '3組を読み取りました'
 - takeScreenshot: 013-preview
 - tapOn: '3組を登録'
+- tapOn: '戻る'
+- tapOn: 'ホーム'
 - assertVisible: '[0-9]+問.*練習する'
 # The first phrase is registered first, so practice starts with it.
 - tapOn: '[0-9]+問.*練習する'
@@ -29,11 +34,15 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 013-answer
 - tapOn: '言えた'
 - tapOn: 'やめる'
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible:
     id: 'leaf-turning'
 - assertVisible:
     id: 'leaf-pale'
-- takeScreenshot: 013-home
+- takeScreenshot: 013-set
+- tapOn: '戻る'
+- tapOn: 'ホーム'
 # All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
 - tapOn: '[0-9]+問.*練習する'
 - extendedWaitUntil:

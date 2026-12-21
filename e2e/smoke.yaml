@@ -5,5 +5,7 @@ appId: com.vtakaj.kotonoha
     clearState: true
 - assertVisible: 'Hitokotome'
 - assertNotVisible: '言えるまで、口に出す。'
-- assertVisible: 'フレーズを足す'
+- assertVisible: 'ホーム'
+- assertVisible: 'カレンダー'
+- assertVisible: 'フレーズ集'
 - takeScreenshot: smoke-top

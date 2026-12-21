@@ -1,0 +1,1 @@
+{ "spec": "098", "verdict": "pass", "head": "96d08e0a59fa05f2cfc37478ae9db90c88cd079b", "at": "2026-12-21T15:08:12Z", "follow_ups": ["In `e2e/attempts.yaml`, the screenshot `008-list` keeps its old name, but it is now taken inside フレーズ集 › 自分のフレーズ, not on a home list. It could be renamed to match 012-set and 013-set."] }

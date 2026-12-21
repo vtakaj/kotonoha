@@ -7,7 +7,10 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
-- tapOn: 'フレーズを足す'
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
+- tapOn:
+    id: 'set-add-phrase'
 - tapOn:
     id: 'native-input'
 - inputText: '彼が何歳なのか、ここにいる誰にも分からないと思います'
@@ -17,6 +20,8 @@ appId: com.vtakaj.kotonoha
 - hideKeyboard
 - tapOn: '登録'
 - tapOn: '閉じる'
+- tapOn: '戻る'
+- tapOn: 'ホーム'
 - tapOn: '[0-9]+問.*練習する'
 - extendedWaitUntil:
     visible: '聞く'
