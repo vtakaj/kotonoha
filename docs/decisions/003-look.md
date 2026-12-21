@@ -1,13 +1,13 @@
 English | [日本語](003-look.ja.md)
 
-# Decision 003: The look is "look A": a light ground with stickers, in M PLUS Rounded 1c
+# Decision 003: The look is "look A": a light ground with stickers, in the system typeface
 
 Status: the decisions were approved by the owner through the merges of the pull requests of specs 013, 030 and 031. The assistant wrote this record from those specs on 2026-12-16; the merge of the pull request that adds this file approves it as a record.
 
 ## Decision
 
 - A light ground. Phrases are bright stickers with a white edge; text and outlines are drawn in dark ink (spec 030)
-- The typeface is M PLUS Rounded 1c. Only Medium and ExtraBold are bundled (about 7 MB)
+- The typeface is the system one of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK). No font file is bundled. Two weights, Regular (400) and Bold (700); levels are made by weight, size and colour (spec 102, #393)
 - The icon and the launch screen take the same colours (spec 031)
 - Colours come only from the palette `allSeason` in `src/theme.ts`. Screens do not write colours themselves
 
@@ -16,6 +16,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 1. Spec 013 gave the app a dark indigo ground and Zen Maru Gothic
 2. The owner compared design proposals and chose look A. Spec 030 changed the colours and the typeface; the typeface name in requirement R-18 was changed in the same pull request
 3. Spec 031 gave the icon and the launch screen, still indigo, the colours of look A
+4. In #393 the owner judged that the rounded typeface makes English and numbers a little soft and reads as childish for an app used at work. Spec 102 changed the typeface to the system one and removed M PLUS Rounded 1c and its settings; the typeface in requirement R-18 was changed in the same pull request as this record
 
 ## Smaller decisions (spec 030)
 

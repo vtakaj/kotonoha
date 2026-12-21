@@ -110,7 +110,7 @@ On the research and the discussion of 2026-12-20 (issues #345, #349, #350, #351,
 | R-15 | I ask the AI "what do you say in a situation like this?" and register the answer in a phrase collection as it is | 2.0 | Not started |
 | R-16 | The answer can appear a piece at a time, each piece a little later, as hints | 1.0 | Done a word at a time ([spec 014](../specs/014-answer-word-by-word.md)). By sense group is not built; the owner left open which is better |
 | R-17 | ~~I practise the pattern a phrase is built on: say it about three times, compose the original sentence, compose three more with the 「〜」 changed~~ | — | The owner changed how a pattern is practised; replaced by R-22 (2026-12-16). It was built for ten patterns that ship with the app ([spec 015](../specs/015-chunk-practice.md)) |
-| R-18 | The look is not boring: rounded shapes, a leaf with a face, M PLUS Rounded 1c, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
+| R-18 | The look is not boring: rounded shapes, a leaf with a face, the system typeface of each platform, an all-season palette | 1.0 | Done ([spec 013](../specs/013-new-look.md)). Seasonal palettes are left for later |
 | R-19 | A default phrase collection is ready in the app | 1.0 (proposal) | Not started |
 | R-20 | Extra phrase sets are ready, and I add any of them when I like | After 1.0 (proposal) | Not started |
 | R-21 | Some phrase sets are paid; only the operator sells them (#202) | Later (proposal) | Not started |
