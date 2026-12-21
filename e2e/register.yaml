@@ -6,10 +6,15 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
-- assertVisible: '最初の1枚から。'
-- assertNotVisible: '[0-9]+問.*練習する'
+- assertVisible: 'はじめて／言えず'
+- assertNotVisible:
+    id: 'practise-button'
 - takeScreenshot: 009-home-empty
-- tapOn: 'フレーズを足す'
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
+- assertVisible: '最初の1枚から。'
+- tapOn:
+    id: 'set-add-phrase'
 - tapOn:
     id: 'native-input'
 - inputText: 'Hello-ja'
@@ -25,11 +30,15 @@ appId: com.vtakaj.kotonoha
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hello-en.*'
 - assertNotVisible: '最初の1枚から。'
+- takeScreenshot: 011-set
+- tapOn: '戻る'
+- tapOn: 'ホーム'
 - assertVisible:
-    id: 'leaf-pale'
-- takeScreenshot: 011-home
+    id: 'practise-button'
 - stopApp
 - launchApp
+- tapOn: 'フレーズ集'
+- tapOn: '自分のフレーズを開く'
 - assertVisible: '.*Hello-ja.*'
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hello-en.*'

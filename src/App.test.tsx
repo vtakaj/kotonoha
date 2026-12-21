@@ -7308,14 +7308,17 @@ describe('the sets of spec 096', () => {
 
   // A device at version 9: both sets and the eight, without 体調が悪いとき; prepareDatabase brings it to 10 as on launch.
   async function upgradedFromNine() {
-    const made = await bothSetsDatabase();
-    await made.db.execAsync(
-      "DELETE FROM phrases WHERE setId = 'feeling-unwell'; DELETE FROM set_tags WHERE setId = 'feeling-unwell'; DELETE FROM set_off WHERE setId = 'feeling-unwell'; PRAGMA user_version = 9;",
-    );
-    expect(await setCount(made.db, 'feeling-unwell')).toBe(0);
-    await require('./storage/phraseSets').prepareDatabase(made.db);
-    expect(await setCount(made.db, 'feeling-unwell')).toBe(10);
-    return made;
+    const { versionNineDatabase } = require('./storage/testDatabase') as typeof import('./storage/testDatabase');
+    const db = await versionNineDatabase();
+    const [{ user_version }] = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
+    expect(user_version).toBe(9);
+    expect(await setCount(db, 'feeling-unwell')).toBe(0);
+    await require('./storage/phraseSets').prepareDatabase(db);
+    expect(await setCount(db, 'feeling-unwell')).toBe(10);
+    const spy = jest
+      .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+      .mockImplementationOnce(async () => db);
+    return { db, spy };
   }
 
   async function expectListedOff() {
@@ -7381,5 +7384,23 @@ describe('the sets of spec 096', () => {
     const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
     expect(natives).toEqual(HEALTH_SET.phrases.map((p) => p.native));
     spy.mockRestore();
+  });
+});
+
+describe('the id of the 練習する button (spec 097)', () => {
+  test('with phrases on, the 練習する button of home has the id practise-button', async () => {
+    const { spy } = await bothSetsDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    const button = screen.getByRole('button', { name: '10問 練習する' });
+    expect(screen.getByTestId('practise-button')).toBe(button);
+    spy.mockRestore();
+  });
+
+  test('with no phrase on, home has no element with the id practise-button', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.getByText('はじめて／言えず')).toBeTruthy();
+    expect(screen.queryByTestId('practise-button')).toBeNull();
   });
 });

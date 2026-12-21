@@ -917,7 +917,7 @@ export default function App() {
           )}
           <View testID="home-bottom" style={styles.bottom}>
             {onPhrases.length > 0 ? (
-              <Button kind="primary" lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`} label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} />
+              <Button kind="primary" lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`} label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} testID="practise-button" />
             ) : null}
           </View>
         </>
