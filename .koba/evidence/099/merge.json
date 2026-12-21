@@ -1,0 +1,23 @@
+{
+  "spec": "099",
+  "branch": "koba/099-continue-it",
+  "at": "2026-12-21T15:20:15.372Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone that the card 続きを言う sits right under 3秒で言える？ with the same shape and reads as a card to tap in its own colour (sticker5); whether home still fits on one screen down to the bar of the leaves panel with the card added (about 59 points more; not measured); that the question screen shows no Japanese apart from the fixed labels",
+    "that the opening (heavy 36) reads well",
+    "including the longest ones (for example 「Do you have a recommendation for...」); that 例を見る shows the two example sentences on a light grey panel and that 言えた / 言えなかった feel right when pressed with or without looking at the examples; and the end screen 「n / 10 言えた」 and ホームへ"
+  ],
+  "via": "pull request"
+}
