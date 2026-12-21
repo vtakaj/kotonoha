@@ -1,0 +1,21 @@
+{
+  "spec": "095",
+  "branch": "koba/095-test-follow-ups",
+  "at": "2026-12-21T13:57:55.930Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner runs `npm run e2e:ios` and sees the flows that tap 練習する pass (attempts, hint, listen, look, practice, and the checks in default-set, paste, register)"
+  ],
+  "via": "pull request"
+}
