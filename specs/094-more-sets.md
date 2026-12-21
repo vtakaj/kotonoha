@@ -1,7 +1,7 @@
 ---
 id: 094
 title: Eight more phrase sets of the app (71 phrases), off until the learner turns one on, on new and existing devices; the phrase sets scroll
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/094-more-sets.md
 irreversible: [database schema version 9 adds the 71 phrases of the eight sets, their tags and an OFF row for each set to every database, new and existing; the app has no screen that removes a set of the app, so once shipped they stay on every device (off unless turned on), and correcting a phrase after release needs another version step]
 issues: [397, 398, 399, 400, 401, 402, 403, 404]
