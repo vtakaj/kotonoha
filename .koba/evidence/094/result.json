@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-21T13:38:23.497Z",
-  "duration_ms": 14830,
+  "started_at": "2026-12-21T13:40:35.829Z",
+  "duration_ms": 15615,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/094-more-sets",
-  "head": "6d970b5f6b1beeb09bbc66eb7294a30d0a9c1ecb",
+  "head": "2751035d6d7d054e7817d8542f2dc2d7e1bada00",
   "uncommitted": [],
   "changed_files": [
     "docs/decisions/004-data-on-device.ja.md",
