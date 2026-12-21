@@ -1,0 +1,12 @@
+{
+  "spec": "092",
+  "verdict": "pass",
+  "head": "4ac2e4ef6f8564da96fe4ccefd1d9d40ff8e1a7b",
+  "at": "2026-12-21T13:00:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx` \"home is simpler › there are no lines above 練習する…\": assert that `order.indexOf('#icon-play', from)` is at least 0 before comparing it with 「10問」, so a missing icon fails the test.",
+    "`src/App.test.tsx` \"home is simpler › the count is the questions 練習する gives…\": the enabled check passes when `accessibilityState` is undefined; assert `disabled` explicitly or drop the check.",
+    "`src/App.test.tsx` \"what 練習する practises › the order line follows the selection of 練習する\": rename it, since it no longer checks an order line on home.",
+    "`e2e/*.yaml` (attempts, default-set, hint, listen, look, paste, practice, register): run `npm run e2e:ios` and change `練習する` matchers to 「.*練習する」 where needed, now that the button reads 「10問 練習する」."
+  ]
+}

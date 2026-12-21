@@ -1,0 +1,26 @@
+{
+  "spec": "092",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T12:53:15.690Z",
+  "duration_ms": 13705,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/092-home-simpler",
+  "head": "4ac2e4ef6f8564da96fe4ccefd1d9d40ff8e1a7b",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/lookHelpers.testutil.ts",
+    "src/ui.test.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
