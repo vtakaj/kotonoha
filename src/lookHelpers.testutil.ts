@@ -108,10 +108,10 @@ export function expectOneFlatLook(): number {
   return roles;
 }
 
-// Every Text and TextInput of the rendered tree must take its colour from the palette and its typeface from `fonts`.
+// Every Text and TextInput of the rendered tree must take its colour from the palette and its weight from `fonts`, with no typeface of its own.
 export function expectEveryTextThemed() {
   const colours = Object.values(palette);
-  const faces = [fonts.body, fonts.heavy];
+  const faces = [fonts.body.fontWeight, fonts.heavy.fontWeight];
   let count = 0;
   const walk = (n: Json | string | null | undefined) => {
     if (!n || typeof n === 'string') return;
@@ -119,8 +119,8 @@ export function expectEveryTextThemed() {
       count++;
       const s = styleOf(n);
       expect(colours).toContain(s.color);
-      expect(faces).toContain(s.fontFamily);
-      expect(s.fontWeight).toBeUndefined();
+      expect(faces).toContain(s.fontWeight);
+      expect(s.fontFamily).toBeUndefined();
     }
     n.children?.forEach(walk);
   };
@@ -132,8 +132,8 @@ export function expectEveryTextThemed() {
 export function expectText(text: string, colour: keyof Palette, face: 'body' | 'heavy') {
   const s = styleOf(screen.getByText(text));
   expect(s.color).toBe(palette[colour]);
-  expect(s.fontFamily).toBe(fonts[face]);
-  expect(s.fontWeight).toBeUndefined();
+  expect(s.fontWeight).toBe(fonts[face].fontWeight);
+  expect(s.fontFamily).toBeUndefined();
 }
 
 // The props of every element under (and including) the one with this testID, found through the rendered tree.

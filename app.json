@@ -8,15 +8,6 @@
     "userInterfaceStyle": "light",
     "plugins": [
       [
-        "expo-font",
-        {
-          "fonts": [
-            "./node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf",
-            "./node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf"
-          ]
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F3F5F9",

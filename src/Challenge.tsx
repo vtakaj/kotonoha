@@ -132,9 +132,9 @@ const styles = StyleSheet.create({
   quit: { minWidth: 44 },
   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
-  native: { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
-  first: { fontFamily: fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
+  native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+  first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+  target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
   // Inside the card, a track of the card's own colour could not be seen.
   track: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },

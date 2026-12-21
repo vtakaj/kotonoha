@@ -587,13 +587,13 @@ test('the looks of the three kinds of word', async () => {
   words.forEach((w, i) => {
     const s = styleOf(w);
     expect(s.color).toBe(colour[kinds()[i]]);
-    expect(s.fontFamily).toBe(fonts.heavy);
-    expect(s.fontWeight).toBeUndefined();
+    expect(s.fontWeight).toBe(fonts.heavy.fontWeight);
+    expect(s.fontFamily).toBeUndefined();
   });
   const sentence = screen.getByText('Nice to meet you');
   expect(styleOf(sentence).color).toBe(palette.text);
-  expect(styleOf(sentence).fontFamily).toBe(fonts.heavy);
-  expect(styleOf(sentence).fontWeight).toBeUndefined();
+  expect(styleOf(sentence).fontWeight).toBe(fonts.heavy.fontWeight);
+  expect(styleOf(sentence).fontFamily).toBeUndefined();
   expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
   expectEveryTextThemed();
 });
@@ -966,7 +966,7 @@ const expectIcon = (button: Parameters<typeof within>[0], name: string, colour: 
   walk(icon);
   expect(strokes).toContainEqual({ type: 0, payload: processColor(colour) });
 };
-const NATIVE_LOOK = { fontFamily: fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
+const NATIVE_LOOK = { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' };
 const other = phraseOf('Thank you', 'm');
 
 type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
@@ -1356,7 +1356,7 @@ test('the pattern card comes first', async () => {
   expectShownCard('pattern-card');
   const pattern = within(card).getByText(KNOW_PATTERN);
   expect(styleOf(pattern).color).toBe(palette.pattern);
-  expect(styleOf(pattern).fontFamily).toBe(fonts.heavy);
+  expect(styleOf(pattern).fontWeight).toBe(fonts.heavy.fontWeight);
   expect(styleOf(within(card).getByText('〜がわかったら〜する'))).toMatchObject(type.soft);
   expect(styleOf(screen.getByTestId('say-time')).backgroundColor).toBe(palette.card);
   expect(styleOf(screen.getByTestId('say-time-fill')).backgroundColor).toBe(palette.accent);
@@ -1674,7 +1674,7 @@ test('a phrase said four times waits three seconds, and says so while waiting', 
   expect(timing.mock.calls.filter(([, c]) => c.duration === 7000)).toHaveLength(0);
   const note = screen.getByTestId('delay-note');
   expect(note).toHaveTextContent('3秒に短縮');
-  expect(styleOf(note)).toMatchObject({ fontFamily: fonts.body, color: palette.textSoft, fontSize: 14, opacity: 1 });
+  expect(styleOf(note)).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14, opacity: 1 });
   await advance(2999);
   expect(looks()).toEqual(['hidden', 'hidden']);
   expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(1);

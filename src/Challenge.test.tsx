@@ -211,15 +211,15 @@ test('the look of the challenge', async () => {
   await render(<Challenge items={list} onClose={jest.fn()} />);
   expect(styleOf(screen.getByTestId('challenge-card')).backgroundColor).toBe(palette.card);
   expect(styleOf(screen.getByTestId('challenge-bar')).backgroundColor).toBe(palette.accent);
-  expect(styleOf(screen.getByText('日本語1'))).toMatchObject({ fontFamily: fonts.heavy, color: palette.text });
+  expect(styleOf(screen.getByText('日本語1'))).toMatchObject({ ...fonts.heavy, color: palette.text });
   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
   expectButton('言えなかった', 'secondary');
   expectButton('言えた', 'primary');
   expectEveryTextThemed();
 
   await advance(3000);
-  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, color: palette.text });
-  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ fontFamily: fonts.body, fontSize: 16, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
+  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
   expect(Number(styleOf(screen.getByRole('button', { name: '聞く' })).minHeight)).toBeGreaterThanOrEqual(44);
   expectEveryTextThemed();
 

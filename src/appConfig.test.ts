@@ -5,11 +5,6 @@ import { palette } from './theme';
 const root = join(__dirname, '..');
 const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
 
-const FONT_FILES = [
-  './node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf',
-  './node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf',
-];
-
 describe('app.json', () => {
   it('the launch screen is the leaf on the ground colour', () => {
     const splash = expo.plugins.find(
@@ -20,9 +15,6 @@ describe('app.json', () => {
       { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
     expect(splash[1].backgroundColor).toBe(palette.ground);
-    const font = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
-    expect(font).toEqual(['expo-font', { fonts: FONT_FILES }]);
-    for (const file of FONT_FILES) expect(existsSync(join(root, file))).toBe(true);
   });
 
   it('the app is called Hitokotome', () => {
@@ -32,11 +24,11 @@ describe('app.json', () => {
     expect(expo.android.package).toBe('com.vtakaj.kotonoha');
   });
 
-  it('the font package is M PLUS Rounded 1c and not Zen Maru Gothic', () => {
+  it('no font is bundled: no font package and no expo-font plugin', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    expect(pkg.dependencies['@expo-google-fonts/m-plus-rounded-1c']).toMatch(/^\^?0\.4\.4$/);
-    expect(pkg.dependencies['@expo-google-fonts/zen-maru-gothic']).toBeUndefined();
-    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toContain('zen-maru-gothic');
+    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual([]);
+    expect(expo.plugins.some((p: unknown) => p === 'expo-font' || (Array.isArray(p) && p[0] === 'expo-font'))).toBe(false);
+    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
   });
 
   it('the iOS release settings are set for TestFlight', () => {
@@ -65,12 +57,6 @@ describe('app.json', () => {
   it('the release signing plugin is the last plugin and the others are unchanged', () => {
     expect(expo.plugins[expo.plugins.length - 1]).toBe('./plugins/with-release-signing');
     expect(expo.plugins.slice(0, -1)).toEqual([
-      [
-        'expo-font',
-        {
-          fonts: FONT_FILES,
-        },
-      ],
       [
         'expo-splash-screen',
         { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },

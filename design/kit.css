@@ -1,6 +1,4 @@
 /* The palette and type of src/theme.ts, src/textStyles.ts and src/ui.tsx, for the mocks. Sizes are in points (1 px = 1 pt). */
-@font-face { font-family: 'Rounded'; font-weight: 500; src: url('../node_modules/@expo-google-fonts/m-plus-rounded-1c/500Medium/MPLUSRounded1c_500Medium.ttf'); }
-@font-face { font-family: 'Rounded'; font-weight: 800; src: url('../node_modules/@expo-google-fonts/m-plus-rounded-1c/800ExtraBold/MPLUSRounded1c_800ExtraBold.ttf'); }
 
 :root {
   --ground: #F3F5F9; --card: #FFFFFF; --raised: #FFFFFF; --raisedEdge: #1D1B2E; --line: #1D1B2E;
@@ -10,24 +8,24 @@
   --pattern: #4B22B0;
 }
 * { box-sizing: border-box; margin: 0; }
-body { font-family: 'Rounded', sans-serif; font-weight: 500; color: var(--text); background: #DADDE5; padding: 32px; }
+body { font-family: -apple-system, 'Hiragino Sans', system-ui, sans-serif; font-weight: 400; color: var(--text); background: #DADDE5; padding: 32px; }
 .board { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; }
-.frame-title { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+.frame-title { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
 .frame-note { font-size: 13px; color: var(--textSoft); margin-top: 8px; width: 390px; line-height: 1.5; }
 
 /* One screen: an iPhone of 390 x 844 points. paddingTop 80 and paddingHorizontal 24, as the container of App.tsx. */
 .phone { width: 390px; height: 844px; background: var(--ground); border-radius: 44px; overflow: hidden; position: relative;
   padding: 80px 24px 0; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
-.statusbar { position: absolute; top: 18px; left: 40px; right: 34px; display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
+.statusbar { position: absolute; top: 18px; left: 40px; right: 34px; display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; }
 
-.heavy { font-weight: 800; color: var(--text); }
+.heavy { font-weight: 700; color: var(--text); }
 .soft { color: var(--textSoft); }
 .row { display: flex; gap: 12px; }
 
 /* Buttons of src/ui.tsx */
-.btn { min-height: 56px; padding: 0 12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 800; color: var(--text); }
+.btn { min-height: 56px; padding: 0 12px; border-radius: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 700; color: var(--text); }
 .btn.primary { background: var(--accent); border: 3px solid var(--accentEdge); border-bottom-width: 6px; }
 .btn.secondary { background: var(--raised); border: 3px solid var(--raisedEdge); border-bottom-width: 6px; }
-.btn.outline { min-height: 44px; background: transparent; border: 2px solid var(--line); font-weight: 500; font-size: 16px; color: var(--textSoft); }
+.btn.outline { min-height: 44px; background: transparent; border: 2px solid var(--line); font-weight: 400; font-size: 16px; color: var(--textSoft); }
 .btn.disabled { opacity: .35; }
 .btn > span[data-icon] { display: flex; }

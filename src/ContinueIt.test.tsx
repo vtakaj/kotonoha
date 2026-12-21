@@ -172,7 +172,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
   for (const key of ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth']) {
     expect(card[key]).toBeUndefined();
   }
-  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 36, color: palette.text });
+  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
   expectButton('例を見る', 'outline');
   expectButton('言えなかった', 'secondary');
@@ -187,7 +187,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
     expect(panel[key]).toBeUndefined();
   }
   for (const example of screen.getAllByTestId('continue-example')) {
-    expect(styleOf(example)).toMatchObject({ fontFamily: fonts.body, fontSize: 18, color: palette.text });
+    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
   }
   expectButton('言えなかった', 'secondary');
   expectButton('言えた', 'primary');
