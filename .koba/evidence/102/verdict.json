@@ -1,0 +1,10 @@
+{
+  "spec": "102",
+  "verdict": "pass",
+  "head": "ca230d04adafd271a439cca79774ccf4245d4ed4",
+  "at": "2026-12-21T23:27:00Z",
+  "follow_ups": [
+    "AC-5 evidence (`.koba/evidence/102/ac5-mutation-jest.txt`) shows the mutation caught by `expectText`, not by `expectEveryTextThemed`. A mutation on a text that `expectEveryTextThemed` walks over, and that no `expectText` call covers, would show that its new `fontFamily` check works on its own (`src/lookHelpers.testutil.ts`).",
+    "`src/appConfig.test.ts` › \"no font is bundled…\" only rejects `@expo-google-fonts/*` dependencies. It could also reject other font packages, or `.ttf`/`.otf` paths in `app.json`."
+  ]
+}
