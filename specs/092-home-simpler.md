@@ -1,7 +1,7 @@
 ---
 id: 092
 title: Home is simpler - no leaf on 今日のひとこと目 or on the last-said row, a bigger phrase, and 練習する says how many questions instead of two lines above it
-status: done                 # draft / approved / done (only a human can set approved)
+status: approved             # draft / approved / done (only a human can set approved)
 work_item: work-items/092-home-simpler.md
 irreversible: []
 issues: [383]
