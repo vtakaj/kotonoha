@@ -1,0 +1,57 @@
+{
+  "spec": "102",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T23:27:09.646Z",
+  "duration_ms": 16936,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/102-system-font",
+  "head": "6dee29243167e3795bd1014bb8a61eb7548ccf02",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "design/kit.css",
+    "package-lock.json",
+    "package.json",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.test.tsx",
+    "src/Challenge.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/SceneSay.test.tsx",
+    "src/SceneSay.tsx",
+    "src/SetContents.tsx",
+    "src/Settings.tsx",
+    "src/appConfig.test.ts",
+    "src/lookHelpers.testutil.ts",
+    "src/textStyles.ts",
+    "src/theme.test.ts",
+    "src/theme.ts",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

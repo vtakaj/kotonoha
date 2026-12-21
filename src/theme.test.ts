@@ -1,4 +1,4 @@
-import { palette, palettes } from './theme';
+import { fonts, palette, palettes } from './theme';
 
 test('the all-season palette', () => {
   expect(palettes.allSeason).toEqual({
@@ -32,21 +32,7 @@ test('every palette has every role', () => {
   for (const entry of Object.values(palettes)) expect(Object.keys(entry).sort()).toEqual(roles);
 });
 
-// `fonts` is chosen when the module loads, so each platform loads it again; the choice is made here, from
-// the table given to `Platform.select`, as the platform would make it.
-function fontsOn(os: 'ios' | 'android') {
-  let loaded!: { body: string; heavy: string };
-  jest.isolateModules(() => {
-    jest.doMock('react-native', () => ({
-      Platform: { OS: os, select: (spec: Record<string, unknown>) => (os in spec ? spec[os] : spec.default) },
-    }));
-    loaded = require('./theme').fonts;
-  });
-  jest.dontMock('react-native');
-  return loaded;
-}
-
-test('two typefaces', () => {
-  expect(fontsOn('ios')).toEqual({ body: 'RoundedMplus1c-Medium', heavy: 'RoundedMplus1c-ExtraBold' });
-  expect(fontsOn('android')).toEqual({ body: 'MPLUSRounded1c_500Medium', heavy: 'MPLUSRounded1c_800ExtraBold' });
+test('the system typeface in two weights, with no font file', () => {
+  expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
+  expect(JSON.stringify(fonts)).not.toContain('fontFamily');
 });

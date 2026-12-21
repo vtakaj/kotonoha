@@ -227,7 +227,7 @@ test('the scene mark: an existing icon where one fits, else a dot, in a ring of 
         backgroundColor: SCENE_COLOURS[scene.id],
       });
     }
-    expect(styleOf(screen.getByTestId('say-scene-label'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 20, color: palette.text });
+    expect(styleOf(screen.getByTestId('say-scene-label'))).toMatchObject({ ...fonts.heavy, fontSize: 20, color: palette.text });
     await view.unmount();
   }
   expect(SCENE_LOOKS.meeting.icon).toBe('calendar');
@@ -241,7 +241,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
   const card = styleOf(screen.getByTestId('say-card'));
   expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
   for (const key of NO_BORDER) expect(card[key]).toBeUndefined();
-  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 30, color: palette.text });
+  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.heavy, fontSize: 30, color: palette.text });
   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
   expectButton('例を見る', 'outline');
   expectButton('言えなかった', 'secondary');
@@ -254,7 +254,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
   expect(panel.backgroundColor).toBe(palette.flat);
   for (const key of NO_BORDER) expect(panel[key]).toBeUndefined();
   for (const example of screen.getAllByTestId('say-example')) {
-    expect(styleOf(example)).toMatchObject({ fontFamily: fonts.body, fontSize: 18, color: palette.text });
+    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
   }
   expectButton('言えなかった', 'secondary');
   expectButton('言えた', 'primary');

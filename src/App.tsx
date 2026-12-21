@@ -1561,7 +1561,7 @@ const styles = StyleSheet.create({
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topTitle: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   input: {
-    fontFamily: fonts.body,
+    ...fonts.body,
     color: palette.text,
     fontSize: 18,
     borderWidth: 2,
@@ -1582,6 +1582,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
-  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  native: { ...fonts.body, color: palette.text, fontSize: 18 },
+  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
 });

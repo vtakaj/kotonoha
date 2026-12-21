@@ -131,10 +131,10 @@ const styles = StyleSheet.create({
     minHeight: 72,
   },
   itemText: { flex: 1, gap: 2 },
-  native: { fontFamily: fonts.body, color: palette.text, fontSize: 18 },
-  target: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  native: { ...fonts.body, color: palette.text, fontSize: 18 },
+  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
   hint: { position: 'absolute', top: 0, left: 0 },
   cardSide: { alignSelf: 'stretch', justifyContent: 'space-between', alignItems: 'flex-end' },
   pencil: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  saidCount: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 14 },
+  saidCount: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
 });

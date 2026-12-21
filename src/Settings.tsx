@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: palette.accent },
   other: { backgroundColor: palette.card },
-  chosenText: { fontFamily: fonts.heavy, color: palette.text, fontSize: 16 },
+  chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
-  otherText: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 16 },
+  otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
 });

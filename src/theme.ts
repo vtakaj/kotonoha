@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
   allSeason: {
@@ -40,9 +38,9 @@ const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.
 // The n-th card of a list (from 0) takes the sticker colours in turn.
 export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
 
-// The fonts are embedded at build time (app.json). On iOS the name is the one inside the font file
-// (its PostScript name); on Android it is the file name without the extension.
-export const fonts = Platform.select({
-  android: { body: 'MPLUSRounded1c_500Medium', heavy: 'MPLUSRounded1c_800ExtraBold' },
-  default: { body: 'RoundedMplus1c-Medium', heavy: 'RoundedMplus1c-ExtraBold' },
-});
+// The system typeface of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK).
+// No font file is bundled and no fontFamily is set; the two faces differ only in weight.
+export const fonts = {
+  body: { fontWeight: '400' },
+  heavy: { fontWeight: '700' },
+} as const;

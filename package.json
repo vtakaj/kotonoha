@@ -14,7 +14,6 @@
     "verify": "bash .koba/verify.sh"
   },
   "dependencies": {
-    "@expo-google-fonts/m-plus-rounded-1c": "^0.4.4",
     "expo": "~58.1.1",
     "expo-font": "~58.0.12",
     "expo-speech": "~58.0.4",

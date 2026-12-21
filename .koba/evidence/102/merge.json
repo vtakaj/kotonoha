@@ -1,0 +1,36 @@
+{
+  "spec": "102",
+  "branch": "koba/102-system-font",
+  "at": "2026-12-21T23:27:26.784Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner builds the app (app.json and package.json change, so a new build is needed) and looks at home",
+    "practice and フレーズ集 on an iPhone and on an Android phone",
+    "in the system typeface"
+  ],
+  "via": "pull request"
+}
