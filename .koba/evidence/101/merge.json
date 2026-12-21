@@ -1,0 +1,23 @@
+{
+  "spec": "101",
+  "branch": "koba/101-scene-say",
+  "at": "2026-12-21T15:59:22.784Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner checks on a 375 x 812 iPhone that the small button 「場面で言う ▶」 at the right end of the heading 場面からえらぶ is easy to find and to press",
+    "and reads as something to tap; that home still fits on one screen down to the bar of the leaves panel (the heading line grows from 20 to about 24 points; not measured); that the question screen shows no Japanese apart from the fixed labels; that the scene mark (white disc, a 6-point ring in the scene's colour, the icon calendar or refresh, else a dot) and the English label read as the scene; that the question (heavy 30) reads well",
+    "including the longest one (「Were you at yesterday's meeting?」); the wording of all 22 questions and the two examples each gives; that 例を見る shows the two sentences on a light grey panel; and the end screen 「n / 10 言えた」 and ホームへ"
+  ],
+  "via": "pull request"
+}

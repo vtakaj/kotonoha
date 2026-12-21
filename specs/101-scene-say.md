@@ -1,7 +1,7 @@
 ---
 id: 101
 title: 場面で言う - a scene and an English question only, answered aloud in the learner's own words, with two examples on request
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/101-scene-say.md
 irreversible: []
 issues: [349]

@@ -1,4 +1,15 @@
+import { palette } from './theme';
+
 export type Scene = { id: string; name: string; chunkIds: string[] };
+
+// Fixed by the scene, not by the chips shown, so a colour does not move when another scene is hidden.
+export const SCENE_COLOURS: Record<string, string> = {
+  meeting: palette.sticker2,
+  progress: palette.sticker3,
+  thoughts: palette.sticker5,
+  chat: palette.sticker1,
+  travel: palette.sticker4,
+};
 
 // The scenes home starts pattern practice from (spec 064). Every chunk of CHUNK_SET is in exactly one scene.
 export const SCENES: Scene[] = [
