@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Challenge, { type ChallengeItem } from './Challenge';
+import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
@@ -12,7 +13,7 @@ import { LeafRulesButton, LeafRulesSheet } from './LeafRules';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectPatterns, selectPractice, type PracticePattern } from './practiceSelection';
+import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectContinue, selectPatterns, selectPractice, type ContinueItem, type PracticePattern } from './practiceSelection';
 import { SCENES } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
@@ -56,6 +57,8 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   // The phrases of the 3-second challenge, fixed when it opens; null while it is closed.
   const [challenge, setChallenge] = useState<ChallengeItem[] | null>(null);
+  // The openings of 続きを言う, chosen when it opens; null while it is closed.
+  const [continuing, setContinuing] = useState<ContinueItem[] | null>(null);
   // The time of the last read; the figures of home are worked out against it.
   const [now, setNow] = useState(() => new Date());
   const [pasting, setPasting] = useState(false);
@@ -333,6 +336,9 @@ export default function App() {
 
   const challengeItems = selectChallenge(onChunkEntries, attempts);
   const startChallenge = () => setChallenge(challengeItems);
+  // The order is random, so the card only asks whether there is a question (any fixed order gives the same answer).
+  const hasContinue = selectContinue(onChunkEntries, () => 0).length > 0;
+  const startContinue = () => setContinuing(selectContinue(onChunkEntries));
 
   const closePractice = async () => {
     await reload();
@@ -560,6 +566,10 @@ export default function App() {
         setChallenge(null);
         return true;
       }
+      if (continuing) {
+        setContinuing(null);
+        return true;
+      }
       if (tab === 'calendar') {
         setTab('home');
         return true;
@@ -570,7 +580,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, tab]);
+  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, tab]);
 
   const countLines = (
     <>
@@ -868,7 +878,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, styles.screen]}>
-      {practising || challenge ? null : tab === 'calendar' ? (
+      {practising || challenge || continuing ? null : tab === 'calendar' ? (
         <View style={styles.calendarTop}>
           <Text accessibilityRole="header" style={styles.calendarTitle}>
             カレンダー
@@ -893,6 +903,8 @@ export default function App() {
       )}
       {challenge ? (
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
+      ) : continuing ? (
+        <ContinueIt items={continuing} onClose={() => setContinuing(null)} />
       ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
@@ -908,6 +920,7 @@ export default function App() {
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
+              onContinue={hasContinue ? startContinue : undefined}
               scenes={sceneChips}
               onScene={startScenePractice}
               onRules={() => setRulesOpen(true)}
@@ -922,7 +935,7 @@ export default function App() {
           </View>
         </>
       )}
-      {practising || challenge ? null : (
+      {practising || challenge || continuing ? null : (
         <TabBar
           shown={tab}
           onHome={() => setTab('home')}
@@ -933,7 +946,7 @@ export default function App() {
           }}
         />
       )}
-      {rulesOpen && !practising && !challenge && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
+      {rulesOpen && !practising && !challenge && !continuing && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
       <StatusBar style="dark" />
     </View>
   );
@@ -954,6 +967,7 @@ function Dashboard({
   onToday,
   said,
   onChallenge,
+  onContinue,
   scenes,
   onScene,
   onRules,
@@ -965,6 +979,7 @@ function Dashboard({
   onToday: () => void;
   said?: { label: string; target: string };
   onChallenge?: () => void;
+  onContinue?: () => void;
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
   onRules: () => void;
@@ -1047,6 +1062,26 @@ function Dashboard({
             <Text style={dash.challengeSub}>日本語を見て、出だしをすぐ口に</Text>
           </View>
           <View testID="challenge-entry-mark" style={dash.challengeMark}>
+            <Icon name="play" size={16} color={palette.text} />
+          </View>
+        </Pressable>
+      ) : null}
+      {onContinue ? (
+        <Pressable
+          testID="continue-entry"
+          accessibilityRole="button"
+          accessibilityLabel="続きを言う"
+          onPress={onContinue}
+          style={[dash.challenge, dash.continue]}
+        >
+          <View style={dash.continuePill}>
+            <Text style={dash.continuePillText}>…</Text>
+          </View>
+          <View style={dash.challengeText}>
+            <Text style={dash.challengeTitle}>続きを言う</Text>
+            <Text style={dash.challengeSub}>英語の出だしから、自分の言葉で</Text>
+          </View>
+          <View testID="continue-entry-mark" style={dash.challengeMark}>
             <Icon name="play" size={16} color={palette.text} />
           </View>
         </Pressable>
@@ -1447,6 +1482,9 @@ const dash = StyleSheet.create({
   challenge: { ...CARD, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
   challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
+  continue: { backgroundColor: palette.sticker5 },
+  continuePill: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+  continuePillText: { ...type.heavy, fontSize: 11, lineHeight: 12 },
   challengeText: { flex: 1 },
   challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
   challengeSub: { ...type.soft, fontSize: 13, lineHeight: 17 },
