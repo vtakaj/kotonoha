@@ -1,7 +1,7 @@
 ---
 id: 096
 title: One more phrase set of the app, 体調が悪いとき (10 phrases), off until the learner turns it on, on new and existing devices; the screen tests of spec 094 take the real install path
-status: approved            # draft / approved / done (only a human can set approved)
+status: done                # draft / approved / done (only a human can set approved)
 work_item: work-items/096-health-set.md
 irreversible: [database schema version 10 adds the 10 phrases of 体調が悪いとき, its tag and an OFF row to every database, new and existing; the app has no screen that removes a set of the app, so once shipped the set stays on every device (off unless turned on), and correcting a phrase after release needs another version step]
 issues: [407, 411]

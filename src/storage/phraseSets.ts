@@ -1,5 +1,6 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS, type MoreSet } from '../phraseSets/moreSets';
 import { migrate, type Database } from './database';
 import { uuid } from './uuid';
@@ -101,5 +102,6 @@ export async function prepareDatabase(db: Database, options?: { skipDefaultSet?:
     }
   }
   if (before < 9) await addMoreSets(db, MORE_SETS);
+  if (before < 10) await addMoreSets(db, [HEALTH_SET]);
   if (created) await addPhraseSet(db, DEFAULT_SET);
 }

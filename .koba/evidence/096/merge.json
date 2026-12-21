@@ -1,0 +1,44 @@
+{
+  "spec": "096",
+  "branch": "koba/096-health-set",
+  "at": "2026-12-21T14:20:37.034Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner reads the 10 phrases of change 1 (Japanese and English); on a 375 x 812 iPhone the owner checks that the card 体調が悪いとき",
+    "the eleventh of the list",
+    "can be reached by scrolling and looks right off (dashed) and on (its colour)"
+  ],
+  "via": "pull request"
+}

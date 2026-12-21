@@ -1,5 +1,6 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS } from '../phraseSets/moreSets';
 import type { Database } from './database';
 import { addChunkSet, addPhraseSet } from './phraseSets';
@@ -23,11 +24,14 @@ const MINE_NAME = '自分のフレーズ';
 
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
+// The plain phrase sets after 型で言う: the eight of spec 094, then spec 096.
+const APP_SETS = [...MORE_SETS, HEALTH_SET];
+
 // The sets the app knows, in the order they are shown.
 const KNOWN = [
   { id: DEFAULT_SET.id as string, name: '会議のひとこと', size: `${DEFAULT_SET.phrases.length}フレーズ` },
   { id: CHUNK_SET.id as string, name: '型で言う', size: `${CHUNK_SET.chunks.length}の型・${chunkPhraseCount}フレーズ` },
-  ...MORE_SETS.map((s) => ({ id: s.id, name: s.name, size: `${s.phrases.length}フレーズ` })),
+  ...APP_SETS.map((s) => ({ id: s.id, name: s.name, size: `${s.phrases.length}フレーズ` })),
 ];
 
 const cleanTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim()).filter((t) => t !== ''))];
@@ -175,7 +179,7 @@ export function phraseSetRepository(db: Database) {
       if ((await count(id)) > 0) return;
       if (id === DEFAULT_SET.id) await addPhraseSet(db, DEFAULT_SET);
       else {
-        const more = MORE_SETS.find((s) => s.id === id);
+        const more = APP_SETS.find((s) => s.id === id);
         if (more) await addPhraseSet(db, more);
         else await addChunkSet(db, CHUNK_SET);
       }
