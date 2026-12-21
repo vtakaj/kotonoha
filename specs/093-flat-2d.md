@@ -1,7 +1,7 @@
 ---
 id: 093
 title: One flat (2D) look - what can be tapped has a coloured face and a 2-point black border, what is only shown is white or light grey, and no white borders
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/093-flat-2d.md
 irreversible: []
 issues: [381]

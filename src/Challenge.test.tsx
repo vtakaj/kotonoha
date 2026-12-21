@@ -209,7 +209,7 @@ test('やめる closes and leaves no timer', async () => {
 test('the look of the challenge', async () => {
   const list = items();
   await render(<Challenge items={list} onClose={jest.fn()} />);
-  expect(styleOf(screen.getByTestId('challenge-card')).backgroundColor).toBe(palette.sticker4);
+  expect(styleOf(screen.getByTestId('challenge-card')).backgroundColor).toBe(palette.card);
   expect(styleOf(screen.getByTestId('challenge-bar')).backgroundColor).toBe(palette.accent);
   expect(styleOf(screen.getByText('日本語1'))).toMatchObject({ fontFamily: fonts.heavy, color: palette.text });
   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);

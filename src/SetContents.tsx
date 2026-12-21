@@ -5,7 +5,7 @@ import Leaf from './Leaf';
 import type { LeafState } from './leafState';
 import { TagChips } from './PhraseSets';
 import type { Phrase } from './storage';
-import { fonts, palette, stickerAt } from './theme';
+import { fonts, palette, stickerAt, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -124,8 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     backgroundColor: palette.card,
-    borderWidth: 4,
-    borderColor: palette.card,
+    ...TAPPABLE,
     borderRadius: 28,
     paddingVertical: 14,
     paddingHorizontal: 18,

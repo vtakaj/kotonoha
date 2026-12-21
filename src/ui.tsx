@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Icon, { type IconName } from './Icon';
-import { fonts, palette } from './theme';
+import { fonts, palette, TAPPABLE } from './theme';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
 
 // The height of an outline button; a screen that holds the place of one uses it.
 export const OUTLINE_BUTTON_HEIGHT = 44;
 
-// A pill. Primary and secondary have an edge below; an outline button has a border and no fill.
+// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height.
 export function Button({
   label,
   lead,
@@ -57,9 +57,9 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: { minHeight: 56, paddingHorizontal: 12, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: palette.accent, borderWidth: 3, borderColor: palette.accentEdge, borderBottomWidth: 6, borderBottomColor: palette.accentEdge },
-  secondary: { backgroundColor: palette.raised, borderWidth: 3, borderColor: palette.raisedEdge, borderBottomWidth: 6, borderBottomColor: palette.raisedEdge },
-  outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: palette.line, minHeight: OUTLINE_BUTTON_HEIGHT },
+  primary: { ...TAPPABLE, backgroundColor: palette.accent },
+  secondary: { ...TAPPABLE, backgroundColor: palette.raised },
+  outline: { ...TAPPABLE, backgroundColor: palette.card, minHeight: OUTLINE_BUTTON_HEIGHT },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   disabled: { opacity: 0.35 },
   label: { fontSize: 18 },
