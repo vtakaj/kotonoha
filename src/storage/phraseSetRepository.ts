@@ -1,5 +1,6 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { MORE_SETS } from '../phraseSets/moreSets';
 import type { Database } from './database';
 import { addChunkSet, addPhraseSet } from './phraseSets';
 import { uuid } from './uuid';
@@ -26,6 +27,7 @@ const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length,
 const KNOWN = [
   { id: DEFAULT_SET.id as string, name: '会議のひとこと', size: `${DEFAULT_SET.phrases.length}フレーズ` },
   { id: CHUNK_SET.id as string, name: '型で言う', size: `${CHUNK_SET.chunks.length}の型・${chunkPhraseCount}フレーズ` },
+  ...MORE_SETS.map((s) => ({ id: s.id, name: s.name, size: `${s.phrases.length}フレーズ` })),
 ];
 
 const cleanTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim()).filter((t) => t !== ''))];
@@ -44,7 +46,9 @@ export function phraseSetRepository(db: Database) {
     const name = raw.trim();
     if (name === '') throw new Error('the name is empty');
     const used = await db.getAllAsync<{ id: string }>('SELECT id FROM phrase_sets WHERE name = ?', [name]);
-    if (name === MINE_NAME || KNOWN.some((s) => s.name === name) || used.some((r) => r.id !== exceptId)) {
+    // A set of one's own made before spec 094 may already have one of the new names; it keeps it.
+    const keepsOwnName = exceptId !== undefined && used.some((r) => r.id === exceptId);
+    if (name === MINE_NAME || (!keepsOwnName && KNOWN.some((s) => s.name === name)) || used.some((r) => r.id !== exceptId)) {
       throw new NameTakenError(name);
     }
     return name;
@@ -170,7 +174,11 @@ export function phraseSetRepository(db: Database) {
       requireKnown(id);
       if ((await count(id)) > 0) return;
       if (id === DEFAULT_SET.id) await addPhraseSet(db, DEFAULT_SET);
-      else await addChunkSet(db, CHUNK_SET);
+      else {
+        const more = MORE_SETS.find((s) => s.id === id);
+        if (more) await addPhraseSet(db, more);
+        else await addChunkSet(db, CHUNK_SET);
+      }
     },
   };
 }

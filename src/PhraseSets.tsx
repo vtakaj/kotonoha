@@ -23,7 +23,18 @@ type Props = {
   onSwitch: (id: string, on: boolean) => void;
 };
 
-const STICKER: Record<string, string> = { default: palette.sticker4, 'chunks-1': palette.sticker5 };
+const STICKER: Record<string, string> = {
+  default: palette.sticker4,
+  'chunks-1': palette.sticker5,
+  'run-meetings': palette.sticker2,
+  'ask-and-check': palette.sticker3,
+  'progress-and-delays': palette.sticker4,
+  'give-opinions': palette.sticker5,
+  'small-talk': palette.sticker2,
+  family: palette.sticker3,
+  'travel-trouble': palette.sticker4,
+  prepositions: palette.sticker5,
+};
 
 // Every tag that some set has, once, in order of first appearance.
 const allTagsOf = (sets: PhraseSetInfo[]) => [...new Set(sets.flatMap((s) => s.tags))];

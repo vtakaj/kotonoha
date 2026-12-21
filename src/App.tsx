@@ -818,7 +818,7 @@ export default function App() {
   if (setsOpen) {
     return (
       <View style={[styles.container, styles.screen]}>
-        <View testID="sets-list" style={styles.setsList}>
+        <ScrollView testID="sets-list" style={styles.setsList} contentContainerStyle={styles.setsListContent}>
           <PhraseSets
             sets={sets}
             own={ownSets}
@@ -830,7 +830,7 @@ export default function App() {
             onSwitch={(id, on) => void switchSet(id, on)}
             onOpen={(id) => void openContents(id)}
           />
-        </View>
+        </ScrollView>
         <TabBar
           shown="sets"
           onHome={() => {
@@ -1492,7 +1492,8 @@ const styles = StyleSheet.create({
   },
   // Home, the calendar, practice and the 3-second challenge share one root; the mock's screens have a gap of 8 (spec 089).
   screen: { gap: 8 },
-  setsList: { flex: 1, gap: 16 },
+  setsList: { flex: 1 },
+  setsListContent: { gap: 16 },
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

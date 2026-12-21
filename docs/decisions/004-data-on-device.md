@@ -23,12 +23,13 @@ Status: the decisions were approved by the owner through the merges of the pull 
 | 6 | 045 | the 24 phrases of 12 more patterns of the chunk set | get them if the chunk set is in |
 | 7 | 047 | the table `set_off` (the sets that are off) | every set is on; a set taken out before stays out |
 | 8 | 049 | the table `phrase_sets` (the phrase sets of one's own) | no set of one's own until one is made |
+| 9 | 094 | the 71 phrases of eight more sets, each with its tags and off | get them too, off |
 
 The default set and the chunk set treat existing devices differently: pattern practice (spec 035) has no other source of patterns than the chunk set.
 
 ## Accepted
 
-- If the app stops after the version step and before a set is fully added, that set is not added later (specs 032, 034 and 045)
+- If the app stops after the version step and before a set is fully added, that set is not added later (specs 032, 034, 045 and 094)
 - Removing cannot be undone. Keeping the results of a removed phrase was turned down: it leaves data that is shown nowhere (spec 018)
 - Clearing the results on a correction was turned down: it would make the user start over for fixing a typing mistake (spec 018)
 

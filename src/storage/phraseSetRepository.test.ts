@@ -1,10 +1,11 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { MORE_SETS } from '../phraseSets/moreSets';
 import { attemptRepository } from './attemptRepository';
 import type { Database } from './database';
 import { phraseRepository } from './phraseRepository';
 import { NameTakenError, phraseSetRepository } from './phraseSetRepository';
-import { addChunkSet, addPhraseSet } from './phraseSets';
+import { addChunkSet, addPhraseSet, prepareDatabase } from './phraseSets';
 import { createTestDatabase } from './testDatabase';
 
 const CHUNK_PHRASES = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
@@ -565,4 +566,102 @@ test('add and remove reject a set of one\'s own', async () => {
   expect([...(await sets.phraseIds(id))].sort()).toEqual([a.id, b.id].sort());
   await expect(sets.add('mine')).rejects.toThrow();
   await expect(sets.remove('mine')).rejects.toThrow();
+});
+
+describe('the sets of spec 094', () => {
+  // A database that was at version 8 with both sets, brought to 9 by prepareDatabase.
+  async function databaseWithMore() {
+    const db = await newDatabase();
+    await db.execAsync('PRAGMA user_version = 8');
+    await prepareDatabase(db);
+    return db;
+  }
+
+  const MORE_INFO = MORE_SETS.map((s) => ({
+    id: s.id,
+    name: s.name,
+    size: `${s.phrases.length}フレーズ`,
+    on: false,
+    tags: s.tags,
+  }));
+
+  test('list gives the eight sets after the two, off, with their names, sizes and tags', async () => {
+    const sets = phraseSetRepository(await databaseWithMore());
+    expect(await sets.list()).toEqual([
+      { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
+      { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
+      ...MORE_INFO,
+    ]);
+    expect((await sets.list()).slice(2).map((s) => s.size)).toEqual([
+      '9フレーズ',
+      '7フレーズ',
+      '10フレーズ',
+      '9フレーズ',
+      '8フレーズ',
+      '9フレーズ',
+      '9フレーズ',
+      '10フレーズ',
+    ]);
+  });
+
+  test('their phrases are off until a set is turned on', async () => {
+    const db = await databaseWithMore();
+    const sets = phraseSetRepository(db);
+    const all = (await Promise.all(MORE_SETS.map((s) => sets.phraseIds(s.id)))).flat();
+    expect(all).toHaveLength(71);
+    expect([...(await sets.offPhraseIds())].sort()).toEqual([...all].sort());
+    await sets.setOn('family', true);
+    const family = await sets.phraseIds('family');
+    expect(family).toHaveLength(9);
+    expect(await sets.offPhraseIds()).toHaveLength(62);
+    expect(await sets.offPhraseIds()).not.toContain(family[0]);
+    expect((await sets.list()).find((s) => s.id === 'family')?.on).toBe(true);
+    await sets.setTags('family', ['日常', '家族']);
+    expect((await sets.list()).find((s) => s.id === 'family')?.tags).toEqual(['日常', '家族']);
+    // The phrases are listed in the order of the set.
+    const rows = await Promise.all(family.map((id) => db.getAllAsync<{ native: string }>('SELECT native FROM phrases WHERE id = ?', [id])));
+    expect(rows.map((r) => r[0].native)).toEqual(MORE_SETS.find((s) => s.id === 'family')?.phrases.map((p) => p.native));
+  });
+
+  test('remove and add put one of them back once, keeping its OFF and tags', async () => {
+    const db = await databaseWithMore();
+    const sets = phraseSetRepository(db);
+    await sets.remove('small-talk');
+    expect(await sets.count('small-talk')).toBe(0);
+    expect((await sets.list()).map((s) => s.id)).not.toContain('small-talk');
+    await sets.add('small-talk');
+    await sets.add('small-talk');
+    expect(await sets.count('small-talk')).toBe(8);
+    expect((await sets.list()).find((s) => s.id === 'small-talk')).toEqual({
+      id: 'small-talk',
+      name: '雑談をつなぐ',
+      size: '8フレーズ',
+      on: false,
+      tags: ['日常'],
+    });
+    expect(await sets.offPhraseIds()).toHaveLength(71);
+  });
+
+  test('a set of one\'s own cannot take the name of one of them', async () => {
+    const sets = phraseSetRepository(await databaseWithMore());
+    for (const s of MORE_SETS) {
+      await expect(sets.create(s.name, [])).rejects.toBeInstanceOf(NameTakenError);
+    }
+    const id = await sets.create('私のセット', []);
+    await expect(sets.update(id, '前置詞チャンク', [])).rejects.toBeInstanceOf(NameTakenError);
+    expect((await sets.own()).map((s) => s.name)).toEqual(['私のセット']);
+  });
+
+  test('a set of one\'s own made before with one of the names keeps it when its tags change', async () => {
+    const db = await databaseWithMore();
+    const sets = phraseSetRepository(db);
+    // Made before this version, when the name was free.
+    await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', ['mine-1', '家族と話す', '2026-01-01T00:00:00.000Z']);
+    await sets.update('mine-1', '家族と話す', ['家族']);
+    expect(await sets.own()).toEqual([{ id: 'mine-1', name: '家族と話す', size: '0フレーズ', on: true, tags: ['家族'] }]);
+    await expect(sets.update('mine-1', '雑談をつなぐ', [])).rejects.toBeInstanceOf(NameTakenError);
+    await expect(sets.create('家族と話す', [])).rejects.toBeInstanceOf(NameTakenError);
+    // Both are listed.
+    expect((await sets.list()).some((s) => s.name === '家族と話す')).toBe(true);
+  });
 });
