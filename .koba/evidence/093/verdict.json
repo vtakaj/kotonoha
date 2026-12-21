@@ -1,0 +1,12 @@
+{
+  "spec": "093",
+  "verdict": "pass",
+  "head": "96a52bede5c364661f5986d0718b94515762e38c",
+  "at": "2026-12-21T13:30:47Z",
+  "follow_ups": [
+    "In `src/App.test.tsx`, four tests still assert `borderColor: palette.line` where `TAPPABLE` now applies: 外す in \"buttons of the top, registration and paste screens\", \"the look of the choices\", `expectChip` / `expectChoice` in \"the phrase sets screen\", and \"the ？ is a small button with a 2-point border…\". They should assert `palette.text`, so that they do not depend on `line` and `text` being equal.",
+    "In `src/lookHelpers.testutil.ts`, `expectButton` should check `minHeight` for equality (56/56/44) instead of `>=`, to match spec 093 AC-4.",
+    "In `src/theme.ts`, restore the space in `const STICKERS =[`.",
+    "In `src/App.tsx`, `challengeMark` and `tabs.pillOn` still write `borderWidth: 2, borderColor: palette.line` by hand. They are out of scope for spec 093, but the AC-11 grep cannot see them because `line` equals `text`. A later spec should decide whether they should use `TAPPABLE` or drop the border."
+  ]
+}

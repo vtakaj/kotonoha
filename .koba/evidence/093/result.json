@@ -1,0 +1,34 @@
+{
+  "spec": "093",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T13:28:43.740Z",
+  "duration_ms": 15067,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/093-flat-2d",
+  "head": "96a52bede5c364661f5986d0718b94515762e38c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.test.tsx",
+    "src/Challenge.tsx",
+    "src/LeafRules.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/SetContents.tsx",
+    "src/Settings.tsx",
+    "src/lookHelpers.testutil.ts",
+    "src/theme.ts",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
