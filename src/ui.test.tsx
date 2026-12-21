@@ -86,6 +86,42 @@ test('a disabled button', async () => {
   expect(onPress).not.toHaveBeenCalled();
 });
 
+describe('a lead before the label', () => {
+  test('a lead is a text of its own between the icon and the label, in the look of the label', async () => {
+    await render(<Button kind="primary" lead="10問" label="練習する" icon="play" onPress={jest.fn()} />);
+    const icon = screen.getByTestId('icon-play', { includeHiddenElements: true });
+    const lead = screen.getByText('10問');
+    const label = screen.getByText('練習する');
+    const row = icon.parent as NonNullable<typeof icon.parent>;
+    expect(lead.parent).toBe(row);
+    expect(label.parent).toBe(row);
+    expect(styleOf(row).flexDirection).toBe('row');
+    expect(styleOf(row).gap).toBe(6);
+    const children = row.children as unknown[];
+    expect(children.indexOf(icon)).toBeLessThan(children.indexOf(lead));
+    expect(children.indexOf(lead)).toBeLessThan(children.indexOf(label));
+    expect(styleOf(lead)).toEqual(styleOf(label));
+    expect(styleOf(lead).fontSize).toBe(18);
+    expect(styleOf(lead).color).toBe(palette.text);
+    expect(screen.getByRole('button', { name: '10問 練習する' })).toBeTruthy();
+  });
+
+  test('without an icon, the lead and the label are in one row; with no lead, nothing is added', async () => {
+    await render(<Button kind="secondary" lead="3問" label="練習する" onPress={jest.fn()} />);
+    const lead = screen.getByText('3問');
+    const label = screen.getByText('練習する');
+    const row = lead.parent as NonNullable<typeof lead.parent>;
+    expect(label.parent).toBe(row);
+    expect(styleOf(row).flexDirection).toBe('row');
+    expect(styleOf(row).gap).toBe(6);
+    expect((row.children as unknown[]).indexOf(lead)).toBeLessThan((row.children as unknown[]).indexOf(label));
+
+    await screen.unmount();
+    await render(<Button kind="primary" label="練習する" onPress={jest.fn()} />);
+    expect(allNodes().filter((n) => n.type === 'Text')).toHaveLength(1);
+  });
+});
+
 test('a button without disabled', async () => {
   const onPress = jest.fn();
   await render(<Button kind="primary" label="言えた" onPress={onPress} />);

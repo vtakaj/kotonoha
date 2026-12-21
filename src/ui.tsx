@@ -10,6 +10,7 @@ export const OUTLINE_BUTTON_HEIGHT = 44;
 // A pill. Primary and secondary have an edge below; an outline button has a border and no fill.
 export function Button({
   label,
+  lead,
   icon,
   iconSize = 20,
   kind,
@@ -21,6 +22,8 @@ export function Button({
 }: {
   testID?: string;
   label?: string;
+  // A text of its own between the icon and the label, in the look of the label.
+  lead?: string;
   icon?: IconName;
   iconSize?: number;
   kind: ButtonKind;
@@ -39,9 +42,10 @@ export function Button({
       onPress={onPress}
       style={[styles.button, styles[kind], style, disabled ? styles.disabled : null]}
     >
-      {icon ? (
+      {icon || lead !== undefined ? (
         <View style={styles.row}>
-          <Icon name={icon} size={iconSize} color={labels[kind].color as string} />
+          {icon ? <Icon name={icon} size={iconSize} color={labels[kind].color as string} /> : null}
+          {lead !== undefined ? <Text style={[styles.label, labels[kind]]}>{lead}</Text> : null}
           {label !== undefined ? <Text style={[styles.label, labels[kind]]}>{label}</Text> : null}
         </View>
       ) : label !== undefined ? (

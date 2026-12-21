@@ -1,5 +1,5 @@
 // Helpers shared by the tests that check the look (spec 013). Used only from *.test.tsx files.
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { fonts, palette, type Palette } from './theme';
 
@@ -36,7 +36,11 @@ export function expectButton(name: string, kind: ButtonKind) {
     expect(style.borderColor).toBe(palette.line);
     expect(style.borderWidth).toBe(2);
   }
-  expect(styleOf(screen.getByText(name)).color).toBe(palette[spec.label]);
+  // The name is the texts inside the button joined with a space; each has the colour of the kind.
+  const button = screen.getByRole('button', { name });
+  const texts = within(button).getAllByText(/./);
+  expect(texts.map((t) => [t.props.children].flat().join('')).join(' ')).toBe(name);
+  texts.forEach((t) => expect(styleOf(t).color).toBe(palette[spec.label]));
 }
 
 type Json = { type: string; props: { style?: unknown }; children?: (Json | string)[] | null };

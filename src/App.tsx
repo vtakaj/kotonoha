@@ -901,11 +901,10 @@ export default function App() {
           ) : (
             <View style={styles.list} />
           )}
-          <View style={styles.bottomArea}>
-            {onPhrases.length > 0 ? <PracticeTarget on={onPhrases.length} /> : null}
-            <View testID="home-bottom" style={styles.bottom}>
-              {onPhrases.length > 0 ? <Button kind="primary" label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} /> : null}
-            </View>
+          <View testID="home-bottom" style={styles.bottom}>
+            {onPhrases.length > 0 ? (
+              <Button kind="primary" lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`} label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} />
+            ) : null}
           </View>
         </>
       )}
@@ -980,7 +979,6 @@ function Dashboard({
           style={dash.todayCard}
         >
           <View style={dash.todayHead}>
-            <Leaf state="turned" size={28} decorative />
             <Text style={dash.todayTitle}>今日のひとこと目</Text>
             <Text testID="today-date" style={dash.todayDate}>
               {card.date}
@@ -1009,7 +1007,6 @@ function Dashboard({
       ) : null}
       {said ? (
         <View testID="last-said" style={dash.saidRow}>
-          <Leaf state="turned" size={24} decorative />
           <View style={dash.saidText}>
             <Text testID="last-said-label" style={dash.saidLabel}>
               {said.label}
@@ -1308,22 +1305,6 @@ function Calendar({
   );
 }
 
-// The two soft lines above 練習する (spec 088): how many phrases are on, how many questions, and the order.
-function PracticeTarget({ on }: { on: number }) {
-  return (
-    <View testID="practice-target">
-      <Text testID="practice-target-count" style={styles.targetLine}>
-        オンのフレーズ集の <Text testID="practice-target-on" style={styles.targetNumber}>{on}</Text>{' フレーズから '}
-        <Text testID="practice-target-size" style={styles.targetNumber}>{Math.min(PRACTICE_SIZE, on)}</Text>
-        {' 問'}
-      </Text>
-      <Text testID="practice-target-order" style={styles.targetLine}>
-        はじめて → 言えず → もうちょい → 言えた の順
-      </Text>
-    </View>
-  );
-}
-
 // The footer (spec 085): three tabs. フレーズ集 opens the phrase sets over the tab shown, so it is never the one shown.
 function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calendar'; onHome: () => void; onCalendar: () => void; onSets: () => void }) {
   const items = [
@@ -1448,7 +1429,7 @@ const dash = StyleSheet.create({
   saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
-  saidTarget: { ...type.heavy, fontSize: 18, lineHeight: 24, flexShrink: 1 },
+  saidTarget: { ...type.heavy, fontSize: 20, lineHeight: 26, flexShrink: 1 },
   challenge: { ...RAISED, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
   challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
@@ -1467,7 +1448,7 @@ const dash = StyleSheet.create({
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
   todayDate: { ...type.soft, fontSize: 14 },
   todayBubble: { backgroundColor: palette.card, borderWidth: 3, borderColor: palette.line, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
-  todayFirst: { ...type.heavy, fontSize: 28, lineHeight: 32 },
+  todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
   todayCheer: { ...type.soft, fontSize: 14, lineHeight: 18 },
   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   todayText: { flex: 1 },
@@ -1519,9 +1500,6 @@ const styles = StyleSheet.create({
   pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
-  bottomArea: { gap: 4 },
-  targetLine: { fontFamily: fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17, textAlign: 'center' },
-  targetNumber: { fontFamily: fonts.heavy, color: palette.text, fontSize: 13 },
   bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56 },
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
