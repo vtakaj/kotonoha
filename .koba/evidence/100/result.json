@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-21T15:45:42.261Z",
-  "duration_ms": 16295,
+  "started_at": "2026-12-21T15:46:59.922Z",
+  "duration_ms": 16201,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/100-small-follow-ups",
-  "head": "4df59b7732cd0f6ddd58e68f9c805d4aaa6eced0",
+  "head": "3d517492abded658ad17101d7878c7349363e857",
   "uncommitted": [],
   "changed_files": [
     "e2e/attempts.yaml",
