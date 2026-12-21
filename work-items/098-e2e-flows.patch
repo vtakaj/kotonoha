@@ -1,0 +1,291 @@
+diff --git a/e2e/attempts.yaml b/e2e/attempts.yaml
+index 095da3c..9b55fb1 100644
+--- a/e2e/attempts.yaml
++++ b/e2e/attempts.yaml
+@@ -1,12 +1,15 @@
+ # A phrase marked as not said comes back; marking it as said ends practice, shows the leaf that turned, and turns
+-# the leaf in the list, which survives stopping and starting the app. That the answer is hidden when the phrase comes back is a unit test.
++# the leaf in 自分のフレーズ, which survives stopping and starting the app. That the answer is hidden when the phrase comes back is a unit test.
+ appId: com.vtakaj.kotonoha
+ ---
+ - launchApp:
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズを足す'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
++- tapOn:
++    id: 'set-add-phrase'
+ - tapOn:
+     id: 'native-input'
+ - inputText: 'Hello-ja'
+@@ -16,6 +19,8 @@ appId: com.vtakaj.kotonoha
+ - hideKeyboard
+ - tapOn: '登録'
+ - tapOn: '閉じる'
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+ # The answer appears by itself; the flow waits for 聞く, which comes with the whole answer.
+ - extendedWaitUntil:
+@@ -35,11 +40,15 @@ appId: com.vtakaj.kotonoha
+     timeout: 10000
+ - assertVisible: 'Hello-en'
+ - takeScreenshot: 008-end
+-- tapOn: '一覧に戻る'
++- tapOn: 'ホームに戻る'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible:
+     id: 'leaf-turning'
+ - takeScreenshot: 008-list
+ - stopApp
+ - launchApp
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible:
+     id: 'leaf-turning'
+diff --git a/e2e/default-set.yaml b/e2e/default-set.yaml
+index 952448f..9bedb58 100644
+--- a/e2e/default-set.yaml
++++ b/e2e/default-set.yaml
+@@ -1,8 +1,10 @@
+-# A new install starts with the default set (spec 032): the first phrase is listed and practice is offered.
++# A new install starts with the default set (spec 032): practice is offered on home, and the first phrase is in 会議のひとこと.
+ appId: com.vtakaj.kotonoha
+ ---
+ - launchApp:
+     clearState: true
+-- assertVisible: '聞き取れませんでした。もう一度言ってもらえますか'
+ - assertVisible: '[0-9]+問.*練習する'
++- tapOn: 'フレーズ集'
++- tapOn: '会議のひとことを開く'
++- assertVisible: '聞き取れませんでした。もう一度言ってもらえますか'
+ - assertNotVisible: '最初の1枚から。'
+diff --git a/e2e/edit.yaml b/e2e/edit.yaml
+index c55482d..3bd0bb3 100644
+--- a/e2e/edit.yaml
++++ b/e2e/edit.yaml
+@@ -6,7 +6,10 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズを足す'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
++- tapOn:
++    id: 'set-add-phrase'
+ - tapOn:
+     id: 'native-input'
+ - inputText: 'Hello-ja'
+@@ -34,6 +37,8 @@ appId: com.vtakaj.kotonoha
+ - assertNotVisible: '.*Hello-en.*'
+ - stopApp
+ - launchApp
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - tapOn: 'Hello-jaの答えを見る'
+ - assertVisible: '.*Hi-en.*'
+ - tapOn: '直す'
+@@ -48,4 +53,6 @@ appId: com.vtakaj.kotonoha
+ - assertNotVisible: '.*Hello-ja.*'
+ - stopApp
+ - launchApp
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible: '最初の1枚から。'
+diff --git a/e2e/hint.yaml b/e2e/hint.yaml
+index 10cea79..9687d71 100644
+--- a/e2e/hint.yaml
++++ b/e2e/hint.yaml
+@@ -7,7 +7,10 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズを足す'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
++- tapOn:
++    id: 'set-add-phrase'
+ - tapOn:
+     id: 'native-input'
+ - inputText: '彼が何歳なのか、ここにいる誰にも分からないと思います'
+@@ -17,6 +20,8 @@ appId: com.vtakaj.kotonoha
+ - hideKeyboard
+ - tapOn: '登録'
+ - tapOn: '閉じる'
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+ - extendedWaitUntil:
+     visible: '聞く'
+diff --git a/e2e/listen.yaml b/e2e/listen.yaml
+index 66d20a8..93c6700 100644
+--- a/e2e/listen.yaml
++++ b/e2e/listen.yaml
+@@ -6,7 +6,10 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズを足す'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
++- tapOn:
++    id: 'set-add-phrase'
+ - tapOn:
+     id: 'native-input'
+ - inputText: 'Hello-ja'
+@@ -19,6 +22,8 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '閉じる'
+ - tapOn: 'Hello-jaの答えを見る'
+ - assertVisible: '.*Hello-en.*'
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+ - extendedWaitUntil:
+     visible: '聞く'
+@@ -29,4 +34,4 @@ appId: com.vtakaj.kotonoha
+ - assertVisible: '言えた'
+ - assertVisible: 'Hello-en'
+ - tapOn: '言えた'
+-- assertVisible: '一覧に戻る'
++- assertVisible: 'ホームに戻る'
+diff --git a/e2e/look.yaml b/e2e/look.yaml
+index 277425e..56b2e65 100644
+--- a/e2e/look.yaml
++++ b/e2e/look.yaml
+@@ -1,14 +1,17 @@
+ # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
+ # the answer, the top screen with a まだ leaf and a もうちょい leaf, and the end screen with leaves that rose.
+-# Maestro cannot advance time, so no 言えた leaf is shown in the list; the decorative leaf beside the app name wears that face.
++# Maestro cannot advance time, so no 言えた leaf is shown in 自分のフレーズ; the decorative leaf beside the app name wears that face.
+ appId: com.vtakaj.kotonoha
+ ---
+ - launchApp:
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible: '最初の1枚から。'
+-- tapOn: 'フレーズを足す'
++- tapOn:
++    id: 'set-add-phrase'
+ - takeScreenshot: 013-register
+ - tapOn: 'まとめて足す'
+ - tapOn:
+@@ -18,6 +21,8 @@ appId: com.vtakaj.kotonoha
+ - assertVisible: '3組を読み取りました'
+ - takeScreenshot: 013-preview
+ - tapOn: '3組を登録'
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ - assertVisible: '[0-9]+問.*練習する'
+ # The first phrase is registered first, so practice starts with it.
+ - tapOn: '[0-9]+問.*練習する'
+@@ -29,11 +34,15 @@ appId: com.vtakaj.kotonoha
+ - takeScreenshot: 013-answer
+ - tapOn: '言えた'
+ - tapOn: 'やめる'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible:
+     id: 'leaf-turning'
+ - assertVisible:
+     id: 'leaf-pale'
+-- takeScreenshot: 013-home
++- takeScreenshot: 013-set
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ # All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
+ - tapOn: '[0-9]+問.*練習する'
+ - extendedWaitUntil:
+diff --git a/e2e/paste.yaml b/e2e/paste.yaml
+index 26533dd..f2e81cd 100644
+--- a/e2e/paste.yaml
++++ b/e2e/paste.yaml
+@@ -7,8 +7,11 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible: '最初の1枚から。'
+-- tapOn: 'フレーズを足す'
++- tapOn:
++    id: 'set-add-phrase'
+ - takeScreenshot: 012-register
+ - tapOn: 'まとめて足す'
+ - tapOn:
+@@ -22,12 +25,16 @@ appId: com.vtakaj.kotonoha
+ - assertVisible: '重複していたもの 1組'
+ - takeScreenshot: 012-preview
+ - tapOn: '2組を登録'
+-- assertVisible: '[0-9]+問.*練習する'
+ - assertVisible: '聞き取れなかった'
+ - assertVisible: 'もう一度お願いします'
+ - assertNotVisible: '最初の1枚から。'
+-- takeScreenshot: 012-home
++- takeScreenshot: 012-set
++- tapOn: '戻る'
++- tapOn: 'ホーム'
++- assertVisible: '[0-9]+問.*練習する'
+ - stopApp
+ - launchApp
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
+ - assertVisible: '聞き取れなかった'
+ - assertVisible: 'もう一度お願いします'
+diff --git a/e2e/practice.yaml b/e2e/practice.yaml
+index e08907f..ea72ce9 100644
+--- a/e2e/practice.yaml
++++ b/e2e/practice.yaml
+@@ -1,4 +1,4 @@
+-# Practice: the answer appears by itself; finishing returns to the list.
++# Practice: the answer appears by itself; finishing returns to home.
+ # Maestro cannot advance time, so this only waits for the answer. That the answer is hidden at first, and the
+ # 2-second delay, are unit tests (src/Practice.test.tsx): on a slow machine more than 2 seconds pass between
+ # the tap and the next step, so "not visible yet" cannot be asserted here (record 2026-12-09-04).
+@@ -8,7 +8,10 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+     arguments:
+       '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズを足す'
++- tapOn: 'フレーズ集'
++- tapOn: '自分のフレーズを開く'
++- tapOn:
++    id: 'set-add-phrase'
+ - tapOn:
+     id: 'native-input'
+ - inputText: 'Hello-ja'
+@@ -18,6 +21,8 @@ appId: com.vtakaj.kotonoha
+ - hideKeyboard
+ - tapOn: '登録'
+ - tapOn: '閉じる'
++- tapOn: '戻る'
++- tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+ - assertVisible: 'Hello-ja'
+ - extendedWaitUntil:
+@@ -28,5 +33,5 @@ appId: com.vtakaj.kotonoha
+     timeout: 10000
+ - takeScreenshot: 004-revealed
+ - tapOn: 'やめる'
+-- assertVisible: 'フレーズを足す'
+-- assertVisible: '.*Hello-ja.*'
++- assertVisible: '1問.*練習する'
++- assertVisible: 'はじめて／言えず'
+diff --git a/e2e/smoke.yaml b/e2e/smoke.yaml
+index f9c6731..f4d6004 100644
+--- a/e2e/smoke.yaml
++++ b/e2e/smoke.yaml
+@@ -5,5 +5,7 @@ appId: com.vtakaj.kotonoha
+     clearState: true
+ - assertVisible: 'Hitokotome'
+ - assertNotVisible: '言えるまで、口に出す。'
+-- assertVisible: 'フレーズを足す'
++- assertVisible: 'ホーム'
++- assertVisible: 'カレンダー'
++- assertVisible: 'フレーズ集'
+ - takeScreenshot: smoke-top
