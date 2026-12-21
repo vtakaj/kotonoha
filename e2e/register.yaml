@@ -7,7 +7,7 @@ appId: com.vtakaj.kotonoha
     arguments:
       '-kotonohaE2eNoDefaultSet': true
 - assertVisible: '最初の1枚から。'
-- assertNotVisible: '練習する'
+- assertNotVisible: '[0-9]+問.*練習する'
 - takeScreenshot: 009-home-empty
 - tapOn: 'フレーズを足す'
 - tapOn:

@@ -33,7 +33,7 @@ export function expectButton(name: string, kind: ButtonKind) {
   const spec = KINDS[kind];
   const style = styleOf(screen.getByRole('button', { name }));
   expect(style.backgroundColor).toBe(palette[spec.background]);
-  expect(Number(style.minHeight)).toBeGreaterThanOrEqual(spec.minHeight);
+  expect(Number(style.minHeight)).toBe(spec.minHeight);
   expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
   expectTappable(style);
   // The name is the texts inside the button joined with a space; each has the colour of the kind.
