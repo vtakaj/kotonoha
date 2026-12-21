@@ -7573,3 +7573,192 @@ describe('続きを言う', () => {
     spy.mockRestore();
   });
 });
+
+// ---- Spec 101: 場面で言う ----
+
+describe('場面で言う', () => {
+  const { SCENE_QUESTIONS, SCENE_LOOKS } = require('./sceneQuestions') as typeof import('./sceneQuestions');
+  const JAPANESE = /[぀-ヿ㐀-鿿]/;
+  const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
+  const japaneseOutsideFixed = () =>
+    treeOrder().filter((t) => !t.startsWith('#') && JAPANESE.test(t) && !FIXED.includes(t) && !/^残り \d+$/.test(t) && !/^\d+ \/ \d+ 言えた$/.test(t));
+  const sayEntry = () => screen.getByTestId('say-entry');
+  const questionNow = () => screen.getByTestId('say-question').props.children as string;
+  const shownExamples = () => screen.getAllByTestId('say-example').map((n) => n.props.children as string);
+  // Every example is a sentence of a chunk the question names.
+  const expectExamplesOfQuestion = () => {
+    const q = SCENE_QUESTIONS.find((x) => x.question === questionNow())!;
+    expect(q).toBeDefined();
+    const sentences = q.chunkIds.flatMap((id) => CHUNK_SET.chunks.find((c) => c.id === id)!.phrases.map((p) => p.target));
+    expect(shownExamples()).toHaveLength(2);
+    for (const example of shownExamples()) expect(sentences).toContain(example);
+    expect(screen.getByTestId('say-scene-label').props.children).toBe(SCENE_LOOKS[q.sceneId].label);
+  };
+
+  test('home has a small 場面で言う button at the end of the heading 場面からえらぶ, and no new card', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('say-entry');
+    expect(screen.getAllByTestId('say-entry')).toHaveLength(1);
+    const button = screen.getByRole('button', { name: '場面で言う' });
+    expect(button).toBe(sayEntry());
+    expect(within(screen.getByTestId('scene-row')).getByTestId('say-entry')).toBe(button);
+    expect(within(button).getByText('場面で言う')).toBeTruthy();
+    const order = treeOrder();
+    expect(order.indexOf('#say-entry')).toBe(order.indexOf('場面からえらぶ') + 1);
+    expect(order.indexOf('#scene-row')).toBeLessThan(order.indexOf('場面からえらぶ'));
+    const children = dashboardChildren();
+    expect(children).not.toContain('say-entry');
+    expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+    expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+
+    await fireEvent.press(button);
+    expect(await screen.findByText('残り 10')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    expect(screen.queryByTestId('tabbar')).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Hitokotome' })).toBeNull();
+    expect(japaneseOutsideFixed()).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: '例を見る' }));
+    expectExamplesOfQuestion();
+    expect(japaneseOutsideFixed()).toEqual([]);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+    await screen.findByTestId('say-entry');
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.getByTestId('tabbar')).toBeTruthy();
+    expect(screen.queryByText('残り 10')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a whole round: ten questions of the scenes, the count of 言えた at the end, back to home, and nothing saved', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('say-entry');
+    const figures = async () => {
+      const leaves = textsIn('dash-leaves');
+      await openCalendar();
+      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+      await openHome();
+      return seen;
+    };
+    const before = await figures();
+    expect(await attemptCount(db)).toBe(0);
+
+    await fireEvent.press(sayEntry());
+    await screen.findByText('残り 10');
+    const questions: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      expect(screen.getByText(`残り ${10 - i}`)).toBeTruthy();
+      questions.push(questionNow());
+      await fireEvent.press(screen.getByRole('button', { name: '例を見る' }));
+      expectExamplesOfQuestion();
+      await fireEvent.press(screen.getByRole('button', { name: i < 4 ? '言えた' : '言えなかった' }));
+    }
+    expect(new Set(questions).size).toBe(10);
+    for (const q of questions) expect(SCENE_QUESTIONS.map((x) => x.question)).toContain(q);
+    expect(screen.getByTestId('say-score').props.children).toBe('4 / 10 言えた');
+    await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
+    await screen.findByTestId('say-entry');
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(await attemptCount(db)).toBe(0);
+    expect(await figures()).toEqual(before);
+    expect(screen.queryByTestId('last-said')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('the back button closes it and brings home back', async () => {
+    let handlers: (() => boolean | null | undefined)[] = [];
+    const backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return { remove: () => (handlers = handlers.filter((x) => x !== h)) };
+    }) as never);
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('say-entry');
+    await fireEvent.press(sayEntry());
+    await screen.findByTestId('say-card');
+    let handled = false;
+    await act(async () => {
+      for (const h of [...handlers].reverse()) {
+        if (h()) {
+          handled = true;
+          break;
+        }
+      }
+    });
+    expect(handled).toBe(true);
+    expect(screen.queryByTestId('say-card')).toBeNull();
+    expect(screen.getByTestId('say-entry')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(await attemptCount(db)).toBe(0);
+    backSpy.mockRestore();
+    spy.mockRestore();
+  });
+
+  test('no 場面で言う without the chunk set', async () => {
+    stubAppState();
+    const { spy } = await sharedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('say-entry')).toBeNull();
+    expect(screen.queryByText('場面で言う')).toBeNull();
+    await screen.unmount();
+
+    const second = await bothSetsDatabase();
+    await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('say-entry')).toBeNull();
+    expect(screen.queryByText('場面で言う')).toBeNull();
+    expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+    spy.mockRestore();
+    second.spy.mockRestore();
+  });
+
+  test('the look of the button: the look of 復習する on the heading line, a place to press of 44, and one flat look', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('say-entry');
+    const style = styleOf(sayEntry());
+    expect(style).toMatchObject({
+      backgroundColor: palette.card,
+      borderWidth: 2,
+      borderColor: palette.text,
+      borderRadius: 18,
+      minHeight: 24,
+      paddingVertical: 1,
+      paddingHorizontal: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+    });
+    const slop = sayEntry().props.hitSlop as { top: number; bottom: number };
+    expect(slop.top).toBe(10);
+    expect(slop.bottom).toBe(10);
+    expect(Number(style.minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+    expect(styleOf(screen.getByText('場面で言う'))).toMatchObject({ fontFamily: fonts.heavy, fontSize: 13, color: palette.text });
+    expect(within(sayEntry()).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(12);
+
+    // The heading and the button share one row, with the heading first and the button at the end.
+    const heading = screen.getByText('場面からえらぶ') as unknown as Instance;
+    const row = (heading as unknown as { parent: Instance }).parent;
+    expect(styleOf(row as never)).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+    expect(row.children.map((c) => (c as Instance).props?.testID)).toEqual([undefined, 'say-entry']);
+    expect(styleOf(screen.getByTestId('scene-row'))).toMatchObject({ gap: 4 });
+    expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontSize: 15, lineHeight: 20 });
+    expectEveryTextThemed();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+
+    await fireEvent.press(sayEntry());
+    await screen.findByTestId('say-card');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
+});

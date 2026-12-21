@@ -13,8 +13,9 @@ import { LeafRulesButton, LeafRulesSheet } from './LeafRules';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectContinue, selectPatterns, selectPractice, type ContinueItem, type PracticePattern } from './practiceSelection';
-import { SCENES } from './scenes';
+import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+import SceneSay from './SceneSay';
+import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
 import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
@@ -59,6 +60,8 @@ export default function App() {
   const [challenge, setChallenge] = useState<ChallengeItem[] | null>(null);
   // The openings of 続きを言う, chosen when it opens; null while it is closed.
   const [continuing, setContinuing] = useState<ContinueItem[] | null>(null);
+  // The questions of 場面で言う, chosen when it opens; null while it is closed.
+  const [saying, setSaying] = useState<SceneSayItem[] | null>(null);
   // The time of the last read; the figures of home are worked out against it.
   const [now, setNow] = useState(() => new Date());
   const [pasting, setPasting] = useState(false);
@@ -339,6 +342,8 @@ export default function App() {
   // The order is random, so the card only asks whether there is a question (any fixed order gives the same answer).
   const hasContinue = selectContinue(onChunkEntries, () => 0).length > 0;
   const startContinue = () => setContinuing(selectContinue(onChunkEntries));
+  const hasSay = selectSceneSay(onChunkEntries, () => 0).length > 0;
+  const startSay = () => setSaying(selectSceneSay(onChunkEntries));
 
   const closePractice = async () => {
     await reload();
@@ -570,6 +575,10 @@ export default function App() {
         setContinuing(null);
         return true;
       }
+      if (saying) {
+        setSaying(null);
+        return true;
+      }
       if (tab === 'calendar') {
         setTab('home');
         return true;
@@ -580,7 +589,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, tab]);
+  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, saying, tab]);
 
   const countLines = (
     <>
@@ -878,7 +887,7 @@ export default function App() {
 
   return (
     <View style={[styles.container, styles.screen]}>
-      {practising || challenge || continuing ? null : tab === 'calendar' ? (
+      {practising || challenge || continuing || saying ? null : tab === 'calendar' ? (
         <View style={styles.calendarTop}>
           <Text accessibilityRole="header" style={styles.calendarTitle}>
             カレンダー
@@ -905,6 +914,8 @@ export default function App() {
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
       ) : continuing ? (
         <ContinueIt items={continuing} onClose={() => setContinuing(null)} />
+      ) : saying ? (
+        <SceneSay items={saying} onClose={() => setSaying(null)} />
       ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
@@ -921,6 +932,7 @@ export default function App() {
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
               onContinue={hasContinue ? startContinue : undefined}
+              onSay={hasSay ? startSay : undefined}
               scenes={sceneChips}
               onScene={startScenePractice}
               onRules={() => setRulesOpen(true)}
@@ -935,7 +947,7 @@ export default function App() {
           </View>
         </>
       )}
-      {practising || challenge || continuing ? null : (
+      {practising || challenge || continuing || saying ? null : (
         <TabBar
           shown={tab}
           onHome={() => setTab('home')}
@@ -946,7 +958,7 @@ export default function App() {
           }}
         />
       )}
-      {rulesOpen && !practising && !challenge && !continuing && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
+      {rulesOpen && !practising && !challenge && !continuing && !saying && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
       <StatusBar style="dark" />
     </View>
   );
@@ -968,6 +980,7 @@ function Dashboard({
   said,
   onChallenge,
   onContinue,
+  onSay,
   scenes,
   onScene,
   onRules,
@@ -980,6 +993,7 @@ function Dashboard({
   said?: { label: string; target: string };
   onChallenge?: () => void;
   onContinue?: () => void;
+  onSay?: () => void;
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
   onRules: () => void;
@@ -1088,7 +1102,15 @@ function Dashboard({
       ) : null}
       {scenes.length > 0 || onPatternPractice ? (
         <View testID="scene-row" style={dash.sceneRow}>
-          <Text style={dash.sceneHeading}>場面からえらぶ</Text>
+          <View style={dash.sceneHead}>
+            <Text style={dash.sceneHeading}>場面からえらぶ</Text>
+            {onSay ? (
+              <Pressable testID="say-entry" accessibilityRole="button" accessibilityLabel="場面で言う" onPress={onSay} hitSlop={REVIEW_SLOP} style={dash.say}>
+                <Text style={dash.reviewText}>場面で言う</Text>
+                <Icon name="play" size={12} color={palette.text} />
+              </Pressable>
+            ) : null}
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
             {onPatternPractice ? (
               <Pressable
@@ -1401,15 +1423,6 @@ const tabs = StyleSheet.create({
   labelOn: { ...type.heavy, fontSize: 12 },
 });
 
-// Fixed by the scene, not by the chips shown, so a colour does not move when another scene is hidden.
-const SCENE_COLOURS: Record<string, string> = {
-  meeting: palette.sticker2,
-  progress: palette.sticker3,
-  thoughts: palette.sticker5,
-  chat: palette.sticker1,
-  travel: palette.sticker4,
-};
-
 // What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
 const CARD = { ...TAPPABLE, borderRadius: 24 };
 const SMALL = { ...TAPPABLE, borderRadius: 18 };
@@ -1490,6 +1503,17 @@ const dash = StyleSheet.create({
   challengeSub: { ...type.soft, fontSize: 13, lineHeight: 17 },
   challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
   sceneRow: { gap: 4 },
+  sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  say: {
+    ...SMALL,
+    backgroundColor: palette.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 24,
+    paddingVertical: 1,
+    paddingHorizontal: 8,
+  },
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   sceneChips: { gap: 8 },
   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },

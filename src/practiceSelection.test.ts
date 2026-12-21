@@ -450,3 +450,74 @@ describe('the questions of 続きを言う', () => {
     spy.mockRestore();
   });
 });
+
+// ---- Spec 101: the questions of 場面で言う ----
+
+describe('the questions of 場面で言う', () => {
+  const { selectSceneSay, SCENE_SAY_SIZE } = require('./practiceSelection') as typeof import('./practiceSelection');
+  const { SCENE_QUESTIONS } = require('./sceneQuestions') as typeof import('./sceneQuestions');
+  const allEntries = () => CHUNK_SET.chunks.map((c, i) => ({ chunkId: c.id, phrase: phrase(`s${i}`, registered(i)) }));
+  const only = (...chunkIds: string[]) => allEntries().filter((e) => chunkIds.includes(e.chunkId));
+  const chunkOf = (id: string) => CHUNK_SET.chunks.find((c) => c.id === id)!;
+  const seeded = (seed: number) => {
+    let s = seed;
+    return () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+  };
+
+  test('ten questions of those with a chunk on, each once, with two sentences of its chunks as they are', () => {
+    expect(SCENE_SAY_SIZE).toBe(10);
+    const items = selectSceneSay(allEntries(), seeded(1));
+    expect(items).toHaveLength(10);
+    expect(new Set(items.map((i) => i.question)).size).toBe(10);
+    for (const item of items) {
+      const q = SCENE_QUESTIONS.find((x) => x.question === item.question)!;
+      expect(q).toBeDefined();
+      expect(item.sceneId).toBe(q.sceneId);
+      // All chunks are on, so the first two chunks of the question give their first sentences.
+      expect(item.examples).toEqual(
+        q.chunkIds.length === 1 ? chunkOf(q.chunkIds[0]).phrases.map((p) => p.target) : q.chunkIds.slice(0, 2).map((id) => chunkOf(id).phrases[0].target),
+      );
+      expect(item.examples).toHaveLength(2);
+    }
+    expect(selectSceneSay(only('about-to'), seeded(1))).toEqual([
+      { sceneId: 'progress', question: 'Are you free now?', examples: ["I'm about to make a call.", "I'm about to join a meeting."] },
+    ]);
+  });
+
+  test('only questions with a chunk on; fewer than ten gives fewer; none gives none', () => {
+    // 'Do you have any questions?' has let-me-confirm, what-do-you-mean-by, say-again; with the second and third on,
+    // those two give their first sentences, and the duplicate and the unknown id change nothing.
+    const entries = [
+      ...only('what-do-you-mean-by', 'say-again', 'walk-you-through'),
+      { chunkId: 'say-again', phrase: phrase('again', registered(9)) },
+      { chunkId: 'unknown-id', phrase: phrase('x', registered(8)) },
+    ];
+    const items = selectSceneSay(entries, seeded(2));
+    expect(items.map((i) => i.question).sort()).toEqual(['Can you show us how it works?', 'Do you have any questions?']);
+    const questions = items.find((i) => i.question === 'Do you have any questions?')!;
+    expect(questions.examples).toEqual([chunkOf('what-do-you-mean-by').phrases[0].target, chunkOf('say-again').phrases[0].target]);
+    const walk = items.find((i) => i.question === 'Can you show us how it works?')!;
+    expect(walk.examples).toEqual(chunkOf('walk-you-through').phrases.map((p) => p.target));
+    expect(selectSceneSay([], seeded(2))).toEqual([]);
+    expect(selectSceneSay([{ chunkId: 'unknown-id', phrase: phrase('x', registered(0)) }], seeded(2))).toEqual([]);
+  });
+
+  test('the order is random: it follows the random numbers it is given', () => {
+    const order = (random: () => number) => selectSceneSay(allEntries(), random).map((i) => i.question);
+    expect(order(seeded(7))).toEqual(order(seeded(7)));
+    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => order(seeded(seed)).join('|')));
+    expect(orders.size).toBeGreaterThan(1);
+    expect(order(() => 0)).not.toEqual(order(() => 0.999999));
+    const random = jest.fn(() => 0.5);
+    selectSceneSay(allEntries(), random);
+    expect(random).toHaveBeenCalled();
+    // Without a random function Math.random is used.
+    const spy = jest.spyOn(Math, 'random');
+    selectSceneSay(allEntries());
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});

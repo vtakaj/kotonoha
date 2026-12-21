@@ -1,5 +1,6 @@
 import { isDue, leafState, type LeafState } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
+import { SCENE_QUESTIONS } from './sceneQuestions';
 import type { Attempt, Phrase } from './storage/types';
 import { firstOf } from './todayPattern';
 
@@ -117,4 +118,27 @@ export function selectContinue(entries: { chunkId: string; phrase: Phrase }[], r
     [items[i], items[j]] = [items[j], items[i]];
   }
   return items.slice(0, CONTINUE_SIZE);
+}
+
+export const SCENE_SAY_SIZE = 10;
+
+export type SceneSayItem = { sceneId: string; question: string; examples: string[] };
+
+// The questions of 場面で言う (spec 101): one per question that has a chunk on, in a random order (Fisher-Yates). The
+// examples are sentences of CHUNK_SET as they are: the first sentence of each of the first two chunks on, or both
+// sentences of the only one.
+export function selectSceneSay(entries: { chunkId: string; phrase: Phrase }[], random: () => number = Math.random): SceneSayItem[] {
+  const on = new Set(entries.map((e) => e.chunkId));
+  const items: SceneSayItem[] = [];
+  for (const q of SCENE_QUESTIONS) {
+    const chunks = q.chunkIds.filter((id) => on.has(id)).flatMap((id) => CHUNK_SET.chunks.filter((c) => c.id === id));
+    if (chunks.length === 0) continue;
+    const examples = chunks.length === 1 ? chunks[0].phrases.map((p) => p.target) : chunks.slice(0, 2).map((c) => c.phrases[0].target);
+    items.push({ sceneId: q.sceneId, question: q.question, examples });
+  }
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items.slice(0, SCENE_SAY_SIZE);
 }
