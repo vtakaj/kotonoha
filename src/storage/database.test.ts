@@ -11,7 +11,7 @@ import { phraseRepository } from './phraseRepository';
 import { phraseSetRepository } from './phraseSetRepository';
 import { addChunkSet, addMoreSets, addPhraseSet, CHUNKS_ADDED_IN_V6, prepareDatabase } from './phraseSets';
 
-import { wrapDatabase } from './testDatabase';
+import { versionNineDatabase, wrapDatabase } from './testDatabase';
 
 const emptyDatabase = () => wrapDatabase(new DatabaseSync(':memory:'));
 // A new database gets the default set, the chunk set, the eight more sets and 体調が悪いとき (specs 032, 034, 094 and 096).
@@ -871,12 +871,8 @@ describe('the sets of spec 096', () => {
   });
 
   it('version 9 to 10 adds 体調が悪いとき, off, and keeps every row', async () => {
-    const db = emptyDatabase();
-    await prepareDatabase(db);
     // A device at version 9: the set, its tag and its OFF row are not there yet; a phrase and a set of one's own, an attempt.
-    await db.execAsync(
-      "DELETE FROM phrases WHERE setId = 'feeling-unwell'; DELETE FROM set_tags WHERE setId = 'feeling-unwell'; DELETE FROM set_off WHERE setId = 'feeling-unwell'; PRAGMA user_version = 9;",
-    );
+    const db = await versionNineDatabase();
     await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
       'p1',
       'ひとつ',
