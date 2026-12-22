@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-22T00:43:23.663Z",
-  "duration_ms": 15004,
+  "started_at": "2026-12-22T00:45:07.782Z",
+  "duration_ms": 17352,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/106-test-followups",
-  "head": "8da7c036b5a7cd0c8bdfb1dbf8761ddc96a0ec4d",
+  "head": "7be74fd355aab06ef80a3d12363aee54779806d2",
   "uncommitted": [],
   "changed_files": [
     "src/Leaf.test.tsx",
