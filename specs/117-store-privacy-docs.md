@@ -1,7 +1,7 @@
 ---
 id: 117
 title: Documents only: the privacy policy, the support page, and the answers for the store declarations
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/117-store-privacy-docs.md
 irreversible: []
 issues: [476, 477, 479, 480]
