@@ -1,0 +1,11 @@
+{
+  "spec": "105",
+  "verdict": "pass",
+  "head": "394030407781b01aed75f934c27747fbba8fb48e",
+  "at": "2026-12-22T00:38:01Z",
+  "follow_ups": [
+    "Spec 105, `src/App.test.tsx`: add tests that the daily schedule is replaced at midnight and when a phrase set is turned on or off. Neither trigger is tested now.",
+    "Spec 105, `src/App.test.tsx`: add tests that a notification tap closes the contents of a set and フレーズ集. Only closing the settings is tested now.",
+    "Spec 105, `src/dailyNotice.test.ts`: add a test where two `scheduleNotices` calls overlap and only the second plan stays scheduled, to cover the \"one replacement at a time\" queue."
+  ]
+}
