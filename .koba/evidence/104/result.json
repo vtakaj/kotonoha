@@ -1,0 +1,42 @@
+{
+  "spec": "104",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T00:16:49.709Z",
+  "duration_ms": 22652,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/104-no-leaf-states",
+  "head": "c303b8b99a670681394de1ad0d0439ef3bc2e347",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/look.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.tsx",
+    "src/ContinueIt.tsx",
+    "src/Leaf.test.tsx",
+    "src/Leaf.tsx",
+    "src/LeafRules.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/SceneSay.tsx",
+    "src/SetContents.tsx",
+    "src/dashboard.test.ts",
+    "src/dashboard.ts",
+    "src/leafState.ts",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
