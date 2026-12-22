@@ -1,7 +1,8 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { versionLabel } from './appVersion';
+import { noticeTimeLabel } from './noticePlan';
 import Icon from './Icon';
-import { DELAY_CHOICES } from './storage';
+import { DELAY_CHOICES, NOTICE_STEP_MINUTES } from './storage';
 import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
 
@@ -13,10 +14,34 @@ type Props = {
   firstWordsOnly: boolean;
   firstWordsSaveFailed: boolean;
   onChooseFirstWords: (on: boolean) => void;
+  // The daily notification (R-35).
+  noticeOn: boolean;
+  noticeMinutes: number;
+  noticeDenied: boolean;
+  noticeSaveFailed: boolean;
+  onSwitchNotice: (on: boolean) => void;
+  onNoticeTime: (minutes: number) => void;
   onBack: () => void;
 };
 
-export default function Settings({ answerDelayMs, saveFailed, onChoose, firstWordsOnly, firstWordsSaveFailed, onChooseFirstWords, onBack }: Props) {
+const DAY_MINUTES = 24 * 60;
+
+export default function Settings({
+  answerDelayMs,
+  saveFailed,
+  onChoose,
+  firstWordsOnly,
+  firstWordsSaveFailed,
+  onChooseFirstWords,
+  noticeOn,
+  noticeMinutes,
+  noticeDenied,
+  noticeSaveFailed,
+  onSwitchNotice,
+  onNoticeTime,
+  onBack,
+}: Props) {
+  const step = (by: number) => onNoticeTime((noticeMinutes + by + DAY_MINUTES) % DAY_MINUTES);
   return (
     <>
       <View style={styles.top}>
@@ -80,6 +105,49 @@ export default function Settings({ answerDelayMs, saveFailed, onChoose, firstWor
           保存できませんでした
         </Text>
       ) : null}
+      <Text style={styles.label}>毎日の通知</Text>
+      <View style={styles.noticePanel}>
+        <View style={styles.noticeRow}>
+          <Text style={styles.noticeText}>今日のひとこと目を、1日1回</Text>
+          <Pressable
+            testID="notice-switch"
+            accessibilityRole="switch"
+            accessibilityLabel="毎日の通知"
+            accessibilityState={{ checked: noticeOn }}
+            onPress={() => onSwitchNotice(!noticeOn)}
+            style={styles.switchHit}
+          >
+            <View testID="notice-switch-track" style={[styles.track, { backgroundColor: noticeOn ? palette.leafTurned : palette.leafOff }]}>
+              <View style={[styles.knob, { alignSelf: noticeOn ? 'flex-end' : 'flex-start' }]} />
+            </View>
+          </Pressable>
+        </View>
+        <View style={styles.noticeRow}>
+          <Text style={styles.noticeText}>時刻</Text>
+          <Pressable testID="notice-earlier" accessibilityRole="button" accessibilityLabel="30分早く" onPress={() => step(-NOTICE_STEP_MINUTES)} style={styles.stepper}>
+            <Text style={styles.stepperText}>−</Text>
+          </Pressable>
+          <Text testID="notice-time" style={styles.noticeTime}>
+            {noticeTimeLabel(noticeMinutes)}
+          </Text>
+          <Pressable testID="notice-later" accessibilityRole="button" accessibilityLabel="30分遅く" onPress={() => step(NOTICE_STEP_MINUTES)} style={styles.stepper}>
+            <Text style={styles.stepperText}>＋</Text>
+          </Pressable>
+        </View>
+      </View>
+      <Text testID="notice-note" style={type.soft}>
+        英語のチャンクがそのまま届きます。その日に練習していれば届きません。
+      </Text>
+      {noticeDenied ? (
+        <Text testID="notice-denied" style={type.soft}>
+          通知が許可されていません。端末の設定で許可してください
+        </Text>
+      ) : null}
+      {noticeSaveFailed ? (
+        <Text testID="notice-save-failed" style={type.soft}>
+          保存できませんでした
+        </Text>
+      ) : null}
       <Text testID="app-version" style={styles.version}>
         {versionLabel(Platform.OS)}
       </Text>
@@ -99,4 +167,14 @@ const styles = StyleSheet.create({
   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
   otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+  noticePanel: { backgroundColor: palette.card, borderRadius: 24, padding: 16, gap: 8 },
+  noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  noticeText: { ...fonts.body, color: palette.text, fontSize: 16, flex: 1 },
+  noticeTime: { ...fonts.heavy, color: palette.text, fontSize: 20, minWidth: 64, textAlign: 'center' },
+  stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: 24, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+  stepperText: { ...fonts.heavy, color: palette.text, fontSize: 20 },
+  // The same switch as the phrase sets have.
+  switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
 });

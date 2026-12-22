@@ -125,6 +125,67 @@ jest.mock('./storage/phraseRepository', () => {
   };
 });
 
+// The notifications of the device, kept here: the permission, the answer to asking for it, what is scheduled, and
+// the last tapped notification, which the hook gives and a test sets with mockTap.
+const mockNotices = {
+  granted: false,
+  answer: true,
+  asked: 0,
+  scheduled: [] as { content: { title: string; body: string; data: { chunkId: string } }; trigger: { date: Date } }[],
+  response: null as unknown,
+  listeners: new Set<() => void>(),
+};
+jest.mock('expo-notifications', () => {
+  const { useSyncExternalStore } = require('react');
+  return {
+    AndroidImportance: { DEFAULT: 3 },
+    SchedulableTriggerInputTypes: { DATE: 'date' },
+    DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+    setNotificationChannelAsync: async () => null,
+    getPermissionsAsync: async () => ({ granted: mockNotices.granted }),
+    requestPermissionsAsync: async () => {
+      mockNotices.asked++;
+      mockNotices.granted = mockNotices.answer;
+      return { granted: mockNotices.answer };
+    },
+    cancelAllScheduledNotificationsAsync: async () => {
+      mockNotices.scheduled = [];
+    },
+    scheduleNotificationAsync: async (request: (typeof mockNotices.scheduled)[number]) => {
+      mockNotices.scheduled.push(request);
+      return String(mockNotices.scheduled.length);
+    },
+    useLastNotificationResponse: () =>
+      useSyncExternalStore(
+        (l: () => void) => {
+          mockNotices.listeners.add(l);
+          return () => mockNotices.listeners.delete(l);
+        },
+        () => mockNotices.response,
+      ),
+    clearLastNotificationResponse: () => {
+      mockNotices.response = null;
+      mockNotices.listeners.forEach((l) => l());
+    },
+  };
+});
+const mockTap = (chunkId: string) => {
+  mockNotices.response = {
+    actionIdentifier: 'expo.modules.notifications.actions.DEFAULT',
+    notification: { request: { content: { data: { chunkId } } } },
+  };
+  mockNotices.listeners.forEach((l) => l());
+};
+
+afterEach(() => {
+  mockNotices.granted = false;
+  mockNotices.answer = true;
+  mockNotices.asked = 0;
+  mockNotices.scheduled = [];
+  mockNotices.response = null;
+  mockNotices.listeners.clear();
+});
+
 afterEach(() => {
   mockNoScenes = false;
   mockBeforeAddMany = null;
@@ -7336,5 +7397,277 @@ describe('場面で言う', () => {
     await screen.findByTestId('say-card');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     spy.mockRestore();
+  });
+});
+
+describe('the daily notification (R-35, #294)', () => {
+  // 6 a.m. on WEDNESDAY: today's 8:00 is still ahead. Today's chunk is feel-like.
+  const EARLY = new Date(2026, 6, 1, 6);
+  const noticeSwitch = () => screen.getByTestId('notice-switch');
+  const isOn = () => noticeSwitch().props.accessibilityState?.checked === true;
+  const storedSettings = async (db: TestDb) =>
+    Object.fromEntries(((await db.getAllAsync('SELECT key, value FROM settings', [])) as { key: string; value: string }[]).map((r) => [r.key, r.value]));
+  const scheduledTimes = () => mockNotices.scheduled.map((n) => n.trigger.date.getTime());
+  const at = (day: number, hour: number, minute = 0) => new Date(2026, 6, day, hour, minute).getTime();
+  // Lets the read, the save and the replacement of the schedule finish.
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await act(async () => {});
+  };
+
+  test('the settings show 毎日の通知, off and at 8:00 until changed; nothing is asked or scheduled', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    expect(screen.getByText('毎日の通知')).toBeTruthy();
+    expect(styleOf(screen.getByText('毎日の通知'))).toMatchObject({ ...fonts.heavy, fontSize: 16 });
+    expect(noticeSwitch().props.accessibilityRole).toBe('switch');
+    expect(noticeSwitch().props.accessibilityLabel).toBe('毎日の通知');
+    expect(isOn()).toBe(false);
+    expect(styleOf(screen.getByTestId('notice-switch-track')).backgroundColor).toBe(palette.leafOff);
+    expect(screen.getByText('今日のひとこと目を、1日1回')).toBeTruthy();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('8:00');
+    expect(screen.getByRole('button', { name: '30分早く' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '30分遅く' })).toBeTruthy();
+    expect(screen.getByTestId('notice-note')).toHaveTextContent('英語のチャンクがそのまま届きます。その日に練習していれば届きません。');
+    expect(screen.queryByTestId('notice-denied')).toBeNull();
+    const order = treeOrder();
+    expect(order.indexOf('毎日の通知')).toBeGreaterThan(order.indexOf('#judge-first'));
+    expect(order.indexOf('#notice-note')).toBeLessThan(order.indexOf('#app-version'));
+    expectEveryTextThemed();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    await settle();
+    expect(mockNotices.asked).toBe(0);
+    expect(mockNotices.scheduled).toEqual([]);
+  });
+
+  test('turned on and allowed: it is on, stored, and the next 7 days are scheduled with the English chunk at 8:00', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(todayFirst()).toBe('I feel like...');
+    await openSettings();
+    await fireEvent.press(noticeSwitch());
+    await settle();
+    expect(mockNotices.asked).toBe(1);
+    expect(isOn()).toBe(true);
+    expect(styleOf(screen.getByTestId('notice-switch-track')).backgroundColor).toBe(palette.leafTurned);
+    expect(await storedSettings(db)).toMatchObject({ dailyNotice: '1' });
+    expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+    const first = mockNotices.scheduled[0];
+    expect(first.content).toEqual({ title: '今日のひとこと目', body: 'I feel like ~', data: { chunkId: 'feel-like' } });
+    expect(first.content.body).toBe(feelLike().pattern);
+    for (const n of mockNotices.scheduled) {
+      expect(CHUNK_SET.chunks.find((c) => c.id === n.content.data.chunkId)?.pattern).toBe(n.content.body);
+    }
+    spy.mockRestore();
+  });
+
+  test('turned on and not allowed: the switch stays off with a short message, and nothing is stored or scheduled', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    mockNotices.answer = false;
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await openSettings();
+    await fireEvent.press(noticeSwitch());
+    await settle();
+    expect(mockNotices.asked).toBe(1);
+    expect(isOn()).toBe(false);
+    expect(screen.getByTestId('notice-denied')).toHaveTextContent('通知が許可されていません。端末の設定で許可してください');
+    expect(styleOf(screen.getByTestId('notice-denied'))).toMatchObject(type.soft);
+    expect((await storedSettings(db)).dailyNotice).toBeUndefined();
+    expect(mockNotices.scheduled).toEqual([]);
+    spy.mockRestore();
+  });
+
+  test('turned off: the schedule is emptied and the switch is stored off', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await settle();
+    // On from the start: scheduled when the app opens, with no question.
+    expect(mockNotices.scheduled).toHaveLength(7);
+    expect(mockNotices.asked).toBe(0);
+    await openSettings();
+    expect(isOn()).toBe(true);
+    await fireEvent.press(noticeSwitch());
+    await settle();
+    expect(isOn()).toBe(false);
+    expect(mockNotices.scheduled).toEqual([]);
+    expect(await storedSettings(db)).toMatchObject({ dailyNotice: '0' });
+    spy.mockRestore();
+  });
+
+  test('the time moves by 30 minutes, is stored, and the schedule follows it', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await openSettings();
+    await fireEvent.press(screen.getByTestId('notice-later'));
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('8:30');
+    expect(await storedSettings(db)).toMatchObject({ noticeMinutes: '510' });
+    expect(scheduledTimes()[0]).toBe(at(1, 8, 30));
+    for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('notice-earlier'));
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('7:00');
+    expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 7)));
+    // Earlier than now: today's is left out.
+    for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('notice-earlier'));
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('5:30');
+    expect(scheduledTimes()).toEqual([2, 3, 4, 5, 6, 7].map((d) => at(d, 5, 30)));
+    await screen.unmount();
+
+    // The stored time is read back.
+    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await openSettings();
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('5:30');
+    again.mockRestore();
+    spy.mockRestore();
+  });
+
+  test('the time wraps between 0:00 and 23:30; a failed save keeps the stored time and says so', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['noticeMinutes', '0']);
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await openSettings();
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('0:00');
+    await fireEvent.press(screen.getByTestId('notice-earlier'));
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('23:30');
+    expect(await storedSettings(db)).toMatchObject({ noticeMinutes: '1410' });
+    await fireEvent.press(screen.getByTestId('notice-later'));
+    await settle();
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('0:00');
+    expect(await storedSettings(db)).toMatchObject({ noticeMinutes: '0' });
+    expect(screen.queryByTestId('notice-save-failed')).toBeNull();
+
+    const write = jest.spyOn(db, 'runAsync').mockRejectedValueOnce(new Error('disk full'));
+    await fireEvent.press(screen.getByTestId('notice-later'));
+    await settle();
+    write.mockRestore();
+    expect(screen.getByTestId('notice-save-failed')).toHaveTextContent('保存できませんでした');
+    expect(styleOf(screen.getByTestId('notice-save-failed'))).toMatchObject(type.soft);
+    expect(screen.getByTestId('notice-time')).toHaveTextContent('0:00');
+    expect(await storedSettings(db)).toMatchObject({ noticeMinutes: '0' });
+    spy.mockRestore();
+  });
+
+  test('no notification on a day already practised: one saved attempt today leaves today out', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    const some = ((await db.getAllAsync('SELECT id FROM phrases LIMIT 1', [])) as { id: string }[])[0].id;
+    await addAttemptRow(db, some, 'ng', new Date(2026, 6, 1, 5, 30).toISOString());
+    mockNotices.granted = true;
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await settle();
+    expect(scheduledTimes()).toEqual([2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+    spy.mockRestore();
+  });
+
+  test("practice today takes today's notification away", async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await settle();
+    expect(scheduledTimes()[0]).toBe(at(1, 8));
+    await fireEvent.press(todayCard());
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle();
+    expect(scheduledTimes()[0]).toBe(at(2, 8));
+    expect(scheduledTimes()).toHaveLength(6);
+    spy.mockRestore();
+  });
+
+  test('a tapped notification starts practice of its chunk, as the ▶ of the card does', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    // From the settings, too: they close.
+    await openSettings();
+    const chunk = feelLike();
+    await act(async () => mockTap(chunk.id));
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(screen.queryByTestId('notice-switch')).toBeNull();
+    // Handled once: the response is cleared.
+    expect(mockNotices.response).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a tap that opened the app starts the practice once the phrases are read', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    mockTap('feel-like');
+    await render(<App />);
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('a tap during the 3-second challenge only opens the app: the challenge goes on', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('challenge-entry');
+    await fireEvent.press(challengeEntry());
+    await screen.findByTestId('challenge-card');
+    await act(async () => mockTap(feelLike().id));
+    await settle();
+    expect(screen.getByTestId('challenge-card')).toBeTruthy();
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    expect(mockNotices.response).toBeNull();
+    // Nothing waits behind the challenge: やめる brings home, not a practice.
+    await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
+    await settle();
+    expect(screen.queryByTestId('challenge-card')).toBeNull();
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    expect(screen.getByTestId('today-card')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('a tap for a chunk not on the device starts nothing', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    // The default set only: no chunk phrase is on.
+    await act(async () => mockTap('feel-like'));
+    await settle();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    expect(mockNotices.response).toBeNull();
   });
 });

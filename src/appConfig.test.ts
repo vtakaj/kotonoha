@@ -68,7 +68,18 @@ describe('app.json', () => {
         'expo-splash-screen',
         { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
       ],
+      ['expo-notifications', { enableRemoteNotifications: false }],
     ]);
+  });
+
+  // Listed only to turn off what push needs: installed and not listed, prebuild applies the plugin with remote
+  // notifications on, which adds the aps-environment entitlement. The daily notification is local (R-35).
+  it('notifications are local only: the expo-notifications plugin has remote notifications off', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.dependencies['expo-notifications']).toBeDefined();
+    const plugin = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-notifications');
+    expect(plugin).toEqual(['expo-notifications', { enableRemoteNotifications: false }]);
+    expect(expo.ios.entitlements?.['aps-environment']).toBeUndefined();
   });
 
   it('the icon images are the prepared ones', () => {

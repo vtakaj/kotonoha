@@ -1,0 +1,49 @@
+{
+  "spec": "105",
+  "branch": "koba/105-daily-notice",
+  "at": "2026-12-22T00:38:56.293Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner installs a new build on a phone (expo-notifications is a native module)",
+    "turns on 毎日の通知 in the settings",
+    "allows it",
+    "and the next morning gets one notification with the English chunk; a tap on it starts practice of that chunk"
+  ],
+  "via": "pull request"
+}
