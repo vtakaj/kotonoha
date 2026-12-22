@@ -88,7 +88,7 @@ index 0000000..b37b147
 +- **スクリーンショットとフィーチャーグラフィック**：この文書のあとに別に用意します（#481）。
 diff --git a/docs/store-listing.md b/docs/store-listing.md
 new file mode 100644
-index 0000000..2ea3bfa
+index 0000000..5d9d7af
 --- /dev/null
 +++ b/docs/store-listing.md
 @@ -0,0 +1,82 @@
@@ -134,22 +134,22 @@ index 0000000..2ea3bfa
 +### Description (up to 4000 characters)
 +
 +```text
-+Hitokotome is an app for practising the first words of English out loud.
++Hitokotome is an app for practicing the first words of English out loud.
 +
 +A Japanese sentence appears, and the English follows a few seconds later. If you say it before the English shows, you said it. If not, keep the answer on screen, hear it, and say it once more. The app is made so that you spend more time speaking than reading.
 +
 +What you can do
 +- Choose how long before the answer shows: 3, 5, 7 or 9 seconds. The more often you say a phrase, the shorter its time gets
 +- With "first words only", the answer shows only the opening of the sentence
-+- Phrase sets by scene are included, such as running a meeting, reporting progress and delays, keeping small talk going, and trouble while travelling. Turn on only the ones you use
++- Phrase sets by scene are included, such as running a meeting, reporting progress and delays, keeping small talk going, and trouble while traveling. Turn on only the ones you use
 +- Pattern practice: see a pattern, then say phrases that use it
 +- Say it in the scene, and continue it: see only an English question or opening, and answer in English
 +- 3-second challenge: can you say the opening in three seconds?
 +- Add your own phrases: paste a chat in one go, or add English sentences from the share menu of other apps
-+- Press Listen to hear the English in the device's voice
++- Press the listen button (聞く) to hear the English in the device's voice
 +- Phrases you said come back after longer gaps; phrases you missed come back sooner
-+- One English chunk a day, as a notification. If you have already practised that day, it does not come
-+- See your study time and the number of phrases practised on the home screen and in the calendar
++- One English chunk a day, as a notification. If you have already practiced that day, it does not come
++- See your study time and the number of phrases practiced on the home screen and in the calendar
 +
 +Your data
 +No account is needed. Your phrases and your practice records stay on your device and are not sent anywhere. There are no ads and no usage analytics.
