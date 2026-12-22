@@ -2172,6 +2172,20 @@ describe('after 言えなかった', () => {
     expect(nativeNow()).toBe('はじめまして');
   });
 
+  test('a failed save of 言えなかった: 次へ goes to the next phrase at once, with no 言い直した step', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[0].reject(new Error('disk full')));
+    expect(afterButtons()).toEqual([NEXT]);
+    await fireEvent.press(screen.getByText(NEXT));
+    expect(nativeNow()).toBe('ありがとう');
+    expect(screen.queryByText(RETRIED)).toBeNull();
+    expect(screen.queryByText('記録できませんでした')).toBeNull();
+    expect(kinds()).toEqual(hidden(2));
+  });
+
   test('in first-words mode the whole answer stays past 1500 ms, with 聞く', async () => {
     const { onMark, saves } = controlledSaves();
     await render(<Practice phrases={[nice, phrases[1]]} firstWordsOnly onMark={onMark} onClose={jest.fn()} />);

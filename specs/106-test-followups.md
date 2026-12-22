@@ -1,7 +1,7 @@
 ---
 id: 106
 title: Tests only: no font file or font package, 次へ after a failed save, and a stale comment of the leaf
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/106-test-followups.md
 irreversible: []
 issues: [436, 439, 442]

@@ -31,6 +31,13 @@ describe('app.json', () => {
     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
   });
 
+  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font has font in its name', () => {
+    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/\.(ttf|otf)\b/i);
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const all = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
+    expect(all.filter((d) => /font/i.test(d) && d !== 'expo-font')).toEqual([]);
+  });
+
   it('the iOS release settings are set for TestFlight', () => {
     expect(expo.version).toMatch(/^[0-9]+\.[0-9]+\.[0-9]+$/);
     expect(expo.ios.buildNumber).toMatch(/^[1-9][0-9]*$/);
