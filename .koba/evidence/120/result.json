@@ -1,0 +1,23 @@
+{
+  "spec": "120",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T12:12:51.651Z",
+  "duration_ms": 16634,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/120-store-listing",
+  "head": "9190912a8a385b24a6fb3a9e4809851582d44c3b",
+  "uncommitted": [],
+  "changed_files": [
+    "docs/store-listing.ja.md",
+    "docs/store-listing.md"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
