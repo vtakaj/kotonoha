@@ -1,0 +1,25 @@
+{
+  "spec": "108",
+  "branch": "koba/108-today-amount",
+  "at": "2026-12-22T02:26:22.898Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner",
+    "on a phone",
+    "sees 「今日の分 あと N 問」 on home",
+    "practises until it reads 「今日の分は終わり」 and the button 「もう少し練習する」",
+    "and the next day sees a new amount"
+  ],
+  "via": "pull request"
+}
