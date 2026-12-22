@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-22T00:16:49.709Z",
-  "duration_ms": 22652,
+  "started_at": "2026-12-22T00:20:33.012Z",
+  "duration_ms": 15231,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/104-no-leaf-states",
-  "head": "c303b8b99a670681394de1ad0d0439ef3bc2e347",
+  "head": "0093cfa1564056bf110533102388f89650b0d8c3",
   "uncommitted": [],
   "changed_files": [
     "e2e/attempts.yaml",
