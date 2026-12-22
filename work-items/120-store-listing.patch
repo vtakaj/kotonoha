@@ -1,0 +1,176 @@
+diff --git a/docs/store-listing.ja.md b/docs/store-listing.ja.md
+new file mode 100644
+index 0000000..b37b147
+--- /dev/null
++++ b/docs/store-listing.ja.md
+@@ -0,0 +1,82 @@
++[English](store-listing.md) | 日本語
++
++# ストアの掲載文（案）
++
++App Store と Google Play に載せる文の案です。オーナーが直してから、それぞれの管理画面に入れます。2026年12月22日時点のアプリについて書いています。機能の説明は[プライバシーポリシー](privacy-policy.ja.md)と[ストア申告の回答](store-privacy.ja.md)にそろえています。アプリの機能が変わったら、このページも見直します。
++
++各項目の見出しの上限は、下の公式の説明によります。文字数は、改行を除いて数えます。
++
++- App Store：[App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)（名前・サブタイトル）、[Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)（プロモーションテキスト・説明・キーワード）。キーワードは文字数ではなくバイト数で数え、日本語は1文字が3バイトです。アプリ名と同じ語、ほかのアプリや会社の名前は入れません。
++- Google Play：[Create and set up your app](https://support.google.com/googleplay/android-developer/answer/9859152)。全角も半角も1文字と数えます。短い説明と同じ文を説明に繰り返さず、強調のための大文字や記号を使いません（[Best practices for your store listing](https://support.google.com/googleplay/android-developer/answer/13393723)）。
++
++## 両ストア共通
++
++### アプリ名（上限 30 文字）
++
++```text
++Hitokotome 英語のひと言目を口に出す
++```
++
++## App Store
++
++### サブタイトル（上限 30 文字）
++
++```text
++日本語を見て、数秒で英語を言う
++```
++
++### プロモーションテキスト（上限 170 文字）
++
++```text
++日本語が出て、数秒たつと英語が出ます。その前に口に出せたら「言えた」。会議や雑談で使う英語の書き出しを、声に出して身につけます。
++```
++
++### キーワード（上限 100 バイト）
++
++```text
++英会話,スピーキング,フレーズ,チャンク,ビジネス英語,会議,雑談,旅行
++```
++
++### 説明（上限 4000 文字）
++
++```text
++Hitokotome（ひとことめ）は、英語の「ひと言目」を口に出す練習のアプリです。
++
++日本語の文が出て、数秒たつと英語が出ます。英語が出る前に口に出せたら「言えた」。言えなかったら、答えを見て、聞いて、もう一度だけ言い直せます。読む時間より、口に出す時間を長くとれるように作っています。
++
++■ できること
++・答えが出るまでの時間を、3秒・5秒・7秒・9秒から選べます。言えた回数が増えると、フレーズごとに時間が短くなります
++・「ひと言目だけ」にすると、答えは文の書き出しだけが出ます
++・会議を回す、進捗と遅れを伝える、雑談をつなぐ、旅行で困ったとき など、場面ごとのフレーズ集が入っています。使うものだけオンにできます
++・型の練習：型を見て、その型を使ったフレーズを口に出します
++・場面で言う、続きを言う：英語の問いかけや書き出しだけを見て、英語のまま答えます
++・3秒チャレンジ：書き出しを3秒で言えるか試せます
++・自分のフレーズを登録できます。チャットの文章をまとめて貼り付けたり、ほかのアプリの共有メニューから英文を足したりできます
++・「聞く」を押すと、端末の音声で英語を読み上げます
++・言えたフレーズは間をあけて、言えなかったフレーズは早めにまた出ます
++・毎日1回、英語のチャンクを通知で届けます。その日に練習していれば届きません
++・ホームとカレンダーで、学習時間と練習したフレーズの数が分かります
++
++■ データについて
++アカウントの登録はいりません。フレーズと練習の記録は端末の中だけに保存し、外には送りません。広告や利用状況の分析の仕組みも入っていません。
++
++問い合わせ：https://github.com/vtakaj/kotonoha/blob/main/docs/support.ja.md
++```
++
++## Google Play
++
++### 短い説明（上限 80 文字）
++
++```text
++日本語が出て数秒後に英語。その前に口に出す練習で、英語のひと言目が出るようになる
++```
++
++### 説明（上限 4000 文字）
++
++App Store の説明と同じ文を使います。冒頭の1文は短い説明と重ならないので、そのままでよいです。
++
++## 決まっていないこと
++
++- **価格**：無料か有料かは決まっていないため、どの文にも書いていません。
++- **アプリ名**：ホーム画面の名前は「Hitokotome」のままで、ストアの名前だけ説明を足す案です。名前を「Hitokotome」だけにする場合は、サブタイトルと短い説明で説明します。
++- **スクリーンショットとフィーチャーグラフィック**：この文書のあとに別に用意します（#481）。
+diff --git a/docs/store-listing.md b/docs/store-listing.md
+new file mode 100644
+index 0000000..5d9d7af
+--- /dev/null
++++ b/docs/store-listing.md
+@@ -0,0 +1,82 @@
++English | [日本語](store-listing.ja.md)
++
++# Store listing text (draft)
++
++A draft of the text for the App Store and Google Play. The owner edits it, then enters it in each console. It describes the app as of December 22, 2026. What it says about the features matches the [privacy policy](privacy-policy.md) and the [answers for the store declarations](store-privacy.md). When the app's features change, review this page too.
++
++The limit in each heading comes from the official pages below. Characters are counted without line breaks.
++
++- App Store: [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) (name, subtitle) and [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) (promotional text, description, keywords). Keywords are counted in bytes, not characters. Do not repeat the app's name in them, or name other apps or companies.
++- Google Play: [Create and set up your app](https://support.google.com/googleplay/android-developer/answer/9859152). Do not repeat the short description in the full description, and do not use capitals or symbols for emphasis ([Best practices for your store listing](https://support.google.com/googleplay/android-developer/answer/13393723)).
++
++## Both stores
++
++### App name (up to 30 characters)
++
++```text
++Hitokotome: Say It in English
++```
++
++## App Store
++
++### Subtitle (up to 30 characters)
++
++```text
++See Japanese, say the English
++```
++
++### Promotional text (up to 170 characters)
++
++```text
++A Japanese sentence appears, then the English a few seconds later. Say it before it shows. Build the opening words you need in meetings and small talk, out loud.
++```
++
++### Keywords (up to 100 bytes)
++
++```text
++speaking,phrases,chunks,business english,meetings,small talk,travel,japanese
++```
++
++### Description (up to 4000 characters)
++
++```text
++Hitokotome is an app for practicing the first words of English out loud.
++
++A Japanese sentence appears, and the English follows a few seconds later. If you say it before the English shows, you said it. If not, keep the answer on screen, hear it, and say it once more. The app is made so that you spend more time speaking than reading.
++
++What you can do
++- Choose how long before the answer shows: 3, 5, 7 or 9 seconds. The more often you say a phrase, the shorter its time gets
++- With "first words only", the answer shows only the opening of the sentence
++- Phrase sets by scene are included, such as running a meeting, reporting progress and delays, keeping small talk going, and trouble while traveling. Turn on only the ones you use
++- Pattern practice: see a pattern, then say phrases that use it
++- Say it in the scene, and continue it: see only an English question or opening, and answer in English
++- 3-second challenge: can you say the opening in three seconds?
++- Add your own phrases: paste a chat in one go, or add English sentences from the share menu of other apps
++- Press the listen button (聞く) to hear the English in the device's voice
++- Phrases you said come back after longer gaps; phrases you missed come back sooner
++- One English chunk a day, as a notification. If you have already practiced that day, it does not come
++- See your study time and the number of phrases practiced on the home screen and in the calendar
++
++Your data
++No account is needed. Your phrases and your practice records stay on your device and are not sent anywhere. There are no ads and no usage analytics.
++
++Contact: https://github.com/vtakaj/kotonoha/blob/main/docs/support.md
++```
++
++## Google Play
++
++### Short description (up to 80 characters)
++
++```text
++Japanese first, English seconds later. Say it before it shows, out loud.
++```
++
++### Description (up to 4000 characters)
++
++Use the same text as the App Store description. Its first sentence does not repeat the short description.
++
++## Not decided yet
++
++- **Price**: whether the app is free or paid is not decided, so no text mentions it.
++- **App name**: the name on the home screen stays "Hitokotome"; only the store name adds a few words. If the store name is just "Hitokotome", the subtitle and the short description explain the app.
++- **Screenshots and the feature graphic** are prepared separately, after this page (#481).
