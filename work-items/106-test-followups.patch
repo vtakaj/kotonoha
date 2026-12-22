@@ -1,0 +1,56 @@
+diff --git a/src/Leaf.test.tsx b/src/Leaf.test.tsx
+index 824469f..9cb6f82 100644
+--- a/src/Leaf.test.tsx
++++ b/src/Leaf.test.tsx
+@@ -52,7 +52,7 @@ test('one shape, two colours', async () => {
+     await render(<Leaf state={state} />);
+     expect(screen.getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+     expect(body().props.fill).toBe(COLOUR[state]);
+-    // The outline keeps a pale leaf visible on the light ground (spec 030).
++    // The outline keeps the leaf visible on the light ground (spec 030).
+     expect(body().props.stroke).toBe(palette.text);
+     expect(body().props.strokeWidth).toBe(2.4);
+     const { els } = face();
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 7b178b6..c514fbd 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2172,6 +2172,20 @@ describe('after 言えなかった', () => {
+     expect(nativeNow()).toBe('はじめまして');
+   });
+ 
++  test('a failed save of 言えなかった: 次へ goes to the next phrase at once, with no 言い直した step', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えなかった'));
++    await settle(() => saves[0].reject(new Error('disk full')));
++    expect(afterButtons()).toEqual([NEXT]);
++    await fireEvent.press(screen.getByText(NEXT));
++    expect(nativeNow()).toBe('ありがとう');
++    expect(screen.queryByText(RETRIED)).toBeNull();
++    expect(screen.queryByText('記録できませんでした')).toBeNull();
++    expect(kinds()).toEqual(hidden(2));
++  });
++
+   test('in first-words mode the whole answer stays past 1500 ms, with 聞く', async () => {
+     const { onMark, saves } = controlledSaves();
+     await render(<Practice phrases={[nice, phrases[1]]} firstWordsOnly onMark={onMark} onClose={jest.fn()} />);
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index aedc501..5698d03 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -31,6 +31,13 @@ describe('app.json', () => {
+     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
+   });
+ 
++  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font has font in its name', () => {
++    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/\.(ttf|otf)\b/i);
++    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
++    const all = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
++    expect(all.filter((d) => /font/i.test(d) && d !== 'expo-font')).toEqual([]);
++  });
++
+   it('the iOS release settings are set for TestFlight', () => {
+     expect(expo.version).toMatch(/^[0-9]+\.[0-9]+\.[0-9]+$/);
+     expect(expo.ios.buildNumber).toMatch(/^[1-9][0-9]*$/);
