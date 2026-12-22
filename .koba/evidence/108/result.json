@@ -1,0 +1,27 @@
+{
+  "spec": "108",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T02:23:13.706Z",
+  "duration_ms": 18954,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/108-today-amount",
+  "head": "c6379716f92adc444d303de20fc627950b90d924",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
