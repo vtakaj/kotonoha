@@ -1,0 +1,584 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 09beff1..6af426a 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -702,9 +702,9 @@ test('what was missed comes first next time', async () => {
+     await fireEvent.press(await screen.findByText('次へ'));
+   }
+   await fireEvent.press(await screen.findByText('ホームに戻る'));
+-  await screen.findByText('練習する');
++  await screen.findByText('もう少し練習する');
+   setClock(3);
+-  await fireEvent.press(screen.getByText('練習する'));
++  await fireEvent.press(screen.getByText('もう少し練習する'));
+   await reveal();
+   expect(screen.getByText('ありがとう')).toBeTruthy();
+   expect(screen.queryByText('おはよう')).toBeNull();
+@@ -746,7 +746,7 @@ test('the list shows the new count after practice', async () => {
+   await fireEvent.press(screen.getByText('言えた'));
+   expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
+   await fireEvent.press(screen.getByText('ホームに戻る'));
+-  expect(await screen.findByText('練習する')).toBeTruthy();
++  expect(await screen.findByText('もう少し練習する')).toBeTruthy();
+   await openMine();
+   expect((await screen.findByTestId('said-count')).props.children).toBe('1回');
+ });
+@@ -758,7 +758,7 @@ test('a phrase that could not be said has no count of 言えた', async () => {
+   await fireEvent.press(await screen.findByText('次へ'));
+   await reveal();
+   await fireEvent.press(screen.getByLabelText('やめる'));
+-  await screen.findByText('練習する');
++  await screen.findByText('もう少し練習する');
+   await openMine();
+   expect(await screen.findByText('Good morning')).toBeTruthy();
+   expect(screen.queryByTestId('said-count')).toBeNull();
+@@ -1919,7 +1919,7 @@ describe('the system back on Android', () => {
+     }
+     expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
+     expect(await pressBack()).toBe(true);
+-    expect(await screen.findByText('練習する')).toBeTruthy();
++    expect(await screen.findByText('もう少し練習する')).toBeTruthy();
+     expect(screen.queryByText('練習したフレーズ')).toBeNull();
+     expectHome();
+   });
+@@ -4358,7 +4358,7 @@ test("home opens with today's first words", async () => {
+   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+   const contents = (dashboard.children[0] as Instance).children as Instance[];
+   const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
+-  expect(indexOf('today-card')).toBe(0);
++  expect(indexOf('today-card')).toBe(1);
+   const order = treeOrder();
+   expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#home-bottom'));
+   spy.mockRestore();
+@@ -4588,7 +4588,7 @@ test("the row sits under today's card", async () => {
+   expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#home-bottom'));
+   const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
+   const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+-  expect(contents2.indexOf('last-said')).toBe(0);
++  expect(contents2.indexOf('last-said')).toBe(1);
+   spy.mockRestore();
+   second.spy.mockRestore();
+ });
+@@ -7833,3 +7833,157 @@ describe('study time (R-31)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- R-33: today's amount on home and at the end of practice ----
++
++describe("today's amount (R-33)", () => {
++  const pid = (i: number) => `p${String(i).padStart(2, '0')}`;
++  const amountText = () => screen.getByTestId('today-amount').props.children as string;
++  // `missed` phrases missed yesterday (30 June), in the order of their ids, then `fresh` phrases never tried.
++  async function seed(db: TestDb, missed: number, fresh: number) {
++    for (let i = 1; i <= missed + fresh; i++) await addPhraseRow(db, pid(i));
++    for (let i = 1; i <= missed; i++) await addAttemptRow(db, pid(i), 'ng', new Date(2026, 5, 30, 9, i).toISOString());
++  }
++  async function openAt(now: Date, prepare: (db: TestDb) => Promise<void>) {
++    stubAppState();
++    const { db, spy } = await sharedDatabase();
++    await prepare(db);
++    setNow(now);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    return { db, spy };
++  }
++  async function sayAll(count: number) {
++    for (let i = 0; i < count; i++) {
++      await reveal();
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    await screen.findByText('ホームに戻る');
++  }
++
++  test('home says how many of today\'s amount are left in one line at the top, apart from この7日間: 3 due and 5 of 6 new, one tried today', async () => {
++    const { spy } = await openAt(WEDNESDAY, async (db) => {
++      await seed(db, 3, 6);
++      // p01 was tried this morning: it is done, 言えた or not.
++      await addAttemptRow(db, 'p01', 'ng', localIso(7, 1, 9));
++    });
++    expect(amountText()).toBe('今日の分 あと7問');
++    expect(screen.queryByText('今日の分は終わり')).toBeNull();
++    // The first thing on home, a line of its own: not in the panel of the 7 days.
++    expect(dashboardChildren()[0]).toBe('today-amount');
++    expect(dashboardChildren().slice(-1)).toEqual(['dash-week']);
++    expect(within(screen.getByTestId('dash-week')).queryByTestId('today-amount')).toBeNull();
++    const order = treeOrder();
++    expect(order.indexOf('#today-amount')).toBeLessThan(order.indexOf('#dash-week'));
++    expect(order.indexOf('#today-amount')).toBeLessThan(order.indexOf('#home-bottom'));
++    // Only shown: flat text, no role, no face, in the theme.
++    const line = screen.getByTestId('today-amount');
++    expect(line.props.accessibilityRole).toBeUndefined();
++    expect(styleOf(line)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 15 });
++    expect(styleOf(line).backgroundColor).toBeUndefined();
++    expectEveryTextThemed();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    // The button keeps its count of the round and its label.
++    expectButton('9問 練習する', 'primary');
++    spy.mockRestore();
++  });
++
++  test('練習する gives what is left of the amount first; when a round leaves some, home counts them and the end says nothing; the next round finishes it', async () => {
++    const { spy } = await openAt(WEDNESDAY, (db) => seed(db, 12, 0));
++    expect(amountText()).toBe('今日の分 あと12問');
++    await fireEvent.press(screen.getByText('練習する'));
++    await sayAll(10);
++    expect(screen.queryByTestId('end-today')).toBeNull();
++    await fireEvent.press(screen.getByText('ホームに戻る'));
++    await screen.findByTestId('dashboard');
++    // The amount does not grow with the tries of today: 12, 10 of them done.
++    expect(amountText()).toBe('今日の分 あと2問');
++    await fireEvent.press(screen.getByText('練習する'));
++    await reveal();
++    expect(screen.getByText('n-p11')).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    await reveal();
++    expect(screen.getByText('n-p12')).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    // The rest of the round is filled as before (spec 083).
++    await sayAll(8);
++    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
++    const order = treeOrder();
++    expect(order.indexOf('#end-counts')).toBeLessThan(order.indexOf('#end-today'));
++    expect(order.indexOf('#end-today')).toBeLessThan(order.indexOf('#end-practised'));
++    expectEveryTextThemed();
++    await fireEvent.press(screen.getByText('ホームに戻る'));
++    await screen.findByTestId('dashboard');
++    expect(textsIn('today-amount')).toEqual(['今日の分は終わり']);
++    expectButton('10問 もう少し練習する', 'primary');
++    spy.mockRestore();
++  });
++
++  test('when the amount is done, home says only 今日の分は終わり, and もう少し練習する practises as 練習する did', async () => {
++    const { spy } = await openAt(WEDNESDAY, async (db) => {
++      await seed(db, 0, 2);
++      await addAttemptRow(db, 'p01', 'ok', localIso(7, 1, 9));
++      await addAttemptRow(db, 'p02', 'ng', localIso(7, 1, 10));
++    });
++    expect(textsIn('today-amount')).toEqual(['今日の分は終わり']);
++    expect(screen.queryByText(/あと/)).toBeNull();
++    expect(screen.queryByText('練習する')).toBeNull();
++    expectButton('2問 もう少し練習する', 'primary');
++    const button = screen.getByRole('button', { name: '2問 もう少し練習する' });
++    expect(button.props.testID).toBe('practise-button');
++    expect(within(button).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
++    expectEveryTextThemed();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    // The missed phrase first, as spec 083 has it.
++    await fireEvent.press(button);
++    await reveal();
++    expect(screen.getByText('n-p02')).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('home with no phrase on has no line of the amount and no button', async () => {
++    const { spy } = await openAt(WEDNESDAY, async () => {});
++    expect(screen.queryByTestId('today-amount')).toBeNull();
++    expect(screen.queryByTestId('practise-button')).toBeNull();
++    spy.mockRestore();
++  });
++
++  test('a set turned off is not in the amount', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
++    const chunkIds = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 3', ['chunks-1'])) as { id: string }[]).map((r) => r.id);
++    for (const id of chunkIds) await addAttemptRow(db, id, 'ng', localIso(6, 30));
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    // The default set: five new phrases; the three missed chunk phrases are off.
++    expect(amountText()).toBe('今日の分 あと5問');
++    await screen.unmount();
++    spy.mockRestore();
++
++    await db.runAsync('DELETE FROM set_off WHERE setId = ?', ['chunks-1']);
++    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    expect(amountText()).toBe('今日の分 あと8問');
++    again.mockRestore();
++  });
++
++  test('the amount moves to the new day at local midnight', async () => {
++    const { spy } = await openAt(new Date(2026, 6, 1, 23, 59), async (db) => {
++      await seed(db, 0, 2);
++      await addAttemptRow(db, 'p01', 'ok', localIso(7, 1, 23));
++      await addAttemptRow(db, 'p02', 'ok', localIso(7, 1, 23));
++    });
++    expect(amountText()).toBe('今日の分は終わり');
++    expect(screen.getByRole('button', { name: '2問 もう少し練習する' })).toBeTruthy();
++    await act(async () => {
++      jest.advanceTimersByTime(61 * 1000);
++    });
++    // Said on one day only, both are due again on 2 July.
++    expect(amountText()).toBe('今日の分 あと2問');
++    expect(screen.getByRole('button', { name: '2問 練習する' })).toBeTruthy();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 29c9688..a699899 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -14,7 +14,7 @@ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
+ import Practice from './Practice';
+-import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
++import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+@@ -358,8 +358,12 @@ export default function App() {
+   const onPhrases = phrases.filter((p) => !offIds.has(p.id));
+   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
+ 
++  // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
++  const amount = todayAmount(onPhrases, attempts, now);
++  const amountDone = amount.left.length === 0;
++  // The phrases of today's amount not yet tried come first in 練習する; the rest of the round is as spec 083 has it.
+   const startPractice = () => {
+-    setSelection(selectPractice(onPhrases, attempts, new Date()));
++    setSelection(selectPractice(onPhrases, attempts, new Date(), amount.left.map((p) => p.id)));
+     setPractising(true);
+   };
+ 
+@@ -1012,7 +1016,7 @@ export default function App() {
+       ) : saying ? (
+         <SceneSay items={saying} onClose={() => setSaying(null)} />
+       ) : practising ? (
+-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
++        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+       ) : (
+@@ -1021,6 +1025,7 @@ export default function App() {
+             <Dashboard
+               figures={figures}
+               week={lastSevenDays(attempts, now)}
++              amountLeft={onPhrases.length > 0 ? amount.left.length : undefined}
+               onPatternPractice={showPatterns ? startPatternPractice : undefined}
+               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
+               onToday={startTodayPractice}
+@@ -1036,7 +1041,15 @@ export default function App() {
+           )}
+           <View testID="home-bottom" style={styles.bottom}>
+             {onPhrases.length > 0 ? (
+-              <Button kind="primary" lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`} label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} testID="practise-button" />
++              <Button
++                kind="primary"
++                lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`}
++                label={amountDone ? 'もう少し練習する' : '練習する'}
++                icon="play"
++                onPress={startPractice}
++                style={styles.practiseButton}
++                testID="practise-button"
++              />
+             ) : null}
+           </View>
+         </>
+@@ -1067,6 +1080,7 @@ const dayFill = (tries: number) =>
+ function Dashboard({
+   figures,
+   week,
++  amountLeft,
+   onPatternPractice,
+   today: card,
+   onToday,
+@@ -1079,6 +1093,8 @@ function Dashboard({
+ }: {
+   figures: Figures;
+   week: Study;
++  // R-33: the phrases of today's amount not tried yet; undefined when no phrase is on.
++  amountLeft?: number;
+   onPatternPractice?: () => void;
+   today?: TodayPattern & { date: string; firstTime: boolean };
+   onToday: () => void;
+@@ -1093,6 +1109,11 @@ function Dashboard({
+ 
+   return (
+     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
++      {amountLeft !== undefined ? (
++        <Text testID="today-amount" style={dash.amount}>
++          {amountLeft > 0 ? `今日の分 あと${amountLeft}問` : '今日の分は終わり'}
++        </Text>
++      ) : null}
+       {card ? (
+         <Pressable
+           testID="today-card"
+@@ -1537,6 +1558,8 @@ const dash = StyleSheet.create({
+   // R-31: the place of the old leaves panel on home, with its padding.
+   week: { paddingVertical: 8, paddingHorizontal: 12, gap: 4 },
+   weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
++  // R-33: one line of text, flat, at the top of home.
++  amount: { ...type.heavy, fontSize: 15, lineHeight: 20 },
+   weekRow: { flexDirection: 'row', gap: 12 },
+   weekItem: { flex: 1 },
+   weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 2b99b4a..17cf67e 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2323,3 +2323,48 @@ describe('the time of a card (R-31)', () => {
+     expect(timeOf(onMark)).toBe(11000);
+   });
+ });
++
++// ---- R-33: today's amount on the end screen ----
++
++describe("today's amount on the end screen (R-33)", () => {
++  async function finish(todayLeft: string[] | undefined, marks: ('言えた' | '言えなかった')[] = ['言えた', '言えた']) {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={phrases} todayLeft={todayLeft} onMark={onMark} onClose={jest.fn()} />);
++    for (const mark of marks) await markAndSave(saves, mark);
++    await screen.findByText('ホームに戻る');
++  }
++
++  test('the end says 今日の分は終わり when the saved results leave none of the amount, right under the counts', async () => {
++    await finish(['a', 'b']);
++    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
++    const json = JSON.stringify(screen.toJSON());
++    expect(json.indexOf('"end-counts"')).toBeLessThan(json.indexOf('"end-today"'));
++    expect(json.indexOf('"end-today"')).toBeLessThan(json.indexOf('練習したフレーズ'));
++    expect(styleOf(screen.getByTestId('end-today'))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
++    expectEveryTextThemed();
++    await screen.unmount();
++    // A miss counts too: the phrase was tried. The amount already done also ends done.
++    await finish(['a'], ['言えなかった', '言えた', '言えなかった', '言えなかった']);
++    expect(screen.getByTestId('end-today')).toBeTruthy();
++    await screen.unmount();
++    await finish([]);
++    expect(screen.getByTestId('end-today')).toBeTruthy();
++  });
++
++  test('no 今日の分は終わり while a phrase of the amount is left, without the amount, or when nothing was saved', async () => {
++    await finish(['a', 'c']);
++    expect(screen.queryByText('今日の分は終わり')).toBeNull();
++    await screen.unmount();
++    await finish(undefined);
++    expect(screen.queryByTestId('end-today')).toBeNull();
++    await screen.unmount();
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[phrases[0]]} todayLeft={['a']} onMark={onMark} onClose={jest.fn()} />);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    await settle(() => saves[0].reject(new Error('disk full')));
++    await fireEvent.press(screen.getByText('次へ'));
++    expect(await screen.findByText('記録できませんでした')).toBeTruthy();
++    expect(screen.queryByTestId('end-today')).toBeNull();
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index b6d60e8..ef48ae6 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -40,12 +40,15 @@ type Props = {
+   answerDelayMs?: number;
+   // Spec 080: only the first words of the answer are shown before the mark; the whole answer follows it.
+   firstWordsOnly?: boolean;
++  // R-33: the ids of the phrases of today's amount not tried yet when practice began. Given, the end screen says when
++  // the saved results of this practice leave none of them.
++  todayLeft?: string[];
+   // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
+   onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
+   onClose: () => void;
+ };
+ 
+-export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, onMark, onClose }: Props) {
++export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+   // Taken once: a value that changes during a practice does not reach it.
+   const [settingMs] = useState(answerDelayMs);
+   const [firstOnly] = useState(firstWordsOnly);
+@@ -172,6 +175,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+       return [{ phrase: p, result: marks[marks.length - 1].result }];
+     });
+     const okCount = practised.filter((r) => r.result === 'ok').length;
++    const amountDone = todayLeft !== undefined && practised.length > 0 && todayLeft.every((id) => saved.some((s) => s.phraseId === id));
+     return (
+       <View style={styles.container}>
+         <ScrollView contentContainerStyle={styles.summary}>
+@@ -181,6 +185,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+               <Text testID="end-counts" style={styles.endCounts}>
+                 {`言えた ${okCount}・言えなかった ${practised.length - okCount}`}
+               </Text>
++              {amountDone ? (
++                <Text testID="end-today" style={styles.endToday}>
++                  今日の分は終わり
++                </Text>
++              ) : null}
+             </>
+           ) : (
+             <>
+@@ -439,6 +448,7 @@ const styles = StyleSheet.create({
+   summary: { gap: 16, paddingTop: 24 },
+   endTitle: { ...type.heavy, fontSize: 26 },
+   endCounts: { ...type.soft, fontSize: 16 },
++  endToday: { ...type.heavy, fontSize: 18 },
+   section: { gap: 16 },
+   endHeading: { ...type.heavy, fontSize: 20 },
+   practisedTarget: { ...type.heavy, fontSize: 17 },
+diff --git a/src/practiceSelection.test.ts b/src/practiceSelection.test.ts
+index bd2eda1..98c4b80 100644
+--- a/src/practiceSelection.test.ts
++++ b/src/practiceSelection.test.ts
+@@ -1,6 +1,6 @@
+ import { intervalDays, isDue } from './leafState';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
++import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, TODAY_DUE_MAX, TODAY_NEW_MAX, todayAmount } from './practiceSelection';
+ import { SCENES } from './scenes';
+ import type { Attempt, AttemptResult, Phrase } from './storage/types';
+ 
+@@ -492,3 +492,104 @@ describe('the questions of 場面で言う', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- R-33: today's amount ----
++
++describe("today's amount (R-33)", () => {
++  const pad = (i: number) => String(i).padStart(2, '0');
++  // `count` phrases missed on 1 March, in the order of their ids, and `fresh` phrases never tried.
++  const missedAndNew = (count: number, fresh: number) => {
++    const missed = Array.from({ length: count }, (_, i) => phrase(`m${pad(i)}`, registered(i)));
++    const news = Array.from({ length: fresh }, (_, i) => phrase(`n${pad(i)}`, registered(30 + i)));
++    const attempts = missed.map((p, i) => attempt(p.id, 'ng', new Date(2026, 2, 1, 9, i).toISOString()));
++    return { phrases: [...news, ...missed], attempts };
++  };
++
++  test('at most 20 phrases due and at most 5 new, in the order of 練習する: the new first, then the due', () => {
++    expect([TODAY_DUE_MAX, TODAY_NEW_MAX]).toEqual([20, 5]);
++    const { phrases, attempts } = missedAndNew(23, 7);
++    const amount = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
++    expect(ids(amount.phrases)).toEqual([...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`), ...Array.from({ length: 20 }, (_, i) => `m${pad(i)}`)]);
++    expect(ids(amount.left)).toEqual(ids(amount.phrases));
++    // Fewer than the caps gives them all; none gives none.
++    const few = missedAndNew(2, 1);
++    expect(ids(todayAmount(few.phrases, few.attempts, new Date(2026, 2, 2, 8)).phrases)).toEqual(['n00', 'm00', 'm01']);
++    expect(todayAmount([], [], new Date(2026, 2, 2, 8))).toEqual({ phrases: [], left: [] });
++  });
++
++  test('due is missed, turning, and turned and due; a turned phrase not due is not in it', () => {
++    const turnedDue = phrase('turned-due', registered(0));
++    const turnedNotDue = phrase('turned-not-due', registered(1));
++    const turning = phrase('turning', registered(2));
++    const missed = phrase('missed', registered(3));
++    const attempts = [
++      // Said on 1 and 2 March: due on the 5th.
++      attempt('turned-due', 'ok', day(1)),
++      attempt('turned-due', 'ok', day(2)),
++      // Said on 3 and 4 March: due on the 7th.
++      attempt('turned-not-due', 'ok', day(3)),
++      attempt('turned-not-due', 'ok', day(4)),
++      attempt('turning', 'ok', day(4)),
++      attempt('missed', 'ng', day(4)),
++    ];
++    const phrases = [turnedDue, turnedNotDue, turning, missed];
++    expect(ids(todayAmount(phrases, attempts, new Date(2026, 2, 5, 8)).phrases)).toEqual(['missed', 'turning', 'turned-due']);
++    expect(ids(todayAmount(phrases, attempts, new Date(2026, 2, 7, 8)).phrases)).toEqual(['missed', 'turning', 'turned-due', 'turned-not-due']);
++  });
++
++  test('a phrase is done with any try today, 言えた or not, and the amount does not change or grow while practising', () => {
++    const { phrases, attempts } = missedAndNew(3, 7);
++    const now = new Date(2026, 2, 2, 20);
++    const first = todayAmount(phrases, attempts, now);
++    expect(ids(first.phrases)).toEqual(['n00', 'n01', 'n02', 'n03', 'n04', 'm00', 'm01', 'm02']);
++    // Today: a new phrase said, a due phrase missed again, and a new phrase outside the amount tried.
++    const today = [
++      attempt('n00', 'ok', new Date(2026, 2, 2, 0, 0).toISOString()),
++      attempt('m01', 'ng', new Date(2026, 2, 2, 9).toISOString()),
++      attempt('n06', 'ok', new Date(2026, 2, 2, 9, 5).toISOString()),
++    ];
++    const after = todayAmount(phrases, [...attempts, ...today], now);
++    expect(ids(after.phrases)).toEqual(ids(first.phrases));
++    expect(ids(after.left)).toEqual(['n01', 'n02', 'n03', 'n04', 'm00', 'm02']);
++    // Every phrase of the amount tried: nothing left, and the amount is still the same eight.
++    const all = first.phrases.map((p) => attempt(p.id, 'ok', new Date(2026, 2, 2, 10).toISOString()));
++    const done = todayAmount(phrases, [...attempts, ...all], now);
++    expect(ids(done.phrases)).toEqual(ids(first.phrases));
++    expect(done.left).toEqual([]);
++  });
++
++  test('the due phrases over 20 come the next day, before those that became due later', () => {
++    const { phrases, attempts } = missedAndNew(23, 0);
++    const day2 = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
++    expect(ids(day2.phrases).slice(-1)).toEqual(['m19']);
++    // On 2 March the twenty are said; m20, m21 and m22 were not tried.
++    const said = day2.phrases.map((p, i) => attempt(p.id, 'ok', new Date(2026, 2, 2, 10, i).toISOString()));
++    const day3 = todayAmount(phrases, [...attempts, ...said], new Date(2026, 2, 3, 8));
++    // The three left over come first: they were practised longest ago.
++    expect(ids(day3.phrases).slice(0, 3)).toEqual(['m20', 'm21', 'm22']);
++    expect(day3.phrases).toHaveLength(20);
++    expect(ids(day3.left)).toEqual(ids(day3.phrases));
++  });
++
++  test('the day ends at local midnight: 23:59 is still today, 0:00 is the next day with a new amount', () => {
++    const { phrases, attempts } = missedAndNew(0, 7);
++    const tries = ['n00', 'n01', 'n02', 'n03', 'n04'].map((id) => attempt(id, 'ok', new Date(2026, 2, 2, 23, 59).toISOString()));
++    const late = todayAmount(phrases, [...attempts, ...tries], new Date(2026, 2, 2, 23, 59, 30));
++    expect(late.left).toEqual([]);
++    const next = todayAmount(phrases, [...attempts, ...tries], new Date(2026, 2, 3, 0, 0));
++    // The five said yesterday are turning, so due; the two never tried are new.
++    expect(ids(next.phrases)).toEqual(['n05', 'n06', 'n00', 'n01', 'n02', 'n03', 'n04']);
++    expect(ids(next.left)).toEqual(ids(next.phrases));
++  });
++
++  test('練習する puts the phrases left of the amount first and fills the round in the order of spec 083', () => {
++    const { phrases, attempts } = missedAndNew(3, 12);
++    const now = new Date(2026, 2, 2, 8);
++    // Without the amount: the new phrases first, as spec 083 has it.
++    expect(ids(selectPractice(phrases, attempts, now))).toEqual(Array.from({ length: 10 }, (_, i) => `n${pad(i)}`));
++    const left = ids(todayAmount(phrases, attempts, now).left);
++    expect(ids(selectPractice(phrases, attempts, now, left))).toEqual(['n00', 'n01', 'n02', 'n03', 'n04', 'm00', 'm01', 'm02', 'n05', 'n06']);
++    // The ids given keep the order of rank among themselves, whatever their own order.
++    expect(ids(selectPractice(phrases, attempts, now, [...left].reverse()))).toEqual(ids(selectPractice(phrases, attempts, now, left)));
++  });
++});
+diff --git a/src/practiceSelection.ts b/src/practiceSelection.ts
+index 2862044..34007dd 100644
+--- a/src/practiceSelection.ts
++++ b/src/practiceSelection.ts
+@@ -31,12 +31,40 @@ function rank(phrases: Phrase[], attempts: Attempt[], now?: Date): Ranked[] {
+   });
+ }
+ 
+-export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Date): Phrase[] {
++// `first` (R-33): the ids of the phrases of today's amount not yet tried today. They come before the others, in the
++// same order among themselves; the rest fills the round as before. Without it the order is that of spec 083.
++export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Date, first: string[] = []): Phrase[] {
+   const ranked = rank(phrases, attempts, now);
+-  ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
++  const ahead = new Set(first);
++  const place = (r: Ranked) => (ahead.has(r.phrase.id) ? 0 : 1);
++  ranked.sort((a, b) => place(a) - place(b) || a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
+   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
+ }
+ 
++export const TODAY_DUE_MAX = 20;
++export const TODAY_NEW_MAX = 5;
++
++export type TodayAmount = { phrases: Phrase[]; left: Phrase[] };
++
++const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
++
++// Today's amount (R-33): the phrases due today, at most TODAY_DUE_MAX, and the phrases never tried, at most
++// TODAY_NEW_MAX, both in the order of selectPractice. It is worked out from the tries saved before today (local
++// midnight) only, so practising today does not change it; it changes on the next day, or when the phrases on change.
++// Due is what selectPractice puts before the turned phrases not due: missed, turning, and turned and due (isDue).
++// A phrase is done when it has a try today, 言えた or not; `left` are the phrases of the amount not done yet.
++export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date): TodayAmount {
++  const start = startOfDay(now).getTime();
++  const before = attempts.filter((a) => new Date(a.at).getTime() < start);
++  const ranked = rank(phrases, before, now);
++  ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
++  const fresh = ranked.filter((r) => r.group === 0).slice(0, TODAY_NEW_MAX);
++  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3).slice(0, TODAY_DUE_MAX);
++  const amount = [...fresh, ...due].map((r) => r.phrase);
++  const triedToday = new Set(attempts.filter((a) => new Date(a.at).getTime() >= start).map((a) => a.phraseId));
++  return { phrases: amount, left: amount.filter((p) => !triedToday.has(p.id)) };
++}
++
+ export const PATTERN_PRACTICE_SIZE = 5;
+ 
+ export type PracticePattern = { chunkId: string; pattern: string; gloss: string; phrases: Phrase[] };
