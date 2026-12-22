@@ -1,0 +1,24 @@
+{
+  "spec": "114",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T05:15:30.782Z",
+  "duration_ms": 22236,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/114-test-followups",
+  "head": "6b4c29001debcf2e5a89b029ec137a934d64048f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/calendarMonth.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
