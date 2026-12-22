@@ -1,0 +1,22 @@
+{
+  "spec": "113",
+  "branch": "koba/113-fewer-words",
+  "at": "2026-12-22T03:38:03.732Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on a phone with the new build",
+    "home and the calendar show none of the texts listed in #462"
+  ],
+  "via": "pull request"
+}
