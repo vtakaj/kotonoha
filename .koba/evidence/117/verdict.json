@@ -1,0 +1,10 @@
+{
+  "spec": "117",
+  "verdict": "pass",
+  "head": "e01d7a93e403203782b402755ca446474385d6ff",
+  "at": "2026-12-22T10:40:00Z",
+  "follow_ups": [
+    "AC-2 (`specs/117-store-privacy-docs.md`): the \"no network\" check only greps `src/` for `fetch(`, `XMLHttpRequest` and `WebSocket`, and the analytics check only reads direct `dependencies`. Before submitting to the stores, a check of the native SDKs and dependencies of dependencies would better support the claim that \"no information is collected\".",
+    "`.koba/evidence/117/ac2.txt`: for the checks that should print nothing, it records a label instead of the exact command. Recording the exact command would let the evidence be checked against the spec without re-running it."
+  ]
+}
