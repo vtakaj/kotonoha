@@ -1,7 +1,7 @@
 ---
 id: 118
 title: このアプリについて: the privacy policy, the contact and the licenses, from the settings
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/118-about-licenses.md
 irreversible: []
 issues: [475, 478, 487]

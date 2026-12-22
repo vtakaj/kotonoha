@@ -11,7 +11,11 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "e2e:ios": "bash .koba/e2e-ios.sh",
-    "verify": "bash .koba/verify.sh"
+    "verify": "bash .koba/verify.sh",
+    "licenses": "node scripts/licenses.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
   },
   "dependencies": {
     "expo": "~58.1.1",

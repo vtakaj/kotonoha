@@ -1,0 +1,34 @@
+{
+  "spec": "118",
+  "branch": "koba/118-about-licenses",
+  "at": "2026-12-22T11:04:06.156Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "on the simulator",
+    "the settings with 「このアプリについて」 at the bottom and scrolled to the end",
+    "the screen このアプリについて",
+    "and one license opened (the operator attaches screenshots in a comment on the pull request)",
+    "the points under Decisions for a human"
+  ],
+  "via": "pull request"
+}

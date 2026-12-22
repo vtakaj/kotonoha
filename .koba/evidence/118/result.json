@@ -1,0 +1,38 @@
+{
+  "spec": "118",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T11:03:48.408Z",
+  "duration_ms": 17532,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/118-about-licenses",
+  "head": "207e328af89e79c056cc279c4f5f68211a49eb7e",
+  "uncommitted": [],
+  "changed_files": [
+    "package-lock.json",
+    "package.json",
+    "scripts/licenses.mjs",
+    "src/About.tsx",
+    "src/App.test.tsx",
+    "src/Settings.tsx",
+    "src/licenses.json",
+    "src/licenses.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

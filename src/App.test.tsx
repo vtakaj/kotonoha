@@ -1,8 +1,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BackHandler, Keyboard, Platform, processColor, ScrollView, Share } from 'react-native';
+import { BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
+import { PRIVACY_URL, SUPPORT_URL } from './About';
+import licenses from './licenses.json';
 import { versionLabel } from './appVersion';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -2226,6 +2228,79 @@ test('the settings screen', async () => {
   expect(version.props.onPress).toBeUndefined();
   const order = treeOrder();
   expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('#app-version'));
+});
+
+describe('このアプリについて (#475, #478)', () => {
+  const openAbout = async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    await fireEvent.press(screen.getByTestId('about-button'));
+  };
+
+  test('the settings have a row for it, just above the version', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    const row = screen.getByTestId('about-button');
+    expect(row.props.accessibilityRole).toBe('button');
+    expect(within(row).getByText('このアプリについて')).toBeTruthy();
+    expect(styleOf(row)).toMatchObject({ height: 48, borderRadius: 24, backgroundColor: palette.card, borderWidth: 2 });
+    const order = treeOrder();
+    expect(order.indexOf('#about-button')).toBeLessThan(order.indexOf('#app-version'));
+    expect(order.indexOf('#notice-note')).toBeLessThan(order.indexOf('#about-button'));
+    // Below the title the screen scrolls, so the row and the version are reached on a small screen.
+    const scroll = screen.getByTestId('settings-scroll');
+    const scrollType: unknown = scroll.type;
+    expect(scrollType === ScrollView || scrollType === 'RCTScrollView').toBe(true);
+    expect(within(scroll).getByTestId('about-button')).toBeTruthy();
+    expect(within(scroll).getByTestId('app-version')).toBeTruthy();
+    expect(within(scroll).queryByRole('header', { name: '設定' })).toBeNull();
+  });
+
+  test('it opens the privacy policy and the support page, and back returns to the settings', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await openAbout();
+    expect(screen.getByRole('header', { name: 'このアプリについて' })).toBeTruthy();
+    expect(screen.queryByText('答えが出るまでの時間')).toBeNull();
+    const privacy = screen.getByTestId('about-privacy');
+    expect(privacy.props.accessibilityRole).toBe('link');
+    expect(within(privacy).getByText('プライバシーポリシー')).toBeTruthy();
+    await fireEvent.press(privacy);
+    expect(open).toHaveBeenLastCalledWith(PRIVACY_URL);
+    const support = screen.getByTestId('about-support');
+    expect(within(support).getByText('お問い合わせ')).toBeTruthy();
+    await fireEvent.press(support);
+    expect(open).toHaveBeenLastCalledWith(SUPPORT_URL);
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(PRIVACY_URL).toBe('https://github.com/vtakaj/kotonoha/blob/main/docs/privacy-policy.ja.md');
+    expect(SUPPORT_URL).toBe('https://github.com/vtakaj/kotonoha/blob/main/docs/support.ja.md');
+    const back = screen.getByTestId('about-back');
+    expect(back.props.accessibilityLabel).toBe('戻る');
+    await fireEvent.press(back);
+    expect(screen.getByRole('header', { name: '設定' })).toBeTruthy();
+    expect(screen.queryByTestId('license-list')).toBeNull();
+    open.mockRestore();
+  });
+
+  test('the licenses list the packages; one pressed shows its text, pressed again hides it', async () => {
+    await openAbout();
+    expect(screen.getByText('ライセンス')).toBeTruthy();
+    expect(screen.getByTestId('license-list').props.data).toHaveLength(licenses.packages.length);
+    const first = licenses.packages[0];
+    const key = `${first.name}@${first.version}`;
+    const item = screen.getByTestId(`license-${key}`);
+    expect(within(item).getByText(`${first.name} ${first.version}`)).toBeTruthy();
+    expect(within(item).getByText(first.license ?? 'ライセンスの記載なし')).toBeTruthy();
+    expect(item.props.accessibilityState).toMatchObject({ expanded: false });
+    expect(screen.queryByTestId('license-text')).toBeNull();
+    await fireEvent.press(item);
+    const text = screen.getByTestId('license-text');
+    expect(text.props.children).toBe(first.text === null ? 'このパッケージには、ライセンスのファイルがありません。' : licenses.texts[first.text]);
+    expect(screen.getByTestId(`license-${key}`).props.accessibilityState).toMatchObject({ expanded: true });
+    await fireEvent.press(screen.getByTestId(`license-${key}`));
+    expect(screen.queryByTestId('license-text')).toBeNull();
+  });
 });
 
 test('back from the settings', async () => {

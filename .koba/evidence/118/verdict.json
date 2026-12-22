@@ -1,0 +1,11 @@
+{
+  "spec": "118",
+  "verdict": "pass",
+  "head": "a527993f6f3a690d31814c4d6010858917d9785a",
+  "at": "2026-12-22T11:03:14Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, \"the licenses list the packages; one pressed shows its text, pressed again hides it\": add a case that expands a package with `text: null` and checks the text 「このパッケージには、ライセンスのファイルがありません。」.",
+    "`.koba/evidence/118/run.md`: the committed file describes the earlier stopped run (type error, AC-1, AC-5 and AC-6 unchecked) and contradicts the final `result.json`. It should be replaced with the summary of the passing run.",
+    "Spec 118, AC-2: the wording says `.koba/setup.sh` installed `node_modules` \"by `npm ci`\", but `.koba/setup.sh` may instead clone them from the main folder with `cp -cR`. The criterion should name both ways."
+  ]
+}
