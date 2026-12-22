@@ -1,0 +1,43 @@
+diff --git a/src/dailyNotice.test.ts b/src/dailyNotice.test.ts
+index 1c39560..b7e4a3c 100644
+--- a/src/dailyNotice.test.ts
++++ b/src/dailyNotice.test.ts
+@@ -21,6 +21,9 @@ const os = Platform.OS;
+ 
+ beforeEach(() => {
+   jest.clearAllMocks();
++  // A test may give these its own implementation; each test starts again from the defaults.
++  mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => undefined);
++  mocked.scheduleNotificationAsync.mockImplementation(async () => 'id');
+   mocked.getPermissionsAsync.mockResolvedValue(granted(true));
+   mocked.requestPermissionsAsync.mockResolvedValue(granted(true));
+ });
+@@ -98,8 +101,6 @@ describe('scheduleNotices', () => {
+     await Promise.all([first, second]);
+     expect(scheduled).toEqual(['Second']);
+     expect(mocked.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(2);
+-    mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => undefined);
+-    mocked.scheduleNotificationAsync.mockImplementation(async () => 'id');
+   });
+ 
+   test('a failure is swallowed and the next replacement still runs', async () => {
+diff --git a/src/practiceSelection.test.ts b/src/practiceSelection.test.ts
+index 98c4b80..bc4793c 100644
+--- a/src/practiceSelection.test.ts
++++ b/src/practiceSelection.test.ts
+@@ -1,6 +1,6 @@
+ import { intervalDays, isDue } from './leafState';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, TODAY_DUE_MAX, TODAY_NEW_MAX, todayAmount } from './practiceSelection';
++import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, todayAmount } from './practiceSelection';
+ import { SCENES } from './scenes';
+ import type { Attempt, AttemptResult, Phrase } from './storage/types';
+ 
+@@ -506,7 +506,6 @@ describe("today's amount (R-33)", () => {
+   };
+ 
+   test('at most 20 phrases due and at most 5 new, in the order of 練習する: the new first, then the due', () => {
+-    expect([TODAY_DUE_MAX, TODAY_NEW_MAX]).toEqual([20, 5]);
+     const { phrases, attempts } = missedAndNew(23, 7);
+     const amount = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
+     expect(ids(amount.phrases)).toEqual([...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`), ...Array.from({ length: 20 }, (_, i) => `m${pad(i)}`)]);
