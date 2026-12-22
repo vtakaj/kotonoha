@@ -52,7 +52,7 @@ test('one shape, two colours', async () => {
     await render(<Leaf state={state} />);
     expect(screen.getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
     expect(body().props.fill).toBe(COLOUR[state]);
-    // The outline keeps a pale leaf visible on the light ground (spec 030).
+    // The outline keeps the leaf visible on the light ground (spec 030).
     expect(body().props.stroke).toBe(palette.text);
     expect(body().props.strokeWidth).toBe(2.4);
     const { els } = face();
