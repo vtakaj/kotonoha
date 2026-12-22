@@ -77,6 +77,31 @@ describe('scheduleNotices', () => {
     expect(mocked.requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
+  test('two replacements that overlap run one after the other: only the second plan stays scheduled', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 6, 1, 6) });
+    const scheduled: string[] = [];
+    mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => {
+      scheduled.length = 0;
+    });
+    // The first plan is slow: its permission check is held until the second has been asked for.
+    let release!: () => void;
+    mocked.getPermissionsAsync.mockImplementationOnce(() => new Promise((r) => (release = () => r(granted(true)))));
+    mocked.scheduleNotificationAsync.mockImplementation(async (req) => {
+      scheduled.push(req.content.body as string);
+      return 'id';
+    });
+    const first = scheduleNotices([{ at: new Date(2026, 6, 1, 8), chunkId: 'a', body: 'First' }]);
+    const second = scheduleNotices([{ at: new Date(2026, 6, 1, 9), chunkId: 'b', body: 'Second' }]);
+    await Promise.resolve();
+    await Promise.resolve();
+    release();
+    await Promise.all([first, second]);
+    expect(scheduled).toEqual(['Second']);
+    expect(mocked.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(2);
+    mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => undefined);
+    mocked.scheduleNotificationAsync.mockImplementation(async () => 'id');
+  });
+
   test('a failure is swallowed and the next replacement still runs', async () => {
     mocked.cancelAllScheduledNotificationsAsync.mockRejectedValueOnce(new Error('native'));
     await expect(scheduleNotices([])).resolves.toBeUndefined();

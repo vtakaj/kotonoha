@@ -7608,6 +7608,77 @@ describe('the daily notification (R-35, #294)', () => {
     spy.mockRestore();
   });
 
+  test('the schedule is replaced at a new day: at midnight the plan counts from the new day', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    setNow(new Date(2026, 6, 1, 23, 59));
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await settle();
+    // Today's 8:00 is past: the next 6 days.
+    expect(scheduledTimes()).toEqual([2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+    await act(async () => {
+      jest.advanceTimersByTime(61 * 1000);
+    });
+    await settle();
+    // The 2nd, now today at 0:01, is still ahead at 8:00, and the 8th has come into the week.
+    expect(scheduledTimes()).toEqual([2, 3, 4, 5, 6, 7, 8].map((d) => at(d, 8)));
+    spy.mockRestore();
+  });
+
+  test('the schedule is replaced when a phrase set is turned off and on: with no chunk on the device nothing is scheduled', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await settle();
+    expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+    await openSets();
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+    await settle();
+    expect(screen.getByTestId('set-switch-chunks-1').props.accessibilityState?.checked).toBe(false);
+    expect(mockNotices.scheduled).toEqual([]);
+    await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+    await settle();
+    expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+    spy.mockRestore();
+  });
+
+  test('a tapped notification closes the contents of a set and the フレーズ集, then starts the practice; home is where it ends', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(EARLY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    // From the contents of a set (the フレーズ集 is under it).
+    await openSet('chunks-1');
+    await act(async () => mockTap(feelLike().id));
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
+    expect(screen.queryByTestId('set-contents')).toBeNull();
+    await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
+    await settle();
+    expect(screen.queryByTestId('set-contents')).toBeNull();
+    expect(screen.queryByTestId('set-open-chunks-1')).toBeNull();
+    expect(screen.getByTestId('today-card')).toBeTruthy();
+
+    // From the list of the フレーズ集 itself.
+    await openSets();
+    await screen.findByTestId('set-open-chunks-1');
+    await act(async () => mockTap(feelLike().id));
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
+    await settle();
+    expect(screen.queryByTestId('set-open-chunks-1')).toBeNull();
+    expect(screen.getByTestId('today-card')).toBeTruthy();
+    spy.mockRestore();
+  });
+
   test('a tapped notification starts practice of its chunk, as the ▶ of the card does', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();

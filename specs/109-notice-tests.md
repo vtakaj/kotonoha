@@ -1,7 +1,7 @@
 ---
 id: 109
 title: Tests only: the notification schedule follows a new day and the sets, a tap closes フレーズ集, and replacements run one at a time
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/109-notice-tests.md
 irreversible: []
 issues: [446]
