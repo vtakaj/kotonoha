@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-22T03:16:05.954Z",
-  "duration_ms": 19277,
+  "started_at": "2026-12-22T03:17:58.715Z",
+  "duration_ms": 17579,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/111-test-cleanup",
-  "head": "2c2eda6a5c1b979c8545ca2eab458f1bcdac0a49",
+  "head": "e84e0862fdd4ddf8bbdd2ac2d2a848d1f1a4bef1",
   "uncommitted": [],
   "changed_files": [
     "src/dailyNotice.test.ts",
