@@ -2,12 +2,12 @@
 // so the SQL below is the SQL that ships.
 export interface Database {
   execAsync(sql: string): Promise<void>;
-  runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
+  runAsync(sql: string, params: (string | number | null)[]): Promise<unknown>;
   getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
 }
 
 export const DATABASE_NAME = 'kotonoha.db';
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 const SCHEMA_V1 = `
 CREATE TABLE phrases (
@@ -81,6 +81,13 @@ const SCHEMA_V10 = `
 PRAGMA user_version = 10;
 `;
 
+// Version 11: how long each card was shown before its mark, in milliseconds (R-31). Attempts saved before hold NULL: no time.
+// SQLite has no ADD COLUMN IF NOT EXISTS: the column is added only when it is not there, so the step can run again.
+const SCHEMA_V11 = (addColumn: boolean) => `
+${addColumn ? 'ALTER TABLE attempts ADD COLUMN durationMs INTEGER;' : ''}
+PRAGMA user_version = 11;
+`;
+
 // `created` is true only when the database was empty (version 0) before the call.
 export async function migrate(db: Database): Promise<{ created: boolean }> {
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
@@ -114,6 +121,10 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
   }
   if (current < 10) {
     await db.execAsync(SCHEMA_V10);
+  }
+  if (current < 11) {
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(attempts)', []);
+    await db.execAsync(SCHEMA_V11(!columns.some((c) => c.name === 'durationMs')));
   }
   return { created: current < 1 };
 }

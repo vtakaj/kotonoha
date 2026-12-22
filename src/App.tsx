@@ -19,6 +19,7 @@ import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
+import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, timedSince, type Study } from './studyTime';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, TAPPABLE } from './theme';
@@ -346,9 +347,9 @@ export default function App() {
     setAdded(true);
   };
 
-  const mark = async (phraseId: string, result: AttemptResult) => {
+  const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
     const g = await getGateway();
-    await g.attempts.add(phraseId, result);
+    await g.attempts.add(phraseId, result, durationMs);
     // The save may finish after practice has ended and the list is already shown.
     void reload();
   };
@@ -1019,6 +1020,7 @@ export default function App() {
           {loaded ? (
             <Dashboard
               figures={figures}
+              week={lastSevenDays(attempts, now)}
               onPatternPractice={showPatterns ? startPatternPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
@@ -1064,6 +1066,7 @@ const dayFill = (tries: number) =>
 // Home (spec 051): how far the learner has come. The panels have no titles; the numbers and their order say what they are.
 function Dashboard({
   figures,
+  week,
   onPatternPractice,
   today: card,
   onToday,
@@ -1075,6 +1078,7 @@ function Dashboard({
   onScene,
 }: {
   figures: Figures;
+  week: Study;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
@@ -1218,7 +1222,41 @@ function Dashboard({
           </ScrollView>
         </View>
       ) : null}
+      <View testID="dash-week" style={[dash.panel, dash.week]}>
+        <Text style={dash.weekTitle}>この7日間</Text>
+        <View style={dash.weekRow}>
+          <View testID="week-time" style={dash.weekItem}>
+            <Text style={dash.weekLabel}>勉強時間</Text>
+            <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
+          </View>
+          <View testID="week-phrases" style={dash.weekItem}>
+            <Text style={dash.weekLabel}>口に出したフレーズ</Text>
+            <View style={dash.numberRow}>
+              <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
+              <Text style={dash.weekUnit}>フレーズ</Text>
+            </View>
+          </View>
+        </View>
+        {week.untimed > 0 ? (
+          <Text testID="week-untimed" style={dash.note}>
+            {UNTIMED_NOTE}
+          </Text>
+        ) : null}
+      </View>
     </ScrollView>
+  );
+}
+
+// R-31: tries saved before the time of a card was recorded have no time; said wherever such a try is counted.
+const UNTIMED_NOTE = '時間を記録する前の練習は、時間に入っていません';
+
+// One row of the study panel of the calendar: a period, its time and its phrases.
+function StudyRow({ id, name, study }: { id: string; name: string; study: Study }) {
+  return (
+    <View testID={id} style={dash.studyRow}>
+      <Text style={dash.studyName}>{name}</Text>
+      <Text style={dash.studyFigures}>{`${studyTimeText(study)}・${study.phrases}フレーズ`}</Text>
+    </View>
   );
 }
 
@@ -1247,6 +1285,13 @@ function Calendar({
   const canOn = index < thisMonth;
   const day = chosen === null ? null : dayOf({ attempts, phrases, date: chosen });
   const dayName = chosen === null ? '' : `${Number(chosen.slice(5, 7))}月${Number(chosen.slice(8, 10))}日`;
+  // R-31: the study of the chosen day, of the month shown and of its year.
+  const studies = [
+    ...(chosen === null ? [] : [{ id: 'study-day', name: dayName, study: studyOfDay(attempts, chosen) }]),
+    { id: 'study-month', name: `${month.month}月`, study: studyOfMonth(attempts, index) },
+    { id: 'study-year', name: `${month.year}年`, study: studyOfYear(attempts, month.year) },
+  ];
+  const since = timedSince(attempts);
   return (
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
@@ -1364,6 +1409,20 @@ function Calendar({
         </View>
       </View>
 
+      <View testID="dash-study" style={[dash.panel, dash.study]}>
+        <Text style={dash.dayTitle}>勉強時間と口に出したフレーズ</Text>
+        {studies.map((s) => (
+          <StudyRow key={s.id} id={s.id} name={s.name} study={s.study} />
+        ))}
+        {studies.some((s) => s.study.untimed > 0) ? (
+          <Text testID="study-untimed" style={dash.note}>
+            {since === null
+              ? `${UNTIMED_NOTE}。時間は、これからの練習から数えます`
+              : `${UNTIMED_NOTE}。時間は${Number(since.slice(5, 7))}月${Number(since.slice(8, 10))}日の練習から数えています`}
+          </Text>
+        ) : null}
+      </View>
+
       {day ? (
         <View testID="day-said" style={[dash.panel, dash.daySaid]}>
           <Text testID="day-title" style={dash.dayTitle}>
@@ -1475,6 +1534,19 @@ const dash = StyleSheet.create({
   dayTarget: { ...type.heavy, fontSize: 16 },
   dayNative: { ...type.soft, fontSize: 13 },
   weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
+  // R-31: the place of the old leaves panel on home, with its padding.
+  week: { paddingVertical: 8, paddingHorizontal: 12, gap: 4 },
+  weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
+  weekRow: { flexDirection: 'row', gap: 12 },
+  weekItem: { flex: 1 },
+  weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+  weekNumber: { ...type.heavy, fontSize: 22, lineHeight: 28 },
+  weekUnit: { ...type.heavy, fontSize: 14 },
+  note: { ...type.soft, fontSize: 12, lineHeight: 16 },
+  study: { gap: 6 },
+  studyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+  studyName: { ...type.soft, fontSize: 14 },
+  studyFigures: { ...type.heavy, fontSize: 16 },
   saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
