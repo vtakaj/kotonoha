@@ -1,0 +1,515 @@
+diff --git a/e2e/attempts.yaml b/e2e/attempts.yaml
+index 305599c..2d0ecb1 100644
+--- a/e2e/attempts.yaml
++++ b/e2e/attempts.yaml
+@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
+ - inputText: 'Hello-en'
+ - hideKeyboard
+ - tapOn: '登録'
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+diff --git a/e2e/edit.yaml b/e2e/edit.yaml
+index 3bd0bb3..8c622d0 100644
+--- a/e2e/edit.yaml
++++ b/e2e/edit.yaml
+@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
+ - hideKeyboard
+ - tapOn: '登録'
+ - assertVisible: '足しました'
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - tapOn: 'Hello-jaの答えを見る'
+ - assertVisible: '.*Hello-en.*'
+ - takeScreenshot: 018-home
+diff --git a/e2e/hint.yaml b/e2e/hint.yaml
+index 9687d71..f58bd57 100644
+--- a/e2e/hint.yaml
++++ b/e2e/hint.yaml
+@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
+ - inputText: "I can't tell how old he is, and I don't think anyone here can tell either."
+ - hideKeyboard
+ - tapOn: '登録'
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+diff --git a/e2e/listen.yaml b/e2e/listen.yaml
+index 93c6700..e80ce63 100644
+--- a/e2e/listen.yaml
++++ b/e2e/listen.yaml
+@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
+ - hideKeyboard
+ - tapOn: '登録'
+ - assertVisible: '足しました'
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - tapOn: 'Hello-jaの答えを見る'
+ - assertVisible: '.*Hello-en.*'
+ - tapOn: '戻る'
+diff --git a/e2e/practice.yaml b/e2e/practice.yaml
+index d60cc0d..e4163cd 100644
+--- a/e2e/practice.yaml
++++ b/e2e/practice.yaml
+@@ -20,7 +20,7 @@ appId: com.vtakaj.kotonoha
+ - inputText: 'Hello-en'
+ - hideKeyboard
+ - tapOn: '登録'
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+ - tapOn: '[0-9]+問.*練習する'
+diff --git a/e2e/register.yaml b/e2e/register.yaml
+index 4de4663..69b9ad2 100644
+--- a/e2e/register.yaml
++++ b/e2e/register.yaml
+@@ -25,7 +25,7 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '登録'
+ - assertVisible: '足しました'
+ - takeScreenshot: 009-register
+-- tapOn: '閉じる'
++- tapOn: '戻る'
+ - assertVisible: '.*Hello-ja.*'
+ - tapOn: 'Hello-jaの答えを見る'
+ - assertVisible: '.*Hello-en.*'
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 7703e41..791eeb8 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -315,7 +315,7 @@ async function addPhrase(native: string, target: string) {
+   await fireEvent.press(screen.getByTestId('set-add-phrase'));
+   await register(native, target);
+   await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+ }
+ 
+ // Texts and testIDs of the whole tree, in tree order.
+@@ -464,7 +464,8 @@ test('the registration screen', async () => {
+   expect(screen.getByTestId('native-input')).toBeTruthy();
+   expect(screen.getByTestId('target-input')).toBeTruthy();
+   expect(screen.getByText('登録')).toBeTruthy();
+-  expect(screen.getByText('閉じる')).toBeTruthy();
++  expect(screen.queryByText('閉じる')).toBeNull();
++  expect(screen.getByTestId('back-button')).toBeTruthy();
+   const order = treeOrder();
+   expect(order.indexOf('母国語')).toBeLessThan(order.indexOf('#native-input'));
+   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
+@@ -495,7 +496,7 @@ test('a phrase is registered and the screen stays open', async () => {
+   expect(screen.queryByText('足しました')).toBeNull();
+   await fireEvent.changeText(screen.getByTestId('native-input'), '未登録の文');
+   await fireEvent.changeText(screen.getByTestId('target-input'), 'not registered');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await screen.findByText('Thank you');
+   expect(screen.getByText('ありがとう')).toBeTruthy();
+   expect(screen.getByText('Good morning')).toBeTruthy();
+@@ -526,7 +527,7 @@ test('several phrases in a row', async () => {
+   await fireEvent.changeText(screen.getByTestId('target-input'), 'Thank you');
+   await fireEvent.press(screen.getByText('登録'));
+   await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await screen.findByText('Thank you');
+   expect(screen.getByText('Good morning')).toBeTruthy();
+   const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+@@ -546,7 +547,7 @@ test('nothing is registered when a field is empty', async () => {
+   await register('', 'Good morning');
+   expect(screen.getByText('両方の欄を入力してください')).toBeTruthy();
+   expect(screen.queryByText('足しました')).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+   expect(screen.queryByTestId('phrase-native')).toBeNull();
+   await goHome();
+@@ -561,7 +562,7 @@ test('the registration screen starts clean', async () => {
+   await register('', '');
+   await screen.findByText('両方の欄を入力してください');
+   await fireEvent.changeText(screen.getByTestId('native-input'), 'draft');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await goHome();
+   expect(screen.getByText('Hitokotome')).toBeTruthy();
+   await openMine();
+@@ -572,7 +573,7 @@ test('the registration screen starts clean', async () => {
+   expect(screen.queryByText('足しました')).toBeNull();
+   await register('おはよう', 'Good morning');
+   await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await fireEvent.press(screen.getByTestId('set-add-phrase'));
+   expect(screen.queryByText('足しました')).toBeNull();
+ });
+@@ -597,7 +598,7 @@ test('a registered phrase is listed with both sentences and the fields are empti
+   await screen.findByText('足しました');
+   expect(screen.getByTestId('native-input').props.value).toBe('');
+   expect(screen.getByTestId('target-input').props.value).toBe('');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(await screen.findByText('Good morning')).toBeTruthy();
+   expect(screen.getByText('おはよう')).toBeTruthy();
+   expect(screen.queryByText('最初の1枚から。')).toBeNull();
+@@ -893,7 +894,7 @@ test('the registration screen offers pasting', async () => {
+   const order = treeOrder();
+   expect(order.indexOf('登録')).toBeGreaterThanOrEqual(0);
+   expect(order.indexOf('登録')).toBeLessThan(order.indexOf('まとめて足す'));
+-  expect(order.indexOf('まとめて足す')).toBeLessThan(order.indexOf('閉じる'));
++  expect(order.indexOf('閉じる')).toBe(-1);
+ });
+ 
+ test('the paste screen', async () => {
+@@ -907,7 +908,7 @@ test('the paste screen', async () => {
+   const style = styleOf(input);
+   expect(Number(style.maxHeight ?? style.height)).toBeLessThanOrEqual(160);
+   expectButton('読み取る', 'primary');
+-  expect(screen.getByText('閉じる')).toBeTruthy();
++  expect(screen.queryByText('閉じる')).toBeNull();
+   const order = treeOrder();
+   expect(order.indexOf('日本語と英語を貼り付ける')).toBeLessThan(order.indexOf('#paste-input'));
+   expect(order.indexOf('#paste-input')).toBeLessThan(order.indexOf('読み取る'));
+@@ -1025,9 +1026,9 @@ test('a failed save of the batch saves nothing', async () => {
+   await previewOf(THREE);
+   await fireEvent.press(screen.getByText('3組を登録'));
+   await screen.findByText('登録できませんでした');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+   expect(screen.queryByTestId('phrase-native')).toBeNull();
+ });
+@@ -1065,18 +1066,18 @@ test('back to the text, and closing', async () => {
+   await fireEvent.press(screen.getByText('貼り直す'));
+   expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
+   expect(screen.queryByText(/読み取りました/)).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+   expect(screen.queryByTestId('phrase-native')).toBeNull();
+   await openPaste();
+   expect(screen.getByTestId('paste-input').props.value).toBe('');
+   expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
+   await readText(THREE);
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+   expect(screen.queryByTestId('phrase-native')).toBeNull();
+   expect(mockAddManyCalls).toBe(0);
+@@ -1169,7 +1170,9 @@ test('the registration screen has the new look', async () => {
+     expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+     expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+   }
+-  expect(styleOf(screen.getByRole('button', { name: '閉じる' })).marginTop).toBe(40);
++  expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
++  // The gap keeps まとめて足す off the middle of the screen, where Maestro's hideKeyboard taps.
++  expect(styleOf(screen.getByRole('button', { name: 'まとめて足す' })).marginTop).toBe(60);
+ });
+ 
+ test('the paste screen has the new look', async () => {
+@@ -1216,15 +1219,15 @@ test('buttons of the top, registration and paste screens', async () => {
+   await fireEvent.press(screen.getByTestId('set-add-phrase'));
+   expectButton('登録', 'primary');
+   expectButton('まとめて足す', 'secondary');
+-  expectButton('閉じる', 'outline');
++  expect(screen.queryByText('閉じる')).toBeNull();
+ 
+   await fireEvent.press(screen.getByText('まとめて足す'));
+   expectButton('読み取る', 'primary');
+-  expectButton('閉じる', 'outline');
++  expect(screen.queryByText('閉じる')).toBeNull();
+   await readText(THREE);
+   expectButton('3組を登録', 'primary');
+   expectButton('貼り直す', 'secondary');
+-  expectButton('閉じる', 'outline');
++  expect(screen.queryByText('閉じる')).toBeNull();
+   for (const button of screen.getAllByRole('button', { name: '外す' })) {
+     const style = styleOf(button);
+     expect(style.backgroundColor).toBe(palette.card);
+@@ -1263,7 +1266,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('学習中の言語', 'textSoft', 'body');
+   expectText('登録', 'text', 'heavy');
+   expectText('まとめて足す', 'text', 'heavy');
+-  expectText('閉じる', 'textSoft', 'body');
++  expect(screen.queryByText('閉じる')).toBeNull();
+   await register('', '');
+   await screen.findByText('両方の欄を入力してください');
+   expectEveryTextThemed();
+@@ -1300,7 +1303,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText("I didn't catch that.", 'textSoft', 'body');
+   expectText('3組を登録', 'text', 'heavy');
+   expectText('貼り直す', 'text', 'heavy');
+-  expectText('閉じる', 'textSoft', 'body');
++  expect(screen.queryByText('閉じる')).toBeNull();
+   for (const label of screen.getAllByRole('button', { name: '外す' })) {
+     expect(styleOf(within(label).getByText('外す')).color).toBe(palette.textSoft);
+   }
+@@ -1330,10 +1333,10 @@ test('the status bar is dark', async () => {
+   expect(bar()).toBe('dark');
+   await readText(THREE);
+   expect(bar()).toBe('dark');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+   expect(bar()).toBe('dark');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await addPhraseAndPractice();
+   expect(bar()).toBe('dark');
+ });
+@@ -1365,12 +1368,12 @@ test('closing まとめて足す shows フレーズを足す as it was left', as
+   await fireEvent.changeText(screen.getByTestId('native-input'), '書きかけ');
+   await fireEvent.changeText(screen.getByTestId('target-input'), 'Half done');
+   await fireEvent.press(screen.getByText('まとめて足す'));
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+   expect(screen.getByTestId('native-input').props.value).toBe('書きかけ');
+   expect(screen.getByTestId('target-input').props.value).toBe('Half done');
+   expect(screen.queryByTestId('paste-input')).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByTestId('set-contents')).toBeTruthy();
+   expect(mockAddManyCalls).toBe(0);
+   expect(screen.queryByText('書きかけ')).toBeNull();
+@@ -1406,8 +1409,8 @@ test('the fields', async () => {
+   check('target-input');
+   await fireEvent.press(screen.getByText('まとめて足す'));
+   check('paste-input');
+-  await fireEvent.press(screen.getByText('閉じる'));
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await fireEvent.press(screen.getByRole('button', { name: '直す' }));
+   check('edit-native-input');
+   check('edit-target-input');
+@@ -1610,9 +1613,9 @@ test('直す opens the phrase', async () => {
+   expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#edit-target-input'));
+   expectButton('保存', 'primary');
+   expectButton('このフレーズを消す', 'outline');
+-  expectButton('閉じる', 'outline');
++  expect(screen.queryByText('閉じる')).toBeNull();
++  expect(styleOf(screen.getByRole('button', { name: 'このフレーズを消す' })).marginTop).toBe(60);
+   expect(order.indexOf('保存')).toBeLessThan(order.indexOf('このフレーズを消す'));
+-  expect(order.indexOf('このフレーズを消す')).toBeLessThan(order.indexOf('閉じる'));
+   expect(screen.queryByTestId('phrase-card')).toBeNull();
+   expect(screen.queryByText('練習する')).toBeNull();
+ });
+@@ -1668,7 +1671,7 @@ test('closing saves nothing', async () => {
+   await fireEvent.press(fixButtonOf(0));
+   await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+   await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'draft');
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByText('おはよう')).toBeTruthy();
+   expect(screen.getByText('Good morning')).toBeTruthy();
+   expect(screen.queryByText('書きかけ')).toBeNull();
+@@ -1697,7 +1700,7 @@ test('removing asks first', async () => {
+   await fireEvent.press(screen.getByText('消さない'));
+   expect(screen.getByText('保存')).toBeTruthy();
+   expect(screen.getByText('このフレーズを消す')).toBeTruthy();
+-  expect(screen.getByText('閉じる')).toBeTruthy();
++  expect(screen.queryByText('閉じる')).toBeNull();
+   expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+   expect(screen.queryByText('練習の記録も消えます。元に戻せません。')).toBeNull();
+   expect(screen.queryByText('消さない')).toBeNull();
+@@ -1750,7 +1753,7 @@ test('a failed removal', async () => {
+   expect(await screen.findByText('消せませんでした')).toBeTruthy();
+   expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+   await fireEvent.press(screen.getByText('消さない'));
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.getByText('おはよう')).toBeTruthy();
+   expect(screen.getByText('Good morning')).toBeTruthy();
+   expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
+@@ -1804,7 +1807,7 @@ test('the look of フレーズを直す', async () => {
+   expectText('学習中の言語', 'textSoft', 'body');
+   expectText('保存', 'text', 'heavy');
+   expectText('このフレーズを消す', 'textSoft', 'body');
+-  expectText('閉じる', 'textSoft', 'body');
++  expect(screen.queryByText('閉じる')).toBeNull();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   checkScreen();
+   expectText('このフレーズを消しますか？', 'text', 'body');
+@@ -2160,12 +2163,12 @@ test('the gear opens the settings', async () => {
+   await fireEvent.press(screen.getByText('読み取る'));
+   expect(screen.getByText('1組を登録')).toBeTruthy();
+   expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await fireEvent.press(screen.getByLabelText('直す'));
+   expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   await goHome();
+   expect(screen.getByTestId('settings-button')).toBeTruthy();
+ 
+@@ -3192,7 +3195,7 @@ describe('the phrase sets screen', () => {
+     expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+     await register('駅はどこですか', 'Where is the station?');
+     await screen.findByText('足しました');
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     expect(screen.getByTestId('set-contents')).toBeTruthy();
+     expect(contentsNatives()).toEqual(['駅はどこですか', 'ありがとう', 'おはよう']);
+ 
+@@ -3692,7 +3695,7 @@ describe('the phrase sets screen', () => {
+     expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+     await register('駅はどこですか', 'Where is the station?');
+     await screen.findByText('足しました');
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     expect(screen.getByTestId('set-contents')).toBeTruthy();
+     expect(contentsNatives()).toEqual(['駅はどこですか']);
+ 
+@@ -3984,15 +3987,15 @@ test('no screen shows kotonoha', async () => {
+   noOldName();
+   await readText('こんにちは\nHello');
+   noOldName();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   noOldName();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   // Editing.
+   await screen.findByText('Good morning');
+   await fireEvent.press(fixButtonOf(0));
+   expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+   noOldName();
+-  await fireEvent.press(screen.getByText('閉じる'));
++  await fireEvent.press(screen.getByTestId('back-button'));
+   // Practice.
+   await goHome();
+   jest.useFakeTimers();
+@@ -6858,7 +6861,7 @@ describe('one flat look on every screen', () => {
+     await fireEvent.press(screen.getByTestId('set-add-phrase'));
+     await register('ひとつ', 'one');
+     await screen.findByText('足しました');
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('phrase-card');
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+ 
+@@ -8187,8 +8190,8 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     expect(screen.getByTestId('edit-native-input').props.value).toBe('');
+     expect(screen.getByTestId('edit-target-input').props.value).toBe('Let’s circle back on this.');
+     expect(screen.queryByTestId('share-message')).toBeNull();
+-    // 閉じる keeps it as it was saved, in 自分のフレーズ.
+-    await fireEvent.press(screen.getByText('閉じる'));
++    // Back keeps it as it was saved, in 自分のフレーズ.
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+     await openMine();
+     expect(screen.getByText('Let’s circle back on this.')).toBeTruthy();
+@@ -8247,7 +8250,7 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     await screen.findByTestId('dashboard');
+     await mockShare('Good morning');
+     await screen.findByRole('header', { name: '意味を足す' });
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+     // The same English with other spaces is the same.
+     await mockShare(' Good \n morning ');
+@@ -8342,11 +8345,11 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     await settle();
+     expect(screen.getByTestId('native-input').props.value).toBe('おはよう');
+     expect(mockAddedIds).toHaveLength(0);
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByRole('header', { name: '意味を足す' });
+     expect(mockAddedIds).toHaveLength(1);
+-    // From the contents of a set, the share goes home, and 閉じる comes back to it.
+-    await fireEvent.press(screen.getByText('閉じる'));
++    // From the contents of a set, the share goes home, and back comes back to it.
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+   });
+ 
+@@ -8356,7 +8359,7 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     await openSettings();
+     await mockShare('Hold on a second.');
+     await screen.findByRole('header', { name: '意味を足す' });
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+   });
+ 
+@@ -8401,7 +8404,7 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     await screen.findByTestId('dashboard');
+     await mockShare('Hold on a second.');
+     await screen.findByRole('header', { name: '意味を足す' });
+-    await fireEvent.press(screen.getByText('閉じる'));
++    await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+     // Only おはよう counts: one question in the round and in today's amount.
+     expectButton('1問 練習する', 'primary');
+diff --git a/src/App.tsx b/src/App.tsx
+index 5fd71ad..026eb30 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -843,7 +843,7 @@ export default function App() {
+               <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
+               {editEmpty ? <Text style={type.soft}>{addingMeaning ? '学習中の言語を入力してください' : '両方の欄を入力してください'}</Text> : null}
+               {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+-              {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
++              {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps. */}
+               <Button
+                 kind="outline"
+                 label="このフレーズを消す"
+@@ -853,7 +853,6 @@ export default function App() {
+                 }}
+                 style={styles.pasteApart}
+               />
+-              <Button kind="outline" label="閉じる" onPress={() => setEditing(null)} style={styles.closeApart} />
+             </>
+           )}
+         </ScrollView>
+@@ -892,7 +891,6 @@ export default function App() {
+             <Text style={type.soft}>登録する組がありません</Text>
+           )}
+           <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
+-          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
+         </View>
+         <StatusBar style="dark" />
+       </View>
+@@ -923,7 +921,6 @@ export default function App() {
+               {countLines}
+             </>
+           ) : null}
+-          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
+         </ScrollView>
+         <StatusBar style="dark" />
+       </View>
+@@ -960,10 +957,8 @@ export default function App() {
+           <Button kind="primary" label="登録" onPress={() => void register()} />
+           {error ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
+           {added ? <Text style={type.soft}>足しました</Text> : null}
+-          {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
++          {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
+           <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
+-          {/* The gap keeps 閉じる off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
+-          <Button kind="outline" label="閉じる" onPress={() => setRegistering(false)} style={styles.closeApart} />
+         </ScrollView>
+         <StatusBar style="dark" />
+       </View>
+@@ -1684,7 +1679,6 @@ const styles = StyleSheet.create({
+     backgroundColor: palette.card,
+   },
+   pasteInput: { height: 140, textAlignVertical: 'top' },
+-  closeApart: { marginTop: 40 },
+   pasteApart: { marginTop: 60 },
+   footer: { gap: 12, paddingBottom: 24 },
+   list: { flex: 1 },
