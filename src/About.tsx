@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
+import { licenseText } from './licenseText';
 import licenses from './licenses.json';
 import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
@@ -56,7 +57,7 @@ export default function About({ onBack }: { onBack: () => void }) {
               </Pressable>
               {shown ? (
                 <Text testID="license-text" selectable style={styles.text}>
-                  {item.text === null ? 'このパッケージには、ライセンスのファイルがありません。' : licenses.texts[item.text]}
+                  {licenseText(item.text, licenses.texts)}
                 </Text>
               ) : null}
             </View>
