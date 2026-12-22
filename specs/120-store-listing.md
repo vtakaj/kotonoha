@@ -1,7 +1,7 @@
 ---
 id: 120
 title: "Documents only: a draft of the store listing text"
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/120-store-listing.md
 irreversible: []
 issues: [481]
