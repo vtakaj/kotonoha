@@ -702,9 +702,9 @@ test('what was missed comes first next time', async () => {
     await fireEvent.press(await screen.findByText('次へ'));
   }
   await fireEvent.press(await screen.findByText('ホームに戻る'));
-  await screen.findByText('練習する');
+  await screen.findByText('もう少し練習する');
   setClock(3);
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('もう少し練習する'));
   await reveal();
   expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('おはよう')).toBeNull();
@@ -746,7 +746,7 @@ test('the list shows the new count after practice', async () => {
   await fireEvent.press(screen.getByText('言えた'));
   expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
   await fireEvent.press(screen.getByText('ホームに戻る'));
-  expect(await screen.findByText('練習する')).toBeTruthy();
+  expect(await screen.findByText('もう少し練習する')).toBeTruthy();
   await openMine();
   expect((await screen.findByTestId('said-count')).props.children).toBe('1回');
 });
@@ -758,7 +758,7 @@ test('a phrase that could not be said has no count of 言えた', async () => {
   await fireEvent.press(await screen.findByText('次へ'));
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
-  await screen.findByText('練習する');
+  await screen.findByText('もう少し練習する');
   await openMine();
   expect(await screen.findByText('Good morning')).toBeTruthy();
   expect(screen.queryByTestId('said-count')).toBeNull();
@@ -1919,7 +1919,7 @@ describe('the system back on Android', () => {
     }
     expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(await pressBack()).toBe(true);
-    expect(await screen.findByText('練習する')).toBeTruthy();
+    expect(await screen.findByText('もう少し練習する')).toBeTruthy();
     expect(screen.queryByText('練習したフレーズ')).toBeNull();
     expectHome();
   });
@@ -4358,7 +4358,7 @@ test("home opens with today's first words", async () => {
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = (dashboard.children[0] as Instance).children as Instance[];
   const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
-  expect(indexOf('today-card')).toBe(0);
+  expect(indexOf('today-card')).toBe(1);
   const order = treeOrder();
   expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#home-bottom'));
   spy.mockRestore();
@@ -4588,7 +4588,7 @@ test("the row sits under today's card", async () => {
   expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#home-bottom'));
   const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
   const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
-  expect(contents2.indexOf('last-said')).toBe(0);
+  expect(contents2.indexOf('last-said')).toBe(1);
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -7830,6 +7830,160 @@ describe('study time (R-31)', () => {
     await openCalendar();
     expect(screen.getByTestId('study-untimed').props.children).toBe(`${NOTE}。時間は、これからの練習から数えます`);
     expect(textsIn('dash-study').slice(1, 3)).toEqual(['7月1日', '記録なし・1フレーズ']);
+    spy.mockRestore();
+  });
+});
+
+// ---- R-33: today's amount on home and at the end of practice ----
+
+describe("today's amount (R-33)", () => {
+  const pid = (i: number) => `p${String(i).padStart(2, '0')}`;
+  const amountText = () => screen.getByTestId('today-amount').props.children as string;
+  // `missed` phrases missed yesterday (30 June), in the order of their ids, then `fresh` phrases never tried.
+  async function seed(db: TestDb, missed: number, fresh: number) {
+    for (let i = 1; i <= missed + fresh; i++) await addPhraseRow(db, pid(i));
+    for (let i = 1; i <= missed; i++) await addAttemptRow(db, pid(i), 'ng', new Date(2026, 5, 30, 9, i).toISOString());
+  }
+  async function openAt(now: Date, prepare: (db: TestDb) => Promise<void>) {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await prepare(db);
+    setNow(now);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    return { db, spy };
+  }
+  async function sayAll(count: number) {
+    for (let i = 0; i < count; i++) {
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    await screen.findByText('ホームに戻る');
+  }
+
+  test('home says how many of today\'s amount are left in one line at the top, apart from この7日間: 3 due and 5 of 6 new, one tried today', async () => {
+    const { spy } = await openAt(WEDNESDAY, async (db) => {
+      await seed(db, 3, 6);
+      // p01 was tried this morning: it is done, 言えた or not.
+      await addAttemptRow(db, 'p01', 'ng', localIso(7, 1, 9));
+    });
+    expect(amountText()).toBe('今日の分 あと7問');
+    expect(screen.queryByText('今日の分は終わり')).toBeNull();
+    // The first thing on home, a line of its own: not in the panel of the 7 days.
+    expect(dashboardChildren()[0]).toBe('today-amount');
+    expect(dashboardChildren().slice(-1)).toEqual(['dash-week']);
+    expect(within(screen.getByTestId('dash-week')).queryByTestId('today-amount')).toBeNull();
+    const order = treeOrder();
+    expect(order.indexOf('#today-amount')).toBeLessThan(order.indexOf('#dash-week'));
+    expect(order.indexOf('#today-amount')).toBeLessThan(order.indexOf('#home-bottom'));
+    // Only shown: flat text, no role, no face, in the theme.
+    const line = screen.getByTestId('today-amount');
+    expect(line.props.accessibilityRole).toBeUndefined();
+    expect(styleOf(line)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 15 });
+    expect(styleOf(line).backgroundColor).toBeUndefined();
+    expectEveryTextThemed();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    // The button keeps its count of the round and its label.
+    expectButton('9問 練習する', 'primary');
+    spy.mockRestore();
+  });
+
+  test('練習する gives what is left of the amount first; when a round leaves some, home counts them and the end says nothing; the next round finishes it', async () => {
+    const { spy } = await openAt(WEDNESDAY, (db) => seed(db, 12, 0));
+    expect(amountText()).toBe('今日の分 あと12問');
+    await fireEvent.press(screen.getByText('練習する'));
+    await sayAll(10);
+    expect(screen.queryByTestId('end-today')).toBeNull();
+    await fireEvent.press(screen.getByText('ホームに戻る'));
+    await screen.findByTestId('dashboard');
+    // The amount does not grow with the tries of today: 12, 10 of them done.
+    expect(amountText()).toBe('今日の分 あと2問');
+    await fireEvent.press(screen.getByText('練習する'));
+    await reveal();
+    expect(screen.getByText('n-p11')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    await reveal();
+    expect(screen.getByText('n-p12')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    // The rest of the round is filled as before (spec 083).
+    await sayAll(8);
+    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
+    const order = treeOrder();
+    expect(order.indexOf('#end-counts')).toBeLessThan(order.indexOf('#end-today'));
+    expect(order.indexOf('#end-today')).toBeLessThan(order.indexOf('#end-practised'));
+    expectEveryTextThemed();
+    await fireEvent.press(screen.getByText('ホームに戻る'));
+    await screen.findByTestId('dashboard');
+    expect(textsIn('today-amount')).toEqual(['今日の分は終わり']);
+    expectButton('10問 もう少し練習する', 'primary');
+    spy.mockRestore();
+  });
+
+  test('when the amount is done, home says only 今日の分は終わり, and もう少し練習する practises as 練習する did', async () => {
+    const { spy } = await openAt(WEDNESDAY, async (db) => {
+      await seed(db, 0, 2);
+      await addAttemptRow(db, 'p01', 'ok', localIso(7, 1, 9));
+      await addAttemptRow(db, 'p02', 'ng', localIso(7, 1, 10));
+    });
+    expect(textsIn('today-amount')).toEqual(['今日の分は終わり']);
+    expect(screen.queryByText(/あと/)).toBeNull();
+    expect(screen.queryByText('練習する')).toBeNull();
+    expectButton('2問 もう少し練習する', 'primary');
+    const button = screen.getByRole('button', { name: '2問 もう少し練習する' });
+    expect(button.props.testID).toBe('practise-button');
+    expect(within(button).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+    expectEveryTextThemed();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    // The missed phrase first, as spec 083 has it.
+    await fireEvent.press(button);
+    await reveal();
+    expect(screen.getByText('n-p02')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('home with no phrase on has no line of the amount and no button', async () => {
+    const { spy } = await openAt(WEDNESDAY, async () => {});
+    expect(screen.queryByTestId('today-amount')).toBeNull();
+    expect(screen.queryByTestId('practise-button')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a set turned off is not in the amount', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    const chunkIds = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 3', ['chunks-1'])) as { id: string }[]).map((r) => r.id);
+    for (const id of chunkIds) await addAttemptRow(db, id, 'ng', localIso(6, 30));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    // The default set: five new phrases; the three missed chunk phrases are off.
+    expect(amountText()).toBe('今日の分 あと5問');
+    await screen.unmount();
+    spy.mockRestore();
+
+    await db.runAsync('DELETE FROM set_off WHERE setId = ?', ['chunks-1']);
+    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    expect(amountText()).toBe('今日の分 あと8問');
+    again.mockRestore();
+  });
+
+  test('the amount moves to the new day at local midnight', async () => {
+    const { spy } = await openAt(new Date(2026, 6, 1, 23, 59), async (db) => {
+      await seed(db, 0, 2);
+      await addAttemptRow(db, 'p01', 'ok', localIso(7, 1, 23));
+      await addAttemptRow(db, 'p02', 'ok', localIso(7, 1, 23));
+    });
+    expect(amountText()).toBe('今日の分は終わり');
+    expect(screen.getByRole('button', { name: '2問 もう少し練習する' })).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(61 * 1000);
+    });
+    // Said on one day only, both are due again on 2 July.
+    expect(amountText()).toBe('今日の分 あと2問');
+    expect(screen.getByRole('button', { name: '2問 練習する' })).toBeTruthy();
     spy.mockRestore();
   });
 });

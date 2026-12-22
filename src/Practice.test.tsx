@@ -2323,3 +2323,48 @@ describe('the time of a card (R-31)', () => {
     expect(timeOf(onMark)).toBe(11000);
   });
 });
+
+// ---- R-33: today's amount on the end screen ----
+
+describe("today's amount on the end screen (R-33)", () => {
+  async function finish(todayLeft: string[] | undefined, marks: ('言えた' | '言えなかった')[] = ['言えた', '言えた']) {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} todayLeft={todayLeft} onMark={onMark} onClose={jest.fn()} />);
+    for (const mark of marks) await markAndSave(saves, mark);
+    await screen.findByText('ホームに戻る');
+  }
+
+  test('the end says 今日の分は終わり when the saved results leave none of the amount, right under the counts', async () => {
+    await finish(['a', 'b']);
+    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
+    const json = JSON.stringify(screen.toJSON());
+    expect(json.indexOf('"end-counts"')).toBeLessThan(json.indexOf('"end-today"'));
+    expect(json.indexOf('"end-today"')).toBeLessThan(json.indexOf('練習したフレーズ'));
+    expect(styleOf(screen.getByTestId('end-today'))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
+    expectEveryTextThemed();
+    await screen.unmount();
+    // A miss counts too: the phrase was tried. The amount already done also ends done.
+    await finish(['a'], ['言えなかった', '言えた', '言えなかった', '言えなかった']);
+    expect(screen.getByTestId('end-today')).toBeTruthy();
+    await screen.unmount();
+    await finish([]);
+    expect(screen.getByTestId('end-today')).toBeTruthy();
+  });
+
+  test('no 今日の分は終わり while a phrase of the amount is left, without the amount, or when nothing was saved', async () => {
+    await finish(['a', 'c']);
+    expect(screen.queryByText('今日の分は終わり')).toBeNull();
+    await screen.unmount();
+    await finish(undefined);
+    expect(screen.queryByTestId('end-today')).toBeNull();
+    await screen.unmount();
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[phrases[0]]} todayLeft={['a']} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[0].reject(new Error('disk full')));
+    await fireEvent.press(screen.getByText('次へ'));
+    expect(await screen.findByText('記録できませんでした')).toBeTruthy();
+    expect(screen.queryByTestId('end-today')).toBeNull();
+  });
+});

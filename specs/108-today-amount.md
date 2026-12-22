@@ -1,7 +1,7 @@
 ---
 id: 108
 title: Today's amount, at most 20 due and 5 new phrases; home and the end of practice tell when it is done, and 練習する becomes もう少し練習する
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/108-today-amount.md
 irreversible: []
 issues: [391]
