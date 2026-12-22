@@ -1,7 +1,7 @@
 ---
 id: 114
 title: Tests only: the follow-ups of specs 110, 112 and 113, and the day list named for what it shows
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/114-test-followups.md
 irreversible: []
 issues: [461, 466, 468]
