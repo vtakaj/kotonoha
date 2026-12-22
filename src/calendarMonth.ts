@@ -9,7 +9,6 @@ export type Month = {
   month: number;
   weeks: (MonthDay | null)[][];
   tries: number;
-  said: number;
 };
 
 // A month as one number, so that the month after is one more across the year too.
@@ -23,7 +22,6 @@ export function monthOf({ attempts, index, now }: { attempts: Tried[]; index: nu
   const lead = (new Date(year, monthFrom0, 1).getDay() + 6) % 7;
 
   const triesOn = new Map<string, number>();
-  const saidIds = new Set<string>();
   let tries = 0;
   for (const a of attempts) {
     const d = new Date(a.at);
@@ -31,7 +29,6 @@ export function monthOf({ attempts, index, now }: { attempts: Tried[]; index: nu
     tries++;
     const key = dateKey(d);
     triesOn.set(key, (triesOn.get(key) ?? 0) + 1);
-    if (a.result === 'ok') saidIds.add(a.phraseId);
   }
 
   const todayKey = dateKey(now);
@@ -46,7 +43,7 @@ export function monthOf({ attempts, index, now }: { attempts: Tried[]; index: nu
   const weeks: (MonthDay | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
-  return { year, month: monthFrom0 + 1, weeks, tries, said: saidIds.size };
+  return { year, month: monthFrom0 + 1, weeks, tries };
 }
 
 // The month of the first try, or this month when there is none.
@@ -59,7 +56,7 @@ export function firstMonthOf(attempts: Tried[], now: Date): number {
   return monthIndex(first === null ? now : new Date(first));
 }
 
-// One day: its tries, and the phrases said on it (at least one ok), each once, the one last said first.
+// One day: its tries, and the phrases practised on it, said or not (R-30, #458), each once, the one last practised first.
 export function dayOf<P extends { id: string }>({
   attempts,
   phrases,
@@ -70,14 +67,14 @@ export function dayOf<P extends { id: string }>({
   date: string;
 }): { tries: number; phrases: P[] } {
   let tries = 0;
-  const lastOk = new Map<string, number>();
+  const last = new Map<string, number>();
   for (const a of attempts) {
     const d = new Date(a.at);
     if (dateKey(d) !== date) continue;
     tries++;
-    if (a.result === 'ok') lastOk.set(a.phraseId, Math.max(lastOk.get(a.phraseId) ?? -Infinity, d.getTime()));
+    last.set(a.phraseId, Math.max(last.get(a.phraseId) ?? -Infinity, d.getTime()));
   }
-  const said = phrases.filter((p) => lastOk.has(p.id));
-  said.sort((x, y) => lastOk.get(y.id)! - lastOk.get(x.id)!);
-  return { tries, phrases: said };
+  const practised = phrases.filter((p) => last.has(p.id));
+  practised.sort((x, y) => last.get(y.id)! - last.get(x.id)!);
+  return { tries, phrases: practised };
 }

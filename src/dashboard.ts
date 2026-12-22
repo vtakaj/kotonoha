@@ -3,7 +3,7 @@ import type { AttemptResult } from './storage/types';
 type Tried = { phraseId: string; result: AttemptResult; at: string };
 
 export type Dashboard = {
-  today: { tries: number; said: number };
+  today: { tries: number };
   streak: { current: number; longest: number };
   days: { date: string; tries: number; future: boolean }[];
   patterns: { total: number };
@@ -29,14 +29,11 @@ export function dashboardOf({
 
   const todayNumber = dayNumber(now);
   const triesOn = new Map<number, number>();
-  const today = { tries: 0, said: 0 };
+  const today = { tries: 0 };
   for (const a of attempts) {
     const n = dayNumber(new Date(a.at));
     triesOn.set(n, (triesOn.get(n) ?? 0) + 1);
-    if (n === todayNumber) {
-      today.tries++;
-      if (a.result === 'ok') today.said++;
-    }
+    if (n === todayNumber) today.tries++;
   }
 
   const numbers = [...triesOn.keys()].sort((x, y) => x - y);

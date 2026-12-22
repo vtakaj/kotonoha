@@ -65,7 +65,7 @@ test('the days of a month: tries, today and the days to come', () => {
   expect(day(15).future).toBe(false);
 });
 
-test('the totals of a month: every try, and each phrase said once', () => {
+test('the totals of a month: every try', () => {
   const attempts = [
     // a is said on two days of July, b is said then missed, c is only missed.
     attempt('a', 'ok', at(7, 2)),
@@ -81,11 +81,9 @@ test('the totals of a month: every try, and each phrase said once', () => {
   ];
   const july = monthOf({ attempts, index: JULY, now: NOW });
   expect(july.tries).toBe(6);
-  expect(july.said).toBe(2);
 
   const june = monthOf({ attempts, index: JULY - 1, now: NOW });
   expect(june.tries).toBe(2);
-  expect(june.said).toBe(2);
   const days = june.weeks.flat().filter((d) => d !== null);
   expect(days).toHaveLength(30);
   expect(days.some((d) => d!.today)).toBe(false);
@@ -93,8 +91,9 @@ test('the totals of a month: every try, and each phrase said once', () => {
 
   const last = monthOf({ attempts, index: JULY - 12, now: NOW });
   expect(last.tries).toBe(1);
-  expect(last.said).toBe(1);
-  expect(monthOf({ attempts: [], index: JULY, now: NOW })).toMatchObject({ tries: 0, said: 0 });
+  expect(monthOf({ attempts: [], index: JULY, now: NOW })).toEqual(expect.objectContaining({ tries: 0 }));
+  // R-30 (#458): what was said is not counted for the calendar.
+  expect(Object.keys(july)).not.toContain('said');
 });
 
 test('the first month is that of the first try, or this month', () => {
@@ -104,7 +103,7 @@ test('the first month is that of the first try, or this month', () => {
   expect(firstMonthOf([attempt('a', 'ok', at(12, 31, 12, 0, 2025))], NOW)).toBe(monthIndex(new Date(2025, 11, 1)));
 });
 
-test('a day: its tries, and the phrases said on it, each once, the last said first', () => {
+test('a day: its tries, and the phrases practised on it, said or not, each once, the last practised first', () => {
   const phrases = [
     { id: 'a', native: 'na', target: 'ta' },
     { id: 'b', native: 'nb', target: 'tb' },
@@ -116,10 +115,10 @@ test('a day: its tries, and the phrases said on it, each once, the last said fir
     attempt('a', 'ok', at(7, 15, 9)),
     attempt('a', 'ok', at(7, 15, 14)),
     attempt('b', 'ok', at(7, 15, 11)),
-    // c is said and then missed: still said on the day.
+    // c is said and then missed.
     attempt('c', 'ok', at(7, 15, 12)),
     attempt('c', 'ng', at(7, 15, 13)),
-    // d is only missed; e is not given.
+    // d is only missed, and is in the list too (R-30, #458); e is not given.
     attempt('d', 'ng', at(7, 15, 15)),
     attempt('x', 'ok', at(7, 15, 16)),
     // Another day.
@@ -128,8 +127,8 @@ test('a day: its tries, and the phrases said on it, each once, the last said fir
   ];
   const day = dayOf({ attempts, phrases, date: '2026-07-15' });
   expect(day.tries).toBe(7);
-  expect(day.phrases.map((p) => p.id)).toEqual(['a', 'c', 'b']);
-  expect(day.phrases[0]).toEqual(phrases[0]);
+  expect(day.phrases.map((p) => p.id)).toEqual(['d', 'a', 'c', 'b']);
+  expect(day.phrases[0]).toEqual(phrases[3]);
   expect(dayOf({ attempts, phrases, date: '2026-07-20' })).toEqual({ tries: 0, phrases: [] });
   expect(dayOf({ attempts, phrases, date: '2026-07-14' }).phrases.map((p) => p.id)).toEqual(['d']);
 });

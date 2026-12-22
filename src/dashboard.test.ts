@@ -17,8 +17,8 @@ test('today', () => {
     attempt('a', 'ok', at(2026, 6, 2, 1)),
   ];
   const d = dashboardOf({ attempts, patterns: [], now: WED });
-  expect(d.today).toEqual({ tries: 3, said: 2 });
-  expect(dashboardOf({ ...empty, now: WED }).today).toEqual({ tries: 0, said: 0 });
+  expect(d.today).toEqual({ tries: 3 });
+  expect(dashboardOf({ ...empty, now: WED }).today).toEqual({ tries: 0 });
 });
 
 test('streak', () => {
