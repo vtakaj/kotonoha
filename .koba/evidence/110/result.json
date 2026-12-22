@@ -1,0 +1,41 @@
+{
+  "spec": "110",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T03:03:43.655Z",
+  "duration_ms": 24201,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/110-share-phrase",
+  "head": "6f051befdc3822c8328fb9d020f4be37b95814cf",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "package-lock.json",
+    "package.json",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/appConfig.test.ts",
+    "src/shareIntake.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}
