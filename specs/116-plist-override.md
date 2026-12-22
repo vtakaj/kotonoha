@@ -1,7 +1,7 @@
 ---
 id: 116
 title: Dependencies only: plist is held at 5.0.1 or later, out of the reach of CVE-2026-124078
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/116-plist-override.md
 irreversible: []
 issues: [474]

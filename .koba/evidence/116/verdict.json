@@ -1,0 +1,11 @@
+{
+  "spec": "116",
+  "verdict": "pass",
+  "head": "9260029441cca344e4423f37b372536c7ddcb005",
+  "at": "2026-12-22T10:33:29Z",
+  "follow_ups": [
+    "`.koba/evidence/116/run.md` and `run.json` are committed but still describe the first, stopped run (\"not committed\", \"verify failed, exit 127\"). The evidence for spec 116 therefore contradicts `result.json` (ok: true) and should be regenerated or marked as superseded.",
+    "Spec 116, AC-4: only a round trip through `simple-plist` is checked. Consider a check that `npx expo prebuild --platform ios --no-install` still loads `xcode` with plist 5.",
+    "The repository has no `engines.node` (or `.nvmrc`) requiring Node ≥ 22.12, which plist 5.x needs for `require` of ES modules (spec 116, \"Decisions for a human\")."
+  ]
+}
