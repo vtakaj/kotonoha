@@ -31,7 +31,7 @@ The change is exactly what `work-items/121-no-close-button.patch` makes: apply i
 |---|---|---|
 | AC-1 | The change is the patch | `git apply --check -R work-items/121-no-close-button.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src e2e \| git patch-id --stable` prints the same id as `git patch-id --stable < work-items/121-no-close-button.patch` |
 | AC-2 | No 閉じる is left on these screens | `git grep -n "閉じる" -- src/App.tsx e2e` prints nothing, and `git grep -n closeApart -- src` prints nothing; record the outputs (empty) in `.koba/evidence/121/ac2.txt` |
-| AC-3 | The tests that open and close these screens pass with the arrow | `npx jest src/App.test.tsx -t "registration screen\|paste screen\|フレーズを直す\|closing\|share menu"` passes; record the `Tests:` line in `.koba/evidence/121/ac3.txt` |
+| AC-3 | The tests that open and close these screens pass with the arrow | `npx jest src/App.test.tsx -t "(registration screen\|paste screen\|フレーズを直す\|closing\|share menu)"` (the pattern is `(a|b|…)`; `\|` is only the escape of the table) exits 0, and its `Tests:` line shows at least 20 passed and none failed; record that line in `.koba/evidence/121/ac3.txt` |
 | AC-4 | A test fails if 閉じる comes back | In the working tree, put `<Button kind="outline" label="閉じる" onPress={() => setRegistering(false)} />` back after the まとめて足す button of フレーズを足す in `src/App.tsx` and run `npx jest src/App.test.tsx -t "the registration screen"`; record the output in `.koba/evidence/121/ac4.txt`; it must show "the registration screen" failing. Then `git checkout src/App.tsx` |
 | AC-5 | Only the files in Scope change | `git diff --name-only origin/main...HEAD` prints only the files in Scope, `specs/121-no-close-button.md`, `work-items/121-no-close-button.md`, `work-items/121-no-close-button.patch`, and files under `.koba/evidence/121/` |
 | AC-6 | The checks pass, with the same number of tests | `.koba/verify.sh` passes; the `Tests:` line of `npx jest` shows the same total as on `git merge-base origin/main HEAD` |
@@ -78,5 +78,5 @@ E2E flows that change (6, off the gate): `e2e/attempts.yaml`, `e2e/edit.yaml`, `
 ## Decisions for a human
 
 - **The arrow does exactly what 閉じる did**: it already called the same function on each screen; on フレーズを直す, while 「このフレーズを消しますか？」 is asked, it first cancels the question, as before.
-- **The gaps above まとめて足す and このフレーズを消す stay**, so Maestro's `hideKeyboard` does not tap them.
+- **The gaps above まとめて足す and このフレーズを消す stay**, so Maestro's `hideKeyboard` does not tap them. The test of the removed gap of 閉じる is replaced by two assertions that these keep `marginTop: 60` (in "the registration screen has the new look" and "the fields").
 - The E2E flows were changed but not run (E2E is off the gate).
