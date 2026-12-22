@@ -1,4 +1,6 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import About from './About';
 import { versionLabel } from './appVersion';
 import { noticeTimeLabel } from './noticePlan';
 import Icon from './Icon';
@@ -42,6 +44,8 @@ export default function Settings({
   onBack,
 }: Props) {
   const step = (by: number) => onNoticeTime((noticeMinutes + by + DAY_MINUTES) % DAY_MINUTES);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  if (aboutOpen) return <About onBack={() => setAboutOpen(false)} />;
   return (
     <>
       <View style={styles.top}>
@@ -53,110 +57,119 @@ export default function Settings({
         </Text>
         <View style={styles.side} />
       </View>
-      <Text style={styles.label}>答えが出るまでの時間</Text>
-      <View style={styles.panel}>
-        {DELAY_CHOICES.map((ms) => {
-          const checked = ms === answerDelayMs;
-          return (
-            <Pressable
-              key={ms}
-              testID={`delay-${ms}`}
-              accessibilityRole="radio"
-              accessibilityState={{ checked }}
-              onPress={() => onChoose(ms)}
-              style={[styles.choice, checked ? styles.chosen : styles.other]}
-            >
-              <Text style={checked ? styles.chosenText : styles.otherText}>{`${ms / 1000}秒`}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={type.soft}>日本語が出てから、英語が流れはじめるまで。</Text>
-      <Text testID="delay-auto" style={type.soft}>
-        言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。
-      </Text>
-      {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
-      <Text style={styles.label}>判定するところ</Text>
-      <View style={styles.panel}>
-        {(
-          [
-            { id: 'judge-whole', label: '文ぜんぶ', on: false },
-            { id: 'judge-first', label: 'ひと言目だけ', on: true },
-          ] as const
-        ).map(({ id, label, on }) => {
-          const checked = on === firstWordsOnly;
-          return (
-            <Pressable
-              key={id}
-              testID={id}
-              accessibilityRole="radio"
-              accessibilityState={{ checked }}
-              onPress={() => onChooseFirstWords(on)}
-              style={[styles.choice, checked ? styles.chosen : styles.other]}
-            >
-              <Text style={checked ? styles.chosenText : styles.otherText}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={type.soft}>ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</Text>
-      {firstWordsSaveFailed ? (
-        <Text testID="judge-save-failed" style={type.soft}>
-          保存できませんでした
-        </Text>
-      ) : null}
-      <Text style={styles.label}>毎日の通知</Text>
-      <View style={styles.noticePanel}>
-        <View style={styles.noticeRow}>
-          <Text style={styles.noticeText}>今日のひとこと目を、1日1回</Text>
-          <Pressable
-            testID="notice-switch"
-            accessibilityRole="switch"
-            accessibilityLabel="毎日の通知"
-            accessibilityState={{ checked: noticeOn }}
-            onPress={() => onSwitchNotice(!noticeOn)}
-            style={styles.switchHit}
-          >
-            <View testID="notice-switch-track" style={[styles.track, { backgroundColor: noticeOn ? palette.leafTurned : palette.leafOff }]}>
-              <View style={[styles.knob, { alignSelf: noticeOn ? 'flex-end' : 'flex-start' }]} />
-            </View>
-          </Pressable>
+      {/* Below the title the screen scrolls, so that a small screen or large text still reaches the last row (#475). */}
+      <ScrollView testID="settings-scroll" style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.label}>答えが出るまでの時間</Text>
+        <View style={styles.panel}>
+          {DELAY_CHOICES.map((ms) => {
+            const checked = ms === answerDelayMs;
+            return (
+              <Pressable
+                key={ms}
+                testID={`delay-${ms}`}
+                accessibilityRole="radio"
+                accessibilityState={{ checked }}
+                onPress={() => onChoose(ms)}
+                style={[styles.choice, checked ? styles.chosen : styles.other]}
+              >
+                <Text style={checked ? styles.chosenText : styles.otherText}>{`${ms / 1000}秒`}</Text>
+              </Pressable>
+            );
+          })}
         </View>
-        <View style={styles.noticeRow}>
-          <Text style={styles.noticeText}>時刻</Text>
-          <Pressable testID="notice-earlier" accessibilityRole="button" accessibilityLabel="30分早く" onPress={() => step(-NOTICE_STEP_MINUTES)} style={styles.stepper}>
-            <Text style={styles.stepperText}>−</Text>
-          </Pressable>
-          <Text testID="notice-time" style={styles.noticeTime}>
-            {noticeTimeLabel(noticeMinutes)}
+        <Text style={type.soft}>日本語が出てから、英語が流れはじめるまで。</Text>
+        <Text testID="delay-auto" style={type.soft}>
+          言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。
+        </Text>
+        {saveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+        <Text style={styles.label}>判定するところ</Text>
+        <View style={styles.panel}>
+          {(
+            [
+              { id: 'judge-whole', label: '文ぜんぶ', on: false },
+              { id: 'judge-first', label: 'ひと言目だけ', on: true },
+            ] as const
+          ).map(({ id, label, on }) => {
+            const checked = on === firstWordsOnly;
+            return (
+              <Pressable
+                key={id}
+                testID={id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked }}
+                onPress={() => onChooseFirstWords(on)}
+                style={[styles.choice, checked ? styles.chosen : styles.other]}
+              >
+                <Text style={checked ? styles.chosenText : styles.otherText}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={type.soft}>ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</Text>
+        {firstWordsSaveFailed ? (
+          <Text testID="judge-save-failed" style={type.soft}>
+            保存できませんでした
           </Text>
-          <Pressable testID="notice-later" accessibilityRole="button" accessibilityLabel="30分遅く" onPress={() => step(NOTICE_STEP_MINUTES)} style={styles.stepper}>
-            <Text style={styles.stepperText}>＋</Text>
-          </Pressable>
+        ) : null}
+        <Text style={styles.label}>毎日の通知</Text>
+        <View style={styles.noticePanel}>
+          <View style={styles.noticeRow}>
+            <Text style={styles.noticeText}>今日のひとこと目を、1日1回</Text>
+            <Pressable
+              testID="notice-switch"
+              accessibilityRole="switch"
+              accessibilityLabel="毎日の通知"
+              accessibilityState={{ checked: noticeOn }}
+              onPress={() => onSwitchNotice(!noticeOn)}
+              style={styles.switchHit}
+            >
+              <View testID="notice-switch-track" style={[styles.track, { backgroundColor: noticeOn ? palette.leafTurned : palette.leafOff }]}>
+                <View style={[styles.knob, { alignSelf: noticeOn ? 'flex-end' : 'flex-start' }]} />
+              </View>
+            </Pressable>
+          </View>
+          <View style={styles.noticeRow}>
+            <Text style={styles.noticeText}>時刻</Text>
+            <Pressable testID="notice-earlier" accessibilityRole="button" accessibilityLabel="30分早く" onPress={() => step(-NOTICE_STEP_MINUTES)} style={styles.stepper}>
+              <Text style={styles.stepperText}>−</Text>
+            </Pressable>
+            <Text testID="notice-time" style={styles.noticeTime}>
+              {noticeTimeLabel(noticeMinutes)}
+            </Text>
+            <Pressable testID="notice-later" accessibilityRole="button" accessibilityLabel="30分遅く" onPress={() => step(NOTICE_STEP_MINUTES)} style={styles.stepper}>
+              <Text style={styles.stepperText}>＋</Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
-      <Text testID="notice-note" style={type.soft}>
-        英語のチャンクがそのまま届きます。その日に練習していれば届きません。
-      </Text>
-      {noticeDenied ? (
-        <Text testID="notice-denied" style={type.soft}>
-          通知が許可されていません。端末の設定で許可してください
+        <Text testID="notice-note" style={type.soft}>
+          英語のチャンクがそのまま届きます。その日に練習していれば届きません。
         </Text>
-      ) : null}
-      {noticeSaveFailed ? (
-        <Text testID="notice-save-failed" style={type.soft}>
-          保存できませんでした
+        {noticeDenied ? (
+          <Text testID="notice-denied" style={type.soft}>
+            通知が許可されていません。端末の設定で許可してください
+          </Text>
+        ) : null}
+        {noticeSaveFailed ? (
+          <Text testID="notice-save-failed" style={type.soft}>
+            保存できませんでした
+          </Text>
+        ) : null}
+        <Pressable testID="about-button" accessibilityRole="button" onPress={() => setAboutOpen(true)} style={styles.aboutRow}>
+          <Text style={styles.aboutText}>このアプリについて</Text>
+        </Pressable>
+        <Text testID="app-version" style={styles.version}>
+          {versionLabel(Platform.OS)}
         </Text>
-      ) : null}
-      <Text testID="app-version" style={styles.version}>
-        {versionLabel(Platform.OS)}
-      </Text>
+      </ScrollView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center' },
+  scroll: { flex: 1 },
+  // The gap of the screen's root (16), and room below the version.
+  scrollContent: { gap: 16, paddingBottom: 32 },
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
@@ -166,6 +179,8 @@ const styles = StyleSheet.create({
   other: { backgroundColor: palette.card },
   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
+  aboutText: { ...fonts.body, color: palette.text, fontSize: 16 },
+  aboutRow: { ...TAPPABLE, height: 48, borderRadius: 24, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
   otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
   noticePanel: { backgroundColor: palette.card, borderRadius: 24, padding: 16, gap: 8 },
   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
