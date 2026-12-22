@@ -31,10 +31,38 @@ function rank(phrases: Phrase[], attempts: Attempt[], now?: Date): Ranked[] {
   });
 }
 
-export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Date): Phrase[] {
+// `first` (R-33): the ids of the phrases of today's amount not yet tried today. They come before the others, in the
+// same order among themselves; the rest fills the round as before. Without it the order is that of spec 083.
+export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Date, first: string[] = []): Phrase[] {
   const ranked = rank(phrases, attempts, now);
-  ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
+  const ahead = new Set(first);
+  const place = (r: Ranked) => (ahead.has(r.phrase.id) ? 0 : 1);
+  ranked.sort((a, b) => place(a) - place(b) || a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
+}
+
+export const TODAY_DUE_MAX = 20;
+export const TODAY_NEW_MAX = 5;
+
+export type TodayAmount = { phrases: Phrase[]; left: Phrase[] };
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+// Today's amount (R-33): the phrases due today, at most TODAY_DUE_MAX, and the phrases never tried, at most
+// TODAY_NEW_MAX, both in the order of selectPractice. It is worked out from the tries saved before today (local
+// midnight) only, so practising today does not change it; it changes on the next day, or when the phrases on change.
+// Due is what selectPractice puts before the turned phrases not due: missed, turning, and turned and due (isDue).
+// A phrase is done when it has a try today, 言えた or not; `left` are the phrases of the amount not done yet.
+export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date): TodayAmount {
+  const start = startOfDay(now).getTime();
+  const before = attempts.filter((a) => new Date(a.at).getTime() < start);
+  const ranked = rank(phrases, before, now);
+  ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
+  const fresh = ranked.filter((r) => r.group === 0).slice(0, TODAY_NEW_MAX);
+  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3).slice(0, TODAY_DUE_MAX);
+  const amount = [...fresh, ...due].map((r) => r.phrase);
+  const triedToday = new Set(attempts.filter((a) => new Date(a.at).getTime() >= start).map((a) => a.phraseId));
+  return { phrases: amount, left: amount.filter((p) => !triedToday.has(p.id)) };
 }
 
 export const PATTERN_PRACTICE_SIZE = 5;

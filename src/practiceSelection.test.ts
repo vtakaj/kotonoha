@@ -1,6 +1,6 @@
 import { intervalDays, isDue } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice } from './practiceSelection';
+import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, TODAY_DUE_MAX, TODAY_NEW_MAX, todayAmount } from './practiceSelection';
 import { SCENES } from './scenes';
 import type { Attempt, AttemptResult, Phrase } from './storage/types';
 
@@ -490,5 +490,106 @@ describe('the questions of 場面で言う', () => {
     selectSceneSay(allEntries());
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+// ---- R-33: today's amount ----
+
+describe("today's amount (R-33)", () => {
+  const pad = (i: number) => String(i).padStart(2, '0');
+  // `count` phrases missed on 1 March, in the order of their ids, and `fresh` phrases never tried.
+  const missedAndNew = (count: number, fresh: number) => {
+    const missed = Array.from({ length: count }, (_, i) => phrase(`m${pad(i)}`, registered(i)));
+    const news = Array.from({ length: fresh }, (_, i) => phrase(`n${pad(i)}`, registered(30 + i)));
+    const attempts = missed.map((p, i) => attempt(p.id, 'ng', new Date(2026, 2, 1, 9, i).toISOString()));
+    return { phrases: [...news, ...missed], attempts };
+  };
+
+  test('at most 20 phrases due and at most 5 new, in the order of 練習する: the new first, then the due', () => {
+    expect([TODAY_DUE_MAX, TODAY_NEW_MAX]).toEqual([20, 5]);
+    const { phrases, attempts } = missedAndNew(23, 7);
+    const amount = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
+    expect(ids(amount.phrases)).toEqual([...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`), ...Array.from({ length: 20 }, (_, i) => `m${pad(i)}`)]);
+    expect(ids(amount.left)).toEqual(ids(amount.phrases));
+    // Fewer than the caps gives them all; none gives none.
+    const few = missedAndNew(2, 1);
+    expect(ids(todayAmount(few.phrases, few.attempts, new Date(2026, 2, 2, 8)).phrases)).toEqual(['n00', 'm00', 'm01']);
+    expect(todayAmount([], [], new Date(2026, 2, 2, 8))).toEqual({ phrases: [], left: [] });
+  });
+
+  test('due is missed, turning, and turned and due; a turned phrase not due is not in it', () => {
+    const turnedDue = phrase('turned-due', registered(0));
+    const turnedNotDue = phrase('turned-not-due', registered(1));
+    const turning = phrase('turning', registered(2));
+    const missed = phrase('missed', registered(3));
+    const attempts = [
+      // Said on 1 and 2 March: due on the 5th.
+      attempt('turned-due', 'ok', day(1)),
+      attempt('turned-due', 'ok', day(2)),
+      // Said on 3 and 4 March: due on the 7th.
+      attempt('turned-not-due', 'ok', day(3)),
+      attempt('turned-not-due', 'ok', day(4)),
+      attempt('turning', 'ok', day(4)),
+      attempt('missed', 'ng', day(4)),
+    ];
+    const phrases = [turnedDue, turnedNotDue, turning, missed];
+    expect(ids(todayAmount(phrases, attempts, new Date(2026, 2, 5, 8)).phrases)).toEqual(['missed', 'turning', 'turned-due']);
+    expect(ids(todayAmount(phrases, attempts, new Date(2026, 2, 7, 8)).phrases)).toEqual(['missed', 'turning', 'turned-due', 'turned-not-due']);
+  });
+
+  test('a phrase is done with any try today, 言えた or not, and the amount does not change or grow while practising', () => {
+    const { phrases, attempts } = missedAndNew(3, 7);
+    const now = new Date(2026, 2, 2, 20);
+    const first = todayAmount(phrases, attempts, now);
+    expect(ids(first.phrases)).toEqual(['n00', 'n01', 'n02', 'n03', 'n04', 'm00', 'm01', 'm02']);
+    // Today: a new phrase said, a due phrase missed again, and a new phrase outside the amount tried.
+    const today = [
+      attempt('n00', 'ok', new Date(2026, 2, 2, 0, 0).toISOString()),
+      attempt('m01', 'ng', new Date(2026, 2, 2, 9).toISOString()),
+      attempt('n06', 'ok', new Date(2026, 2, 2, 9, 5).toISOString()),
+    ];
+    const after = todayAmount(phrases, [...attempts, ...today], now);
+    expect(ids(after.phrases)).toEqual(ids(first.phrases));
+    expect(ids(after.left)).toEqual(['n01', 'n02', 'n03', 'n04', 'm00', 'm02']);
+    // Every phrase of the amount tried: nothing left, and the amount is still the same eight.
+    const all = first.phrases.map((p) => attempt(p.id, 'ok', new Date(2026, 2, 2, 10).toISOString()));
+    const done = todayAmount(phrases, [...attempts, ...all], now);
+    expect(ids(done.phrases)).toEqual(ids(first.phrases));
+    expect(done.left).toEqual([]);
+  });
+
+  test('the due phrases over 20 come the next day, before those that became due later', () => {
+    const { phrases, attempts } = missedAndNew(23, 0);
+    const day2 = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
+    expect(ids(day2.phrases).slice(-1)).toEqual(['m19']);
+    // On 2 March the twenty are said; m20, m21 and m22 were not tried.
+    const said = day2.phrases.map((p, i) => attempt(p.id, 'ok', new Date(2026, 2, 2, 10, i).toISOString()));
+    const day3 = todayAmount(phrases, [...attempts, ...said], new Date(2026, 2, 3, 8));
+    // The three left over come first: they were practised longest ago.
+    expect(ids(day3.phrases).slice(0, 3)).toEqual(['m20', 'm21', 'm22']);
+    expect(day3.phrases).toHaveLength(20);
+    expect(ids(day3.left)).toEqual(ids(day3.phrases));
+  });
+
+  test('the day ends at local midnight: 23:59 is still today, 0:00 is the next day with a new amount', () => {
+    const { phrases, attempts } = missedAndNew(0, 7);
+    const tries = ['n00', 'n01', 'n02', 'n03', 'n04'].map((id) => attempt(id, 'ok', new Date(2026, 2, 2, 23, 59).toISOString()));
+    const late = todayAmount(phrases, [...attempts, ...tries], new Date(2026, 2, 2, 23, 59, 30));
+    expect(late.left).toEqual([]);
+    const next = todayAmount(phrases, [...attempts, ...tries], new Date(2026, 2, 3, 0, 0));
+    // The five said yesterday are turning, so due; the two never tried are new.
+    expect(ids(next.phrases)).toEqual(['n05', 'n06', 'n00', 'n01', 'n02', 'n03', 'n04']);
+    expect(ids(next.left)).toEqual(ids(next.phrases));
+  });
+
+  test('練習する puts the phrases left of the amount first and fills the round in the order of spec 083', () => {
+    const { phrases, attempts } = missedAndNew(3, 12);
+    const now = new Date(2026, 2, 2, 8);
+    // Without the amount: the new phrases first, as spec 083 has it.
+    expect(ids(selectPractice(phrases, attempts, now))).toEqual(Array.from({ length: 10 }, (_, i) => `n${pad(i)}`));
+    const left = ids(todayAmount(phrases, attempts, now).left);
+    expect(ids(selectPractice(phrases, attempts, now, left))).toEqual(['n00', 'n01', 'n02', 'n03', 'n04', 'm00', 'm01', 'm02', 'n05', 'n06']);
+    // The ids given keep the order of rank among themselves, whatever their own order.
+    expect(ids(selectPractice(phrases, attempts, now, [...left].reverse()))).toEqual(ids(selectPractice(phrases, attempts, now, left)));
   });
 });

@@ -14,7 +14,7 @@ import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
@@ -358,8 +358,12 @@ export default function App() {
   const onPhrases = phrases.filter((p) => !offIds.has(p.id));
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
 
+  // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
+  const amount = todayAmount(onPhrases, attempts, now);
+  const amountDone = amount.left.length === 0;
+  // The phrases of today's amount not yet tried come first in 練習する; the rest of the round is as spec 083 has it.
   const startPractice = () => {
-    setSelection(selectPractice(onPhrases, attempts, new Date()));
+    setSelection(selectPractice(onPhrases, attempts, new Date(), amount.left.map((p) => p.id)));
     setPractising(true);
   };
 
@@ -1012,7 +1016,7 @@ export default function App() {
       ) : saying ? (
         <SceneSay items={saying} onClose={() => setSaying(null)} />
       ) : practising ? (
-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (
@@ -1021,6 +1025,7 @@ export default function App() {
             <Dashboard
               figures={figures}
               week={lastSevenDays(attempts, now)}
+              amountLeft={onPhrases.length > 0 ? amount.left.length : undefined}
               onPatternPractice={showPatterns ? startPatternPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
@@ -1036,7 +1041,15 @@ export default function App() {
           )}
           <View testID="home-bottom" style={styles.bottom}>
             {onPhrases.length > 0 ? (
-              <Button kind="primary" lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`} label="練習する" icon="play" onPress={startPractice} style={styles.practiseButton} testID="practise-button" />
+              <Button
+                kind="primary"
+                lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`}
+                label={amountDone ? 'もう少し練習する' : '練習する'}
+                icon="play"
+                onPress={startPractice}
+                style={styles.practiseButton}
+                testID="practise-button"
+              />
             ) : null}
           </View>
         </>
@@ -1067,6 +1080,7 @@ const dayFill = (tries: number) =>
 function Dashboard({
   figures,
   week,
+  amountLeft,
   onPatternPractice,
   today: card,
   onToday,
@@ -1079,6 +1093,8 @@ function Dashboard({
 }: {
   figures: Figures;
   week: Study;
+  // R-33: the phrases of today's amount not tried yet; undefined when no phrase is on.
+  amountLeft?: number;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
@@ -1093,6 +1109,11 @@ function Dashboard({
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
+      {amountLeft !== undefined ? (
+        <Text testID="today-amount" style={dash.amount}>
+          {amountLeft > 0 ? `今日の分 あと${amountLeft}問` : '今日の分は終わり'}
+        </Text>
+      ) : null}
       {card ? (
         <Pressable
           testID="today-card"
@@ -1537,6 +1558,8 @@ const dash = StyleSheet.create({
   // R-31: the place of the old leaves panel on home, with its padding.
   week: { paddingVertical: 8, paddingHorizontal: 12, gap: 4 },
   weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
+  // R-33: one line of text, flat, at the top of home.
+  amount: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   weekRow: { flexDirection: 'row', gap: 12 },
   weekItem: { flex: 1 },
   weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },

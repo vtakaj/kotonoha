@@ -40,12 +40,15 @@ type Props = {
   answerDelayMs?: number;
   // Spec 080: only the first words of the answer are shown before the mark; the whole answer follows it.
   firstWordsOnly?: boolean;
+  // R-33: the ids of the phrases of today's amount not tried yet when practice began. Given, the end screen says when
+  // the saved results of this practice leave none of them.
+  todayLeft?: string[];
   // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
   onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -172,6 +175,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       return [{ phrase: p, result: marks[marks.length - 1].result }];
     });
     const okCount = practised.filter((r) => r.result === 'ok').length;
+    const amountDone = todayLeft !== undefined && practised.length > 0 && todayLeft.every((id) => saved.some((s) => s.phraseId === id));
     return (
       <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.summary}>
@@ -181,6 +185,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               <Text testID="end-counts" style={styles.endCounts}>
                 {`言えた ${okCount}・言えなかった ${practised.length - okCount}`}
               </Text>
+              {amountDone ? (
+                <Text testID="end-today" style={styles.endToday}>
+                  今日の分は終わり
+                </Text>
+              ) : null}
             </>
           ) : (
             <>
@@ -439,6 +448,7 @@ const styles = StyleSheet.create({
   summary: { gap: 16, paddingTop: 24 },
   endTitle: { ...type.heavy, fontSize: 26 },
   endCounts: { ...type.soft, fontSize: 16 },
+  endToday: { ...type.heavy, fontSize: 18 },
   section: { gap: 16 },
   endHeading: { ...type.heavy, fontSize: 20 },
   practisedTarget: { ...type.heavy, fontSize: 17 },
