@@ -1,0 +1,213 @@
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+(node:35526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/App.test.tsx
+  ● the daily notification (R-35, #294) › the schedule is replaced when a phrase set is turned off and on: with no chunk on the device nothing is scheduled
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -   1
+    + Received  + 100
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "content": Object {
+    +       "body": "I feel like ~",
+    +       "data": Object {
+    +         "chunkId": "feel-like",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-06-30T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "It takes about ~",
+    +       "data": Object {
+    +         "chunkId": "takes-about",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-01T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "This is our first time ~",
+    +       "data": Object {
+    +         "chunkId": "first-time",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-02T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "Do you have a recommendation for ~",
+    +       "data": Object {
+    +         "chunkId": "recommendation-for",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-03T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "Please ~ more slowly",
+    +       "data": Object {
+    +         "chunkId": "more-slowly",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-04T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "I'm about to ~",
+    +       "data": Object {
+    +         "chunkId": "about-to",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-05T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    +   Object {
+    +     "content": Object {
+    +       "body": "I'm still working on ~",
+    +       "data": Object {
+    +         "chunkId": "still-working-on",
+    +       },
+    +       "title": "今日のひとこと目",
+    +     },
+    +     "trigger": Object {
+    +       "channelId": "daily",
+    +       "date": 2026-07-06T23:00:00.000Z,
+    +       "type": "date",
+    +     },
+    +   },
+    + ]
+
+      7643 |     await settle();
+      7644 |     expect(screen.getByTestId('set-switch-chunks-1').props.accessibilityState?.checked).toBe(false);
+    > 7645 |     expect(mockNotices.scheduled).toEqual([]);
+           |                                   ^
+      7646 |     await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
+      7647 |     await settle();
+      7648 |     expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+
+      at Object.toEqual (src/App.test.tsx:7645:35)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 267 skipped, 268 total
+Snapshots:   0 total
+Time:        1.233 s, estimated 3 s
+Ran all test suites matching src/App.test.tsx with tests matching "the schedule is replaced when a phrase set is turned off and on".
