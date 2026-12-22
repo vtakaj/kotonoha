@@ -21,6 +21,9 @@ const os = Platform.OS;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // A test may give these its own implementation; each test starts again from the defaults.
+  mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => undefined);
+  mocked.scheduleNotificationAsync.mockImplementation(async () => 'id');
   mocked.getPermissionsAsync.mockResolvedValue(granted(true));
   mocked.requestPermissionsAsync.mockResolvedValue(granted(true));
 });
@@ -98,8 +101,6 @@ describe('scheduleNotices', () => {
     await Promise.all([first, second]);
     expect(scheduled).toEqual(['Second']);
     expect(mocked.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(2);
-    mocked.cancelAllScheduledNotificationsAsync.mockImplementation(async () => undefined);
-    mocked.scheduleNotificationAsync.mockImplementation(async () => 'id');
   });
 
   test('a failure is swallowed and the next replacement still runs', async () => {
