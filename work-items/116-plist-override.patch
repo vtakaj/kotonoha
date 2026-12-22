@@ -1,0 +1,40 @@
+diff --git a/package-lock.json b/package-lock.json
+index 9535569..0934355 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -12648,17 +12648,16 @@
+       }
+     },
+     "node_modules/plist": {
+-      "version": "3.1.1",
+-      "resolved": "https://registry.npmjs.org/plist/-/plist-3.1.1.tgz",
+-      "integrity": "sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==",
++      "version": "5.2.2",
++      "resolved": "https://registry.npmjs.org/plist/-/plist-5.2.2.tgz",
++      "integrity": "sha512-RbXXDtOw7DlOUi2yDP0b9TBF67AV1LHDp6uR6hCLxJ08WI4TKCt7PqcFNKtOWNG9t3la1CEZ6cn0GMcnYXFBaA==",
+       "license": "MIT",
+       "dependencies": {
+         "@xmldom/xmldom": "^0.9.10",
+-        "base64-js": "^1.5.1",
+         "xmlbuilder": "^15.1.1"
+       },
+       "engines": {
+-        "node": ">=10.4.0"
++        "node": ">=18"
+       }
+     },
+     "node_modules/plist/node_modules/@xmldom/xmldom": {
+diff --git a/package.json b/package.json
+index b58cae8..7e707be 100644
+--- a/package.json
++++ b/package.json
+@@ -38,7 +38,8 @@
+   "overrides": {
+     "glob": "^14.0.6",
+     "minimatch": "^11.0.8",
+-    "css-what": "^8.1.0"
++    "css-what": "^8.1.0",
++    "plist": "^5.0.1"
+   },
+   "jest": {
+     "preset": "jest-expo",
