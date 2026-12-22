@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-22T11:26:21.066Z",
-  "duration_ms": 18335,
+  "started_at": "2026-12-22T11:28:01.916Z",
+  "duration_ms": 18290,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/119-license-text",
-  "head": "5d8968290d6265eb687bc071e20938a3c8ddea56",
+  "head": "00aacb1e325057d1ec1d7e56fb16010119d9cfa3",
   "uncommitted": [],
   "changed_files": [
     "src/About.tsx",
