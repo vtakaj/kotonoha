@@ -1,7 +1,7 @@
 ---
 id: 119
 title: The license texts are joined into paragraphs, and a package without a file is tested
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/119-license-text.md
 irreversible: []
 issues: [495]

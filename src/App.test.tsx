@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { PRIVACY_URL, SUPPORT_URL } from './About';
+import { reflow } from './licenseText';
 import licenses from './licenses.json';
 import { versionLabel } from './appVersion';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
@@ -2296,7 +2297,7 @@ describe('このアプリについて (#475, #478)', () => {
     expect(screen.queryByTestId('license-text')).toBeNull();
     await fireEvent.press(item);
     const text = screen.getByTestId('license-text');
-    expect(text.props.children).toBe(first.text === null ? 'このパッケージには、ライセンスのファイルがありません。' : licenses.texts[first.text]);
+    expect(text.props.children).toBe(first.text === null ? 'このパッケージには、ライセンスのファイルがありません。' : reflow(licenses.texts[first.text]));
     expect(screen.getByTestId(`license-${key}`).props.accessibilityState).toMatchObject({ expanded: true });
     await fireEvent.press(screen.getByTestId(`license-${key}`));
     expect(screen.queryByTestId('license-text')).toBeNull();
