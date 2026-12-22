@@ -161,7 +161,7 @@ index 0000000..ab29cdb
 +  text: { ...fonts.body, color: palette.text, fontSize: 12 },
 +});
 diff --git a/src/App.test.tsx b/src/App.test.tsx
-index 3cfd347..05bfa16 100644
+index 3cfd347..6dc4cb0 100644
 --- a/src/App.test.tsx
 +++ b/src/App.test.tsx
 @@ -1,8 +1,10 @@
@@ -176,7 +176,7 @@ index 3cfd347..05bfa16 100644
  import { versionLabel } from './appVersion';
  import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
  import { CHUNK_SET } from './phraseSets/chunkSet';
-@@ -2228,6 +2230,78 @@ test('the settings screen', async () => {
+@@ -2228,6 +2230,79 @@ test('the settings screen', async () => {
    expect(order.indexOf('日本語が出てから、英語が流れはじめるまで。')).toBeLessThan(order.indexOf('#app-version'));
  });
  
@@ -201,7 +201,8 @@ index 3cfd347..05bfa16 100644
 +    expect(order.indexOf('#notice-note')).toBeLessThan(order.indexOf('#about-button'));
 +    // Below the title the screen scrolls, so the row and the version are reached on a small screen.
 +    const scroll = screen.getByTestId('settings-scroll');
-+    expect(scroll.type === ScrollView || scroll.type === 'RCTScrollView').toBe(true);
++    const scrollType: unknown = scroll.type;
++    expect(scrollType === ScrollView || scrollType === 'RCTScrollView').toBe(true);
 +    expect(within(scroll).getByTestId('about-button')).toBeTruthy();
 +    expect(within(scroll).getByTestId('app-version')).toBeTruthy();
 +    expect(within(scroll).queryByRole('header', { name: '設定' })).toBeNull();
