@@ -1,0 +1,49 @@
+src/storage/settingsRepository.ts:3:export const DELAY_CHOICES = [3000, 5000, 7000, 9000] as const;
+== 3秒チャレンジ
+src/App.tsx:1227:          accessibilityLabel="3秒チャレンジ"
+== 場面で言う
+src/App.tsx:69:  // The questions of 場面で言う, chosen when it opens; null while it is closed.
+src/App.tsx:1266:              <Pressable testID="say-entry" accessibilityRole="button" accessibilityLabel="場面で言う" onPress={onSay} hitSlop={SAY_SLOP} style={dash.say}>
+src/App.tsx:1267:                <Text style={dash.sayText}>場面で言う</Text>
+== 続きを言う
+src/App.tsx:67:  // The openings of 続きを言う, chosen when it opens; null while it is closed.
+src/App.tsx:1246:          accessibilityLabel="続きを言う"
+src/App.tsx:1254:            <Text style={dash.challengeTitle}>続きを言う</Text>
+== ひと言目だけ
+src/Settings.tsx:90:              { id: 'judge-first', label: 'ひと言目だけ', on: true },
+src/Settings.tsx:108:        <Text style={type.soft}>ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</Text>
+== 型を練習する
+src/App.tsx:1277:                accessibilityLabel="すべての型を練習する"
+src/App.tsx:1291:                accessibilityLabel={`${s.name}の型を練習する`}
+== 毎日の通知
+src/Settings.tsx:114:        <Text style={styles.label}>毎日の通知</Text>
+src/Settings.tsx:121:              accessibilityLabel="毎日の通知"
+src/dailyNotice.ts:13:    name: '毎日の通知',
+== 勉強時間
+src/App.tsx:1307:            <Text style={dash.weekLabel}>勉強時間</Text>
+src/App.tsx:1478:        <Text style={dash.dayTitle}>勉強時間と口に出したフレーズ</Text>
+== カレンダー
+src/App.tsx:1059:            カレンダー
+src/App.tsx:1513:    { id: 'tab-calendar', label: 'カレンダー', icon: 'calendar' as const, on: shown === 'calendar', onPress: onCalendar },
+== 旅行で困ったとき
+src/phraseSets/moreSets.ts:108:    name: '旅行で困ったとき',
+== 雑談をつなぐ
+src/phraseSets/moreSets.ts:77:    name: '雑談をつなぐ',
+== 進捗と遅れを伝える
+src/phraseSets/moreSets.ts:44:    name: '進捗と遅れを伝える',
+== 会議を回す
+src/phraseSets/moreSets.ts:14:    name: '会議を回す',
+== 聞く
+src/Challenge.tsx:110:              label="聞く"
+src/Challenge.tsx:111:              accessibilityLabel="聞く"
+src/Practice.tsx:57:  // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
+== まとめて足す
+src/App.tsx:868:        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
+src/App.tsx:905:        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
+src/App.tsx:964:          <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
+== misc
+src/answerDelay.ts:2:export function answerDelayFor(settingMs: number, saidCount: number): number {
+src/leafState.ts:47:export function isDue(results: Results, now?: Date): boolean {
+26:        "expo-share-intent",
+src/noticePlan.ts:27:  const practisedToday = attempts.some((a) => dateKey(new Date(a.at)) === dateKey(now));
+src/noticePlan.ts:29:  for (let day = practisedToday ? 1 : 0; day < NOTICE_DAYS; day++) {
