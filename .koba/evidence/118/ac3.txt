@@ -113,5 +113,5 @@ FAIL src/licenses.test.ts
 Test Suites: 1 failed, 1 total
 Tests:       1 failed, 2 passed, 3 total
 Snapshots:   0 total
-Time:        0.329 s, estimated 1 s
+Time:        0.204 s, estimated 1 s
 Ran all test suites matching src/licenses.test.ts.
