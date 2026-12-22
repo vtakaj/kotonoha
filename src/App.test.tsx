@@ -3959,7 +3959,7 @@ const textsIn = (testID: string) =>
   orderUnder(screen.getByTestId(testID) as unknown as Instance).filter((x) => !x.startsWith('#'));
 
 // Five phrases of one's own: two turned (one of them this week), one turning, two pale.
-// Today has 12 tries, 9 of them 言えた; the run that ends today is 3 days, the longest is 5.
+// Today has 12 tries, 9 of them said; the run that ends today is 3 days, the longest is 5.
 async function seedDashboard(db: TestDb) {
   for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) await addPhraseRow(db, id);
   // p1 turned before this week.
@@ -4000,7 +4000,7 @@ test('the dashboard', async () => {
   }
   await openCalendar();
   expect(screen.queryByTestId('dash-gain')).toBeNull();
-  expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習', '言えた 9回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 5日']);
   expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
   expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
@@ -4016,7 +4016,7 @@ test('the dashboard', async () => {
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('dash-leaves')).toBeNull();
   await openCalendar();
-  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '0', '日', 'いちばん長く 2日']);
   spy.mockRestore();
 });
@@ -4039,7 +4039,7 @@ test('the dashboard leaves out sets that are off', async () => {
   await openCalendar();
   expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
-  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
   const label = (text: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === text);
   expect(label('7月1日 1回')).toBeTruthy();
@@ -4101,7 +4101,6 @@ test('the look of the dashboard', async () => {
   expect(styleOf(screen.getByText('回練習'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
   expect(styleOf(within(screen.getByTestId('dash-streak')).getByText('日'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
   expect(styleOf(within(screen.getByTestId('dash-today')).getByText('1'))).toMatchObject({ ...fonts.heavy, fontSize: 30 });
-  expect(styleOf(screen.getByText('言えた 1回'))).toMatchObject(soft14);
   expect(styleOf(screen.getByText(/^いちばん長く/))).toMatchObject(soft14);
 
   // July: today is the 1st, and the 30 days to come have no fill or border.
@@ -4286,7 +4285,7 @@ test('home moves to the new day at midnight', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   await openCalendar();
-  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習']);
   expect(todayCellLabel()).toBe('7月1日 1回');
   const before = reads.n;
   expect(before).toBeGreaterThan(0);
@@ -4294,7 +4293,7 @@ test('home moves to the new day at midnight', async () => {
   await act(async () => {
     jest.advanceTimersByTime(61 * 1000);
   });
-  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習']);
   expect(todayCellLabel()).toBe('7月2日 0回');
   expect(reads.n).toBe(before);
   readSpy.mockRestore();
@@ -4468,7 +4467,7 @@ test('no card without the chunk set', async () => {
   expect(screen.queryByText('今日のひとこと目')).toBeNull();
   expect(screen.getByTestId('dashboard')).toBeTruthy();
   await openCalendar();
-  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+  expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習']);
   await screen.unmount();
 
   // The chunk set switched off.
@@ -5573,7 +5572,7 @@ describe('the footer and the calendar', () => {
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(order.indexOf('#calendar')).toBeLessThan(at[0]);
-    expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
+    expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習']);
     expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
     expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
     expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
@@ -5583,6 +5582,8 @@ describe('the footer and the calendar', () => {
     expect(screen.queryByText(/今週/)).toBeNull();
     expect(screen.queryByText(/の型が言えた/)).toBeNull();
     expect(screen.queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+    // R-30 (#458): 言えた is nowhere on the calendar.
+    expect(screen.queryAllByText(/言えた/)).toHaveLength(0);
     // Only the months and the days up to today are buttons.
     const buttons = screen.queryAllByRole('button', { includeHiddenElements: true }).map((b) => b.props.testID);
     expect(buttons).toEqual(['month-back', 'month-on', 'dash-day']);
@@ -5601,7 +5602,7 @@ describe('the footer and the calendar', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openCalendar();
-    expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
+    expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習']);
     expect(screen.getByTestId('dash-month')).toBeTruthy();
     expect(screen.queryByTestId('dash-gain-row')).toBeNull();
     expect(screen.queryByTestId('dash-gain')).toBeNull();
@@ -5952,7 +5953,7 @@ describe('the month view of the calendar', () => {
     expect(heading.props.testID).toBe('month-title');
     expect(title()).toBe('2026年7月');
     expect(styleOf(heading)).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text, textAlign: 'center', flex: 1 });
-    expect(total()).toBe('今月 24回練習・言えた 3個');
+    expect(total()).toBe('今月 24回練習');
     expect(styleOf(screen.getByTestId('month-total'))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft, textAlign: 'center' });
 
     // The head row, the total, the weekdays, the days, the key.
@@ -6051,7 +6052,7 @@ describe('the month view of the calendar', () => {
     // June: no day is chosen, there is no list, and every day is past.
     await fireEvent.press(back);
     expect(title()).toBe('2026年6月');
-    expect(total()).toBe('6月 2回練習・言えた 1個');
+    expect(total()).toBe('6月 2回練習');
     expect(screen.getAllByTestId('dash-day')).toHaveLength(30);
     expect(screen.getAllByTestId('dash-day').every((d) => d.props.accessibilityLabel !== undefined)).toBe(true);
     expect(screen.queryByTestId('day-chosen')).toBeNull();
@@ -6070,7 +6071,7 @@ describe('the month view of the calendar', () => {
     // Back to this month: today is chosen again.
     await fireEvent.press(screen.getByRole('button', { name: '次の月' }));
     expect(title()).toBe('2026年7月');
-    expect(total()).toBe('今月 24回練習・言えた 3個');
+    expect(total()).toBe('今月 24回練習');
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
     expect(screen.getByTestId('day-said')).toBeTruthy();
     expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: true });
@@ -6085,18 +6086,18 @@ describe('the month view of the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
     expect(title()).toBe('2026年7月');
-    expect(total()).toBe('今月 0回練習・言えた 0個');
+    expect(total()).toBe('今月 0回練習');
     for (const name of ['前の月', '次の月']) {
       const button = screen.getByRole('button', { name });
       expect(button.props.accessibilityState).toMatchObject({ disabled: true });
       await fireEvent.press(button);
       expect(title()).toBe('2026年7月');
     }
-    expect(textsIn('day-said')).toEqual(['7月15日', 'この日に言えたフレーズはありません', '練習 0回・言えた 0個']);
+    expect(textsIn('day-said')).toEqual(['7月15日', 'この日に練習したフレーズはありません', '練習 0回・0フレーズ']);
     spy.mockRestore();
   });
 
-  test('today is chosen when the calendar opens, and its list shows the phrases said, each once, the last said first', async () => {
+  test('today is chosen when the calendar opens, and its list shows the phrases practised, each once, the last practised first', async () => {
     const spy = await openMonth();
     const today = dayByLabel('7月15日 5回');
     expect(today.props.accessibilityState).toMatchObject({ selected: true });
@@ -6124,41 +6125,45 @@ describe('the month view of the calendar', () => {
     });
     expect(styleOf(screen.getByTestId('day-said')).borderWidth).toBeUndefined();
     expect(styleOf(screen.getByTestId('day-title'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
-    // p1 was said last at 11, p2 at 10 (and missed after that): each once, p1 first. p3 was only missed.
-    expect(phraseTexts()).toEqual(['7月15日', 't-p1', 'n-p1', 't-p2', 'n-p2', '練習 5回・言えた 2個']);
-    expect(screen.getAllByTestId('day-phrase')).toHaveLength(2);
+    // Every phrase practised, said or not (R-30, #458), each once, the last practised first: p1 at 11, p2 at 10:30
+    // (missed), p3 at 8 (only missed).
+    expect(phraseTexts()).toEqual(['7月15日', 't-p1', 'n-p1', 't-p2', 'n-p2', 't-p3', 'n-p3', '練習 5回・3フレーズ']);
+    expect(screen.getAllByTestId('day-phrase')).toHaveLength(3);
     expect(styleOf(screen.getByText('t-p1'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
     expect(styleOf(screen.getByText('n-p1'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
     expect(styleOf(screen.getByTestId('day-total'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    expect(screen.queryByText('この日に言えたフレーズはありません')).toBeNull();
+    expect(screen.queryByText('この日に練習したフレーズはありません')).toBeNull();
     expectEveryTextThemed();
     spy.mockRestore();
   });
 
-  test('pressing a day chooses it and shows its list; a day with nothing said says so', async () => {
+  test('pressing a day chooses it and shows its list; a day with nothing practised says so', async () => {
     const spy = await openMonth();
-    // A day with tries and nothing said.
+    // A day with tries and nothing said: what was practised is listed all the same (R-30, #458).
     await fireEvent.press(dayByLabel('7月10日 6回'));
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月10日 6回']);
     expect(screen.getAllByTestId('day-chosen')).toHaveLength(1);
     expect(within(dayByLabel('7月10日 6回')).getByTestId('day-chosen')).toBeTruthy();
     expect(within(dayByLabel('7月15日 5回')).queryByTestId('day-chosen')).toBeNull();
     expect(styleOf(dayByLabel('7月15日 5回'))).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
-    expect(phraseTexts()).toEqual(['7月10日', 'この日に言えたフレーズはありません', '練習 6回・言えた 0個']);
-    expect(styleOf(screen.getByText('この日に言えたフレーズはありません'))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
+    expect(phraseTexts()).toEqual(['7月10日', 't-p3', 'n-p3', '練習 6回・1フレーズ']);
+    // A day with no try says so.
+    await fireEvent.press(dayByLabel('7月11日 0回'));
+    expect(phraseTexts()).toEqual(['7月11日', 'この日に練習したフレーズはありません', '練習 0回・0フレーズ']);
+    expect(styleOf(screen.getByText('この日に練習したフレーズはありません'))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
     expect(screen.queryAllByTestId('day-phrase')).toHaveLength(0);
 
     // A phrase of a set that is off, said that day, is in the list, and its tries count.
     await fireEvent.press(dayByLabel('7月12日 2回'));
-    expect(phraseTexts()).toEqual(['7月12日', chunkPhrase.target, chunkPhrase.native, '練習 2回・言えた 1個']);
+    expect(phraseTexts()).toEqual(['7月12日', chunkPhrase.target, chunkPhrase.native, '練習 2回・1フレーズ']);
 
     // A day of a past month can be chosen.
     await fireEvent.press(screen.getByTestId('month-back'));
     await fireEvent.press(dayByLabel('6月20日 1回'));
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['6月20日 1回']);
-    expect(phraseTexts()).toEqual(['6月20日', 't-p5', 'n-p5', '練習 1回・言えた 1個']);
+    expect(phraseTexts()).toEqual(['6月20日', 't-p5', 'n-p5', '練習 1回・1フレーズ']);
     await fireEvent.press(dayByLabel('6月21日 1回'));
-    expect(phraseTexts()).toEqual(['6月21日', 'この日に言えたフレーズはありません', '練習 1回・言えた 0個']);
+    expect(phraseTexts()).toEqual(['6月21日', 't-p5', 'n-p5', '練習 1回・1フレーズ']);
 
     // ホーム and カレンダー again: this month, with today chosen.
     await openHome();
@@ -6194,7 +6199,7 @@ describe('the month view of the calendar', () => {
       jest.advanceTimersByTime(61 * 1000);
     });
     expect(title()).toBe('2026年8月');
-    expect(total()).toBe('今月 0回練習・言えた 0個');
+    expect(total()).toBe('今月 0回練習');
     expect(screen.getByTestId('day-title').props.children).toBe('8月1日');
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['8月1日 0回']);
     expect(screen.getByRole('button', { name: '前の月' }).props.accessibilityState).toMatchObject({ disabled: false });

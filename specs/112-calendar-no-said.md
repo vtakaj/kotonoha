@@ -1,7 +1,7 @@
 ---
 id: 112
 title: The calendar shows no 言えた; the list of a day is every phrase practised on it
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/112-calendar-no-said.md
 irreversible: []
 issues: [458]

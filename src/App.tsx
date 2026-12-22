@@ -1394,7 +1394,6 @@ function Calendar({
             <Text style={dash.count}>{String(today.tries)}</Text>
             <Text style={dash.unit}>回練習</Text>
           </View>
-          <Text style={dash.small}>{`言えた ${today.said}回`}</Text>
         </View>
         <View testID="dash-streak" style={[dash.panel, dash.half]}>
           <Text style={dash.small}>続けて</Text>
@@ -1435,7 +1434,7 @@ function Calendar({
           </Pressable>
         </View>
         <Text testID="month-total" style={dash.monthTotal}>
-          {`${index === thisMonth ? '今月' : `${month.month}月`} ${month.tries}回練習・言えた ${month.said}個`}
+          {`${index === thisMonth ? '今月' : `${month.month}月`} ${month.tries}回練習`}
         </Text>
         <View style={dash.gridRow}>
           {WEEKDAYS.map((w) => (
@@ -1529,10 +1528,10 @@ function Calendar({
               </View>
             ))
           ) : (
-            <Text style={dash.small}>この日に言えたフレーズはありません</Text>
+            <Text style={dash.small}>この日に練習したフレーズはありません</Text>
           )}
           <Text testID="day-total" style={dash.dayNative}>
-            {`練習 ${day.tries}回・言えた ${day.phrases.length}個`}
+            {`練習 ${day.tries}回・${day.phrases.length}フレーズ`}
           </Text>
         </View>
       ) : null}
