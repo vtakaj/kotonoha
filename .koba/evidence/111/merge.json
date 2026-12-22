@@ -1,0 +1,19 @@
+{
+  "spec": "111",
+  "branch": "koba/111-test-cleanup",
+  "at": "2026-12-22T03:18:16.496Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

@@ -1,7 +1,7 @@
 ---
 id: 111
 title: Tests only: the notification mocks start each test from their defaults, and a check that repeats the caps goes
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/111-test-cleanup.md
 irreversible: []
 issues: [454, 456]

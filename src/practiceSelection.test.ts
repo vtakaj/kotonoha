@@ -1,6 +1,6 @@
 import { intervalDays, isDue } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, TODAY_DUE_MAX, TODAY_NEW_MAX, todayAmount } from './practiceSelection';
+import { PATTERN_PRACTICE_SIZE, selectPatterns, selectPractice, todayAmount } from './practiceSelection';
 import { SCENES } from './scenes';
 import type { Attempt, AttemptResult, Phrase } from './storage/types';
 
@@ -506,7 +506,6 @@ describe("today's amount (R-33)", () => {
   };
 
   test('at most 20 phrases due and at most 5 new, in the order of 練習する: the new first, then the due', () => {
-    expect([TODAY_DUE_MAX, TODAY_NEW_MAX]).toEqual([20, 5]);
     const { phrases, attempts } = missedAndNew(23, 7);
     const amount = todayAmount(phrases, attempts, new Date(2026, 2, 2, 8));
     expect(ids(amount.phrases)).toEqual([...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`), ...Array.from({ length: 20 }, (_, i) => `m${pad(i)}`)]);
