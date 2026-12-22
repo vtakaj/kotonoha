@@ -4444,6 +4444,7 @@ test("the card practises today's pattern", async () => {
   await screen.findByTestId('today-card');
   expect(todayFirst()).toBe(first);
   expect(screen.queryByText('出だしが言えたら、もう半分できてる！')).toBeNull();
+  expect(screen.queryByTestId('today-cheer')).toBeNull();
   spy.mockRestore();
 });
 
@@ -5480,7 +5481,7 @@ describe('the footer and the calendar', () => {
       expect(screen.queryByTestId(id)).toBeNull();
     }
     for (const text of ['復習する', 'もうちょい', 'まだ', '？']) expect(screen.queryByText(text)).toBeNull();
-    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-list', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
     // 今週 +N is not under 言えた, nor anywhere on home.
@@ -5558,7 +5559,7 @@ describe('the footer and the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
     const order = treeOrder();
-    const at = ['#dash-today', '#dash-streak', '#dash-month', '#day-said', '#tabbar'].map((id) => order.indexOf(id));
+    const at = ['#dash-today', '#dash-streak', '#dash-month', '#day-list', '#tabbar'].map((id) => order.indexOf(id));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(order.indexOf('#calendar')).toBeLessThan(at[0]);
@@ -5897,7 +5898,7 @@ describe('the month view of the calendar', () => {
   const dayByLabel = (label: string) => screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === label)!;
   const selectedDays = () => screen.getAllByTestId('dash-day').filter((d) => d.props.accessibilityState?.selected === true);
   const title = () => screen.getByTestId('month-title').props.children as string;
-  const phraseTexts = () => textsIn('day-said');
+  const phraseTexts = () => textsIn('day-list');
 
   // Wednesday 15 July 2026, noon. July: 24 tries, 3 phrases said (p1, p2 and one of the chunk set, which is off).
   // June: 2 tries, 1 phrase said (p5), the first month of the records.
@@ -6045,7 +6046,7 @@ describe('the month view of the calendar', () => {
     expect(screen.getAllByTestId('dash-day').every((d) => d.props.accessibilityLabel !== undefined)).toBe(true);
     expect(screen.queryByTestId('day-chosen')).toBeNull();
     expect(selectedDays()).toHaveLength(0);
-    expect(screen.queryByTestId('day-said')).toBeNull();
+    expect(screen.queryByTestId('day-list')).toBeNull();
     expect(dayByLabel('6月20日 1回')).toBeTruthy();
     // The first try is in June: ＜ is disabled and a press does nothing; ＞ is enabled.
     const backNow = screen.getByRole('button', { name: '前の月' });
@@ -6060,7 +6061,7 @@ describe('the month view of the calendar', () => {
     await fireEvent.press(screen.getByRole('button', { name: '次の月' }));
     expect(title()).toBe('2026年7月');
     expect(selectedDays().map((d) => d.props.accessibilityLabel)).toEqual(['7月15日 5回']);
-    expect(screen.getByTestId('day-said')).toBeTruthy();
+    expect(screen.getByTestId('day-list')).toBeTruthy();
     expect(screen.getByRole('button', { name: '次の月' }).props.accessibilityState).toMatchObject({ disabled: true });
     spy.mockRestore();
   });
@@ -6079,7 +6080,7 @@ describe('the month view of the calendar', () => {
       await fireEvent.press(button);
       expect(title()).toBe('2026年7月');
     }
-    expect(textsIn('day-said')).toEqual(['7月15日', 'この日に練習したフレーズはありません', '練習 0回・0フレーズ']);
+    expect(textsIn('day-list')).toEqual(['7月15日', 'この日に練習したフレーズはありません', '練習 0回・0フレーズ']);
     spy.mockRestore();
   });
 
@@ -6098,18 +6099,18 @@ describe('the month view of the calendar', () => {
 
     // The list: after the month, before the footer, in the panel look.
     const order = treeOrder();
-    const at = ['#dash-month', '#day-said', '#tabbar'].map((id) => order.indexOf(id));
+    const at = ['#dash-month', '#day-list', '#tabbar'].map((id) => order.indexOf(id));
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[1]).toBeGreaterThan(at[0]);
     expect(at[2]).toBeGreaterThan(at[1]);
-    expect(styleOf(screen.getByTestId('day-said'))).toMatchObject({
+    expect(styleOf(screen.getByTestId('day-list'))).toMatchObject({
       backgroundColor: palette.flat,
       borderRadius: 18,
       paddingVertical: 10,
       paddingHorizontal: 16,
       gap: 8,
     });
-    expect(styleOf(screen.getByTestId('day-said')).borderWidth).toBeUndefined();
+    expect(styleOf(screen.getByTestId('day-list')).borderWidth).toBeUndefined();
     expect(styleOf(screen.getByTestId('day-title'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
     // Every phrase practised, said or not (R-30, #458), each once, the last practised first: p1 at 11, p2 at 10:30
     // (missed), p3 at 8 (only missed).
@@ -6440,10 +6441,10 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openCalendar();
-    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said']) expectFlat(id, palette.flat);
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-list']) expectFlat(id, palette.flat);
     expect(styleOf(screen.getByTestId('dash-today'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
     expect(styleOf(screen.getByTestId('dash-streak'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
-    for (const id of ['dash-month', 'day-said']) {
+    for (const id of ['dash-month', 'day-list']) {
       expect(styleOf(screen.getByTestId(id))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 16 });
     }
     for (const id of ['dash-gain-row', 'dash-patterns', 'dash-patterns-bar']) expect(screen.queryByTestId(id)).toBeNull();
@@ -6735,7 +6736,7 @@ describe('one flat look on every screen', () => {
     // The calendar.
     await openCalendar();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
-    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said']) expectFlat(id);
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-list']) expectFlat(id);
 
     // The settings.
     await openHome();
@@ -7891,7 +7892,7 @@ describe('study time (R-31)', () => {
     expect(screen.queryByText(NOTE, { exact: false })).toBeNull();
     // Between the month and the list of the day; the existing panels keep their order.
     const order = treeOrder();
-    const at = ['#dash-month', '#dash-study', '#day-said'].map((id) => order.indexOf(id));
+    const at = ['#dash-month', '#dash-study', '#day-list'].map((id) => order.indexOf(id));
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expectFlatPanel('dash-study');
@@ -8131,6 +8132,11 @@ describe('a phrase from the share menu (R-34, #390)', () => {
     expect(mockUpdateCalls).toEqual([[mockAddedIds[0], { native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.' }]]);
     expect(await rows(db)).toEqual([{ native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.', setId: null }]);
     expect(screen.getByTestId('practise-button')).toBeTruthy();
+    // With its Japanese, it is an ordinary phrase: the pencil opens フレーズを直す (#461).
+    await openMine();
+    await fireEvent.press(fixButtonOf(0));
+    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+    expect(screen.queryByRole('header', { name: '意味を足す' })).toBeNull();
     spy.mockRestore();
   });
 
@@ -8174,6 +8180,9 @@ describe('a phrase from the share menu (R-34, #390)', () => {
     expect(styleOf(screen.getByTestId('share-message'))).toMatchObject(type.soft);
     // On its own line above the button, not in the row of the button, which keeps its width.
     expect(within(screen.getByTestId('home-bottom')).queryByTestId('share-message')).toBeNull();
+    const order = treeOrder();
+    expect(order.indexOf('#share-message')).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf('#share-message')).toBeLessThan(order.indexOf('#home-bottom'));
     expect(screen.queryByTestId('edit-target-input')).toBeNull();
     expect(mockAddedIds).toHaveLength(1);
     expect(await rows(db)).toEqual([{ native: '', target: 'Good morning', setId: null }]);
@@ -8279,11 +8288,51 @@ describe('a phrase from the share menu (R-34, #390)', () => {
     mockBeforePhraseAdd = async () => {
       throw new Error('disk full');
     };
+    setClock(0);
     await render(<App />);
     await screen.findByTestId('dashboard');
     await mockShare('Hold on a second.');
     await settle();
     expect(screen.getByTestId('share-message')).toHaveTextContent('追加できませんでした');
     expect(screen.queryByTestId('edit-target-input')).toBeNull();
+    // Home stays, with nothing saved; the message goes after the same few seconds (#461).
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    expect(mockAddedIds).toHaveLength(0);
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+    });
+    expect(screen.queryByTestId('share-message')).toBeNull();
+  });
+
+  test('a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today\'s amount', async () => {
+    const { db, spy } = await shareDatabase();
+    await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+      'mine-1',
+      'おはよう',
+      'Good morning',
+      'ja',
+      'en',
+      '2026-01-01T00:00:00.000Z',
+      null,
+    ]);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Hold on a second.');
+    await screen.findByRole('header', { name: '意味を足す' });
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('dashboard');
+    // Only おはよう counts: one question in the round and in today's amount.
+    expectButton('1問 練習する', 'primary');
+    await fireEvent.press(screen.getByText('練習する'));
+    await reveal();
+    expect(screen.getByText('おはよう')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    await screen.findByText('ホームに戻る');
+    await fireEvent.press(screen.getByText('ホームに戻る'));
+    await screen.findByTestId('dashboard');
+    // The amount is done with おはよう: the phrase with no Japanese is not left in it.
+    expectButton('1問 もう少し練習する', 'primary');
+    spy.mockRestore();
   });
 });

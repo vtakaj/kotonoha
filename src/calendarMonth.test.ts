@@ -91,9 +91,10 @@ test('the totals of a month: every try', () => {
 
   const last = monthOf({ attempts, index: JULY - 12, now: NOW });
   expect(last.tries).toBe(1);
-  expect(monthOf({ attempts: [], index: JULY, now: NOW })).toEqual(expect.objectContaining({ tries: 0 }));
+  const empty = monthOf({ attempts: [], index: JULY, now: NOW });
+  expect(empty.tries).toBe(0);
   // R-30 (#458): what was said is not counted for the calendar.
-  expect(Object.keys(july)).not.toContain('said');
+  for (const month of [july, june, last, empty]) expect(Object.keys(month)).not.toContain('said');
 });
 
 test('the first month is that of the first try, or this month', () => {

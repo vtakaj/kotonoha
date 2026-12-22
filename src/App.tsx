@@ -1482,7 +1482,7 @@ function Calendar({
       </View>
 
       {day ? (
-        <View testID="day-said" style={[dash.panel, dash.daySaid]}>
+        <View testID="day-list" style={[dash.panel, dash.daySaid]}>
           <Text testID="day-title" style={dash.dayTitle}>
             {dayName}
           </Text>
