@@ -1,7 +1,7 @@
 ---
 id: 121
 title: No 閉じる at the bottom of フレーズを足す, まとめて足す and フレーズを直す; the back arrow closes them
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/121-no-close-button.md
 irreversible: []
 issues: [336]

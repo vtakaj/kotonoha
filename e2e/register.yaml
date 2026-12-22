@@ -25,7 +25,7 @@ appId: com.vtakaj.kotonoha
 - tapOn: '登録'
 - assertVisible: '足しました'
 - takeScreenshot: 009-register
-- tapOn: '閉じる'
+- tapOn: '戻る'
 - assertVisible: '.*Hello-ja.*'
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hello-en.*'

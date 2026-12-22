@@ -1,0 +1,22 @@
+{
+  "spec": "121",
+  "branch": "koba/121-no-close-button",
+  "at": "2026-12-22T13:26:10.249Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "フレーズを足す and フレーズを直す with no 閉じる at the bottom (the operator attaches screenshots in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

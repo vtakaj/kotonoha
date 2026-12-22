@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
 - hideKeyboard
 - tapOn: '登録'
 - assertVisible: '足しました'
-- tapOn: '閉じる'
+- tapOn: '戻る'
 - tapOn: 'Hello-jaの答えを見る'
 - assertVisible: '.*Hello-en.*'
 - takeScreenshot: 018-home

@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
 - inputText: "I can't tell how old he is, and I don't think anyone here can tell either."
 - hideKeyboard
 - tapOn: '登録'
-- tapOn: '閉じる'
+- tapOn: '戻る'
 - tapOn: '戻る'
 - tapOn: 'ホーム'
 - tapOn: '[0-9]+問.*練習する'
