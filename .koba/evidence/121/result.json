@@ -1,0 +1,29 @@
+{
+  "spec": "121",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T13:23:59.598Z",
+  "duration_ms": 16704,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/121-no-close-button",
+  "head": "ee6574da1e99a1c4160cca76fe47c35931179d61",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/edit.yaml",
+    "e2e/hint.yaml",
+    "e2e/listen.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
