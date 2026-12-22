@@ -1,0 +1,292 @@
+diff --git a/docs/privacy-policy.ja.md b/docs/privacy-policy.ja.md
+new file mode 100644
+index 0000000..f0d3504
+--- /dev/null
++++ b/docs/privacy-policy.ja.md
+@@ -0,0 +1,43 @@
++[English](privacy-policy.md) | 日本語
++
++# プライバシーポリシー（Hitokotome）
++
++最終改訂日：2026年12月22日
++
++Hitokotome（以下「本アプリ」）は、利用者の情報を集めません。このページでは、本アプリが端末の中で何を保存し、端末のどの機能を使うかを説明します。
++
++## 集める情報
++
++ありません。本アプリには、運営者や第三者に情報を送る仕組みがありません。アカウントの登録もありません。
++
++## 端末の中に保存するもの
++
++次のものは、利用者の端末の中だけに保存します。運営者を含め、誰にも送りません。
++
++- フレーズ（同梱のフレーズ集と、利用者が登録したフレーズ）
++- 練習の記録（練習した日時、回数、言えたかどうか、練習時間）
++- 設定
++
++本アプリを削除すると、これらも端末から消えます。
++
++## 使う端末の機能
++
++- **通知**：その日の練習を知らせる通知を、端末の中で予約します。外部のサーバーから届く通知（プッシュ通知）は使いません。通知は端末の設定でいつでも止められます。
++- **共有メニュー**：ほかのアプリから共有された文を受け取り、フレーズとして端末の中に保存します。
++- **読み上げ**：英文の読み上げに、端末の音声合成を使います。マイクは使いません。
++
++## 広告・分析
++
++本アプリには、広告、利用状況の分析、クラッシュ情報の収集のための仕組みは入っていません。
++
++## 子どもの利用
++
++本アプリは情報を集めないため、子どもの情報も集めません。
++
++## このポリシーの変更
++
++本アプリにクラウドへの保存や共有などの機能を加え、情報の扱いが変わる場合は、このポリシーを改訂し、改訂日を更新します。
++
++## 問い合わせ
++
++本アプリのリポジトリの issue（https://github.com/vtakaj/kotonoha/issues ）で受け付けます。
+diff --git a/docs/privacy-policy.md b/docs/privacy-policy.md
+new file mode 100644
+index 0000000..09756cc
+--- /dev/null
++++ b/docs/privacy-policy.md
+@@ -0,0 +1,43 @@
++English | [日本語](privacy-policy.ja.md)
++
++# Privacy Policy (Hitokotome)
++
++Last updated: December 22, 2026
++
++Hitokotome (the "app") does not collect any information about its users. This page explains what the app keeps on the device and which features of the device it uses.
++
++## Information collected
++
++None. The app has no way to send information to its developer or to anyone else, and it has no accounts.
++
++## What the app keeps on the device
++
++The following are kept only on the user's device and are sent to no one, the developer included:
++
++- Phrases (the bundled phrase sets and the phrases the user adds)
++- Practice records (when and how often a phrase was practised, whether it was said, and practice time)
++- Settings
++
++Deleting the app deletes them from the device.
++
++## Features of the device the app uses
++
++- **Notifications**: the app schedules the reminders of the day's practice on the device itself. It does not use notifications sent from a server (push notifications). Notifications can be turned off at any time in the device's settings.
++- **Share menu**: the app receives text shared from other apps and keeps it on the device as a phrase.
++- **Speech**: the app reads English aloud with the device's own speech synthesis. It does not use the microphone.
++
++## Advertising and analytics
++
++The app contains nothing for advertising, usage analytics or crash reporting.
++
++## Children
++
++Because the app collects no information, it collects none from children.
++
++## Changes to this policy
++
++If features such as cloud storage or sharing are added and the handling of information changes, this policy will be revised and its date updated.
++
++## Contact
++
++Through the issues of the app's repository: https://github.com/vtakaj/kotonoha/issues
+diff --git a/docs/store-privacy.ja.md b/docs/store-privacy.ja.md
+new file mode 100644
+index 0000000..a20f240
+--- /dev/null
++++ b/docs/store-privacy.ja.md
+@@ -0,0 +1,67 @@
++[English](store-privacy.md) | 日本語
++
++# ストア申告の回答（プライバシー・年齢レーティング・暗号化）
++
++両ストアに出すときの申告の回答と、その根拠です。2026年12月22日時点のアプリについて書いています。内容は[プライバシーポリシー](privacy-policy.ja.md)とそろえています。アプリの機能が変わったら（とくにクラウドや共有の機能、R-24・R-25）、このページとポリシーを一緒に見直します。
++
++「未確認」は、公式の説明では確かめきれず、提出の画面で確かめる点です。
++
++## 前提：アプリがすること
++
++| 機能 | 使っているもの | 申告への影響 |
++|---|---|---|
++| フレーズ・練習記録・設定の保存 | `expo-sqlite`（端末内のデータベース、`src/storage/database.ts`） | 端末の外に出ないので「収集」に当たらない |
++| 通知 | `expo-notifications`、`app.json` で `enableRemoteNotifications: false`。端末内で予約するだけ（`src/dailyNotice.ts`） | 外部サーバーを使わない |
++| 共有メニュー | `expo-share-intent`（受け取った文を端末内に保存） | 端末の外に出ない |
++| 読み上げ | `expo-speech`（端末の音声合成） | マイクは使わない |
++| ネットワーク通信 | なし（`src/` に `fetch` や外部URLへの通信はない） | — |
++| 広告・分析・クラッシュ収集 | なし（`package.json` の `dependencies` に該当するものはない） | — |
++| アカウント | なし | — |
++
++## Apple：App Privacy
++
++- **回答：データを収集しない。** トラッキングもしない。
++- **根拠：** Apple は「収集」を、データを端末の外に送り、要求を処理するのに必要な時間より長くアクセスできる状態にすること、と定めている。端末の中だけで処理するデータは開示しなくてよい。（公式：https://developer.apple.com/app-store/app-privacy-details/ ）
++- **プライバシーポリシーのURL：** 必須（同じページ）。日本語の掲載情報には `docs/privacy-policy.ja.md`、英語の掲載情報には `docs/privacy-policy.md` の URL を入れる。
++- **プライバシーマニフェストとの一致：** `npx expo prebuild --platform ios` で作られる共有メニューの `ios/ShareExtension/PrivacyInfo.xcprivacy`（中身は `expo-share-intent` の `plugin/build/ios/writeIosShareExtensionFiles.js` の `getPrivacyInfoContent()`）は、集めるデータが空（`NSPrivacyCollectedDataTypes: []`）、トラッキングなし（`NSPrivacyTracking: false`）で、上の回答と合う。アプリ本体のマニフェストは `pod install` のときに作られるため、まだ確かめていない（未確認）。
++
++## Google：データセーフティ
++
++- **回答：収集するデータなし、共有するデータなし。**
++- **根拠：** Google は「収集」を、データをアプリから端末の外に送ること、と定めている。端末の中だけで処理するデータは開示しなくてよい。データを集めないアプリでも、フォームの提出とプライバシーポリシーのリンクは必要。（公式：https://support.google.com/googleplay/android-developer/answer/10787469 ）
++- **転送中の暗号化・データ削除の質問：** 収集か共有に「はい」と答えたときだけ出る見込み（未確認）。出た場合は、送るデータがないことに沿って答える。
++- **プライバシーポリシー：** ストアの掲載情報と、アプリの中の両方にリンクが必要。情報を扱わないアプリでも必要。（公式：https://support.google.com/googleplay/android-developer/answer/9859455 ）アプリの中のリンクは、まだない（設定画面に足す。#475・#478 と一緒に進める）。
++
++## Apple：年齢レーティング
++
++- **回答：** 機能の質問（ユーザー生成コンテンツ、ソーシャルメディア、メッセージとチャット、位置の共有、広告、自由なウェブアクセス）はすべて「なし」。成人向けの内容、医療、性的表現、暴力、偶然性の要素もすべて「なし」。
++- **根拠：** Apple のユーザー生成コンテンツは「利用者が作った内容を広く配ること」。自分のフレーズはほかの利用者に見せないので当たらない（共有メニューからの受け取りも、ほかの人に配らないので当たらないと考える。公式の明記はなく、未確認）。（公式：https://developer.apple.com/help/app-store-connect/reference/age-ratings ）
++- **見込み：** 4+（Apple が出す値は未確認）。
++
++## Google：コンテンツレーティング（IARC の質問票）
++
++- **回答：** カテゴリは教育・参考に当たるもの。利用者どうしのやり取りや、利用者が作った内容を見せる機能は「なし」。暴力などの内容はすべて「なし」。
++- **根拠：** 新しいアプリと、内容が変わる更新では回答が必要で、不正確な回答は削除や停止の理由になる。（公式：https://support.google.com/googleplay/android-developer/answer/9859655 ）カテゴリ名と質問の正確な文言は公式の説明になく、Play Console の画面で確かめる（未確認）。
++- **見込み：** 全年齢向け（未確認）。
++
++## Apple：輸出コンプライアンス（暗号化）
++
++- **回答：** 免除に当たらない暗号化は使っていない。`app.json` の `ios.config.usesNonExemptEncryption: false` で、Info.plist の `ITSAppUsesNonExemptEncryption` が `NO` になり、提出のたびの質問を省ける。
++- **根拠：** アプリは通信をせず、独自の暗号化もしていない。Apple は、書類が要らない場合は Info.plist に書いておけば毎回の質問に答えなくてよい、としている。判断の誤りの責任は開発者にある。（公式：https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance ）
++- **米国への年次の自己分類報告：** 要らない見込み。報告の対象は、量販品として扱う暗号化の品目を自己分類したときで（BIS：https://www.bis.gov/learn-support/encryption-controls/mass-market ）、このアプリは暗号化の機能を持たない。「報告は要らない」と直接書いた公式の説明は見つかっていない（未確認）。
++
++## 必須の連絡先
++
++| 項目 | Apple | Google |
++|---|---|---|
++| プライバシーポリシーのURL | 必須 | 必須（掲載情報とアプリ内） |
++| サポートのURL | 必須。実際の連絡先に通じること（公式：https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information ） | 任意 |
++| メールアドレス | — | 必須（公式：https://support.google.com/googleplay/android-developer/answer/9859152 ） |
++
++サポートのURLには、日本語の掲載情報には `docs/support.ja.md`、英語の掲載情報には `docs/support.md` を使う。メールアドレスは #478 で決める。
++
++## 提出の前に画面で確かめること
++
++1. Apple の輸出コンプライアンスの質問と、免除の扱い。
++2. IARC の質問票のカテゴリ名と質問。
++3. データセーフティで、暗号化と削除の質問が出ないか。
+diff --git a/docs/store-privacy.md b/docs/store-privacy.md
+new file mode 100644
+index 0000000..25d29a5
+--- /dev/null
++++ b/docs/store-privacy.md
+@@ -0,0 +1,67 @@
++English | [日本語](store-privacy.ja.md)
++
++# Answers for the store declarations (privacy, age rating, encryption)
++
++The answers to give both stores at submission, and what they rest on, for the app as of December 22, 2026. They agree with the [privacy policy](privacy-policy.md). When the app's features change (above all cloud or sharing features, R-24 and R-25), this page and the policy are reviewed together.
++
++"Not confirmed" marks a point the official pages did not settle, to be checked on the submission screens.
++
++## What the app does
++
++| Feature | What it uses | Effect on the declarations |
++|---|---|---|
++| Phrases, practice records and settings | `expo-sqlite` (a database on the device, `src/storage/database.ts`) | Never leaves the device, so it is not "collected" |
++| Notifications | `expo-notifications`, with `enableRemoteNotifications: false` in `app.json`; scheduled on the device only (`src/dailyNotice.ts`) | No outside server |
++| Share menu | `expo-share-intent` (received text is kept on the device) | Never leaves the device |
++| Speech | `expo-speech` (the device's speech synthesis) | No microphone |
++| Network | None (no `fetch` or other call to an outside URL in `src/`) | — |
++| Advertising, analytics, crash reporting | None (no such package in `dependencies` of `package.json`) | — |
++| Accounts | None | — |
++
++## Apple: App Privacy
++
++- **Answer: no data collected.** No tracking.
++- **Basis:** Apple defines "collect" as sending data off the device so that it can be accessed for longer than needed to serve the request in real time; data processed only on the device need not be disclosed. (Official: https://developer.apple.com/app-store/app-privacy-details/ )
++- **Privacy policy URL:** required (same page). Use the URL of `docs/privacy-policy.ja.md` for the Japanese listing and of `docs/privacy-policy.md` for the English one.
++- **Agreement with the privacy manifest:** the `ios/ShareExtension/PrivacyInfo.xcprivacy` that `npx expo prebuild --platform ios` writes for the share menu (its content is `getPrivacyInfoContent()` in `plugin/build/ios/writeIosShareExtensionFiles.js` of `expo-share-intent`) collects nothing (`NSPrivacyCollectedDataTypes: []`) and does not track (`NSPrivacyTracking: false`), which agrees with the answer. The manifest of the app itself is written at `pod install` and has not been checked (not confirmed).
++
++## Google: Data safety
++
++- **Answer: no data collected, no data shared.**
++- **Basis:** Google defines "collect" as sending data from the app off the device; data processed only on the device need not be disclosed. An app that collects nothing still submits the form and links a privacy policy. (Official: https://support.google.com/googleplay/android-developer/answer/10787469 )
++- **Questions on encryption in transit and deletion:** expected to appear only when collection or sharing is answered "yes" (not confirmed). If they appear, answer them on the basis that nothing is sent.
++- **Privacy policy:** a link is required both on the store listing and inside the app, even for an app that handles no personal data. (Official: https://support.google.com/googleplay/android-developer/answer/9859455 ) The link inside the app is not there yet (it goes on the settings screen, with #475 and #478).
++
++## Apple: age rating
++
++- **Answer:** "no" to every feature question (user-generated content, social media, messaging and chat, location sharing, advertising, unrestricted web access), and "none" for mature themes, medical content, sexual content, violence and chance-based elements.
++- **Basis:** Apple's user-generated content means content made by users and distributed widely. The user's own phrases are shown to no other user, so they are not; text received from the share menu is not given to anyone else either (not stated by Apple; not confirmed). (Official: https://developer.apple.com/help/app-store-connect/reference/age-ratings )
++- **Expected:** 4+ (the value Apple gives is not confirmed).
++
++## Google: content rating (the IARC questionnaire)
++
++- **Answer:** a category for education or reference; no interaction between users and no content made by users shown to others; "no" to violence and the other content questions.
++- **Basis:** new apps, and updates that change the content, must answer; inaccurate answers can lead to removal or suspension. (Official: https://support.google.com/googleplay/android-developer/answer/9859655 ) The category names and the exact questions are not on the official page and are to be checked in Play Console (not confirmed).
++- **Expected:** suitable for all ages (not confirmed).
++
++## Apple: export compliance (encryption)
++
++- **Answer:** no encryption that is not exempt. `ios.config.usesNonExemptEncryption: false` in `app.json` sets `ITSAppUsesNonExemptEncryption` to `NO` in Info.plist, which skips the question at each submission.
++- **Basis:** the app makes no network calls and does no encryption of its own. Apple says that when no documentation is needed, setting Info.plist avoids answering at every submission, and that the developer is responsible for a wrong judgement. (Official: https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance )
++- **Annual self-classification report to the US:** expected not to be needed. The report applies to encryption items self-classified as mass market (BIS: https://www.bis.gov/learn-support/encryption-controls/mass-market ), and the app has no encryption of its own. No official page saying directly that no report is needed was found (not confirmed).
++
++## Contacts the stores require
++
++| Item | Apple | Google |
++|---|---|---|
++| Privacy policy URL | Required | Required (listing and in the app) |
++| Support URL | Required; must lead to real contact information (official: https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information ) | Optional |
++| Email address | — | Required (official: https://support.google.com/googleplay/android-developer/answer/9859152 ) |
++
++The support URL is `docs/support.ja.md` for the Japanese listing and `docs/support.md` for the English one. The email address is decided on #478.
++
++## To check on the screens before submitting
++
++1. Apple's export compliance question and how the exemption is handled.
++2. The category names and the questions of the IARC questionnaire.
++3. Whether Data safety asks about encryption and deletion.
+diff --git a/docs/support.ja.md b/docs/support.ja.md
+new file mode 100644
+index 0000000..c66cc26
+--- /dev/null
++++ b/docs/support.ja.md
+@@ -0,0 +1,18 @@
++[English](support.md) | 日本語
++
++# サポート（Hitokotome）
++
++Hitokotome は、英語の「ひとこと目」をすぐ口に出せるようにする練習アプリです。
++
++## 問い合わせ
++
++不具合の報告、要望、質問は、リポジトリの issue（https://github.com/vtakaj/kotonoha/issues ）で受け付けます。
++
++## よくある質問
++
++- **練習の記録はどこにありますか。** 端末の中だけにあります。本アプリを削除すると記録も消えます。
++- **通知を止めたい。** 端末の設定の「通知」から、Hitokotome の通知をオフにしてください。
++
++## プライバシー
++
++[プライバシーポリシー](privacy-policy.ja.md)をご覧ください。
+diff --git a/docs/support.md b/docs/support.md
+new file mode 100644
+index 0000000..a23e464
+--- /dev/null
++++ b/docs/support.md
+@@ -0,0 +1,18 @@
++English | [日本語](support.ja.md)
++
++# Support (Hitokotome)
++
++Hitokotome is an app for practising the first words of an English sentence until they come out at once.
++
++## Contact
++
++Bug reports, requests and questions are taken in the issues of the repository: https://github.com/vtakaj/kotonoha/issues
++
++## Questions
++
++- **Where are my practice records?** Only on your device. Deleting the app deletes them too.
++- **How do I stop the notifications?** Turn off the notifications of Hitokotome in the device's settings, under Notifications.
++
++## Privacy
++
++See the [privacy policy](privacy-policy.md).
