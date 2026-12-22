@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-22T10:31:55.168Z",
-  "duration_ms": 19041,
+  "started_at": "2026-12-22T10:34:05.086Z",
+  "duration_ms": 17567,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/116-plist-override",
-  "head": "9260029441cca344e4423f37b372536c7ddcb005",
+  "head": "b71b1581f3cd979602b0e5f332a4924ce206d710",
   "uncommitted": [],
   "changed_files": [
     "package-lock.json",
