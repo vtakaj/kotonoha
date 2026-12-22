@@ -1,7 +1,7 @@
 ---
 id: 105
 title: A daily notification, off until turned on, brings the English chunk of 今日のひとこと目 at a chosen time
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/105-daily-notice.md
 irreversible: []
 issues: [294]
