@@ -5,6 +5,14 @@ import { palette } from './theme';
 const root = join(__dirname, '..');
 const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
 
+const SHARE_PLUGIN = [
+  'expo-share-intent',
+  {
+    iosActivationRules: { NSExtensionActivationSupportsText: true, NSExtensionActivationSupportsWebURLWithMaxCount: 1 },
+    androidIntentFilters: ['text/*'],
+  },
+];
+
 describe('app.json', () => {
   it('the launch screen is the leaf on the ground colour', () => {
     const splash = expo.plugins.find(
@@ -69,7 +77,21 @@ describe('app.json', () => {
         { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
       ],
       ['expo-notifications', { enableRemoteNotifications: false }],
+      SHARE_PLUGIN,
     ]);
+  });
+
+  // R-34 (#390): text and URLs only, from the share sheet of iOS (a Share Extension) and the share menu of Android
+  // (an intent filter on the main activity). The extension hands the text over through the app's URL scheme.
+  it('the share menu adds a phrase: expo-share-intent takes text and URLs, and the app has its URL scheme', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.dependencies['expo-share-intent']).toBeDefined();
+    const plugin = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-share-intent');
+    expect(plugin).toEqual(SHARE_PLUGIN);
+    expect(expo.plugins.indexOf(plugin)).toBe(expo.plugins.length - 2);
+    expect(expo.scheme).toBe('kotonoha');
+    // No team of the developer account is written into the repository.
+    expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/appleTeamId|DEVELOPMENT_TEAM/);
   });
 
   // Listed only to turn off what push needs: installed and not listed, prebuild applies the plugin with remote
