@@ -102,11 +102,12 @@ function textsIn(element: { children: unknown[] }): string[] {
   );
 }
 
-// Reveals the answer, presses a mark and lets the save succeed.
+// Reveals the answer, presses a mark and lets the save succeed; after 言えなかった, goes on with 次へ (issue #389).
 async function markAndSave(saves: ReturnType<typeof deferred>[], mark: '言えた' | '言えなかった') {
   await reveal();
   await fireEvent.press(screen.getByText(mark));
   await settle(() => saves[saves.length - 1].resolve());
+  if (mark === '言えなかった') await fireEvent.press(screen.getByText('次へ'));
 }
 
 // The words stand in the card from the start; what is told by their looks, not by their presence in the tree.
@@ -228,8 +229,10 @@ test('trying again saves the same result and goes on', async () => {
   expect(onMark).toHaveBeenCalledTimes(2);
   expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng');
   await settle(() => saves[1].resolve());
-  expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(screen.queryByText('記録できませんでした')).toBeNull();
+  // Saved as 言えなかった, so the answer stays until 次へ (issue #389).
+  await fireEvent.press(screen.getByText('次へ'));
+  expect(screen.getByText('ありがとう')).toBeTruthy();
 });
 
 test('going on after a failed save', async () => {
@@ -278,6 +281,7 @@ test('a phrase that could not be said comes back at the end', async () => {
   await advance(7480);
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].resolve());
+  await fireEvent.press(screen.getByText('次へ'));
   expect(screen.getByText('ありがとう')).toBeTruthy();
   await advance(1000);
   await markAndSave(saves, '言えた');
@@ -677,6 +681,7 @@ test('every showing starts with no hint', async () => {
   await advance(7960);
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].resolve());
+  await fireEvent.press(screen.getByText('次へ'));
   expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
   await advance(6999);
   expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
@@ -1208,6 +1213,7 @@ test('もう一度 is not a showing', async () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
     await settle(() => saves[i].resolve());
+    await fireEvent.press(screen.getByText('次へ'));
   }
   expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
   expect(onMark).toHaveBeenCalledTimes(3);
@@ -1239,6 +1245,7 @@ test('every showing starts on the card with nothing shown', async () => {
   // 言えなかった: it comes back after the next phrase.
   await fireEvent.press(screen.getByText('言えなかった'));
   await settle(() => saves[0].resolve());
+  await fireEvent.press(screen.getByText('次へ'));
   await startsHidden(2);
   await reveal();
   // The next phrase after a mark.
@@ -1800,7 +1807,10 @@ describe('first-words mode', () => {
     expect(onMark).toHaveBeenCalledWith('n', 'ng');
     expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
     expect(screen.queryByText('言えなかった')).toBeNull();
+    // Issue #389: the whole answer stays until 次へ, not 1500 ms.
     await advance(1500);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+    await fireEvent.press(screen.getByText('次へ'));
     expect(nativeNow()).toBe('はじめまして');
     expect(kinds()).toEqual(mark('hidden', 'hidden', 'hidden', 'hidden'));
     expect(marksShown()).toBe(false);
@@ -2022,5 +2032,180 @@ describe('the end screen lists what was practised', () => {
       expect(insideScroll(screen.getByTestId(id))).toBe(true);
     }
     expect(insideScroll(screen.getByRole('button', { name: 'ホームに戻る' }))).toBe(false);
+  });
+});
+
+// Issue #389 (also #337): after 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
+describe('after 言えなかった', () => {
+  const RETRIED = '言い直した';
+  const NEXT = '次へ';
+  const afterButtons = () => [RETRIED, NEXT].filter((name) => screen.queryByRole('button', { name }) !== null);
+  // Shows the whole answer of the first phrase, presses 言えなかった and lets the save succeed.
+  const miss = async (saves: ReturnType<typeof deferred>[]) => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[saves.length - 1].resolve());
+  };
+
+  test('the whole answer stays with 聞く, 言い直した and 次へ, and nothing goes on by itself', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    expect(afterButtons()).toEqual([]);
+    await fireEvent.press(screen.getByText('言えなかった'));
+    // While saving, neither is there yet.
+    expect(afterButtons()).toEqual([]);
+    await settle(() => saves[0].resolve());
+    expect(afterButtons()).toEqual([RETRIED, NEXT]);
+    expect(screen.queryByText('言えた')).toBeNull();
+    expect(screen.queryByText('言えなかった')).toBeNull();
+    expect(screen.queryByRole('button', { name: REPLAY })).toBeNull();
+    // Far past the 1.5 s of first-words mode and the 7 s of a showing.
+    await advance(60000);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
+    expect(screen.getByLabelText('Nice to meet you')).toBeTruthy();
+    expect(listen()).not.toBeNull();
+    expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(onMark).toHaveBeenCalledTimes(1);
+    expect(onMark).toHaveBeenCalledWith('n', 'ng');
+  });
+
+  test('次へ is secondary on the left, 言い直した primary on the right, in the place of the marks', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    const markSize = styleOf(screen.getByRole('button', { name: '言えた' }));
+    await miss(saves);
+    expectButton(NEXT, 'secondary');
+    expectButton(RETRIED, 'primary');
+    const next = screen.getByRole('button', { name: NEXT });
+    const retried = screen.getByRole('button', { name: RETRIED });
+    const order = screen.getAllByRole('button');
+    expect(order.indexOf(next)).toBeLessThan(order.indexOf(retried));
+    expect(order.indexOf(screen.getByRole('button', { name: LISTEN }))).toBeLessThan(order.indexOf(next));
+    for (const button of [next, retried]) {
+      expect(styleOf(button).flex).toBe(markSize.flex);
+      expect(styleOf(button).minHeight).toBe(markSize.minHeight);
+    }
+    expectEveryTextThemed();
+  });
+
+  test('聞く speaks the answer only when pressed', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await miss(saves);
+    await advance(10000);
+    expect(speak).not.toHaveBeenCalled();
+    await pressListen();
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak).toHaveBeenCalledWith('Nice to meet you', 'en');
+    // Hearing it does not go on.
+    expect(nativeNow()).toBe('はじめまして');
+    expect(afterButtons()).toEqual([RETRIED, NEXT]);
+  });
+
+  test.each(['言い直した', '次へ'])('%s goes on to the next phrase, and the missed one comes back, with nothing more saved', async (name) => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await miss(saves);
+    (stopSpeaking as jest.Mock).mockClear();
+    // A double press goes on once.
+    await pressTwice(screen.getByRole('button', { name }));
+    expect(stopSpeaking).toHaveBeenCalledTimes(1);
+    expect(nativeNow()).toBe('ありがとう');
+    expect(kinds()).toEqual(hidden(2));
+    expect(afterButtons()).toEqual([]);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(onMark).toHaveBeenCalledTimes(1);
+    await advance(6999);
+    expect(kinds()).toEqual(hidden(2));
+    await advance(1);
+    expect(kinds()).toEqual(['fresh', 'hidden']);
+    await markAndSave(saves, '言えた');
+    // The missed phrase, at its second showing, with a fresh wait.
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(hidden(4));
+    expect(onMark.mock.calls).toEqual([
+      ['n', 'ng'],
+      ['b', 'ok'],
+    ]);
+  });
+
+  test('the end screen counts the one saved 言えなかった', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+    for (let i = 0; i < 3; i++) {
+      await miss(saves);
+      await fireEvent.press(screen.getByText(RETRIED));
+    }
+    expect(onMark.mock.calls).toEqual([
+      ['n', 'ng'],
+      ['n', 'ng'],
+      ['n', 'ng'],
+    ]);
+    expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 0・言えなかった 1']);
+  });
+
+  test('言えた still goes on at once', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[0].resolve());
+    expect(nativeNow()).toBe('ありがとう');
+    expect(afterButtons()).toEqual([]);
+    expect(onMark).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed save of 言えなかった: 次へ goes on at once; もう一度 saves, then the answer stays', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[0].reject(new Error('disk full')));
+    expect(afterButtons()).toEqual([NEXT]);
+    expect(screen.queryByText(RETRIED)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
+    await settle(() => saves[1].resolve());
+    expect(screen.queryByText('記録できませんでした')).toBeNull();
+    expect(afterButtons()).toEqual([RETRIED, NEXT]);
+    expect(nativeNow()).toBe('はじめまして');
+  });
+
+  test('in first-words mode the whole answer stays past 1500 ms, with 聞く', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} firstWordsOnly onMark={onMark} onClose={jest.fn()} />);
+    await advance(7720);
+    expect(kinds()).toEqual(['shown', 'shown', 'shown', 'hidden']);
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[0].resolve());
+    await advance(10000);
+    expect(nativeNow()).toBe('はじめまして');
+    expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
+    expect(listen()).not.toBeNull();
+    expect(speak).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText(NEXT));
+    expect(nativeNow()).toBe('ありがとう');
+    expect(kinds()).toEqual(hidden(2));
+  });
+
+  test('in pattern practice the answer stays with its pattern words, then the next phrase of the pattern', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice patterns={twoPatterns} onMark={onMark} onClose={jest.fn()} />);
+    await advance(3000);
+    await miss(saves);
+    expect(afterButtons()).toEqual([RETRIED, NEXT]);
+    expectChip(KNOW_PATTERN);
+    expect(kinds()).toEqual(Array(9).fill('shown'));
+    expect(wordElements().some((w) => styleOf(w).color === palette.pattern)).toBe(true);
+    await advance(10000);
+    expect(nativeNow()).toBe('日程がわかったら知らせます');
+    await fireEvent.press(screen.getByText(RETRIED));
+    expect(onCard()).toBe(false);
+    expect(nativeNow()).toBe('原因がわかったら直します');
+    expect(onMark).toHaveBeenCalledTimes(1);
+    expect(onMark).toHaveBeenCalledWith('k1', 'ng');
   });
 });

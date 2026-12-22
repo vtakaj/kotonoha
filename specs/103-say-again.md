@@ -1,7 +1,7 @@
 ---
 id: 103
 title: After 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/103-say-again.md
 irreversible: []
 issues: [389, 337]

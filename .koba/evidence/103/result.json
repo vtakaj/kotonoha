@@ -1,0 +1,25 @@
+{
+  "spec": "103",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-21T23:59:33.655Z",
+  "duration_ms": 18454,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/103-say-again",
+  "head": "7ac24e65f30ec5f5e854daa63943edf4b55d8671",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

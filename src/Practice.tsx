@@ -52,6 +52,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const [firstOnly] = useState(firstWordsOnly);
   // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode).
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
+  // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
+  const [missed, setMissed] = useState(false);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
   // The saved results as they were when practice began; the end screen compares against them.
   const [before] = useState(attempts);
@@ -83,7 +85,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const shownCount = firstOnly && head ? firstWordCount(head.phrase.target, head.pattern?.pattern) : words.length;
   const answeredAt = shownCount + 1;
   // Before the mark only the first words can show; after it, all of them.
-  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step));
+  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step));
   // Counted from `before` only, so a phrase keeps its time through one practice.
   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
   const delayMs = answerDelayFor(settingMs, saidCount);
@@ -103,6 +105,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     setSave('none');
     setResult(null);
     setRevealing(null);
+    setMissed(false);
   };
 
   const advance = (r: AttemptResult) => {
@@ -223,6 +226,13 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
 
+  // 言い直した and 次へ: the mark is already saved, so they only go on, as the mark did before issue #389.
+  const goOn = () => {
+    if (handled.current === showKey) return;
+    handled.current = showKey;
+    stopSpeaking();
+    advance('ng');
+  };
   const skipSave = () => {
     if (handled.current === showKey) return;
     handled.current = showKey;
@@ -239,7 +249,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       .then(
         () => {
           setSaved((s) => [...s, { phraseId: phrase.id, result: r, at: new Date().toISOString() }]);
-          if (firstOnly) setRevealing(r);
+          if (r === 'ng') setMissed(true);
+          else if (firstOnly) setRevealing(r);
           else advance(r);
         },
         () => {
@@ -355,7 +366,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             ))}
           </Text>
         </Pressable>
-        {answered && (!firstOnly || revealing) ? (
+        {answered && (!firstOnly || revealing || missed) ? (
           <Button
             kind="outline"
             label="聞く"
@@ -384,6 +395,12 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               onPress={() => mark('ok')}
               style={styles.mark}
             />
+          </View>
+        ) : null}
+        {missed ? (
+          <View style={styles.row}>
+            <Button kind="secondary" label="次へ" onPress={goOn} style={styles.mark} />
+            <Button kind="primary" label="言い直した" onPress={goOn} style={styles.mark} />
           </View>
         ) : null}
         {save === 'failed' ? (
