@@ -1,0 +1,5 @@
+
+> kotonoha@0.0.0 licenses
+> node scripts/licenses.mjs
+
+src/licenses.json: 467 packages, 186 texts, 57 without a license file

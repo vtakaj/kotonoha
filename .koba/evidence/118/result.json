@@ -3,14 +3,14 @@
   "ok": false,
   "stage": "finished",
   "exit_code": 2,
-  "started_at": "2026-12-22T10:53:07.972Z",
-  "duration_ms": 1767,
+  "started_at": "2026-12-22T10:58:23.783Z",
+  "duration_ms": 1932,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/118-about-licenses",
-  "head": "00e93240f7081c115faaa04e736c068a8a009872",
+  "head": "357d92cd1145b595a7d9cb9a78315622c2cb1c77",
   "uncommitted": [
     "package-lock.json",
     "package.json",
