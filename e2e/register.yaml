@@ -6,7 +6,7 @@ appId: com.vtakaj.kotonoha
     clearState: true
     arguments:
       '-kotonohaE2eNoDefaultSet': true
-- assertVisible: 'はじめて／言えず'
+- assertVisible: 'Hitokotome'
 - assertNotVisible:
     id: 'practise-button'
 - takeScreenshot: 009-home-empty

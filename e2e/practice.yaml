@@ -34,4 +34,3 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 004-revealed
 - tapOn: 'やめる'
 - assertVisible: '1問.*練習する'
-- assertVisible: 'はじめて／言えず'

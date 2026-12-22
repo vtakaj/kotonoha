@@ -1,4 +1,4 @@
-import { isDue, leafState, type LeafState } from './leafState';
+import { isDue, leafState } from './leafState';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { SCENE_QUESTIONS } from './sceneQuestions';
 import type { Attempt, Phrase } from './storage/types';
@@ -12,7 +12,7 @@ const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 // Within a group the phrase registered (new) or practiced (others) longest ago comes first; the id breaks ties.
 // Nothing here reads the clock (only the `now` it is given) or the order of the inputs, so the same phrases and results
 // always give the same selection. Without `now` every turned phrase is due.
-type Ranked = { phrase: Phrase; group: number; time: string; state: LeafState };
+type Ranked = { phrase: Phrase; group: number; time: string };
 
 function rank(phrases: Phrase[], attempts: Attempt[], now?: Date): Ranked[] {
   const byPhrase = new Map<string, Attempt[]>();
@@ -24,11 +24,10 @@ function rank(phrases: Phrase[], attempts: Attempt[], now?: Date): Ranked[] {
 
   return phrases.map((phrase) => {
     const results = (byPhrase.get(phrase.id) ?? []).sort((a, b) => byText(a.at, b.at) || byText(a.id, b.id));
-    if (results.length === 0) return { phrase, group: 0, time: phrase.createdAt, state: 'pale' as const };
+    if (results.length === 0) return { phrase, group: 0, time: phrase.createdAt };
     const last = results[results.length - 1];
-    const state = leafState(results);
-    const group = last.result === 'ng' ? 1 : state === 'turning' ? 2 : isDue(results, now) ? 3 : 4;
-    return { phrase, group, time: last.at, state };
+    const group = last.result === 'ng' ? 1 : leafState(results) === 'turning' ? 2 : isDue(results, now) ? 3 : 4;
+    return { phrase, group, time: last.at };
   });
 }
 
@@ -36,16 +35,6 @@ export function selectPractice(phrases: Phrase[], attempts: Attempt[], now?: Dat
   const ranked = rank(phrases, attempts, now);
   ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
   return ranked.slice(0, PRACTICE_SIZE).map((r) => r.phrase);
-}
-
-// The phrases home counts as もうちょい (spec 072): the turning leaf (a turned phrase that was missed too), the last
-// attempt oldest first.
-export function selectAlmost(phrases: Phrase[], attempts: Attempt[]): Phrase[] {
-  return rank(phrases, attempts)
-    .filter((r) => r.state === 'turning')
-    .sort((a, b) => byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id))
-    .slice(0, PRACTICE_SIZE)
-    .map((r) => r.phrase);
 }
 
 export const PATTERN_PRACTICE_SIZE = 5;

@@ -1,15 +1,12 @@
-import { leafState } from './leafState';
 import type { AttemptResult } from './storage/types';
 
 type Tried = { phraseId: string; result: AttemptResult; at: string };
 
 export type Dashboard = {
-  leaves: { said: number; almost: number; notYet: number };
-  gainThisWeek: number;
   today: { tries: number; said: number };
   streak: { current: number; longest: number };
   days: { date: string; tries: number; future: boolean }[];
-  patterns: { said: number; total: number };
+  patterns: { total: number };
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -19,39 +16,16 @@ export const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.get
 
 // The figures of the home screen (spec 051). Days are local calendar days; a week starts on Monday at 0:00.
 export function dashboardOf({
-  phrases,
   attempts,
   patterns,
   now,
 }: {
-  phrases: { id: string }[];
   attempts: Tried[];
-  patterns: { chunkId: string; phraseId: string }[];
+  patterns: { chunkId: string }[];
   now: Date;
 }): Dashboard {
   const sinceMonday = (now.getDay() + 6) % 7;
   const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - sinceMonday);
-
-  const byPhrase = new Map<string, Tried[]>();
-  for (const a of [...attempts].sort((x, y) => new Date(x.at).getTime() - new Date(y.at).getTime())) {
-    const list = byPhrase.get(a.phraseId);
-    if (list) list.push(a);
-    else byPhrase.set(a.phraseId, [a]);
-  }
-
-  const leaves = { said: 0, almost: 0, notYet: 0 };
-  let gainThisWeek = 0;
-  const turned = new Set<string>();
-  for (const p of phrases) {
-    const own = byPhrase.get(p.id) ?? [];
-    const state = leafState(own);
-    if (state === 'turned') {
-      leaves.said++;
-      turned.add(p.id);
-      if (leafState(own.filter((a) => new Date(a.at) < weekStart)) !== 'turned') gainThisWeek++;
-    } else if (state === 'turning') leaves.almost++;
-    else leaves.notYet++;
-  }
 
   const todayNumber = dayNumber(now);
   const triesOn = new Map<number, number>();
@@ -81,19 +55,12 @@ export function dashboardOf({
     return { date: dateKey(d), tries: triesOn.get(n) ?? 0, future: n > todayNumber };
   });
 
-  const chunks = new Set<string>();
-  const saidChunks = new Set<string>();
-  for (const c of patterns) {
-    chunks.add(c.chunkId);
-    if (turned.has(c.phraseId)) saidChunks.add(c.chunkId);
-  }
+  const chunks = new Set(patterns.map((c) => c.chunkId));
 
   return {
-    leaves,
-    gainThisWeek,
     today,
     streak: { current, longest },
     days,
-    patterns: { said: saidChunks.size, total: chunks.size },
+    patterns: { total: chunks.size },
   };
 }

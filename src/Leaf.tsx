@@ -1,9 +1,11 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { LEAF_LABEL, type LeafState } from './leafState';
 import { palette } from './theme';
 
-const FILL: Record<LeafState, string> = {
-  pale: palette.leafPale,
+// The leaf is only a mark (R-30): the logo has the face of 'turned', the phrase sets the face of 'turning'. It shows no
+// state of a phrase.
+type Face = 'turning' | 'turned';
+
+const FILL: Record<Face, string> = {
   turning: palette.leafTurning,
   turned: palette.leafTurned,
 };
@@ -12,15 +14,7 @@ const BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 
 
 const line = { stroke: palette.text, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
 
-function Face({ state }: { state: LeafState }) {
-  if (state === 'pale') {
-    return (
-      <G testID="leaf-face">
-        <Path d="M14 23q3 3 6 0M28 23q3 3 6 0" {...line} />
-        <Path d="M21 32h6" {...line} />
-      </G>
-    );
-  }
+function FaceOf({ state }: { state: Face }) {
   if (state === 'turning') {
     return (
       <G testID="leaf-face">
@@ -66,19 +60,9 @@ function MaskedFace() {
   );
 }
 
-// `size` is the width in points; a decorative leaf is only a mark and is hidden from accessibility.
-// `masked` draws the leaf of a set that is off, whatever the state.
-export default function Leaf({
-  state,
-  size = 48,
-  decorative = false,
-  masked = false,
-}: {
-  state: LeafState;
-  size?: number;
-  decorative?: boolean;
-  masked?: boolean;
-}) {
+// `size` is the width in points; the leaf is only a mark and is hidden from accessibility.
+// `masked` draws the leaf of a set that is off, whatever the face.
+export default function Leaf({ state, size = 48, masked = false }: { state: Face; size?: number; masked?: boolean }) {
   const fill = masked ? palette.leafOff : FILL[state];
   const common = { width: size, height: (size * 50) / 48, viewBox: '0 0 48 50' };
   const drawing = (
@@ -89,29 +73,17 @@ export default function Leaf({
         <Path d="M24 6V11" stroke={palette.text} strokeWidth={1.6} strokeLinecap="round" opacity={0.45} fill="none" />
       </G>
       <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
-        {masked ? <MaskedFace /> : <Face state={state} />}
+        {masked ? <MaskedFace /> : <FaceOf state={state} />}
       </G>
     </>
   );
-  if (decorative) {
-    return (
-      <Svg
-        {...common}
-        testID="leaf-mark"
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {drawing}
-      </Svg>
-    );
-  }
   return (
     <Svg
       {...common}
-      accessible
-      accessibilityLabel={masked ? 'OFF' : LEAF_LABEL[state]}
-      testID={masked ? 'leaf-off' : `leaf-${state}`}
+      testID="leaf-mark"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
     >
       {drawing}
     </Svg>

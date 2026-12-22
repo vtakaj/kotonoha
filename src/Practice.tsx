@@ -1,8 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
-import Leaf from './Leaf';
-import { LEAF_ORDER, leafState } from './leafState';
 import { answerDelayFor } from './answerDelay';
 import { firstWordCount } from './firstWords';
 import { patternWords } from './patternWords';
@@ -36,7 +34,7 @@ type Props = {
   phrases?: Phrase[];
   // Given, the queue is the phrases of these patterns, each pattern after its pattern card.
   patterns?: PracticePattern[];
-  // The saved results before practice; without them every phrase starts pale.
+  // The saved results before practice; the count of 言えた on a card comes from them.
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
   answerDelayMs?: number;
@@ -55,10 +53,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
   const [missed, setMissed] = useState(false);
   const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
-  // The saved results as they were when practice began; the end screen compares against them.
+  // The saved results as they were when practice began.
   const [before] = useState(attempts);
   // Results of this practice whose save succeeded.
-  const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult; at: string }[]>([]);
+  const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult }[]>([]);
   const [queue, setQueue] = useState<Entry[]>(() =>
     patterns
       ? patterns.flatMap((pattern) => pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 })))
@@ -161,12 +159,8 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       const mine = (a: { phraseId: string }) => a.phraseId === p.id;
       const marks = saved.filter(mine);
       if (marks.length === 0) return [];
-      const was = leafState(before.filter(mine));
-      const now = leafState([...before.filter(mine), ...marks]);
-      return [{ phrase: p, state: now, grew: LEAF_ORDER[now] > LEAF_ORDER[was], result: marks[marks.length - 1].result }];
+      return [{ phrase: p, result: marks[marks.length - 1].result }];
     });
-    const turned = practised.filter((r) => r.grew);
-    const rest = practised.filter((r) => !r.grew);
     const okCount = practised.filter((r) => r.result === 'ok').length;
     return (
       <View style={styles.container}>
@@ -184,27 +178,12 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               <Text testID="end-counts" style={styles.endCounts}>記録できませんでした</Text>
             </>
           )}
-          {turned.length > 0 ? (
-            <View testID="end-turned" style={styles.section}>
-              <Text style={styles.endHeading}>今日、言えた</Text>
-              {turned.map(({ phrase: p, state: s }) => (
-                <View key={p.id} style={styles.turned}>
-                  <Leaf state={s} size={80} />
-                  <View style={styles.turnedText}>
-                    <Text style={styles.endTarget}>{p.target}</Text>
-                    <Text style={type.soft}>{p.native}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {rest.length > 0 ? (
+          {practised.length > 0 ? (
             <View testID="end-practised" style={styles.section}>
               <Text style={styles.endHeading}>練習したフレーズ</Text>
-              {rest.map(({ phrase: p, state: s, result: r }) => (
-                <View key={p.id} testID={`practised-${p.id}`} style={styles.turned}>
-                  <Leaf state={s} size={32} />
-                  <View style={styles.turnedText}>
+              {practised.map(({ phrase: p, result: r }) => (
+                <View key={p.id} testID={`practised-${p.id}`} style={styles.practisedRow}>
+                  <View style={styles.practisedText}>
                     <Text style={styles.practisedTarget}>{p.target}</Text>
                     <Text style={styles.practisedNative}>{p.native}</Text>
                   </View>
@@ -248,7 +227,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       .then(() => onMark(phrase.id, r))
       .then(
         () => {
-          setSaved((s) => [...s, { phraseId: phrase.id, result: r, at: new Date().toISOString() }]);
+          setSaved((s) => [...s, { phraseId: phrase.id, result: r }]);
           if (r === 'ng') setMissed(true);
           else if (firstOnly) setRevealing(r);
           else advance(r);
@@ -456,8 +435,7 @@ const styles = StyleSheet.create({
   markNg: { backgroundColor: palette.flat },
   markOkText: { ...type.heavy, fontSize: 13 },
   markNgText: { ...type.soft, fontSize: 13 },
-  turned: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  turnedText: { flex: 1, gap: 2 },
-  endTarget: { ...type.body, fontSize: 20 },
+  practisedRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  practisedText: { flex: 1, gap: 2 },
   quit: { minWidth: 44 },
 });

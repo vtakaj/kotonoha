@@ -1,6 +1,6 @@
 # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
-# the answer, the top screen with a まだ leaf and a もうちょい leaf, and the end screen with leaves that rose.
-# Maestro cannot advance time, so no 言えた leaf is shown in 自分のフレーズ; the decorative leaf beside the app name wears that face.
+# the answer, 自分のフレーズ with the count of 言えた of the phrase said, and the end screen with 練習したフレーズ.
+# The cards show no leaf (R-30); the leaf beside the app name is the logo.
 appId: com.vtakaj.kotonoha
 ---
 - launchApp:
@@ -37,13 +37,11 @@ appId: com.vtakaj.kotonoha
 - tapOn: 'フレーズ集'
 - tapOn: '自分のフレーズを開く'
 - assertVisible:
-    id: 'leaf-turning'
-- assertVisible:
-    id: 'leaf-pale'
+    id: 'said-count'
 - takeScreenshot: 013-set
 - tapOn: '戻る'
 - tapOn: 'ホーム'
-# All three phrases are practised again: the two that were pale rise, the one said today stays as it is.
+# All three phrases are practised again.
 - tapOn: '[0-9]+問.*練習する'
 - extendedWaitUntil:
     visible: '聞く'
@@ -58,6 +56,6 @@ appId: com.vtakaj.kotonoha
     timeout: 15000
 - tapOn: '言えた'
 - extendedWaitUntil:
-    visible: '今日、言えた'
+    visible: '練習したフレーズ'
     timeout: 10000
 - takeScreenshot: 013-end

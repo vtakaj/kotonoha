@@ -8,12 +8,10 @@ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
-import { leafState } from './leafState';
-import { LeafRulesButton, LeafRulesSheet } from './LeafRules';
 import { readPairs, type Pair } from './pastePairs';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
-import { PRACTICE_SIZE, selectAlmost, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
@@ -87,8 +85,6 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // The tab of the footer that is shown; the phrase sets open over it and give it back.
   const [tab, setTab] = useState<'home' | 'calendar'>('home');
-  // The sheet of the rules of the leaves (spec 087), over home.
-  const [rulesOpen, setRulesOpen] = useState(false);
   const [delaySaveFailed, setDelaySaveFailed] = useState(false);
   // The value known to be in the database; a failed save shows this one again.
   const storedDelay = useRef(DEFAULT_DELAY_MS);
@@ -301,12 +297,6 @@ export default function App() {
 
   const startPractice = () => {
     setSelection(selectPractice(onPhrases, attempts, new Date()));
-    setPractising(true);
-  };
-
-  const hasAlmost = selectAlmost(onPhrases, attempts).length > 0;
-  const startAlmostPractice = () => {
-    setSelection(selectAlmost(onPhrases, attempts));
     setPractising(true);
   };
 
@@ -527,10 +517,6 @@ export default function App() {
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
-      if (rulesOpen) {
-        setRulesOpen(false);
-        return true;
-      }
       if (sheet) {
         if (askingDelete) setAskingDelete(false);
         else setSheet(null);
@@ -589,7 +575,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rulesOpen, sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, saying, tab]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, saying, tab]);
 
   const countLines = (
     <>
@@ -633,12 +619,11 @@ export default function App() {
 
   // The figures of home and of the calendar, counted against the same `now`.
   const figures = dashboardOf({
-    phrases: onPhrases,
     attempts,
-    patterns: onChunkEntries.map((e) => ({ chunkId: e.chunkId, phraseId: e.phrase.id })),
+    patterns: onChunkEntries.map((e) => ({ chunkId: e.chunkId })),
     now,
   });
-  // 型の練習 (the chip on home, and the patterns panel of the calendar) shows while some chunk phrase is on.
+  // 型の練習 (the chip on home) shows while some chunk phrase is on.
   const showPatterns = onChunkEntries.length > 0 && figures.patterns.total > 0;
 
   if (editing) {
@@ -820,8 +805,6 @@ export default function App() {
           name={contentsId === 'mine' ? '自分のフレーズ' : (info?.name ?? '')}
           tags={info?.tags ?? []}
           phrases={shown}
-          off={contentsId === 'mine' ? !mine.on : info?.on === false}
-          leafOf={(id) => leafState(resultsOf(id))}
           saidCount={saidCount}
           onBack={closeContents}
           onEdit={openEdit}
@@ -895,7 +878,7 @@ export default function App() {
         </View>
       ) : (
         <View style={styles.brand}>
-          <Leaf state="turned" size={30} decorative />
+          <Leaf state="turned" size={30} />
           <Text accessibilityRole="header" style={styles.appName}>
             Hitokotome
           </Text>
@@ -919,14 +902,13 @@ export default function App() {
       ) : practising ? (
         <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
-        loaded ? <Calendar figures={figures} showPatterns={showPatterns} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+        loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (
         <>
           {loaded ? (
             <Dashboard
               figures={figures}
               onPatternPractice={showPatterns ? startPatternPractice : undefined}
-              onAlmost={hasAlmost ? startAlmostPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
@@ -935,7 +917,6 @@ export default function App() {
               onSay={hasSay ? startSay : undefined}
               scenes={sceneChips}
               onScene={startScenePractice}
-              onRules={() => setRulesOpen(true)}
             />
           ) : (
             <View style={styles.list} />
@@ -958,7 +939,6 @@ export default function App() {
           }}
         />
       )}
-      {rulesOpen && !practising && !challenge && !continuing && !saying && tab === 'home' ? <LeafRulesSheet onClose={() => setRulesOpen(false)} /> : null}
       <StatusBar style="dark" />
     </View>
   );
@@ -974,7 +954,6 @@ const dayFill = (tries: number) =>
 function Dashboard({
   figures,
   onPatternPractice,
-  onAlmost,
   today: card,
   onToday,
   said,
@@ -983,11 +962,9 @@ function Dashboard({
   onSay,
   scenes,
   onScene,
-  onRules,
 }: {
   figures: Figures;
   onPatternPractice?: () => void;
-  onAlmost?: () => void;
   today?: TodayPattern & { date: string; firstTime: boolean };
   onToday: () => void;
   said?: { label: string; target: string };
@@ -996,20 +973,8 @@ function Dashboard({
   onSay?: () => void;
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
-  onRules: () => void;
 }) {
-  const { leaves, patterns } = figures;
-  const total = leaves.said + leaves.almost + leaves.notYet;
-  const columns = [
-    { name: '言えた', state: 'turned' as const, count: leaves.said, id: 'dash-said', criterion: '2日以上つづけて' },
-    { name: 'もうちょい', state: 'turning' as const, count: leaves.almost, id: 'dash-almost', criterion: '1日だけ／やり直し' },
-    { name: 'まだ', state: 'pale' as const, count: leaves.notYet, id: 'dash-not-yet', criterion: 'はじめて／言えず' },
-  ];
-  const segments = [
-    { id: 'bar-said', count: leaves.said, color: palette.leafTurned },
-    { id: 'bar-almost', count: leaves.almost, color: palette.leafTurning },
-    { id: 'bar-not-yet', count: leaves.notYet, color: palette.leafPale },
-  ];
+  const { patterns } = figures;
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
@@ -1105,8 +1070,8 @@ function Dashboard({
           <View style={dash.sceneHead}>
             <Text style={dash.sceneHeading}>場面からえらぶ</Text>
             {onSay ? (
-              <Pressable testID="say-entry" accessibilityRole="button" accessibilityLabel="場面で言う" onPress={onSay} hitSlop={REVIEW_SLOP} style={dash.say}>
-                <Text style={dash.reviewText}>場面で言う</Text>
+              <Pressable testID="say-entry" accessibilityRole="button" accessibilityLabel="場面で言う" onPress={onSay} hitSlop={SAY_SLOP} style={dash.say}>
+                <Text style={dash.sayText}>場面で言う</Text>
                 <Icon name="play" size={12} color={palette.text} />
               </Pressable>
             ) : null}
@@ -1142,65 +1107,23 @@ function Dashboard({
           </ScrollView>
         </View>
       ) : null}
-      <View testID="dash-leaves" style={[dash.panel, dash.leavesPanel]}>
-        <View style={dash.columns}>
-          {columns.map((c) => (
-            <View key={c.id} style={dash.column}>
-              <View style={dash.nameRow}>
-                <Leaf state={c.state} size={18} decorative />
-                <Text style={dash.leafName}>{c.name}</Text>
-              </View>
-              <Text testID={c.id} style={dash.leafCount}>
-                {String(c.count)}
-              </Text>
-              <Text testID={`${c.id}-criterion`} style={dash.criterion}>
-                {c.criterion}
-              </Text>
-              {c.state === 'turning' && onAlmost ? (
-                <Pressable
-                  testID="almost-review"
-                  accessibilityRole="button"
-                  accessibilityLabel="もうちょいを復習する"
-                  onPress={onAlmost}
-                  hitSlop={REVIEW_SLOP}
-                  style={dash.review}
-                >
-                  <Text style={dash.reviewText}>復習する</Text>
-                  <Icon name="play" size={12} color={palette.text} />
-                </Pressable>
-              ) : null}
-            </View>
-          ))}
-        </View>
-        <View testID="dash-leaves-bar" style={[dash.leavesBar, total === 0 ? { backgroundColor: palette.leafPale } : null]}>
-          {segments
-            .filter((s) => s.count > 0)
-            .map((s) => (
-              <View key={s.id} testID={s.id} style={{ flex: s.count, backgroundColor: s.color }} />
-            ))}
-        </View>
-        <LeafRulesButton onPress={onRules} />
-      </View>
     </ScrollView>
   );
 }
 
-// The calendar (spec 085): what looks back, for reading only. Today's tries, the streak, the four weeks, this week's gain
-// and the patterns said.
+// The calendar (spec 085): what looks back, for reading only. Today's tries, the streak and the month.
 function Calendar({
   figures,
-  showPatterns,
   attempts,
   phrases,
   now,
 }: {
   figures: Figures;
-  showPatterns: boolean;
   attempts: Attempt[];
   phrases: Phrase[];
   now: Date;
 }) {
-  const { gainThisWeek, today, streak, patterns } = figures;
+  const { today, streak } = figures;
   // Null follows `now`: this month with today chosen. A press on a month or a day pins it (spec 086).
   const [pick, setPick] = useState<{ month: number; date: string | null } | null>(null);
   const thisMonth = monthIndex(now);
@@ -1351,27 +1274,6 @@ function Calendar({
         </View>
       ) : null}
 
-      {gainThisWeek > 0 ? (
-        <View testID="dash-gain-row" style={[dash.panel, dash.gainRow]}>
-          <Leaf state="turned" size={22} decorative />
-          <Text style={dash.name}>言えた</Text>
-          <Text testID="dash-gain" style={dash.gain}>
-            {`今週 +${gainThisWeek}`}
-          </Text>
-        </View>
-      ) : null}
-
-      {showPatterns ? (
-        <View testID="dash-patterns" style={dash.panel}>
-          <View style={dash.numberRow}>
-            <Text style={dash.said}>{String(patterns.said)}</Text>
-            <Text style={dash.of}>{` / ${patterns.total} の型が言えた`}</Text>
-          </View>
-          <View testID="dash-patterns-bar" style={[dash.bar, { backgroundColor: palette.card }]}>
-            <View testID="dash-patterns-fill" style={{ width: `${(patterns.said / patterns.total) * 100}%`, backgroundColor: palette.pattern }} />
-          </View>
-        </View>
-      ) : null}
     </ScrollView>
   );
 }
@@ -1428,36 +1330,13 @@ const CARD = { ...TAPPABLE, borderRadius: 24 };
 const SMALL = { ...TAPPABLE, borderRadius: 18 };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
-const REVIEW_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
+const SAY_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 
 const dash = StyleSheet.create({
   content: { gap: 8 },
   panel: { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 },
-  leavesPanel: { paddingVertical: 8, paddingHorizontal: 12 },
-  columns: { flexDirection: 'row', gap: 6 },
-  column: { flex: 1 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  name: { ...type.heavy, fontSize: 14 },
   count: { ...type.heavy, fontSize: 30 },
-  leafName: { ...type.heavy, fontSize: 13, lineHeight: 17 },
-  leafCount: { ...type.heavy, fontSize: 22, lineHeight: 24 },
-  criterion: { ...type.soft, fontSize: 11, lineHeight: 14 },
-  gain: { ...type.heavy, fontSize: 14, color: palette.leafTurned },
-  review: {
-    ...SMALL,
-    backgroundColor: palette.card,
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    minHeight: 24,
-    marginTop: 3,
-    paddingVertical: 1,
-    paddingHorizontal: 8,
-  },
-  reviewText: { ...type.heavy, fontSize: 13, color: palette.text },
-  bar: { height: 12, borderRadius: 6, marginTop: 8, overflow: 'hidden', flexDirection: 'row' },
-  leavesBar: { height: 8, borderRadius: 4, marginTop: 6, overflow: 'hidden', flexDirection: 'row' },
+  sayText: { ...type.heavy, fontSize: 13, color: palette.text },
   pair: { flexDirection: 'row', gap: 12 },
   half: { flex: 1, paddingHorizontal: 14 },
   small: { ...type.soft, fontSize: 14 },
@@ -1485,9 +1364,6 @@ const dash = StyleSheet.create({
   dayTarget: { ...type.heavy, fontSize: 16 },
   dayNative: { ...type.soft, fontSize: 13 },
   weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
-  said: { ...type.heavy, fontSize: 16 },
-  of: { ...type.soft, fontSize: 16 },
-  gainRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
