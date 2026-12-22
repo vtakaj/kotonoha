@@ -1,7 +1,7 @@
 ---
 id: 107
 title: Home shows the study time and the phrases said of the last 7 days; the calendar sums them by day, month and year
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/107-study-time.md
 irreversible: [the database goes to version 11 (a column durationMs on attempts); an older build keeps working on it, since it does not read the column]
 issues: [385]

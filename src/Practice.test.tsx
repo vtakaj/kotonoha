@@ -182,7 +182,7 @@ test('one press saves and shows the next phrase', async () => {
   await advance(7480);
   await fireEvent.press(screen.getByText('言えた'));
   expect(onMark).toHaveBeenCalledTimes(1);
-  expect(onMark).toHaveBeenCalledWith('a', 'ok');
+  expect(onMark).toHaveBeenCalledWith('a', 'ok', expect.any(Number));
   await settle(() => saves[0].resolve());
   expect(screen.getByText('ありがとう')).toBeTruthy();
   expect(looks()).toEqual(['hidden', 'hidden']);
@@ -227,7 +227,7 @@ test('trying again saves the same result and goes on', async () => {
   await settle(() => saves[0].reject(new Error('disk full')));
   await pressTwice(screen.getByText('もう一度'));
   expect(onMark).toHaveBeenCalledTimes(2);
-  expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng');
+  expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng', expect.any(Number));
   await settle(() => saves[1].resolve());
   expect(screen.queryByText('記録できませんでした')).toBeNull();
   // Saved as 言えなかった, so the answer stays until 次へ (issue #389).
@@ -295,8 +295,8 @@ test('a phrase that could not be said comes back at the end', async () => {
   await advance(480);
   await fireEvent.press(screen.getByText('言えなかった'));
   expect(onMark).toHaveBeenCalledTimes(3);
-  expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng');
-  expect(onMark).toHaveBeenNthCalledWith(3, 'a', 'ng');
+  expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng', expect.any(Number));
+  expect(onMark).toHaveBeenNthCalledWith(3, 'a', 'ng', expect.any(Number));
 });
 
 test('a phrase is asked at most 3 times', async () => {
@@ -1066,7 +1066,7 @@ test('the marks wait for the whole answer', async () => {
   expectMarksUsable();
   await fireEvent.press(screen.getByText('言えた'));
   expect(onMark).toHaveBeenCalledTimes(1);
-  expect(onMark).toHaveBeenCalledWith('n', 'ok');
+  expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));
 });
 
 test('聞く keeps its place', async () => {
@@ -1158,7 +1158,7 @@ test('after a failed save, もう一度 retries the save', async () => {
   expect(within(retry).queryByTestId('icon-refresh', { includeHiddenElements: true })).toBeNull();
   await fireEvent.press(retry);
   expect(onMark).toHaveBeenCalledTimes(2);
-  expect(onMark).toHaveBeenNthCalledWith(2, 'n', 'ok');
+  expect(onMark).toHaveBeenNthCalledWith(2, 'n', 'ok', expect.any(Number));
 });
 
 test('もう一度 starts the showing again', async () => {
@@ -1436,7 +1436,7 @@ test('each phrase of a pattern is saved', async () => {
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   expect(onMark).toHaveBeenCalledTimes(1);
-  expect(onMark).toHaveBeenCalledWith('k1', 'ok');
+  expect(onMark).toHaveBeenCalledWith('k1', 'ok', expect.any(Number));
   await settle(() => saves[0].resolve());
   // Phrase 2 of the same pattern: no card, with its leaf and chip.
   expect(onCard()).toBe(false);
@@ -1450,7 +1450,7 @@ test('each phrase of a pattern is saved', async () => {
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[1].resolve());
   expect(onMark).toHaveBeenCalledTimes(2);
-  expect(onMark).toHaveBeenLastCalledWith('k2', 'ok');
+  expect(onMark).toHaveBeenLastCalledWith('k2', 'ok', expect.any(Number));
   // The card of the next pattern.
   expect(onCard()).toBe(true);
   expect(within(screen.getByTestId('pattern-card')).getByText(OUT_PATTERN)).toBeTruthy();
@@ -1489,7 +1489,7 @@ test('a failed save in pattern practice', async () => {
     await settle(() => saves[1].resolve());
     expect(nativeNow()).toBe('原因がわかったら直します');
     expect(onMark).toHaveBeenCalledTimes(2);
-    expect(onMark).toHaveBeenNthCalledWith(2, 'k1', 'ok');
+    expect(onMark).toHaveBeenNthCalledWith(2, 'k1', 'ok', expect.any(Number));
   }
 });
 
@@ -1590,7 +1590,7 @@ test('ordinary practice has no group', async () => {
   expect(screen.queryByTestId('pattern-chip')).toBeNull();
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[0].resolve());
-  expect(onMark).toHaveBeenCalledWith('h', 'ok');
+  expect(onMark).toHaveBeenCalledWith('h', 'ok', expect.any(Number));
   expect(nativeNow()).toBe('おはよう');
 });
 
@@ -1611,7 +1611,7 @@ describe('a tap on the card', () => {
     expect(marksShown()).toBe(true);
     expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
     await fireEvent.press(screen.getByText('言えた'));
-    expect(onMark).toHaveBeenCalledWith('a', 'ok');
+    expect(onMark).toHaveBeenCalledWith('a', 'ok', expect.any(Number));
   });
 
   test('while the answer flows in, it shows the rest', async () => {
@@ -1784,7 +1784,7 @@ describe('first-words mode', () => {
     await render(firstWordsOnlyView({ onMark }));
     await advance(7720);
     await fireEvent.press(screen.getByText('言えた'));
-    expect(onMark).toHaveBeenCalledWith('n', 'ok');
+    expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));
     expect(onMark).toHaveBeenCalledTimes(1);
     expect(nativeNow()).toBe('はじめまして');
     expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
@@ -1805,7 +1805,7 @@ describe('first-words mode', () => {
     await render(firstWordsOnlyView({ phrases: [nice], onMark }));
     await advance(7720);
     await fireEvent.press(screen.getByText('言えなかった'));
-    expect(onMark).toHaveBeenCalledWith('n', 'ng');
+    expect(onMark).toHaveBeenCalledWith('n', 'ng', expect.any(Number));
     expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
     expect(screen.queryByText('言えなかった')).toBeNull();
     // Issue #389: the whole answer stays until 次へ, not 1500 ms.
@@ -2067,7 +2067,7 @@ describe('after 言えなかった', () => {
     expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
     expect(screen.getByText('残り 2')).toBeTruthy();
     expect(onMark).toHaveBeenCalledTimes(1);
-    expect(onMark).toHaveBeenCalledWith('n', 'ng');
+    expect(onMark).toHaveBeenCalledWith('n', 'ng', expect.any(Number));
   });
 
   test('次へ is secondary on the left, 言い直した primary on the right, in the place of the marks', async () => {
@@ -2126,8 +2126,8 @@ describe('after 言えなかった', () => {
     expect(nativeNow()).toBe('はじめまして');
     expect(kinds()).toEqual(hidden(4));
     expect(onMark.mock.calls).toEqual([
-      ['n', 'ng'],
-      ['b', 'ok'],
+      ['n', 'ng', expect.any(Number)],
+      ['b', 'ok', expect.any(Number)],
     ]);
   });
 
@@ -2139,9 +2139,9 @@ describe('after 言えなかった', () => {
       await fireEvent.press(screen.getByText(RETRIED));
     }
     expect(onMark.mock.calls).toEqual([
-      ['n', 'ng'],
-      ['n', 'ng'],
-      ['n', 'ng'],
+      ['n', 'ng', expect.any(Number)],
+      ['n', 'ng', expect.any(Number)],
+      ['n', 'ng', expect.any(Number)],
     ]);
     expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 0・言えなかった 1']);
   });
@@ -2218,6 +2218,108 @@ describe('after 言えなかった', () => {
     expect(onCard()).toBe(false);
     expect(nativeNow()).toBe('原因がわかったら直します');
     expect(onMark).toHaveBeenCalledTimes(1);
-    expect(onMark).toHaveBeenCalledWith('k1', 'ng');
+    expect(onMark).toHaveBeenCalledWith('k1', 'ng', expect.any(Number));
+  });
+});
+
+// ---- R-31: the time of a card, from its showing to the mark ----
+
+describe('the time of a card (R-31)', () => {
+  const timeOf = (onMark: jest.Mock, call = 0) => onMark.mock.calls[call][2] as number;
+
+  test('the time runs from the card being shown to the mark', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await advance(7480);
+    await advance(2520);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(timeOf(onMark)).toBe(10000);
+    await settle(() => saves[0].resolve());
+    // The next card starts its own time when it is shown.
+    await advance(9000);
+    await fireEvent.press(screen.getByText('言えなかった'));
+    expect(timeOf(onMark, 1)).toBe(9000);
+  });
+
+  test('the whole time is passed on: the 60-second cut is made where it is summed', async () => {
+    const { onMark } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await advance(95_000);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(timeOf(onMark)).toBe(95_000);
+  });
+
+  test('もう一度 and a tap on the card do not start the time again', async () => {
+    const { onMark } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    await advance(3000);
+    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+    await advance(2000);
+    await fireEvent.press(screen.getByTestId('answer-card'));
+    await advance(1000);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(timeOf(onMark)).toBe(6000);
+  });
+
+  test('a retried save keeps the time of the mark', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[0].reject(new Error('disk full')));
+    await advance(30_000);
+    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 11000]);
+  });
+
+  test('a phrase that comes back is a new card, with its own time; the time after 言えなかった is not counted', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[0].resolve());
+    // The whole answer stays with 言い直した and 次へ; this time belongs to no card.
+    await advance(20_000);
+    await fireEvent.press(screen.getByText('次へ'));
+    await advance(8000);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
+  });
+
+  test('the time after 言えなかった is not counted when 言い直した is pressed either', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await settle(() => saves[0].resolve());
+    await advance(20_000);
+    await fireEvent.press(screen.getByText('言い直した'));
+    await advance(8000);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
+  });
+
+  test('in first-words mode the 1500 ms of the whole answer after the mark is not counted', async () => {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[nice, phrases[1]]} firstWordsOnly onMark={onMark} onClose={jest.fn()} />);
+    await advance(9000);
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[0].resolve());
+    await advance(1500);
+    expect(nativeNow()).toBe('ありがとう');
+    await advance(9000);
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([9000, 9000]);
+  });
+
+  test('in pattern practice the time starts after the pattern card', async () => {
+    const { onMark } = controlledSaves();
+    await render(<Practice patterns={twoPatterns} onMark={onMark} onClose={jest.fn()} />);
+    expect(onCard()).toBe(true);
+    await advance(3000);
+    expect(onCard()).toBe(false);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(timeOf(onMark)).toBe(11000);
   });
 });

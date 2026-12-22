@@ -14,4 +14,6 @@ export type Attempt = {
   phraseId: string;
   result: AttemptResult;
   at: string;
+  // Milliseconds from the card being shown to the mark (R-31). Absent on attempts saved before it was recorded.
+  durationMs?: number;
 };

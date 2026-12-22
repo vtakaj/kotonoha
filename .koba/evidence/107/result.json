@@ -1,0 +1,58 @@
+{
+  "spec": "107",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T02:09:32.062Z",
+  "duration_ms": 15361,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/107-study-time",
+  "head": "28232dba303ecc2dbb5033c1baaa9dd832785d12",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/storage/attemptRepository.test.ts",
+    "src/storage/attemptRepository.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/testDatabase.ts",
+    "src/storage/types.ts",
+    "src/studyTime.test.ts",
+    "src/studyTime.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/types.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

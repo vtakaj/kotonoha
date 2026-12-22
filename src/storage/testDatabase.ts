@@ -20,18 +20,28 @@ export function wrapDatabase(raw: DatabaseSync): Database {
   };
 }
 
-// A device left at version 9: the shipped steps run, with the last one held back, then the
-// calls prepareDatabase made at version 9. It has no phrase, tag or OFF row of 体調が悪いとき.
-export async function versionNineDatabase(): Promise<Database> {
+// The shipped steps up to version `last`; the later ones are held back.
+async function migratedTo(last: number): Promise<Database> {
   const db = wrapDatabase(new DatabaseSync(':memory:'));
   const heldBack: Database = {
     ...db,
     async execAsync(sql) {
-      if (sql.includes('user_version = 10')) return;
+      const to = /user_version = (\d+)/.exec(sql);
+      if (to && Number(to[1]) > last) return;
       await db.execAsync(sql);
     },
   };
   await migrate(heldBack);
+  return db;
+}
+
+// A device left at version 10 (the schema only), before the time of a card was recorded (R-31).
+export const versionTenDatabase = () => migratedTo(10);
+
+// A device left at version 9: the shipped steps run, with the later ones held back, then the
+// calls prepareDatabase made at version 9. It has no phrase, tag or OFF row of 体調が悪いとき.
+export async function versionNineDatabase(): Promise<Database> {
+  const db = await migratedTo(9);
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
   if (rows[0]?.user_version !== 9) throw new Error(`expected version 9, got ${rows[0]?.user_version}`);
   await addChunkSet(db, CHUNK_SET);

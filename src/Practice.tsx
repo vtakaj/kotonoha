@@ -40,7 +40,8 @@ type Props = {
   answerDelayMs?: number;
   // Spec 080: only the first words of the answer are shown before the mark; the whole answer follows it.
   firstWordsOnly?: boolean;
-  onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
+  // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
+  onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
   onClose: () => void;
 };
 
@@ -76,6 +77,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const [stage, setStage] = useState(0);
   // The showKey of the showing whose mark was already taken, so a second press before the next render does nothing.
   const handled = useRef(-1);
+  // When the card now in front was shown (R-31): set when a new card comes, not by もう一度 or a retried save.
+  const shownAt = useRef(0);
+  // The time taken at the mark, kept for a retried save.
+  const markedMs = useRef(0);
   const finished = queue.length === 0;
   const head = finished ? undefined : queue[0];
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
@@ -115,6 +120,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   };
 
   useEffect(() => () => stopSpeaking(), []);
+
+  // A card is shown when it is in front and its pattern card is over; a phrase that comes back is a new card.
+  useEffect(() => {
+    if (!finished && !carding) shownAt.current = Date.now();
+  }, [head, carding, finished]);
 
   useEffect(() => {
     if (!revealing) return;
@@ -223,8 +233,9 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     stopSpeaking();
     setResult(r);
     setSave('saving');
+    const ms = markedMs.current;
     Promise.resolve()
-      .then(() => onMark(phrase.id, r))
+      .then(() => onMark(phrase.id, r, ms))
       .then(
         () => {
           setSaved((s) => [...s, { phraseId: phrase.id, result: r }]);
@@ -239,7 +250,9 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
       );
   };
   const mark = (r: AttemptResult) => {
-    if (!busy.current) startSave(r);
+    if (busy.current) return;
+    markedMs.current = Math.max(0, Date.now() - shownAt.current);
+    startSave(r);
   };
   // The same showing again from waiting; it is not a showing of the queue, so nothing else changes.
   const replay = () => {
