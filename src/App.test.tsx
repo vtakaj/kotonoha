@@ -93,6 +93,8 @@ let mockBeforeRemove: (() => Promise<void>) | null = null;
 let mockUpdateCalls: unknown[][] = [];
 let mockRemoveCalls: unknown[][] = [];
 let mockAddedIds: string[] = [];
+// A test of a failed add from the share menu puts a throw here.
+let mockBeforePhraseAdd: (() => Promise<void>) | null = null;
 jest.mock('./storage/phraseRepository', () => {
   const actual = jest.requireActual('./storage/phraseRepository');
   return {
@@ -101,6 +103,7 @@ jest.mock('./storage/phraseRepository', () => {
       return {
         ...repo,
         add: async (...args: unknown[]) => {
+          if (mockBeforePhraseAdd) await mockBeforePhraseAdd();
           const phrase = await repo.add(...args);
           mockAddedIds.push(phrase.id);
           return phrase;
@@ -177,6 +180,47 @@ const mockTap = (chunkId: string) => {
   mockNotices.listeners.forEach((l) => l());
 };
 
+// The share menu of the device (R-34): the text of the latest share, which the hook gives and a test sets with
+// mockShare. resetShareIntent empties it, as the library does once the app has taken the text.
+const mockShares = {
+  intent: { text: null as string | null, webUrl: null as string | null, files: null, type: null as string | null },
+  resets: 0,
+  listeners: new Set<() => void>(),
+};
+jest.mock('expo-share-intent', () => {
+  const { useSyncExternalStore } = require('react');
+  return {
+    useShareIntent: () => ({
+      isReady: true,
+      hasShareIntent: !!mockShares.intent.text,
+      shareIntent: useSyncExternalStore(
+        (l: () => void) => {
+          mockShares.listeners.add(l);
+          return () => mockShares.listeners.delete(l);
+        },
+        () => mockShares.intent,
+      ),
+      resetShareIntent: () => {
+        mockShares.resets++;
+        mockShares.intent = { text: null, webUrl: null, files: null, type: null };
+        mockShares.listeners.forEach((l) => l());
+      },
+      error: null,
+    }),
+  };
+});
+const mockShare = (text: string | null, webUrl: string | null = null) =>
+  act(async () => {
+    mockShares.intent = { text, webUrl, files: null, type: webUrl && !text ? 'weburl' : 'text' };
+    mockShares.listeners.forEach((l) => l());
+  });
+
+afterEach(() => {
+  mockShares.intent = { text: null, webUrl: null, files: null, type: null };
+  mockShares.resets = 0;
+  mockShares.listeners.clear();
+});
+
 afterEach(() => {
   mockNotices.granted = false;
   mockNotices.answer = true;
@@ -195,6 +239,7 @@ afterEach(() => {
   mockUpdateCalls = [];
   mockRemoveCalls = [];
   mockAddedIds = [];
+  mockBeforePhraseAdd = null;
   mockBeforeAdd = null;
   mockBeforeReadDelay = null;
   mockBeforeSetDelay = null;
@@ -8056,5 +8101,211 @@ describe("today's amount (R-33)", () => {
     expect(amountText()).toBe('今日の分 あと2問');
     expect(screen.getByRole('button', { name: '2問 練習する' })).toBeTruthy();
     spy.mockRestore();
+  });
+});
+
+describe('a phrase from the share menu (R-34, #390)', () => {
+  // An empty database the test can read; the next App to open the database gets it.
+  async function shareDatabase() {
+    const { createTestDatabase } = require('./storage/testDatabase');
+    const db: TestDb = await createTestDatabase();
+    const spy = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
+    return { db, spy };
+  }
+  const rows = async (db: TestDb) =>
+    (await db.getAllAsync('SELECT native, target, setId FROM phrases ORDER BY rowid', [])) as { native: string; target: string; setId: string | null }[];
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await act(async () => {});
+  };
+  const meaningScreen = () => screen.getByRole('header', { name: '意味を足す' });
+
+  test('a share saves the text as the English, with no Japanese, in 自分のフレーズ, and opens 意味を足す on it', async () => {
+    const { db, spy } = await shareDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('  Let’s circle back\n  on this.  ');
+    await screen.findByRole('header', { name: '意味を足す' });
+    // Spaces and line breaks in a row are one space; the ends are cut.
+    expect(await rows(db)).toEqual([{ native: '', target: 'Let’s circle back on this.', setId: null }]);
+    expect(mockAddedIds).toHaveLength(1);
+    expect(mockShares.resets).toBe(1);
+    expect(screen.getByTestId('edit-native-input').props.value).toBe('');
+    expect(screen.getByTestId('edit-target-input').props.value).toBe('Let’s circle back on this.');
+    expect(screen.queryByTestId('share-message')).toBeNull();
+    // 閉じる keeps it as it was saved, in 自分のフレーズ.
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('dashboard');
+    await openMine();
+    expect(screen.getByText('Let’s circle back on this.')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('on 意味を足す the meaning is added and the English is corrected, and the phrase can then be practised', async () => {
+    const { db, spy } = await shareDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Circle back on this - Business English https://example.com/circle-back');
+    await screen.findByRole('header', { name: '意味を足す' });
+    await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'この件はまた後で話しましょう');
+    await fireEvent.changeText(screen.getByTestId('edit-target-input'), ' Let’s circle back on this. ');
+    await fireEvent.press(screen.getByText('保存'));
+    await screen.findByTestId('dashboard');
+    expect(mockUpdateCalls).toEqual([[mockAddedIds[0], { native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.' }]]);
+    expect(await rows(db)).toEqual([{ native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.', setId: null }]);
+    expect(screen.getByTestId('practise-button')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the Japanese may stay empty; the English may not; a phrase with no Japanese is not practised', async () => {
+    const { db, spy } = await shareDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Hold on a second.');
+    await screen.findByRole('header', { name: '意味を足す' });
+    await fireEvent.changeText(screen.getByTestId('edit-target-input'), '   ');
+    await fireEvent.press(screen.getByText('保存'));
+    expect(await screen.findByText('学習中の言語を入力してください')).toBeTruthy();
+    expect(mockUpdateCalls).toHaveLength(0);
+    expect(meaningScreen()).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Hold on a sec.');
+    await fireEvent.press(screen.getByText('保存'));
+    await screen.findByTestId('dashboard');
+    expect(await rows(db)).toEqual([{ native: '', target: 'Hold on a sec.', setId: null }]);
+    // Nothing to show as the question: no 練習する while it is the only phrase.
+    expect(screen.queryByTestId('practise-button')).toBeNull();
+    // Opened again with the pencil, it is still 意味を足す.
+    await openMine();
+    await fireEvent.press(fixButtonOf(0));
+    expect(meaningScreen()).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the same text shared again says 「もうあります」 and saves nothing; the message goes after a few seconds', async () => {
+    const { db, spy } = await shareDatabase();
+    setClock(0);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Good morning');
+    await screen.findByRole('header', { name: '意味を足す' });
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('dashboard');
+    // The same English with other spaces is the same.
+    await mockShare(' Good \n morning ');
+    await settle();
+    expect(screen.getByTestId('share-message')).toHaveTextContent('もうあります');
+    expect(styleOf(screen.getByTestId('share-message'))).toMatchObject(type.soft);
+    // On its own line above the button, not in the row of the button, which keeps its width.
+    expect(within(screen.getByTestId('home-bottom')).queryByTestId('share-message')).toBeNull();
+    expect(screen.queryByTestId('edit-target-input')).toBeNull();
+    expect(mockAddedIds).toHaveLength(1);
+    expect(await rows(db)).toEqual([{ native: '', target: 'Good morning', setId: null }]);
+    expect(mockShares.resets).toBe(2);
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+    });
+    expect(screen.queryByTestId('share-message')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a phrase registered by hand, or in a bundled set, counts as already there; another case is another phrase', async () => {
+    const { db, spy } = await shareDatabase();
+    await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt, setId) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+      'bundled',
+      'よろしくお願いします',
+      'Nice to meet you.',
+      'ja',
+      'en',
+      '2026-01-01T00:00:00.000Z',
+      'default',
+    ]);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Nice to meet you.');
+    await settle();
+    expect(screen.getByTestId('share-message')).toHaveTextContent('もうあります');
+    expect(mockAddedIds).toHaveLength(0);
+    await mockShare('nice to meet you.');
+    await screen.findByRole('header', { name: '意味を足す' });
+    expect(mockAddedIds).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  test('an empty share, or one of spaces only, does nothing', async () => {
+    const { db, spy } = await shareDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare(' \n\t ');
+    await settle();
+    expect(mockShares.resets).toBe(1);
+    expect(await rows(db)).toEqual([]);
+    expect(screen.queryByTestId('edit-target-input')).toBeNull();
+    expect(screen.queryByTestId('share-message')).toBeNull();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('a URL alone, which iOS gives as webUrl with no text, is the English', async () => {
+    const { db, spy } = await shareDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare(null, 'https://example.com/phrase');
+    await screen.findByRole('header', { name: '意味を足す' });
+    expect(await rows(db)).toEqual([{ native: '', target: 'https://example.com/phrase', setId: null }]);
+    spy.mockRestore();
+  });
+
+  test('a share during practice waits: the practice goes on, and 意味を足す opens when it ends', async () => {
+    await startPractice();
+    await screen.findByText('言えた');
+    await mockShare('Hold on a second.');
+    await settle();
+    expect(mockShares.resets).toBe(1);
+    expect(screen.getByLabelText('やめる')).toBeTruthy();
+    expect(screen.queryByTestId('edit-target-input')).toBeNull();
+    expect(mockAddedIds).toHaveLength(1);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByRole('header', { name: '意味を足す' });
+    expect(screen.getByTestId('edit-target-input').props.value).toBe('Hold on a second.');
+    expect(mockAddedIds).toHaveLength(2);
+  });
+
+  test('a share while a phrase is being typed waits, so what is typed is kept', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openMine();
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    await fireEvent.changeText(screen.getByTestId('native-input'), 'おはよう');
+    await mockShare('Hold on a second.');
+    await settle();
+    expect(screen.getByTestId('native-input').props.value).toBe('おはよう');
+    expect(mockAddedIds).toHaveLength(0);
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByRole('header', { name: '意味を足す' });
+    expect(mockAddedIds).toHaveLength(1);
+    // From the contents of a set, the share goes home, and 閉じる comes back to it.
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('dashboard');
+  });
+
+  test('a share from the settings goes home and opens 意味を足す there', async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+    await mockShare('Hold on a second.');
+    await screen.findByRole('header', { name: '意味を足す' });
+    await fireEvent.press(screen.getByText('閉じる'));
+    await screen.findByTestId('dashboard');
+  });
+
+  test('when the save fails, home says so and nothing opens', async () => {
+    mockBeforePhraseAdd = async () => {
+      throw new Error('disk full');
+    };
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await mockShare('Hold on a second.');
+    await settle();
+    expect(screen.getByTestId('share-message')).toHaveTextContent('追加できませんでした');
+    expect(screen.queryByTestId('edit-target-input')).toBeNull();
   });
 });

@@ -21,11 +21,15 @@ import Settings from './Settings';
 import SetContents from './SetContents';
 import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, timedSince, type Study } from './studyTime';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { stopSpeaking } from './speech';
 import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
+
+// How long 「もうあります」 stays on home after a share (R-34).
+const SHARE_MESSAGE_MS = 4000;
 
 // The top of the screens opened over another: the same as the settings have.
 function BackTop({ title, onBack }: { title: string; onBack: () => void }) {
@@ -81,6 +85,8 @@ export default function App() {
   const [asking, setAsking] = useState(false);
   const [removeFailed, setRemoveFailed] = useState(false);
   const editBusy = useRef(false);
+  // The phrase being edited came from a share and has no Japanese yet (R-34): the screen is 意味を足す.
+  const addingMeaning = editing !== null && editing.native === '';
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -355,7 +361,9 @@ export default function App() {
   };
 
   // Decided once here, so results saved during practice do not reshuffle the phrases.
-  const onPhrases = phrases.filter((p) => !offIds.has(p.id));
+  // A shared phrase has no Japanese until its meaning is added (R-34); with nothing to show as the question, it is
+  // left out of practice until then.
+  const onPhrases = phrases.filter((p) => !offIds.has(p.id) && p.native !== '');
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
 
   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
@@ -531,7 +539,8 @@ export default function App() {
 
   const saveEdit = async () => {
     if (!editing || editBusy.current) return;
-    if (!editNative.trim() || !editTarget.trim()) {
+    // A shared phrase (R-34) came with no Japanese, and may be saved still without it; the English is always needed.
+    if ((!editNative.trim() && !addingMeaning) || !editTarget.trim()) {
       setEditEmpty(true);
       return;
     }
@@ -565,6 +574,64 @@ export default function App() {
       editBusy.current = false;
     }
   };
+
+  // A share from another app (R-34, #390): its text is the English of a new phrase of 自分のフレーズ, with no Japanese,
+  // and the 意味を足す screen opens on it. The same English again adds nothing and says 「もうあります」.
+  // The text is taken from the library at once, so that it is not lost if the app goes to the background; it is
+  // handled when nothing is being written or practised, as a tapped notification is, so a share never cuts into a
+  // practice or throws away what is being typed.
+  const shared = useSharedText();
+  const [pendingShare, setPendingShare] = useState<string | null>(null);
+  const [shareSaving, setShareSaving] = useState(false);
+  const [shareMessage, setShareMessage] = useState<'' | 'already' | 'failed'>('');
+  useEffect(() => {
+    if (shared.text === null) return;
+    // The text comes from outside React, through the state the hook gives.
+    // eslint-disable-next-line react/set-state-in-effect
+    setPendingShare(shared.text);
+    shared.clear();
+    // Only a new text is taken; clear is made again on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared.text]);
+  useEffect(() => {
+    if (pendingShare === null || !loaded || busy || shareSaving) return;
+    const english = sharedEnglish(pendingShare);
+    // eslint-disable-next-line react/set-state-in-effect
+    setPendingShare(null);
+    if (english === '') return;
+    setShareSaving(true);
+    setShareMessage('');
+    void (async () => {
+      try {
+        const g = await getGateway();
+        // Read again rather than taken from the screen, so that a phrase saved a moment ago is counted.
+        const existing = await g.phrases.list();
+        setSettingsOpen(false);
+        closeContents();
+        setSetsOpen(false);
+        setTab('home');
+        if (alreadyThere(english, existing.map((p) => p.target))) {
+          setShareMessage('already');
+          return;
+        }
+        const phrase = await g.phrases.add({ native: '', target: english });
+        await reload();
+        openEdit(phrase);
+      } catch {
+        setShareMessage('failed');
+      } finally {
+        setShareSaving(false);
+      }
+    })();
+    // getGateway, closeContents and openEdit only set state; reload is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingShare, loaded, busy, shareSaving]);
+  // The message stays for a few seconds, then home is as before.
+  useEffect(() => {
+    if (shareMessage === '') return;
+    const timer = setTimeout(() => setShareMessage(''), SHARE_MESSAGE_MS);
+    return () => clearTimeout(timer);
+  }, [shareMessage]);
 
   const openSheet = (next: { mode: 'make' } | { mode: 'edit'; id: string }) => {
     setSheetError('');
@@ -739,7 +806,7 @@ export default function App() {
   if (editing) {
     return (
       <View style={styles.container}>
-        <BackTop title="フレーズを直す" onBack={() => (asking ? setAsking(false) : setEditing(null))} />
+        <BackTop title={addingMeaning ? '意味を足す' : 'フレーズを直す'} onBack={() => (asking ? setAsking(false) : setEditing(null))} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={type.soft}>母国語</Text>
           <TextInput
@@ -774,7 +841,7 @@ export default function App() {
           ) : (
             <>
               <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
-              {editEmpty ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
+              {editEmpty ? <Text style={type.soft}>{addingMeaning ? '学習中の言語を入力してください' : '両方の欄を入力してください'}</Text> : null}
               {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
               {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
               <Button
@@ -1039,6 +1106,11 @@ export default function App() {
           ) : (
             <View style={styles.list} />
           )}
+          {shareMessage !== '' ? (
+            <Text testID="share-message" accessibilityLiveRegion="polite" style={[type.soft, styles.shareMessage]}>
+              {shareMessage === 'already' ? 'もうあります' : '追加できませんでした'}
+            </Text>
+          ) : null}
           <View testID="home-bottom" style={styles.bottom}>
             {onPhrases.length > 0 ? (
               <Button
@@ -1658,6 +1730,8 @@ const styles = StyleSheet.create({
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
   bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56 },
+  // 「もうあります」 sits on its own line above the button, so the button keeps its width (R-34).
+  shareMessage: { textAlign: 'center', marginBottom: 8 },
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },

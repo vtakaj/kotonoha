@@ -1,0 +1,12 @@
+{
+  "spec": "110",
+  "verdict": "pass",
+  "head": "6f051befdc3822c8328fb9d020f4be37b95814cf",
+  "at": "2026-12-22T03:06:04Z",
+  "follow_ups": [
+    "`src/App.test.tsx` \"when the save fails, home says so and nothing opens\": also assert the dashboard is shown, no row is saved, and 「追加できませんでした」 goes after `SHARE_MESSAGE_MS`.",
+    "`src/App.test.tsx` share-menu tests: add a check that after the Japanese is saved on 意味を足す, reopening the phrase shows 「フレーズを直す」 (spec 110, change 4).",
+    "`src/App.test.tsx` share-menu tests: add a test where a phrase with no Japanese sits among phrases that can be practised, and check that it is never shown as a question and not counted in today's amount (spec 110, change 5 and Decisions).",
+    "`src/App.test.tsx` \"the same text shared again…\": check that `share-message` is rendered before the practice button, not only that it is outside `home-bottom`."
+  ]
+}

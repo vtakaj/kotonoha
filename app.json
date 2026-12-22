@@ -2,6 +2,7 @@
   "expo": {
     "name": "Hitokotome",
     "slug": "kotonoha",
+    "scheme": "kotonoha",
     "version": "0.12.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -19,6 +20,18 @@
         "expo-notifications",
         {
           "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1
+          },
+          "androidIntentFilters": [
+            "text/*"
+          ]
         }
       ],
       "./plugins/with-release-signing"

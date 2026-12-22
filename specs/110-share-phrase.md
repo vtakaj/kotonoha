@@ -1,7 +1,7 @@
 ---
 id: 110
 title: A text shared from another app becomes a phrase of 自分のフレーズ, and 意味を足す opens on it
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/110-share-phrase.md
 irreversible: []
 issues: [390]
