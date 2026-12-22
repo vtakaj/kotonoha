@@ -1,0 +1,49 @@
+{
+  "spec": "107",
+  "branch": "koba/107-study-time",
+  "at": "2026-12-22T02:09:47.612Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/attemptRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/attemptRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/types.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner",
+    "on a phone with a new build",
+    "practises a few cards and sees the time and the phrases on home and on the calendar",
+    "with the note that earlier practice has no time"
+  ],
+  "via": "pull request"
+}
