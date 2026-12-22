@@ -19,7 +19,7 @@ import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
-import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, timedSince, type Study } from './studyTime';
+import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { stopSpeaking } from './speech';
@@ -1092,9 +1092,8 @@ export default function App() {
             <Dashboard
               figures={figures}
               week={lastSevenDays(attempts, now)}
-              amountLeft={onPhrases.length > 0 ? amount.left.length : undefined}
               onPatternPractice={showPatterns ? startPatternPractice : undefined}
-              today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
+              today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
               onToday={startTodayPractice}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
@@ -1152,7 +1151,6 @@ const dayFill = (tries: number) =>
 function Dashboard({
   figures,
   week,
-  amountLeft,
   onPatternPractice,
   today: card,
   onToday,
@@ -1165,10 +1163,8 @@ function Dashboard({
 }: {
   figures: Figures;
   week: Study;
-  // R-33: the phrases of today's amount not tried yet; undefined when no phrase is on.
-  amountLeft?: number;
   onPatternPractice?: () => void;
-  today?: TodayPattern & { date: string; firstTime: boolean };
+  today?: TodayPattern & { date: string };
   onToday: () => void;
   said?: { label: string; target: string };
   onChallenge?: () => void;
@@ -1181,11 +1177,6 @@ function Dashboard({
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
-      {amountLeft !== undefined ? (
-        <Text testID="today-amount" style={dash.amount}>
-          {amountLeft > 0 ? `今日の分 あと${amountLeft}問` : '今日の分は終わり'}
-        </Text>
-      ) : null}
       {card ? (
         <Pressable
           testID="today-card"
@@ -1204,16 +1195,12 @@ function Dashboard({
             <Text testID="today-first" style={dash.todayFirst}>
               {card.first}
             </Text>
-            <Text testID="today-cheer" style={dash.todayCheer}>
-              {card.firstTime ? 'はじめまして。出だしだけで十分だよ' : '出だしが言えたら、もう半分できてる！'}
-            </Text>
           </View>
           <View style={dash.todayFoot}>
             <View style={dash.todayText}>
               <Text testID="today-gloss" style={dash.todayGloss}>
                 {card.gloss}
               </Text>
-              <Text style={dash.todayExample}>{card.example}</Text>
             </View>
             <View testID="today-play" style={dash.todayPlay}>
               <Icon name="play" size={28} color={palette.text} />
@@ -1246,7 +1233,6 @@ function Dashboard({
           </View>
           <View style={dash.challengeText}>
             <Text style={dash.challengeTitle}>3秒で言える？</Text>
-            <Text style={dash.challengeSub}>日本語を見て、出だしをすぐ口に</Text>
           </View>
           <View testID="challenge-entry-mark" style={dash.challengeMark}>
             <Icon name="play" size={16} color={palette.text} />
@@ -1266,7 +1252,6 @@ function Dashboard({
           </View>
           <View style={dash.challengeText}>
             <Text style={dash.challengeTitle}>続きを言う</Text>
-            <Text style={dash.challengeSub}>英語の出だしから、自分の言葉で</Text>
           </View>
           <View testID="continue-entry-mark" style={dash.challengeMark}>
             <Icon name="play" size={16} color={palette.text} />
@@ -1330,18 +1315,11 @@ function Dashboard({
             </View>
           </View>
         </View>
-        {week.untimed > 0 ? (
-          <Text testID="week-untimed" style={dash.note}>
-            {UNTIMED_NOTE}
-          </Text>
-        ) : null}
       </View>
     </ScrollView>
   );
 }
 
-// R-31: tries saved before the time of a card was recorded have no time; said wherever such a try is counted.
-const UNTIMED_NOTE = '時間を記録する前の練習は、時間に入っていません';
 
 // One row of the study panel of the calendar: a period, its time and its phrases.
 function StudyRow({ id, name, study }: { id: string; name: string; study: Study }) {
@@ -1384,7 +1362,6 @@ function Calendar({
     { id: 'study-month', name: `${month.month}月`, study: studyOfMonth(attempts, index) },
     { id: 'study-year', name: `${month.year}年`, study: studyOfYear(attempts, month.year) },
   ];
-  const since = timedSince(attempts);
   return (
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
@@ -1401,7 +1378,6 @@ function Calendar({
             <Text style={dash.count}>{String(streak.current)}</Text>
             <Text style={dash.unit}>日</Text>
           </View>
-          <Text style={dash.small}>{`いちばん長く ${streak.longest}日`}</Text>
         </View>
       </View>
 
@@ -1433,9 +1409,6 @@ function Calendar({
             <Icon name="chevron" size={22} color={canOn ? palette.text : palette.leafOff} />
           </Pressable>
         </View>
-        <Text testID="month-total" style={dash.monthTotal}>
-          {`${index === thisMonth ? '今月' : `${month.month}月`} ${month.tries}回練習`}
-        </Text>
         <View style={dash.gridRow}>
           {WEEKDAYS.map((w) => (
             <Text key={w} style={dash.weekday}>
@@ -1506,13 +1479,6 @@ function Calendar({
         {studies.map((s) => (
           <StudyRow key={s.id} id={s.id} name={s.name} study={s.study} />
         ))}
-        {studies.some((s) => s.study.untimed > 0) ? (
-          <Text testID="study-untimed" style={dash.note}>
-            {since === null
-              ? `${UNTIMED_NOTE}。時間は、これからの練習から数えます`
-              : `${UNTIMED_NOTE}。時間は${Number(since.slice(5, 7))}月${Number(since.slice(8, 10))}日の練習から数えています`}
-          </Text>
-        ) : null}
       </View>
 
       {day ? (
@@ -1616,7 +1582,6 @@ const dash = StyleSheet.create({
   monthHead: { flexDirection: 'row', alignItems: 'center' },
   monthStep: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   monthTitle: { ...type.heavy, fontSize: 16, textAlign: 'center', flex: 1 },
-  monthTotal: { ...type.soft, fontSize: 14, textAlign: 'center' },
   key: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   swatch: { width: 12, height: 12, borderRadius: 3 },
@@ -1630,13 +1595,11 @@ const dash = StyleSheet.create({
   week: { paddingVertical: 8, paddingHorizontal: 12, gap: 4 },
   weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   // R-33: one line of text, flat, at the top of home.
-  amount: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   weekRow: { flexDirection: 'row', gap: 12 },
   weekItem: { flex: 1 },
   weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
   weekNumber: { ...type.heavy, fontSize: 22, lineHeight: 28 },
   weekUnit: { ...type.heavy, fontSize: 14 },
-  note: { ...type.soft, fontSize: 12, lineHeight: 16 },
   study: { gap: 6 },
   studyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   studyName: { ...type.soft, fontSize: 14 },
@@ -1653,7 +1616,6 @@ const dash = StyleSheet.create({
   continuePillText: { ...type.heavy, fontSize: 11, lineHeight: 12 },
   challengeText: { flex: 1 },
   challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
-  challengeSub: { ...type.soft, fontSize: 13, lineHeight: 17 },
   challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
   sceneRow: { gap: 4 },
   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -1678,11 +1640,9 @@ const dash = StyleSheet.create({
   todayDate: { ...type.soft, fontSize: 14 },
   todayBubble: { backgroundColor: palette.card, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
   todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
-  todayCheer: { ...type.soft, fontSize: 14, lineHeight: 18 },
   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   todayText: { flex: 1 },
   todayGloss: { ...type.heavy, fontSize: 16 },
-  todayExample: { ...type.soft, fontSize: 13 },
   todayPlay: {
     width: 60,
     height: 60,

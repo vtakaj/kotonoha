@@ -1,7 +1,7 @@
 ---
 id: 113
 title: Home and the calendar lose their lines of explanation
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/113-fewer-words.md
 irreversible: []
 issues: [462]
