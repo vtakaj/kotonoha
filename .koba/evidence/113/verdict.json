@@ -1,0 +1,1 @@
+{ "spec": "113", "verdict": "pass", "head": "3ef43b16d743327be6afa6291d261e3313f8b4e9", "at": "2026-12-22T03:38:00Z", "follow_ups": ["In `src/App.test.tsx`, \"the card practises today's pattern\" checks only that one cheer text is absent after practice; also assert `queryByTestId('today-cheer')` is null."] }

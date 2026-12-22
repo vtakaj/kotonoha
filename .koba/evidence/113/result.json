@@ -1,0 +1,23 @@
+{
+  "spec": "113",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T03:35:29.289Z",
+  "duration_ms": 18943,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/113-fewer-words",
+  "head": "3ef43b16d743327be6afa6291d261e3313f8b4e9",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
