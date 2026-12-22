@@ -42,10 +42,10 @@ index 6dc4cb0..7703e41 100644
      expect(screen.queryByTestId('license-text')).toBeNull();
 diff --git a/src/licenseText.test.ts b/src/licenseText.test.ts
 new file mode 100644
-index 0000000..98a0d75
+index 0000000..aafb5be
 --- /dev/null
 +++ b/src/licenseText.test.ts
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,80 @@
 +import licenses from './licenses.json';
 +import { licenseText, reflow } from './licenseText';
 +
@@ -111,9 +111,10 @@ index 0000000..98a0d75
 +});
 +
 +test('in every license text of the list, only spaces and line breaks change, and no line is added', () => {
++  const words = (t: string) => t.split(/\s+/).filter((w) => w !== '');
 +  for (const text of licenses.texts) {
 +    const shown = reflow(text);
-+    expect(shown.replace(/\s+/g, '')).toBe(text.replace(/\s+/g, ''));
++    expect(words(shown)).toEqual(words(text));
 +    expect(shown.split('\n').length).toBeLessThanOrEqual(text.split(/\r\n?|\n/).length);
 +  }
 +});

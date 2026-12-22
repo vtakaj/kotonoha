@@ -30,7 +30,7 @@ The change is exactly what `work-items/119-license-text.patch` makes: apply it w
 | ID | Criterion | How to verify |
 |---|---|---|
 | AC-1 | The change is the patch | `git apply --check -R work-items/119-license-text.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src \| git patch-id --stable` prints the same id as `git patch-id --stable < work-items/119-license-text.patch` |
-| AC-2 | Joining changes only spaces and line breaks | `npx jest src/licenseText.test.ts` passes its 4 tests; record the output in `.koba/evidence/119/ac2.txt`. The third test runs over every text of `src/licenses.json` |
+| AC-2 | Joining changes only spaces and line breaks | `npx jest src/licenseText.test.ts` passes its 4 tests; record the output in `.koba/evidence/119/ac2.txt`. The third test runs over every text of `src/licenses.json` and compares them word by word |
 | AC-3 | The test of the joining fails without it | In the working tree, make `reflow` return its argument unchanged (`return text;` as its first line) and run `npx jest src/licenseText.test.ts`; record the output in `.koba/evidence/119/ac3.txt`; it must show "the lines of a paragraph are joined, and the blank lines between paragraphs stay" failing. Then `git checkout src/licenseText.ts` |
 | AC-4 | Only the files in Scope change | `git diff --name-only origin/main...HEAD` prints only the files in Scope, `specs/119-license-text.md`, `work-items/119-license-text.md`, `work-items/119-license-text.patch`, and files under `.koba/evidence/119/` |
 | AC-5 | The checks pass, with four more tests | `.koba/verify.sh` passes; the `Tests:` line of `npx jest` shows the total on `git merge-base origin/main HEAD` plus 4 |
