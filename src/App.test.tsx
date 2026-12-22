@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { BackHandler, Keyboard, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { versionLabel } from './appVersion';
-import { leafState } from './leafState';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { fonts, palette, stickerAt } from './theme';
@@ -423,7 +422,8 @@ test('several phrases in a row', async () => {
   expect(screen.getByText('Good morning')).toBeTruthy();
   const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
   expect(natives).toEqual(['ありがとう', 'おはよう']);
-  expect(screen.getAllByTestId('leaf-pale')).toHaveLength(2);
+  // R-30: a card has no leaf.
+  expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
 });
 
 test('nothing is registered when a field is empty', async () => {
@@ -519,7 +519,8 @@ test('the title is hidden during practice', async () => {
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
 });
 
-test('the list shows the leaf of each phrase', async () => {
+// R-30: the cards of a set show no leaf and no state; the count of 言えた is what follows a practice.
+test('the list shows no leaf, and the count of 言えた after practice', async () => {
   setClock(0);
   await render(<App />);
   await screen.findByTestId('dashboard');
@@ -528,15 +529,14 @@ test('the list shows the leaf of each phrase', async () => {
   setClock(1);
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
-  const leaves = screen.getAllByTestId('leaf-pale');
-  expect(leaves).toHaveLength(2);
-  for (const leaf of leaves) {
-    expect(leaf.props.accessibilityLabel).toBe('まだ');
-    expect(leaf.props.accessible).toBe(true);
-    // The row must not group its children into one accessible element.
-    expect(leaf.parent?.props.accessible).toBeFalsy();
-  }
-  // Oldest new phrase first: おはよう is said, so its leaf turns and the other stays pale.
+  const noState = () => {
+    expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+    for (const label of ['言えた', 'もうちょい', 'まだ']) expect(screen.queryByLabelText(label)).toBeNull();
+    for (const text of ['もうちょい', 'まだ']) expect(screen.queryByText(text)).toBeNull();
+  };
+  noState();
+  expect(screen.queryByTestId('said-count')).toBeNull();
+  // Oldest new phrase first: おはよう is said, so its card counts one 言えた and the other none.
   await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
@@ -545,10 +545,13 @@ test('the list shows the leaf of each phrase', async () => {
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   await openMine();
-  const turning = await screen.findByTestId('leaf-turning');
-  expect(turning.props.accessibilityLabel).toBe('もうちょい');
-  expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
-  expect(screen.queryByTestId('leaf-turned')).toBeNull();
+  const count = await screen.findByTestId('said-count');
+  expect(count.props.children).toBe('1回');
+  expect(screen.getAllByTestId('said-count')).toHaveLength(1);
+  const cards = screen.getAllByTestId('phrase-card');
+  const morning = cards.find((c) => within(c).queryByText('おはよう'))!;
+  expect(within(morning).getByTestId('said-count')).toBeTruthy();
+  noState();
 });
 
 // Registers two phrases (おはよう first, then ありがとう) and starts practice, which begins with おはよう.
@@ -565,7 +568,8 @@ async function startPracticeOfTwo() {
   await fireEvent.press(screen.getByText('練習する'));
 }
 
-test('the end of practice lists the leaves that turned', async () => {
+// R-30: the end screen has one list, 練習したフレーズ, and no 今日、言えた.
+test('the end of practice lists every phrase once, with no 今日、言えた', async () => {
   await startPracticeOfTwo();
   // おはよう is said at once.
   await reveal();
@@ -576,19 +580,21 @@ test('the end of practice lists the leaves that turned', async () => {
     await fireEvent.press(screen.getByText('言えなかった'));
     await fireEvent.press(await screen.findByText('次へ'));
   }
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
+  expect(screen.queryByText('今日、言えた')).toBeNull();
+  expect(screen.queryByTestId('end-turned')).toBeNull();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
   expect(screen.queryByText('今日も口に出した。')).toBeNull();
-  const turned = within(screen.getByTestId('end-turned'));
-  expect(turned.getAllByTestId('leaf-turning')).toHaveLength(1);
-  expect(turned.queryByTestId('leaf-pale')).toBeNull();
-  expect(turned.getByText('Good morning')).toBeTruthy();
-  expect(turned.getByText('おはよう')).toBeTruthy();
-  expect(turned.queryByText('Thank you')).toBeNull();
-  expect(turned.queryByText('ありがとう')).toBeNull();
-  // The phrase that was missed is listed once, under 練習したフレーズ.
+  expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+  const listed = within(screen.getByTestId('end-practised'));
+  expect(listed.getByText('Good morning')).toBeTruthy();
+  expect(listed.getByText('おはよう')).toBeTruthy();
+  expect(listed.getByText('Thank you')).toBeTruthy();
+  expect(listed.getByText('ありがとう')).toBeTruthy();
+  expect(listed.getByTestId('end-mark-ok')).toBeTruthy();
+  expect(listed.getByTestId('end-mark-ng')).toBeTruthy();
+  expect(screen.getAllByText('Good morning')).toHaveLength(1);
   expect(screen.getAllByText('Thank you')).toHaveLength(1);
-  expect(within(screen.getByTestId('end-practised')).getByText('Thank you')).toBeTruthy();
 });
 
 test('practice starts with ten phrases, the oldest new one first', async () => {
@@ -643,7 +649,7 @@ test('what was missed comes first next time', async () => {
   expect(screen.queryByText('おはよう')).toBeNull();
 });
 
-test('the end of practice with no leaf turned', async () => {
+test('the end of practice with nothing said', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
   await fireEvent.press(await screen.findByText('次へ'));
@@ -656,12 +662,11 @@ test('the end of practice with no leaf turned', async () => {
   expect(screen.queryByText('今日、言えた')).toBeNull();
   expect(screen.queryByTestId('end-turned')).toBeNull();
   expect(screen.queryByText('おつかれさまでした')).toBeNull();
-  expect(within(screen.getByTestId('end-practised')).getByTestId('leaf-pale')).toBeTruthy();
-  expect(screen.queryByTestId('leaf-turning')).toBeNull();
-  expect(screen.queryByTestId('leaf-turned')).toBeNull();
+  expect(within(screen.getByTestId('end-practised')).getByTestId('end-mark-ng')).toBeTruthy();
+  expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
 });
 
-test('a failed save does not turn a leaf', async () => {
+test('a failed save adds no 言えた to the list', async () => {
   mockBeforeAdd = () => Promise.reject(new Error('disk full'));
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
@@ -671,22 +676,21 @@ test('a failed save does not turn a leaf', async () => {
   expect(screen.queryByText('Good morning')).toBeNull();
   await fireEvent.press(screen.getByText('ホームに戻る'));
   await openMine();
-  expect(await screen.findByTestId('leaf-pale')).toBeTruthy();
-  expect(screen.queryByTestId('leaf-turning')).toBeNull();
+  expect(await screen.findByText('Good morning')).toBeTruthy();
+  expect(screen.queryByTestId('said-count')).toBeNull();
 });
 
-test('the list shows the new state after practice', async () => {
+test('the list shows the new count after practice', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
   await fireEvent.press(screen.getByText('ホームに戻る'));
   expect(await screen.findByText('練習する')).toBeTruthy();
   await openMine();
-  expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
-  expect(screen.queryByTestId('leaf-pale')).toBeNull();
+  expect((await screen.findByTestId('said-count')).props.children).toBe('1回');
 });
 
-test('a phrase that could not be said stays pale', async () => {
+test('a phrase that could not be said has no count of 言えた', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
   // Once the save has finished the answer stays until 次へ (issue #389); then the phrase comes back with it hidden.
@@ -695,17 +699,18 @@ test('a phrase that could not be said stays pale', async () => {
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   await openMine();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(await screen.findByText('Good morning')).toBeTruthy();
+  expect(screen.queryByTestId('said-count')).toBeNull();
   expect(screen.queryByText('1フレーズ、口に出した！')).toBeNull();
 });
 
-test('no mark, pale leaf', async () => {
+test('no mark, no count', async () => {
   await startPractice();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByTestId('dashboard');
   await openMine();
   await screen.findByText('Good morning');
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByTestId('said-count')).toBeNull();
 });
 
 test('the list shows a result whose save finished after practice ended', async () => {
@@ -719,11 +724,11 @@ test('the list shows a result whose save finished after practice ended', async (
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('練習する');
   await openMine();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
+  expect(screen.queryByTestId('said-count')).toBeNull();
   await act(async () => {
     finishSave();
   });
-  expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
+  expect(await screen.findByTestId('said-count')).toBeTruthy();
 });
 
 // Pasting several phrases at once (spec 012).
@@ -876,7 +881,7 @@ test('the pairs are registered in pasted order', async () => {
   await fireEvent.press(screen.getByText('2組を登録'));
   expect(await screen.findByText('That helps.')).toBeTruthy();
   expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
-  expect(screen.getAllByTestId('leaf-pale')).toHaveLength(3);
+  expect(screen.getAllByTestId('phrase-card')).toHaveLength(3);
   await goHome();
   await screen.findByText('練習する');
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
@@ -970,7 +975,7 @@ test('back to the text, and closing', async () => {
   expect(screen.getByTestId('paste-input').props.value).toBe('');
 });
 
-test('a failed save leaves the leaf pale', async () => {
+test('a failed save leaves no count of 言えた', async () => {
   mockBeforeAdd = () => Promise.reject(new Error('disk full'));
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
@@ -979,8 +984,8 @@ test('a failed save leaves the leaf pale', async () => {
   await screen.findByText('練習する');
   await act(async () => {});
   await openMine();
-  expect(screen.getByTestId('leaf-pale')).toBeTruthy();
-  expect(screen.queryByTestId('leaf-turning')).toBeNull();
+  expect(await screen.findByText('Good morning')).toBeTruthy();
+  expect(screen.queryByTestId('said-count')).toBeNull();
 });
 
 // The new look (spec 013).
@@ -993,10 +998,10 @@ test('the top screen has the new look', async () => {
   expect(rootBackground()).toBe(palette.ground);
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expectText('Hitokotome', 'text', 'heavy');
-  // One decorative leaf in the brand row, drawn as 言えた; it is hidden from accessibility. The leaves of the panel are marks too.
+  // One decorative leaf in the brand row, drawn as 言えた; it is hidden from accessibility. It is the only leaf on home (R-30).
   const brandMarks = () => within(screen.getByText('Hitokotome').parent!).getAllByTestId('leaf-mark', { includeHiddenElements: true });
   expect(brandMarks()).toHaveLength(1);
-  expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(4);
+  expect(screen.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
   expect(propsUnder('leaf-mark').map((p) => p.d)).toContain('M19 30h10a5 5 0 0 1-10 0z');
   // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
   const turned = { type: 0, payload: processColor(palette.leafTurned) };
@@ -1035,7 +1040,7 @@ test('a phrase is a card', async () => {
   expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
   expect(style.height).toBeUndefined();
   const inside = within(card);
-  expect(inside.getByTestId('leaf-pale')).toBeTruthy();
+  expect(inside.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
   const native = inside.getByTestId('phrase-native');
   expect(native.props.children).toBe(FORTY);
   expect(native.props.numberOfLines).toBeUndefined();
@@ -1376,7 +1381,7 @@ test('a card is corrected with the pencil', async () => {
     for (const stroke of strokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.text) });
     expect(card.props.accessibilityRole).toBeUndefined();
     expect(card.props.accessible).toBeFalsy();
-    expect(inside.getByTestId('leaf-pale')).toBeTruthy();
+    expect(inside.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     const order = orderUnder(card as unknown as Instance);
     const native = i === 0 ? 'ありがとう' : 'おはよう';
     const target = i === 0 ? 'Thank you' : 'Good morning';
@@ -1503,9 +1508,9 @@ test('直す opens the phrase', async () => {
   expect(screen.queryByText('練習する')).toBeNull();
 });
 
-test('a corrected phrase keeps its place and its leaf', async () => {
+test('a corrected phrase keeps its place and its count', async () => {
   await twoPhrases();
-  // おはよう, the older one, is said once, so its leaf turns.
+  // おはよう, the older one, is said once, so its card counts one 言えた.
   await goHome();
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
@@ -1513,8 +1518,8 @@ test('a corrected phrase keeps its place and its leaf', async () => {
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await openMine();
-  await screen.findByTestId('leaf-turning');
-  expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
+  await screen.findByTestId('said-count');
+  expect(within(cardAt(1)).getByTestId('said-count')).toBeTruthy();
 
   await fireEvent.press(fixButtonOf(1));
   await fireEvent.changeText(screen.getByTestId('edit-native-input'), ' おはよう！ ');
@@ -1525,8 +1530,8 @@ test('a corrected phrase keeps its place and its leaf', async () => {
   expect(screen.queryByTestId('edit-native-input')).toBeNull();
   expect(nativesOnTop()).toEqual(['ありがとう', 'おはよう！']);
   expect(within(cardAt(1)).getByText('Morning!')).toBeTruthy();
-  expect(within(cardAt(1)).getByTestId('leaf-turning')).toBeTruthy();
-  expect(within(cardAt(0)).getByTestId('leaf-pale')).toBeTruthy();
+  expect(within(cardAt(1)).getByTestId('said-count')).toBeTruthy();
+  expect(within(cardAt(0)).queryByTestId('said-count')).toBeNull();
   expect(screen.queryByText('Good morning')).toBeNull();
 });
 
@@ -1838,8 +1843,8 @@ describe('the system back on Android', () => {
     expectHome();
     await openMine();
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-    expect(await screen.findByTestId('leaf-turning')).toBeTruthy();
-    expect(screen.getAllByTestId('leaf-pale')).toHaveLength(1);
+    expect(await screen.findByTestId('said-count')).toBeTruthy();
+    expect(screen.getAllByTestId('said-count')).toHaveLength(1);
   });
 
   test('back at the end of practice shows the list', async () => {
@@ -1851,10 +1856,10 @@ describe('the system back on Android', () => {
       await fireEvent.press(screen.getByText('言えなかった'));
       await fireEvent.press(await screen.findByText('次へ'));
     }
-    expect(await screen.findByText('今日、言えた')).toBeTruthy();
+    expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
-    expect(screen.queryByText('今日、言えた')).toBeNull();
+    expect(screen.queryByText('練習したフレーズ')).toBeNull();
     expectHome();
   });
 
@@ -1974,23 +1979,23 @@ test('pattern practice ends with the end screen', async () => {
       await fireEvent.press(screen.getByText('言えた'));
     }
   }
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
+  expect(screen.queryByText('今日、言えた')).toBeNull();
   const first = CHUNK_SET.chunks.slice(0, 5).flatMap((c) => c.phrases);
   expect(first).toHaveLength(10);
-  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(10);
+  expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(10);
   for (const p of first) expect(screen.getByText(p.target)).toBeTruthy();
 
   await fireEvent.press(screen.getByText('ホームに戻る'));
   await screen.findByText('練習する');
   await openSet(CHUNK_SET.id);
-  const state = leafState([{ result: 'ok', at: new Date().toISOString() }]);
   const cards = screen.getAllByTestId('phrase-card');
   for (const p of first) {
     const card = cards.find((c) => within(c).queryByText(p.target) !== null);
     expect(card).toBeTruthy();
-    expect(within(card!).getByTestId(`leaf-${state}`)).toBeTruthy();
+    expect(within(card!).getByTestId('said-count').props.children).toBe('1回');
   }
-  expect(screen.getAllByTestId(`leaf-${state}`)).toHaveLength(10);
+  expect(screen.getAllByTestId('said-count')).toHaveLength(10);
   spy.mockRestore();
 });
 
@@ -2709,23 +2714,22 @@ describe('the phrase sets screen', () => {
     expect(isChecked('default')).toBe(true);
     expect(styleOf(screen.getByTestId('set-default')).backgroundColor).toBe(palette.sticker4);
 
-    // The contents: the phrases of the set keep their cards and count; only the leaf is masked.
+    // The contents: the phrases of the set keep their cards and count; a card has no leaf (R-30).
     await fireEvent.press(screen.getByTestId('tab-home'));
     await screen.findByTestId('dashboard');
     await openSet('chunks-1');
     const cards = () => screen.getAllByTestId('phrase-card');
     const chunkCard = () => cards().find((c) => within(c).queryByText(chunk.target) !== null)!;
-    expect(within(chunkCard()).getByTestId('leaf-off')).toBeTruthy();
-    expect(within(chunkCard()).getByTestId('leaf-off').props.accessibilityLabel).toBe('OFF');
     expect(within(chunkCard()).getByTestId('said-count').props.children).toBe('1回');
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+    expect(cards()).toHaveLength(64);
+    expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     await goHome();
     await openSet('default');
     const defaultCard = cards().find((c) => within(c).queryByText(DEFAULT_FIRST) !== null)!;
-    expect(within(defaultCard).queryByTestId('leaf-off')).toBeNull();
+    expect(within(defaultCard).queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     await goHome();
 
-    // Turning the set on again gives the leaves back.
+    // Turning the set on again.
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
     await act(async () => {});
@@ -2740,13 +2744,13 @@ describe('the phrase sets screen', () => {
     expect(hasMask(screen.getByTestId('set-chunks-1'))).toBe(false);
     await fireEvent.press(screen.getByTestId('tab-home'));
     await openSet('chunks-1');
-    expect(screen.queryByTestId('leaf-off')).toBeNull();
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
     expect(await setCount(db, 'chunks-1')).toBe(64);
     spy.mockRestore();
   });
 
-  test('a masked leaf keeps its count', async () => {
+  test('a phrase of a set that is off keeps its count', async () => {
     const { db, spy } = await preparedDatabase();
     const chunk = ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? LIMIT 1', ['chunks-1'])) as { id: string; target: string }[])[0];
     await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', chunk.id, 'ok', new Date().toISOString()]);
@@ -2755,7 +2759,7 @@ describe('the phrase sets screen', () => {
     await screen.findByTestId('dashboard');
     await openSet('chunks-1');
     const card = screen.getAllByTestId('phrase-card').find((c) => within(c).queryByText(chunk.target) !== null)!;
-    expect(within(card).getByTestId('leaf-off')).toBeTruthy();
+    expect(within(card).queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     expect(within(card).getByTestId('said-count').props.children).toBe('1回');
     spy.mockRestore();
   });
@@ -2809,8 +2813,8 @@ describe('the phrase sets screen', () => {
       expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
       // The only phrase that is on is done: no phrase of the set that is off came after it.
-      expect(await screen.findByText('今日、言えた')).toBeTruthy();
-      expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
+      expect(await screen.findByText('1フレーズ、口に出した！')).toBeTruthy();
+      expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(1);
       expect(screen.getByText('Good morning')).toBeTruthy();
       spy.mockRestore();
     });
@@ -2832,14 +2836,12 @@ describe('the phrase sets screen', () => {
       await screen.findByTestId('dashboard');
       expect(screen.queryByText('練習する')).toBeNull();
       expect(screen.queryByText('型の練習')).toBeNull();
-      // The phrases are still in the contents, masked.
+      // The phrases are still in the contents.
       await openSet('default');
       expect(screen.getAllByTestId('phrase-card')).toHaveLength(30);
-      expect(screen.getAllByTestId('leaf-off')).toHaveLength(30);
       await goHome();
       await openSet('chunks-1');
       expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
-      expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
       await goHome();
 
       // Turning one on brings the buttons back, with no restart.
@@ -3059,13 +3061,13 @@ describe('the phrase sets screen', () => {
     await openSets();
     await fireEvent.press(screen.getByTestId('set-open-chunks-1'));
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(64);
+    expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     await fireEvent.press(screen.getByTestId('back-button'));
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     await fireEvent.press(screen.getByTestId('set-open-mine'));
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(2);
+    expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
     spy.mockRestore();
   });
 
@@ -3119,25 +3121,24 @@ describe('the phrase sets screen', () => {
     fakeTimers = true;
     await render(<App />);
     await screen.findByText('練習する');
-    expect(screen.queryByTestId('leaf-off')).toBeNull();
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('tab-home'));
-    // No phrase to practise, and the leaf is masked.
+    // No phrase to practise; the phrase is still in the contents.
     expect(screen.queryByText('練習する')).toBeNull();
     await openMine();
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(1);
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
     await goHome();
 
-    // On again: practised, not masked.
+    // On again: practised.
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     await fireEvent.press(screen.getByTestId('tab-home'));
     await openMine();
-    expect(screen.queryByTestId('leaf-off')).toBeNull();
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
     await goHome();
     await fireEvent.press(screen.getByText('練習する'));
     await reveal();
@@ -3168,7 +3169,7 @@ describe('the phrase sets screen', () => {
       expect(screen.getByTestId('native-sentence').props.children).not.toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
     }
-    expect(await screen.findByText('今日、言えた')).toBeTruthy();
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
     expect(screen.queryByTestId('native-sentence')).toBeNull();
     spy.mockRestore();
   });
@@ -3470,7 +3471,6 @@ describe('the phrase sets screen', () => {
     fakeTimers = true;
     await render(<App />);
     await screen.findByText('練習する');
-    expect(screen.queryByTestId('leaf-off')).toBeNull();
     await openSets();
     expect(within(screen.getByTestId(`set-${id}`)).getByText('2フレーズ')).toBeTruthy();
     await fireEvent.press(screen.getByTestId(`set-switch-${id}`));
@@ -3492,14 +3492,14 @@ describe('the phrase sets screen', () => {
     // The phrases keep their cards; practice leaves them out.
     await fireEvent.press(screen.getByTestId('tab-home'));
     await openSet(id);
-    expect(screen.getAllByTestId('leaf-off')).toHaveLength(2);
+    expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
     await goHome();
     await fireEvent.press(screen.getByText('練習する'));
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
     await fireEvent.press(screen.getByText('言えた'));
-    expect(await screen.findByText('今日、言えた')).toBeTruthy();
-    expect(screen.getAllByTestId('leaf-turning')).toHaveLength(1);
+    expect(await screen.findByText('1フレーズ、口に出した！')).toBeTruthy();
+    expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(1);
     spy.mockRestore();
   });
 
@@ -3879,28 +3879,28 @@ test('the dashboard', async () => {
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.getByTestId('settings-button')).toBeTruthy();
 
-  // The panels, with no title, and no list on home.
-  const order = treeOrder();
-  expect(order.indexOf('#dash-leaves')).toBeGreaterThan(order.indexOf('#dashboard'));
+  // No panel of leaves (R-30), no title, and no list on home.
+  for (const id of ['dash-leaves', 'dash-said', 'dash-almost', 'dash-not-yet', 'dash-leaves-bar', 'leaf-rules-button']) {
+    expect(screen.queryByTestId(id)).toBeNull();
+  }
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
   expect(screen.queryByTestId('phrase-card')).toBeNull();
   expect(screen.queryByText('書き出す')).toBeNull();
   expect(screen.queryByTestId('add-button')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
 
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '2', '2日以上つづけて', 'もうちょい', '1', '1日だけ／やり直し', '復習する', 'まだ', '2', 'はじめて／言えず', '？']);
-  expect(screen.getByTestId('dash-said').props.children).toBe('2');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('1');
-  expect(screen.getByTestId('dash-not-yet').props.children).toBe('2');
+  for (const text of ['もうちょい', 'まだ', '復習する', '？', '2日以上つづけて', '1日だけ／やり直し', 'はじめて／言えず']) {
+    expect(screen.queryByText(text)).toBeNull();
+  }
   await openCalendar();
-  expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+  expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '12', '回練習', '言えた 9回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 5日']);
   expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
   expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
   await screen.unmount();
 
-  // With no phrase turned this week there is no gain.
+  // Another database: the calendar counts its tries the same way.
   const second = await require('./storage/testDatabase').createTestDatabase();
   spy.mockImplementation(async () => second);
   await addPhraseRow(second, 'q1');
@@ -3908,10 +3908,8 @@ test('the dashboard', async () => {
   await addAttemptRow(second, 'q1', 'ok', localIso(6, 26));
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.getByTestId('dash-said').props.children).toBe('1');
-  expect(textsIn('dash-leaves')).toEqual(['言えた', '1', '2日以上つづけて', 'もうちょい', '0', '1日だけ／やり直し', 'まだ', '0', 'はじめて／言えず', '？']);
+  expect(screen.queryByTestId('dash-leaves')).toBeNull();
   await openCalendar();
-  expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '0', '日', 'いちばん長く 2日']);
   spy.mockRestore();
@@ -3930,13 +3928,10 @@ test('the dashboard leaves out sets that are off', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  // 30 phrases of the default set; the phrases of the set that is off are not counted, though two of its tries are.
-  expect(screen.getByTestId('dash-said').props.children).toBe('1');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
-  expect(screen.getByTestId('dash-not-yet').props.children).toBe('29');
+  // The set that is off gives no 型の練習; the calendar counts every try, also those of the set that is off.
   expect(screen.queryByText('型の練習')).toBeNull();
   await openCalendar();
-  expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
+  expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
   expect(textsIn('dash-today')).toEqual(['今日', '1', '回練習', '言えた 1回']);
   expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日', 'いちばん長く 3日']);
@@ -3955,7 +3950,7 @@ test('the look of the dashboard', async () => {
   const { db, spy } = await preparedDatabase();
   const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 4', ['default'])) as { id: string }[];
   const chunk = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', ['chunks-1'])) as { id: string }[])[0].id;
-  // Three phrases turned (two of the default set, one of the pattern set), one turning; the others are pale.
+  // Tries on phrases of both sets.
   await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 10));
   await addAttemptRow(db, defaults[0].id, 'ok', localIso(6, 11));
   await addAttemptRow(db, chunk, 'ok', localIso(6, 9));
@@ -3973,50 +3968,20 @@ test('the look of the dashboard', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
 
-  // The panels only show numbers: flat (spec 089), with no edge.
+  // The panels only show numbers: flat (spec 089), with no edge. Home has no panel of leaves (R-30).
   const panel = { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 };
-  expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12 });
-  expect(treeOrder().indexOf('#dash-leaves')).toBeGreaterThanOrEqual(0);
+  expect(screen.queryByTestId('dash-leaves')).toBeNull();
+  expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
   expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 8 });
 
-  // Leaves: three columns, each with a decorative leaf of 18, its name, and the count.
-  const leaves = within(screen.getByTestId('dash-leaves'));
-  const marks = leaves.getAllByTestId('leaf-mark', { includeHiddenElements: true });
-  expect(marks).toHaveLength(3);
-  for (const mark of marks) expect(Number(mark.props.width)).toBe(18);
-  for (const [name, count] of [['言えた', 'dash-said'], ['もうちょい', 'dash-almost'], ['まだ', 'dash-not-yet']] as const) {
-    const label = styleOf(leaves.getByText(name));
-    expect(label).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 17, color: palette.text });
-    const column = leaves.getByText(name).parent!.parent!;
-    expect(styleOf(column)).toMatchObject({ flex: 1 });
-    expect(styleOf(leaves.getByText(name).parent!)).toMatchObject({ flexDirection: 'row', gap: 3 });
-    expect(styleOf(leaves.getByTestId(count))).toMatchObject({ ...fonts.heavy, fontSize: 22, lineHeight: 24, color: palette.text });
-    expect(column.parent && styleOf(column.parent)).toMatchObject({ flexDirection: 'row', gap: 6 });
-  }
-  expect(leaves.getByTestId('dash-said').props.children).toBe('3');
-  expect(leaves.getByTestId('dash-almost').props.children).toBe('1');
-  expect(leaves.getByTestId('dash-not-yet').props.children).toBe('90');
-  expect(leaves.queryByTestId('dash-gain')).toBeNull();
-
-  // The bar, split in the ratio of the counts.
-  const bar = screen.getByTestId('dash-leaves-bar');
-  expect(styleOf(bar)).toMatchObject({ height: 8, borderRadius: 4, marginTop: 6 });
-  expect(styleOf(bar).borderWidth).toBeUndefined();
-  const segment = (id: string) => styleOf(within(bar).getByTestId(id));
-  expect(segment('bar-said')).toMatchObject({ flex: 3, backgroundColor: palette.leafTurned });
-  expect(segment('bar-almost')).toMatchObject({ flex: 1, backgroundColor: palette.leafTurning });
-  expect(segment('bar-not-yet')).toMatchObject({ flex: 90, backgroundColor: palette.leafPale });
-  const barOrder = orderUnder(bar as unknown as Instance);
-  expect(barOrder).toEqual(['#dash-leaves-bar', '#bar-said', '#bar-almost', '#bar-not-yet']);
-
-  // The rest is on the calendar.
+  // The calendar: today, the streak and the month, in that order; no gain of 言えた and no patterns said.
   await openCalendar();
-  for (const id of ['dash-month', 'dash-patterns']) expect(styleOf(screen.getByTestId(id))).toMatchObject(panel);
+  expect(styleOf(screen.getByTestId('dash-month'))).toMatchObject(panel);
   const panelOrder = treeOrder();
-  const panelAt = ['#dash-today', '#dash-streak', '#dash-month', '#dash-gain-row', '#dash-patterns'].map((id) => panelOrder.indexOf(id));
+  const panelAt = ['#dash-today', '#dash-streak', '#dash-month'].map((id) => panelOrder.indexOf(id));
   expect([...panelAt].sort((a, b) => a - b)).toEqual(panelAt);
   expect(panelAt[0]).toBeGreaterThanOrEqual(0);
-  expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ ...fonts.heavy, fontSize: 14, color: palette.leafTurned });
+  for (const id of ['dash-gain-row', 'dash-gain', 'dash-patterns']) expect(screen.queryByTestId(id)).toBeNull();
 
   // Today and the streak: flat like the other panels (spec 093).
   for (const id of ['dash-today', 'dash-streak']) {
@@ -4069,13 +4034,7 @@ test('the look of the dashboard', async () => {
   expect(cell('6月14日 10回')).toMatchObject({ backgroundColor: palette.leafTurned, borderColor: palette.line });
   expect(cell('6月10日 1回')).toMatchObject({ ...base, borderWidth: 1.5 });
 
-  // The patterns: 1 of 32 patterns said.
-  const patterns = within(screen.getByTestId('dash-patterns'));
-  expect(styleOf(patterns.getByText('1'))).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
-  expect(styleOf(patterns.getByText(' / 32 の型が言えた'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
-  expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6, backgroundColor: palette.card, marginTop: 8 });
-  expect(styleOf(screen.getByTestId('dash-patterns-bar')).borderWidth).toBeUndefined();
-  expect(styleOf(screen.getByTestId('dash-patterns-fill'))).toMatchObject({ backgroundColor: palette.pattern, width: '3.125%' });
+  expect(screen.queryByText(/の型が言えた/)).toBeNull();
   expect(screen.queryByText('型の練習')).toBeNull();
   spy.mockRestore();
 });
@@ -4086,10 +4045,8 @@ test('the look of the dashboard with nothing in it', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  // No phrase: the bar is all pale and has no segment.
-  const bar = screen.getByTestId('dash-leaves-bar');
-  expect(styleOf(bar).backgroundColor).toBe(palette.leafPale);
-  expect(orderUnder(bar as unknown as Instance)).toEqual(['#dash-leaves-bar']);
+  // No phrase: no 練習する, and no bar of leaves.
+  expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
   expect(screen.queryByText('練習する')).toBeNull();
   // The pattern set is on but has no phrase: no panel, and no chip.
   expect(screen.queryByTestId('scene-patterns')).toBeNull();
@@ -4104,17 +4061,18 @@ test('the dashboard reads aloud', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  // The leaves are marks only: no leaf of the panel has a label, so the names are what is read.
-  const panel = within(screen.getByTestId('dash-leaves'));
-  expect(panel.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(3);
-  for (const mark of panel.getAllByTestId('leaf-mark', { includeHiddenElements: true })) {
-    expect(mark.props.accessible).toBe(false);
-    expect(mark.props.accessibilityElementsHidden).toBe(true);
-    expect(mark.props.importantForAccessibility).toBe('no-hide-descendants');
-    expect(mark.props.accessibilityLabel).toBeUndefined();
+  // The only leaf is the logo, a mark with no label; no state is named or read (R-30).
+  const marks = screen.getAllByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(marks).toHaveLength(1);
+  expect(marks[0].props.accessible).toBe(false);
+  expect(marks[0].props.accessibilityElementsHidden).toBe(true);
+  expect(marks[0].props.importantForAccessibility).toBe('no-hide-descendants');
+  expect(marks[0].props.accessibilityLabel).toBeUndefined();
+  for (const state of ['pale', 'turning', 'turned']) expect(screen.queryByTestId(`leaf-${state}`, { includeHiddenElements: true })).toBeNull();
+  for (const name of ['言えた', 'もうちょい', 'まだ']) {
+    expect(screen.queryByText(name)).toBeNull();
+    expect(screen.queryByLabelText(name)).toBeNull();
   }
-  for (const state of ['pale', 'turning', 'turned']) expect(panel.queryByTestId(`leaf-${state}`)).toBeNull();
-  for (const name of ['言えた', 'もうちょい', 'まだ']) expect(panel.getByText(name)).toBeTruthy();
   await openCalendar();
   const cells = dayCells();
   const labels = cells.map((c) => c.props.accessibilityLabel as string | undefined);
@@ -4134,7 +4092,7 @@ test('the dashboard reads aloud', async () => {
   spy.mockRestore();
 });
 
-test('型の練習 in the patterns panel', async () => {
+test('型の練習 is the chip on home, and the calendar has no patterns panel', async () => {
   const { spy } = await bothSetsDatabase();
   jest.useFakeTimers();
   fakeTimers = true;
@@ -4145,7 +4103,8 @@ test('型の練習 in the patterns panel', async () => {
   // The one place of that name is the chip; the patterns count is read on the calendar.
   expect(screen.getAllByText('型の練習')).toHaveLength(1);
   await openCalendar();
-  expect(within(screen.getByTestId('dash-patterns')).getByText(' / 32 の型が言えた')).toBeTruthy();
+  expect(screen.queryByTestId('dash-patterns')).toBeNull();
+  expect(screen.queryByText(/の型が言えた/)).toBeNull();
   expect(screen.queryByText('型の練習')).toBeNull();
   await openHome();
   await fireEvent.press(screen.getByTestId('scene-patterns'));
@@ -4166,8 +4125,7 @@ test('the dashboard looks themed', async () => {
   expect(rootBackground()).toBe(palette.ground);
   expectEveryTextThemed();
   await openCalendar();
-  expect(screen.getByTestId('dash-gain')).toBeTruthy();
-  expect(screen.getByTestId('dash-patterns')).toBeTruthy();
+  expect(screen.getByTestId('dash-month')).toBeTruthy();
   expect(rootBackground()).toBe(palette.ground);
   expectEveryTextThemed();
   spy.mockRestore();
@@ -4335,14 +4293,13 @@ test("home opens with today's first words", async () => {
   expect(card.getByText(chunk.phrases[0].native)).toBeTruthy();
   expect(card.getByTestId('today-cheer').props.children).toBe('はじめまして。出だしだけで十分だよ');
   expect(card.getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
-  // It is the first thing in the dashboard, above the leaf counts.
+  // It is the first thing in the dashboard.
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = (dashboard.children[0] as Instance).children as Instance[];
   const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
-  expect(indexOf('today-card')).toBeGreaterThanOrEqual(0);
-  expect(indexOf('today-card')).toBeLessThan(indexOf('dash-leaves'));
+  expect(indexOf('today-card')).toBe(0);
   const order = treeOrder();
-  expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#dash-leaves'));
+  expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#home-bottom'));
   spy.mockRestore();
 });
 
@@ -4383,9 +4340,9 @@ test("the card practises today's pattern", async () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えた'));
   }
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
   for (const p of chunk.phrases) expect(screen.getByText(p.target)).toBeTruthy();
-  expect(screen.getAllByTestId('leaf-turning')).toHaveLength(2);
+  expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(2);
   expect(screen.queryByTestId('pattern-card')).toBeNull();
 
   await fireEvent.press(screen.getByText('ホームに戻る'));
@@ -4403,7 +4360,7 @@ test('no card without the chunk set', async () => {
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('today-card')).toBeNull();
   expect(screen.queryByText('今日のひとこと目')).toBeNull();
-  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  expect(screen.getByTestId('dashboard')).toBeTruthy();
   await openCalendar();
   expect(textsIn('dash-today')).toEqual(['今日', '0', '回練習', '言えた 0回']);
   await screen.unmount();
@@ -4414,7 +4371,7 @@ test('no card without the chunk set', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('today-card')).toBeNull();
-  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  expect(screen.getByTestId('dashboard')).toBeTruthy();
   expect(screen.queryByText('型の練習')).toBeNull();
   spy.mockRestore();
   second.spy.mockRestore();
@@ -4477,7 +4434,7 @@ test("the look of today's card", async () => {
 // ---- Spec 060: home shows the phrase said last ----
 
 const lastSaidRow = () => screen.getByTestId('last-said');
-const lastSaidIds = () => ['today-card', 'last-said', 'dash-leaves'].map((id) => treeOrder().indexOf(`#${id}`));
+const lastSaidIds = () => ['today-card', 'last-said', 'home-bottom'].map((id) => treeOrder().indexOf(`#${id}`));
 // The id of a phrase of a set, in the order the database keeps them.
 const phraseOfSet = async (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db'], setId: string) =>
   ((await db.getAllAsync('SELECT id, target FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 1', [setId])) as { id: string; target: string }[])[0];
@@ -4494,7 +4451,7 @@ test('home shows the phrase said last', async () => {
   await fireEvent.press(screen.getByText('練習する'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
   await fireEvent.press(screen.getByText('ホームに戻る'));
   await screen.findByTestId('last-said');
   expect(screen.getByTestId('last-said-label').props.children).toBe('今日言えた');
@@ -4510,7 +4467,7 @@ test('no row before anything was said', async () => {
   await addAttemptRow(db, 'p1', 'ng', localIso(7, 1, 9));
   setNow(WEDNESDAY);
   await render(<App />);
-  await screen.findByTestId('dash-leaves');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('last-said')).toBeNull();
   expect(screen.queryByText('今日言えた')).toBeNull();
   spy.mockRestore();
@@ -4543,10 +4500,10 @@ test("the row sits under today's card", async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('today-card');
-  const [card, row, leaves] = lastSaidIds();
+  const [card, row, bottom] = lastSaidIds();
   expect(card).toBeGreaterThanOrEqual(0);
   expect(row).toBeGreaterThan(card);
-  expect(leaves).toBeGreaterThan(row);
+  expect(bottom).toBeGreaterThan(row);
   // The same among the children of the dashboard.
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
@@ -4554,10 +4511,10 @@ test("the row sits under today's card", async () => {
   expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);
   expect(contents.indexOf('continue-entry')).toBe(contents.indexOf('challenge-entry') + 1);
   expect(contents.indexOf('scene-row')).toBe(contents.indexOf('continue-entry') + 1);
-  expect(contents.indexOf('dash-leaves')).toBe(contents.indexOf('scene-row') + 1);
+  expect(contents[contents.length - 1]).toBe('scene-row');
   await screen.unmount();
 
-  // With the chunk set off there is no card, and the row is above the leaf counts.
+  // With the chunk set off there is no card, and the row is first.
   const second = await bothSetsDatabase();
   await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
   const own = await phraseOfSet(second.db, 'default');
@@ -4567,7 +4524,7 @@ test("the row sits under today's card", async () => {
   expect(screen.queryByTestId('today-card')).toBeNull();
   const order = treeOrder();
   expect(order.indexOf('#last-said')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#dash-leaves'));
+  expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#home-bottom'));
   const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
   const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents2.indexOf('last-said')).toBe(0);
@@ -4658,15 +4615,15 @@ test('home has the 3-second challenge', async () => {
   expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
   expect(within(entry).getByText('日本語を見て、出だしをすぐ口に')).toBeTruthy();
 
-  // With nothing said, right after today's card and before the leaf counts: in the tree and among the dashboard's children.
+  // With nothing said, right after today's card: in the tree and among the dashboard's children.
   let order = treeOrder();
   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#today-card'));
-  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
+  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
   let children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('today-card') + 1);
   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
-  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+  expect(children[children.length - 1]).toBe('scene-row');
 
   await fireEvent.press(entry);
   expect(await screen.findByText('残り 5')).toBeTruthy();
@@ -4685,12 +4642,12 @@ test('home has the 3-second challenge', async () => {
   order = treeOrder();
   expect(order.indexOf('#last-said')).toBeGreaterThanOrEqual(0);
   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#last-said'));
-  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#dash-leaves'));
+  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
   children = dashboardChildren();
   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('last-said') + 1);
   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
-  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+  expect(children[children.length - 1]).toBe('scene-row');
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -4709,7 +4666,7 @@ test('no challenge without the chunk set', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('challenge-entry')).toBeNull();
-  expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+  expect(screen.getByTestId('dashboard')).toBeTruthy();
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -4720,11 +4677,10 @@ test('the challenge saves nothing', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('challenge-entry');
-  // The leaves are on home, today and the streak on the calendar.
+  // Today and the streak are on the calendar.
   const figures = async () => {
-    const leaves = textsIn('dash-leaves');
     await openCalendar();
-    const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+    const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak') };
     await openHome();
     return seen;
   };
@@ -4790,7 +4746,7 @@ test('home has the scenes', async () => {
   const children = dashboardChildren();
   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
-  expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+  expect(children[children.length - 1]).toBe('scene-row');
   spy.mockRestore();
 });
 
@@ -4815,10 +4771,10 @@ test('a scene practises its patterns', async () => {
   }
   const chat = ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'].map((id) => CHUNK_SET.chunks.find((c) => c.id === id)!.pattern);
   expect(seen).toEqual(chat);
-  expect(await screen.findByText('今日、言えた')).toBeTruthy();
+  expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
   await fireEvent.press(screen.getByText('ホームに戻る'));
   await screen.findByTestId('scene-row');
-  expect(screen.queryByText('今日、言えた')).toBeNull();
+  expect(screen.queryByText('練習したフレーズ')).toBeNull();
   spy.mockRestore();
 });
 
@@ -4899,9 +4855,9 @@ test('the look of the scenes', async () => {
   spy.mockRestore();
 });
 
-// Spec 072: 復習する under the もうちょい count.
-// One new, one missed last, two turning (the older one on 25 June), one turned.
-async function seedAlmost(db: TestDb) {
+// R-30: there is no 復習する; 練習する does that work. A phrase said on one day only (once もうちょい) changes nothing on home.
+test('home has no 復習する', async () => {
+  const { db, spy } = await sharedDatabase();
   for (const id of ['n1', 'g1', 't1', 't2', 'd1']) await addPhraseRow(db, id);
   await addAttemptRow(db, 'g1', 'ok', localIso(6, 20));
   await addAttemptRow(db, 'g1', 'ng', localIso(6, 21));
@@ -4909,111 +4865,13 @@ async function seedAlmost(db: TestDb) {
   await addAttemptRow(db, 't2', 'ok', localIso(6, 25));
   await addAttemptRow(db, 'd1', 'ok', localIso(6, 24));
   await addAttemptRow(db, 'd1', 'ok', localIso(6, 26));
-}
-
-test('home has 復習する under もうちょい', async () => {
-  const { db, spy } = await sharedDatabase();
-  await addPhraseRow(db, 'p1');
-  await addAttemptRow(db, 'p1', 'ok', localIso(6, 30));
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  const inside = within(screen.getByTestId('dash-leaves'));
-  expect(inside.getByTestId('almost-review')).toBeTruthy();
-  const order = orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance);
-  expect(order.indexOf('#dash-almost')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('#almost-review')).toBeGreaterThan(order.indexOf('#dash-almost'));
-  expect(order.indexOf('まだ')).toBeGreaterThan(order.indexOf('#almost-review'));
-  await screen.unmount();
-
-  // All new, then all turned: none.
-  for (const turned of [false, true]) {
-    const next = await require('./storage/testDatabase').createTestDatabase();
-    spy.mockImplementation(async () => next);
-    await addPhraseRow(next, 'q1');
-    if (turned) {
-      await addAttemptRow(next, 'q1', 'ok', localIso(6, 25));
-      await addAttemptRow(next, 'q1', 'ok', localIso(6, 26));
-    }
-    await render(<App />);
-    await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('almost-review')).toBeNull();
-    await screen.unmount();
-  }
-  spy.mockRestore();
-});
-
-test('home has no 復習する when the only もうちょい phrase is in a set that is off', async () => {
-  const { db, spy } = await preparedDatabase();
-  await addPhraseRow(db, 'x1', 'chunks-1');
-  await addAttemptRow(db, 'x1', 'ok', localIso(6, 30));
-  await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
-  setNow(WEDNESDAY);
-  await render(<App />);
-  await screen.findByTestId('dashboard');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
   expect(screen.queryByTestId('almost-review')).toBeNull();
-  await openSets();
-  await fireEvent.press(screen.getByTestId('set-switch-chunks-1'));
-  await act(async () => {});
-  await fireEvent.press(screen.getByTestId('tab-home'));
-  await screen.findByTestId('dashboard');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('1');
-  expect(screen.getByTestId('almost-review')).toBeTruthy();
-  spy.mockRestore();
-});
-
-test('復習する practises the もうちょい phrases', async () => {
-  const { db, spy } = await sharedDatabase();
-  await seedAlmost(db);
-  setNow(WEDNESDAY);
-  await render(<App />);
-  await screen.findByTestId('dashboard');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('2');
-  await fireEvent.press(screen.getByTestId('almost-review'));
-  expect(await screen.findByText('残り 2')).toBeTruthy();
-  // Both are missed until the limit: the two turning phrases alternate, the older one first, and nothing else shows.
-  const shown: unknown[] = [];
-  for (let i = 0; i < 6; i++) {
-    await reveal();
-    shown.push(screen.getByTestId('native-sentence').props.children);
-    await fireEvent.press(screen.getByText('言えなかった'));
-    await fireEvent.press(await screen.findByText('次へ'));
-  }
-  expect(shown).toEqual(['n-t2', 'n-t1', 'n-t2', 'n-t1', 'n-t2', 'n-t1']);
-  await fireEvent.press(await screen.findByText('ホームに戻る'));
-  await screen.findByTestId('dashboard');
-  expect(screen.getByTestId('dash-almost').props.children).toBe('0');
-  expect(screen.queryByTestId('almost-review')).toBeNull();
-  spy.mockRestore();
-});
-
-test('the look of 復習する', async () => {
-  const { db, spy } = await sharedDatabase();
-  await seedAlmost(db);
-  setNow(WEDNESDAY);
-  await render(<App />);
-  await screen.findByTestId('dashboard');
-  const button = screen.getByRole('button', { name: 'もうちょいを復習する' });
-  expect(button).toBe(screen.getByTestId('almost-review'));
-  // 24 high, with a hit slop of 10 above and below and 4 at the sides: the place to press is 44.
-  expect(styleOf(button).minHeight).toBe(24);
-  expect(button.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 4, right: 4 });
-  expect(styleOf(button)).toMatchObject({ flexDirection: 'row', alignSelf: 'flex-start' });
-  expect(styleOf(within(button).getByText('復習する'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
-  // It starts practice, so it ends with ▶.
-  const plays = within(button).getAllByTestId('icon-play', { includeHiddenElements: true });
-  expect(plays).toHaveLength(1);
-  expect(plays[0].props.width).toBe(12);
-  expect(within(button).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
-  const strokes = propsUnder('almost-review')
-    .map((p) => p.stroke)
-    .filter((s) => s !== undefined);
-  expect(strokes.length).toBeGreaterThanOrEqual(1);
-  for (const stroke of strokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.text) });
-  // It sits in the もうちょい column, which keeps its width.
-  expect(styleOf(button.parent!)).toMatchObject({ flex: 1 });
-  expectEveryTextThemed();
+  expect(screen.queryByText('復習する')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'もうちょいを復習する' })).toBeNull();
+  expect(screen.getByTestId('practise-button')).toBeTruthy();
   spy.mockRestore();
 });
 
@@ -5508,22 +5366,25 @@ describe('the footer and the calendar', () => {
     spy.mockRestore();
   });
 
-  test('home keeps the ways into practice and the leaves, and loses what moved to the calendar', async () => {
+  test('home keeps the ways into practice, has no leaves and no 復習する, and loses what moved to the calendar', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     const defaults = await seedCalendar(db);
-    // One more phrase said on one day only: もうちょい, so 復習する shows; and it is the one said last.
+    // One more phrase said on one day only (once もうちょい), and it is the one said last.
     await addAttemptRow(db, defaults[1].id, 'ok', localIso(7, 1, 10));
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    for (const id of ['today-card', 'last-said', 'challenge-entry', 'scene-row', 'dash-leaves', 'almost-review', 'settings-button']) {
+    for (const id of ['today-card', 'last-said', 'challenge-entry', 'continue-entry', 'scene-row', 'settings-button']) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
     expect(screen.getByText('練習する')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
-    expect(screen.getByText('復習する')).toBeTruthy();
-    for (const name of ['言えた', 'もうちょい', 'まだ']) expect(within(screen.getByTestId('dash-leaves')).getByText(name)).toBeTruthy();
+    // R-30: no leaf states, no 復習する.
+    for (const id of ['dash-leaves', 'dash-said', 'dash-almost', 'dash-not-yet', 'dash-leaves-bar', 'almost-review', 'leaf-rules-button']) {
+      expect(screen.queryByTestId(id)).toBeNull();
+    }
+    for (const text of ['復習する', 'もうちょい', 'まだ', '？']) expect(screen.queryByText(text)).toBeNull();
     for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
@@ -5602,7 +5463,7 @@ describe('the footer and the calendar', () => {
     await screen.findByTestId('dashboard');
     await openCalendar();
     const order = treeOrder();
-    const at = ['#dash-today', '#dash-streak', '#dash-month', '#day-said', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
+    const at = ['#dash-today', '#dash-streak', '#dash-month', '#day-said', '#tabbar'].map((id) => order.indexOf(id));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(order.indexOf('#calendar')).toBeLessThan(at[0]);
@@ -5611,23 +5472,14 @@ describe('the footer and the calendar', () => {
     expect(screen.getByTestId('month-title').props.children).toBe('2026年7月');
     expect(screen.getAllByTestId('dash-day')).toHaveLength(31);
     expect(todayCellLabel()).toBe('7月1日 1回');
-    // 今週 +N: a turned leaf, 言えた, and the gain in leafTurned.
-    expect(textsIn('dash-gain-row')).toEqual(['言えた', '今週 +1']);
-    const gainRow = within(screen.getByTestId('dash-gain-row'));
-    expect(gainRow.getAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(1);
-    expect(gainRow.getAllByTestId('leaf-body', { includeHiddenElements: true })[0].props.fill).toEqual(stroke(palette.leafTurned));
-    expect(styleOf(screen.getByTestId('dash-gain'))).toMatchObject({ ...fonts.heavy, fontSize: 14, color: palette.leafTurned });
-    expect(screen.getByTestId('dash-gain').props.children).toBe('今週 +1');
-    expect(styleOf(screen.getByTestId('dash-gain-row'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
-    expect(styleOf(screen.getByTestId('dash-gain-row')).borderWidth).toBeUndefined();
-    // The patterns: 1 of the 32 of the chunk set, with its bar and no button.
-    expect(textsIn('dash-patterns')).toEqual(['1', ' / 32 の型が言えた']);
-    expect(within(screen.getByTestId('dash-patterns')).queryByRole('button')).toBeNull();
-    expect(screen.getByTestId('dash-patterns-bar')).toBeTruthy();
-    // Only the months and the days up to today are buttons, and the leaves panel stays on home.
+    // R-30: no gain of 言えた leaves (今週 +N), no patterns said, and no leaf on the calendar.
+    for (const id of ['dash-gain-row', 'dash-gain', 'dash-patterns', 'dash-patterns-bar']) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByText(/今週/)).toBeNull();
+    expect(screen.queryByText(/の型が言えた/)).toBeNull();
+    expect(screen.queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+    // Only the months and the days up to today are buttons.
     const buttons = screen.queryAllByRole('button', { includeHiddenElements: true }).map((b) => b.props.testID);
     expect(buttons).toEqual(['month-back', 'month-on', 'dash-day']);
-    expect(within(screen.getByTestId('dash-patterns')).queryByRole('button')).toBeNull();
     for (const id of ['dash-leaves', 'almost-review', 'scene-row', 'challenge-entry']) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.queryByText('復習する')).toBeNull();
     expect(screen.queryByText('型の練習')).toBeNull();
@@ -6153,10 +6005,10 @@ describe('the month view of the calendar', () => {
 
     // The list: after the month, before the footer, in the panel look.
     const order = treeOrder();
-    const at = ['#dash-month', '#day-said', '#dash-gain-row', '#dash-patterns', '#tabbar'].map((id) => order.indexOf(id));
+    const at = ['#dash-month', '#day-said', '#tabbar'].map((id) => order.indexOf(id));
     expect(at[0]).toBeGreaterThanOrEqual(0);
     expect(at[1]).toBeGreaterThan(at[0]);
-    expect(at[4]).toBeGreaterThan(at[1]);
+    expect(at[2]).toBeGreaterThan(at[1]);
     expect(styleOf(screen.getByTestId('day-said'))).toMatchObject({
       backgroundColor: palette.flat,
       borderRadius: 18,
@@ -6245,17 +6097,11 @@ describe('the month view of the calendar', () => {
   });
 });
 
-// ---- Spec 087: under each leaf a line of criterion, and a ？ that opens the rules ----
+// ---- R-30 (#385): no criteria of the leaves, no ？ and no sheet 葉の色の決まり (they were spec 087) ----
 
-describe('the leaf criteria and the rules sheet', () => {
-  const absoluteFill = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 };
-  const CRITERIA = [
-    { id: 'dash-said', text: '2日以上つづけて' },
-    { id: 'dash-almost', text: '1日だけ／やり直し' },
-    { id: 'dash-not-yet', text: 'はじめて／言えず' },
-  ];
-  const ORDER_LINE =
-    '「練習する」は、はじめてのフレーズ → 最後に言えなかったフレーズ → もうちょい → 言えた の順に10問を出します。言えたは、また出す日が来たものが先です。';
+describe('no leaf criteria and no rules sheet', () => {
+  const CRITERIA = ['2日以上つづけて', '1日だけ／やり直し', 'はじめて／言えず'];
+  const NO_IDS = ['leaf-rules-button', 'leaf-rules-mark', 'leaf-rules', 'leaf-rules-sheet', 'leaf-rules-order', 'dash-said-criterion', 'dash-almost-criterion', 'dash-not-yet-criterion'];
 
   let handlers: (() => boolean | null | undefined)[] = [];
   let spyBack: jest.SpyInstance;
@@ -6284,8 +6130,19 @@ describe('the leaf criteria and the rules sheet', () => {
     return handled;
   }
 
-  // One phrase in each case: turned; said on one day; turned then missed; said on one day then missed; new; missed only.
-  async function seedCases(db: TestDb) {
+  const none = () => {
+    for (const id of NO_IDS) expect(screen.queryByTestId(id, { includeHiddenElements: true })).toBeNull();
+    for (const text of [...CRITERIA, '葉の色の決まり', '？']) expect(screen.queryByText(text, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: '葉の色の決まり' })).toBeNull();
+    // The order line of 練習する named the states; it is gone with the sheet.
+    expect(screen.queryByText(/の順に/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/はじめて →/, { includeHiddenElements: true })).toBeNull();
+  };
+
+  test('home has no criteria, no ？ and no sheet, whatever the leaves are, and back on home is left to the system', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    // One phrase in each case: turned; said on one day; turned then missed; said on one day then missed; new; missed only.
     for (const id of ['c-turned', 'c-one', 'c-turned-missed', 'c-one-missed', 'c-new', 'c-missed']) await addPhraseRow(db, id);
     await addAttemptRow(db, 'c-turned', 'ok', localIso(6, 25));
     await addAttemptRow(db, 'c-turned', 'ok', localIso(6, 26));
@@ -6296,287 +6153,33 @@ describe('the leaf criteria and the rules sheet', () => {
     await addAttemptRow(db, 'c-one-missed', 'ok', localIso(6, 30));
     await addAttemptRow(db, 'c-one-missed', 'ng', localIso(7, 1, 9));
     await addAttemptRow(db, 'c-missed', 'ng', localIso(7, 1, 10));
-  }
-
-  async function openHomeWithCases() {
-    stubAppState();
-    const { db, spy } = await sharedDatabase();
-    await seedCases(db);
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    return { db, spy };
-  }
-
-  const openRules = async () => {
-    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
-    expect(screen.getByTestId('leaf-rules')).toBeTruthy();
-  };
-
-  test('each count has its criterion in one soft line under it, and nothing else is added', async () => {
-    const { spy } = await openHomeWithCases();
-    expect(textsIn('dash-leaves')).toEqual([
-      '言えた', '1', '2日以上つづけて',
-      'もうちょい', '2', '1日だけ／やり直し', '復習する',
-      'まだ', '3', 'はじめて／言えず',
-      '？',
-    ]);
-    const ids = ['#dash-said', '#dash-said-criterion', '#dash-almost', '#dash-almost-criterion', '#almost-review', '#dash-not-yet', '#dash-not-yet-criterion', '#dash-leaves-bar'];
-    expect(orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance).filter((x) => ids.includes(x))).toEqual(ids);
-    for (const { id, text } of CRITERIA) {
-      const line = screen.getByTestId(`${id}-criterion`);
-      expect(line.props.children).toBe(text);
-      expect(line.props.numberOfLines).toBeUndefined();
-      expect(styleOf(line)).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 11 });
-      expect(line.props.ellipsizeMode).toBeUndefined();
-      // Right under its count, in the same column.
-      expect(line.parent).toBe(screen.getByTestId(id).parent);
-      const column = orderUnder(line.parent as unknown as Instance);
-      expect(column.indexOf(`#${id}-criterion`)).toBe(column.indexOf(`#${id}`) + 2);
-    }
-    // 復習する is under the もうちょい line.
-    const almost = orderUnder(screen.getByTestId('dash-almost').parent as unknown as Instance);
-    expect(almost.indexOf('#almost-review')).toBeGreaterThan(almost.indexOf('#dash-almost-criterion'));
-    expect(screen.getByTestId('dash-leaves-bar')).toBeTruthy();
-    expectEveryTextThemed();
-    spy.mockRestore();
-  });
-
-  test('the ？ is a small button with a 2-point border at the top right of the leaves panel, with a hit area of 44', async () => {
-    const { spy } = await openHomeWithCases();
-    const button = screen.getByRole('button', { name: '葉の色の決まり' });
-    expect(button).toBe(screen.getByTestId('leaf-rules-button'));
-    expect(button.props.accessibilityLabel).toBe('葉の色の決まり');
-    expect(styleOf(button)).toMatchObject({ position: 'absolute', top: 0, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' });
-    expect(within(screen.getByTestId('dash-leaves')).getByTestId('leaf-rules-button')).toBe(button);
-    // The last child of the panel: after the bar.
-    const panel = orderUnder(screen.getByTestId('dash-leaves') as unknown as Instance);
-    expect(panel.slice(-3)).toEqual(['#leaf-rules-button', '#leaf-rules-mark', '？']);
-    expect(panel.indexOf('#dash-leaves-bar')).toBeLessThan(panel.indexOf('#leaf-rules-button'));
-    expect(styleOf(screen.getByTestId('leaf-rules-mark'))).toMatchObject({
-      width: 28,
-      height: 28,
-      borderRadius: 14,
-      backgroundColor: palette.card,
-      borderWidth: 2,
-      borderColor: palette.text,
-    });
-    expect(styleOf(screen.getByTestId('leaf-rules-mark')).borderBottomWidth).toBeUndefined();
-    expect(styleOf(screen.getByText('？'))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
-    expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
-    expect(styleOf(screen.getByTestId('dash-leaves')).borderWidth).toBeUndefined();
-    expect(screen.queryByTestId('leaf-rules')).toBeNull();
-    expect(screen.queryByText('葉の色の決まり')).toBeNull();
-    spy.mockRestore();
-  });
-
-  test('the ？ opens the sheet 葉の色の決まり over home, with the three rules, the order of 練習する and 閉じる', async () => {
-    const { spy } = await openHomeWithCases();
-    await openRules();
-    // After the footer in the tree, over the whole screen.
-    const order = treeOrder();
-    expect(order.indexOf('#leaf-rules')).toBeGreaterThan(order.indexOf('#tabbar'));
-    const sheetRoot = screen.getByTestId('leaf-rules');
-    expect(styleOf(sheetRoot)).toMatchObject({ ...absoluteFill, justifyContent: 'flex-end' });
-    expect(sheetRoot.props.accessibilityViewIsModal).toBe(true);
-    // Home is hidden from a screen reader under it.
-    expect(screen.queryByTestId('dash-leaves')).toBeNull();
-    expect(screen.getByTestId('dash-leaves', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByTestId('tabbar')).toBeNull();
-
-    const shade = screen.getByTestId('leaf-rules-shade');
-    expect(styleOf(shade)).toMatchObject({ ...absoluteFill, backgroundColor: palette.text, opacity: 0.45 });
-    const sheet = screen.getByTestId('leaf-rules-sheet');
-    expect(styleOf(sheet)).toMatchObject({
-      backgroundColor: palette.card,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
-      paddingTop: 20,
-      paddingHorizontal: 24,
-      paddingBottom: 34,
-      gap: 12,
-      maxHeight: '90%',
-    });
-
-    expect(textsIn('leaf-rules')).toEqual([
-      '葉の色の決まり',
-      '言えた',
-      '最後に「言えた」を続けて押した日が、2日以上ある',
-      '例：', '月 言えた', '水 言えた',
-      'もうちょい',
-      '続けて「言えた」を押したのが、まだ1日だけ。または、言えたの葉になったあとで「言えなかった」を押した',
-      '例：', '月 言えた', '月 言えた', '別の日にもう一度言えたら「言えた」',
-      '例：', '月 言えた', '水 言えた', '金 言えなかった', 'また2日つづけて言えたら「言えた」',
-      'まだ',
-      'まだ練習していない。または、言えたの葉になる前に「言えなかった」を押した',
-      '例：', '月 言えた', '火 言えなかった', '言えなかったら、数え直し',
-      ORDER_LINE,
-      '閉じる',
-    ]);
-    const title = screen.getByRole('header', { name: '葉の色の決まり' });
-    expect(styleOf(title)).toMatchObject({ ...fonts.heavy, fontSize: 20, color: palette.text });
-    // The rules come turned, turning, pale, each with a decorative leaf of 40.
-    const rules = ['turned', 'turning', 'pale'];
-    const ruleOrder = treeOrder();
-    const at = rules.map((r) => ruleOrder.indexOf(`#leaf-rule-${r}`));
-    expect(at[0]).toBeGreaterThan(-1);
-    expect([...at].sort((a, b) => a - b)).toEqual(at);
-    for (const r of rules) {
-      const marks = within(screen.getByTestId(`leaf-rule-${r}`)).getAllByTestId('leaf-mark', { includeHiddenElements: true });
-      expect(marks).toHaveLength(1);
-      expect(Number(marks[0].props.width)).toBe(40);
-      expect(marks[0].props.accessibilityElementsHidden).toBe(true);
-    }
-    for (const name of ['言えた', 'もうちょい', 'まだ']) {
-      expect(styleOf(within(sheet).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 17, color: palette.text });
-    }
-    for (const body of [
-      '最後に「言えた」を続けて押した日が、2日以上ある',
-      '続けて「言えた」を押したのが、まだ1日だけ。または、言えたの葉になったあとで「言えなかった」を押した',
-      'まだ練習していない。または、言えたの葉になる前に「言えなかった」を押した',
-    ]) {
-      expect(styleOf(within(sheet).getByText(body))).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.text });
-    }
-    expect(styleOf(within(sheet).getAllByText('例：')[0])).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    expect(styleOf(within(sheet).getByText('言えなかったら、数え直し'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    // The day tags.
-    const oks = within(sheet).getAllByTestId('day-tag-ok');
-    const ngs = within(sheet).getAllByTestId('day-tag-ng');
-    expect(oks).toHaveLength(7);
-    expect(ngs).toHaveLength(2);
-    for (const [tags, colour] of [[oks, palette.leafTurning], [ngs, palette.sticker3]] as const) {
-      for (const tag of tags) {
-        expect(styleOf(tag)).toMatchObject({ backgroundColor: colour, borderRadius: 6 });
-        expect(styleOf(tag).borderWidth).toBeUndefined();
-        expect(styleOf(tag).borderColor).toBeUndefined();
-        expect(styleOf(within(tag).getByText(/^[月火水木金] /))).toMatchObject({ ...fonts.body, fontSize: 12, color: palette.text });
-      }
-    }
-    // The order line.
-    expect(styleOf(screen.getByTestId('leaf-rules-order'))).toMatchObject({ backgroundColor: palette.ground, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12 });
-    expect(styleOf(within(sheet).getByText(ORDER_LINE))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    // 閉じる is a secondary button, outside the scrolling part.
-    expectButton('閉じる', 'secondary');
-    // The content is in a ScrollView that comes first; 閉じる is after it.
-    const json = (function find(n: any): any {
-      if (!n || typeof n === 'string') return null;
-      if (n.props?.testID === 'leaf-rules-sheet') return n;
-      for (const c of n.children ?? []) {
-        const hit = find(c);
-        if (hit) return hit;
-      }
-      return null;
-    })(screen.toJSON());
-    expect(json.children[0].type).toBe('RCTScrollView');
-    expect(JSON.stringify(json.children[0])).not.toContain('閉じる');
-    expect(JSON.stringify(json.children[1])).toContain('閉じる');
-    expectEveryTextThemed();
-    spy.mockRestore();
-  });
-
-  test('the examples of the sheet are what the leaf rules make of them', async () => {
-    const { spy } = await openHomeWithCases();
-    await openRules();
-    // Monday 29 June to Friday 3 July 2026, at noon.
-    const DAY: Record<string, Date> = {
-      月: new Date(2026, 5, 29, 12),
-      火: new Date(2026, 5, 30, 12),
-      水: new Date(2026, 6, 1, 12),
-      木: new Date(2026, 6, 2, 12),
-      金: new Date(2026, 6, 3, 12),
-    };
-    const states = { turned: 'turned', turning: 'turning', pale: 'pale' } as const;
-    let seen = 0;
-    for (const [rule, state] of Object.entries(states)) {
-      for (const example of screen.getAllByTestId(`leaf-rule-${rule}-example`)) {
-        const tags = within(example).getAllByText(/^[月火水木金] 言え(た|なかった)$/);
-        const results = tags.map((t) => {
-          const [weekday, word] = (t.props.children as string).split(' ');
-          return { result: word === '言えた' ? ('ok' as const) : ('ng' as const), at: DAY[weekday].toISOString() };
-        });
-        expect(leafState(results)).toBe(state);
-        seen++;
-      }
-    }
-    expect(seen).toBe(4);
-    spy.mockRestore();
-  });
-
-  test('the order line follows the selection of 練習する', async () => {
-    stubAppState();
-    const { db, spy } = await sharedDatabase();
-    for (const id of ['o-fresh', 'o-due', 'o-one', 'o-miss', 'o-new']) await addPhraseRow(db, id);
-    // Turned and not due (run of 2 days, last today); turned and due; said on one day; missed; new.
-    await addAttemptRow(db, 'o-fresh', 'ok', localIso(6, 30));
-    await addAttemptRow(db, 'o-fresh', 'ok', localIso(7, 1, 9));
-    await addAttemptRow(db, 'o-due', 'ok', localIso(6, 20));
-    await addAttemptRow(db, 'o-due', 'ok', localIso(6, 21));
-    await addAttemptRow(db, 'o-one', 'ok', localIso(6, 30));
-    await addAttemptRow(db, 'o-miss', 'ng', localIso(6, 30));
-    setNow(WEDNESDAY);
-    await render(<App />);
-    await screen.findByTestId('dashboard');
-    await openRules();
-    expect(screen.getByTestId('leaf-rules-order')).toBeTruthy();
-    expect(within(screen.getByTestId('leaf-rules-order')).getByText(ORDER_LINE)).toBeTruthy();
-    await fireEvent.press(screen.getByText('閉じる'));
-    await fireEvent.press(screen.getByText('練習する'));
-    expect(await screen.findByText('残り 5')).toBeTruthy();
-    const shown: unknown[] = [];
-    for (let i = 0; i < 5; i++) {
-      await reveal();
-      shown.push(screen.getByTestId('native-sentence').props.children);
-      await fireEvent.press(screen.getByText('言えなかった'));
-      await fireEvent.press(await screen.findByText('次へ'));
-    }
-    expect(shown).toEqual(['n-o-new', 'n-o-miss', 'n-o-one', 'n-o-due', 'n-o-fresh']);
-    spy.mockRestore();
-  });
-
-  test('the sheet closes with 閉じる, a press on the shade, and the Android back', async () => {
-    const { spy } = await openHomeWithCases();
-    const closed = () => {
-      expect(screen.queryByTestId('leaf-rules')).toBeNull();
-      expect(screen.getByTestId('dash-leaves')).toBeTruthy();
-      expect(screen.getByTestId('tabbar')).toBeTruthy();
-    };
-    await openRules();
-    await fireEvent.press(screen.getByText('閉じる'));
-    closed();
-    await openRules();
-    await fireEvent.press(screen.getByTestId('leaf-rules-shade'));
-    closed();
-    await openRules();
-    expect(await pressBack()).toBe(true);
-    closed();
-    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    none();
     expect(await pressBack()).toBe(false);
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     spy.mockRestore();
   });
 
-  test('the ？ and the criteria are only on home: not on the calendar, in practice or in the 3-second challenge', async () => {
+  test('no ？ and no criteria on the calendar, in practice or in the 3-second challenge either', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     await addPhraseRow(db, 'e1');
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('challenge-entry');
-    const only = () => {
-      for (const id of ['leaf-rules-button', 'leaf-rules', 'dash-said-criterion', 'dash-almost-criterion', 'dash-not-yet-criterion']) {
-        expect(screen.queryByTestId(id, { includeHiddenElements: true })).toBeNull();
-      }
-    };
-    expect(screen.getByTestId('leaf-rules-button')).toBeTruthy();
+    none();
     await openCalendar();
-    only();
+    none();
     await openHome();
     await fireEvent.press(challengeEntry());
     await screen.findByTestId('challenge-card');
-    only();
+    none();
     expect(await pressBack()).toBe(true);
     await fireEvent.press(screen.getByText('練習する'));
     await screen.findByTestId('native-sentence');
-    only();
+    none();
     spy.mockRestore();
   });
 });
@@ -6639,7 +6242,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
   const hex = (colour: string) => parseInt(colour.slice(1), 16);
   const brightness = (colour: string) => (hex(colour) >> 16) + ((hex(colour) >> 8) & 255) + (hex(colour) & 255);
 
-  // Both sets, so that every part of home is there: one phrase turned, one said on one day (もうちょい, and said last).
+  // Both sets, so that every part of home is there: one phrase said on two days, one said on one day (and said last).
   async function seedHome() {
     const made = await bothSetsDatabase();
     const defaults = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
@@ -6654,7 +6257,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await screen.findByTestId('almost-review');
+    await screen.findByTestId('last-said');
     return made;
   }
   const upTo = (start: unknown, test: (style: Record<string, unknown>) => boolean) => {
@@ -6705,7 +6308,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     spy.mockRestore();
   });
 
-  test('on home, the small things that can be tapped have a 2-point border and no edge below: the chips, 復習する and ？', async () => {
+  test('on home, the small things that can be tapped have a 2-point border and no edge below: the chips', async () => {
     const { spy } = await openHomeWithEverything();
     const chips = ['scene-patterns', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
     for (const id of chips) {
@@ -6713,27 +6316,18 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
       expect(screen.getByTestId(id).props.hitSlop).toMatchObject({ top: 3, bottom: 3 });
     }
-    expectTapped('almost-review', 18, palette.card);
-    const review = screen.getByTestId('almost-review');
-    expect(styleOf(review).minHeight).toBe(24);
-    expect(review.props.hitSlop).toEqual({ top: 10, bottom: 10, left: 4, right: 4 });
-    expect(styleOf(within(review).getByText('復習する'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
-    expect(within(review).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(12);
-    expect(within(review).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
-    expectTapped('leaf-rules-mark', 14);
+    // 復習する and ？ are gone (R-30).
+    expect(screen.queryByTestId('almost-review')).toBeNull();
+    expect(screen.queryByTestId('leaf-rules-mark')).toBeNull();
     spy.mockRestore();
   });
 
-  test('on home, the last-said row and the leaves panel are flat, and only 復習する and ？ in them can be pressed', async () => {
+  test('on home, the last-said row is flat with nothing to press, and there is no leaves panel', async () => {
     const { spy } = await openHomeWithEverything();
     expectFlat('last-said', palette.flat);
-    expectFlat('dash-leaves', palette.flat);
     expect(within(screen.getByTestId('last-said')).queryAllByRole('button', { includeHiddenElements: true })).toHaveLength(0);
-    const buttons = within(screen.getByTestId('dash-leaves')).getAllByRole('button', { includeHiddenElements: true });
-    expect(buttons.map((b) => b.props.testID)).toEqual(['almost-review', 'leaf-rules-button']);
-    const bar = styleOf(screen.getByTestId('dash-leaves-bar'));
-    expect(bar).toMatchObject({ height: 8, borderRadius: 4, marginTop: 6 });
-    for (const key of EDGES) expect(bar[key]).toBeUndefined();
+    expect(screen.queryByTestId('dash-leaves')).toBeNull();
+    expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
     spy.mockRestore();
   });
 
@@ -6750,15 +6344,13 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openCalendar();
-    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said', 'dash-gain-row', 'dash-patterns']) expectFlat(id, palette.flat);
+    for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-said']) expectFlat(id, palette.flat);
     expect(styleOf(screen.getByTestId('dash-today'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
     expect(styleOf(screen.getByTestId('dash-streak'))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 14 });
-    for (const id of ['dash-month', 'day-said', 'dash-gain-row', 'dash-patterns']) {
+    for (const id of ['dash-month', 'day-said']) {
       expect(styleOf(screen.getByTestId(id))).toMatchObject({ paddingVertical: 10, paddingHorizontal: 16 });
     }
-    // The bar of the patterns has no border.
-    expect(styleOf(screen.getByTestId('dash-patterns-bar'))).toMatchObject({ height: 12, borderRadius: 6 });
-    expect(styleOf(screen.getByTestId('dash-patterns-bar')).borderWidth).toBeUndefined();
+    for (const id of ['dash-gain-row', 'dash-patterns', 'dash-patterns-bar']) expect(screen.queryByTestId(id)).toBeNull();
     const today = screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === '7月1日 1回')!;
     expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: 8, borderWidth: 3, borderColor: palette.accent });
     spy.mockRestore();
@@ -6813,22 +6405,8 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
       expect(styleOf(screen.getByTestId(id))).toMatchObject({ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 });
     }
 
-    // The leaves panel.
-    const leaves = within(screen.getByTestId('dash-leaves'));
-    expect(styleOf(screen.getByTestId('dash-leaves'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12 });
-    const marks = leaves.getAllByTestId('leaf-mark', { includeHiddenElements: true });
-    expect(marks).toHaveLength(3);
-    for (const m of marks) expect(Number(m.props.width)).toBe(18);
-    for (const name of ['言えた', 'もうちょい', 'まだ']) {
-      expect(styleOf(leaves.getByText(name))).toMatchObject({ fontSize: 13, lineHeight: 17 });
-      expect(styleOf(leaves.getByText(name).parent as never)).toMatchObject({ gap: 3 });
-    }
-    for (const id of ['dash-said', 'dash-almost', 'dash-not-yet']) {
-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ fontSize: 22, lineHeight: 24 });
-      expect(styleOf(screen.getByTestId(`${id}-criterion`))).toMatchObject({ fontSize: 11, lineHeight: 14 });
-    }
-    expect(styleOf(screen.getByTestId('almost-review'))).toMatchObject({ paddingVertical: 1, paddingHorizontal: 8, marginTop: 3 });
-    expect(styleOf(screen.getByTestId('dash-leaves-bar'))).toMatchObject({ height: 8, borderRadius: 4, marginTop: 6 });
+    // No leaves panel (R-30).
+    expect(screen.queryByTestId('dash-leaves')).toBeNull();
     expectEveryTextThemed();
     spy.mockRestore();
   });
@@ -6850,7 +6428,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const order = treeOrder();
     const parts = [
       '#settings-button', '#today-card', '#last-said', '#challenge-entry', '3秒で言える？', '日本語を見て、出だしをすぐ口に',
-      '#scene-row', '場面からえらぶ', '#dash-leaves', '#almost-review', '復習する',
+      '#scene-row', '場面からえらぶ',
       '練習する', '#tabbar',
     ];
     const at = parts.map((p) => order.indexOf(p));
@@ -6897,18 +6475,14 @@ describe('home is simpler', () => {
     return made;
   }
 
-  test('on home, the leaves are only in the leaves panel: none on 今日のひとこと目 or on the last-said row', async () => {
+  test('on home, the only leaf is the logo: none in the dashboard, on 今日のひとこと目 or on the last-said row', async () => {
     const { spy } = await openHome();
     const marks: { above: string[] }[] = [];
     walkTree((n, above) => {
       if (n.props.testID === 'leaf-mark') marks.push({ above });
     });
-    expect(marks.length).toBeGreaterThan(0);
-    for (const m of marks.filter((x) => x.above.includes('dashboard'))) {
-      expect(m.above.includes('dash-leaves') || m.above.includes('dash-gain-row')).toBe(true);
-      expect(m.above).not.toContain('today-card');
-      expect(m.above).not.toContain('last-said');
-    }
+    expect(marks).toHaveLength(1);
+    expect(marks[0].above).not.toContain('dashboard');
     expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
     expect(within(lastSaidRow()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
     expect(within(todayCard()).getByText('今日のひとこと目')).toBeTruthy();
@@ -7004,13 +6578,12 @@ describe('home is simpler', () => {
     spy.mockRestore();
   });
 
-  test('the order of 練習する is told only in the ？ sheet', async () => {
+  test('the order of 練習する, which named the states, is told nowhere (R-30)', async () => {
     const { spy } = await openHome();
-    expect(screen.queryByText(/の順/)).toBeNull();
-    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
-    const found = screen.getAllByText(/の順/);
-    expect(found).toHaveLength(1);
-    expect(within(screen.getByTestId('leaf-rules-order')).getAllByText(/の順/)).toHaveLength(1);
+    expect(screen.queryByText(/の順/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText(/もうちょい/, { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('leaf-rules-button')).toBeNull();
+    expect(screen.queryByTestId('leaf-rules-order', { includeHiddenElements: true })).toBeNull();
     spy.mockRestore();
   });
 });
@@ -7043,7 +6616,7 @@ describe('one flat look on every screen', () => {
     return node;
   };
 
-  test('home, the rules sheet, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat', async () => {
+  test('home, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
@@ -7056,20 +6629,14 @@ describe('one flat look on every screen', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await screen.findByTestId('almost-review');
+    await screen.findByTestId('last-said');
 
     expect(expectOneFlatLook()).toBeGreaterThan(0);
-    for (const id of ['today-card', 'today-play', 'challenge-entry', 'scene-patterns', 'scene-meeting', 'almost-review', 'leaf-rules-mark']) expectTapped(id);
+    for (const id of ['today-card', 'today-play', 'challenge-entry', 'scene-patterns', 'scene-meeting']) expectTapped(id);
     expectButton('10問 練習する', 'primary');
     expectFlat('last-said');
-    expectFlat('dash-leaves');
-
-    // The rules sheet.
-    await fireEvent.press(screen.getByTestId('leaf-rules-button'));
-    await screen.findByTestId('leaf-rules');
-    expect(expectOneFlatLook()).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByRole('button', { name: '閉じる' }));
-    await screen.findByTestId('dash-leaves');
+    // No leaves panel, no 復習する and no ？ with its sheet (R-30).
+    for (const id of ['dash-leaves', 'almost-review', 'leaf-rules-mark', 'leaf-rules-button']) expect(screen.queryByTestId(id)).toBeNull();
 
     // The calendar.
     await openCalendar();
@@ -7166,7 +6733,7 @@ describe('one flat look on every screen', () => {
       await reveal();
       await fireEvent.press(screen.getByText('言えた'));
     }
-    expect(await screen.findByText('今日、言えた')).toBeTruthy();
+    expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     await fireEvent.press(screen.getByText('ホームに戻る'));
     await screen.findByTestId('challenge-entry');
@@ -7412,7 +6979,7 @@ describe('the id of the 練習する button (spec 097)', () => {
   test('with no phrase on, home has no element with the id practise-button', async () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.getByText('はじめて／言えず')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     expect(screen.queryByTestId('practise-button')).toBeNull();
   });
 });
@@ -7474,9 +7041,8 @@ describe('続きを言う', () => {
     await render(<App />);
     await screen.findByTestId('continue-entry');
     const figures = async () => {
-      const leaves = textsIn('dash-leaves');
       await openCalendar();
-      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak') };
       await openHome();
       return seen;
     };
@@ -7552,7 +7118,7 @@ describe('続きを言う', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('continue-entry')).toBeNull();
-    expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     spy.mockRestore();
     second.spy.mockRestore();
   });
@@ -7623,7 +7189,7 @@ describe('場面で言う', () => {
     const children = dashboardChildren();
     expect(children).not.toContain('say-entry');
     expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
-    expect(children.indexOf('dash-leaves')).toBe(children.indexOf('scene-row') + 1);
+    expect(children[children.length - 1]).toBe('scene-row');
 
     await fireEvent.press(button);
     expect(await screen.findByText('残り 10')).toBeTruthy();
@@ -7650,9 +7216,8 @@ describe('場面で言う', () => {
     await render(<App />);
     await screen.findByTestId('say-entry');
     const figures = async () => {
-      const leaves = textsIn('dash-leaves');
       await openCalendar();
-      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak'), leaves };
+      const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak') };
       await openHome();
       return seen;
     };
@@ -7727,7 +7292,7 @@ describe('場面で言う', () => {
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('say-entry')).toBeNull();
     expect(screen.queryByText('場面で言う')).toBeNull();
-    expect(screen.getByTestId('dash-leaves')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     spy.mockRestore();
     second.spy.mockRestore();
   });

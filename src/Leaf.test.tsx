@@ -29,11 +29,11 @@ function under(testID: string): Json[] {
   return out;
 }
 
-const STATES = ['pale', 'turning', 'turned'] as const;
+// The leaf is only a mark (R-30): the logo and the phrase sets. No face names a state of a phrase.
+const STATES = ['turning', 'turned'] as const;
 type State = (typeof STATES)[number];
-const COLOUR: Record<State, string> = { pale: palette.leafPale, turning: palette.leafTurning, turned: palette.leafTurned };
+const COLOUR: Record<State, string> = { turning: palette.leafTurning, turned: palette.leafTurned };
 const FACE: Record<State, { d: string[]; circles: string[] }> = {
-  pale: { d: ['M14 23q3 3 6 0M28 23q3 3 6 0', 'M21 32h6'], circles: [] },
   turning: { d: ['M20 30q4 4 8 0'], circles: ['17,24,2.4', '31,24,2.4'] },
   turned: { d: ['M14 25q3-5 6 0M28 25q3-5 6 0', 'M19 30h10a5 5 0 0 1-10 0z'], circles: [] },
 };
@@ -45,37 +45,43 @@ function face() {
   return { els, d: d.sort(), circles: circles.sort() };
 }
 
-test('one shape, three colours', async () => {
+const body = () => screen.getByTestId('leaf-body', { includeHiddenElements: true });
+
+test('one shape, two colours', async () => {
   for (const state of STATES) {
     await render(<Leaf state={state} />);
-    expect(screen.getByTestId(`leaf-${state}`)).toBeTruthy();
-    expect(screen.getByTestId('leaf-body').props.fill).toBe(COLOUR[state]);
+    expect(screen.getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+    expect(body().props.fill).toBe(COLOUR[state]);
     // The outline keeps a pale leaf visible on the light ground (spec 030).
-    expect(screen.getByTestId('leaf-body').props.stroke).toBe(palette.text);
-    expect(screen.getByTestId('leaf-body').props.strokeWidth).toBe(2.4);
+    expect(body().props.stroke).toBe(palette.text);
+    expect(body().props.strokeWidth).toBe(2.4);
     const { els } = face();
     expect(els.length).toBeGreaterThan(1);
     for (const e of els) {
       if (e.props.stroke !== undefined) expect(e.props.stroke).toBe(palette.text);
       if (e.props.fill !== undefined) expect([palette.text, 'none']).toContain(e.props.fill);
     }
-    // Only the leaf itself is an accessible element; the drawing inside it is not.
-    const accessible = under(`leaf-${state}`).filter((e) => e.props.accessible === true);
-    expect(accessible).toHaveLength(1);
-    expect(accessible[0].props.testID).toBe(`leaf-${state}`);
+    // Nothing in the leaf is an accessible element.
+    expect(under('leaf-mark').filter((e) => e.props.accessible === true)).toHaveLength(0);
   }
 });
 
-test('the label names the state', async () => {
-  const labels = [];
+// R-30: no leaf names a state, and no leaf has the testID of a state.
+test('no leaf names a state', async () => {
   for (const state of STATES) {
-    await render(<Leaf state={state} />);
-    labels.push(screen.getByTestId(`leaf-${state}`).props.accessibilityLabel);
+    for (const masked of [false, true]) {
+      await render(<Leaf state={state} masked={masked} />);
+      for (const label of ['言えた', 'もうちょい', 'まだ', 'OFF']) {
+        expect(screen.queryByLabelText(label, { includeHiddenElements: true })).toBeNull();
+      }
+      for (const id of ['leaf-pale', 'leaf-turning', 'leaf-turned', 'leaf-off']) {
+        expect(screen.queryByTestId(id, { includeHiddenElements: true })).toBeNull();
+      }
+    }
   }
-  expect(labels).toEqual(['まだ', 'もうちょい', '言えた']);
 });
 
-test('three faces', async () => {
+test('two faces', async () => {
   const seen = new Set<string>();
   for (const state of STATES) {
     await render(<Leaf state={state} />);
@@ -84,7 +90,7 @@ test('three faces', async () => {
     expect(f.circles).toEqual([...FACE[state].circles].sort());
     seen.add(JSON.stringify([f.d, f.circles]));
   }
-  expect(seen.size).toBe(3);
+  expect(seen.size).toBe(2);
 });
 
 // The ancestors (outermost first) of the first element with this testID, and the element itself.
@@ -184,16 +190,17 @@ test('the face sits on leaf B', async () => {
 });
 
 test('size', async () => {
-  await render(<Leaf state="pale" />);
-  expect(screen.getByTestId('leaf-pale').props.width).toBe(48);
-  expect(screen.getByTestId('leaf-pale').props.height).toBeCloseTo(50, 5);
+  const mark = () => screen.getByTestId('leaf-mark', { includeHiddenElements: true });
+  await render(<Leaf state="turned" />);
+  expect(mark().props.width).toBe(48);
+  expect(mark().props.height).toBeCloseTo(50, 5);
   await render(<Leaf state="turning" size={120} />);
-  expect(screen.getByTestId('leaf-turning').props.width).toBe(120);
-  expect(screen.getByTestId('leaf-turning').props.height).toBeCloseTo(125, 5);
+  expect(mark().props.width).toBe(120);
+  expect(mark().props.height).toBeCloseTo(125, 5);
 });
 
-test('a decorative leaf', async () => {
-  await render(<Leaf state="turned" decorative />);
+test('the leaf is only a mark', async () => {
+  await render(<Leaf state="turned" />);
   const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
   expect(mark.props.accessibilityLabel).toBeUndefined();
   expect(mark.props.accessible).not.toBe(true);
@@ -207,11 +214,11 @@ test('a decorative leaf', async () => {
 
 test('the masked leaf', async () => {
   await render(<Leaf state="turning" masked />);
-  const leaf = screen.getByTestId('leaf-off');
-  expect(leaf.props.accessibilityLabel).toBe('OFF');
-  expect(screen.queryByTestId('leaf-turning')).toBeNull();
+  const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
+  expect(mark.props.accessibilityLabel).toBeUndefined();
+  expect(screen.queryByTestId('leaf-mark')).toBeNull();
   expect(palette.leafOff).toBe('#D6D6E0');
-  expect(screen.getByTestId('leaf-body').props.fill).toBe(palette.leafOff);
+  expect(body().props.fill).toBe(palette.leafOff);
   const inFace = under('leaf-face');
   const mask = inFace.find((e) => e.props.testID === 'leaf-mask');
   expect(mask?.props.x).toBe(14);
@@ -237,14 +244,4 @@ test('the masked leaf', async () => {
   expect(pleats?.props.opacity).toBe(0.5);
   // The face of an ordinary leaf is not drawn.
   expect(path('M20 30q4 4 8 0')).toBeUndefined();
-});
-
-test('a decorative masked leaf', async () => {
-  await render(<Leaf state="turning" masked decorative />);
-  expect(screen.queryByTestId('leaf-mark')).toBeNull();
-  const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
-  expect(mark.props.accessibilityLabel).toBeUndefined();
-  expect(screen.queryByTestId('leaf-off', { includeHiddenElements: true })).toBeNull();
-  expect(under('leaf-mark').some((e) => e.props.fill === palette.leafOff)).toBe(true);
-  expect(under('leaf-mark').some((e) => e.props.testID === 'leaf-mask')).toBe(true);
 });

@@ -49,7 +49,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
           <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
         </View>
         <View style={styles.middle}>
-          <Leaf state="turned" size={96} decorative />
+          <Leaf state="turned" size={96} />
           <Text style={styles.endHeading}>おつかれさま</Text>
           <Text testID="challenge-score" style={styles.score}>
             {`${said} / ${list.length} 言えた`}
@@ -102,7 +102,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
         {timeUp ? (
           <>
             <View style={styles.cheer}>
-              <Leaf state="turned" size={36} decorative />
+              <Leaf state="turned" size={36} />
               <Text style={type.soft}>出だしが出れば、あとは続くよ</Text>
             </View>
             <Button

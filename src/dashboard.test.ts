@@ -3,76 +3,10 @@ import { dashboardOf } from './dashboard';
 type Result = 'ok' | 'ng';
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h).toISOString();
 const attempt = (phraseId: string, result: Result, when: string) => ({ phraseId, result, at: when });
-const empty = { phrases: [], attempts: [], patterns: [] };
+const empty = { attempts: [], patterns: [] };
 
 // 2026-07-01 is a Wednesday; months are from 0.
 const WED = new Date(2026, 6, 1, 12);
-
-test('leaves', () => {
-  const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
-  const attempts = [
-    // a: ok on two days, turned
-    attempt('a', 'ok', at(2026, 5, 20)),
-    attempt('a', 'ok', at(2026, 5, 21)),
-    // b: ok on one day, turning
-    attempt('b', 'ok', at(2026, 5, 21)),
-    // c: the last result is ng, pale
-    attempt('c', 'ok', at(2026, 5, 20)),
-    attempt('c', 'ng', at(2026, 5, 21)),
-    // d: no attempt, pale
-    // x: not in the given phrases; it is not counted
-    attempt('x', 'ok', at(2026, 5, 20)),
-    attempt('x', 'ok', at(2026, 5, 21)),
-  ];
-  const d = dashboardOf({ phrases, attempts, patterns: [], now: WED });
-  expect(d.leaves).toEqual({ said: 1, almost: 1, notYet: 2 });
-  expect(dashboardOf({ ...empty, now: WED }).leaves).toEqual({ said: 0, almost: 0, notYet: 0 });
-});
-
-test('a turned phrase that was missed counts as もうちょい', () => {
-  const phrases = [{ id: 'a' }, { id: 'b' }];
-  const attempts = [
-    // a: turned, then missed: もうちょい
-    attempt('a', 'ok', at(2026, 5, 20)),
-    attempt('a', 'ok', at(2026, 5, 21)),
-    attempt('a', 'ng', at(2026, 5, 22)),
-    // b: said on one day, then missed: まだ
-    attempt('b', 'ok', at(2026, 5, 21)),
-    attempt('b', 'ng', at(2026, 5, 22)),
-  ];
-  expect(dashboardOf({ phrases, attempts, patterns: [], now: WED }).leaves).toEqual({ said: 0, almost: 1, notYet: 1 });
-});
-
-test('gain this week', () => {
-  const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
-  const attempts = [
-    // a: ok on Monday and Tuesday of this week; turned this week (counts)
-    attempt('a', 'ok', at(2026, 5, 29)),
-    attempt('a', 'ok', at(2026, 5, 30)),
-    // b: ok the Thursday and Friday before this week (2026-06-25, 2026-06-26); turned before (does not count)
-    attempt('b', 'ok', at(2026, 5, 25)),
-    attempt('b', 'ok', at(2026, 5, 26)),
-    // c: ok on the Sunday before (2026-06-28) and on Monday; turned on Monday (counts)
-    attempt('c', 'ok', at(2026, 5, 28)),
-    attempt('c', 'ok', at(2026, 5, 29)),
-    // d: ok on the Saturday and Sunday before (2026-06-27, 2026-06-28); turned before (does not count)
-    attempt('d', 'ok', at(2026, 5, 27)),
-    attempt('d', 'ok', at(2026, 5, 28)),
-  ];
-  // The Monday of this week is 2026-06-29.
-  const d = dashboardOf({ phrases, attempts, patterns: [], now: WED });
-  expect(d.leaves.said).toBe(4);
-  expect(d.gainThisWeek).toBe(2);
-  expect(dashboardOf({ ...empty, now: WED }).gainThisWeek).toBe(0);
-});
-
-test('gain this week, a Sunday belongs to the week that began on the Monday before', () => {
-  const sunday = new Date(2026, 6, 5, 23);
-  const attempts = [attempt('a', 'ok', at(2026, 6, 4)), attempt('a', 'ok', at(2026, 6, 5, 9))];
-  expect(dashboardOf({ phrases: [{ id: 'a' }], attempts, patterns: [], now: sunday }).gainThisWeek).toBe(1);
-  const monday = new Date(2026, 6, 6, 0, 30);
-  expect(dashboardOf({ phrases: [{ id: 'a' }], attempts, patterns: [], now: monday }).gainThisWeek).toBe(0);
-});
 
 test('today', () => {
   const attempts = [
@@ -82,7 +16,7 @@ test('today', () => {
     attempt('a', 'ok', at(2026, 5, 30, 23)),
     attempt('a', 'ok', at(2026, 6, 2, 1)),
   ];
-  const d = dashboardOf({ phrases: [{ id: 'a' }], attempts, patterns: [], now: WED });
+  const d = dashboardOf({ attempts, patterns: [], now: WED });
   expect(d.today).toEqual({ tries: 3, said: 2 });
   expect(dashboardOf({ ...empty, now: WED }).today).toEqual({ tries: 0, said: 0 });
 });
@@ -148,12 +82,6 @@ test('four weeks, a Monday and a Sunday', () => {
 });
 
 test('patterns', () => {
-  const phrases = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-  const attempts = [
-    attempt('a', 'ok', at(2026, 5, 20)),
-    attempt('a', 'ok', at(2026, 5, 21)),
-    attempt('b', 'ok', at(2026, 5, 21)),
-  ];
   const patterns = [
     { chunkId: 'p1', phraseId: 'a' },
     { chunkId: 'p1', phraseId: 'b' },
@@ -161,6 +89,15 @@ test('patterns', () => {
     { chunkId: 'p3', phraseId: 'c' },
     { chunkId: 'p3', phraseId: 'a' },
   ];
-  expect(dashboardOf({ phrases, attempts, patterns, now: WED }).patterns).toEqual({ said: 2, total: 3 });
-  expect(dashboardOf({ phrases, attempts, patterns: [], now: WED }).patterns).toEqual({ said: 0, total: 0 });
+  const attempts = [attempt('a', 'ok', at(2026, 5, 20)), attempt('a', 'ok', at(2026, 5, 21))];
+  expect(dashboardOf({ attempts, patterns, now: WED }).patterns).toEqual({ total: 3 });
+  expect(dashboardOf({ attempts, patterns: [], now: WED }).patterns).toEqual({ total: 0 });
+});
+
+// R-30: home and the calendar show no leaf states, so the figures have none.
+test('no leaf states in the figures', () => {
+  const attempts = [attempt('a', 'ok', at(2026, 5, 29)), attempt('a', 'ok', at(2026, 5, 30))];
+  const d = dashboardOf({ attempts, patterns: [{ chunkId: 'p1' }], now: WED });
+  expect(Object.keys(d).sort()).toEqual(['days', 'patterns', 'streak', 'today']);
+  expect(Object.keys(d.patterns)).toEqual(['total']);
 });

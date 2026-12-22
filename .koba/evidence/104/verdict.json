@@ -1,0 +1,1 @@
+{ "spec": "104", "verdict": "pass", "head": "c303b8b99a670681394de1ad0d0439ef3bc2e347", "at": "2026-12-22T00:22:00Z", "follow_ups": ["`src/Leaf.test.tsx` › \"one shape, two colours\": the comment \"The outline keeps a pale leaf visible on the light ground (spec 030)\" still refers to the pale face, which this spec removed."] }

@@ -1,0 +1,25 @@
+{
+  "spec": "104",
+  "branch": "koba/104-no-leaf-states",
+  "at": "2026-12-22T00:20:48.491Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner looks at home",
+    "the calendar",
+    "フレーズ集 and the end of practice on a phone and finds no 言えた／もうちょい／まだ",
+    "no leaf colour per phrase",
+    "no 復習する and no ？ sheet"
+  ],
+  "via": "pull request"
+}

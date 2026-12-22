@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
-import Leaf from './Leaf';
-import type { LeafState } from './leafState';
 import { TagChips } from './PhraseSets';
 import type { Phrase } from './storage';
 import { fonts, palette, stickerAt, TAPPABLE } from './theme';
@@ -15,8 +13,6 @@ type Props = {
   tags: string[];
   // The phrases of the set, in the order to show.
   phrases: Phrase[];
-  off: boolean;
-  leafOf: (phraseId: string) => LeafState;
   saidCount: (phraseId: string) => number;
   onBack: () => void;
   // Only 自分のフレーズ and the sets of one's own can be changed.
@@ -26,7 +22,7 @@ type Props = {
   onEditSet?: () => void;
 };
 
-export default function SetContents({ id, name, tags, phrases, off, leafOf, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
+export default function SetContents({ id, name, tags, phrases, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
   const mine = id === 'mine' || onEditSet !== undefined;
   // Not saved: the contents open with every answer hidden.
   const [shown, setShown] = useState<Set<string>>(new Set());
@@ -62,7 +58,6 @@ export default function SetContents({ id, name, tags, phrases, off, leafOf, said
         {mine && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
         {phrases.map((p, i) => (
           <View key={p.id} testID="phrase-card" style={[styles.card, { backgroundColor: stickerAt(i) }]}>
-            <Leaf state={leafOf(p.id)} masked={off} />
             <Pressable
               testID="phrase-reveal"
               accessibilityRole="button"

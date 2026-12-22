@@ -1,7 +1,7 @@
 ---
 id: 104
 title: No 言えた／もうちょい／まだ, no leaf colours and no 復習する; the leaf is only a mark
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/104-no-leaf-states.md
 irreversible: []
 issues: [385]

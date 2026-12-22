@@ -25,7 +25,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
           <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
         </View>
         <View style={styles.middle}>
-          <Leaf state="turned" size={96} decorative />
+          <Leaf state="turned" size={96} />
           <Text style={styles.endHeading}>おつかれさま</Text>
           <Text testID="say-score" style={styles.score}>
             {`${said} / ${list.length} 言えた`}

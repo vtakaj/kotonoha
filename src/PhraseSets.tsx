@@ -132,7 +132,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
             onPress={() => onOpen(s.id)}
             style={styles.open}
           >
-            <Leaf state="turning" size={30} decorative masked={!s.on} />
+            <Leaf state="turning" size={30} masked={!s.on} />
             <View style={styles.names}>
               <Text style={[styles.name, s.on ? null : styles.soft]}>{s.name}</Text>
               <Text style={[styles.size, s.on ? null : styles.soft]}>{s.size}</Text>
