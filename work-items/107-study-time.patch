@@ -1,0 +1,1331 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index fa5fde9..09beff1 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4572,7 +4572,7 @@ test("the row sits under today's card", async () => {
+   expect(contents.indexOf('challenge-entry')).toBe(contents.indexOf('last-said') + 1);
+   expect(contents.indexOf('continue-entry')).toBe(contents.indexOf('challenge-entry') + 1);
+   expect(contents.indexOf('scene-row')).toBe(contents.indexOf('continue-entry') + 1);
+-  expect(contents[contents.length - 1]).toBe('scene-row');
++  expect(contents.slice(-2)).toEqual(['scene-row', 'dash-week']);
+   await screen.unmount();
+ 
+   // With the chunk set off there is no card, and the row is first.
+@@ -4684,7 +4684,7 @@ test('home has the 3-second challenge', async () => {
+   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('today-card') + 1);
+   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+-  expect(children[children.length - 1]).toBe('scene-row');
++  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
+ 
+   await fireEvent.press(entry);
+   expect(await screen.findByText('残り 5')).toBeTruthy();
+@@ -4708,7 +4708,7 @@ test('home has the 3-second challenge', async () => {
+   expect(children.indexOf('challenge-entry')).toBe(children.indexOf('last-said') + 1);
+   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+-  expect(children[children.length - 1]).toBe('scene-row');
++  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
+   spy.mockRestore();
+   second.spy.mockRestore();
+ });
+@@ -4807,7 +4807,7 @@ test('home has the scenes', async () => {
+   const children = dashboardChildren();
+   expect(children.indexOf('continue-entry')).toBe(children.indexOf('challenge-entry') + 1);
+   expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+-  expect(children[children.length - 1]).toBe('scene-row');
++  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
+   spy.mockRestore();
+ });
+ 
+@@ -7250,7 +7250,7 @@ describe('場面で言う', () => {
+     const children = dashboardChildren();
+     expect(children).not.toContain('say-entry');
+     expect(children.indexOf('scene-row')).toBe(children.indexOf('continue-entry') + 1);
+-    expect(children[children.length - 1]).toBe('scene-row');
++    expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
+ 
+     await fireEvent.press(button);
+     expect(await screen.findByText('残り 10')).toBeTruthy();
+@@ -7671,3 +7671,165 @@ describe('the daily notification (R-35, #294)', () => {
+     expect(mockNotices.response).toBeNull();
+   });
+ });
++
++// ---- R-31: the study time and the phrases practised, on home and on the calendar ----
++
++describe('study time (R-31)', () => {
++  const NOTE = '時間を記録する前の練習は、時間に入っていません';
++  let timedSeq = 0;
++  // A try with the time of its card; `durationMs` null is a try saved before the time was recorded.
++  async function addTimedRow(db: TestDb, phraseId: string, at: string, durationMs: number | null, result: 'ok' | 'ng' = 'ok') {
++    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at, durationMs) VALUES (?, ?, ?, ?, ?)', [
++      `timed-${timedSeq++}`,
++      phraseId,
++      result,
++      at,
++      durationMs as never,
++    ]);
++  }
++  async function openWith(seed: (db: TestDb, ids: string[]) => Promise<void>) {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    const ids = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 4', ['default'])) as { id: string }[]).map((r) => r.id);
++    await seed(db, ids);
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    return { db, spy, ids };
++  }
++  const expectFlatPanel = (id: string) => {
++    const style = styleOf(screen.getByTestId(id));
++    expect(style).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
++    expect(style.borderWidth ?? 0).toBe(0);
++  };
++
++  test('home shows the last 7 days in the place of the old leaves panel: the time, cut at 60 seconds a card, and the phrases, each once', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(7, 1, 9), 30_000);
++      await addTimedRow(db, ids[0], localIso(7, 1, 10), 150_000, 'ng');
++      // 25 June 0:00 is the sixth day before Wednesday 1 July: inside.
++      await addTimedRow(db, ids[1], new Date(2026, 5, 25, 0, 0).toISOString(), 45_000);
++      // 24 June 23:59 is outside.
++      await addTimedRow(db, ids[2], new Date(2026, 5, 24, 23, 59).toISOString(), 50_000);
++    });
++    // 30 + 60 (150 cut at 60) + 45 seconds = 2分 15秒; uncut it would be 3分 45秒. Two phrases.
++    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出したフレーズ', '2', 'フレーズ']);
++    expect(screen.queryByTestId('week-untimed')).toBeNull();
++    // After the scenes, where the leaves panel was (spec 104), with its padding.
++    expect(dashboardChildren().slice(-2)).toEqual(['scene-row', 'dash-week']);
++    expectFlatPanel('dash-week');
++    expect(styleOf(screen.getByTestId('dash-week'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12 });
++    expect(within(screen.getByTestId('dash-week')).queryAllByRole('button')).toHaveLength(0);
++    expectEveryTextThemed();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    spy.mockRestore();
++  });
++
++  test('home says that practice from before the time was recorded has no time, and shows 記録なし, not 0分, when no try has one', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(6, 30), null);
++      await addTimedRow(db, ids[1], localIso(7, 1, 9), null);
++    });
++    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '記録なし', '口に出したフレーズ', '2', 'フレーズ', NOTE]);
++    expectEveryTextThemed();
++    spy.mockRestore();
++  });
++
++  test('home counts the time of the tries that have one, and keeps the note while a try without time is in the 7 days', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(6, 30), null);
++      await addTimedRow(db, ids[0], localIso(7, 1, 9), 125_000);
++      await addTimedRow(db, ids[1], localIso(7, 1, 9), 70_000);
++    });
++    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出したフレーズ', '2', 'フレーズ', NOTE]);
++    spy.mockRestore();
++  });
++
++  test('home with nothing in the last 7 days shows 0分 and 0, with no note', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(6, 1), null);
++    });
++    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '0分', '口に出したフレーズ', '0', 'フレーズ']);
++    spy.mockRestore();
++  });
++
++  test('a mark in practice saves the time from the card being shown to the mark, and home counts it', async () => {
++    const { db, spy } = await openWith(async () => {});
++    await fireEvent.press(screen.getByText('練習する'));
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11000 }]);
++    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
++    await screen.findByTestId('dashboard');
++    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '1分未満', '口に出したフレーズ', '1', 'フレーズ']);
++    spy.mockRestore();
++  });
++
++  test('the calendar sums the chosen day, the month and its year, and says from when the time is counted', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(7, 1, 9), 30_000);
++      await addTimedRow(db, ids[1], localIso(7, 1, 10), 120_000);
++      await addTimedRow(db, ids[0], localIso(6, 15), null);
++      await addTimedRow(db, ids[2], localIso(6, 10), 40_000);
++      await addTimedRow(db, ids[3], localIso(3, 3), null);
++    });
++    await openCalendar();
++    const since = `${NOTE}。時間は6月10日の練習から数えています`;
++    // Today is chosen: 30 + 60 seconds, two phrases; the year has four phrases and tries without time.
++    expect(textsIn('dash-study')).toEqual([
++      '勉強時間と口に出したフレーズ',
++      '7月1日', '1分・2フレーズ',
++      '7月', '1分・2フレーズ',
++      '2026年', '2分・4フレーズ',
++      since,
++    ]);
++    // Between the month and the list of the day; the existing panels keep their order.
++    const order = treeOrder();
++    const at = ['#dash-month', '#dash-study', '#day-said'].map((id) => order.indexOf(id));
++    expect([...at].sort((a, b) => a - b)).toEqual(at);
++    expect(at[0]).toBeGreaterThanOrEqual(0);
++    expectFlatPanel('dash-study');
++    expectEveryTextThemed();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++
++    // June: no day is chosen; 40 seconds and a try without time.
++    await fireEvent.press(screen.getByTestId('month-back'));
++    expect(textsIn('dash-study')).toEqual(['勉強時間と口に出したフレーズ', '6月', '1分未満・2フレーズ', '2026年', '2分・4フレーズ', since]);
++    // A day with only a try without time shows 記録なし.
++    await fireEvent.press(screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === '6月15日 1回')!);
++    expect(textsIn('dash-study').slice(1, 3)).toEqual(['6月15日', '記録なし・1フレーズ']);
++    // March: every try without time.
++    await fireEvent.press(screen.getByTestId('month-back'));
++    await fireEvent.press(screen.getByTestId('month-back'));
++    await fireEvent.press(screen.getByTestId('month-back'));
++    expect(screen.getByTestId('month-title').props.children).toBe('2026年3月');
++    expect(textsIn('dash-study').slice(1, 3)).toEqual(['3月', '記録なし・1フレーズ']);
++    spy.mockRestore();
++  });
++
++  test('the calendar has no note when every try has a time, and 0分・0フレーズ on a day with no try', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(6, 30), 61_000);
++    });
++    await openCalendar();
++    expect(textsIn('dash-study')).toEqual([
++      '勉強時間と口に出したフレーズ',
++      '7月1日', '0分・0フレーズ',
++      '7月', '0分・0フレーズ',
++      '2026年', '1分・1フレーズ',
++    ]);
++    expect(screen.queryByTestId('study-untimed')).toBeNull();
++    spy.mockRestore();
++  });
++
++  test('the calendar says the time is counted from now on when no try has a time yet', async () => {
++    const { spy } = await openWith(async (db, ids) => {
++      await addTimedRow(db, ids[0], localIso(7, 1, 9), null);
++    });
++    await openCalendar();
++    expect(screen.getByTestId('study-untimed').props.children).toBe(`${NOTE}。時間は、これからの練習から数えます`);
++    expect(textsIn('dash-study').slice(1, 3)).toEqual(['7月1日', '記録なし・1フレーズ']);
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index d50203a..29c9688 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -19,6 +19,7 @@ import SceneSay from './SceneSay';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
++import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, timedSince, type Study } from './studyTime';
+ import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+ import { stopSpeaking } from './speech';
+ import { fonts, palette, TAPPABLE } from './theme';
+@@ -346,9 +347,9 @@ export default function App() {
+     setAdded(true);
+   };
+ 
+-  const mark = async (phraseId: string, result: AttemptResult) => {
++  const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
+     const g = await getGateway();
+-    await g.attempts.add(phraseId, result);
++    await g.attempts.add(phraseId, result, durationMs);
+     // The save may finish after practice has ended and the list is already shown.
+     void reload();
+   };
+@@ -1019,6 +1020,7 @@ export default function App() {
+           {loaded ? (
+             <Dashboard
+               figures={figures}
++              week={lastSevenDays(attempts, now)}
+               onPatternPractice={showPatterns ? startPatternPractice : undefined}
+               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日`, firstTime: attempts.length === 0 }}
+               onToday={startTodayPractice}
+@@ -1064,6 +1066,7 @@ const dayFill = (tries: number) =>
+ // Home (spec 051): how far the learner has come. The panels have no titles; the numbers and their order say what they are.
+ function Dashboard({
+   figures,
++  week,
+   onPatternPractice,
+   today: card,
+   onToday,
+@@ -1075,6 +1078,7 @@ function Dashboard({
+   onScene,
+ }: {
+   figures: Figures;
++  week: Study;
+   onPatternPractice?: () => void;
+   today?: TodayPattern & { date: string; firstTime: boolean };
+   onToday: () => void;
+@@ -1218,10 +1222,44 @@ function Dashboard({
+           </ScrollView>
+         </View>
+       ) : null}
++      <View testID="dash-week" style={[dash.panel, dash.week]}>
++        <Text style={dash.weekTitle}>この7日間</Text>
++        <View style={dash.weekRow}>
++          <View testID="week-time" style={dash.weekItem}>
++            <Text style={dash.weekLabel}>勉強時間</Text>
++            <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
++          </View>
++          <View testID="week-phrases" style={dash.weekItem}>
++            <Text style={dash.weekLabel}>口に出したフレーズ</Text>
++            <View style={dash.numberRow}>
++              <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
++              <Text style={dash.weekUnit}>フレーズ</Text>
++            </View>
++          </View>
++        </View>
++        {week.untimed > 0 ? (
++          <Text testID="week-untimed" style={dash.note}>
++            {UNTIMED_NOTE}
++          </Text>
++        ) : null}
++      </View>
+     </ScrollView>
+   );
+ }
+ 
++// R-31: tries saved before the time of a card was recorded have no time; said wherever such a try is counted.
++const UNTIMED_NOTE = '時間を記録する前の練習は、時間に入っていません';
++
++// One row of the study panel of the calendar: a period, its time and its phrases.
++function StudyRow({ id, name, study }: { id: string; name: string; study: Study }) {
++  return (
++    <View testID={id} style={dash.studyRow}>
++      <Text style={dash.studyName}>{name}</Text>
++      <Text style={dash.studyFigures}>{`${studyTimeText(study)}・${study.phrases}フレーズ`}</Text>
++    </View>
++  );
++}
++
+ // The calendar (spec 085): what looks back, for reading only. Today's tries, the streak and the month.
+ function Calendar({
+   figures,
+@@ -1247,6 +1285,13 @@ function Calendar({
+   const canOn = index < thisMonth;
+   const day = chosen === null ? null : dayOf({ attempts, phrases, date: chosen });
+   const dayName = chosen === null ? '' : `${Number(chosen.slice(5, 7))}月${Number(chosen.slice(8, 10))}日`;
++  // R-31: the study of the chosen day, of the month shown and of its year.
++  const studies = [
++    ...(chosen === null ? [] : [{ id: 'study-day', name: dayName, study: studyOfDay(attempts, chosen) }]),
++    { id: 'study-month', name: `${month.month}月`, study: studyOfMonth(attempts, index) },
++    { id: 'study-year', name: `${month.year}年`, study: studyOfYear(attempts, month.year) },
++  ];
++  const since = timedSince(attempts);
+   return (
+     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
+       <View style={dash.pair}>
+@@ -1364,6 +1409,20 @@ function Calendar({
+         </View>
+       </View>
+ 
++      <View testID="dash-study" style={[dash.panel, dash.study]}>
++        <Text style={dash.dayTitle}>勉強時間と口に出したフレーズ</Text>
++        {studies.map((s) => (
++          <StudyRow key={s.id} id={s.id} name={s.name} study={s.study} />
++        ))}
++        {studies.some((s) => s.study.untimed > 0) ? (
++          <Text testID="study-untimed" style={dash.note}>
++            {since === null
++              ? `${UNTIMED_NOTE}。時間は、これからの練習から数えます`
++              : `${UNTIMED_NOTE}。時間は${Number(since.slice(5, 7))}月${Number(since.slice(8, 10))}日の練習から数えています`}
++          </Text>
++        ) : null}
++      </View>
++
+       {day ? (
+         <View testID="day-said" style={[dash.panel, dash.daySaid]}>
+           <Text testID="day-title" style={dash.dayTitle}>
+@@ -1475,6 +1534,19 @@ const dash = StyleSheet.create({
+   dayTarget: { ...type.heavy, fontSize: 16 },
+   dayNative: { ...type.soft, fontSize: 13 },
+   weekday: { ...type.soft, fontSize: 11, flex: 1, textAlign: 'center' },
++  // R-31: the place of the old leaves panel on home, with its padding.
++  week: { paddingVertical: 8, paddingHorizontal: 12, gap: 4 },
++  weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
++  weekRow: { flexDirection: 'row', gap: 12 },
++  weekItem: { flex: 1 },
++  weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
++  weekNumber: { ...type.heavy, fontSize: 22, lineHeight: 28 },
++  weekUnit: { ...type.heavy, fontSize: 14 },
++  note: { ...type.soft, fontSize: 12, lineHeight: 16 },
++  study: { gap: 6 },
++  studyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
++  studyName: { ...type.soft, fontSize: 14 },
++  studyFigures: { ...type.heavy, fontSize: 16 },
+   saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index c514fbd..2b99b4a 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -182,7 +182,7 @@ test('one press saves and shows the next phrase', async () => {
+   await advance(7480);
+   await fireEvent.press(screen.getByText('言えた'));
+   expect(onMark).toHaveBeenCalledTimes(1);
+-  expect(onMark).toHaveBeenCalledWith('a', 'ok');
++  expect(onMark).toHaveBeenCalledWith('a', 'ok', expect.any(Number));
+   await settle(() => saves[0].resolve());
+   expect(screen.getByText('ありがとう')).toBeTruthy();
+   expect(looks()).toEqual(['hidden', 'hidden']);
+@@ -227,7 +227,7 @@ test('trying again saves the same result and goes on', async () => {
+   await settle(() => saves[0].reject(new Error('disk full')));
+   await pressTwice(screen.getByText('もう一度'));
+   expect(onMark).toHaveBeenCalledTimes(2);
+-  expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng');
++  expect(onMark).toHaveBeenNthCalledWith(2, 'a', 'ng', expect.any(Number));
+   await settle(() => saves[1].resolve());
+   expect(screen.queryByText('記録できませんでした')).toBeNull();
+   // Saved as 言えなかった, so the answer stays until 次へ (issue #389).
+@@ -295,8 +295,8 @@ test('a phrase that could not be said comes back at the end', async () => {
+   await advance(480);
+   await fireEvent.press(screen.getByText('言えなかった'));
+   expect(onMark).toHaveBeenCalledTimes(3);
+-  expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng');
+-  expect(onMark).toHaveBeenNthCalledWith(3, 'a', 'ng');
++  expect(onMark).toHaveBeenNthCalledWith(1, 'a', 'ng', expect.any(Number));
++  expect(onMark).toHaveBeenNthCalledWith(3, 'a', 'ng', expect.any(Number));
+ });
+ 
+ test('a phrase is asked at most 3 times', async () => {
+@@ -1066,7 +1066,7 @@ test('the marks wait for the whole answer', async () => {
+   expectMarksUsable();
+   await fireEvent.press(screen.getByText('言えた'));
+   expect(onMark).toHaveBeenCalledTimes(1);
+-  expect(onMark).toHaveBeenCalledWith('n', 'ok');
++  expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));
+ });
+ 
+ test('聞く keeps its place', async () => {
+@@ -1158,7 +1158,7 @@ test('after a failed save, もう一度 retries the save', async () => {
+   expect(within(retry).queryByTestId('icon-refresh', { includeHiddenElements: true })).toBeNull();
+   await fireEvent.press(retry);
+   expect(onMark).toHaveBeenCalledTimes(2);
+-  expect(onMark).toHaveBeenNthCalledWith(2, 'n', 'ok');
++  expect(onMark).toHaveBeenNthCalledWith(2, 'n', 'ok', expect.any(Number));
+ });
+ 
+ test('もう一度 starts the showing again', async () => {
+@@ -1436,7 +1436,7 @@ test('each phrase of a pattern is saved', async () => {
+   await reveal();
+   await fireEvent.press(screen.getByText('言えた'));
+   expect(onMark).toHaveBeenCalledTimes(1);
+-  expect(onMark).toHaveBeenCalledWith('k1', 'ok');
++  expect(onMark).toHaveBeenCalledWith('k1', 'ok', expect.any(Number));
+   await settle(() => saves[0].resolve());
+   // Phrase 2 of the same pattern: no card, with its leaf and chip.
+   expect(onCard()).toBe(false);
+@@ -1450,7 +1450,7 @@ test('each phrase of a pattern is saved', async () => {
+   await fireEvent.press(screen.getByText('言えた'));
+   await settle(() => saves[1].resolve());
+   expect(onMark).toHaveBeenCalledTimes(2);
+-  expect(onMark).toHaveBeenLastCalledWith('k2', 'ok');
++  expect(onMark).toHaveBeenLastCalledWith('k2', 'ok', expect.any(Number));
+   // The card of the next pattern.
+   expect(onCard()).toBe(true);
+   expect(within(screen.getByTestId('pattern-card')).getByText(OUT_PATTERN)).toBeTruthy();
+@@ -1489,7 +1489,7 @@ test('a failed save in pattern practice', async () => {
+     await settle(() => saves[1].resolve());
+     expect(nativeNow()).toBe('原因がわかったら直します');
+     expect(onMark).toHaveBeenCalledTimes(2);
+-    expect(onMark).toHaveBeenNthCalledWith(2, 'k1', 'ok');
++    expect(onMark).toHaveBeenNthCalledWith(2, 'k1', 'ok', expect.any(Number));
+   }
+ });
+ 
+@@ -1590,7 +1590,7 @@ test('ordinary practice has no group', async () => {
+   expect(screen.queryByTestId('pattern-chip')).toBeNull();
+   await fireEvent.press(screen.getByText('言えた'));
+   await settle(() => saves[0].resolve());
+-  expect(onMark).toHaveBeenCalledWith('h', 'ok');
++  expect(onMark).toHaveBeenCalledWith('h', 'ok', expect.any(Number));
+   expect(nativeNow()).toBe('おはよう');
+ });
+ 
+@@ -1611,7 +1611,7 @@ describe('a tap on the card', () => {
+     expect(marksShown()).toBe(true);
+     expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(onMark).toHaveBeenCalledWith('a', 'ok');
++    expect(onMark).toHaveBeenCalledWith('a', 'ok', expect.any(Number));
+   });
+ 
+   test('while the answer flows in, it shows the rest', async () => {
+@@ -1784,7 +1784,7 @@ describe('first-words mode', () => {
+     await render(firstWordsOnlyView({ onMark }));
+     await advance(7720);
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(onMark).toHaveBeenCalledWith('n', 'ok');
++    expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));
+     expect(onMark).toHaveBeenCalledTimes(1);
+     expect(nativeNow()).toBe('はじめまして');
+     expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+@@ -1805,7 +1805,7 @@ describe('first-words mode', () => {
+     await render(firstWordsOnlyView({ phrases: [nice], onMark }));
+     await advance(7720);
+     await fireEvent.press(screen.getByText('言えなかった'));
+-    expect(onMark).toHaveBeenCalledWith('n', 'ng');
++    expect(onMark).toHaveBeenCalledWith('n', 'ng', expect.any(Number));
+     expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+     expect(screen.queryByText('言えなかった')).toBeNull();
+     // Issue #389: the whole answer stays until 次へ, not 1500 ms.
+@@ -2067,7 +2067,7 @@ describe('after 言えなかった', () => {
+     expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
+     expect(screen.getByText('残り 2')).toBeTruthy();
+     expect(onMark).toHaveBeenCalledTimes(1);
+-    expect(onMark).toHaveBeenCalledWith('n', 'ng');
++    expect(onMark).toHaveBeenCalledWith('n', 'ng', expect.any(Number));
+   });
+ 
+   test('次へ is secondary on the left, 言い直した primary on the right, in the place of the marks', async () => {
+@@ -2126,8 +2126,8 @@ describe('after 言えなかった', () => {
+     expect(nativeNow()).toBe('はじめまして');
+     expect(kinds()).toEqual(hidden(4));
+     expect(onMark.mock.calls).toEqual([
+-      ['n', 'ng'],
+-      ['b', 'ok'],
++      ['n', 'ng', expect.any(Number)],
++      ['b', 'ok', expect.any(Number)],
+     ]);
+   });
+ 
+@@ -2139,9 +2139,9 @@ describe('after 言えなかった', () => {
+       await fireEvent.press(screen.getByText(RETRIED));
+     }
+     expect(onMark.mock.calls).toEqual([
+-      ['n', 'ng'],
+-      ['n', 'ng'],
+-      ['n', 'ng'],
++      ['n', 'ng', expect.any(Number)],
++      ['n', 'ng', expect.any(Number)],
++      ['n', 'ng', expect.any(Number)],
+     ]);
+     expect(textsIn(screen.getByTestId('end-counts') as never)).toEqual(['言えた 0・言えなかった 1']);
+   });
+@@ -2218,6 +2218,108 @@ describe('after 言えなかった', () => {
+     expect(onCard()).toBe(false);
+     expect(nativeNow()).toBe('原因がわかったら直します');
+     expect(onMark).toHaveBeenCalledTimes(1);
+-    expect(onMark).toHaveBeenCalledWith('k1', 'ng');
++    expect(onMark).toHaveBeenCalledWith('k1', 'ng', expect.any(Number));
++  });
++});
++
++// ---- R-31: the time of a card, from its showing to the mark ----
++
++describe('the time of a card (R-31)', () => {
++  const timeOf = (onMark: jest.Mock, call = 0) => onMark.mock.calls[call][2] as number;
++
++  test('the time runs from the card being shown to the mark', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++    await advance(7480);
++    await advance(2520);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(timeOf(onMark)).toBe(10000);
++    await settle(() => saves[0].resolve());
++    // The next card starts its own time when it is shown.
++    await advance(9000);
++    await fireEvent.press(screen.getByText('言えなかった'));
++    expect(timeOf(onMark, 1)).toBe(9000);
++  });
++
++  test('the whole time is passed on: the 60-second cut is made where it is summed', async () => {
++    const { onMark } = controlledSaves();
++    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++    await advance(95_000);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(timeOf(onMark)).toBe(95_000);
++  });
++
++  test('もう一度 and a tap on the card do not start the time again', async () => {
++    const { onMark } = controlledSaves();
++    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++    await advance(3000);
++    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
++    await advance(2000);
++    await fireEvent.press(screen.getByTestId('answer-card'));
++    await advance(1000);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(timeOf(onMark)).toBe(6000);
++  });
++
++  test('a retried save keeps the time of the mark', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    await settle(() => saves[0].reject(new Error('disk full')));
++    await advance(30_000);
++    await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 11000]);
++  });
++
++  test('a phrase that comes back is a new card, with its own time; the time after 言えなかった is not counted', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えなかった'));
++    await settle(() => saves[0].resolve());
++    // The whole answer stays with 言い直した and 次へ; this time belongs to no card.
++    await advance(20_000);
++    await fireEvent.press(screen.getByText('次へ'));
++    await advance(8000);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
++  });
++
++  test('the time after 言えなかった is not counted when 言い直した is pressed either', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えなかった'));
++    await settle(() => saves[0].resolve());
++    await advance(20_000);
++    await fireEvent.press(screen.getByText('言い直した'));
++    await advance(8000);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
++  });
++
++  test('in first-words mode the 1500 ms of the whole answer after the mark is not counted', async () => {
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={[nice, phrases[1]]} firstWordsOnly onMark={onMark} onClose={jest.fn()} />);
++    await advance(9000);
++    await fireEvent.press(screen.getByText('言えた'));
++    await settle(() => saves[0].resolve());
++    await advance(1500);
++    expect(nativeNow()).toBe('ありがとう');
++    await advance(9000);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([9000, 9000]);
++  });
++
++  test('in pattern practice the time starts after the pattern card', async () => {
++    const { onMark } = controlledSaves();
++    await render(<Practice patterns={twoPatterns} onMark={onMark} onClose={jest.fn()} />);
++    expect(onCard()).toBe(true);
++    await advance(3000);
++    expect(onCard()).toBe(false);
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(timeOf(onMark)).toBe(11000);
+   });
+ });
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 532f9ad..b6d60e8 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -40,7 +40,8 @@ type Props = {
+   answerDelayMs?: number;
+   // Spec 080: only the first words of the answer are shown before the mark; the whole answer follows it.
+   firstWordsOnly?: boolean;
+-  onMark: (phraseId: string, result: AttemptResult) => void | Promise<void>;
++  // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
++  onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
+   onClose: () => void;
+ };
+ 
+@@ -76,6 +77,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+   const [stage, setStage] = useState(0);
+   // The showKey of the showing whose mark was already taken, so a second press before the next render does nothing.
+   const handled = useRef(-1);
++  // When the card now in front was shown (R-31): set when a new card comes, not by もう一度 or a retried save.
++  const shownAt = useRef(0);
++  // The time taken at the mark, kept for a retried save.
++  const markedMs = useRef(0);
+   const finished = queue.length === 0;
+   const head = finished ? undefined : queue[0];
+   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
+@@ -116,6 +121,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+ 
+   useEffect(() => () => stopSpeaking(), []);
+ 
++  // A card is shown when it is in front and its pattern card is over; a phrase that comes back is a new card.
++  useEffect(() => {
++    if (!finished && !carding) shownAt.current = Date.now();
++  }, [head, carding, finished]);
++
+   useEffect(() => {
+     if (!revealing) return;
+     const timer = setTimeout(() => advance(revealing), WHOLE_ANSWER_MS);
+@@ -223,8 +233,9 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+     stopSpeaking();
+     setResult(r);
+     setSave('saving');
++    const ms = markedMs.current;
+     Promise.resolve()
+-      .then(() => onMark(phrase.id, r))
++      .then(() => onMark(phrase.id, r, ms))
+       .then(
+         () => {
+           setSaved((s) => [...s, { phraseId: phrase.id, result: r }]);
+@@ -239,7 +250,9 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+       );
+   };
+   const mark = (r: AttemptResult) => {
+-    if (!busy.current) startSave(r);
++    if (busy.current) return;
++    markedMs.current = Math.max(0, Date.now() - shownAt.current);
++    startSave(r);
+   };
+   // The same showing again from waiting; it is not a showing of the queue, so nothing else changes.
+   const replay = () => {
+diff --git a/src/storage/attemptRepository.test.ts b/src/storage/attemptRepository.test.ts
+index 1374e32..993c017 100644
+--- a/src/storage/attemptRepository.test.ts
++++ b/src/storage/attemptRepository.test.ts
+@@ -20,3 +20,43 @@ test('an unknown result is refused', async () => {
+   await expect(repo.add('phrase-1', 'maybe' as AttemptResult)).rejects.toThrow();
+   expect(await repo.list()).toEqual([]);
+ });
++
++describe('the time of a card (R-31)', () => {
++  test('the time of a card is saved and read back, rounded to a whole millisecond', async () => {
++    const db = await createTestDatabase();
++    const repo = attemptRepository(db);
++    const saved = await repo.add('phrase-1', 'ng', 7480.4);
++    expect(saved.durationMs).toBe(7480);
++    const [read] = await repo.list();
++    expect(read).toEqual(saved);
++    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 7480 }]);
++  });
++
++  test('the whole time is kept; the 60 seconds cut is made when it is summed', async () => {
++    const repo = attemptRepository(await createTestDatabase());
++    await repo.add('phrase-1', 'ok', 95_000);
++    expect((await repo.list())[0].durationMs).toBe(95_000);
++  });
++
++  test('an attempt without time is saved as NULL and read without durationMs', async () => {
++    const db = await createTestDatabase();
++    const repo = attemptRepository(db);
++    const saved = await repo.add('phrase-1', 'ok');
++    expect(saved).not.toHaveProperty('durationMs');
++    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: null }]);
++    const [read] = await repo.list();
++    expect(read).not.toHaveProperty('durationMs');
++    expect(read).toEqual(saved);
++  });
++
++  test('a time that is not a number is not saved, and a negative time is saved as 0', async () => {
++    const db = await createTestDatabase();
++    const repo = attemptRepository(db);
++    await repo.add('phrase-1', 'ok', Number.NaN);
++    await repo.add('phrase-2', 'ok', -3);
++    expect(await db.getAllAsync('SELECT phraseId, durationMs FROM attempts ORDER BY phraseId', [])).toEqual([
++      { phraseId: 'phrase-1', durationMs: null },
++      { phraseId: 'phrase-2', durationMs: 0 },
++    ]);
++  });
++});
+diff --git a/src/storage/attemptRepository.ts b/src/storage/attemptRepository.ts
+index 2054f85..5bcf344 100644
+--- a/src/storage/attemptRepository.ts
++++ b/src/storage/attemptRepository.ts
+@@ -2,21 +2,29 @@ import type { Database } from './database';
+ import type { Attempt, AttemptResult } from './types';
+ import { uuid } from './uuid';
+ 
++type Row = Omit<Attempt, 'durationMs'> & { durationMs: number | null };
++
+ export function attemptRepository(db: Database) {
+   return {
+-    async add(phraseId: string, result: AttemptResult): Promise<Attempt> {
++    // `durationMs` is the time the card was shown before the mark (R-31); left out, the attempt has no time.
++    async add(phraseId: string, result: AttemptResult, durationMs?: number): Promise<Attempt> {
+       if (result !== 'ok' && result !== 'ng') throw new Error(`unknown result: ${String(result)}`);
++      const time = durationMs !== undefined && Number.isFinite(durationMs) ? Math.max(0, Math.round(durationMs)) : null;
+       const attempt: Attempt = { id: uuid(), phraseId, result, at: new Date().toISOString() };
+-      await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [
++      if (time !== null) attempt.durationMs = time;
++      await db.runAsync('INSERT INTO attempts (id, phraseId, result, at, durationMs) VALUES (?, ?, ?, ?, ?)', [
+         attempt.id,
+         attempt.phraseId,
+         attempt.result,
+         attempt.at,
++        time,
+       ]);
+       return attempt;
+     },
+-    list(): Promise<Attempt[]> {
+-      return db.getAllAsync<Attempt>('SELECT id, phraseId, result, at FROM attempts ORDER BY at, rowid', []);
++    async list(): Promise<Attempt[]> {
++      const rows = await db.getAllAsync<Row>('SELECT id, phraseId, result, at, durationMs FROM attempts ORDER BY at, rowid', []);
++      // An attempt without time has no durationMs at all, so it reads as an attempt read before version 11 did.
++      return rows.map(({ durationMs, ...rest }) => (durationMs === null ? rest : { ...rest, durationMs }));
+     },
+   };
+ }
+diff --git a/src/storage/database.test.ts b/src/storage/database.test.ts
+index a6e1084..42d28a3 100644
+--- a/src/storage/database.test.ts
++++ b/src/storage/database.test.ts
+@@ -75,8 +75,8 @@ describe('database', () => {
+   it('a new database gets the default set', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(SCHEMA_VERSION).toBe(10);
+-    expect(await version(db)).toBe(10);
++    expect(SCHEMA_VERSION).toBe(11);
++    expect(await version(db)).toBe(11);
+     const all = await rows(db);
+     expect(all).toHaveLength(175);
+     const listed = await phraseRepository(db).list();
+@@ -94,7 +94,7 @@ describe('database', () => {
+   it('a new database gets the chunk set and the default set', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
+       'SELECT id, chunkId, setId FROM phrases',
+       [],
+@@ -127,7 +127,7 @@ describe('database', () => {
+     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
+       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+       [],
+@@ -147,7 +147,7 @@ describe('database', () => {
+ 
+     const v1 = await version1Database(true);
+     await prepareDatabase(v1);
+-    expect(await version(v1)).toBe(10);
++    expect(await version(v1)).toBe(11);
+     const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
+       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+       [],
+@@ -163,7 +163,7 @@ describe('database', () => {
+ 
+     const empty = await version1Database(false);
+     await prepareDatabase(empty);
+-    expect(await version(empty)).toBe(10);
++    expect(await version(empty)).toBe(11);
+     const emptyRows = await rows(empty);
+     expect(emptyRows).toHaveLength(145);
+     expect(emptyRows.slice(0, 64).every((r) => r.setId === 'chunks-1')).toBe(true);
+@@ -172,7 +172,7 @@ describe('database', () => {
+   it('version 4 adds settings', async () => {
+     const db = emptyDatabase();
+     await migrate(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
+       [],
+@@ -197,7 +197,7 @@ describe('database', () => {
+     ]);
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     // The eight more sets of version 9 come in too; the rows with no set, default or chunks-1 are the learner's.
+     const own = (await rows(db)).filter((r) => r.setId === null || r.setId === 'default' || r.setId === 'chunks-1');
+     expect(own.map((r) => r.id)).toEqual(['p1']);
+@@ -219,7 +219,7 @@ describe('database', () => {
+   it('version 5 adds set tags', async () => {
+     const db = emptyDatabase();
+     await migrate(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_tags') ORDER BY cid",
+       [],
+@@ -249,7 +249,7 @@ describe('database', () => {
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO settings VALUES (?, ?)', ['answerDelayMs', '3000']);
+     await migrate(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
+     expect(await attemptRepository(db).list()).toEqual([
+       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+@@ -311,7 +311,7 @@ describe('database', () => {
+     const v2 = emptyDatabase();
+     await v2.execAsync(V2_SCHEMA);
+     expect(await migrate(v2)).toEqual({ created: false });
+-    expect(await version(v2)).toBe(10);
++    expect(await version(v2)).toBe(11);
+     expect(await migrate(v2)).toEqual({ created: false });
+ 
+     const db = emptyDatabase();
+@@ -489,7 +489,7 @@ describe('database', () => {
+     const before = await fullRows(db);
+     expect(before).toHaveLength(41);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const after = await fullRows(db);
+     expect(after).toHaveLength(146);
+     expect(after.slice(0, 41)).toEqual(before);
+@@ -526,7 +526,7 @@ describe('database', () => {
+   it('version 5 to 6 with the set out adds nothing', async () => {
+     const db = await oldDatabase(5, false);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const ownIds = async () =>
+       (await rows(db)).filter((r) => r.setId === null || r.setId === 'chunks-1').map((r) => r.id);
+     expect(await ownIds()).toEqual(['p1']);
+@@ -564,7 +564,7 @@ describe('database', () => {
+     expect(first).toHaveLength(146);
+     await prepareDatabase(db);
+     expect(await fullRows(db)).toEqual(first);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+   });
+ 
+   it('the patterns added in version 6', () => {
+@@ -589,7 +589,7 @@ describe('database', () => {
+   it('version 7 adds set_off', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_off') ORDER BY cid",
+       [],
+@@ -621,12 +621,12 @@ describe('database', () => {
+       '2026-01-01T00:00:00.000Z',
+     ]);
+     await addChunkSet(db, CHUNK_SET);
+-    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
++    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await expect(db.getAllAsync('SELECT * FROM set_off', [])).rejects.toThrow();
+     const before = await fullRows(db);
+     expect(before).toHaveLength(1 + CHUNK_SET.chunks.flatMap((c) => c.phrases).length);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     // The rows before stay first; the 81 phrases of the nine more sets come after them.
+     const after = await fullRows(db);
+     expect(after).toHaveLength(before.length + 81);
+@@ -645,7 +645,7 @@ describe('database', () => {
+   it('version 8 adds phrase_sets', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('phrase_sets') ORDER BY cid",
+       [],
+@@ -672,12 +672,12 @@ describe('database', () => {
+       '2026-01-01T00:00:00.000Z',
+     ]);
+     await addChunkSet(db, CHUNK_SET);
+-    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
++    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+     await expect(db.getAllAsync('SELECT * FROM phrase_sets', [])).rejects.toThrow();
+     const before = await fullRows(db);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     // The rows before stay first; the 81 phrases of the nine more sets come after them.
+     const after = await fullRows(db);
+     expect(after).toHaveLength(before.length + 81);
+@@ -734,7 +734,7 @@ describe('the sets of spec 094', () => {
+   it('a new database gets the eight sets, off, with their tags', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     await expectMoreSetsIn(db);
+     expect(await offRows(db)).toEqual(APP_IDS);
+     expect(await tagsOf(db, 'default')).toEqual(['ビジネス', '会議']);
+@@ -763,14 +763,14 @@ describe('the sets of spec 094', () => {
+     ]);
+     await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', ['s1', 'マイセット', '2026-01-01T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', ['s1', '旅行', 0]);
+-    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
++    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     const before = await fullRows(db);
+     const tagsBefore = await tagRows(db);
+     expect(await version(db)).toBe(8);
+ 
+     await prepareDatabase(db);
+     // The same step goes on to version 10, which adds 体調が悪いとき after the eight.
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const after = await fullRows(db);
+     expect(after).toHaveLength(before.length + 71 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+@@ -826,7 +826,7 @@ describe('the sets of spec 094', () => {
+   it('a new database that skips the default set gets none of them', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db, { skipDefaultSet: true });
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     expect(await rows(db)).toEqual([]);
+     expect(await offRows(db)).toEqual([]);
+     expect((await tagRows(db)).filter((t) => MORE_IDS.includes(t.setId))).toEqual([]);
+@@ -862,7 +862,7 @@ describe('the sets of spec 096', () => {
+   it('a new database gets 体調が悪いとき, off, with its tag', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     await expectHealthSetIn(db);
+     expect(await offRows(db)).toEqual([...MORE_IDS, 'feeling-unwell']);
+     expect(await rows(db)).toHaveLength(175);
+@@ -883,7 +883,7 @@ describe('the sets of spec 096', () => {
+     ]);
+     await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', ['s1', 'マイセット', '2026-01-01T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', ['s1', '旅行', 0]);
+-    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
++    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     expect(await version(db)).toBe(9);
+     const before = await fullRows(db);
+     const tagsBefore = await tagRows(db);
+@@ -892,7 +892,7 @@ describe('the sets of spec 096', () => {
+     expect(before).toHaveLength(165 + 1);
+ 
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     const after = await fullRows(db);
+     expect(after).toHaveLength(before.length + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+@@ -947,9 +947,61 @@ describe('the sets of spec 096', () => {
+   it('a new database that skips the default set does not get it', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db, { skipDefaultSet: true });
+-    expect(await version(db)).toBe(10);
++    expect(await version(db)).toBe(11);
+     expect(await rows(db)).toEqual([]);
+     expect(await offRows(db)).toEqual([]);
+     expect((await tagRows(db)).filter((t) => t.setId === 'feeling-unwell')).toEqual([]);
+   });
+ });
++
++describe('the time of a card (R-31)', () => {
++  const { versionTenDatabase } = require('./testDatabase') as typeof import('./testDatabase');
++  const columnsOf = async (db: Database) =>
++    (await db.getAllAsync<{ name: string; type: string; notnull: number }>('PRAGMA table_info(attempts)', [])).map((c) => ({
++      name: c.name,
++      type: c.type,
++      notnull: c.notnull,
++    }));
++
++  it('a new database has the column durationMs on attempts, which may be NULL', async () => {
++    const db = emptyDatabase();
++    await prepareDatabase(db);
++    expect(await version(db)).toBe(11);
++    expect(await columnsOf(db)).toEqual([
++      { name: 'id', type: 'TEXT', notnull: 1 },
++      { name: 'phraseId', type: 'TEXT', notnull: 1 },
++      { name: 'result', type: 'TEXT', notnull: 1 },
++      { name: 'at', type: 'TEXT', notnull: 1 },
++      { name: 'durationMs', type: 'INTEGER', notnull: 0 },
++    ]);
++  });
++
++  it('version 10 to 11 adds durationMs, and every attempt saved before keeps its row with no time', async () => {
++    const db = await versionTenDatabase();
++    expect(await version(db)).toBe(10);
++    expect((await columnsOf(db)).map((c) => c.name)).toEqual(['id', 'phraseId', 'result', 'at']);
++    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
++    await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a2', 'p1', 'ng', '2026-01-04T00:00:00.000Z']);
++    const phrasesBefore = await rows(db);
++    await prepareDatabase(db);
++    expect(await version(db)).toBe(11);
++    expect(await db.getAllAsync('SELECT id, phraseId, result, at, durationMs FROM attempts ORDER BY id', [])).toEqual([
++      { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z', durationMs: null },
++      { id: 'a2', phraseId: 'p1', result: 'ng', at: '2026-01-04T00:00:00.000Z', durationMs: null },
++    ]);
++    // Version 11 adds no phrase.
++    expect(await rows(db)).toEqual(phrasesBefore);
++    const listed = await attemptRepository(db).list();
++    expect(listed.map((a) => a.durationMs)).toEqual([undefined, undefined]);
++  });
++
++  it('version 11 can run again on a database that already has the column', async () => {
++    const db = emptyDatabase();
++    await migrate(db);
++    await attemptRepository(db).add('p1', 'ok', 1234);
++    await db.execAsync('PRAGMA user_version = 10');
++    await migrate(db);
++    expect(await version(db)).toBe(11);
++    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 1234 }]);
++  });
++});
+diff --git a/src/storage/database.ts b/src/storage/database.ts
+index 546b5b3..d17bf0d 100644
+--- a/src/storage/database.ts
++++ b/src/storage/database.ts
+@@ -2,12 +2,12 @@
+ // so the SQL below is the SQL that ships.
+ export interface Database {
+   execAsync(sql: string): Promise<void>;
+-  runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
++  runAsync(sql: string, params: (string | number | null)[]): Promise<unknown>;
+   getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
+ }
+ 
+ export const DATABASE_NAME = 'kotonoha.db';
+-export const SCHEMA_VERSION = 10;
++export const SCHEMA_VERSION = 11;
+ 
+ const SCHEMA_V1 = `
+ CREATE TABLE phrases (
+@@ -81,6 +81,13 @@ const SCHEMA_V10 = `
+ PRAGMA user_version = 10;
+ `;
+ 
++// Version 11: how long each card was shown before its mark, in milliseconds (R-31). Attempts saved before hold NULL: no time.
++// SQLite has no ADD COLUMN IF NOT EXISTS: the column is added only when it is not there, so the step can run again.
++const SCHEMA_V11 = (addColumn: boolean) => `
++${addColumn ? 'ALTER TABLE attempts ADD COLUMN durationMs INTEGER;' : ''}
++PRAGMA user_version = 11;
++`;
++
+ // `created` is true only when the database was empty (version 0) before the call.
+ export async function migrate(db: Database): Promise<{ created: boolean }> {
+   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
+@@ -115,5 +122,9 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
+   if (current < 10) {
+     await db.execAsync(SCHEMA_V10);
+   }
++  if (current < 11) {
++    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(attempts)', []);
++    await db.execAsync(SCHEMA_V11(!columns.some((c) => c.name === 'durationMs')));
++  }
+   return { created: current < 1 };
+ }
+diff --git a/src/storage/testDatabase.ts b/src/storage/testDatabase.ts
+index 247c6eb..40108e2 100644
+--- a/src/storage/testDatabase.ts
++++ b/src/storage/testDatabase.ts
+@@ -20,18 +20,28 @@ export function wrapDatabase(raw: DatabaseSync): Database {
+   };
+ }
+ 
+-// A device left at version 9: the shipped steps run, with the last one held back, then the
+-// calls prepareDatabase made at version 9. It has no phrase, tag or OFF row of 体調が悪いとき.
+-export async function versionNineDatabase(): Promise<Database> {
++// The shipped steps up to version `last`; the later ones are held back.
++async function migratedTo(last: number): Promise<Database> {
+   const db = wrapDatabase(new DatabaseSync(':memory:'));
+   const heldBack: Database = {
+     ...db,
+     async execAsync(sql) {
+-      if (sql.includes('user_version = 10')) return;
++      const to = /user_version = (\d+)/.exec(sql);
++      if (to && Number(to[1]) > last) return;
+       await db.execAsync(sql);
+     },
+   };
+   await migrate(heldBack);
++  return db;
++}
++
++// A device left at version 10 (the schema only), before the time of a card was recorded (R-31).
++export const versionTenDatabase = () => migratedTo(10);
++
++// A device left at version 9: the shipped steps run, with the later ones held back, then the
++// calls prepareDatabase made at version 9. It has no phrase, tag or OFF row of 体調が悪いとき.
++export async function versionNineDatabase(): Promise<Database> {
++  const db = await migratedTo(9);
+   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
+   if (rows[0]?.user_version !== 9) throw new Error(`expected version 9, got ${rows[0]?.user_version}`);
+   await addChunkSet(db, CHUNK_SET);
+diff --git a/src/storage/types.ts b/src/storage/types.ts
+index dc416bf..2b38b6c 100644
+--- a/src/storage/types.ts
++++ b/src/storage/types.ts
+@@ -14,4 +14,6 @@ export type Attempt = {
+   phraseId: string;
+   result: AttemptResult;
+   at: string;
++  // Milliseconds from the card being shown to the mark (R-31). Absent on attempts saved before it was recorded.
++  durationMs?: number;
+ };
+diff --git a/src/studyTime.test.ts b/src/studyTime.test.ts
+new file mode 100644
+index 0000000..eebbb7c
+--- /dev/null
++++ b/src/studyTime.test.ts
+@@ -0,0 +1,102 @@
++import {
++  CARD_CAP_MS,
++  cardMs,
++  lastSevenDays,
++  minutesText,
++  studyOf,
++  studyOfDay,
++  studyOfMonth,
++  studyOfYear,
++  studyTimeText,
++  timedSince,
++} from './studyTime';
++import { monthIndex } from './calendarMonth';
++
++// A local time of 2026; months from 1.
++const at = (month: number, day: number, hour = 12, minute = 0) => new Date(2026, month - 1, day, hour, minute).toISOString();
++const tried = (phraseId: string, when: string, durationMs?: number) =>
++  durationMs === undefined ? { phraseId, at: when } : { phraseId, at: when, durationMs };
++const all = () => true;
++
++describe('study time (R-31)', () => {
++  test('a card counts for at most 60 seconds', () => {
++    expect(CARD_CAP_MS).toBe(60_000);
++    expect(cardMs(12_345)).toBe(12_345);
++    expect(cardMs(60_000)).toBe(60_000);
++    expect(cardMs(60_001)).toBe(60_000);
++    expect(cardMs(3_600_000)).toBe(60_000);
++    expect(cardMs(-5)).toBe(0);
++    // Summed card by card: each card is cut before the sum, not the sum.
++    const s = studyOf([tried('a', at(7, 1), 30_000), tried('b', at(7, 1), 90_000), tried('a', at(7, 1), 45_000)], all);
++    expect(s.ms).toBe(30_000 + 60_000 + 45_000);
++  });
++
++  test('a try without time (NULL, saved before R-31) adds no time and is counted as untimed', () => {
++    const s = studyOf([tried('a', at(7, 1)), tried('b', at(7, 1), 20_000), { phraseId: 'c', at: at(7, 1), durationMs: null as never }], all);
++    expect(s).toEqual({ ms: 20_000, phrases: 3, tries: 3, untimed: 2 });
++  });
++
++  test('each phrase is counted once, whatever its tries and results', () => {
++    const s = studyOf([tried('a', at(7, 1), 1000), tried('a', at(7, 1), 1000), tried('b', at(7, 1), 1000), tried('a', at(6, 30))], all);
++    expect(s.phrases).toBe(2);
++    expect(s.tries).toBe(4);
++  });
++
++  test('the last 7 days are today and the six local days before it', () => {
++    const now = new Date(2026, 6, 7, 9);
++    const attempts = [
++      // 30 June 23:59: the seventh day before today, outside.
++      tried('old', at(6, 30, 23, 59), 10_000),
++      // 1 July 0:00: the sixth day before today, inside.
++      tried('first', at(7, 1, 0, 0), 20_000),
++      tried('today', at(7, 7, 8, 59), 30_000),
++      // Later today than now still counts as today.
++      tried('later', at(7, 7, 23, 0), 40_000),
++      // Tomorrow is not in the last 7 days.
++      tried('tomorrow', at(7, 8, 0, 0), 50_000),
++    ];
++    expect(lastSevenDays(attempts, now)).toEqual({ ms: 90_000, phrases: 3, tries: 3, untimed: 0 });
++    // A day on: 1 July drops out.
++    expect(lastSevenDays(attempts, new Date(2026, 6, 8, 0, 0)).phrases).toBe(3);
++    expect(lastSevenDays(attempts, new Date(2026, 6, 8, 0, 0)).ms).toBe(30_000 + 40_000 + 50_000);
++  });
++
++  test('the calendar sums by day, month and year', () => {
++    const attempts = [
++      tried('a', at(6, 30), 61_000),
++      tried('a', at(7, 1, 9), 30_000),
++      tried('b', at(7, 1, 10), 15_000),
++      tried('c', at(7, 20), 5_000),
++      { phraseId: 'd', at: new Date(2025, 11, 31, 12).toISOString(), durationMs: 10_000 },
++    ];
++    expect(studyOfDay(attempts, '2026-07-01')).toEqual({ ms: 45_000, phrases: 2, tries: 2, untimed: 0 });
++    expect(studyOfDay(attempts, '2026-07-02')).toEqual({ ms: 0, phrases: 0, tries: 0, untimed: 0 });
++    expect(studyOfMonth(attempts, monthIndex(new Date(2026, 6, 1)))).toEqual({ ms: 50_000, phrases: 3, tries: 3, untimed: 0 });
++    expect(studyOfMonth(attempts, monthIndex(new Date(2026, 5, 1)))).toEqual({ ms: 60_000, phrases: 1, tries: 1, untimed: 0 });
++    expect(studyOfYear(attempts, 2026)).toEqual({ ms: 110_000, phrases: 3, tries: 4, untimed: 0 });
++    expect(studyOfYear(attempts, 2025)).toEqual({ ms: 10_000, phrases: 1, tries: 1, untimed: 0 });
++  });
++
++  test('the time is shown in whole minutes, rounded down, with hours from 60 minutes', () => {
++    expect(minutesText(0)).toBe('0分');
++    expect(minutesText(1)).toBe('1分未満');
++    expect(minutesText(59_999)).toBe('1分未満');
++    expect(minutesText(60_000)).toBe('1分');
++    expect(minutesText(119_999)).toBe('1分');
++    expect(minutesText(59 * 60_000)).toBe('59分');
++    expect(minutesText(60 * 60_000)).toBe('1時間');
++    expect(minutesText(125 * 60_000)).toBe('2時間5分');
++  });
++
++  test('a period whose every try has no time shows 記録なし, not 0分; a period with no try shows 0分', () => {
++    expect(studyTimeText({ ms: 0, phrases: 2, tries: 3, untimed: 3 })).toBe('記録なし');
++    expect(studyTimeText({ ms: 0, phrases: 0, tries: 0, untimed: 0 })).toBe('0分');
++    expect(studyTimeText({ ms: 120_000, phrases: 2, tries: 3, untimed: 1 })).toBe('2分');
++  });
++
++  test('the time is counted from the day of the first try with a time', () => {
++    expect(timedSince([])).toBeNull();
++    expect(timedSince([tried('a', at(6, 1))])).toBeNull();
++    expect(timedSince([tried('a', at(6, 1)), tried('b', at(7, 3), 1000), tried('c', at(7, 2, 23), 0)])).toBe('2026-07-02');
++  });
++});
+diff --git a/src/studyTime.ts b/src/studyTime.ts
+new file mode 100644
+index 0000000..e69069f
+--- /dev/null
++++ b/src/studyTime.ts
+@@ -0,0 +1,65 @@
++import { dateKey, dayNumber } from './dashboard';
++import { monthIndex } from './calendarMonth';
++
++type Tried = { phraseId: string; at: string; durationMs?: number };
++
++// R-31: a card counts for at most one minute, so a card left open does not count as study.
++export const CARD_CAP_MS = 60_000;
++
++// What was studied in a period. `untimed` counts the tries saved before the time of a card was recorded.
++export type Study = { ms: number; phrases: number; tries: number; untimed: number };
++
++export const cardMs = (durationMs: number) => Math.min(Math.max(durationMs, 0), CARD_CAP_MS);
++
++// The study of the tries for which `within` holds: the time summed card by card, and the phrases practised, each once.
++export function studyOf(attempts: Tried[], within: (at: Date) => boolean): Study {
++  let ms = 0;
++  let tries = 0;
++  let untimed = 0;
++  const ids = new Set<string>();
++  for (const a of attempts) {
++    if (!within(new Date(a.at))) continue;
++    tries++;
++    ids.add(a.phraseId);
++    if (a.durationMs === undefined || a.durationMs === null) untimed++;
++    else ms += cardMs(a.durationMs);
++  }
++  return { ms, phrases: ids.size, tries, untimed };
++}
++
++// Home (R-31): the last 7 days are today and the six local calendar days before it.
++export function lastSevenDays(attempts: Tried[], now: Date): Study {
++  const today = dayNumber(now);
++  return studyOf(attempts, (d) => {
++    const n = dayNumber(d);
++    return n > today - 7 && n <= today;
++  });
++}
++
++export const studyOfDay = (attempts: Tried[], date: string) => studyOf(attempts, (d) => dateKey(d) === date);
++export const studyOfMonth = (attempts: Tried[], index: number) => studyOf(attempts, (d) => monthIndex(d) === index);
++export const studyOfYear = (attempts: Tried[], year: number) => studyOf(attempts, (d) => d.getFullYear() === year);
++
++// The day of the first try with a time: the day the time of a card began to be recorded, as far as the tries show.
++export function timedSince(attempts: Tried[]): string | null {
++  let first: number | null = null;
++  for (const a of attempts) {
++    if (a.durationMs === undefined || a.durationMs === null) continue;
++    const t = new Date(a.at).getTime();
++    if (first === null || t < first) first = t;
++  }
++  return first === null ? null : dateKey(new Date(first));
++}
++
++// The study time as shown: whole minutes, rounded down, with hours from 60 minutes; under a minute is 1分未満.
++export function minutesText(ms: number): string {
++  if (ms <= 0) return '0分';
++  if (ms < 60_000) return '1分未満';
++  const minutes = Math.floor(ms / 60_000);
++  if (minutes < 60) return `${minutes}分`;
++  const rest = minutes % 60;
++  return rest === 0 ? `${Math.floor(minutes / 60)}時間` : `${Math.floor(minutes / 60)}時間${rest}分`;
++}
++
++// The time of a period as shown: a period whose every try has no time shows that, not 0分.
++export const studyTimeText = (s: Study) => (s.tries > 0 && s.untimed === s.tries ? '記録なし' : minutesText(s.ms));
