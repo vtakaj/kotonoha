@@ -1,0 +1,27 @@
+{
+  "spec": "112",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T03:25:30.280Z",
+  "duration_ms": 19549,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/112-calendar-no-said",
+  "head": "5865bfa0c791688de988833a44789762323635fe",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/calendarMonth.test.ts",
+    "src/calendarMonth.ts",
+    "src/dashboard.test.ts",
+    "src/dashboard.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
