@@ -1,7 +1,7 @@
 ---
 id: 115
 title: Tests only: the message of a failed share stays until 4 seconds, not only goes
-status: approved             # draft / approved / done (only a human can set approved)
+status: done                 # draft / approved / done (only a human can set approved)
 work_item: work-items/115-share-message-timing.md
 irreversible: []
 issues: [471]

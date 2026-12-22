@@ -8298,8 +8298,13 @@ describe('a phrase from the share menu (R-34, #390)', () => {
     // Home stays, with nothing saved; the message goes after the same few seconds (#461).
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(mockAddedIds).toHaveLength(0);
+    // Still there just before 4 seconds, gone at 4 seconds (#471).
     await act(async () => {
-      jest.advanceTimersByTime(4000);
+      jest.advanceTimersByTime(3999);
+    });
+    expect(screen.getByTestId('share-message')).toHaveTextContent('追加できませんでした');
+    await act(async () => {
+      jest.advanceTimersByTime(1);
     });
     expect(screen.queryByTestId('share-message')).toBeNull();
   });

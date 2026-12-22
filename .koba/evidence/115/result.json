@@ -1,0 +1,22 @@
+{
+  "spec": "115",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-22T08:49:06.239Z",
+  "duration_ms": 18322,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/115-share-message-timing",
+  "head": "413acdd1d8d3ac953c1b29fa842b7c9d85451c9e",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
