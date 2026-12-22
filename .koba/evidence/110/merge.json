@@ -1,0 +1,40 @@
+{
+  "spec": "110",
+  "branch": "koba/110-share-phrase",
+  "at": "2026-12-22T03:07:17.004Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      },
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "before a release",
+    "the owner makes in the Apple Developer portal the App ID com.vtakaj.kotonoha.share-extension and the App Group group.com.vtakaj.kotonoha",
+    "and turns App Groups on for both App IDs; then",
+    "on a phone with a new build from TestFlight",
+    "shares a sentence from Safari to Hitokotome",
+    "sees 意味を足す open with that sentence as the English",
+    "adds the meaning and practises it"
+  ],
+  "via": "pull request"
+}
