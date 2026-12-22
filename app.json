@@ -15,6 +15,12 @@
           "imageWidth": 160
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
       "./plugins/with-release-signing"
     ],
     "ios": {

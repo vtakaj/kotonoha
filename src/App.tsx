@@ -1,14 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Challenge, { type ChallengeItem } from './Challenge';
 import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
+import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
+import { planNotices } from './noticePlan';
 import { readPairs, type Pair } from './pastePairs';
+import { CHUNK_SET } from './phraseSets/chunkSet';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
@@ -16,7 +19,7 @@ import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
-import { DEFAULT_DELAY_MS, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { stopSpeaking } from './speech';
 import { fonts, palette, TAPPABLE } from './theme';
 import { type } from './textStyles';
@@ -148,6 +151,65 @@ export default function App() {
     } catch {
       setFirstWordsOnly(storedFirstWords.current);
       setFirstWordsSaveFailed(true);
+    }
+  };
+
+  // The daily notification (R-35): off until it is turned on; the permission is asked when it is turned on.
+  const [noticeOn, setNoticeOn] = useState(false);
+  const [noticeMinutes, setNoticeMinutes] = useState(DEFAULT_NOTICE_MINUTES);
+  const [noticeRead, setNoticeRead] = useState(false);
+  const [noticeDenied, setNoticeDenied] = useState(false);
+  const [noticeSaveFailed, setNoticeSaveFailed] = useState(false);
+  const storedNotice = useRef({ on: false, minutes: DEFAULT_NOTICE_MINUTES });
+  const noticeChosen = useRef(false);
+
+  useEffect(() => {
+    getGateway()
+      .then((g) => Promise.all([g.settings.dailyNotice(), g.settings.noticeMinutes()]))
+      .then(([on, minutes]) => {
+        // A choice made before the read finished is newer than what was read.
+        if (noticeChosen.current) return;
+        storedNotice.current = { on, minutes };
+        setNoticeOn(on);
+        setNoticeMinutes(minutes);
+      })
+      .catch(() => {})
+      .finally(() => setNoticeRead(true));
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const switchNotice = async (on: boolean) => {
+    noticeChosen.current = true;
+    setNoticeDenied(false);
+    // Asked before the switch moves: when the answer is no, it stays off.
+    if (on && !(await askNoticePermission().catch(() => false))) {
+      setNoticeDenied(true);
+      return;
+    }
+    setNoticeOn(on);
+    try {
+      const g = await getGateway();
+      await g.settings.setDailyNotice(on);
+      storedNotice.current = { ...storedNotice.current, on };
+      setNoticeSaveFailed(false);
+    } catch {
+      setNoticeOn(storedNotice.current.on);
+      setNoticeSaveFailed(true);
+    }
+  };
+
+  const chooseNoticeTime = async (minutes: number) => {
+    noticeChosen.current = true;
+    setNoticeMinutes(minutes);
+    try {
+      const g = await getGateway();
+      await g.settings.setNoticeMinutes(minutes);
+      storedNotice.current = { ...storedNotice.current, minutes };
+      setNoticeSaveFailed(false);
+    } catch {
+      setNoticeMinutes(storedNotice.current.minutes);
+      setNoticeSaveFailed(true);
     }
   };
 
@@ -327,6 +389,23 @@ export default function App() {
     setPractising(true);
   };
 
+  // The schedule of the daily notification is replaced whenever its plan changes: on start, after practice, at
+  // midnight, when a set is switched, and when the setting changes. Turned off, the plan is empty and clears it.
+  const noticePlan = useMemo(
+    () =>
+      noticeOn && loaded
+        ? planNotices({ entries: chunkEntries.filter((e) => !offIds.has(e.phrase.id)), attempts, now, minutes: noticeMinutes })
+        : [],
+    [noticeOn, loaded, chunkEntries, offIds, attempts, now, noticeMinutes],
+  );
+  const noticeKey = JSON.stringify(noticePlan);
+  useEffect(() => {
+    if (!noticeRead || !loaded) return;
+    void scheduleNotices(noticePlan);
+    // The plan is compared by its text, so an equal plan made again schedules nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noticeKey, noticeRead, loaded]);
+
   const challengeItems = selectChallenge(onChunkEntries, attempts);
   const startChallenge = () => setChallenge(challengeItems);
   // The order is random, so the card only asks whether there is a question (any fixed order gives the same answer).
@@ -358,6 +437,32 @@ export default function App() {
     setContentsId(null);
     setContentIds([]);
   };
+
+  // A tapped notification starts practice of its chunk, as the ▶ of 今日のひとこと目 does. Where something is being
+  // written or practised, the app only opens.
+  const noticeResponse = useLastNoticeResponse();
+  const busy = editing !== null || pasting || registering || sheet !== null || practising || challenge !== null || continuing !== null || saying !== null;
+  const startNoticePractice = (chunkId: string) => {
+    const chunk = CHUNK_SET.chunks.find((c) => c.id === chunkId);
+    const own = onChunkEntries.filter((e) => e.chunkId === chunkId).map((e) => e.phrase);
+    if (busy || !chunk || own.length === 0) return;
+    setSettingsOpen(false);
+    closeContents();
+    setSetsOpen(false);
+    setTab('home');
+    setPatterns([{ chunkId, pattern: chunk.pattern, gloss: chunk.gloss, phrases: own }]);
+    setPractising(true);
+  };
+  useEffect(() => {
+    const chunkId = chunkIdOf(noticeResponse);
+    if (!chunkId || !loaded) return;
+    clearLastNoticeResponse();
+    // The tap comes from outside React, through the response the hook gives.
+    // eslint-disable-next-line react/set-state-in-effect
+    startNoticePractice(chunkId);
+    // Only a new response, or the end of the first read when the tap opened the app, starts it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noticeResponse, loaded]);
 
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
   const saidCount = (phraseId: string) => resultsOf(phraseId).filter((a) => a.result === 'ok').length;
@@ -861,6 +966,12 @@ export default function App() {
           firstWordsOnly={firstWordsOnly}
           firstWordsSaveFailed={firstWordsSaveFailed}
           onChooseFirstWords={(on) => void chooseFirstWords(on)}
+          noticeOn={noticeOn}
+          noticeMinutes={noticeMinutes}
+          noticeDenied={noticeDenied}
+          noticeSaveFailed={noticeSaveFailed}
+          onSwitchNotice={(on) => void switchNotice(on)}
+          onNoticeTime={(minutes) => void chooseNoticeTime(minutes)}
           onBack={() => setSettingsOpen(false)}
         />
         <StatusBar style="dark" />

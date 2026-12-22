@@ -89,3 +89,41 @@ test('a delay outside the four is refused and nothing is written', async () => {
   await expect(repo.setAnswerDelayMs(Number.NaN)).rejects.toThrow();
   expect(await stored(db)).toEqual([{ key: 'answerDelayMs', value: '3000' }]);
 });
+
+test('the daily notification is off with no row and for any value but 1, and is stored as 1 or 0', async () => {
+  const db = await createTestDatabase();
+  const repo = settingsRepository(db);
+  expect(await repo.dailyNotice()).toBe(false);
+  for (const value of ['0', '', 'true', 'on']) {
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', value]);
+    expect(await repo.dailyNotice()).toBe(false);
+  }
+  await repo.setDailyNotice(true);
+  expect(await repo.dailyNotice()).toBe(true);
+  expect(await stored(db)).toEqual([{ key: 'dailyNotice', value: '1' }]);
+  await repo.setDailyNotice(false);
+  expect(await stored(db)).toEqual([{ key: 'dailyNotice', value: '0' }]);
+});
+
+test('the notification time is 8:00 with no row and for a stored value that is not a half hour of the day', async () => {
+  const db = await createTestDatabase();
+  const repo = settingsRepository(db);
+  expect(await repo.noticeMinutes()).toBe(480);
+  for (const value of ['', 'abc', '-30', '1440', '485', '480.0', '8:00']) {
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['noticeMinutes', value]);
+    expect(await repo.noticeMinutes()).toBe(480);
+  }
+  for (const minutes of [0, 30, 450, 1410]) {
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['noticeMinutes', String(minutes)]);
+    expect(await repo.noticeMinutes()).toBe(minutes);
+  }
+});
+
+test('a saved notification time is read back; one off the half hours is refused and nothing is written', async () => {
+  const db = await createTestDatabase();
+  const repo = settingsRepository(db);
+  await repo.setNoticeMinutes(1290);
+  expect(await repo.noticeMinutes()).toBe(1290);
+  for (const bad of [-30, 1440, 485, Number.NaN, 7.5]) await expect(repo.setNoticeMinutes(bad)).rejects.toThrow();
+  expect(await stored(db)).toEqual([{ key: 'noticeMinutes', value: '1290' }]);
+});

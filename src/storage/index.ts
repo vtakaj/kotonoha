@@ -7,7 +7,7 @@ import { settingsRepository } from './settingsRepository';
 
 export type { Attempt, AttemptResult, Phrase } from './types';
 export { NameTakenError, type PhraseSetInfo } from './phraseSetRepository';
-export { DELAY_CHOICES, DEFAULT_DELAY_MS } from './settingsRepository';
+export { DEFAULT_NOTICE_MINUTES, DELAY_CHOICES, DEFAULT_DELAY_MS, NOTICE_STEP_MINUTES } from './settingsRepository';
 
 // The only entry point the screens use for saving and reading.
 export async function openGateway() {
