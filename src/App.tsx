@@ -843,7 +843,7 @@ export default function App() {
               <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
               {editEmpty ? <Text style={type.soft}>{addingMeaning ? '学習中の言語を入力してください' : '両方の欄を入力してください'}</Text> : null}
               {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
-              {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
+              {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps. */}
               <Button
                 kind="outline"
                 label="このフレーズを消す"
@@ -853,7 +853,6 @@ export default function App() {
                 }}
                 style={styles.pasteApart}
               />
-              <Button kind="outline" label="閉じる" onPress={() => setEditing(null)} style={styles.closeApart} />
             </>
           )}
         </ScrollView>
@@ -892,7 +891,6 @@ export default function App() {
             <Text style={type.soft}>登録する組がありません</Text>
           )}
           <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
-          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </View>
         <StatusBar style="dark" />
       </View>
@@ -923,7 +921,6 @@ export default function App() {
               {countLines}
             </>
           ) : null}
-          <Button kind="outline" label="閉じる" onPress={() => setPasting(false)} />
         </ScrollView>
         <StatusBar style="dark" />
       </View>
@@ -960,10 +957,8 @@ export default function App() {
           <Button kind="primary" label="登録" onPress={() => void register()} />
           {error ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
           {added ? <Text style={type.soft}>足しました</Text> : null}
-          {/* Like 閉じる below, this keeps a button off the middle of the screen, where hideKeyboard taps. */}
+          {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
           <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
-          {/* The gap keeps 閉じる off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
-          <Button kind="outline" label="閉じる" onPress={() => setRegistering(false)} style={styles.closeApart} />
         </ScrollView>
         <StatusBar style="dark" />
       </View>
@@ -1684,7 +1679,6 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
   },
   pasteInput: { height: 140, textAlignVertical: 'top' },
-  closeApart: { marginTop: 40 },
   pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },

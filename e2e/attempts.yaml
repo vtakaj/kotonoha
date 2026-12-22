@@ -19,7 +19,7 @@ appId: com.vtakaj.kotonoha
 - inputText: 'Hello-en'
 - hideKeyboard
 - tapOn: '登録'
-- tapOn: '閉じる'
+- tapOn: '戻る'
 - tapOn: '戻る'
 - tapOn: 'ホーム'
 - tapOn: '[0-9]+問.*練習する'
