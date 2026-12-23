@@ -624,6 +624,15 @@ test('the label holds only the words that are visible', async () => {
   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet you');
 });
 
+test('a screen reader cannot read the answer while it is hidden (#507)', async () => {
+  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+  const answer = () => screen.getByText('Nice to meet you');
+  expect(answer().props.accessible).toBe(false);
+  await advance(7000);
+  expect(answer().props.accessible).toBe(true);
+  expect(answer().props.accessibilityLabel).toBe('Nice');
+});
+
 test('the screen while the words appear', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   for (const ms of [7000, 700]) {
