@@ -175,6 +175,61 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
 .phone.tall .screen { overflow:visible; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
+/* カレンダー（今のApp.tsxのCalendarと同じ並び：今日・続けて、月、勉強時間、その日） */
+.ctop { min-height:44px; display:flex; align-items:center; justify-content:center; }
+.panel { background:var(--flat); border-radius:18px; padding:10px 16px; display:flex; flex-direction:column; gap:6px; }
+.pair { display:flex; gap:12px; }
+.pair > .panel { flex:1; padding:10px 14px; }
+.numrow { display:flex; align-items:baseline; gap:4px; flex-wrap:wrap; }
+.mhead { display:flex; align-items:center; }
+.mhead h3 { flex:1; text-align:center; }
+.icon-btn[disabled] { color:#8A8899; cursor:default; }
+.cal-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; }
+.wd { text-align:center; font-size:12px; color:var(--textSoft); }
+.day { font:inherit; min-height:44px; border-radius:8px; border:1.5px solid #8A8899; background:var(--card); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.day.has { border-color:var(--text); }
+.day.lv1 { background:#E4E2F7; } .day.lv2 { background:#7BD88F; } .day.lv3 { background:#1FA85A; }
+.day.today { border:3px solid var(--accent); }
+.day .dnum, .future .dnum { font-size:15px; font-weight:700; }
+.day .badge { width:28px; height:28px; border-radius:14px; background:var(--text); color:#fff; display:flex; align-items:center; justify-content:center; }
+.future { min-height:44px; display:flex; align-items:center; justify-content:center; color:var(--textSoft); }
+.future .dnum { font-weight:400; }
+.key { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; }
+.key span { display:inline-flex; align-items:center; gap:4px; }
+.swatch { width:14px; height:14px; border-radius:3px; border:1.5px solid var(--text); display:inline-block; }
+.srow { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.dphrase { display:flex; flex-direction:column; gap:2px; }
+
+/* 設定（今のSettings.tsxと同じ並び。選ぶものは色の面＋2ptの黒縁） */
+.stop { display:flex; align-items:center; }
+.stop h3 { flex:1; text-align:center; }
+.spanel { background:var(--card); border-radius:24px; padding:16px; display:flex; gap:8px; }
+.spanel.col { flex-direction:column; }
+.choice { font:inherit; flex:1; min-height:48px; border-radius:24px; border:2px solid var(--text); background:var(--card); color:var(--textSoft); font-size:16px; cursor:pointer; padding:4px 10px; }
+.choice[aria-checked="true"] { background:var(--accent); color:var(--text); font-weight:700; }
+.nrow { display:flex; align-items:center; gap:8px; }
+.nrow > .grow { flex:1; }
+.switch { min-width:44px; min-height:44px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.switch .trk { width:52px; height:30px; border-radius:15px; border:2px solid var(--text); background:#D6D6E0; display:flex; align-items:center; padding:0 2px; }
+.switch[aria-checked="true"] .trk { background:#1FA85A; justify-content:flex-end; }
+.switch .knob { width:22px; height:22px; border-radius:11px; background:var(--card); border:1.5px solid var(--text); }
+.stepper { font:inherit; font-weight:700; font-size:20px; width:48px; height:48px; border-radius:24px; border:2px solid var(--text); background:var(--card); color:var(--text); cursor:pointer; }
+.ntime { min-width:64px; text-align:center; }
+.slabel { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.tag.prop { background:var(--sticker1); color:var(--text); font-weight:700; border:1.5px solid var(--text); }
+.aboutrow { justify-content:flex-start; padding:0 20px; color:var(--text); }
+/* 文字サイズ最大：カレンダーの日の数字と曜日は升に収める（タブの文字と同じ扱い。長押しの拡大はない：確認点） */
+.phone.ax .pair { flex-direction:column; }
+.phone.ax .cal-grid { gap:3px; }
+.phone.ax .wd { font-size:20px; }
+.phone.ax .day .dnum, .phone.ax .future .dnum { font-size:20px; }
+.phone.ax .day .badge { width:34px; height:34px; border-radius:17px; }
+.phone.ax .panel { padding:10px 12px; }
+.phone.ax .spanel:not(.col) { flex-direction:column; }
+.phone.ax .choice { font-size:51px; border-radius:28px; }
+.phone.ax .nrow { flex-wrap:wrap; }
+.phone.ax .stepper { font-size:53px; width:auto; min-width:72px; height:auto; min-height:72px; border-radius:36px; }
+
 /* 流れの図 */
 .flow { background:var(--card); border-radius:20px; padding:18px; max-width:1300px; margin-bottom:28px; font-size:14px; line-height:1.6; }
 .flow .seq { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
@@ -189,7 +244,7 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
 </head>
 <body>
 <h1>ladder（改訂1）：型の階段から今日の分へ</h1>
-<p class="lead">「練習する」1回で、今日のひとこと目の型を登る階段（声に出す→文で言う×2→替えて言う×3→続きを言う→場面で言う）から、そのまま今日の分の残りへ進むモックです。左の「体験」は実際に操作できます（ロック画面の通知からも始められます）。下に「必ず見せる画面」の静止画を並べ、それぞれの下のボタンからその状態で体験を始められます。英語の文はアプリのチャンクセットと場面の質問（<span lang="en">sceneQuestions.ts</span>）の実物です。「替えて言う」の文と、その日本語はこのモックのために書いた例（提案）です。</p>
+<p class="lead">「練習する」1回で、今日のひとこと目の型を登る階段（声に出す→文で言う×2→替えて言う×3→続きを言う→場面で言う）から、そのまま今日の分の残りへ進むモックです。左の「体験」は実際に操作できます（ロック画面の通知からも始められます）。下に「必ず見せる画面」の静止画を並べ、それぞれの下のボタンからその状態で体験を始められます。下のタブの「カレンダー」と、ホームの歯車（設定）も開けます。カレンダーには体験で判定した文がそのまま記録されます。英語の文はアプリのチャンクセットと場面の質問（<span lang="en">sceneQuestions.ts</span>）の実物です。「替えて言う」の文と、その日本語はこのモックのために書いた例（提案）です。</p>
 
 <div class="top-area">
   <div class="frame">
@@ -320,6 +375,66 @@ const CARD_MS = 3000;         // 型カード（仕様035）
 const MAX_ASK = 3;            // 1文を出す回数の上限（仕様006）
 const answerDelayFor = (setting, said) => Math.min(setting, said >= 6 ? 2000 : said >= 4 ? 3000 : said >= 2 ? 5000 : Infinity);
 
+// ---- 記録（カレンダーとホームの7日間の元）。今のattemptsと同じく、判定1回＝1件 ----
+// 記録するのは日本語から言う文（文で言う・今日の分・そのくり返し）だけ。声に出す・替えて言う・続きを言う・場面で言うは記録しない。
+// 1件は文のidと時刻と時間（表示から判定まで、1枚60秒で切る：R-31、studyTime.ts）だけで、文の状態は持たない（R-30）。
+const NOW = new Date(2026, 11, 23, 8, 12);   // モックの「今」（12月23日 水曜日）
+const T0 = Date.now();
+const CARD_CAP_MS = 60000;
+const POOL = [...PATTERNS.flatMap((p) => p.say), ...DUE.flat(),
+  { id: 'again-1', ja: 'もう一度言ってもらえますか', en: 'Could you say that again?' }];
+const pad2 = (n) => String(n).padStart(2, '0');
+const dateKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const monthIndex = (d) => d.getFullYear() * 12 + d.getMonth();
+// 過去の記録（モックの例）。11月24日から12月22日。12月8日より前は時間の記録がない（R-31「この記録より前の練習には時間がない」）
+const PAST_COUNTS = [6, 0, 4, 8, 12, 0, 0, 5, 3, 10, 0, 7, 9, 0, 11, 6, 0, 4, 12, 8, 0, 3, 9, 14, 0, 6, 10, 12, 7];
+const TIMED_SINCE = new Date(2026, 11, 8);
+const PAST = [];
+PAST_COUNTS.forEach((t, di) => {
+  const d = new Date(2026, 10, 24 + di);
+  const distinct = Math.max(1, Math.ceil(t * 0.7));
+  for (let k = 0; k < t; k++) {
+    const ph = POOL[(di * 3 + (k % distinct)) % POOL.length];
+    PAST.push({ phraseId: ph.id, en: ph.en, ja: ph.ja, at: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 7, 30 + k),
+      ms: d < TIMED_SINCE ? null : 8000 + ((di * 7 + k * 13) % 9) * 1000 });
+  }
+});
+// 静止画の「今日」：「練習する」1回のあと（記録したのは文で言う2文・今日の分3文と、そのくり返し2回）
+const todayTry = (id, min, ms) => { const ph = POOL.find((x) => x.id === id); return { phraseId: id, en: ph.en, ja: ph.ja, at: new Date(2026, 11, 23, 8, min), ms }; };
+const SAMPLE_LOG = PAST.concat([
+  todayTry('about-1', 1, 9000), todayTry('about-2', 2, 14000), todayTry('depends-1', 4, 8000), todayTry('out-1', 4, 16000),
+  todayTry('wait-2', 5, 9000), todayTry('about-2', 6, 11000), todayTry('out-1', 6, 12000),
+]);
+function studyOf(log, within) {
+  let ms = 0, tries = 0, untimed = 0;
+  const ids = new Set();
+  log.forEach((a) => {
+    if (!within(a.at)) return;
+    tries++; ids.add(a.phraseId);
+    if (a.ms === null || a.ms === undefined) untimed++; else ms += Math.min(Math.max(a.ms, 0), CARD_CAP_MS);
+  });
+  return { ms, phrases: ids.size, tries, untimed };
+}
+function minutesText(ms) {
+  if (ms <= 0) return '0分';
+  if (ms < 60000) return '1分未満';
+  const m = Math.floor(ms / 60000);
+  if (m < 60) return `${m}分`;
+  return m % 60 === 0 ? `${Math.floor(m / 60)}時間` : `${Math.floor(m / 60)}時間${m % 60}分`;
+}
+const studyTimeText = (s) => (s.tries > 0 && s.untimed === s.tries ? '記録なし' : minutesText(s.ms));
+const dayOnly = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const lastSevenDays = (log) => studyOf(log, (at) => { const n = (dayOnly(NOW) - dayOnly(at)) / 86400000; return n >= 0 && n < 7; });
+function streakOf(log) {
+  const days = new Set(log.map((a) => dateKey(a.at)));
+  const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  if (!days.has(dateKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(dateKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const noticeLabel = (min) => `${Math.floor(min / 60)}:${pad2(min % 60)}`;
+
 // ---- アイコン（線のSVG） ----
 const ic = {
   door: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H5v16h9"/><path d="M10 12h10"/><path d="M17 9l3 3-3 3"/></svg>',
@@ -331,6 +446,8 @@ const ic = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>',
   cal: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   book: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevron: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   leaf: '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C5 16 11 6 26 4c1 13-6 22-20 23z" fill="#1FA85A" stroke="#1D1B2E" stroke-width="2" stroke-linejoin="round"/><path d="M6 27c5-7 9-12 15-17" stroke="#1D1B2E" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -497,10 +614,11 @@ function renderScene(st, p) {
 
 function renderHome(st) {
   const p = PATTERNS[0];
+  const week = lastSevenDays(st.log || liveLog());
   const left = Math.max(0, TODAY_TOTAL - (st.todayDone ?? 0));
   return `<div class="screen">
     <div class="hhead"><div class="logo">${ic.leaf}<span lang="en">Hitokotome</span></div>
-      <button class="icon-btn" data-act="none" aria-label="設定">${ic.gear}</button></div>
+      <button class="icon-btn" data-act="settings" aria-label="設定">${ic.gear}</button></div>
     <div class="today">
       <div class="today-head"><p class="f16 b">今日のひとこと目</p><p class="f14 soft">12月23日</p></div>
       <p class="f40 b pat" lang="en" style="line-height:1.15">${esc(p.first)}</p>
@@ -515,11 +633,119 @@ function renderHome(st) {
       <button class="btn outline" data-act="none">続きを言う</button>
       <button class="btn outline" data-act="none">3秒で言える？</button>
     </div>
-    <div class="stat"><span class="f14 b">この7日間</span><span class="f14">勉強時間<b>12分</b></span><span class="f14">口に出したフレーズ<b>34</b></span></div>
+    <div class="stat"><span class="f14 b">この7日間</span><span class="f14">勉強時間<b>${studyTimeText(week)}</b></span><span class="f14">口に出したフレーズ<b>${week.phrases}</b></span></div>
   </div>
-  <nav class="tabs" aria-label="タブ">
-    <button class="on" aria-current="page">${ic.home}ホーム</button><button>${ic.cal}カレンダー</button><button>${ic.book}フレーズ集</button>
-  </nav>`;
+  ${tabsHTML('home')}`;
+}
+
+// 下のタブ（今と同じ3つ、仕様085・091）。フレーズ集はこのモックでは描いていない
+function tabsHTML(on) {
+  const t = (id, act, icon, label) => `<button${on === id ? ' class="on" aria-current="page"' : ''} data-act="${act}">${icon}${label}</button>`;
+  return `<nav class="tabs" aria-label="タブ">${t('home', 'tab-home', ic.home, 'ホーム')}${t('cal', 'tab-cal', ic.cal, 'カレンダー')}${t('sets', 'none', ic.book, 'フレーズ集')}</nav>`;
+}
+
+// カレンダー（今のApp.tsxのCalendar、仕様085・086、R-31）。振り返って読むだけの画面。上は見出しだけで、戻る手段は下のタブ
+const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
+const dayFill = (n) => (n >= 10 ? 'lv3' : n >= 5 ? 'lv2' : n >= 1 ? 'lv1' : '');
+function renderCal(st) {
+  const log = st.log || liveLog();
+  const thisMonth = monthIndex(NOW);
+  const index = st.pick ? st.pick.month : thisMonth;
+  const chosen = st.pick ? st.pick.date : dateKey(NOW);
+  const first = log.length ? Math.min(...log.map((a) => monthIndex(a.at))) : thisMonth;
+  const year = Math.floor(index / 12), m0 = index % 12;
+  const length = new Date(year, m0 + 1, 0).getDate();
+  const lead = (new Date(year, m0, 1).getDay() + 6) % 7;
+  const triesOn = new Map();
+  log.forEach((a) => { if (monthIndex(a.at) === index) { const k = dateKey(a.at); triesOn.set(k, (triesOn.get(k) || 0) + 1); } });
+  const todayKey = dateKey(NOW);
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<div aria-hidden="true"></div>');
+  for (let n = 1; n <= length; n++) {
+    const d = new Date(year, m0, n);
+    const k = dateKey(d);
+    if (dayOnly(d) > dayOnly(NOW)) { cells.push(`<div class="future"><span class="dnum">${n}</span></div>`); continue; }
+    const t = triesOn.get(k) || 0;
+    const isToday = k === todayKey, isChosen = k === chosen;
+    const cls = ['day', dayFill(t), t > 0 ? 'has' : '', isToday ? 'today' : ''].filter(Boolean).join(' ');
+    cells.push(`<button class="${cls}" data-act="day" data-month="${index}" data-date="${k}" aria-pressed="${isChosen}" aria-label="${m0 + 1}月${n}日${isToday ? ' 今日' : ''} ${t}回">${isChosen ? `<span class="badge"><span class="dnum">${n}</span></span>` : `<span class="dnum">${n}</span>`}</button>`);
+  }
+  const todayTries = log.filter((a) => dateKey(a.at) === todayKey).length;
+  const dayName = chosen ? `${Number(chosen.slice(5, 7))}月${Number(chosen.slice(8, 10))}日` : '';
+  const studies = [
+    ...(chosen ? [{ name: dayName, s: studyOf(log, (at) => dateKey(at) === chosen) }] : []),
+    { name: `${m0 + 1}月`, s: studyOf(log, (at) => monthIndex(at) === index) },
+    { name: `${year}年`, s: studyOf(log, (at) => at.getFullYear() === year) },
+  ];
+  // その日：練習した文を1回ずつ、最後に練習した順（dayOf）。言えた／言えなかったも、文の状態も出さない（R-30、#458）
+  let dayPanel = '';
+  if (chosen) {
+    const onDay = log.filter((a) => dateKey(a.at) === chosen);
+    const last = new Map();
+    onDay.forEach((a) => { const t = a.at.getTime(); if (!last.has(a.phraseId) || last.get(a.phraseId).t < t) last.set(a.phraseId, { t, a }); });
+    const list = [...last.values()].sort((x, y) => y.t - x.t).map((v) => v.a);
+    dayPanel = `<div class="panel" style="gap:8px">
+      <h3 class="f16 b">${dayName}</h3>
+      ${list.length ? list.map((a) => `<div class="dphrase"><span class="f16 b" lang="en">${esc(a.en)}</span><span class="f13 soft">${esc(a.ja)}</span></div>`).join('')
+        : '<p class="f14 soft">この日に練習したフレーズはありません</p>'}
+      <p class="f13 soft">練習 ${onDay.length}回・${list.length}フレーズ</p>
+    </div>`;
+  }
+  const canBack = index > first, canOn = index < thisMonth;
+  const sw = (cls, label, extra) => `<span><i class="swatch ${cls}" style="${extra || ''}" aria-hidden="true"></i><span class="f13 soft">${label}</span></span>`;
+  return `<div class="screen" style="gap:8px">
+    <div class="ctop"><h3 class="f20 b">カレンダー</h3></div>
+    <div class="pair">
+      <div class="panel"><p class="f14 soft">今日</p><p class="numrow"><span class="f30 b">${todayTries}</span><span class="f16 b">回練習</span></p></div>
+      <div class="panel"><p class="f14 soft">続けて</p><p class="numrow"><span class="f30 b">${streakOf(log)}</span><span class="f16 b">日</span></p></div>
+    </div>
+    <div class="panel" style="gap:8px">
+      <div class="mhead">
+        <button class="icon-btn" data-act="month" data-to="${index - 1}" aria-label="前の月" ${canBack ? '' : 'disabled'}>${ic.back}</button>
+        <h3 class="f16 b" tabindex="-1">${year}年${m0 + 1}月</h3>
+        <button class="icon-btn" data-act="month" data-to="${index + 1}" aria-label="次の月" ${canOn ? '' : 'disabled'}>${ic.chevron}</button>
+      </div>
+      <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('')}${cells.join('')}</div>
+      <div class="key">${sw('', '0回', 'background:#fff;border-color:#8A8899')}${sw('', '1〜4回', 'background:#E4E2F7')}${sw('', '5〜9回', 'background:#7BD88F')}${sw('', '10回〜', 'background:#1FA85A')}${sw('', '今日', 'background:#fff;border:2.5px solid #FF7A59')}</div>
+    </div>
+    <div class="panel">
+      <h3 class="f16 b">勉強時間と口に出したフレーズ</h3>
+      ${studies.map((x) => `<div class="srow"><span class="f14 soft">${x.name}</span><span class="f16 b">${studyTimeText(x.s)}・${x.s.phrases}フレーズ</span></div>`).join('')}
+    </div>
+    ${dayPanel}
+  </div>
+  ${tabsHTML('cal')}`;
+}
+
+// 設定（今のSettings.tsxの項目をすべて残す。足したのは替えて言うの枚数だけで、提案）。タブはなく、戻るは左上の矢印1つ
+function renderSettings(st) {
+  const c = st.conf || { delay: setting, firstOnly, noticeOn, noticeMin, slots: slotN };
+  const radio = (act, v, label, on) => `<button class="choice" role="radio" aria-checked="${on}" data-act="${act}" data-v="${v}">${label}</button>`;
+  return `<div class="screen">
+    <div class="stop"><button class="icon-btn" data-act="home" aria-label="戻る">${ic.back}</button><h3 class="f20 b">設定</h3><span style="width:44px" aria-hidden="true"></span></div>
+    <h4 class="f16 b" id="lb-delay">答えが出るまでの時間</h4>
+    <div class="spanel" role="radiogroup" aria-labelledby="lb-delay">${[3000, 5000, 7000, 9000].map((ms) => radio('set-delay', ms, `${ms / 1000}秒`, ms === c.delay)).join('')}</div>
+    <p class="f14 soft">日本語が出てから、英語が流れはじめるまで。</p>
+    <p class="f14 soft">言えた回数が増えると、フレーズごとに5秒・3秒・2秒と短くなります。</p>
+    <h4 class="f16 b" id="lb-judge">判定するところ</h4>
+    <div class="spanel" role="radiogroup" aria-labelledby="lb-judge">${radio('set-judge', 0, '文ぜんぶ', !c.firstOnly)}${radio('set-judge', 1, 'ひと言目だけ', c.firstOnly)}</div>
+    <p class="f14 soft">ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。</p>
+    <div class="slabel"><h4 class="f16 b" id="lb-slots">替えて言うの枚数</h4><span class="tag prop">提案</span></div>
+    <div class="spanel" role="radiogroup" aria-labelledby="lb-slots">${radio('set-slots', 2, '2枚', c.slots === 2)}${radio('set-slots', 3, '3枚', c.slots === 3)}</div>
+    <p class="f14 soft">1つの型で替えるところ。2枚は主語・時制、3枚は〜の部分も。</p>
+    <h4 class="f16 b">毎日の通知</h4>
+    <div class="spanel col">
+      <div class="nrow"><span class="f16 grow">今日のひとこと目を、1日1回</span>
+        <button class="switch" role="switch" aria-checked="${c.noticeOn}" aria-label="毎日の通知" data-act="set-notice"><span class="trk" aria-hidden="true"><span class="knob"></span></span></button></div>
+      <div class="nrow"><span class="f16 grow">時刻</span>
+        <button class="stepper" data-act="notice-time" data-by="-30" aria-label="30分早く">−</button>
+        <span class="f20 b ntime">${noticeLabel(c.noticeMin)}</span>
+        <button class="stepper" data-act="notice-time" data-by="30" aria-label="30分遅く">＋</button></div>
+    </div>
+    <p class="f14 soft">英語のチャンクがそのまま届きます。その日に練習していれば届きません。</p>
+    <button class="btn outline aboutrow" data-act="none">このアプリについて</button>
+    <p class="f14 soft center">バージョン 0.13.0（ビルド 11）</p>
+  </div>`;
 }
 
 // 終わり：仕様090の文言（「Nフレーズ、口に出した！」、言えたa・言えなかったb、練習したフレーズ）＋R-33の今日の分
@@ -548,9 +774,10 @@ function renderEnd(st) {
   </div>`;
 }
 
-function renderLock() {
-  return `<div class="lock">${status('8:00')}
-    <p class="date">12月23日 水曜日</p><p class="clock">8:00</p>
+function renderLock(st) {
+  const t = noticeLabel(st.noticeMin ?? (st.live ? noticeMin : 480));
+  return `<div class="lock">${status(t)}
+    <p class="date">12月23日 水曜日</p><p class="clock">${t}</p>
     <button class="notice" data-act="notice" aria-label="通知、Hitokotome、今日のひとこと目、I'm about to ~">
       <span class="app" aria-hidden="true">${ic.leaf}</span>
       <span class="body"><span class="meta"><span lang="en">Hitokotome</span><span>今</span></span>
@@ -561,8 +788,10 @@ function renderLock() {
 }
 
 function render(st, setting) {
-  if (st.screen === 'lock') return renderLock();
+  if (st.screen === 'lock') return renderLock(st);
   if (st.screen === 'home') return status() + renderHome(st);
+  if (st.screen === 'cal') return status() + renderCal(st);
+  if (st.screen === 'settings') return status() + renderSettings(st);
   if (st.screen === 'end') return status() + renderEnd(st);
   const step = st.steps[st.si];
   const p = PATTERNS[st.pi];
@@ -579,8 +808,12 @@ function render(st, setting) {
 const live = document.getElementById('live');
 let setting = 7000;
 let slotN = 3;
-// 1日の記録（今日の分N / M）。練習をまたいで続く
-const day = { counted: new Set(), sessions: 0 };
+let firstOnly = false;   // 判定するところ：ひと言目だけ（仕様080）
+let noticeOn = true;     // 毎日の通知（R-35）
+let noticeMin = 480;     // 通知の時刻（既定8:00、30分きざみ）
+// 1日の記録（今日の分N / M）と、判定1回ずつの記録（カレンダーへ）。練習をまたいで続く
+const day = { counted: new Set(), sessions: 0, tries: [] };
+function liveLog() { return PAST.concat(day.tries); }
 let S = { screen: 'home', live: true, todayDone: 0 };
 let timers = [];
 const clear = () => { timers.forEach(clearTimeout); timers = []; };
@@ -592,7 +825,7 @@ function draw() { live.innerHTML = render(S, setting); }
 function startStep() {
   clear();
   const step = S.steps[S.si];
-  S.examples = false; S.shown = 0;
+  S.examples = false; S.shown = 0; S.shownAt = Date.now();
   if (step.k === 'card') {
     S.phase = 'card';
     draw();
@@ -613,7 +846,7 @@ function runShowing() {
   draw();
   const f = live.querySelector('[data-line]');
   if (f) requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = `width ${delay}ms linear`; f.style.width = '0%'; }));
-  const n = it.en.split(' ').length;
+  const n = firstOnly && it.first ? it.first : it.en.split(' ').length;
   let t = delay;
   for (let k = 1; k <= n; k++) {
     const at = t;
@@ -627,7 +860,7 @@ function revealAll() {
   const step = S.steps && S.steps[S.si];
   if (!step || !step.item || !(S.phase === 'wait' || S.phase === 'flow')) return;
   clear();
-  S.phase = 'answered'; S.shown = step.item.en.split(' ').length; draw();
+  S.phase = 'answered'; S.shown = firstOnly && step.item.first ? step.item.first : step.item.en.split(' ').length; draw();
   const ok = live.querySelector('[data-act=ok]');
   if (ok) ok.focus();
 }
@@ -646,6 +879,7 @@ function mark(r) {
     if (!S.order.includes(it.id)) S.order.push(it.id);
     S.results = S.results.filter((x) => x.id !== it.id).concat({ id: it.id, en: it.en, ja: it.ja, r });
     if (!day.counted.has(it.id)) { day.counted.add(it.id); S.todayDone = day.counted.size; }
+    day.tries.push({ phraseId: it.id, en: it.en, ja: it.ja, at: new Date(NOW.getTime() + (Date.now() - T0)), ms: Date.now() - S.shownAt });
   }
   if (r !== 'ng') return;
   if (step.k === 'say' && step.asked < MAX_ASK) {
@@ -668,6 +902,20 @@ function finish() {
 }
 
 function goHome() { clear(); stopSpeech(); S = { screen: 'home', live: true, todayDone: day.counted.size }; draw(); }
+function goCal(pick) { clear(); stopSpeech(); S = { screen: 'cal', live: true, pick: pick || null }; draw(); }
+function goSettings() { clear(); stopSpeech(); S = { screen: 'settings', live: true }; draw(); }
+// ひと言目だけ：「言えた」のあと全文を1.5秒見せてから次へ（仕様080）
+function okThenNext() {
+  const it = S.steps[S.si].item;
+  const total = it ? it.en.split(' ').length : 0;
+  if (!firstOnly || !it || S.shown >= total) return nextStep();
+  clear(); S.phase = 'full'; S.shown = total; draw();
+  later(nextStep, 1500);
+}
+const syncControls = () => {
+  document.querySelectorAll('input[name=delay]').forEach((r) => { r.checked = Number(r.value) === setting; });
+  document.querySelectorAll('input[name=slots]').forEach((r) => { r.checked = Number(r.value) === slotN; });
+};
 function goLock() { clear(); stopSpeech(); S = { screen: 'lock', live: true }; draw(); }
 
 function startSession(pi, from) {
@@ -686,7 +934,28 @@ live.addEventListener('click', (e) => {
   if (act === 'start') return startSession(0);
   if (act === 'notice') return startSession(0, { si: 1 });   // 通知で型を見て言ったので、声に出すは済み（tempoの流れ）
   if (act === 'more') return startSession((S.pi + 1) % PATTERNS.length);
-  if (act === 'quit' || act === 'home') return goHome();
+  if (act === 'quit' || act === 'home' || act === 'tab-home') return goHome();
+  if (act === 'tab-cal') return goCal();
+  if (act === 'settings') return goSettings();
+  if (act === 'month') {
+    const to = Number(el.dataset.to), label = el.getAttribute('aria-label');
+    S.pick = { month: to, date: to === monthIndex(NOW) ? dateKey(NOW) : null }; draw();
+    const again = live.querySelector(`[aria-label="${label}"]`);
+    (again && !again.disabled ? again : live.querySelector('.mhead h3')).focus?.();
+    return;
+  }
+  if (act === 'day') { S.pick = { month: Number(el.dataset.month), date: el.dataset.date }; draw(); live.querySelector(`[data-date="${el.dataset.date}"]`).focus(); return; }
+  if (act === 'set-delay' || act === 'set-slots' || act === 'set-judge') {
+    const v = el.dataset.v;
+    if (act === 'set-delay') setting = Number(v);
+    else if (act === 'set-slots') slotN = Number(v);
+    else firstOnly = v === '1';
+    syncControls(); draw();
+    live.querySelector(`[data-act="${act}"][data-v="${v}"]`).focus();
+    return;
+  }
+  if (act === 'set-notice') { noticeOn = !noticeOn; draw(); live.querySelector('[data-act=set-notice]').focus(); return; }
+  if (act === 'notice-time') { noticeMin = (noticeMin + Number(el.dataset.by) + 1440) % 1440; draw(); live.querySelector(`[data-by="${el.dataset.by}"]`).focus(); return; }
   if (act === 'replay') { stopSpeech(); return runShowing(); }
   if (act === 'listen') {
     // 押したときだけ読む（決定005）。ブラウザの読み上げがあれば使う
@@ -694,7 +963,7 @@ live.addEventListener('click', (e) => {
     return;
   }
   if (act === 'examples') { S.examples = true; draw(); return; }
-  if (act === 'ok') { mark('ok'); return nextStep(); }
+  if (act === 'ok') { mark('ok'); return okThenNext(); }
   if (act === 'ng') {
     mark('ng');
     const it = S.steps[S.si].item;
@@ -707,8 +976,9 @@ live.addEventListener('click', (e) => {
   if (act === 'redo' || act === 'next') { stopSpeech(); return nextStep(); }
 });
 
-document.querySelectorAll('input[name=delay]').forEach((r) => r.addEventListener('change', () => { setting = Number(r.value); }));
-document.querySelectorAll('input[name=slots]').forEach((r) => r.addEventListener('change', () => { slotN = Number(r.value); }));
+const redrawSettings = () => { if (S.screen === 'settings') draw(); };
+document.querySelectorAll('input[name=delay]').forEach((r) => r.addEventListener('change', () => { setting = Number(r.value); redrawSettings(); }));
+document.querySelectorAll('input[name=slots]').forEach((r) => r.addEventListener('change', () => { slotN = Number(r.value); redrawSettings(); }));
 const setAx = (on) => {
   live.classList.toggle('ax', on);
   document.querySelectorAll('input[name=ax]').forEach((r) => { r.checked = (r.value === '1') === on; });
@@ -796,6 +1066,21 @@ const FRAMES = [
   { t: '20. 文字サイズ最大：替えて言う', st: st0(3, { phase: 'wait', shown: 0, lineFrac: 0.7, todayDone: 2 }), ax: true,
     n: '手がかり「I\'m → She\'s」は折り返しても左から読める。',
     jump: () => { startSession(0, { si: 3 }); setAx(true); } },
+  { t: '21. カレンダー（「練習する」1回のあと）', st: { screen: 'cal', log: SAMPLE_LOG, pick: null },
+    n: '今と同じ月表示で、開くと今日が選ばれている。日を押すとその日の記録（PR #344、仕様086）。数えるのは日本語から言った文の判定だけ：この日は文で言う2文と今日の分3文、言えなかった2文のくり返しで「練習 7回・5フレーズ」。声に出す・替えて言う・続きを言う・場面で言うは記録しないので、ここにも出ない。一覧は文だけで、言えた／言えなかったも文の状態も出さない（R-30）。統計はここに置き、ホームは7日間の1行だけ（#385、R-31）。戻る手段は下のタブ（今と同じ）。',
+    jump: () => { setAx(false); goCal(); } },
+  { t: '22. カレンダー：時間の記録より前の日', st: { screen: 'cal', log: SAMPLE_LOG, pick: { month: monthIndex(NOW), date: '2026-12-03' } },
+    n: '時間を記録する前の練習は、勉強時間が「記録なし」になる（R-31、studyTime.tsのstudyTimeText）。月と年は記録のある分だけを足す。前の月へは、最初に練習した月まで戻れる。未来の日は押せない。',
+    jump: () => { setAx(false); goCal({ month: monthIndex(NOW), date: '2026-12-03' }); } },
+  { t: '23. 設定', st: { screen: 'settings', conf: { delay: 7000, firstOnly: false, noticeOn: true, noticeMin: 480, slots: 3 } },
+    n: '今のSettings.tsxの項目をすべてそのまま残した：答えが出るまでの時間（3・5・7・9秒）、判定するところ（文ぜんぶ／ひと言目だけ）、毎日の通知（入／切と時刻、30分きざみ）、このアプリについて、バージョン。ladderで足したのは「替えて言うの枚数」だけで、提案（REVIEWのオーナー判断1）。フレーズ集の入／切は今と同じくフレーズ集のタブにある。戻るは左上の矢印1つ（#336）。体験では、選んだ秒数・ひと言目だけ・枚数が次の練習に効く。',
+    jump: () => { setAx(false); goSettings(); } },
+  { t: '24. 文字サイズ最大：カレンダー', st: { screen: 'cal', log: SAMPLE_LOG, pick: null }, ax: true,
+    n: '今日・続けては縦に並べ、勉強時間とその日の一覧は文字に合わせて伸びる。月の升の数字と曜日は升に収まる大きさで止めた（タブの文字と同じ扱い。確認点）。',
+    jump: () => { goCal(); setAx(true); } },
+  { t: '25. 文字サイズ最大：設定', st: { screen: 'settings', conf: { delay: 7000, firstOnly: false, noticeOn: true, noticeMin: 480, slots: 3 } }, ax: true,
+    n: '選ぶボタンは縦に並べ、同じ形・同じ大きさのまま。時刻の行は折り返す。下までスクロールで届く（#475）。',
+    jump: () => { goSettings(); setAx(true); } },
 ];
 
 function thumbOverlay() {
