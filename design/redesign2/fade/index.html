@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひとことめ 刷新案fade（改訂1）：型ごとに日本語を消していく</title>
+<style>
+/* 色と書体はdesign/kit.cssとsrc/theme.tsのまま。押せるものは色の面＋2ptの黒縁（仕様093、2D）。1px = 1pt。
+   文字の大きさはmin(基準×--k, --cap)。標準は--k:1。文字サイズ最大は本文17pt→53pt（約3.1倍）に合わせ--k:3.1、上限52pt。 */
+:root {
+  --ground:#F3F5F9; --card:#FFFFFF; --text:#1D1B2E; --textSoft:#4A4860; --accent:#FF7A59;
+  --sticker1:#FFD84D; --sticker2:#9BE3C3; --sticker3:#FFB8C6; --sticker4:#A9D4FF; --sticker5:#C9B8FF;
+  --pattern:#4B22B0; --flat:#E6E9F0; --leaf:#1FA85A;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', system-ui, sans-serif; font-weight:400; color:var(--text); background:#D5D9E2; padding:32px; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+button:focus-visible, [role="button"]:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
+h1 { font-size:26px; font-weight:700; }
+.lead { max-width:900px; font-size:15px; line-height:1.7; margin:8px 0 18px; color:var(--textSoft); }
+.lead b { color:var(--text); }
+.section-title { font-size:20px; font-weight:700; margin:40px 0 6px; }
+.section-note { font-size:14px; color:var(--textSoft); margin-bottom:14px; max-width:900px; line-height:1.6; }
+.board { display:flex; gap:36px; align-items:flex-start; flex-wrap:wrap; }
+.frame { width:402px; }
+.frame-title { font-weight:700; font-size:16px; margin-bottom:8px; }
+.frame-note { font-size:13px; color:var(--textSoft); margin-top:8px; line-height:1.6; }
+.controls { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+.demo-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; }
+.demo-bar > span { min-width:120px; font-weight:700; }
+.demo-bar button { min-height:44px; padding:0 14px; border:2px solid var(--text); border-radius:22px; background:var(--card); font-size:14px; font-weight:700; }
+.demo-bar button[aria-pressed="true"] { background:var(--sticker4); }
+
+/* 1台のiPhone：402 x 874pt */
+.phone { --k:1; --cap:200px; width:402px; height:874px; background:var(--ground); border-radius:52px; overflow:hidden; position:relative; box-shadow:0 8px 30px rgba(0,0,0,.18); display:flex; flex-direction:column; }
+.phone.ax { --k:3.1; --cap:52px; }
+.statusbar { position:absolute; top:18px; left:44px; right:36px; display:flex; justify-content:space-between; font-weight:700; font-size:16px; z-index:2; pointer-events:none; }
+.screen { flex:1; overflow-y:auto; padding:64px 20px 34px; display:flex; flex-direction:column; gap:14px; }
+.middle { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+.bottom { display:flex; flex-direction:column; gap:12px; }
+.row { display:flex; gap:12px; }
+.ax .row { flex-direction:column; }
+.tools { min-height:44px; }
+
+/* ボタン（src/ui.tsx） */
+.btn { min-height:56px; padding:8px 14px; border-radius:28px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:min(calc(18px * var(--k)), var(--cap)); font-weight:700; border:2px solid var(--text); line-height:1.25; text-align:center; }
+.btn.primary { background:var(--accent); }
+.btn.secondary { background:var(--card); }
+.btn.outline { min-height:44px; background:transparent; font-weight:400; font-size:min(calc(16px * var(--k)), var(--cap)); color:var(--textSoft); }
+.btn[aria-disabled="true"] { opacity:.4; cursor:default; }
+.row .btn { flex:1; }
+.btn svg { flex:none; }
+
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.pill { background:var(--card); border-radius:20px; padding:8px 16px; font-size:min(calc(16px * var(--k)), var(--cap)); }
+
+/* カード：表示だけのものは白、縁なし。叩けるあいだだけ2ptの黒縁（叩けるの印、tempoと同じ） */
+.qcard { background:var(--card); border-radius:32px; padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px; border:2px solid transparent; text-align:left; }
+.qcard[role="button"] { border-color:var(--text); cursor:pointer; }
+.qhead { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.chip { border-radius:16px; padding:4px 12px; font-size:min(calc(14px * var(--k)), var(--cap)); font-weight:700; }
+.chip.slot { background:var(--sticker1); }
+.chip.cont { background:var(--sticker5); }
+.chip.scene { background:var(--sticker2); }
+.ja { font-size:min(calc(24px * var(--k)), var(--cap)); font-weight:700; line-height:1.4; }
+.base { font-size:min(calc(17px * var(--k)), var(--cap)); color:var(--textSoft); line-height:1.4; overflow-wrap:anywhere; }
+.base u { text-decoration-thickness:2px; text-underline-offset:4px; color:var(--text); font-weight:700; }
+.swapcue { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.swapcue .what { width:100%; font-size:min(calc(14px * var(--k)), var(--cap)); color:var(--textSoft); }
+.swapcue .from, .swapcue .to { font-size:min(calc(28px * var(--k)), var(--cap)); font-weight:700; border-radius:10px; padding:0 8px; }
+.swapcue .from { background:var(--flat); }
+.swapcue .to { background:var(--sticker1); }
+.swapcue .arr { font-size:min(calc(24px * var(--k)), var(--cap)); font-weight:700; }
+.track { height:20px; border-radius:10px; background:var(--flat); overflow:hidden; }
+.track.gone { visibility:hidden; }
+.fill { height:100%; width:100%; background:var(--accent); }
+.note { font-size:min(calc(14px * var(--k)), var(--cap)); color:var(--textSoft); }
+.answer { min-height:min(calc(46px * var(--k)), calc(var(--cap) * 1.3)); font-size:min(calc(32px * var(--k)), var(--cap)); font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.w { color:var(--text); }
+.w.fresh { color:var(--textSoft); }
+.w.pat { color:var(--pattern); }
+.w.swap { background:var(--sticker1); border-radius:6px; padding:0 3px; }
+.bridge { color:var(--text); }
+.bridge .fresh { color:var(--textSoft); }
+.opening { font-size:min(calc(34px * var(--k)), var(--cap)); font-weight:700; color:var(--pattern); line-height:1.25; overflow-wrap:anywhere; }
+.question { font-size:min(calc(28px * var(--k)), var(--cap)); font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.examples { background:var(--flat); border-radius:24px; padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.example { font-size:min(calc(18px * var(--k)), var(--cap)); line-height:1.4; overflow-wrap:anywhere; }
+.example b { color:var(--pattern); }
+.scene-mark { display:flex; align-items:center; gap:12px; justify-content:center; flex-wrap:wrap; }
+.disc { width:64px; height:64px; border-radius:50%; background:var(--card); border:6px solid; display:flex; align-items:center; justify-content:center; flex:none; }
+.disc .dot { width:20px; height:20px; border-radius:50%; }
+.scene-label { font-size:min(calc(20px * var(--k)), var(--cap)); font-weight:700; }
+
+/* 型カード */
+.say-heading { font-size:min(calc(22px * var(--k)), var(--cap)); font-weight:700; text-align:center; }
+.pcard { background:var(--card); border-radius:32px; padding:28px 22px; text-align:center; display:flex; flex-direction:column; gap:8px; }
+.pbig { font-size:min(calc(34px * var(--k)), var(--cap)); font-weight:700; color:var(--pattern); overflow-wrap:anywhere; }
+.gloss { font-size:min(calc(16px * var(--k)), var(--cap)); color:var(--textSoft); }
+.track.white { background:var(--card); }
+
+/* ホーム */
+.brand { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; }
+.brand-name { flex:1; min-width:0; overflow-wrap:anywhere; display:flex; align-items:center; gap:8px; font-size:min(calc(26px * var(--k)), var(--cap)); font-weight:700; }
+.gear { width:44px; height:44px; display:flex; align-items:center; justify-content:center; }
+.today { background:var(--sticker1); border:2px solid var(--text); border-radius:28px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; text-align:left; width:100%; }
+.today-label { font-size:min(calc(15px * var(--k)), var(--cap)); font-weight:700; }
+.today-first { background:var(--card); border-radius:20px; padding:10px 16px; font-size:min(calc(34px * var(--k)), var(--cap)); font-weight:700; overflow-wrap:anywhere; }
+.today-gloss { font-size:min(calc(16px * var(--k)), var(--cap)); }
+.today-go { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.today-amount { font-size:min(calc(16px * var(--k)), var(--cap)); font-weight:700; }
+.go { min-height:52px; padding:6px 18px; border-radius:26px; background:var(--accent); border:2px solid var(--text); display:flex; align-items:center; gap:8px; font-size:min(calc(18px * var(--k)), var(--cap)); font-weight:700; }
+.h-small { font-size:min(calc(15px * var(--k)), var(--cap)); font-weight:700; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; }
+.schip { min-height:44px; padding:4px 14px; border-radius:22px; border:2px solid var(--text); font-weight:700; font-size:min(calc(15px * var(--k)), var(--cap)); display:flex; align-items:center; text-align:left; }
+.stats { background:var(--flat); border-radius:20px; padding:14px 18px; display:flex; gap:12px; flex-wrap:wrap; }
+.stats div { flex:1; min-width:140px; font-size:min(calc(13px * var(--k)), var(--cap)); color:var(--textSoft); }
+.stats b { display:block; font-size:min(calc(24px * var(--k)), var(--cap)); color:var(--text); }
+/* タブバーの文字は大きくしない（iOSの標準のタブバーと同じ扱いを想定。未確認） */
+.ax .stats { flex-direction:column; }
+.ax .brand-name { font-size:34px; }
+.tabbar { display:flex; border-top:2px solid var(--text); background:var(--card); padding:6px 0 26px; }
+.tab { flex:1; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:12px; color:var(--textSoft); }
+.tab.on { color:var(--text); font-weight:700; }
+
+/* ロック画面（tempoから） */
+.lock { position:absolute; inset:0; background:linear-gradient(160deg, #2A2F55 0%, #3B2E5A 55%, #1C2238 100%); color:#fff; padding:70px 12px 34px; display:flex; flex-direction:column; align-items:center; }
+.lock .date { font-size:18px; font-weight:700; }
+.lock .clock { font-size:88px; font-weight:700; line-height:1; margin-bottom:auto; }
+.notice { width:100%; background:#F2F2F7; color:#1C1C1E; border-radius:22px; padding:12px 14px; display:flex; gap:10px; text-align:left; margin-bottom:auto; min-height:64px; }
+.notice .ic { width:38px; height:38px; border-radius:9px; background:var(--ground); display:flex; align-items:center; justify-content:center; flex:none; }
+.notice .t { flex:1; display:flex; flex-direction:column; }
+.notice .h { display:flex; justify-content:space-between; font-size:15px; font-weight:700; }
+.notice .h span { font-weight:400; color:#3C3C43; font-size:14px; }
+.notice .b { font-size:15px; }
+
+/* 終わり */
+.end-title { font-size:min(calc(26px * var(--k)), var(--cap)); font-weight:700; }
+.end-counts { font-size:min(calc(16px * var(--k)), var(--cap)); color:var(--textSoft); }
+.end-today { font-size:min(calc(18px * var(--k)), var(--cap)); font-weight:700; }
+.prow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--flat); flex-wrap:wrap; }
+.prow > div:first-child { flex:1; min-width:0; }
+.pt { font-size:min(calc(16px * var(--k)), var(--cap)); font-weight:700; overflow-wrap:anywhere; }
+.pn { font-size:min(calc(13px * var(--k)), var(--cap)); color:var(--textSoft); }
+.mk { border-radius:12px; padding:2px 10px; font-size:min(calc(13px * var(--k)), var(--cap)); white-space:nowrap; }
+.mk.ok { background:var(--sticker2); font-weight:700; }
+.mk.ng { background:var(--flat); color:var(--textSoft); }
+
+/* 図 */
+.diagram { background:var(--card); border-radius:28px; padding:26px 28px; width:900px; max-width:100%; }
+.diagram h3 { font-size:17px; margin:20px 0 10px; }
+.diagram h3:first-child { margin-top:0; }
+.seq { display:flex; gap:6px; flex-wrap:wrap; align-items:stretch; }
+.group { border:2px dashed var(--textSoft); border-radius:16px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+.group > b { font-size:13px; }
+.group .cells { display:flex; gap:5px; flex-wrap:wrap; }
+.cell { width:74px; border:2px solid var(--text); border-radius:12px; padding:6px 4px; text-align:center; font-size:11px; line-height:1.35; }
+.cell i { display:block; font-style:normal; font-weight:700; font-size:12px; }
+.cell.retry { border-style:dashed; }
+.f-pat { background:var(--sticker1); } .f-ja { background:var(--card); } .f-slot { background:#FFF1B8; } .f-scene { background:var(--sticker2); } .f-cont { background:var(--sticker5); } .f-bridge { background:var(--sticker4); }
+.legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-top:10px; }
+.legend span::before { content:""; display:inline-block; width:14px; height:14px; border:2px solid var(--text); border-radius:4px; margin-right:6px; vertical-align:-3px; background:var(--c); }
+.jabar { display:flex; gap:5px; align-items:flex-end; height:60px; margin-top:6px; }
+.jabar div { width:74px; background:var(--textSoft); border-radius:4px 4px 0 0; }
+.rules { font-size:14px; line-height:1.8; padding-left:20px; }
+.rules li { margin-bottom:2px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<h1>ひとことめ 刷新案fade（改訂1）：型ごとに日本語を消していく</h1>
+<p class="lead">
+<b>「練習する」1回は、今日の型の階段2つ → 今日の分の残り、の1本の流れ。</b>型の階段は、<b>型を声に出す → 日本語から文を2つ → 英語の文の1要素を替えて言う → 場面の英語の質問に答える</b>。1つの型を登るあいだに日本語の手がかりが消え、最後は日本語なしで言う（ブリーフ2.3、#45、R-27、R-28）。<b>英語のひと言目は、どの段でも言う前には見せない。</b>型カードで声に出したあとは自分で出す（#201、決定009）。答えはひと言目を先に、0.5秒おいて残りを左から1語ずつ出す（決定009の5、#43）。カードの形は回の中の位置で決まり、フレーズの慣れでは変わらない（R-30）。
+</p>
+
+<div class="section-title">1. 練習の1回を通して操作する</div>
+<p class="section-note">左のiPhoneは動く。ホームの「今日のひとこと目」を押すか、ロック画面の通知を押して始める。待つ線の間に声に出す。日本語のあるカードは叩けば待たずに答えが出る（仕様078）。場面の質問と続きを言うは線がなく、判定は最初から押せる（仕様099・101）。「言えなかった」を押すと、その回の最後にもう一度出る（右の図の破線）。</p>
+<div class="controls">
+  <div class="demo-bar" role="group" aria-label="はじめる場所">
+    <span>はじめる場所</span>
+    <button type="button" id="from-home">ホームから</button>
+    <button type="button" id="from-lock">ロック画面の通知から</button>
+  </div>
+  <div class="demo-bar" role="group" aria-label="文字サイズ">
+    <span>文字サイズ</span>
+    <button type="button" id="ax-off" aria-pressed="true">標準</button>
+    <button type="button" id="ax-on" aria-pressed="false">最大（約3.1倍）</button>
+  </div>
+  <div class="demo-bar" role="group" aria-label="モックの待ち時間">
+    <span>モックの待ち時間</span>
+    <button type="button" id="speed-real" aria-pressed="true">実際の秒数</button>
+    <button type="button" id="speed-fast" aria-pressed="false">短く（確認用、1/3）</button>
+  </div>
+</div>
+<div class="board">
+  <div class="frame">
+    <div class="frame-title">動くモック（ホームから終わりまで）</div>
+    <div class="phone" id="live" aria-label="動くモック"></div>
+    <div id="announce" class="sr" aria-live="polite"></div>
+    <div class="frame-note">並び：型カード → 文×2 → 替えて言う → 場面の質問（I'll be out ~）、型カード → 文×2 → 替えて言う → 場面の質問（I'm still working on ~）、今日の分の残り4文、言えなかったものの戻り。</div>
+  </div>
+  <div class="frame" style="width:900px">
+    <div class="frame-title">1回の練習の並び（画面の外の説明）</div>
+    <div class="diagram" id="diagram"></div>
+  </div>
+</div>
+
+<div class="section-title">2. 型の階段：型を声に出す → 日本語から文を言う</div>
+<p class="section-note">型カード（3秒、1回声に出す。仕様035）のあと、その型の文を2つ。待つ間、答えの場所は空白で、語の数も長さも見せず、読み上げにも渡さない（#507）。答えはひと言目（型の部分、紫）が先に出て、0.5秒の間のあと残りが左から1語ずつ濃くなる（決定009の5、#43、#248）。</p>
+<div class="board" id="row-stair"></div>
+
+<div class="section-title">3. 替えて言う（スロット置換、R-27）</div>
+<p class="section-note">言ったばかりの英語の文を小さく出し、替える単位（下線）と替える先だけを示す。手がかりは言い換える単位どおり<code>I'll → She'll</code>にする。日本語は出さず、作文にもしない。答えは同じく遅れて流れ、替えた語に黄色の印。ladderの見せ方を借りた。</p>
+<div class="board" id="row-slot"></div>
+
+<div class="section-title">4. 日本語なしで言う：場面の英語の質問（仕様101）と、戻りの続きを言う（仕様099）</div>
+<p class="section-note">階段の最後の段。場面の印と英語の質問だけで、いま登った型を使って答える。正解が1つでないので線はなく、判定は最初から押せる。「例を見る」は押したときだけ。場面の質問で言えなかったら、回の最後に<b>続きを言う</b>（英語の出だし）で戻る。続きを言うは言えなかったあとの手がかりとしてだけ使い、初めて言う前には出さない。</p>
+<div class="board" id="row-nojp"></div>
+
+<div class="section-title">5. 今日の分の残りと、言えなかった文の戻り</div>
+<p class="section-note">階段のあとは、今日の分（R-33）の残りを今の1枚の流れで。言えなかった日本語の文は、回の最後に<b>待ちの後半だけ最初の1語が左から1文字ずつ出る</b>形で戻る。前半は手がかりなしで自分で出す時間として残す。初めて出る文には付けない。</p>
+<div class="board" id="row-rest"></div>
+
+<div class="section-title">6. 入口と終わり</div>
+<p class="section-note">ロック画面の通知は英語の型そのもの（R-35、#294）。押すと型カードを飛ばし、その型の1文目から始まる（tempoの流れ）。ホームの主は「今日のひとこと目」のカード1つで、カード全体が「練習する」のボタン。ほかの練習の入口（型をえらぶ、3秒で言える？、続きを言う、場面で言う）は小さな行に残す。</p>
+<div class="board" id="row-entry"></div>
+
+<div class="section-title">7. 片手の配置と、文字サイズ最大</div>
+<p class="section-note">押すもの（もう一度、聞く、判定）は画面の下3分の1にまとめ、上には「残り」と「やめる」だけを置く（tempoの配置）。文字サイズ最大は本文17pt→53ptに合わせて約3.1倍（上限52pt）。高さを固定せず画面の中で縦に送り、横並びのボタンは縦に積む。動くモックの上の「文字サイズ」で、体験中にも切り替えられる。</p>
+<div class="board" id="row-ax"></div>
+
+<script>
+'use strict';
+/* ---------- データ（src/phraseSets/chunkSet.ts、defaultSet.ts、src/sceneQuestions.tsの実物。替えて言うの文だけは提案の例） ---------- */
+const STAIRS = [
+  { chunk:'be-out', pattern:"I'll be out ~", gloss:'〜は不在です', items:[
+    { kind:'ja', key:'be-out-1', native:'金曜日は一日いません', target:"I'll be out all day on Friday.", first:3, delay:7 },
+    { kind:'ja', key:'be-out-2', native:'来週は休暇でいません', target:"I'll be out on vacation next week.", first:3, delay:5 },
+    { kind:'slot', key:'be-out-slot', base:"I'll be out all day on Friday.", under:0, what:'主語を替える', from:"I'll", to:"She'll",
+      target:"She'll be out all day on Friday.", first:3, swap:[0], delay:7 },
+    { kind:'scene', key:'q-plan', label:'Giving an update', icon:'refresh', ring:'var(--sticker3)', question:"What's the plan for next week?",
+      examples:["I'm planning to release it next week.", "I'll be out all day on Friday."],
+      opening:"I'll be out", openExamples:["I'll be out all day on Friday.", "I'll be out on vacation next week."] },
+  ]},
+  { chunk:'still-working-on', pattern:"I'm still working on ~", gloss:'まだ〜に取り組んでいる', items:[
+    { kind:'ja', key:'still-1', native:'まだ資料を作っています', target:"I'm still working on the slides.", first:4, delay:5 },
+    { kind:'ja', key:'still-2', native:'まだその不具合を直しています', target:"I'm still working on that bug.", first:4, delay:7 },
+    { kind:'slot', key:'still-slot', base:"I'm still working on the slides.", under:0, what:'主語を替える', from:"I'm", to:"We're",
+      target:"We're still working on the slides.", first:4, swap:[0], delay:7 },
+    { kind:'scene', key:'q-working', label:'Giving an update', icon:'refresh', ring:'var(--sticker3)', question:'What are you working on?',
+      examples:["I'm still working on the slides.", "I'm figuring out how to test it."],
+      opening:"I'm still working on", openExamples:["I'm still working on the slides.", "I'm still working on that bug."] },
+  ]},
+];
+const REST = [
+  { kind:'ja', key:'depends-1', native:'予算次第です', target:'It depends on the budget.', first:3, delay:3 },
+  { kind:'ja', key:'walk-2', native:'変更点を順に説明します', target:"I'll walk you through the changes.", first:4, delay:5 },
+  { kind:'ja', key:'own-catch', own:true, native:'聞き取れませんでした。もう一度言ってもらえますか', target:"Sorry, I didn't catch that. Could you say it again?", first:0, delay:7 },
+  { kind:'ja', key:'planning-2', native:'金曜は休むつもりです', target:"I'm planning to take Friday off.", first:3, delay:5 },
+];
+const SETTING_S = 7;
+const STEP_MS = 240;
+const FIRST_GAP_MS = 500;   // 決定009の5：ひと言目のあとの間（仮の値。ladderと同じ）
+const PATTERN_MS = 3000;
+const MAX_SHOWINGS = 3;
+const TODAY_TOTAL = 8;      // 今日の分に数えるのは日本語の文（階段の4文＋残りの4文）
+let speed = 1;
+
+function buildQueue(fromNotice) {
+  const q = [];
+  STAIRS.forEach((s, si) => {
+    if (!(fromNotice && si === 0)) q.push({ kind:'pat', key:'pat-' + s.chunk, pattern:s.pattern, gloss:s.gloss, stair:si });
+    s.items.forEach((c) => q.push({ ...c, stair:si, shown:1 }));
+  });
+  REST.forEach((c) => q.push({ ...c, shown:1 }));
+  return q;
+}
+
+/* 言えなかったものの戻り方（回の最後に足す、最大3回） */
+function retryOf(c) {
+  const n = { ...c, shown:(c.shown || 1) + 1, delay:SETTING_S, retry:true };
+  if (c.kind === 'scene') return { ...n, kind:'cont', examples:c.openExamples };   // 場面 → 英語の出だし（続きを言う）
+  if (c.kind === 'cont') { const s = STAIRS[c.stair].items[0]; return { ...s, stair:c.stair, shown:n.shown, retry:true, bridge:true, delay:SETTING_S }; }
+  if (c.kind === 'slot') return n;                                                // 替えて言う → 同じ形でもう一度
+  return { ...n, bridge:true };                                                   // 日本語の文 → 待ちの後半に最初の1語
+}
+
+/* ---------- 小さな部品 ---------- */
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const ICON = {
+  door:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg>',
+  refresh:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
+  again:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
+  speaker:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>',
+  play:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+  gear:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  leaf:'<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15z" fill="#1FA85A" stroke="#1D1B2E" stroke-width="1.6"/><path d="M5 19l7-7" stroke="#1D1B2E" stroke-width="1.6"/></svg>',
+  home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  book:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6c-2-2-5-2-8-1v14c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1z"/><path d="M12 6v14"/></svg>',
+};
+const btn = (kind, label, act, opt = {}) =>
+  `<button type="button" class="btn ${kind} ${opt.cls || ''}" data-act="${act}"${opt.disabled ? ' aria-disabled="true"' : ''}>${opt.icon ? ICON[opt.icon] : ''}<span>${esc(label)}</span></button>`;
+const statusbar = (white) => `<div class="statusbar" aria-hidden="true"${white ? ' style="color:#fff"' : ''}><span>8:00</span><span>●●●</span></div>`;
+const topRow = (left) =>
+  `<div class="top"><div class="pill">残り${left}</div>${btn('outline', 'やめる', 'quit', { icon:'door' })}</div>`;
+
+function exampleHtml(sentence, opening) {
+  if (opening && sentence.startsWith(opening)) return `<b>${esc(opening)}</b>${esc(sentence.slice(opening.length))}`;
+  return esc(sentence);
+}
+
+/* 答え：まだ出ていない語は要素ごと置かない（#507）。流れている途中は読み上げに渡さず、出きったら1回だけ全文を知らせる */
+function answerHtml(c, S) {
+  const words = c.target.split(/\s+/);
+  if (S.phase === 'wait') {
+    if (c.bridge && S.bl > 0) {
+      const w0 = words[0];
+      const shown = w0.slice(0, S.bl);
+      const body = shown.length > 1 ? `${esc(shown.slice(0, -1))}<span class="fresh">${esc(shown.slice(-1))}</span>` : `<span class="fresh">${esc(shown)}</span>`;
+      return `<div class="answer" lang="en"><span class="bridge">${body}</span></div>`;
+    }
+    return '<div class="answer" aria-hidden="true"></div>';
+  }
+  const v = S.phase === 'flow' ? S.v : words.length;
+  const out = [];
+  for (let i = 0; i < Math.min(v, words.length); i++) {
+    const cls = [];
+    if (S.phase === 'flow' && i === v - 1) cls.push('fresh');
+    else if (!c.own && i < c.first && !(c.swap && c.swap.includes(i))) cls.push('pat');
+    if (c.swap && c.swap.includes(i) && S.phase !== 'flow') cls.push('swap');
+    out.push(`<span class="w ${cls.join(' ')}">${esc(words[i])}</span>`);
+  }
+  return `<div class="answer" lang="en"${S.phase === 'flow' ? ' aria-hidden="true"' : ''}>${out.join(' ')}</div>`;
+}
+
+/* ---------- 画面 ---------- */
+function lockView() {
+  return `${statusbar(true)}<div class="lock">
+    <div class="date">12月24日 木曜日</div><div class="clock">8:00</div>
+    <button type="button" class="notice" data-act="notice" aria-label="通知、今日のひとこと目、I'll be out ~。押すと練習が始まる">
+      <span class="ic">${ICON.leaf}</span>
+      <span class="t"><span class="h">今日のひとこと目<span>今</span></span><span class="b" lang="en">I'll be out ~</span></span>
+    </button></div>`;
+}
+
+function homeView(S) {
+  const done = S.todayDone;
+  return `${statusbar()}<div class="screen">
+    <div class="brand"><div class="brand-name">${ICON.leaf}<span lang="en">Hitokotome</span></div><button type="button" class="gear" aria-label="設定">${ICON.gear}</button></div>
+    <button type="button" class="today" data-act="start">
+      <span class="today-label">今日のひとこと目</span>
+      <span class="today-first" lang="en">I'll be out…</span>
+      <span class="today-gloss">〜は不在です</span>
+      <span class="today-go"><span class="today-amount">${done ? '今日の分は終わり' : `今日の分 あと${TODAY_TOTAL}問`}</span><span class="go">${ICON.play}${done ? 'もう少し練習する' : '練習する'}</span></span>
+    </button>
+    <div class="h-small">ほかの練習</div>
+    <div class="chips">
+      <button type="button" class="schip" style="background:var(--card)">型をえらぶ</button>
+      <button type="button" class="schip" style="background:var(--sticker4)">3秒で言える？</button>
+      <button type="button" class="schip" style="background:var(--sticker5)">続きを言う</button>
+      <button type="button" class="schip" style="background:var(--sticker2)">場面で言う</button>
+    </div>
+    <div class="h-small">場面からえらぶ</div>
+    <div class="chips">
+      <button type="button" class="schip" style="background:var(--sticker2)">会議で</button>
+      <button type="button" class="schip" style="background:var(--sticker3)">進み具合を伝える</button>
+      <button type="button" class="schip" style="background:var(--sticker5)">考えを伝える</button>
+      <button type="button" class="schip" style="background:var(--sticker1)">雑談で</button>
+    </div>
+    <div class="stats"><div>この7日間の勉強時間<b>${done ? 5 : 2}分</b></div><div>口に出したフレーズ<b>${done ? 22 : 8}</b></div></div>
+  </div>
+  <nav class="tabbar" aria-label="画面"><button type="button" class="tab on">${ICON.home}ホーム</button><button type="button" class="tab">${ICON.cal}カレンダー</button><button type="button" class="tab">${ICON.book}フレーズ集</button></nav>`;
+}
+
+function patternView(S, c) {
+  return `${statusbar()}<div class="screen">${topRow(S.queue.length - S.idx)}
+    <div class="middle">
+      <div class="say-heading">この型を1回、声に出そう</div>
+      <div class="pcard"><div class="pbig" lang="en">${esc(c.pattern)}</div><div class="gloss">${esc(c.gloss)}</div></div>
+    </div>
+    <div class="bottom"><div class="track white" aria-hidden="true"><div class="fill" data-grow="1" style="width:${S.static ? '40%' : '0%'}"></div></div></div>
+  </div>`;
+}
+
+function cardView(S) {
+  const c = S.queue[S.idx];
+  if (c.kind === 'pat') return patternView(S, c);
+  const left = S.queue.length - S.idx;
+  const { phase } = S;
+  const waiting = phase === 'wait';
+  const answered = phase === 'answered' || phase === 'missed';
+  const missed = phase === 'missed';
+  let middle = '';
+  let tools = '';
+  let marks = '';
+
+  if (c.kind === 'ja' || c.kind === 'slot') {
+    const delay = Math.min(c.delay, SETTING_S);
+    const tappable = phase === 'wait' || phase === 'flow';
+    const bar = `<div class="track ${waiting ? '' : 'gone'}" aria-hidden="true"><div class="fill" data-shrink="${waiting ? delay * 1000 : 0}" style="width:${S.static ? (S.barPct ?? 60) + '%' : '100%'}"></div></div>`;
+    const shortNote = delay < SETTING_S && waiting ? `<div class="note">${delay}秒に短縮</div>` : '';
+    const head = c.kind === 'slot' ? '<div class="qhead"><span class="chip slot">替えて言う</span></div>' : '';
+    const cue = c.kind === 'ja'
+      ? `<div class="ja">${esc(c.native)}</div>`
+      : `<div class="base" lang="en">${c.base.split(' ').map((w, i) => i === c.under ? `<u>${esc(w)}</u>` : esc(w)).join(' ')}</div>
+         <div class="swapcue"><span class="what">${esc(c.what)}</span><span class="from" lang="en">${esc(c.from)}</span><span class="arr" aria-label="から">→</span><span class="to" lang="en">${esc(c.to)}</span></div>`;
+    const attrs = tappable ? ' role="button" tabindex="0" data-act="reveal"' : '';
+    middle = `<div class="qcard"${attrs}>${head}${cue}${bar}${shortNote}${answerHtml(c, S)}${tappable ? '<span class="sr">（叩くと答えが出ます）</span>' : ''}</div>`;
+    const again = !answered || (phase === 'answered' && !S.marked) ? btn('outline', 'もう一度', 'replay', { icon:'again' }) : '';
+    const listen = answered ? btn('outline', '聞く', 'listen', { icon:'speaker' }) : '';
+    tools = `<div class="row tools">${again}${listen}</div>`;
+    marks = missed
+      ? `<div class="row">${btn('secondary', '次へ', 'next')}${btn('primary', '言い直した', 'next')}</div>`
+      : `<div class="row">${btn('secondary', '言えなかった', 'ng', { disabled: !answered })}${btn('primary', '言えた', 'ok', { disabled: !answered })}</div>`;
+    S._listen = c.target;
+  } else {
+    // 場面の質問・続きを言う：線なし、判定は最初から押せる（仕様099・101）
+    const isScene = c.kind === 'scene';
+    const showEx = S.ex || missed;
+    const markHtml = isScene ? `<div class="scene-mark" aria-hidden="true"><div class="disc" style="border-color:${c.ring}">${c.icon ? ICON[c.icon] : `<span class="dot" style="background:${c.ring}"></span>`}</div><div class="scene-label" lang="en">${esc(c.label)}</div></div>` : '';
+    middle = `${markHtml}
+      <div class="qcard">
+        <div class="qhead"><span class="chip ${isScene ? 'scene' : 'cont'}">${isScene ? '場面で言う' : '続きを言う'}</span>${isScene ? `<span class="sr">場面：${esc(c.label)}</span>` : ''}</div>
+        ${isScene ? `<div class="question" lang="en">${esc(c.question)}</div>` : `<div class="opening" lang="en">${esc(c.opening)}…</div>`}
+      </div>
+      ${showEx ? `<div class="examples" lang="en">${c.examples.map((e) => `<div class="example">${exampleHtml(e, isScene ? null : c.opening)}</div>`).join('')}</div>` : ''}`;
+    const exBtn = showEx ? '' : btn('outline', '例を見る', 'examples');
+    const listen = missed ? btn('outline', '聞く', 'listen', { icon:'speaker' }) : '';
+    tools = `<div class="row tools">${exBtn}${listen}</div>`;
+    marks = missed
+      ? `<div class="row">${btn('secondary', '次へ', 'next')}${btn('primary', '言い直した', 'next')}</div>`
+      : `<div class="row">${btn('secondary', '言えなかった', 'ng')}${btn('primary', '言えた', 'ok')}</div>`;
+    S._listen = c.examples[0];
+  }
+  return `${statusbar()}<div class="screen">${topRow(left)}<div class="middle">${middle}</div><div class="bottom">${tools}${marks}</div></div>`;
+}
+
+function endView(S) {
+  const seen = new Map();
+  S.results.forEach((r) => seen.set(r.card.key, r));
+  const list = [...seen.values()];
+  const ok = list.filter((r) => r.r === 'ok').length;
+  const line = (c) => c.kind === 'scene' ? c.question : c.target;
+  const sub = (c) => c.kind === 'scene' ? '場面で言う' : c.kind === 'cont' ? '続きを言う' : c.kind === 'slot' ? '替えて言う：' + c.from + ' → ' + c.to : c.native;
+  return `${statusbar()}<div class="screen">
+    <div class="end-title">${list.length}フレーズ、口に出した！</div>
+    <div class="end-counts">言えた${ok}・言えなかった${list.length - ok}</div>
+    ${S.todayDone ? '<div class="end-today">今日の分は終わり</div>' : ''}
+    <div>${list.map(({ card: c, r }) => `<div class="prow"><div><div class="pt" lang="en">${esc(line(c))}</div><div class="pn">${esc(sub(c))}</div></div><span class="mk ${r}">${r === 'ok' ? '言えた' : '言えなかった'}</span></div>`).join('')}</div>
+    <div style="flex:1"></div>
+    <div class="bottom">${btn('primary', 'もう少し練習する', 'more', { icon:'play' })}${btn('secondary', 'ホームに戻る', 'home')}</div>
+  </div>`;
+}
+
+function view(S) {
+  if (S.screen === 'lock') return lockView();
+  if (S.screen === 'home') return homeView(S);
+  if (S.screen === 'card') return cardView(S);
+  return endView(S);
+}
+
+/* ---------- 動くモック ---------- */
+const live = { screen:'home', queue:[], idx:0, phase:'wait', v:0, bl:0, ex:false, results:[], todayDone:false, timers:[], marked:false, waitStart:0, waitMs:0 };
+const el = document.getElementById('live');
+const announce = document.getElementById('announce');
+
+function clearTimers() { live.timers.forEach(clearTimeout); live.timers = []; }
+function later(ms, fn) { live.timers.push(setTimeout(fn, ms * speed)); }
+
+function render() {
+  const hadFocus = el.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+  el.innerHTML = view(live);
+  // 線：描き直しても残り時間から続ける
+  const shrink = el.querySelector('[data-shrink]');
+  if (shrink && Number(shrink.dataset.shrink) > 0) {
+    const total = live.waitMs * speed;
+    const elapsed = Math.min(performance.now() - live.waitStart, total);
+    shrink.style.width = (100 * (1 - elapsed / total)) + '%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { shrink.style.transition = `width ${total - elapsed}ms linear`; shrink.style.width = '0%'; }));
+  }
+  const grow = el.querySelector('[data-grow]');
+  if (grow) {
+    const total = PATTERN_MS * speed;
+    const elapsed = Math.min(performance.now() - live.waitStart, total);
+    grow.style.width = (100 * elapsed / total) + '%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { grow.style.transition = `width ${total - elapsed}ms linear`; grow.style.width = '100%'; }));
+  }
+  if (hadFocus) {
+    const same = el.querySelector(`[data-act="${hadFocus}"]:not([aria-disabled="true"])`) || el.querySelector('.bottom button:not([aria-disabled="true"])');
+    if (same) same.focus();
+  }
+}
+
+function startSession(fromNotice) {
+  clearTimers();
+  live.queue = buildQueue(fromNotice);
+  live.idx = 0; live.results = [];
+  live.screen = 'card';
+  beginCard();
+}
+
+function beginCard() {
+  clearTimers();
+  const c = live.queue[live.idx];
+  live.phase = 'wait'; live.ex = false; live.marked = false; live.v = 0; live.bl = 0;
+  live.waitStart = performance.now();
+  announce.textContent = '';
+  if (c.kind === 'pat') {
+    render();
+    later(PATTERN_MS, () => { live.idx += 1; beginCard(); });
+    return;
+  }
+  if (c.kind === 'scene' || c.kind === 'cont') { live.phase = 'answered'; live.waitMs = 0; render(); return; }
+  const delay = Math.min(c.delay, SETTING_S) * 1000;
+  live.waitMs = delay;
+  render();
+  if (c.bridge) {
+    const w0 = c.target.split(/\s+/)[0];
+    const startAt = delay * 0.5;
+    const each = (delay * 0.35) / w0.length;
+    for (let i = 1; i <= w0.length; i++) later(startAt + each * (i - 1), () => {
+      if (live.phase !== 'wait') return;
+      live.bl = i;
+      const a = el.querySelector('.answer');
+      if (a) a.outerHTML = answerHtml(c, live);
+    });
+  }
+  const words = c.target.split(/\s+/);
+  let t = delay;
+  words.forEach((_, i) => {
+    if (i > 0) t += STEP_MS;
+    if (i > 0 && i === c.first) t += FIRST_GAP_MS;   // ひと言目のあとの間
+    const k = i + 1;
+    later(t, () => { live.phase = 'flow'; live.v = k; render(); });
+  });
+  later(t + STEP_MS, () => { live.phase = 'answered'; render(); announce.textContent = c.target; });
+}
+
+function reveal() {
+  if (live.phase !== 'wait' && live.phase !== 'flow') return;
+  clearTimers();
+  live.phase = 'answered';
+  render();
+  announce.textContent = live.queue[live.idx].target;
+}
+
+function next() {
+  clearTimers();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  live.idx += 1;
+  if (live.idx >= live.queue.length) { live.screen = 'end'; live.todayDone = true; render(); }
+  else beginCard();
+}
+
+function act(a) {
+  const c = live.queue[live.idx];
+  switch (a) {
+    case 'start': case 'more': startSession(false); break;
+    case 'notice': startSession(true); break;
+    case 'home': case 'quit': clearTimers(); live.screen = 'home'; render(); break;
+    case 'reveal': reveal(); break;
+    case 'replay': beginCard(); break;
+    case 'examples': live.ex = true; render(); break;
+    case 'listen':
+      if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(live._listen); u.lang = 'en-US'; speechSynthesis.speak(u); }
+      break;
+    case 'ok': live.marked = true; live.results.push({ card:c, r:'ok' }); next(); break;
+    case 'ng':
+      live.marked = true;
+      live.results.push({ card:c, r:'ng' });
+      if ((c.shown || 1) < MAX_SHOWINGS) live.queue.push(retryOf(c));
+      clearTimers();
+      live.phase = 'missed';
+      render();
+      break;
+    case 'next': next(); break;
+  }
+}
+el.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t || t.getAttribute('aria-disabled') === 'true') return;
+  act(t.dataset.act);
+});
+el.addEventListener('keydown', (e) => {
+  const t = e.target.closest('[role="button"][data-act]');
+  if (!t || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  act(t.dataset.act);
+});
+
+function pressed(on, off) { document.getElementById(on).setAttribute('aria-pressed', 'true'); document.getElementById(off).setAttribute('aria-pressed', 'false'); }
+document.getElementById('speed-real').onclick = () => { speed = 1; pressed('speed-real', 'speed-fast'); };
+document.getElementById('speed-fast').onclick = () => { speed = 1 / 3; pressed('speed-fast', 'speed-real'); };
+document.getElementById('ax-off').onclick = () => { el.classList.remove('ax'); pressed('ax-off', 'ax-on'); };
+document.getElementById('ax-on').onclick = () => { el.classList.add('ax'); pressed('ax-on', 'ax-off'); };
+document.getElementById('from-home').onclick = () => { clearTimers(); live.screen = 'home'; live.todayDone = false; render(); };
+document.getElementById('from-lock').onclick = () => { clearTimers(); live.screen = 'lock'; render(); };
+render();
+
+/* ---------- 止めた画面（同じ描画関数で状態だけ固定） ---------- */
+const Q = buildQueue(false);
+const at = (key, extra = {}) => { const i = Q.findIndex((c) => c.key === key); return { queue: Q.map((c, j) => j === i ? { ...c, ...extra } : c), idx: i }; };
+function frame(title, state, note, ax, scrollEnd) {
+  const S = { static:true, results:[], ex:false, v:0, bl:0, phase:'wait', ...state };
+  const html = S.screen === 'thumb' ? thumbSvg() : view(S);
+  return `<div class="frame"><div class="frame-title">${esc(title)}</div><div class="phone ${ax ? 'ax' : ''}"${scrollEnd ? ' data-scroll-end="1"' : ''} inert aria-hidden="true">${html}</div><div class="frame-note">${note}</div></div>`;
+}
+
+document.getElementById('row-stair').innerHTML = [
+  frame('型カード：1回声に出す', { screen:'card', ...at('pat-be-out') },
+    '型と意味だけ。3秒の線が伸びる間に1回声に出す。押す操作はない（仕様035）。ここで声に出したひと言目を、続く段で自分で出す。'),
+  frame('待つ：日本語だけ、答えの場所は空白', { screen:'card', ...at('be-out-1'), barPct:55 },
+    '線が縮む間に声に出す（既定7秒）。答えの語は画面にも読み上げにも存在しない。カードは叩けるあいだだけ黒縁で、叩けばすぐ答え（仕様078）。'),
+  frame('ひと言目が先に、0.5秒の間', { screen:'card', ...at('be-out-1'), phase:'flow', v:3 },
+    '型の部分（I\'ll be out、紫）が1語ずつ出たところで0.5秒止まり、残りが左から1語ずつ続く（決定009の5、#43）。流れている間は読み上げに渡さず、出きったら全文を1回だけ知らせる。'),
+  frame('判定：同じ形の2つ', { screen:'card', ...at('be-out-2'), phase:'answered' },
+    '「言えた」と「言えなかった」は同じ形・大きさで色だけ違う。目安は「ひと言目が答えより先に出たか」（決定009の6）。もう一度・聞くも下にまとめる。'),
+  frame('言えなかった → 言い直し', { screen:'card', ...at('be-out-1'), phase:'missed', marked:true },
+    '答えを残したまま「聞く」（押したときだけ読む）→「言い直した」。成否は記録しない（R-32）。この文は回の最後に、待ちの後半だけ最初の1語が出る形でもう一度出る。'),
+].join('');
+
+document.getElementById('row-slot').innerHTML = [
+  frame('待つ：替える単位と、替える先だけ', { screen:'card', ...at('be-out-slot'), barPct:65 },
+    '直前に言った英語の文を小さく出し、替える単位に下線。手がかりはI\'ll → She\'ll（言い換える単位どおり）。型の部分be outから先は自分で続ける。日本語は出さない。'),
+  frame('答え：替えた語に黄色の印', { screen:'card', ...at('be-out-slot'), phase:'answered' },
+    'She\'llが先に出て、0.5秒おいて残り。替えた語は黄色、型の残りは紫。判定の目安は同じ。言えなかったら、回の最後に同じ形でもう一度出る。'),
+  frame('2つ目の型でも同じ段', { screen:'card', ...at('still-slot'), barPct:40 },
+    '1型に1枚（1要素）を標準にした。#45は「〜をかえた作文を3問」なので、1型に2〜3枚（主語・時制・否定、1枚1要素）にするかはオーナーへの確認点。文はアプリのために書き足す（ここの文は提案の例）。'),
+].join('');
+
+document.getElementById('row-nojp').innerHTML = [
+  frame('場面の英語の質問：線なし、判定は最初から', { screen:'card', ...at('q-plan'), phase:'answered' },
+    'いま登った型（I\'ll be out ~）で答えられる質問を、sceneQuestions.tsから選ぶ。日本語はどこにもない。線はなく、2つの判定は最初から押せる（仕様101のまま）。'),
+  frame('例を見る（押したときだけ）', { screen:'card', ...at('q-plan'), phase:'answered', ex:true },
+    '例は質問のチャンクの文2つ（selectSceneSayの決まりのまま）。薄グレーの面で、表示だけ。'),
+  frame('言えなかった → 言い直し', { screen:'card', ...at('q-plan'), phase:'missed', marked:true },
+    '例を開いたまま「聞く」で例の1つ目を聞き、言い直す（R-32を場面で言うに広げる提案）。回の最後に続きを言うの形で戻る。'),
+  frame('戻り：続きを言う（英語の出だし）', { screen:'card', queue:[{ ...Q.find((c) => c.key === 'q-plan'), kind:'cont', examples:STAIRS[0].items[3].openExamples, retry:true }], idx:0, phase:'answered' },
+    '場面の質問で出なかったときだけ、手がかりを1つ足して英語の出だしを渡す。線なし、判定は最初から押せる（仕様099のまま）。ここでも出なければ、日本語の文の形で戻る。'),
+].join('');
+
+const ownRetry = { ...REST[2], retry:true, bridge:true, delay:7 };
+document.getElementById('row-rest').innerHTML = [
+  frame('今日の分の残り：今の1枚', { screen:'card', ...at('depends-1'), barPct:50 },
+    '期限の来た文と新しい文。言えた回数で待ちが縮む（仕様077、「3秒に短縮」）。3秒で言える？の入口は消さずにホームに残す（下の確認点）。'),
+  frame('戻り：待ちの前半は手がかりなし', { screen:'card', queue:[ownRetry], idx:0, barPct:70 },
+    '言えなかった文の2回目。待ちの前半は今と同じで、自分で出す時間。'),
+  frame('戻り：待ちの後半に最初の1語が左から', { screen:'card', queue:[ownRetry], idx:0, bl:3, barPct:30 },
+    '線が半分を過ぎると、最初の1語だけが1文字ずつ出る（#43の「左から少しずつ」）。出るのは1語まで。ひと言目のチャンク全体は渡さない。初めて出る文には付けない。'),
+].join('');
+
+const endResults = [
+  ...STAIRS.flatMap((s) => s.items).map((c, i) => ({ card:c, r: i === 3 ? 'ng' : 'ok' })),
+  ...REST.map((c, i) => ({ card:c, r: i === 2 ? 'ng' : 'ok' })),
+];
+document.getElementById('row-entry').innerHTML = [
+  frame('ロック画面の通知', { screen:'lock' },
+    '通知は英語の型そのもの（今のdailyNoticeと同じ「今日のひとこと目」＋型）。見て言えば、それが1回目の出力。'),
+  frame('通知から開いた1枚目', { screen:'card', queue:buildQueue(true), idx:0, barPct:85 },
+    '通知で型を見たので型カードを飛ばし、その型の1文目から始まる（tempoの流れ、提案）。2つ目の型は型カードから。'),
+  frame('ホーム：主は1つ', { screen:'home' },
+    '「今日のひとこと目」のカード全体が「練習する」のボタン。「今日の分 あとN問」もカードの中。ほかの練習の入口は消さず、小さな行に残す。場面のチップ（場面の型の練習）、記録、フレーズ集、設定も残す。'),
+  frame('終わり', { screen:'end', results:endResults, todayDone:true },
+    '「Nフレーズ、口に出した！」と練習した文の一覧（仕様090）。下の小さな行はそのときの手がかり。今日の分が終わったらそう伝え、主は「もう少し練習する」（R-33）。'),
+].join('');
+
+function thumbSvg() {
+  return `<svg viewBox="0 0 402 874" width="402" height="874" role="img" aria-label="親指の届く範囲と配置の図">
+  <rect x="0" y="0" width="402" height="874" fill="#FBE3E0"/>
+  <path d="M0 874 L0 330 Q 260 300 402 470 L402 874 Z" fill="#FFF1C2"/>
+  <path d="M0 874 L0 560 Q 250 520 402 640 L402 874 Z" fill="#CDEFD9"/>
+  <g font-size="15" fill="#1D1B2E" font-weight="700">
+    <text x="20" y="190">届きにくい</text><text x="250" y="510">伸ばせば届く</text><text x="250" y="620">楽に届く</text>
+  </g>
+  <g fill="none" stroke="#1D1B2E" stroke-width="2">
+    <rect x="20" y="62" width="110" height="40" rx="20" stroke-dasharray="5 4"/>
+    <rect x="286" y="60" width="96" height="44" rx="22"/>
+    <rect x="20" y="250" width="362" height="330" rx="30"/>
+    <rect x="20" y="652" width="175" height="44" rx="22"/><rect x="207" y="652" width="175" height="44" rx="22"/>
+    <rect x="20" y="708" width="175" height="56" rx="28"/>
+    <rect x="207" y="708" width="175" height="56" rx="28" fill="#FF7A59"/>
+  </g>
+  <g font-size="14" fill="#1D1B2E" text-anchor="middle">
+    <text x="75" y="87">残り（表示）</text><text x="334" y="87">やめる</text>
+    <text x="201" y="400" font-size="16" font-weight="700">カード：叩くと答え</text>
+    <text x="201" y="424">下半分は楽に届く範囲</text>
+    <text x="107" y="679">もう一度</text><text x="294" y="679">聞く</text>
+    <text x="107" y="741" font-weight="700">言えなかった</text><text x="294" y="741" font-weight="700">言えた</text>
+  </g>
+  <path d="M402 874 C 360 800 330 770 300 730" stroke="#1D1B2E" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 7"/>
+  <circle cx="300" cy="730" r="7" fill="#1D1B2E"/></svg>`;
+}
+
+document.getElementById('row-ax').innerHTML = [
+  frame('親指の届く範囲（右手で持ったとき）', { screen:'thumb' },
+    '1枚の操作は「カードの下半分」「もう一度・聞く」「判定」で、どれも届く範囲。届きにくい右上には「やめる」だけ。範囲は一般的な片手持ちの目安で、実機では未確認。'),
+  frame('文字サイズ最大：ホーム', { screen:'home' },
+    '固定の高さに文字を詰めない。今日のひとこと目のカードは縦に伸び、画面の中で縦に送る。7日間の数字は縦に並ぶ。下のタブの文字は大きくしない（iOSの標準のタブバーと同じ扱いを想定。未確認）。', true),
+  frame('文字サイズ最大：日本語の文の判定', { screen:'card', ...at('be-out-2'), phase:'answered' },
+    '日本語・答え・ボタンは上限52pt。判定の2つは縦に積み、同じ形・同じ大きさのまま（#381、#508）。', true),
+  frame('文字サイズ最大：ホームを下まで送ったところ', { screen:'home' },
+    'ほかの練習と場面のチップは折り返し、7日間の数字は縦に並ぶ。どれも44pt以上。', true, true),
+  frame('文字サイズ最大：判定（下まで送ったところ）', { screen:'card', ...at('be-out-2'), phase:'answered' },
+    'もう一度・聞く・判定は縦に積む。言えた／言えなかったは同じ形・同じ大きさで色だけ違う。', true, true),
+  frame('文字サイズ最大：場面の質問', { screen:'card', ...at('q-working'), phase:'answered', ex:true },
+    '場面の印、質問、例、判定を縦に送る。', true),
+].join('');
+document.querySelectorAll('[data-scroll-end] .screen').forEach((sc) => { sc.scrollTop = sc.scrollHeight; });
+
+/* ---------- 図 ---------- */
+const K = { pat:['f-pat','型カード'], ja:['f-ja','日本語の文'], slot:['f-slot','替えて言う'], scene:['f-scene','場面の質問'], cont:['f-cont','続きを言う（戻りだけ）'], bridge:['f-bridge','日本語の文＋後半に1語（戻りだけ）'] };
+const JA = { pat:0, ja:3, slot:0, scene:0, cont:0, bridge:3 };
+const short = (c) => c.kind === 'pat' ? c.pattern : c.kind === 'scene' ? c.question.split(' ').slice(0, 3).join(' ') + '…' : c.kind === 'slot' ? c.from + '→' + c.to : c.kind === 'cont' ? c.opening + '…' : c.target.split(' ').slice(0, 3).join(' ') + '…';
+const cellHtml = (c, n, retry) => `<div class="cell ${K[c.bridge ? 'bridge' : c.kind][0]} ${retry ? 'retry' : ''}"><i>${n}</i>${esc(short(c))}</div>`;
+let num = 0;
+const groups = [
+  ['前半：型の階段1（今日のひとこと目）', Q.filter((c) => c.stair === 0)],
+  ['前半：型の階段2', Q.filter((c) => c.stair === 1)],
+  ['後半：今日の分の残り', Q.filter((c) => c.stair === undefined)],
+];
+const retries = [retryOf(Q.find((c) => c.key === 'q-plan')), retryOf(Q.find((c) => c.key === 'own-catch'))];
+document.getElementById('diagram').innerHTML = `
+  <h3>1回の並び（このモック）</h3>
+  <div class="seq">${groups.map(([t, cs]) => `<div class="group"><b>${esc(t)}</b><div class="cells">${cs.map((c) => cellHtml(c, c.kind === 'pat' ? '型' : ++num)).join('')}</div>
+      <div class="jabar" aria-hidden="true">${cs.map((c) => `<div style="height:${JA[c.kind] * 16 + 2}px"></div>`).join('')}</div></div>`).join('')}
+    <div class="group"><b>戻り（言えなかったもの）</b><div class="cells">${retries.map((c, i) => cellHtml(c, i === 0 ? '場面→' : '文→', true)).join('')}</div></div>
+  </div>
+  <p class="section-note" style="margin:6px 0 0">各カードの下の灰色の棒は、そのカードにある日本語の量。型の階段の中で、日本語は文の2枚だけになり、替えて言うと場面の質問では消える。</p>
+  <div class="legend">${Object.values(K).map(([c, l]) => `<span style="--c:${{ 'f-pat':'var(--sticker1)', 'f-ja':'var(--card)', 'f-slot':'#FFF1B8', 'f-scene':'var(--sticker2)', 'f-cont':'var(--sticker5)', 'f-bridge':'var(--sticker4)' }[c]}">${l}</span>`).join('')}<span style="--c:#fff">破線＝言えなかったものの戻り</span></div>
+
+  <h3>並べ方の決まり（提案）</h3>
+  <ol class="rules">
+    <li><b>前半は型の階段を2型ぶん</b>（今日のひとこと目の型と、期限の来た文がある型から1つ）。1型＝型カード → 日本語から文2つ → 替えて言う1枚 → 場面の質問1枚。型の練習が主（決定009の4、#45）。型の数（2か3）はオーナーへの確認点。</li>
+    <li><b>後半は今日の分の残り</b>（期限の来た文、言えなかった文、新しい文、自分のフレーズ）を今の1枚の流れで。今日の分に数えるのは日本語の文だけ（階段の文を含む）。</li>
+    <li><b>形は回の中の位置で決める</b>。言えた日数（runDays）では形を変えない。だから「場面で言う」が出ても、そのフレーズが進んだという印にはならない（R-30、#385）。</li>
+    <li><b>ひと言目は、言う前には見せない</b>。型カードで声に出したあとは、文・替えて言う・場面の質問のどれでも自分で出す（#201、決定009）。</li>
+    <li>場面の質問は、その型のチャンクを含むsceneQuestions.tsの質問から選ぶ。質問がない型（<code>haven't ~ yet</code>など）は続きを言うで代える。<code>~</code>で始まる型は替えて言うを飛ばす。</li>
+    <li><b>戻り</b>（回の最後、最大3回、仕様006を延長）：日本語の文 → 同じ文で、待ちの後半に最初の1語だけ左から出す。替えて言う → 同じ形。場面の質問 → 続きを言う（英語の出だし）。続きを言う → その型の日本語の文。</li>
+    <li>替えて言う・場面の質問・続きを言うの判定は、attemptsに形（cue）の列を付けて残すが、<b>初めはR-26の間隔に数えない</b>（正解が1つでなく、自己判定が甘くなりやすい）。</li>
+  </ol>`;
+</script>
+</body>
+</html>
