@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hitokotome 刷新案C 習慣と成長</title>
+<meta name="claude:search" content="英語フレーズ練習アプリ Hitokotome の刷新案C「習慣と成長」のモック。毎日の短い練習で木が育ち、言えたフレーズが自分のものになる。スマホ画面を並べたデザイン案。">
+<style>
+:root{--ground:#F6F4EE;--card:#FFFFFF;--ink:#1F2A24;--soft:#4E5A52;--line:#D9D5C8;--edge:#6F7A70;--green:#23603F;--mid:#4F8A63;--pale:#E3EDE3;--gold:#7A5608;--goldbg:#F4EBD3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DDDAD1;color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;line-height:1.5;padding:24px}
+header.doc{max-width:900px;margin-bottom:20px}
+.wall{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+figure{width:390px}
+figcaption{font-weight:700;margin-bottom:8px;font-size:14px}
+.screen{width:390px;min-height:844px;background:var(--ground);border-radius:36px;border:1px solid var(--edge);display:flex;flex-direction:column;overflow:hidden;font-size:16px}
+body.big .screen{font-size:23px}
+.body{flex:1;display:flex;flex-direction:column;gap:.9em;padding:52px 20px 20px}
+h1{font-size:1.4em;line-height:1.35}
+h2{font-size:1.05em}
+.sm{font-size:.875em;color:var(--soft)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.75em;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1em}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;gap:.4em;min-height:52px;padding:.5em 1em;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;min-height:60px}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--green);min-height:44px}
+.btn.small{min-height:44px;font-weight:400;font-size:.875em}
+.grow{flex:1}
+.spacer{flex:1}
+.two{display:flex;flex-wrap:wrap;gap:12px}.two>*{flex:1 1 8em}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 8px 20px}
+nav span{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.8em;color:var(--soft);border-radius:12px}
+nav span.on{color:var(--green);font-weight:700;background:var(--pale)}
+.tree{display:block;width:100%;max-width:300px;margin:0 auto;height:auto}
+.stage{display:inline-flex;align-items:center;gap:.35em;font-size:.8em;font-weight:700;color:var(--green);white-space:nowrap}
+.stage svg{width:1.5em;height:1.5em;flex:none}
+.stage.own{color:var(--gold);background:var(--goldbg);border-radius:8px;padding:.15em .55em}
+.stage.none{color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:.75em;text-align:center;color:var(--soft)}
+.steps i{display:block;height:8px;border-radius:4px;background:var(--line);margin-bottom:4px}
+.steps .done i{background:var(--green)}.steps .next i{background:var(--card);border:2px dashed var(--green)}
+.list{list-style:none}
+.list li{padding:.75em 0;border-bottom:1px solid var(--line);min-height:44px}
+.list li:last-child{border:0}
+.en{font-weight:700;line-height:1.35}
+.big-en{font-size:1.75em;font-weight:700;line-height:1.3}
+.big-ja{font-size:1.5em;font-weight:700;line-height:1.45}
+.first{color:var(--green);border-bottom:3px solid var(--green)}
+.timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.timer b{display:block;height:100%;width:42%;background:var(--green)}
+.center{text-align:center}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 1em;border-radius:22px;border:1.5px solid var(--edge);background:var(--card);font-size:.875em}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.sw{min-width:76px;min-height:44px;border-radius:22px;border:1.5px solid var(--edge);background:var(--card);font:inherit;font-size:.8em;font-weight:700}
+.sw.on{background:var(--green);border-color:var(--green);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.8em}
+.cal span{display:flex;align-items:center;justify-content:center;border-radius:10px;min-height:44px}
+.cal .l1{background:#D5E6D7}.cal .l2{background:#A9CBB0}.cal .l3{background:var(--green);color:#fff}
+.cal .today{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}
+.field{display:block;border:1.5px solid var(--edge);border-radius:12px;background:var(--card);padding:.75em;min-height:130px}
+.toggle{margin-top:10px}
+</style>
+</head>
+<body>
+<header class="doc">
+<h1>案C「習慣と成長」— 言えた日が葉になり、木が育つ</h1>
+<p>今日の5分を続ける。フレーズは別の日に言えるたびに段階が上がり、4回で「自分のもの」になる。休んでも木は枯れない。</p>
+<button class="btn small toggle" onclick="document.body.classList.toggle('big')">大きな文字で見る</button>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<path id="leaf" d="M12 2C18 6 21 11 20.5 15.500C20 19.500 16.500 22 12 22C7.500 22 4 19.500 3.500 15.500C3 11 6 6 12 2Z"/>
+<symbol id="s0" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="5" ry="6.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="s1" viewBox="0 0 24 24"><path d="M12 22V13M12 14C11 9 8 8 4 8c0 4 3 7 8 6Z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="s2" viewBox="0 0 24 24"><use href="#leaf" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 22V10" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="s4" viewBox="0 0 24 24"><use href="#leaf" fill="currentColor"/><path d="M7.500 13l3.200 3.200 5.800-6" fill="none" stroke="#fff" stroke-width="2.4"/></symbol>
+<symbol id="logo" viewBox="0 0 24 24"><g transform="rotate(24 12 12)"><use href="#leaf" fill="#4F8A63" stroke="#1F2A24" stroke-width="1.4"/></g><path d="M7.500 13q1.500-2.200 3 0M13.500 13q1.500-2.200 3 0M9.500 16q2.500 2.500 5 0" fill="none" stroke="#1F2A24" stroke-width="1.3" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<main class="wall">
+
+<figure><figcaption>1 ホーム（使い込んだとき）</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><div class="row"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg><b>Hitokotome</b></div><button class="btn small">設定</button></div>
+  <section class="card">
+    <p class="sm">12月23日（水）・18日続いています</p>
+    <h1>今日の5分</h1>
+    <p>復習 11・新しい 5　全16問</p>
+    <button class="btn primary" style="width:100%;margin-top:.7em">今日の5分を始める</button>
+  </section>
+  <section class="card center">
+    <svg class="tree" data-leaves="70" data-gold="23" viewBox="0 0 300 220" role="img" aria-label="あなたの木。言えたフレーズ70、うち自分のもの23"></svg>
+    <p><b>自分のもの 23</b>　／　葉 70枚</p>
+    <p class="sm">今日あと2つ言えると、2フレーズが自分のものになります</p>
+  </section>
+  <section class="row card" style="padding:.7em 1em"><span class="sm">この7日間</span><span><b>31分</b>・<b>64</b>フレーズ</span></section>
+  <button class="btn">ほかの練習（型・3秒・続き・場面）</button>
+</div>
+<nav><span class="on">今日</span><span>フレーズ</span><span>記録</span></nav>
+</div></figure>
+
+<figure><figcaption>2 ホーム（初めて開いたとき）</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><div class="row"><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg><b>Hitokotome</b></div><button class="btn small">設定</button></div>
+  <h1>声に出せた日が、<br>葉になります</h1>
+  <section class="card center">
+    <svg class="tree" data-leaves="0" data-gold="0" viewBox="0 0 300 220" role="img" aria-label="まだ葉のない若い木"></svg>
+    <p class="sm">日本語を見て、答えが出る前に英語で言います。言えたら葉が1枚増えます。</p>
+  </section>
+  <section class="card"><h2>最初の5分</h2><p>すぐ使える5フレーズから</p></section>
+  <div class="spacer"></div>
+  <button class="btn primary">声を出して始める</button>
+  <button class="btn quiet">自分のフレーズを先に足す</button>
+</div>
+<nav><span class="on">今日</span><span>フレーズ</span><span>記録</span></nav>
+</div></figure>
+
+<figure><figcaption>3 練習：答えが出る前</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><span class="sm">3 / 16</span><button class="btn small">やめる</button></div>
+  <div class="timer" role="img" aria-label="答えまでの残り時間"><b></b></div>
+  <div class="spacer"></div>
+  <section class="card center" style="padding:2em 1em">
+    <p class="stage"><svg aria-hidden="true"><use href="#s2"/></svg>2回言えた</p>
+    <p class="big-ja" style="margin-top:.6em">確認して、<br>あとで連絡します</p>
+    <p class="sm" style="margin-top:1.5em">答えが出る前に、英語で言ってみる</p>
+  </section>
+  <div class="spacer"></div>
+  <button class="btn">言えた、答えを見る</button>
+</div>
+</div></figure>
+
+<figure><figcaption>4 練習：答えが出たあと</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><span class="sm">3 / 16</span><button class="btn small">やめる</button></div>
+  <div class="spacer"></div>
+  <section class="card center" style="padding:1.6em 1em">
+    <p>確認して、あとで連絡します</p>
+    <p class="big-en" lang="en" style="margin:.7em 0"><span class="first">I'll check</span> and get back to you.</p>
+    <p class="sm">ひと言目が先に出れば「言えた」</p>
+    <div class="row" style="justify-content:center;margin-top:.8em"><button class="btn small">聞く</button><button class="btn small">もう一度</button></div>
+  </section>
+  <section class="card">
+    <div class="steps" role="img" aria-label="4段階のうち2まで。言えたら3">
+      <span class="done"><i></i>1回</span><span class="done"><i></i>2回</span><span class="next"><i></i>3回</span><span><i></i>自分のもの</span>
+    </div>
+  </section>
+  <div class="spacer"></div>
+  <div class="two"><button class="btn">言えなかった</button><button class="btn primary">言えた</button></div>
+</div>
+</div></figure>
+
+<figure><figcaption>5 言えなかった：1回だけ言い直す</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><span class="sm">4 / 16</span><button class="btn small">やめる</button></div>
+  <div class="spacer"></div>
+  <h1 class="center">答えを見て、もう一度だけ</h1>
+  <section class="card center" style="padding:1.6em 1em">
+    <p>少し遅れています</p>
+    <p class="big-en" lang="en" style="margin:.7em 0"><span class="first">I'm a bit</span> behind schedule.</p>
+    <button class="btn small" style="margin:0 auto">聞く</button>
+  </section>
+  <p class="sm center">積んだ葉は減りません。このフレーズは、この回の終わりにもう一度出ます。</p>
+  <div class="spacer"></div>
+  <button class="btn primary">言い直した、次へ</button>
+  <button class="btn quiet">飛ばす</button>
+</div>
+</div></figure>
+
+<figure><figcaption>6 練習の終わり</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="center"><svg width="72" height="72" aria-hidden="true"><use href="#logo"/></svg><h1>今日の分、終わりました</h1><p class="sm">6分・16問・18日続いています</p></div>
+  <section class="card center">
+    <svg class="tree" data-leaves="75" data-gold="25" viewBox="0 0 300 220" role="img" aria-label="今日で葉が5枚増えた木"></svg>
+    <p><b>葉が5枚増えました</b></p>
+  </section>
+  <section class="card">
+    <p class="stage own"><svg aria-hidden="true"><use href="#s4"/></svg>自分のものになった 2</p>
+    <ul class="list">
+      <li><p class="en" lang="en">Just to confirm, you mean starting next week?</p><p class="sm">確認ですが、来週からということですね</p></li>
+      <li><p class="en" lang="en">Could you speak a little more slowly?</p><p class="sm">もう少しゆっくり話してもらえますか</p></li>
+    </ul>
+  </section>
+  <div class="spacer"></div>
+  <button class="btn primary">おわる</button>
+  <button class="btn quiet">もう少し練習する</button>
+</div>
+</div></figure>
+
+<figure><figcaption>7 フレーズ集（集ごとの育ち）</figcaption>
+<div class="screen">
+<div class="body">
+  <h1>フレーズ</h1>
+  <button class="btn primary">フレーズを足す</button>
+  <section class="card"><div class="row"><div><h2>自分のフレーズ</h2><p class="sm">自分のもの 4 ／ 18</p></div><button class="sw on" aria-pressed="true">出題 ON</button></div></section>
+  <section class="card"><div class="row"><div><h2>はじめのフレーズ</h2><p class="sm">自分のもの 12 ／ 30</p></div><button class="sw on" aria-pressed="true">出題 ON</button></div></section>
+  <section class="card"><div class="row"><div><h2>型のセット</h2><p class="sm">自分のもの 7 ／ 40</p></div><button class="sw on" aria-pressed="true">出題 ON</button></div></section>
+  <section class="card"><div class="row"><div><h2>会議を回す</h2><p class="sm">まだ始めていません・9フレーズ</p></div><button class="sw" aria-pressed="false">OFF</button></div></section>
+  <section class="card"><div class="row"><div><h2>進捗と遅れを伝える</h2><p class="sm">まだ始めていません・10フレーズ</p></div><button class="sw" aria-pressed="false">OFF</button></div></section>
+  <button class="btn">フレーズ集をつくる</button>
+</div>
+<nav><span>今日</span><span class="on">フレーズ</span><span>記録</span></nav>
+</div></figure>
+
+<figure><figcaption>8 集の中身（段階つき）</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><button class="btn small">戻る</button><button class="btn small">足す</button></div>
+  <h1>自分のフレーズ</h1>
+  <div class="row" style="justify-content:flex-start"><button class="chip on">すべて 18</button><button class="chip">自分のもの 4</button><button class="chip">思い出し中 1</button></div>
+  <section class="card"><ul class="list">
+    <li><p class="en" lang="en">I'm still working on the slides.</p><p class="sm">まだ資料を作っています</p><p class="stage own"><svg aria-hidden="true"><use href="#s4"/></svg>自分のもの・次は30日後</p></li>
+    <li><p class="en" lang="en">It depends on the budget.</p><p class="sm">予算次第です</p><p class="stage"><svg aria-hidden="true"><use href="#s2"/></svg>3回・あと1回</p></li>
+    <li><p class="en" lang="en">I'm planning to take Friday off.</p><p class="sm">金曜は休むつもりです</p><p class="stage"><svg aria-hidden="true"><use href="#s1"/></svg>1回・次は3日後</p></li>
+    <li><p class="en" lang="en">I'm figuring out how to test it.</p><p class="sm">テストのやり方を考えています</p><p class="stage"><svg aria-hidden="true"><use href="#s2"/></svg>思い出し中・2回のまま</p></li>
+    <li><p class="en" lang="en">I'm about to join a meeting.</p><p class="sm">ちょうど会議に入るところです</p><p class="stage none"><svg aria-hidden="true"><use href="#s0"/></svg>これから</p></li>
+  </ul></section>
+  <p class="sm">行を押すと、直す・消す・聞く</p>
+</div>
+<nav><span>今日</span><span class="on">フレーズ</span><span>記録</span></nav>
+</div></figure>
+
+<figure><figcaption>9 記録</figcaption>
+<div class="screen">
+<div class="body">
+  <h1>記録</h1>
+  <div class="two"><div class="card"><p class="sm">続けて</p><h1>18日</h1></div><div class="card"><p class="sm">いちばん長く</p><h1>24日</h1></div></div>
+  <section class="card" style="padding:12px 8px">
+    <div class="row"><button class="btn small" aria-label="前の月">‹</button><h2>2026年12月</h2><button class="btn small" aria-label="次の月">›</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="sm">濃いほど多く練習：1〜4回／5〜9回／10回〜</p>
+  </section>
+  <section class="card"><h2>時間と口に出したフレーズ</h2>
+    <div class="row"><span>12月23日</span><b>6分・16</b></div>
+    <div class="row"><span>12月</span><b>1時間52分・75</b></div>
+    <div class="row"><span>2026年</span><b>4時間10分・75</b></div>
+    <p class="sm">時間は、記録を始めた日より後の分です</p></section>
+  <section class="card"><h2>12月23日に言えた</h2><p class="en" lang="en">I'll check and get back to you.</p><p class="sm">確認して、あとで連絡します</p></section>
+</div>
+<nav><span>今日</span><span>フレーズ</span><span class="on">記録</span></nav>
+</div></figure>
+
+<figure><figcaption>10 フレーズの登録</figcaption>
+<div class="screen">
+<div class="body">
+  <div class="row"><h1>フレーズを足す</h1><button class="btn small">閉じる</button></div>
+  <div class="row" style="justify-content:flex-start"><button class="chip">1組ずつ</button><button class="chip on">まとめて貼り付け</button></div>
+  <p class="sm">チャットの文章などを、そのまま貼れます</p>
+  <label><span class="sm">日本語と英語を貼り付ける</span><span class="field">少し考えさせてください / Let me think about that for a second.<br>画面は見えていますか / Can you see my screen?</span></label>
+  <section class="card"><h2>読み取れた 2組</h2><ul class="list">
+    <li><p class="en" lang="en">Let me think about that for a second.</p><p class="sm">少し考えさせてください</p></li>
+    <li><p class="en" lang="en">Can you see my screen?</p><p class="sm">画面は見えていますか</p></li></ul></section>
+  <div class="spacer"></div>
+  <button class="btn primary">2組を自分のフレーズに植える</button>
+</div>
+</div></figure>
+
+</main>
+<script>
+// 木：葉1枚＝1回以上言えたフレーズ1つ。金色＝自分のもの。位置は固定の並びで、増えても動かない。
+const NS='http://www.w3.org/2000/svg';
+function el(p,tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+document.querySelectorAll('.tree').forEach(s=>{
+  const n=+s.dataset.leaves,g=+s.dataset.gold;
+  el(s,'path',{d:'M40 210H260',stroke:'#D9D5C8','stroke-width':3,'stroke-linecap':'round'});
+  el(s,'path',{d:n?'M150 210C148 175 153 150 150 70M150 160C130 140 112 135 92 112M150 140C175 122 190 112 212 92M150 108C137 92 128 82 118 62':'M150 210C148 195 153 180 150 160',stroke:'#6B5A45','stroke-width':n?6:4,fill:'none','stroke-linecap':'round'});
+  if(!n){[-50,50].forEach(r=>el(s,'use',{href:'#leaf',transform:`translate(150 164) rotate(${r}) translate(-12 -22)`,fill:'#4F8A63'}));return}
+  for(let i=0;i<n;i++){
+    const r=Math.sqrt((i+.5)/110),a=i*2.39996;
+    el(s,'use',{href:'#leaf',transform:`translate(${150+Math.cos(a)*r*118} ${92+Math.sin(a)*r*76}) rotate(${a*57%70-35}) scale(.72) translate(-12 -12)`,
+      fill:i%4===1&&i/4<g?'#B8860B':['#8FB996','#4F8A63','#23603F'][i%3]});
+  }
+});
+const cal=document.getElementById('cal');
+const lv=[2,3,1,2,3,0,0,2,3,2,1,3,0,1,3,2,3,2,3,1,2,3,3];
+['月','火','水','木','金','土','日',''].slice(0,7).forEach(d=>cal.insertAdjacentHTML('beforeend',`<span>${d}</span>`));
+cal.insertAdjacentHTML('beforeend','<span></span>');
+for(let d=1;d<=31;d++){const l=d>=6&&d<=23?Math.max(lv[d-1],1):lv[d-1]||0;cal.insertAdjacentHTML('beforeend',`<span class="${l?'l'+l:''}${d===23?' today':''}">${d}</span>`)}
+</script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitokotome 刷新 案D「仕事の道具」</title>
+<meta name="claude:search" content="英語フレーズ練習アプリ Hitokotome の刷新案D「仕事の道具」のモック。会議の前にその会議で使うフレーズを選んで練習する、暗いテーマの道具風のスマホ画面を並べたデザイン案。">
+<style>
+/* ---------- テーマ（暗いテーマが標準。.light で明るいテーマ） ---------- */
+.phone {
+  --bg:#101114; --surface:#17181C; --raised:#1F2126; --line:#2C2E35; --line-strong:#3A3D46;
+  --text:#ECEDEF; --text2:#A9ABB3; --text3:#8D9098;
+  --accent:#9CA6FF; --on-accent:#0E0F12; --accent-soft:rgba(156,166,255,.14);
+  --pattern:#F0C36A; --pattern-soft:rgba(240,195,106,.14);
+  --dot-due:#9CA6FF; --dot-new:#7FD3A8;
+  --sheet-dim:rgba(0,0,0,.6);
+}
+.phone.light {
+  --bg:#FAFAF8; --surface:#FFFFFF; --raised:#F2F2EF; --line:#E3E3DE; --line-strong:#CFCFC8;
+  --text:#1B1C1F; --text2:#54565D; --text3:#686B72;
+  --accent:#3F4BD1; --on-accent:#FFFFFF; --accent-soft:rgba(63,75,209,.09);
+  --pattern:#8A5200; --pattern-soft:rgba(176,110,0,.10);
+  --dot-due:#3F4BD1; --dot-new:#1F7A4D;
+  --sheet-dim:rgba(20,20,24,.35);
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:#2a2b30; color:#eee; font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", system-ui, sans-serif; }
+.page-head { padding:28px 32px 8px; max-width:1100px; }
+.page-head h1 { font-size:22px; margin:0 0 6px; }
+.page-head p { margin:4px 0; color:#c9cad0; font-size:14px; line-height:1.7; }
+.rail { display:flex; gap:36px; overflow-x:auto; padding:24px 32px 48px; align-items:flex-start; }
+.frame { flex:0 0 390px; }
+.cap { font-size:13px; color:#c9cad0; margin:0 0 10px; line-height:1.6; min-height:42px; }
+.cap b { color:#fff; font-size:14px; }
+
+.phone { width:390px; min-height:844px; border-radius:46px; background:var(--bg); color:var(--text); overflow:hidden; position:relative; display:flex; flex-direction:column; box-shadow:0 0 0 10px #0b0b0d, 0 20px 50px rgba(0,0,0,.45); font-size:15px; line-height:1.5; }
+.status { height:50px; flex:0 0 auto; display:flex; justify-content:space-between; align-items:flex-end; padding:0 30px 6px; font-size:15px; font-weight:700; }
+.status .r { display:flex; gap:6px; align-items:center; }
+.status svg { width:18px; height:12px; fill:var(--text); }
+.body { flex:1 1 auto; padding:4px 20px 24px; }
+
+/* ---------- 文字の組（階層は大きさ・太さ・色だけで作る） ---------- */
+.t-title { font-size:30px; font-weight:700; letter-spacing:-.01em; margin:6px 0 0; line-height:1.25; }
+.t-sub { color:var(--text2); font-size:14px; margin:2px 0 0; }
+.t-sec { font-size:13px; font-weight:700; color:var(--text3); margin:26px 0 6px; display:flex; justify-content:space-between; align-items:baseline; }
+.t-sec .n { font-weight:400; font-variant-numeric:tabular-nums; }
+.muted { color:var(--text2); }
+.faint { color:var(--text3); }
+.num { font-variant-numeric:tabular-nums; }
+.en { font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Roboto, system-ui, sans-serif; }
+
+/* ---------- 部品 ---------- */
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; }
+.iconbtn { width:44px; height:44px; border-radius:12px; border:0; background:transparent; color:var(--text); display:inline-flex; align-items:center; justify-content:center; padding:0; }
+.iconbtn svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.textbtn { min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--accent); font:inherit; font-size:16px; display:inline-flex; align-items:center; gap:2px; }
+.textbtn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; }
+.btn { min-height:50px; width:100%; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--text); font:inherit; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; text-align:center; }
+.btn.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.btn.quiet { background:transparent; border-color:var(--line); color:var(--text); font-weight:400; }
+.btn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.row2 { display:flex; gap:10px; }
+.row2 > * { flex:1 1 0; }
+.kbd { font-size:12px; color:var(--text3); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-weight:400; }
+
+/* リスト（Things / Linear のような行） */
+.list { border-top:1px solid var(--line); }
+.item { display:flex; gap:12px; align-items:flex-start; padding:11px 0; min-height:52px; border-bottom:1px solid var(--line); }
+.item .main { flex:1 1 auto; min-width:0; }
+.item .jp { font-size:16px; }
+.item .en2 { font-size:14px; color:var(--text2); margin-top:1px; }
+.item .meta { font-size:12px; color:var(--text3); margin-top:3px; display:flex; flex-wrap:wrap; gap:4px 10px; }
+.item .end { flex:0 0 auto; color:var(--text3); font-size:14px; display:flex; align-items:center; gap:4px; min-height:30px; }
+.item .end svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; }
+.item.tap { min-height:52px; align-items:center; }
+.chev { width:18px; height:18px; stroke:var(--text3); fill:none; stroke-width:2; flex:0 0 auto; }
+
+.check { flex:0 0 auto; width:44px; height:44px; margin:-10px -8px -10px -12px; display:flex; align-items:center; justify-content:center; }
+.check i { width:22px; height:22px; border-radius:7px; border:1.6px solid var(--line-strong); display:block; position:relative; }
+.check.on i { background:var(--accent); border-color:var(--accent); }
+.check.on i::after { content:""; position:absolute; left:7px; top:3px; width:5px; height:10px; border:solid var(--on-accent); border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+.dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 auto; margin-top:8px; }
+.tag { font-size:12px; color:var(--text2); }
+.tag::before { content:"#"; color:var(--text3); }
+.pat { color:var(--pattern); }
+.patchip { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--pattern); background:var(--pattern-soft); border-radius:6px; padding:3px 8px; }
+
+.chips { display:flex; gap:8px; overflow:hidden; flex-wrap:wrap; }
+.chip { min-height:36px; padding:6px 12px; border-radius:9px; border:1px solid var(--line); background:transparent; color:var(--text2); font:inherit; font-size:14px; display:inline-flex; align-items:center; gap:6px; position:relative; }
+.chip::after { content:""; position:absolute; inset:-4px 0; } /* 押せる範囲を44に */
+.chip.on { background:var(--accent-soft); border-color:var(--accent); color:var(--text); }
+
+.seg { display:flex; background:var(--raised); border-radius:10px; padding:3px; gap:3px; }
+.seg button { flex:1 1 0; min-height:38px; border:0; border-radius:8px; background:transparent; color:var(--text2); font:inherit; font-size:14px; position:relative; }
+.seg button::after { content:""; position:absolute; inset:-3px 0; }
+.seg button.on { background:var(--surface); color:var(--text); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px; }
+.switch { width:51px; height:31px; border-radius:16px; background:var(--line-strong); position:relative; flex:0 0 auto; margin:6px 0; }
+.switch::before { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; }
+.switch.on { background:var(--accent); }
+.switch.on::before { left:22px; background:var(--on-accent); }
+.switchwrap { min-width:51px; min-height:44px; display:flex; align-items:center; }
+
+.search { display:flex; align-items:center; gap:8px; min-height:44px; background:var(--raised); border-radius:10px; padding:0 12px; color:var(--text3); font-size:15px; }
+.search svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; }
+
+/* 下のタブ */
+.tabs { flex:0 0 auto; display:flex; border-top:1px solid var(--line); background:var(--bg); padding:4px 8px 26px; }
+.tabs a { flex:1 1 0; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--text3); text-decoration:none; font-size:11px; }
+.tabs a svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tabs a.on { color:var(--text); font-weight:700; }
+
+/* 練習 */
+.prog { display:flex; gap:4px; margin:10px 0 0; }
+.prog i { flex:1 1 0; height:3px; border-radius:2px; background:var(--line); }
+.prog i.done { background:var(--text3); }
+.prog i.now { background:var(--accent); }
+.q-label { font-size:13px; color:var(--text3); font-weight:700; margin:44px 0 8px; }
+.q-jp { font-size:26px; font-weight:700; line-height:1.45; margin:0; }
+.q-jp.small { font-size:17px; font-weight:400; color:var(--text2); line-height:1.6; }
+.answer-slot { margin-top:34px; border:1px dashed var(--line-strong); border-radius:14px; padding:22px 18px; }
+.timer { height:4px; border-radius:2px; background:var(--line); overflow:hidden; margin-top:12px; }
+.timer i { display:block; height:100%; width:38%; background:var(--accent); }
+.q-en { font-size:28px; line-height:1.35; font-weight:400; margin:6px 0 0; }
+.q-en .first { font-weight:700; color:var(--accent); }
+.q-en .p { color:var(--pattern); }
+.legend-first { font-size:12px; color:var(--text3); margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; }
+.legend-first span::before { content:""; display:inline-block; width:10px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+.legend-first .a::before { background:var(--accent); }
+.legend-first .b::before { background:var(--pattern); }
+.foot { padding:12px 20px 34px; display:flex; flex-direction:column; gap:10px; }
+.note { font-size:13px; color:var(--text2); background:var(--raised); border-radius:10px; padding:10px 12px; }
+
+/* 記録 */
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.stats > div { padding:14px 0; }
+.stats > div + div { padding-left:16px; border-left:1px solid var(--line); }
+.big { font-size:30px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+.big small { font-size:15px; font-weight:400; color:var(--text2); margin-left:2px; }
+.cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; margin-top:8px; }
+.cal .h { font-size:12px; color:var(--text3); text-align:center; padding-bottom:2px; }
+.cal .d { aspect-ratio:1/1; border-radius:7px; background:var(--raised); font-size:12px; color:var(--text2); display:flex; align-items:flex-start; justify-content:flex-start; padding:4px 5px; position:relative; font-variant-numeric:tabular-nums; }
+.cal .d.l1 { background:color-mix(in srgb, var(--accent) 22%, var(--raised)); }
+.cal .d.l2 { background:color-mix(in srgb, var(--accent) 45%, var(--raised)); color:var(--text); }
+.cal .d.l3 { background:color-mix(in srgb, var(--accent) 75%, var(--raised)); color:var(--on-accent); }
+.cal .d.old { background-image:repeating-linear-gradient(135deg, transparent 0 5px, rgba(127,127,127,.22) 5px 6px); }
+.cal .d.today { outline:2px solid var(--text); outline-offset:1px; }
+.cal .d.e { background:transparent; }
+.table { width:100%; border-collapse:collapse; font-size:15px; }
+.table td { padding:11px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.table td + td { text-align:right; color:var(--text2); }
+
+/* シート */
+.dim { position:absolute; inset:0; background:var(--sheet-dim); }
+.sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:18px 18px 0 0; padding:8px 20px 34px; border-top:1px solid var(--line); }
+.grab { width:36px; height:5px; border-radius:3px; background:var(--line-strong); margin:0 auto 6px; }
+.field { border-bottom:1px solid var(--line); padding:10px 0 12px; }
+.field label { display:block; font-size:12px; color:var(--text3); font-weight:700; }
+.field .v { font-size:18px; margin-top:2px; }
+.field .v.ph { color:var(--text3); }
+.field .caret { display:inline-block; width:2px; height:20px; background:var(--accent); vertical-align:-3px; margin-left:1px; }
+.kv { display:flex; justify-content:space-between; align-items:center; min-height:48px; border-bottom:1px solid var(--line); font-size:15px; }
+.kv .k { color:var(--text3); font-size:13px; font-weight:700; }
+
+.selbar { position:absolute; left:12px; right:12px; bottom:96px; background:var(--raised); border:1px solid var(--line-strong); border-radius:14px; display:flex; padding:4px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+.selbar button { flex:1 1 0; min-height:52px; border:0; background:transparent; color:var(--text); font:inherit; font-size:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; }
+.selbar svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.meeting { display:flex; gap:14px; align-items:flex-start; }
+.meeting .time { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; min-width:46px; padding-top:2px; }
+.bar { height:4px; border-radius:2px; background:var(--line); overflow:hidden; }
+.bar i { display:block; height:100%; background:var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- アイコン（インラインSVG） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></symbol>
+</svg>
+
+<div class="page-head">
+  <h1>案D「仕事の道具」— 会議の前に、その会議で使う10フレーズを口に慣らす</h1>
+  <p>暗いテーマが標準（最後の1枚は明るいテーマ）。色は1色（藍）と、型の部分にだけ琥珀色。カードや絵ではなく、文字の大きさ・太さ・色と罫線で階層を作る。横にスクロールして見る。</p>
+</div>
+
+<div class="rail">
+
+<!-- ============ 1. ホーム（使い込んだとき） ============ -->
+<section class="frame">
+  <p class="cap"><b>1. 今日（ホーム）</b><br>次の会議の準備が一番上。今日の分・受信箱・ほかの練習は行として並べる。</p>
+  <div class="phone">
+    <div class="status"><span>13:42</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <span class="faint" style="font-size:14px">12月23日 水曜日</span>
+        <span><button class="iconbtn" aria-label="フレーズを足す"><svg><use href="#i-plus"/></svg></button><button class="iconbtn" aria-label="設定"><svg><use href="#i-gear"/></svg></button></span>
+      </div>
+      <h2 class="t-title">今日</h2>
+
+      <div class="t-sec">次の会議</div>
+      <div class="panel">
+        <div class="meeting">
+          <div class="time">14:00</div>
+          <div style="flex:1">
+            <div style="font-size:18px;font-weight:700">週次定例</div>
+            <div class="muted" style="font-size:14px">10フレーズ・型 2・およそ4分</div>
+            <div style="margin-top:4px;display:flex;gap:10px"><span class="tag">会議</span><span class="tag">進捗</span></div>
+          </div>
+        </div>
+        <div style="margin-top:14px"><button class="btn primary">準備を始める</button></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <button class="textbtn" style="font-size:15px">フレーズを選び直す</button>
+          <button class="textbtn" style="font-size:15px">別の会議</button>
+        </div>
+      </div>
+
+      <div class="t-sec">今日の分 <span class="n">0 / 19</span></div>
+      <div class="list">
+        <div class="item tap"><span class="dot" style="background:var(--dot-due);margin-top:0"></span><div class="main">間隔が来たフレーズ</div><div class="end num">14<svg class="chev"><use href="#i-chev"/></svg></div></div>
+        <div class="item tap"><span class="dot" style="background:var(--dot-new);margin-top:0"></span><div class="main">新しいフレーズ</div><div class="end num">5<svg class="chev"><use href="#i-chev"/></svg></div></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn">今日の分を練習する <span class="faint" style="font-weight:400">10問ずつ</span></button></div>
+
+      <div class="t-sec">受信箱 <span class="n">2</span></div>
+      <div class="list">
+        <div class="item"><div class="main"><div class="jp en">Let me make sure I understand.</div><div class="meta"><span>共有メニューから・日本語は未入力</span></div></div><div class="end"><button class="textbtn" style="font-size:15px">日本語を入れる</button></div></div>
+        <div class="item"><div class="main"><div class="jp en">Could we come back to that later?</div><div class="meta"><span>共有メニューから・日本語は未入力</span></div></div><div class="end"><button class="textbtn" style="font-size:15px">日本語を入れる</button></div></div>
+      </div>
+
+      <div class="t-sec">ほかの練習</div>
+      <div class="list">
+        <div class="item tap"><div class="main">型の練習<div class="meta">型を見て、その型で始まる文を2つ言う</div></div><div class="end num">32<svg class="chev"><use href="#i-chev"/></svg></div></div>
+        <div class="item tap"><div class="main">3秒で言える？<div class="meta">日本語のあと3秒で、ひと言目</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main">続きを言う<div class="meta">英語の書き出しだけを見て、自分の言葉で続ける</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main">場面で言う<div class="meta">日本語なし。場面と英語の問いに答える</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+
+      <div class="t-sec">この7日間</div>
+      <div class="item tap" style="border-top:1px solid var(--line)"><div class="main"><span class="num" style="font-weight:700">38分</span><span class="muted">・</span><span class="num" style="font-weight:700">62</span><span class="muted">フレーズ</span></div><span class="faint" style="font-size:14px">記録へ</span><svg class="chev"><use href="#i-chev"/></svg></div>
+    </div>
+    <nav class="tabs">
+      <a class="on" href="#"><svg><use href="#i-today"/></svg>今日</a>
+      <a href="#"><svg><use href="#i-lib"/></svg>フレーズ</a>
+      <a href="#"><svg><use href="#i-chart"/></svg>記録</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 2. 会議の準備（10フレーズを選ぶ） ============ -->
+<section class="frame">
+  <p class="cap"><b>2. 会議の準備：10フレーズを選ぶ</b><br>前回の選び方を引き継ぎ、タグと型から候補を出す。チェックだけで選ぶ。</p>
+  <div class="phone">
+    <div class="status"><span>13:43</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <button class="textbtn"><svg><use href="#i-back"/></svg>今日</button>
+        <button class="textbtn" style="font-weight:700">完了</button>
+      </div>
+      <h2 class="t-title" style="font-size:26px">週次定例</h2>
+      <p class="t-sub">毎週水曜 14:00・前回の10から引き継ぎ</p>
+
+      <div style="margin-top:16px" class="search"><svg><use href="#i-search"/></svg>日本語・英語・型で探す</div>
+      <div class="chips" style="margin-top:10px">
+        <button class="chip on">候補</button>
+        <button class="chip">#会議</button>
+        <button class="chip">#進捗</button>
+        <button class="chip">型</button>
+        <button class="chip">自分の集</button>
+      </div>
+
+      <div class="t-sec">選んだ <span class="n">7 / 10</span></div>
+      <div class="list">
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">まだレビューが終わっていません</div><div class="meta"><span class="pat en">I haven't ~ yet</span><span class="tag">進捗</span></div></div></div>
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">明日、進捗を共有します</div><div class="meta"><span class="tag">進捗</span><span>進捗と遅れを伝える</span></div></div></div>
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">少し遅れています</div><div class="meta"><span class="tag">進捗</span></div></div></div>
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">まだ資料を作っています</div><div class="meta"><span class="pat en">I'm still working on ~</span></div></div></div>
+        <div class="item" style="border-bottom:0;padding:6px 0"><button class="textbtn" style="font-size:15px">ほか3つを表示</button></div>
+      </div>
+
+      <div class="t-sec">候補 <span class="n">#会議 #進捗 から</span></div>
+      <div class="list">
+        <div class="item"><span class="check" role="checkbox" aria-checked="false" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">今のところ順調です</div><div class="meta"><span class="tag">進捗</span><span>前回 言えなかった</span></div></div></div>
+        <div class="item"><span class="check" role="checkbox" aria-checked="false" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">決まったことをまとめます</div><div class="meta"><span class="tag">会議</span><span>会議を回す</span></div></div></div>
+        <div class="item"><span class="check" role="checkbox" aria-checked="false" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">もう少し時間が必要です</div><div class="meta"><span class="tag">進捗</span></div></div></div>
+      </div>
+      <p class="faint" style="font-size:13px;margin-top:10px">英語は練習まで出さない。確かめたいときは行を長押し。</p>
+    </div>
+    <div class="foot" style="border-top:1px solid var(--line);padding-top:12px">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span class="muted">7 / 10 を選んだ</span><button class="textbtn" style="font-size:14px;margin:-8px 0">残り3つをおまかせで</button></div>
+      <button class="btn primary">この7つで練習する</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. 練習：答えが出る前 ============ -->
+<section class="frame">
+  <p class="cap"><b>3. 練習：答えが出る前</b><br>答えの場所は空の枠だけ。英語は画面にも読み上げにも入っていない。</p>
+  <div class="phone">
+    <div class="status"><span>13:46</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body" style="display:flex;flex-direction:column">
+      <div class="topbar">
+        <button class="iconbtn" aria-label="練習を終える"><svg><use href="#i-x"/></svg></button>
+        <span style="font-size:14px"><b>週次定例</b> <span class="faint num">3 / 10</span></span>
+        <span class="faint" style="font-size:13px;min-width:44px;text-align:right">7秒</span>
+      </div>
+      <div class="prog" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="q-label">日本語</div>
+      <p class="q-jp">まだレビューが終わっていません</p>
+
+      <div class="answer-slot" aria-live="polite">
+        <div style="display:flex;justify-content:space-between;font-size:14px">
+          <span class="muted">ひと言目から、声に出す</span>
+          <span class="faint num">あと4秒</span>
+        </div>
+        <div class="timer" role="progressbar" aria-label="答えが出るまで" aria-valuemin="0" aria-valuemax="7" aria-valuenow="3"><i></i></div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn quiet">いま答えを見る</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 練習：答えが出たあと ============ -->
+<section class="frame">
+  <p class="cap"><b>4. 練習：答えが出たあと</b><br>ひと言目が先に出て、残りが続く。言えた／言えなかったは下に同じ大きさで。</p>
+  <div class="phone">
+    <div class="status"><span>13:46</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <button class="iconbtn" aria-label="練習を終える"><svg><use href="#i-x"/></svg></button>
+        <span style="font-size:14px"><b>週次定例</b> <span class="faint num">3 / 10</span></span>
+        <span class="faint" style="font-size:13px;min-width:44px;text-align:right">7秒</span>
+      </div>
+      <div class="prog" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="q-label">日本語</div>
+      <p class="q-jp small">まだレビューが終わっていません</p>
+
+      <div class="q-label" style="margin-top:28px">英語</div>
+      <p class="q-en en"><span class="first p">I haven't</span> finished the review <span class="p">yet</span>.</p>
+      <div class="legend-first"><span class="b">型 <span class="en">I haven't ~ yet</span>（まだ〜していない）</span></div>
+
+      <div style="margin-top:22px;display:flex;gap:10px">
+        <button class="btn quiet" style="width:auto;min-width:120px"><svg><use href="#i-sound"/></svg>聞く</button>
+      </div>
+      <p class="faint" style="font-size:13px;margin-top:22px">目安：ひと言目が答えより先に出れば「言えた」。</p>
+    </div>
+    <div class="foot">
+      <div class="row2">
+        <button class="btn">言えなかった</button>
+        <button class="btn primary">言えた</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. 言えなかったあとの言い直し ============ -->
+<section class="frame">
+  <p class="cap"><b>5. 言えなかったあと：1回だけ言い直す</b><br>答えを残したまま。言い直しは記録しない。飛ばせる。</p>
+  <div class="phone">
+    <div class="status"><span>13:47</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <button class="iconbtn" aria-label="練習を終える"><svg><use href="#i-x"/></svg></button>
+        <span style="font-size:14px"><b>週次定例</b> <span class="faint num">4 / 10</span></span>
+        <span class="faint" style="font-size:13px;min-width:44px;text-align:right">7秒</span>
+      </div>
+      <div class="prog" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="q-label">日本語</div>
+      <p class="q-jp small">今のところ順調です</p>
+      <div class="q-label" style="margin-top:28px">英語</div>
+      <p class="q-en en"><span class="first">We're on track</span> so far.</p>
+      <div style="margin-top:22px"><button class="btn quiet" style="width:auto;min-width:120px"><svg><use href="#i-sound"/></svg>聞く</button></div>
+
+      <div class="note" style="margin-top:26px">
+        <div style="font-weight:700;color:var(--text)">言えなかった、と記録しました</div>
+        答えを見ながら、もう1回だけ声に出す。このフレーズは今日の練習の最後にもう一度出ます。
+      </div>
+    </div>
+    <div class="foot">
+      <div class="row2">
+        <button class="btn quiet">飛ばす</button>
+        <button class="btn primary">言い直した</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. 練習の終わり ============ -->
+<section class="frame">
+  <p class="cap"><b>6. 練習の終わり</b><br>会議に出る前に、言えなかったものだけをもう一度。会議のあとに足す入口も。</p>
+  <div class="phone">
+    <div class="status"><span>13:51</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <span></span>
+        <button class="textbtn" style="font-weight:700">閉じる</button>
+      </div>
+      <h2 class="t-title" style="font-size:26px">週次定例の準備ができました</h2>
+      <p class="t-sub num">14:00 まで あと9分</p>
+
+      <div class="stats" style="margin-top:20px">
+        <div><div class="faint" style="font-size:13px">言えた</div><div class="big">7<small>/ 10</small></div></div>
+        <div><div class="faint" style="font-size:13px">かかった時間</div><div class="big">4<small>分</small>12<small>秒</small></div></div>
+      </div>
+
+      <div class="t-sec">言えなかった <span class="n">3</span></div>
+      <div class="list">
+        <div class="item"><div class="main"><div class="jp">今のところ順調です</div><div class="en2 en">We're on track so far.</div></div></div>
+        <div class="item"><div class="main"><div class="jp">もう少し時間が必要です</div><div class="en2 en">I need a little more time.</div></div></div>
+        <div class="item"><div class="main"><div class="jp">決まったことをまとめます</div><div class="en2 en">Let me summarize what we decided.</div></div></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn primary">この3つをもう一度</button></div>
+
+      <div class="t-sec">今日の分</div>
+      <div class="item" style="border-top:1px solid var(--line)"><div class="main"><div class="bar" style="margin:8px 0 6px"><i style="width:53%"></i></div><span class="num muted" style="font-size:14px">10 / 19 終わり・残り9</span></div></div>
+      <div style="margin-top:10px"><button class="btn">もう少し練習する</button></div>
+
+      <div class="t-sec">会議のあとで</div>
+      <div class="list">
+        <div class="item tap"><div class="main">会議で出てきた表現をまとめて足す<div class="meta">チャットやメモの文章を貼り付けると、日本語と英語の組に分ける</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. フレーズ（集の一覧） ============ -->
+<section class="frame">
+  <p class="cap"><b>7. フレーズ：集の一覧</b><br>自分の集とアプリの集を分けて並べる。ON/OFF は集ごと。</p>
+  <div class="phone">
+    <div class="status"><span>18:05</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <span></span>
+        <span><button class="iconbtn" aria-label="探す"><svg><use href="#i-search"/></svg></button><button class="iconbtn" aria-label="フレーズを足す"><svg><use href="#i-plus"/></svg></button></span>
+      </div>
+      <h2 class="t-title">フレーズ</h2>
+      <div class="seg" style="margin-top:14px" role="tablist">
+        <button class="on" role="tab" aria-selected="true">集</button>
+        <button role="tab" aria-selected="false">すべて</button>
+        <button role="tab" aria-selected="false">型</button>
+        <button role="tab" aria-selected="false">タグ</button>
+      </div>
+
+      <div class="t-sec">自分の集 <span class="n">3</span></div>
+      <div class="list">
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">週次定例</div><div class="meta"><span class="num">12フレーズ</span><span class="tag">会議</span><span class="tag">進捗</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="週次定例を練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">顧客との打ち合わせ</div><div class="meta"><span class="num">8フレーズ</span><span class="tag">会議</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="顧客との打ち合わせを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">自分のフレーズ</div><div class="meta"><span class="num">24フレーズ</span><span>どの集にも入れていないもの</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="自分のフレーズを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+      <div style="padding:4px 0"><button class="textbtn" style="font-size:15px"><svg><use href="#i-plus"/></svg>集をつくる</button></div>
+
+      <div class="t-sec">アプリの集 <span class="n">直せない・OFFで休ませる</span></div>
+      <div class="list">
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">会議のひとこと</div><div class="meta"><span class="num">30フレーズ</span><span class="tag">ビジネス</span><span class="tag">会議</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="会議のひとことを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">型で言う</div><div class="meta"><span class="num">32の型・64フレーズ</span><span class="tag">ビジネス</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="型で言うを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp muted">会議を回す</div><div class="meta"><span class="num">9フレーズ</span><span class="tag">会議</span></div></div><span class="switchwrap"><span class="switch" role="switch" aria-checked="false" aria-label="会議を回すを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp muted">質問する・確認する</div><div class="meta"><span class="num">7フレーズ</span><span class="tag">会議</span></div></div><span class="switchwrap"><span class="switch" role="switch" aria-checked="false" aria-label="質問する・確認するを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main"><div class="jp muted">進捗と遅れを伝える</div><div class="meta"><span class="num">10フレーズ</span><span class="tag">ビジネス</span></div></div><span class="switchwrap"><span class="switch" role="switch" aria-checked="false" aria-label="進捗と遅れを伝えるを練習に入れる"></span></span><svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="#"><svg><use href="#i-today"/></svg>今日</a>
+      <a class="on" href="#"><svg><use href="#i-lib"/></svg>フレーズ</a>
+      <a href="#"><svg><use href="#i-chart"/></svg>記録</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 8. 集の中身：まとめて整理 ============ -->
+<section class="frame">
+  <p class="cap"><b>8. 集の中身：まとめて整理する</b><br>左にスワイプで選択に入る。タグ・集へ移す・会議の準備へ、を一度に。</p>
+  <div class="phone">
+    <div class="status"><span>18:07</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <button class="textbtn">すべて選ぶ</button>
+        <span style="font-size:15px;font-weight:700" class="num">3 件を選択</span>
+        <button class="textbtn" style="font-weight:700">完了</button>
+      </div>
+      <h2 class="t-title" style="font-size:26px">自分のフレーズ</h2>
+      <p class="t-sub num">24フレーズ・新しい順</p>
+      <div class="chips" style="margin-top:12px">
+        <button class="chip on">すべて</button>
+        <button class="chip">タグなし 6</button>
+        <button class="chip">日本語なし 2</button>
+      </div>
+
+      <div class="list" style="margin-top:14px">
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">確認して、あとで連絡します</div><div class="en2 en">I'll check and get back to you.</div><div class="meta"><span>今日 足した</span></div></div></div>
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">それはまだ決まっていません</div><div class="en2 en">That hasn't been decided yet.</div><div class="meta"><span>今日 足した</span></div></div></div>
+        <div class="item"><span class="check on" role="checkbox" aria-checked="true" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">少し考えさせてください</div><div class="en2 en">Let me think about that for a second.</div><div class="meta"><span>きのう</span></div></div></div>
+        <div class="item"><span class="check" role="checkbox" aria-checked="false" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp">ちょうど会議に入るところです</div><div class="en2 en"><span class="pat">I'm about to</span> join a meeting.</div><div class="meta"><span class="tag">会議</span></div></div></div>
+        <div class="item"><span class="check" role="checkbox" aria-checked="false" aria-label="選ぶ"><i></i></span><div class="main"><div class="jp faint">（日本語なし）</div><div class="en2 en">Let me make sure I understand.</div><div class="meta"><span>共有メニューから</span></div></div></div>
+      </div>
+    </div>
+    <div class="selbar">
+      <button><svg><use href="#i-tag"/></svg>タグ</button>
+      <button><svg><use href="#i-move"/></svg>集へ移す</button>
+      <button><svg><use href="#i-brief"/></svg>会議の準備へ</button>
+      <button><svg><use href="#i-trash"/></svg>消す</button>
+    </div>
+    <nav class="tabs">
+      <a href="#"><svg><use href="#i-today"/></svg>今日</a>
+      <a class="on" href="#"><svg><use href="#i-lib"/></svg>フレーズ</a>
+      <a href="#"><svg><use href="#i-chart"/></svg>記録</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 9. フレーズの登録 ============ -->
+<section class="frame">
+  <p class="cap"><b>9. フレーズを足す（どの画面の＋からも）</b><br>保存すると欄が空になり、続けて足せる。集とタグは前回のまま残す。</p>
+  <div class="phone">
+    <div class="status"><span>18:10</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body" style="opacity:.5">
+      <h2 class="t-title" style="margin-top:50px">フレーズ</h2>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet" role="dialog" aria-label="フレーズを足す">
+      <div class="grab"></div>
+      <div class="topbar">
+        <button class="textbtn">やめる</button>
+        <span style="font-weight:700">フレーズを足す</span>
+        <button class="textbtn" style="font-weight:700">保存</button>
+      </div>
+      <div class="seg" style="margin-top:8px" role="tablist">
+        <button class="on" role="tab" aria-selected="true">1つ</button>
+        <button role="tab" aria-selected="false">まとめて貼る</button>
+      </div>
+      <div class="field" style="margin-top:8px"><label>日本語</label><div class="v">確認して、あとで連絡します</div></div>
+      <div class="field"><label>英語</label><div class="v en">I'll check and get back to you.<span class="caret"></span></div></div>
+      <div class="kv"><span class="k">ひと言目</span><span class="en" style="display:flex;align-items:center;gap:8px"><span class="patchip">I'll check</span><span class="faint" style="font-size:13px">自動・押して直す</span></span></div>
+      <div class="kv"><span class="k">集</span><span>自分のフレーズ <svg class="chev" style="vertical-align:-3px"><use href="#i-chev"/></svg></span></div>
+      <div class="kv"><span class="k">タグ</span><span class="chips" style="gap:6px"><button class="chip on">#会議</button><button class="chip">＋</button></span></div>
+      <div class="kv" style="border-bottom:0"><span class="k">会議の準備</span><span class="muted">週次定例にも入れる <span class="switchwrap" style="display:inline-flex;vertical-align:middle;margin-left:6px"><span class="switch" role="switch" aria-checked="false" aria-label="週次定例にも入れる"></span></span></span></div>
+      <div style="margin-top:12px"><button class="btn primary">保存して、続けて足す</button></div>
+      <p class="faint" style="font-size:12px;margin:8px 0 0">同じ英語がすでにあれば、保存の前に知らせます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. 記録 ============ -->
+<section class="frame">
+  <p class="cap"><b>10. 記録</b><br>見るだけの画面。日・月・年で集計。時間の記録がない日は斜線。</p>
+  <div class="phone">
+    <div class="status"><span>21:30</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar"><span></span><span></span></div>
+      <h2 class="t-title">記録</h2>
+
+      <div class="stats" style="margin-top:16px">
+        <div><div class="faint" style="font-size:13px">この7日間</div><div class="big">38<small>分</small></div><div class="muted num" style="font-size:14px">62フレーズ</div></div>
+        <div><div class="faint" style="font-size:13px">続けた日</div><div class="big">12<small>日</small></div><div class="muted num" style="font-size:14px">最長 21日</div></div>
+      </div>
+
+      <div class="seg" style="margin-top:20px" role="tablist">
+        <button role="tab" aria-selected="false">日</button>
+        <button class="on" role="tab" aria-selected="true">月</button>
+        <button role="tab" aria-selected="false">年</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <button class="iconbtn" aria-label="前の月"><svg><use href="#i-back"/></svg></button>
+        <span style="font-weight:700">2026年12月</span>
+        <button class="iconbtn" aria-label="次の月"><svg><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="cal" id="cal" aria-label="12月の練習した日"></div>
+      <div class="legend-first" style="margin-top:10px"><span>少ない</span><span style="display:inline-flex;gap:3px"><i style="width:14px;height:14px;border-radius:4px;background:color-mix(in srgb, var(--accent) 22%, var(--raised))"></i><i style="width:14px;height:14px;border-radius:4px;background:color-mix(in srgb, var(--accent) 45%, var(--raised))"></i><i style="width:14px;height:14px;border-radius:4px;background:color-mix(in srgb, var(--accent) 75%, var(--raised))"></i></span><span>多い</span></div>
+
+      <table class="table" style="margin-top:16px">
+        <tr><td>12月の学習時間</td><td>2時間48分 ※</td></tr>
+        <tr><td>練習したフレーズ</td><td>214</td></tr>
+        <tr><td>会議の準備</td><td>9回</td></tr>
+      </table>
+      <p class="faint" style="font-size:12px;margin-top:8px">※ 12月19日より前の練習は時間を記録していません（斜線の日）。フレーズの数には入っています。</p>
+    </div>
+    <nav class="tabs">
+      <a href="#"><svg><use href="#i-today"/></svg>今日</a>
+      <a href="#"><svg><use href="#i-lib"/></svg>フレーズ</a>
+      <a class="on" href="#"><svg><use href="#i-chart"/></svg>記録</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 11. 初めて開いたとき（明るいテーマ） ============ -->
+<section class="frame">
+  <p class="cap"><b>11. 初めて開いたとき（明るいテーマ）</b><br>設定の「見た目」で、システムに合わせる／暗い／明るい。</p>
+  <div class="phone light">
+    <div class="status"><span>9:02</span><span class="r"><svg><use href="#i-signal"/></svg></span></div>
+    <div class="body">
+      <div class="topbar">
+        <span class="faint" style="font-size:14px">12月23日 水曜日</span>
+        <span><button class="iconbtn" aria-label="フレーズを足す"><svg><use href="#i-plus"/></svg></button><button class="iconbtn" aria-label="設定"><svg><use href="#i-gear"/></svg></button></span>
+      </div>
+      <h2 class="t-title">今日</h2>
+
+      <div class="t-sec">次の会議</div>
+      <div class="panel">
+        <div style="font-size:17px;font-weight:700">英語の会議はいつですか</div>
+        <p class="muted" style="margin:4px 0 14px;font-size:14px">会議の名前と時刻を入れると、その会議で使う10フレーズを入っている集から選びます。</p>
+        <button class="btn primary">会議の準備をつくる</button>
+      </div>
+
+      <div class="t-sec">今日の分 <span class="n">0 / 5</span></div>
+      <div class="list">
+        <div class="item tap"><span class="dot" style="background:var(--dot-new);margin-top:0"></span><div class="main">新しいフレーズ<div class="meta">「会議のひとこと」から</div></div><div class="end num">5<svg class="chev"><use href="#i-chev"/></svg></div></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn">5つ練習してみる</button></div>
+
+      <div class="t-sec">入っている集</div>
+      <div class="list">
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">会議のひとこと</div><div class="meta"><span class="num">30フレーズ</span><span class="tag">会議</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="会議のひとことを練習に入れる"></span></span></div>
+        <div class="item tap"><div class="main"><div class="jp" style="font-weight:700">型で言う</div><div class="meta"><span class="num">32の型</span><span class="tag">ビジネス</span></div></div><span class="switchwrap"><span class="switch on" role="switch" aria-checked="true" aria-label="型で言うを練習に入れる"></span></span></div>
+      </div>
+
+      <div class="t-sec">自分のフレーズを足す</div>
+      <div class="list">
+        <div class="item tap"><div class="main">1つずつ足す</div><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main">チャットやメモを貼ってまとめて足す</div><svg class="chev"><use href="#i-chev"/></svg></div>
+        <div class="item tap"><div class="main">ほかのアプリから送る<div class="meta">英語の文を選んで、共有メニューから Hitokotome へ</div></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a class="on" href="#"><svg><use href="#i-today"/></svg>今日</a>
+      <a href="#"><svg><use href="#i-lib"/></svg>フレーズ</a>
+      <a href="#"><svg><use href="#i-chart"/></svg>記録</a>
+    </nav>
+  </div>
+</section>
+
+</div>
+
+<script>
+// 記録のカレンダー（2026年12月）。1日は火曜。数字は練習した数の段階：0 なし、1〜3。
+(function () {
+  var el = document.getElementById('cal');
+  var heads = ['日','月','火','水','木','金','土'];
+  var lv = [0,2,1,0,0,1,2,3,2,0,0,1,2,2,3,1,0,2,1,3,2,2,3,0,0,0,0,0,0,0,0];
+  var html = heads.map(function (h) { return '<div class="h" aria-hidden="true">' + h + '</div>'; }).join('');
+  for (var i = 0; i < 2; i++) html += '<div class="d e" aria-hidden="true"></div>';
+  for (var d = 1; d <= 31; d++) {
+    var cls = 'd';
+    var l = lv[d - 1];
+    if (d <= 23 && l) cls += ' l' + l;
+    if (d < 19) cls += ' old';
+    if (d === 23) cls += ' today';
+    var label = '12月' + d + '日 ' + (d > 23 ? 'これから' : (l ? '練習した' : '練習なし')) + (d < 19 ? '・時間の記録なし' : '') + (d === 23 ? '・今日' : '');
+    html += '<div class="' + cls + '" role="img" aria-label="' + label + '">' + d + '</div>';
+  }
+  el.innerHTML = html;
+})();
+</script>
+</body>
+</html>

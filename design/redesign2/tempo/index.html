@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひとことめ：刷新案tempo（改訂1）：型のまとまりから今日の分を片手で回す</title>
+<style>
+/* 色は`src/theme.ts`の`allSeason`。押せるものは色の面と2ptの黒縁、表示だけのものは白か薄グレー（仕様093）。1px＝1pt。 */
+:root {
+  --ground:#F3F5F9; --card:#FFFFFF; --text:#1D1B2E; --soft:#4A4860; --accent:#FF7A59;
+  --sticker1:#FFD84D; --sticker2:#9BE3C3; --sticker4:#A9D4FF; --sticker5:#C9B8FF;
+  --pattern:#4B22B0; --flat:#E6E9F0;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Roboto, "Noto Sans CJK JP", system-ui, sans-serif;
+  font-weight:400; color:var(--text); background:#DADDE5; padding:32px; line-height:1.4; }
+h1 { font-size:26px; font-weight:700; }
+h2 { font-size:20px; font-weight:700; margin:40px 0 12px; }
+.lead { font-size:15px; color:var(--soft); max-width:1000px; margin-top:8px; }
+.board { display:flex; gap:36px; flex-wrap:wrap; align-items:flex-start; }
+figure { width:402px; }
+figcaption { font-size:14px; color:var(--text); margin-top:10px; line-height:1.55; }
+figcaption b { display:block; font-size:16px; margin-bottom:2px; }
+.tag { display:inline-block; font-size:12px; font-weight:700; background:var(--text); color:#fff; border-radius:6px; padding:1px 6px; margin-right:6px; vertical-align:2px; }
+.new { display:inline-block; font-size:12px; font-weight:700; background:var(--sticker1); color:var(--text); border:1px solid var(--text); border-radius:6px; padding:0 5px; margin-left:4px; vertical-align:2px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* 操作パネル（モックの外） */
+.controls { width:360px; display:flex; flex-direction:column; gap:14px; font-size:15px; }
+.controls fieldset { border:2px solid var(--text); border-radius:16px; padding:12px 14px; background:var(--card); }
+.controls legend { font-weight:700; padding:0 6px; }
+.seg { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+.seg button { min-height:44px; padding:0 14px; border-radius:22px; border:2px solid var(--text); background:var(--card); font:inherit; color:var(--text); cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--accent); font-weight:700; }
+.controls p, .controls li { color:var(--soft); }
+.controls ol { padding-left:20px; display:flex; flex-direction:column; gap:4px; }
+
+/* 1台のiPhone：402×874pt。文字はiOSの文字サイズの段（標準＝Large、最大＝アクセシビリティの最大）で切り替える */
+.phone { width:402px; height:874px; background:var(--ground); border-radius:52px; overflow:hidden; position:relative; box-shadow:0 10px 30px rgba(0,0,0,.18);
+  --cap:12px; --foot:13px; --sub:15px; --callout:16px; --body:17px; --t3:20px; --t2:22px; --t1:28px; --lt:34px; }
+.phone.ax { --cap:40px; --foot:44px; --sub:49px; --callout:51px; --body:53px; --t3:55px; --t2:56px; --t1:58px; --lt:60px; }
+.screen { position:absolute; inset:0; padding:62px 20px 34px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; overflow-wrap:anywhere; }
+.screen > * { flex-shrink:0; }
+.status { position:absolute; top:18px; left:44px; right:36px; display:flex; justify-content:space-between; font-weight:700; font-size:16px; z-index:3; pointer-events:none; }
+.phone.ax .status { background:var(--ground); }
+
+/* ボタン（src/ui.tsx）。高さは文字に合わせて伸びる（固定しない） */
+.btn { min-height:56px; padding:10px 16px; border-radius:28px; border:2px solid var(--text);
+  display:flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-size:var(--body); font-weight:700;
+  color:var(--text); background:var(--card); cursor:pointer; text-align:center; line-height:1.2; }
+.btn.primary { background:var(--accent); }
+.btn.outline { min-height:44px; padding:6px 14px; font-weight:400; font-size:var(--callout); color:var(--soft); border-radius:22px; }
+.btn:disabled { opacity:.35; cursor:default; }
+.btn svg { width:1.1em; height:1.1em; flex:none; }
+.phone.ax .btn { border-radius:32px; }
+button:focus-visible, .cardtap:focus-visible { outline:3px solid var(--pattern); outline-offset:3px; }
+
+/* 練習の画面 */
+.top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.progress { flex:1 1 160px; display:flex; flex-direction:column; gap:6px; }
+.progress .count { font-size:var(--callout); }
+.progress .rail { height:6px; border-radius:3px; background:var(--flat); overflow:hidden; }
+.progress .rail i { display:block; height:6px; background:var(--text); }
+.middle { flex:1 0 auto; display:flex; flex-direction:column; justify-content:center; gap:12px; min-height:min-content; }
+.chip { align-self:center; display:flex; align-items:baseline; flex-wrap:wrap; justify-content:center; gap:8px; background:var(--card); border-radius:18px; padding:6px 14px; }
+.chip span { font-size:var(--sub); color:var(--soft); }
+.chip strong { font-size:var(--body); color:var(--pattern); }
+.card { position:relative; background:var(--card); border-radius:32px; padding:20px 22px 24px; border:2px solid transparent; }
+.card.tappable { border-color:var(--text); }
+/* カードを叩く操作は本物のボタン（キーボード・VoiceOverから押せる）。中の文字は上に重ねるだけ */
+.cardtap { position:absolute; inset:0; width:100%; border:none; border-radius:30px; background:transparent; cursor:pointer; z-index:0; }
+.cardbody { position:relative; z-index:1; display:flex; flex-direction:column; gap:14px; pointer-events:none; }
+.cardbody .replay { align-self:flex-end; pointer-events:auto; }
+.native { font-size:var(--t2); font-weight:700; text-align:left; }
+/* 待つ線：今のアプリと同じく、カードごとに全幅から縮む。慣れた文は縮む時間が短い（仕様077）。 */
+.track { position:relative; height:24px; border-radius:12px; background:var(--flat); overflow:hidden; }
+.track .fill { position:absolute; top:0; bottom:0; left:0; background:var(--accent); border-right:2px solid var(--text); }
+.note { font-size:var(--sub); color:var(--soft); text-align:center; }
+.answer { min-height:96px; text-align:left; font-size:var(--lt); font-weight:700; line-height:1.25; }
+.phone.ax .answer { min-height:0; }
+.answer .w { color:var(--text); }
+.answer .w.p { color:var(--pattern); }
+.answer .w.s { background:var(--sticker1); border-radius:6px; padding:0 3px; color:var(--text); }
+.answer .w.fresh { color:var(--soft); }
+.bottom { display:flex; flex-direction:column; gap:12px; }
+.row { display:flex; gap:12px; }
+.row .btn { flex:1; }
+.phone.ax .row { flex-direction:column; }
+.spacer { min-height:44px; }
+.saycard { background:var(--sticker1); border:4px solid var(--card); border-radius:32px; padding:28px 22px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.saycard .big { font-size:var(--lt); font-weight:700; color:var(--pattern); text-align:center; }
+.saycard .gloss { font-size:var(--callout); color:var(--soft); }
+.heading { font-size:var(--t3); font-weight:700; text-align:center; }
+/* 替えて言う */
+.base { font-size:var(--callout); color:var(--soft); }
+.base u { text-decoration-thickness:2px; text-underline-offset:3px; color:var(--text); }
+.cue { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.cue .what { width:100%; font-size:var(--sub); color:var(--soft); }
+.cue .from { font-size:var(--t2); font-weight:700; color:var(--soft); }
+.cue .arrow { font-size:var(--t2); font-weight:700; }
+.cue .to { font-size:var(--t2); font-weight:700; background:var(--sticker1); border-radius:10px; padding:0 8px; }
+.hintja { font-size:var(--t3); font-weight:700; }
+
+/* ホーム */
+.logo { display:flex; align-items:center; justify-content:center; gap:8px; font-size:var(--t3); font-weight:700; position:relative; min-height:44px; flex-wrap:wrap; }
+.gear { margin-left:auto; width:44px; height:44px; border:none; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.logo .name { margin-left:44px; margin-right:auto; display:flex; align-items:center; gap:8px; }
+.phone.ax .logo .name { margin-left:0; }
+.hero { background:var(--sticker1); border:2px solid var(--text); border-radius:24px; padding:16px 18px 18px; display:flex; flex-direction:column; gap:10px; cursor:pointer; text-align:left; font:inherit; color:var(--text); width:100%; }
+.hero .lbl { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:var(--sub); font-weight:700; }
+.hero .lbl span { font-weight:400; }
+.hero .chunk { background:var(--card); border-radius:18px; padding:10px 16px; font-size:var(--lt); font-weight:700; color:var(--pattern); }
+.hero .gl { font-size:var(--body); font-weight:700; }
+.hero .go { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:4px; }
+.hero .pill { display:inline-flex; align-items:center; gap:6px; background:var(--accent); border:2px solid var(--text); border-radius:28px; min-height:56px; padding:8px 22px; font-size:var(--body); font-weight:700; }
+.hero .pill svg { width:1em; height:1em; }
+.hero .left { font-size:var(--callout); }
+.others { display:flex; flex-direction:column; gap:10px; }
+.others h3 { font-size:var(--sub); color:var(--soft); font-weight:400; }
+.other { min-height:52px; border:2px solid var(--text); border-radius:26px; display:flex; align-items:center; padding:8px 18px; font:inherit; font-size:var(--body); font-weight:700; color:var(--text); background:var(--sticker5); text-align:left; cursor:pointer; width:100%; }
+.other.o2 { background:var(--sticker4); } .other.o3 { background:var(--card); } .other.o4 { background:var(--sticker2); }
+.week { background:var(--flat); border-radius:18px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px 24px; font-size:var(--sub); color:var(--soft); }
+.week b { display:block; font-size:var(--t3); color:var(--text); }
+.tabs { display:flex; justify-content:space-around; border-top:2px solid var(--text); margin:0 -20px -34px; padding:8px 0 30px; background:var(--card); font-size:13px; color:var(--soft); }
+.tabs div { min-width:64px; min-height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.tabs div.on { color:var(--text); font-weight:700; }
+.tabs svg { width:24px; height:24px; }
+.phone.ax .tabs .lb { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+/* ロック画面（通知の文字はOSが描くので、モックは標準の大きさだけ） */
+.lock { position:absolute; inset:0; background:linear-gradient(160deg, #2A2F55 0%, #3B2E5A 55%, #1C2238 100%); color:#fff; padding:70px 12px 34px; display:flex; flex-direction:column; align-items:center; }
+.lock .date { font-size:18px; font-weight:700; }
+.lock .clock { font-size:88px; font-weight:700; line-height:1; margin-bottom:auto; }
+.notice { width:100%; background:#F2F2F7; color:#1C1C1E; border-radius:22px; padding:12px 14px; display:flex; gap:10px; text-align:left; cursor:pointer; border:none; font:inherit; margin-bottom:auto; }
+.notice .ic { width:38px; height:38px; border-radius:9px; background:var(--ground); display:flex; align-items:center; justify-content:center; flex:none; }
+.notice .t { flex:1; }
+.notice .h { display:flex; justify-content:space-between; font-size:15px; font-weight:700; }
+.notice .h span { font-weight:400; color:#3C3C43; font-size:14px; }
+.notice .b { font-size:15px; }
+
+/* 終わり */
+.end h3 { font-size:var(--t1); }
+.end .counts { font-size:var(--callout); color:var(--soft); }
+.end .today { font-size:var(--t3); font-weight:700; }
+.end .list { display:flex; flex-direction:column; gap:12px; }
+.end .item { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; }
+.end .item div { flex:1 1 200px; }
+.end .item b { display:block; font-size:var(--callout); }
+.end .item small { font-size:var(--sub); color:var(--soft); }
+.mk { border-radius:12px; padding:2px 10px; font-size:var(--foot); font-weight:700; background:var(--sticker2); white-space:nowrap; }
+.mk.ng { background:var(--flat); font-weight:400; }
+
+/* 表と図（モックの外） */
+.panel { width:520px; background:var(--card); border-radius:24px; padding:20px; font-size:14px; }
+.panel.wide { width:880px; }
+.panel h3 { font-size:17px; margin-bottom:10px; }
+table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; vertical-align:top; padding:7px 6px; border-top:1px solid var(--flat); }
+th { font-weight:700; width:24%; }
+thead th { border-top:none; font-size:15px; }
+.vs { color:var(--soft); }
+.flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:6px 0 10px; }
+.blk { border:2px solid var(--text); border-radius:14px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; }
+.blk b { font-size:14px; }
+.blk .cells { display:flex; gap:4px; flex-wrap:wrap; }
+.blk .cells span { font-size:13px; border-radius:8px; padding:2px 7px; border:1px solid var(--text); }
+.c-card { background:var(--sticker1); } .c-say { background:var(--card); } .c-slot { background:var(--sticker4); } .c-rest { background:var(--flat); }
+.arr { align-self:center; font-weight:700; }
+.panel ul { padding-left:18px; color:var(--soft); display:flex; flex-direction:column; gap:4px; }
+</style>
+</head>
+<body>
+
+<h1>刷新案tempo（改訂1）：型のまとまりから今日の分を片手で回す</h1>
+<p class="lead">練習の単位は「今日の分」（R-33）。改訂1で、その先頭を<b>型のまとまり3つ</b>（型カード→その型の文2つ→替えて言う）にし、型が1回の練習の主になるようにした（決定009の4、#45）。1枚は「カードを叩く→印」の2タップで回る（#303）。答えはひと言目が先に出て、少し間をおいて残りが左から流れる（決定009の5）。ホームの入口は「今日のひとこと目」のカード1つ。単独の「型の練習」は、ほかの練習の先頭に残す。<span class="new">改訂</span>の印は改訂1で変えたところ。</p>
+
+<h2>1. 体験する（クリックできるモック）</h2>
+<div class="board">
+  <div class="controls">
+    <fieldset>
+      <legend>判定するところ（オーナーへの確認点）</legend>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-mode="whole" aria-pressed="true">文ぜんぶ（今の標準・この案も標準）</button>
+        <button type="button" data-mode="first" aria-pressed="false">ひと言目だけ（設定・仕様080）</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>はじめる場所</legend>
+      <div class="seg">
+        <button type="button" id="fromLock">ロック画面の通知から</button>
+        <button type="button" id="fromHome">ホームから</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>文字サイズ</legend>
+      <div class="seg" id="axSeg">
+        <button type="button" data-ax="0" aria-pressed="true">標準</button>
+        <button type="button" data-ax="1" aria-pressed="false">最大（本文17→53pt）</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>やってみること</legend>
+      <ol>
+        <li>ホームの黄色いカード（今日のひとこと目）を押す。これが唯一の入口</li>
+        <li>型カード<b>I'll be out ~</b>を3秒の間に1回声に出す</li>
+        <li>日本語を見て、線が縮む間に英語を言う。答えはひと言目が先、少し間をおいて残り</li>
+        <li>電車なら頭の中で言って、カードを叩く（Tabキーでも選べる）</li>
+        <li>文2つのあと「替えて言う」：<b>I'll → She'll</b>のように、1か所だけ替えて言う</li>
+        <li>替えて言うで「言えなかった」を押すと、回の最後に日本語を足した形で戻る</li>
+        <li>型3つのあと、今日の分の残り2問。終わったら「もう少し練習する」で次の型に進む</li>
+      </ol>
+      <p style="margin-top:8px">モックの今日の分は型3つ（文6）＋残り2の8問。実際は期限20＋新規5まで。</p>
+    </fieldset>
+  </div>
+  <figure>
+    <div class="phone" id="live"></div>
+    <figcaption><b>操作できるiPhone</b>声を出せる場所でも、頭の中でも、同じ2タップで回る。</figcaption>
+  </figure>
+  <div class="panel">
+    <h3>1回の練習の並び<span class="new">改訂</span></h3>
+    <div class="flow" aria-label="今日の分の並び">
+      <div class="blk"><b>型のまとまり1（今日のひとこと目）</b><div class="cells"><span class="c-card">型カード</span><span class="c-say">文</span><span class="c-say">文</span><span class="c-slot">替えて言う</span></div></div>
+      <div class="blk"><b>型のまとまり2</b><div class="cells"><span class="c-card">型カード</span><span class="c-say">文</span><span class="c-say">文</span><span class="c-slot">替えて言う</span></div></div>
+      <div class="blk"><b>型のまとまり3</b><div class="cells"><span class="c-card">型カード</span><span class="c-say">文</span><span class="c-say">文</span><span class="c-slot">替えて言う</span></div></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="blk"><b>今日の分の残り</b><div class="cells"><span class="c-rest">期限の文</span><span class="c-rest">新しい文</span><span class="c-rest">…</span></div></div>
+      <span class="arr" aria-hidden="true">→</span>
+      <div class="blk"><b>回の最後</b><div class="cells"><span class="c-say">言えなかった文（最大3回）</span><span class="c-slot">替えて言う＋日本語</span></div></div>
+    </div>
+    <ul>
+      <li>型の3つは、今日のひとこと目の型と、期限の来た文が多い型2つ（仕様035の選び方と同じ規則）。文6つで今日の分の約4分の1〜半分になる</li>
+      <li>文は今日の分の「今日N / M」に数える。型カードと替えて言うは数えない（替えて言うは記録しない：提案）</li>
+      <li>「もう少し練習する」は、次の型のまとまりから続く。型が主のまま</li>
+      <li>単独の「型の練習」（5型×2文、仕様035）はホームの「ほかの練習」の先頭に残し、各型に替えて言うを1枚足す</li>
+      <li>通知から開いたときは、まとまり1の型カードを飛ばして1文目から（通知が型カードの代わり）</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>判定の2案をくらべる（同じ設定7秒の新しい文）<span class="new">改訂</span></h3>
+    <table>
+      <thead><tr><th></th><th>文ぜんぶ<br><span class="vs">今の標準・改訂1の標準</span></th><th>ひと言目だけ<br><span class="vs">設定で選ぶ・仕様080</span></th></tr></thead>
+      <tbody>
+        <tr><th>判定の前に出るもの</th><td>ひと言目（型の部分、紫）が先に出て、0.5秒の間のあと残りが左から1語ずつ（決定009の5）</td><td>書き出しのチャンクだけ</td></tr>
+        <tr><th>判定の目安</th><td>ひと言目が答えより先に出たか（決定009の6）。間があるので、ひと言目で照らしやすい</td><td>同じ。画面に出るものと目安が一致する</td></tr>
+        <tr><th>判定のあと</th><td>言えた：すぐ次へ。言えなかった：全文が残る</td><td>言えた：全文が1.5秒出て次へ</td></tr>
+        <tr><th>1枚の時間</th><td>待ち＋0.24秒×語数＋0.5秒（7語で約2.2秒）＋印</td><td>待ち＋約0.7秒＋印＋1.5秒</td></tr>
+        <tr><th>弱いところ</th><td>文が長いと照らす時間が延びる。叩けばすぐ全文</td><td>自分のフレーズは書き出しが粗い（<i>Sorry,</i>だけになる）。文末の誤りに気づきにくい</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px;color:var(--soft)">改訂1の提案：標準は今の「文ぜんぶ」のまま。決定009の5の間でひと言目が目立つので、目安はそれで照らせる。「ひと言目だけ」は#302のとおり別の練習として設定に残す。初版の「新しい文だけ文ぜんぶ」の混ぜ方は取り下げた（判定の目安が毎枚変わり、テンポとぶつかる）。</p>
+  </div>
+</div>
+
+<h2>2. 必ず見せる画面</h2>
+<div class="board" id="frames"></div>
+
+<h2>3. 文字サイズ最大（本文17pt→53pt、iOSのアクセシビリティの最大）<span class="new">改訂</span></h2>
+<div class="board" id="axframes"></div>
+
+<script>
+(() => {
+'use strict';
+const SETTING = 7000, STEP = 240, GAP = 500, PATTERN_CARD = 3000, REVEAL = 1500, MAX_SHOWINGS = 3;
+
+// 英語の文は`src/phraseSets/`の実物（`chunkSet.ts`と`defaultSet.ts`）。saidは、この練習の前に「言えた」を押した回数。
+// slot（替えて言う）の文と日本語は、このモックのために足した提案のデータ（R-27は未実装）。
+const BLOCKS = [
+  { pattern:"I'll be out ~", gloss:'〜は不在です',
+    say:[ { id:'a', native:'金曜日は一日いません', target:"I'll be out all day on Friday.", said:0 },
+          { id:'b', native:'来週は休暇でいません', target:"I'll be out on vacation next week.", said:2 } ],
+    slot:{ id:'sa', base:"I'll be out all day on Friday.", baseSwap:[0], what:'主語を替える', from:"I'll", to:"She'll",
+           target:"She'll be out all day on Friday.", native:'彼女は金曜日は一日いません', pat:[1,2], swap:[0], first:3, said:0 } },
+  { pattern:'It depends on ~', gloss:'〜次第',
+    say:[ { id:'c', native:'予算次第です', target:'It depends on the budget.', said:4 },
+          { id:'c2', native:'天気次第です', target:'It depends on the weather.', said:5 } ],
+    slot:{ id:'sc', base:'It depends on the budget.', baseSwap:[1], what:'時制を替える', from:'depends', to:'depended',
+           target:'It depended on the budget.', native:'予算次第でした', pat:[0,2], swap:[1], first:3, said:0 } },
+  { pattern:"I'll walk you through ~", gloss:'〜を順に説明する',
+    say:[ { id:'f', native:'変更点を順に説明します', target:"I'll walk you through the changes.", said:0 },
+          { id:'f2', native:'手順を順に説明します', target:"I'll walk you through the steps.", said:1 } ],
+    slot:{ id:'sf', base:"I'll walk you through the steps.", baseSwap:[0], what:'主語を替える', from:"I'll", to:"We'll",
+           target:"We'll walk you through the steps.", native:'手順は私たちが順に説明します', pat:[1,2,3], swap:[0], first:4, said:0 } },
+];
+const REST = [
+  { id:'d', native:'ちょうど会議に入るところです', target:"I'm about to join a meeting.", pattern:"I'm about to ~", said:6 },
+  { id:'e', native:'聞き取れませんでした。もう一度言ってもらえますか', target:"Sorry, I didn't catch that. Could you say it again?", said:1 },
+];
+// 「もう少し練習する」は次の型のまとまりから
+const MORE = [
+  { pattern:'I came across ~', gloss:'〜をたまたま見つけた',
+    say:[ { id:'x1', native:'たまたま便利なツールを見つけました', target:'I came across a useful tool.', said:3 },
+          { id:'x2', native:'たまたま古いメモを見つけました', target:'I came across an old note.', said:0 } ],
+    slot:{ id:'sx', base:'I came across a useful tool.', baseSwap:[0], what:'主語を替える', from:'I', to:'We',
+           target:'We came across a useful tool.', native:'私たちはたまたま便利なツールを見つけました', pat:[1,2], swap:[0], first:3, said:0 } },
+  { pattern:"We're still looking for ~", gloss:'引き続き〜を探している',
+    say:[ { id:'y1', native:'引き続き原因を探しています', target:"We're still looking for the cause.", said:1 },
+          { id:'y2', native:'引き続き会場を探しています', target:"We're still looking for a venue.", said:0 } ],
+    slot:{ id:'sy', base:"We're still looking for the cause.", baseSwap:[0], what:'主語を替える', from:"We're", to:"They're",
+           target:"They're still looking for the cause.", native:'彼らは引き続き原因を探しています', pat:[1,2,3], swap:[0], first:4, said:0 } },
+];
+// 型ごとに、文と替えて言うへpatternを持たせる
+[...BLOCKS, ...MORE].forEach((b) => { b.say.forEach((s) => { s.pattern = b.pattern; }); b.slot.pattern = b.pattern; });
+
+// `src/answerDelay.ts`と同じ規則（仕様077）
+const delayFor = (said) => Math.min(SETTING, said >= 6 ? 2000 : said >= 4 ? 3000 : said >= 2 ? 5000 : Infinity);
+const wordsOf = (t) => t.trim().split(/\s+/);
+// 型の固定部分（文頭の型だけを扱う簡略版。本物は`src/patternWords.ts`）
+const patternCount = (it) => it.pattern && !it.pattern.startsWith('~') ? wordsOf(it.pattern.split('~')[0]).length : 0;
+const patIdx = (it) => it.pat || Array.from({ length: patternCount(it) }, (_, i) => i);
+// `src/firstWords.ts`の規則：型があれば型の書き出し、なければ最初の3語か、3語以内の「,」まで
+const firstCount = (it) => {
+  const n = wordsOf(it.target).length;
+  if (it.first) return Math.min(it.first, n);
+  const p = patternCount(it);
+  if (p > 0) return Math.min(p, n);
+  const head = wordsOf(it.target).slice(0, 3);
+  const c = head.findIndex((w) => w.endsWith(','));
+  return Math.min(c >= 0 ? c + 1 : head.length, n);
+};
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ICON = {
+  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6v16h8"/><path d="M11 12h9M17 9l3 3-3 3"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
+  speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+  leaf:'<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27C4 16 11 6 26 4c1 14-6 23-20 23z" fill="#1FA85A" stroke="#1D1B2E" stroke-width="2"/><path d="M6 27c5-7 10-12 16-17" stroke="#1D1B2E" stroke-width="1.6" fill="none"/></svg>',
+  gear:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A4860" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/></svg>',
+};
+const statusBar = (time = '8:01') => `<div class="status" aria-hidden="true"><span>${time}</span><span>▮▮▮ ◔ ▭</span></div>`;
+
+// ---- 描画（操作できるiPhoneと、下の静止した画面の両方が使う） ----
+function renderLock() {
+  return `<div class="lock">${statusBar('8:00').replace('class="status"', 'class="status" style="color:#fff"')}
+    <div class="date">12月24日 木曜日</div><div class="clock">8:00</div>
+    <button type="button" class="notice" data-act="openNotice" aria-label="通知。今日のひとこと目、I'll be out ~。押すと練習が始まります">
+      <span class="ic">${ICON.leaf}</span>
+      <span class="t"><span class="h">今日のひとこと目<span>今</span></span><span class="b" lang="en">I'll be out ~</span></span>
+    </button></div>`;
+}
+
+function renderHome(st) {
+  const left = st.total - st.done;
+  const go = left > 0 ? '練習する' : 'もう少し練習する';
+  const amount = left > 0 ? `今日の分 あと${left}問` : '今日の分は終わり';
+  return `${statusBar()}<div class="screen">
+    <div class="logo"><span class="name">${ICON.leaf}<span lang="en">Hitokotome</span></span><button type="button" class="gear" aria-label="設定">${ICON.gear}</button></div>
+    <button type="button" class="hero" data-act="startHome" aria-label="${go}。今日のひとこと目、I'll be out、〜は不在です。${amount}">
+      <span class="lbl">今日のひとこと目<span>12月24日</span></span>
+      <span class="chunk" lang="en">I'll be out...</span>
+      <span class="gl">〜は不在です</span>
+      <span class="go"><span class="pill">${ICON.play}${go}</span><span class="left">${left > 0 ? `今日の分 あと<b>${left}</b>問` : '<b>今日の分は終わり</b>'}</span></span>
+    </button>
+    <div class="others"><h3>ほかの練習</h3>
+      <button type="button" class="other" data-act="startPattern">型の練習</button>
+      <button type="button" class="other o2" data-act="none">3秒で言える？</button>
+      <button type="button" class="other o3" data-act="none">続きを言う</button>
+      <button type="button" class="other o4" data-act="none">場面で言う</button>
+    </div>
+    <div class="week"><div>この7日間の勉強時間<b>12分</b></div><div>口に出したフレーズ<b>48</b></div></div>
+    <div style="flex:1"></div>
+    <div class="tabs"><div class="on">${ICON.home}<span class="lb">ホーム</span></div><div>${ICON.cal}<span class="lb">カレンダー</span></div><div>${ICON.book}<span class="lb">フレーズ集</span></div></div>
+  </div>`;
+}
+
+function topBar(st) {
+  let label, aria, frac;
+  if (st.run === 'today') { label = `今日<b>${st.done}</b> / ${st.total}`; aria = `今日の分 ${st.done} / ${st.total}`; frac = st.done / st.total; }
+  else if (st.run === 'pattern') { label = `型の練習 残り<b>${st.queueLen}</b>`; aria = `型の練習 残り${st.queueLen}`; frac = 1 - st.queueLen / 15; }
+  else { label = `もう少し 残り<b>${st.queueLen}</b>`; aria = `今日の分は終わり、もう少し練習中 残り${st.queueLen}`; frac = 1; }
+  return `<div class="top">
+    <div class="progress" role="group" aria-label="${aria}">
+      <div class="count" aria-hidden="true">${label}</div>
+      <div class="rail" aria-hidden="true"><i style="width:${Math.max(0, Math.min(1, frac)) * 100}%"></i></div>
+    </div>
+    <button type="button" class="btn outline" data-act="quit">${ICON.door}やめる</button>
+  </div>`;
+}
+
+function renderPatternCard(st) {
+  const it = st.item;
+  return `${statusBar()}<div class="screen">${topBar(st)}
+    <div class="middle">
+      <div class="heading">この型を1回、声に出そう</div>
+      <div class="saycard"><div class="big" lang="en">${esc(it.pattern)}</div><div class="gloss">${esc(it.gloss || '')}</div></div>
+    </div>
+    <div class="bottom"><div class="track" aria-hidden="true"><div class="fill" data-anim="${PATTERN_CARD}" style="width:${(st.barFrac ?? 1) * 100}%"></div></div>
+    <div class="spacer"></div><div class="row"><button type="button" class="btn" disabled>言えなかった</button><button type="button" class="btn primary" disabled>言えた</button></div></div>
+  </div>`;
+}
+
+// 見えている語だけを置く（#507）。語の数も長さも見せない。左寄せ。
+function answerHTML(it, visible, ph) {
+  if (visible === 0) return '';
+  const p = patIdx(it), s = it.swap || [];
+  return wordsOf(it.target).slice(0, visible).map((w, i) => {
+    const cls = ['w'];
+    if (s.includes(i)) cls.push('s'); else if (p.includes(i)) cls.push('p');
+    if (ph === 'flow' && i === visible - 1 && !s.includes(i)) cls.push('fresh');
+    return `<span class="${cls.join(' ')}">${esc(w)}</span>`;
+  }).join(' ');
+}
+
+// phase: wait（線が縮む）／flow（1語ずつ。ひと言目のあと0.5秒の間）／answered（判定できる）／reveal（ひと言目判定のあと全文1.5秒）／missed（言い直し）
+function renderCard(st) {
+  const it = st.item, slot = st.kind === 'slot', n = wordsOf(it.target).length;
+  const k = st.mode === 'first' ? firstCount(it) : n;
+  const delay = delayFor(it.said);
+  const ph = st.phase;
+  const all = ph === 'reveal' || ph === 'missed';
+  const visible = all ? n : ph === 'answered' ? k : ph === 'flow' ? st.step : 0;
+  const tappable = ph === 'wait' || ph === 'flow';
+  const answer = answerHTML(it, visible, ph);
+  const bar = ph === 'wait'
+    ? `<div class="track" aria-hidden="true"><div class="fill" data-anim="${delay}" style="width:${(st.barFrac ?? 1) * 100}%"></div></div>
+       ${delay < SETTING ? `<div class="note">${delay / 1000}秒に短縮</div>` : ''}`
+    : `<div style="height:24px" aria-hidden="true"></div>${delay < SETTING ? '<div class="note" aria-hidden="true">&nbsp;</div>' : ''}`;
+  const listen = (ph === 'answered' && st.mode === 'whole') || all
+    ? `<button type="button" class="btn outline" data-act="listen">${ICON.speaker}聞く</button>` : '<div class="spacer"></div>';
+  let marks;
+  if (ph === 'missed') {
+    marks = `<div class="row"><button type="button" class="btn" data-act="next">次へ</button><button type="button" class="btn primary" data-act="next">言い直した</button></div>`;
+  } else if (ph === 'reveal') {
+    marks = `<div class="row" aria-hidden="true" style="visibility:hidden"><button type="button" class="btn" tabindex="-1">次へ</button></div>`;
+  } else {
+    const off = ph !== 'answered' ? ' disabled' : '';
+    marks = `<div class="row"><button type="button" class="btn" data-act="ng"${off}>言えなかった</button><button type="button" class="btn primary" data-act="ok"${off}>言えた</button></div>`;
+  }
+  const replay = tappable || ph === 'answered' ? `<button type="button" class="btn outline replay" data-act="replay">${ICON.refresh}もう一度</button>` : '<div class="spacer" aria-hidden="true"></div>';
+  let prompt;
+  if (slot) {
+    const baseWords = wordsOf(it.base).map((w, i) => it.baseSwap.includes(i) ? `<u>${esc(w)}</u>` : esc(w)).join(' ');
+    prompt = `<p class="base" lang="en">${baseWords}</p>
+      <div class="cue" role="group" aria-label="${esc(it.what)}。${esc(it.from)} を ${esc(it.to)} に">
+        <span class="what" aria-hidden="true">${esc(it.what)}</span>
+        <span class="from" lang="en" aria-hidden="true">${esc(it.from)}</span><span class="arrow" aria-hidden="true">→</span><span class="to" lang="en" aria-hidden="true">${esc(it.to)}</span></div>
+      ${st.hint ? `<div class="hintja">${esc(it.native)}</div>` : ''}`;
+  } else {
+    prompt = `<div class="native">${esc(it.native)}</div>`;
+  }
+  return `${statusBar()}<div class="screen">${topBar(st)}
+    <div class="middle">
+      ${it.pattern ? `<div class="chip"><span>${slot ? '替えて言う' : '型'}</span><strong lang="en">${esc(it.pattern)}</strong></div>` : ''}
+      <div class="card${tappable ? ' tappable' : ''}">
+        ${tappable ? '<button type="button" class="cardtap" data-act="tapCard" aria-label="答えをすぐ出す"></button>' : ''}
+        <div class="cardbody">
+          ${replay}
+          ${prompt}
+          ${bar}
+          ${visible > 0 ? `<p class="answer" lang="en">${answer}</p>` : '<div class="answer" aria-hidden="true"></div>'}
+        </div>
+      </div>
+    </div>
+    <div class="bottom">${listen}${marks}</div>
+  </div>`;
+}
+
+function renderEnd(st) {
+  const rows = st.results.map((r) => `<div class="item"><div><b lang="en">${esc(r.item.target)}</b><small>${esc(r.item.native)}</small></div><span class="mk${r.ok ? '' : ' ng'}">${r.ok ? '言えた' : '言えなかった'}</span></div>`).join('');
+  const ok = st.results.filter((r) => r.ok).length;
+  return `${statusBar()}<div class="screen end">
+    <div style="padding-top:12px;display:flex;flex-direction:column;gap:8px">
+      <h3>${st.results.length}フレーズ、口に出した！</h3>
+      <div class="counts">言えた${ok}・言えなかった${st.results.length - ok}</div>
+      ${st.amountDone ? '<div class="today">今日の分は終わり</div>' : ''}
+    </div>
+    <div class="list">${rows}</div>
+    <div style="flex:1"></div>
+    <div class="bottom">
+      <button type="button" class="btn primary" data-act="more">もう少し練習する</button>
+      <button type="button" class="btn" data-act="home">ホームに戻る</button>
+    </div>
+  </div>`;
+}
+
+function render(st) {
+  if (st.screen === 'lock') return renderLock();
+  if (st.screen === 'home') return renderHome(st);
+  if (st.screen === 'end') return renderEnd(st);
+  if (st.kind === 'card') return renderPatternCard(st);
+  return renderCard(st);
+}
+
+// ---- 操作できるiPhone ----
+const live = document.getElementById('live');
+const TOTAL = BLOCKS.reduce((a, b) => a + b.say.length, 0) + REST.length;
+let timers = [];
+const clear = () => { timers.forEach(clearTimeout); timers = []; };
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const S = { screen:'home', mode:'whole', ax:false, run:'today', total:TOTAL, done:0, tried:new Set(), queue:[], results:[], amountDone:false };
+
+const blockQueue = (blocks, skipFirstCard) => blocks.flatMap((b, bi) => [
+  ...(skipFirstCard && bi === 0 ? [] : [{ kind:'card', item:b }]),
+  ...b.say.map((s) => ({ kind:'say', item:s, shown:1 })),
+  { kind:'slot', item:b.slot, shown:1 },
+]);
+const phraseLeft = () => S.queue.filter((q) => q.kind !== 'card').length;
+
+function view() {
+  const head = S.queue[0] || {};
+  return { ...S, item: head.item, kind: head.kind, hint: head.hint, queueLen: phraseLeft() };
+}
+function draw(keepFocus) {
+  live.classList.toggle('ax', S.ax);
+  live.innerHTML = render(view());
+  const fill = live.querySelector('.fill[data-anim]');
+  if (fill && (S.phase === 'wait' || S.phase === 'pattern') && S.animate) {
+    const ms = +fill.dataset.anim;
+    fill.style.transition = 'none'; fill.style.width = '100%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transition = `width ${ms}ms linear`; fill.style.width = '0%'; }));
+    S.animate = false;
+  }
+  if (keepFocus) { const f = live.querySelector(keepFocus); if (f) f.focus({ preventScroll: true }); }
+}
+
+function begin(from) {
+  clear();
+  S.screen = 'card'; S.run = 'today'; S.results = []; S.amountDone = false; S.tried = new Set(); S.done = 0;
+  S.queue = [...blockQueue(BLOCKS, from === 'notice'), ...REST.map((it) => ({ kind:'say', item:it, shown:1 }))];
+  startCard();
+}
+function beginPattern() {
+  clear();
+  S.screen = 'card'; S.run = 'pattern'; S.results = []; S.amountDone = false;
+  S.queue = blockQueue([...BLOCKS, ...MORE], false);
+  startCard();
+}
+function beginMore() {
+  clear();
+  S.screen = 'card'; S.run = 'more'; S.results = [];
+  S.queue = blockQueue(MORE, false);
+  startCard();
+}
+function startCard() {
+  clear();
+  const head = S.queue[0];
+  if (!head) { S.screen = 'end'; S.amountDone = S.run === 'more' || (S.run === 'today' && S.done >= S.total); draw('[data-act="more"]'); return; }
+  S.step = 0; S.barFrac = 1;
+  if (head.kind === 'card') {
+    S.phase = 'pattern'; S.animate = true; draw('[data-act="quit"]');
+    later(PATTERN_CARD, () => { S.queue.shift(); startCard(); });
+    return;
+  }
+  S.phase = 'wait'; S.animate = true; draw('.cardtap');
+  const it = head.item, n = wordsOf(it.target).length, fc = firstCount(it);
+  const k = S.mode === 'first' ? fc : n;
+  // 決定009の5：ひと言目を先に、少し間をおいて残り（間は提案の0.5秒）
+  let t = delayFor(it.said);
+  for (let i = 1; i <= k; i++) {
+    later(t, () => { S.phase = 'flow'; S.step = i; draw(document.activeElement && document.activeElement.classList.contains('cardtap') ? '.cardtap' : null); });
+    t += STEP + (i === fc && k > fc ? GAP : 0);
+  }
+  later(t, () => { S.phase = 'answered'; draw('[data-act="ok"]'); });
+}
+function advance(ok) {
+  clear();
+  const [head, ...rest] = S.queue;
+  if (!ok && head.shown < MAX_SHOWINGS) {
+    // 言えなかった文は回の最後にもう一度。替えて言うは日本語を足した形で戻る（fadeの戻し方を、ひと言目を渡さない形で借りた）
+    S.queue = [...rest, { ...head, shown: head.shown + 1, hint: head.kind === 'slot' ? true : head.hint }];
+  } else S.queue = rest;
+  startCard();
+}
+function mark(ok) {
+  const head = S.queue[0], it = head.item;
+  if (head.kind === 'say') {
+    if (S.run === 'today' && !S.tried.has(it.id)) { S.tried.add(it.id); S.done = S.tried.size; }
+    const prev = S.results.find((r) => r.item.id === it.id);
+    if (prev) prev.ok = ok; else S.results.push({ item: it, ok });
+  }
+  if (!ok) { S.phase = 'missed'; draw('[data-act="next"].primary'); return; }
+  if (S.mode === 'first') { S.phase = 'reveal'; draw(); later(REVEAL, () => advance(true)); return; }
+  advance(true);
+}
+
+live.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !el.dataset.act || el.disabled) return;
+  const act = el.dataset.act;
+  e.stopPropagation();
+  if (act === 'openNotice') begin('notice');
+  else if (act === 'startHome') { S.done >= S.total ? beginMore() : begin('home'); }
+  else if (act === 'startPattern') beginPattern();
+  else if (act === 'quit' || act === 'home') { clear(); S.screen = 'home'; draw(); }
+  else if (act === 'more') beginMore();
+  else if (act === 'tapCard') {
+    if (S.phase !== 'wait' && S.phase !== 'flow') return;
+    clear(); S.phase = 'answered'; draw('[data-act="ok"]');
+  }
+  else if (act === 'replay') startCard();
+  else if (act === 'ok') mark(true);
+  else if (act === 'ng') mark(false);
+  else if (act === 'next') advance(false);
+  else if (act === 'listen' && 'speechSynthesis' in window) {
+    // 押したときだけ読む（決定005）
+    const u = new SpeechSynthesisUtterance(S.queue[0].item.target); u.lang = 'en-US';
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+});
+
+document.getElementById('modeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.mode = b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  if (S.screen === 'card') startCard();
+});
+document.getElementById('axSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.ax = b.dataset.ax === '1';
+  document.querySelectorAll('#axSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  if (S.screen === 'card') startCard(); else draw();
+});
+document.getElementById('fromLock').onclick = () => { clear(); S.screen = 'lock'; draw(); };
+document.getElementById('fromHome').onclick = () => { clear(); S.screen = 'home'; S.done = 0; draw(); };
+draw();
+
+// ---- 必ず見せる画面（静止） ----
+const B = BLOCKS;
+const base = { mode:'whole', run:'today', total:TOTAL };
+const FRAMES = [
+  { tag:'0', nw:true, title:'ホーム：入口は今日のひとこと目のカード1つ', st:{ screen:'home', total:TOTAL, done:0 },
+    note:'黄色いカード全体が主のボタン。中に「練習する」と「今日の分 あと8問」を入れ、下のオレンジのボタンはなくした（#340、#341）。押すと型のまとまり3つ→今日の分の残り。単独の「型の練習」は「ほかの練習」の先頭に残す（仕様035、機能をなくさない）。文字は文字サイズに合わせて大きくなる。' },
+  { tag:'1', title:'ロック画面の通知（英語チャンクそのもの）', st:{ screen:'lock' },
+    note:'本文は型そのもの<i>I\'ll be out ~</i>（R-35、仕様105）。見て声に出した時点で1回目の出力。その日に練習済みなら届かない。' },
+  { tag:'2', title:'通知から開いた1枚目', st:{ ...base, screen:'card', kind:'say', phase:'wait', item:B[0].say[0], done:0, barFrac:0.92 },
+    note:'通知で型を言ったので、まとまり1の型カードを飛ばしてその型の1文目から（提案、確認点）。そのあとは2文目→替えて言う→まとまり2・3→今日の分の残り、とホームから入ったときと同じに続く。' },
+  { tag:'3', nw:true, title:'ホームから：型カード（3秒）', st:{ ...base, screen:'card', kind:'card', item:B[0], done:0, barFrac:0.6 },
+    note:'「この型を1回、声に出そう」と型と意味だけ（仕様035の型カード）。押す操作はない。今日の分の先頭に、まとまりごとに1枚ずつ、計3枚出る。' },
+  { tag:'4', nw:true, title:'待ち：線と「5秒に短縮」', st:{ ...base, screen:'card', kind:'say', phase:'wait', item:B[0].say[1], done:1, barFrac:0.55 },
+    note:'線は今のアプリと同じく全幅から縮み、2回言えた文は5秒で縮みきる。下に仕様077の「5秒に短縮」だけ。初版の「削れた分の斜線」はやめた（R-30、#385）。慣れた文の3秒・2秒の線が、3秒で言える？の緊張を毎日の練習の中で感じさせる。' },
+  { tag:'5', nw:true, title:'ひと言目が先に出て、間をおく（決定009の5）', st:{ ...base, screen:'card', kind:'say', phase:'flow', step:4, item:B[2].say[1], done:5 },
+    note:'型の部分<i>I\'ll walk you through</i>が紫で先に出たところ。最後の語のあと0.5秒（提案の値）の間をおいて、残りが左から1語ずつ流れる。答えは左寄せにして「左から」と見た目を合わせた（#43、#248）。' },
+  { tag:'6', title:'カードを叩いて全文が出た状態', st:{ ...base, screen:'card', kind:'say', phase:'answered', item:B[0].say[1], done:1 },
+    note:'頭の中で言ったら待たずに叩く（仕様078）。叩く場所はカード全体を覆う本物のボタン<span class="new">改訂</span>で、VoiceOverでは「答えをすぐ出す、ボタン」と読み、キーボードでも押せる。答えが出たら黒縁は消え、印が使える。' },
+  { tag:'7a', title:'ひと言目だけの判定（設定で選んだとき）', st:{ ...base, mode:'first', screen:'card', kind:'say', phase:'answered', item:B[1].say[0], done:2 },
+    note:'答えは書き出しのチャンク<i>It depends on</i>だけ（仕様080）。改訂1では標準にしない。#302の「ひと言目を速く出す練習」を設定で選んだときの姿。' },
+  { tag:'7b', title:'ひと言目判定のあとの全文（1.5秒）', st:{ ...base, mode:'first', screen:'card', kind:'say', phase:'reveal', item:B[1].say[0], done:3 },
+    note:'「言えた」のあと全文が1.5秒出て、自動で次へ。聞きたければ「聞く」（押したときだけ読む、決定005）。' },
+  { tag:'8', title:'言えなかった→言い直し', st:{ ...base, screen:'card', kind:'say', phase:'missed', item:B[2].say[0], done:4 },
+    note:'全文が残り、「聞く」「次へ」「言い直した」（R-32）。どれも親指の位置。言い直しの成否は記録しない。この文は回の最後にもう一度出る（最大3回、仕様006）。' },
+  { tag:'9', nw:true, title:'替えて言う（待ち）', st:{ ...base, screen:'card', kind:'slot', phase:'wait', item:B[0].slot, done:2, barFrac:0.7 },
+    note:'型の文2つのあとに1枚（R-27、#350）。言ったばかりの文を小さく出し、替える語に下線。手がかりは言い換える単位どおり<i>I\'ll → She\'ll</i>（ladderへのレビューの指摘を先に直した）。替える要素だけを示し、作文にしない。待つ線も判定も文と同じ。' },
+  { tag:'10', nw:true, title:'替えて言う（答え）', st:{ ...base, screen:'card', kind:'slot', phase:'answered', item:B[1].slot, done:4 },
+    note:'時制を替えた例<i>It depended on the budget.</i>。替えた語は黄色の面、型の残りは紫。判定は同じ形・同じ大きさの2つ（#381）。替えて言うは今日N / Mに数えず、記録もしない（提案）。' },
+  { tag:'11', nw:true, title:'言えなかった替えて言う→回の最後に日本語を足して戻る', st:{ ...base, screen:'card', kind:'slot', phase:'wait', hint:true, item:B[0].slot, done:8, barFrac:0.8 },
+    note:'fadeの「手がかりを1つ足して戻す」を借りた。足すのは日本語の文「彼女は金曜日は一日いません」で、英語のひと言目は渡さない（fadeへのレビューの指摘を避けた）。日本語の文のカードは、ひと言目を渡す手がかりになるので、今までどおり同じ形で戻す。' },
+  { tag:'12', title:'今日の分が終わった画面', st:{ screen:'end', amountDone:true, results:[
+      { item:B[0].say[0], ok:true }, { item:B[0].say[1], ok:true }, { item:B[1].say[0], ok:true }, { item:B[1].say[1], ok:true },
+      { item:B[2].say[0], ok:false }, { item:B[2].say[1], ok:true }, { item:REST[0], ok:true }, { item:REST[1], ok:true } ] },
+    note:'「Nフレーズ、口に出した！」（仕様090）と「今日の分は終わり」。一覧は記録する文だけで、替えて言うは入れない。主のボタンは「もう少し練習する」で、次の型のまとまり<i>I came across ~</i>から続く<span class="new">改訂</span>。' },
+];
+
+const frames = document.getElementById('frames');
+FRAMES.forEach((f) => {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<div class="phone" inert>${render({ queueLen: 0, ...f.st })}</div><figcaption><b><span class="tag">${f.tag}</span>${f.title}${f.nw ? '<span class="new">改訂</span>' : ''}</b>${f.note}</figcaption>`;
+  frames.appendChild(fig);
+});
+
+// 片手の図
+const thumb = document.createElement('figure');
+thumb.innerHTML = `<div class="phone" style="background:#fff" role="img" aria-label="右手の親指が届く範囲と、練習の画面の配置の図">
+<svg viewBox="0 0 402 874" width="402" height="874" aria-hidden="true">
+  <rect x="0" y="0" width="402" height="874" fill="#FBE3E0"/>
+  <path d="M0 874 L0 330 Q 260 300 402 470 L402 874 Z" fill="#FFF1C2"/>
+  <path d="M0 874 L0 560 Q 250 520 402 640 L402 874 Z" fill="#CDEFD9"/>
+  <g font-family="inherit" font-size="15" fill="#1D1B2E">
+    <text x="20" y="180" font-weight="700">届きにくい</text>
+    <text x="250" y="520" font-weight="700">伸ばせば届く</text>
+    <text x="250" y="630" font-weight="700">楽に届く</text>
+  </g>
+  <g fill="none" stroke="#1D1B2E" stroke-width="2">
+    <rect x="20" y="62" width="250" height="44" rx="10" stroke-dasharray="5 4"/>
+    <rect x="286" y="62" width="96" height="44" rx="22"/>
+    <rect x="20" y="300" width="362" height="300" rx="30"/>
+    <rect x="20" y="706" width="175" height="56" rx="28"/>
+    <rect x="207" y="706" width="175" height="56" rx="28" fill="#FF7A59"/>
+    <rect x="20" y="650" width="362" height="44" rx="22"/>
+  </g>
+  <g font-size="14" fill="#1D1B2E" text-anchor="middle">
+    <text x="145" y="89">今日N / M（表示だけ）</text>
+    <text x="334" y="89">やめる</text>
+    <text x="201" y="440" font-size="16" font-weight="700">カード：どこを叩いても答えが出る</text>
+    <text x="201" y="464">下半分は楽に届く範囲に入る</text>
+    <text x="201" y="677">聞く</text>
+    <text x="107" y="739" font-weight="700">言えなかった</text>
+    <text x="294" y="739" font-weight="700">言えた</text>
+  </g>
+  <path d="M402 874 C 360 800 330 760 300 700" stroke="#1D1B2E" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 7"/>
+  <circle cx="300" cy="700" r="7" fill="#1D1B2E"/>
+</svg></div>
+<figcaption><b><span class="tag">13</span>親指の届く範囲（右手で持ったとき）</b>1枚の2タップは「カードの下半分」と「印」で、どちらも楽に届く範囲。印は横いっぱいに並べるので左手でも同じ。届きにくい右上には「やめる」だけを置く。範囲は一般的な片手持ちの目安で、実機では未確認。</figcaption>`;
+frames.appendChild(thumb);
+
+// 文字サイズ最大：ホーム、練習の1枚、替えて言う。画面ごと縦に送る（スクロールできる）
+const axFrames = document.getElementById('axframes');
+[
+  { tag:'14', title:'文字サイズ最大のホーム', st:{ screen:'home', total:TOTAL, done:0 },
+    note:'#508で崩れている画面。文字はすべて文字サイズに合わせて大きくなり（初版は<code>px</code>固定だった）、高さを固定しないので、カードもボタンも縦に伸びる。画面は縦に送る。タブは文字を隠してアイコンだけにする（iOSの標準のタブバーは長押しで大きく見せる。React Nativeで同じにできるかは未確認）。' },
+  { tag:'15', title:'文字サイズ最大の練習の1枚（答えが出たところ）', st:{ ...base, screen:'card', kind:'say', phase:'answered', item:B[0].say[0], done:0 },
+    note:'本文17pt→53pt（約3.1倍）、答えは34pt→60pt。iOSの文字サイズの表に合わせ、小さい文字ほど大きく伸ばした（倍率は大きな見出しで約1.8倍、本文で約3.1倍）。印は縦の2段で、同じ形・同じ大きさのまま（#381）。上の行は折り返す。' },
+  { tag:'15b', title:'同じ1枚を下まで送ったところ', scroll:true, st:{ ...base, screen:'card', kind:'say', phase:'answered', item:B[0].say[0], done:0 },
+    note:'「聞く」と印。印は縦の2段で、どちらも横いっぱいの同じ形・同じ大きさ（#381）。高さは文字に合わせて伸び、タップ領域は44pt以上のまま。' },
+  { tag:'16', title:'文字サイズ最大の替えて言う（待ち）', st:{ ...base, screen:'card', kind:'slot', phase:'wait', item:B[0].slot, done:2, barFrac:0.6 },
+    note:'元の文、替える要素、替える先が縦に並ぶ。答えの場所は空のまま（語の数も長さも見せない、#507）。カード全体が叩けるボタンなのは標準と同じ。' },
+].forEach((f) => {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<div class="phone ax" inert>${render({ queueLen: 0, ...f.st })}</div><figcaption><b><span class="tag">${f.tag}</span>${f.title}</b>${f.note}</figcaption>`;
+  axFrames.appendChild(fig);
+  if (f.scroll) { const sc = fig.querySelector('.screen'); sc.scrollTop = sc.scrollHeight; }
+});
+})();
+</script>
+</body>
+</html>
