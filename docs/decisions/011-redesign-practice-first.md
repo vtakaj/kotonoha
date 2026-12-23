@@ -1,38 +1,39 @@
 English | [日本語](011-redesign-practice-first.ja.md)
 
-# Decision 011: Redesign the app so that opening it starts practice (proposal B)
+# Decision 011: Redesign practice as a ladder of today's pattern, then today's share (ladder)
 
-Status: proposed. On 2026-12-23 the owner asked for a large redesign rather than small improvements; the assistant made mock-ups in four directions and recommends proposal B. The merge of the pull request that adds this file and the requirement changes approves it as the owner's decision. No redesign spec is written before that merge. The mock-ups are in `design/redesign/` (the brief in `design/redesign/BRIEF.md`, each proposal's `README.md`).
+Status: proposed. The first version of this file (proposal B, "opening the app starts practice") was merged with #514, but the owner had already turned proposal B down on 2026-12-23 because it did not start from the app's concept and way of practising. The proposals were made again from the owner brief (`design/redesign2/OWNER-BRIEF.md`) and reviewed (`design/redesign2/REVIEW.md`); the owner then refined the recommended one, ladder, on the mock (`design/redesign2/ladder/`). This version replaces proposal B. The merge of the pull request that changes this file approves it as the owner's decision.
 
 ## Decision
 
-1. **Opening the app shows the first card of practice.** The home dashboard and the tab bar go. The records, phrase collections, adding a phrase, the settings and the kinds of practice (the usual practice, pattern practice, 3秒で言える？, 続きを言う, 場面で言う) move to a sheet pulled up from a handle at the bottom. No feature is removed
-2. **The practice screen shows four things only**: the Japanese, the waiting line, the English, and 言えた / 言えなかった. The numbers are one line, 「今日 3 / 20」. While waiting, the answer's place is blank, shows neither the number nor the length of the words, and gives nothing to a screen reader (#507)
-3. **A mark is given with the buttons or by swiping**: right is 言えた, left is 言えなかった. For a few seconds after a mark, 「取り消す」 is shown. With VoiceOver and TalkBack the buttons are used
-4. **On the first card only, the line waits until the screen is touched**, so opening the app where one cannot speak does not start the time
-5. **The look is a paper-coloured ground, black text and one vermilion.** The coloured stickers and thick outlines go; large text and space make the layout, and the line and the swipe give the feedback. This replaces decision 003
-6. **The kinds of practice come first in the sheet.** On the first opening the handle shakes once, and the end screen shows one line, 「ほかの練習」
+1. **One press of 「練習する」 climbs today's pattern, then goes on to today's share.** The ladder of 今日のひとこと目: say the pattern aloud → say it in two sentences → swap a part (three cards) → 続きを言う → 場面で言う; then the rest of today's share (R-33) as the usual card. The pattern leads; today's share follows in the same press
+2. **The size of one press is 10 sentences said from Japanese** (the two of the pattern and 8 of today's share), as `PRACTICE_SIZE` today. Repeats are not counted. 「もう少し練習する」 on the end screen starts the next pattern's ladder, then today's share goes on (outside today's share once it is done)
+3. **Today's share M stays within the 25 of R-33**: the two sentences of the pattern are counted inside it. The top line shows 「今日 N / M」 during practice; N moves once per sentence a day
+4. **Swapping a part (R-27) comes into the redesign**, three cards a pattern (subject, tense, the 〜 part). The data (32 patterns × 3) is written in its own spec
+5. **Opened from the notice (R-35), practice skips the pattern card** and starts with the first sentence: saying the notice aloud counts as the first output
+6. **On the card, the answer is shown by one button, 「答えを見る」, at the bottom.** A tap on the card and the card's 「もう一度」 go (spec 123). The first words come first and the rest 0.5 s later (decision 009, item 5). The answer is left-aligned
+7. **Kept as they are**: the main button's word 「練習する」 (no count on it), the full-sentence mark as the default (first-words mode stays a setting), the look of R-18 on main (light ground, coloured faces with a 2 pt black border, system font), the tab bar, the calendar, the phrase collections, the settings and the small entries on home. No feature is removed
+8. **Boxes have one corner radius (16 pt) and pills are fully round; only what can be pressed has a solid line.** The home card holds an example sentence of today's pattern, the stairs and four tiles, with no greeting and no status (R-30, R-31)
 
 ## Order (specs)
 
-1. The sheet: the entries of today's home and the destinations of the tabs move to the sheet (home stays for now)
-2. Opening starts practice: home and the tabs go and practice is the root; on the first card the line waits for a touch
-3. The look: `src/theme.ts` becomes paper and vermilion; the stickers and outlines go. The icon and the launch screen are a separate spec
-4. Marking by swipe, with 「取り消す」
-5. The end screen and 「ほかの練習」
+1. Spec 123 (approved with #516): the first words first, 「答えを見る」, no 「もう一度」, the answer left-aligned
+2. The press starts from the pattern: today's pattern card → its two sentences → the rest of today's share; 「今日 N / M」; the end screen with 「もう少し練習する」 (R-33); one main entry on home; the notice starts at the first sentence
+3. The later steps of the ladder: swapping a part (with its data), 続きを言う and 場面で言う as steps, and how a missed step comes back
+4. The shape of home (example sentence, stairs, tiles) and the corner radius and lines
 
-The findings of today's review, #508 (the layout breaks with large text), #509 (touch targets under 44 pt) and #511 (numbers read apart from their units), are fixed in the specs that rebuild those screens. #510 (a label that differs from the visible words) is no longer needed once home is gone.
+#508, #509 and #511 are fixed in the specs that rebuild those screens; #510 is looked at again after step 2.
 
 ## The other proposals
 
 | Proposal | Why not |
 |---|---|
-| A, a conversation in a scene | Every phrase needs a scene and the other person's line, a large job of writing data; reading the other person's English takes time from speaking |
-| C, habit and growth | It reverses R-30 (no status and no leaf colours) and moves pattern practice back (decision 009). "Yours after four times" can be added to the records later |
-| D, a work tool | Many features that are not in the requirements (meeting preparation, an inbox, multiple selection, a theme switch); the top of home is empty for someone with few English meetings |
+| B, opening the app starts practice (first version of this file) | Turned down by the owner: it was not built on the concept and the way of practising |
+| tempo | Its entries and order are taken into ladder (the notice skips the pattern card, the marks at the bottom); on its own it leaves the pattern behind today's share |
+| fade | Giving the head of the first words before speaking goes against #201 and decision 009; its useful parts (a missed sentence comes back with one more hint, the scene question as the last step) are already in ladder |
 
 ## Watch for
 
-- The owner once called the first look 「つまらな過ぎる」 (R-18). Whether the quiet look reads as dull is checked on a device after step 3
-- Practice inside the sheet is harder to find; steps 1 and 5 make up for it
-- Decision 008 (the home dashboard) is replaced when step 2 is merged
+- Whether 0.5 s after the first words is right on a device (one constant)
+- Whether three swap cards are too long; two if so
+- The data of swapping a part is the largest piece of work
