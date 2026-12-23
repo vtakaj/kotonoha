@@ -1,0 +1,23 @@
+{
+  "spec": "122",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-23T08:04:56.269Z",
+  "duration_ms": 18170,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/122-hidden-answer-a11y",
+  "head": "b19c1e05d8bd40d3f9c23752a27871c90e3b82a2",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
