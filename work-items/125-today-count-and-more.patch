@@ -1,0 +1,409 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index e82bcae..b24319e 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -719,7 +719,8 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
+   await screen.findByText('English 11');
+   await goHome();
+   await fireEvent.press(screen.getByText('練習する'));
+-  expect(await screen.findByText('残り 10')).toBeTruthy();
++  // Spec 125: the top shows today's amount (5 new phrases) in place of 残り.
++  expect(await screen.findByText('今日 0 / 5')).toBeTruthy();
+   expect(screen.getByText('日本語0')).toBeTruthy();
+   // The words stand in the card from the start, hidden (spec 029).
+   expect(screen.getAllByTestId('answer-word-hidden')).toHaveLength(2);
+@@ -5423,7 +5424,8 @@ test('練習する puts a turned phrase not due yet after one that is due', asyn
+   await render(<App />);
+   await screen.findByTestId('dashboard');
+   await fireEvent.press(screen.getByText('練習する'));
+-  expect(await screen.findByText('残り 2')).toBeTruthy();
++  // Spec 125: today's amount is いま alone (あとで is not due), shown in place of 残り.
++  expect(await screen.findByText('今日 0 / 1')).toBeTruthy();
+   expect(screen.getByTestId('native-sentence').props.children).toBe('いま');
+   expect(screen.queryByText('あとで')).toBeNull();
+   spy.mockRestore();
+@@ -7808,7 +7810,9 @@ describe('the daily notification (R-35, #294)', () => {
+     expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     expect(screen.getByTestId('pattern-chip')).toBeTruthy();
+-    expect(screen.getByText(`残り ${PRACTICE_SIZE}`)).toBeTruthy();
++    // Spec 125: a ladder shows 「今日 N / M」 in place of 残り.
++    expect(screen.getByTestId('today-count')).toBeTruthy();
++    expect(screen.queryByTestId('remaining-pill')).toBeNull();
+     expect(screen.queryByTestId('notice-switch')).toBeNull();
+     // Handled once: the response is cleared.
+     expect(mockNotices.response).toBeNull();
+@@ -7876,7 +7880,8 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+     const card = within(screen.getByTestId('pattern-card'));
+     const chunk = CHUNK_SET.chunks.find((c) => card.queryByText(c.pattern) !== null)!;
+     expect(chunk).toBeTruthy();
+-    expect(screen.getByText(`残り ${PRACTICE_SIZE}`)).toBeTruthy();
++    // Spec 125: a ladder shows 「今日 N / M」 in place of 残り.
++    expect(screen.getByTestId('today-count')).toBeTruthy();
+     await passCard();
+     const shown: string[] = [];
+     const chips: boolean[] = [];
+@@ -7938,6 +7943,87 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+   });
+ });
+ 
++// ---- Spec 125: 今日 N / M in practice, and もう少し練習する ----
++
++describe('今日 N / M and もう少し練習する (spec 125)', () => {
++  const parse = () => {
++    const m = /今日 (\d+) \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children));
++    return { n: Number(m![1]), m: Number(m![2]) };
++  };
++  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
++
++  test('練習する shows 今日 N / M at the top; M counts the sentences of today\'s pattern and N moves once a sentence is marked (spec 125)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const first = parse();
++    expect(first.n).toBe(0);
++    expect(first.m).toBeGreaterThanOrEqual(2);
++    expect(first.m).toBeLessThanOrEqual(25);
++    expect(screen.queryByTestId('remaining-pill')).toBeNull();
++    await passCard();
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    // The first sentence of today's pattern is in today's amount.
++    expect(parse()).toEqual({ n: 1, m: first.m });
++    spy.mockRestore();
++  });
++
++  test('もう少し練習する climbs the next pattern, then today\'s share goes on (spec 125)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const firstPattern = patternOnCard();
++    await passCard();
++    for (let i = 0; i < PRACTICE_SIZE; i++) {
++      await reveal();
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    expectButton('もう少し練習する', 'primary');
++    expectButton('ホームに戻る', 'outline');
++    await fireEvent.press(screen.getByText('もう少し練習する'));
++    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
++    const second = patternOnCard();
++    expect(second.id).not.toBe(firstPattern.id);
++    expect(screen.getByTestId('today-count')).toBeTruthy();
++    await passCard();
++    await reveal();
++    expect(screen.getByTestId('native-sentence').props.children).toBe(second.phrases[0].native);
++    spy.mockRestore();
++  });
++
++  test('the practice of today\'s pattern alone keeps 残り and ends with ホームに戻る only (spec 125)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByTestId('today-card'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    expect(screen.getByText('残り 2')).toBeTruthy();
++    expect(screen.queryByTestId('today-count')).toBeNull();
++    await passCard();
++    for (let i = 0; i < 2; i++) {
++      await reveal();
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
++    expect(screen.queryByText('もう少し練習する')).toBeNull();
++    expectButton('ホームに戻る', 'primary');
++    spy.mockRestore();
++  });
++});
++
+ // ---- R-31: the study time and the phrases practised, on home and on the calendar ----
+ 
+ describe('study time (R-31)', () => {
+diff --git a/src/App.tsx b/src/App.tsx
+index b0b4ad2..a0be4d5 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -59,6 +59,11 @@ export default function App() {
+   const [selection, setSelection] = useState<Phrase[]>([]);
+   // Spec 124: the practice opened from the notice starts without the pattern card.
+   const [noCard, setNoCard] = useState(false);
++  // Spec 125: whether the practice is a ladder (練習する, the notice, もう少し練習する), the chunks climbed since 練習する,
++  // and a key that mounts a new Practice for each ladder.
++  const [ladder, setLadder] = useState(false);
++  const [climbed, setClimbed] = useState<string[]>([]);
++  const [practiceKey, setPracticeKey] = useState(0);
+   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
+   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
+   // Set while the practice is a pattern practice.
+@@ -369,7 +374,9 @@ export default function App() {
+   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
+ 
+   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
+-  const amount = todayAmount(onPhrases, attempts, now);
++  // Spec 125: the sentences of today's pattern are counted inside it (decision 011, item 3).
++  const today = todayPattern({ entries: onChunkEntries, attempts, now });
++  const amount = todayAmount(onPhrases, attempts, now, (today?.phrases ?? []).map((p) => p.id));
+   const amountDone = amount.left.length === 0;
+   // Spec 124: 練習する climbs a pattern first, its card and its sentences, then goes on to today's share; together they
+   // are PRACTICE_SIZE sentences. The phrases of today's amount not yet tried come first among the rest; the rest of the
+@@ -385,10 +392,22 @@ export default function App() {
+     setPatterns(lead ? [lead] : null);
+     setNoCard(!card);
+     setSelection(rest);
++    // Spec 125: a ladder shows 「今日 N / M」 and ends with 「もう少し練習する」; a new Practice is mounted for each one.
++    setLadder(true);
++    setClimbed((c) => (lead ? [...c, lead.chunkId] : c));
++    setPracticeKey((k) => k + 1);
+     setPractising(true);
+   };
+-  const startPractice = () =>
++  // Spec 125 (decision 011, item 2): 「もう少し練習する」 climbs the next pattern not climbed in this sitting, in the order
++  // of pattern practice (selectPatterns), then today's share goes on, or what comes after it once it is done (R-33).
++  const startMore = () => {
++    const next = selectPatterns(onChunkEntries, attempts).find((p) => !climbed.includes(p.chunkId));
++    startLadder(next, true);
++  };
++  const startPractice = () => {
++    setClimbed([]);
+     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
++  };
+ 
+   const startPatternPractice = () => {
+     setSelection([]);
+@@ -409,7 +428,6 @@ export default function App() {
+     (s) => s.count > 0,
+   );
+ 
+-  const today = todayPattern({ entries: onChunkEntries, attempts, now });
+   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
+ 
+   // Practice of today's pattern alone (spec 059).
+@@ -451,6 +469,8 @@ export default function App() {
+     setPatterns(null);
+     setSelection([]);
+     setNoCard(false);
++    setLadder(false);
++    setClimbed([]);
+   };
+ 
+   const openContents = async (id: string) => {
+@@ -485,6 +505,7 @@ export default function App() {
+     setTab('home');
+     // Spec 124 (decision 011, item 5): saying the notice aloud is the first output, so there is no pattern card; today's
+     // share follows its sentences, as in 練習する.
++    setClimbed([]);
+     startLadder({ chunkId, pattern: chunk.pattern, gloss: chunk.gloss, phrases: own }, false);
+   };
+   useEffect(() => {
+@@ -1099,7 +1120,11 @@ export default function App() {
+       ) : saying ? (
+         <SceneSay items={saying} onClose={() => setSaying(null)} />
+       ) : practising ? (
+-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
++        <Practice
++          key={practiceKey}
++          todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
++          onMore={ladder ? startMore : undefined}
++          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+       ) : (
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index f15eae8..8af54be 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2448,3 +2448,48 @@ test('noCard: no pattern card, the first sentence at once with its chip (spec 12
+   expectChip(KNOW_PATTERN);
+   expect(screen.getByText('残り 4')).toBeTruthy();
+ });
++
++// ---- Spec 125: 今日 N / M at the top, and もう少し練習する at the end ----
++
++test('todayCount: the top shows 今日 N / M in place of 残り, read at each render (spec 125)', async () => {
++  const view = await render(<Practice phrases={phrases} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 0 / 25');
++  expect(screen.queryByTestId('remaining-pill')).toBeNull();
++  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 1, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 1 / 25');
++  // N never shows past M.
++  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 30, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 25 / 25');
++  // With no amount, 残り as before.
++  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 0, total: 0 }} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(screen.queryByTestId('today-count')).toBeNull();
++  expect(screen.getByText('残り 2')).toBeTruthy();
++});
++
++test('onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)', async () => {
++  const onMore = jest.fn();
++  const onClose = jest.fn();
++  await render(<Practice phrases={[phrases[0]]} onMore={onMore} onMark={jest.fn()} onClose={onClose} />);
++  await fireEvent.press(screen.getByText('答えを見る'));
++  await fireEvent.press(screen.getByText('言えた'));
++  await act(async () => {});
++  expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
++  const more = screen.getByRole('button', { name: 'もう少し練習する' });
++  const home = screen.getByRole('button', { name: 'ホームに戻る' });
++  expectButton('もう少し練習する', 'primary');
++  expectButton('ホームに戻る', 'outline');
++  await fireEvent.press(more);
++  expect(onMore).toHaveBeenCalledTimes(1);
++  expect(onClose).not.toHaveBeenCalled();
++  await fireEvent.press(home);
++  expect(onClose).toHaveBeenCalledTimes(1);
++});
++
++test('without onMore the end screen has ホームに戻る only (spec 125)', async () => {
++  await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
++  await fireEvent.press(screen.getByText('答えを見る'));
++  await fireEvent.press(screen.getByText('言えた'));
++  await act(async () => {});
++  expect(screen.getByRole('button', { name: 'ホームに戻る' })).toBeTruthy();
++  expect(screen.queryByText('もう少し練習する')).toBeNull();
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 1e27be9..53cd048 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -41,6 +41,11 @@ type Props = {
+   patterns?: PracticePattern[];
+   // Spec 124: practice opened from the notice has no pattern card; it starts with the first sentence.
+   noCard?: boolean;
++  // Spec 125 (R-33): today's amount, the sentences of it tried today and all of it. Given, the top shows 「今日 N / M」
++  // in place of 残り; it is read at each render, so N moves as the marks are saved.
++  todayCount?: { done: number; total: number };
++  // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
++  onMore?: () => void;
+   // The saved results before practice; the count of 言えた on a card comes from them.
+   attempts?: Attempt[];
+   // The time the native sentence stands alone before the answer flows in.
+@@ -55,7 +60,7 @@ type Props = {
+   onClose: () => void;
+ };
+ 
+-export default function Practice({ phrases: given = [], patterns, noCard = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
++export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+   // Taken once: a value that changes during a practice does not reach it.
+   const [settingMs] = useState(answerDelayMs);
+   const [firstOnly] = useState(firstWordsOnly);
+@@ -225,7 +230,21 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+             </View>
+           ) : null}
+         </ScrollView>
+-        <Button kind="primary" label="ホームに戻る" onPress={close} />
++        {onMore ? (
++          <View style={styles.endButtons}>
++            <Button
++              kind="primary"
++              label="もう少し練習する"
++              onPress={() => {
++                stopSpeaking();
++                onMore();
++              }}
++            />
++            <Button kind="outline" label="ホームに戻る" onPress={close} />
++          </View>
++        ) : (
++          <Button kind="primary" label="ホームに戻る" onPress={close} />
++        )}
+       </View>
+     );
+   }
+@@ -280,9 +299,15 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+ 
+   const top = (
+     <View style={styles.top}>
+-      <View testID="remaining-pill" style={styles.pill}>
+-        <Text style={type.body}>{`残り ${queue.length}`}</Text>
+-      </View>
++      {todayCount && todayCount.total > 0 ? (
++        <View testID="today-count" style={styles.pill}>
++          <Text style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
++        </View>
++      ) : (
++        <View testID="remaining-pill" style={styles.pill}>
++          <Text style={type.body}>{`残り ${queue.length}`}</Text>
++        </View>
++      )}
+       <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
+     </View>
+   );
+@@ -413,6 +438,7 @@ const styles = StyleSheet.create({
+   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   middle: { flex: 1, justifyContent: 'center', gap: 16 },
+   bottom: { gap: 12 },
++  endButtons: { gap: 12 },
+   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+   answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+diff --git a/src/practiceSelection.test.ts b/src/practiceSelection.test.ts
+index bc4793c..4956a02 100644
+--- a/src/practiceSelection.test.ts
++++ b/src/practiceSelection.test.ts
+@@ -516,6 +516,27 @@ describe("today's amount (R-33)", () => {
+     expect(todayAmount([], [], new Date(2026, 2, 2, 8))).toEqual({ phrases: [], left: [] });
+   });
+ 
++  test("the sentences of today's pattern come first and are counted inside the 25 (spec 125)", () => {
++    const { phrases, attempts } = missedAndNew(23, 7);
++    const now = new Date(2026, 2, 2, 8);
++    // Two new phrases lead: the other new phrases still number at most 5, and the whole is cut to 25.
++    const amount = todayAmount(phrases, attempts, now, ['n05', 'n06']);
++    expect(amount.phrases).toHaveLength(25);
++    expect(ids(amount.phrases)).toEqual([
++      'n05',
++      'n06',
++      ...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`),
++      ...Array.from({ length: 18 }, (_, i) => `m${pad(i)}`),
++    ]);
++    // A lead already in the amount is not counted twice.
++    const twice = todayAmount(phrases, attempts, now, ['m00']);
++    expect(ids(twice.phrases).filter((id) => id === 'm00')).toHaveLength(1);
++    expect(ids(twice.phrases)[0]).toBe('m00');
++    expect(twice.phrases).toHaveLength(25);
++    // A lead that is not among the phrases (off, or no Japanese yet) is left out.
++    expect(todayAmount(phrases, attempts, now, ['missing'])).toEqual(todayAmount(phrases, attempts, now));
++  });
++
+   test('due is missed, turning, and turned and due; a turned phrase not due is not in it', () => {
+     const turnedDue = phrase('turned-due', registered(0));
+     const turnedNotDue = phrase('turned-not-due', registered(1));
+diff --git a/src/practiceSelection.ts b/src/practiceSelection.ts
+index 34007dd..c6bfffc 100644
+--- a/src/practiceSelection.ts
++++ b/src/practiceSelection.ts
+@@ -53,14 +53,18 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
+ // midnight) only, so practising today does not change it; it changes on the next day, or when the phrases on change.
+ // Due is what selectPractice puts before the turned phrases not due: missed, turning, and turned and due (isDue).
+ // A phrase is done when it has a try today, 言えた or not; `left` are the phrases of the amount not done yet.
+-export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date): TodayAmount {
++// `lead` (spec 125, decision 011, item 3): the ids of the sentences of today's pattern. They come first and are counted
++// inside the TODAY_DUE_MAX + TODAY_NEW_MAX of the amount, so the amount never grows past it.
++export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date, lead: string[] = []): TodayAmount {
+   const start = startOfDay(now).getTime();
+   const before = attempts.filter((a) => new Date(a.at).getTime() < start);
+   const ranked = rank(phrases, before, now);
+   ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
+-  const fresh = ranked.filter((r) => r.group === 0).slice(0, TODAY_NEW_MAX);
+-  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3).slice(0, TODAY_DUE_MAX);
+-  const amount = [...fresh, ...due].map((r) => r.phrase);
++  const ahead = new Set(lead);
++  const led = lead.flatMap((id) => phrases.filter((p) => p.id === id));
++  const fresh = ranked.filter((r) => r.group === 0 && !ahead.has(r.phrase.id)).slice(0, TODAY_NEW_MAX);
++  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3 && !ahead.has(r.phrase.id)).slice(0, TODAY_DUE_MAX);
++  const amount = [...led, ...[...fresh, ...due].map((r) => r.phrase)].slice(0, TODAY_DUE_MAX + TODAY_NEW_MAX);
+   const triedToday = new Set(attempts.filter((a) => new Date(a.at).getTime() >= start).map((a) => a.phraseId));
+   return { phrases: amount, left: amount.filter((p) => !triedToday.has(p.id)) };
+ }
