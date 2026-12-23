@@ -68,10 +68,6 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
 
 .chip { align-self:center; display:flex; gap:8px; align-items:baseline; background:var(--card); border-radius:999px; padding:6px 14px; flex-wrap:wrap; justify-content:center; }
 .card { background:var(--card); border-radius:var(--r); padding:22px; display:flex; flex-direction:column; gap:14px; position:relative; border:2px solid transparent; }
-/* 叩ける間だけ黒縁（押せるものの印、仕様093）。叩く操作は本物のbutton（下の .tapcover） */
-.card.tappable { border-color:var(--text); }
-.tapcover { position:absolute; inset:0; border:none; background:transparent; border-radius:calc(var(--r) - 2px); cursor:pointer; }
-.card .replay { position:relative; z-index:1; align-self:flex-end; }
 .middle { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; }
 .bottom { display:flex; flex-direction:column; gap:12px; }
 
@@ -304,7 +300,7 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
         <li>今日の分の残り：8問（モックでは3問に縮めた）</li>
         <li>くり返し：言えなかった文を回の最後に（1文最大3回）</li>
       </ol>
-      <div class="small" style="margin-top:6px">カードを叩くと、待たずに答えが全部出ます（仕様078）。終わりの「もう少し練習する」は、次の型の階段→今日の分の続きです。</div>
+      <div class="small" style="margin-top:6px">答えを待つ間は下に「答えを見る」が1つだけ出て、押すと待たずに答えが全部出ます（仕様078の代わり）。終わりの「もう少し練習する」は、次の型の階段→今日の分の続きです。</div>
     </fieldset>
   </div>
 </div>
@@ -535,18 +531,11 @@ function bottomHTML(st, item, kind) {
   if (st.phase === 'missed') {
     return `<div class="bottom">${listen}<div class="row"><button class="btn secondary" data-act="next">次へ</button><button class="btn primary" data-act="redo">言い直した</button></div></div>`;
   }
-  const dis = (open || st.phase === 'answered') ? '' : 'disabled';
-  return `<div class="bottom">${listen}<div class="row"><button class="btn secondary" data-act="ng" ${dis}>言えなかった</button><button class="btn primary" data-act="ok" ${dis}>言えた</button></div></div>`;
-}
-
-// 答えを待つ・流れている間だけ、カード全体に本物のbuttonを重ねる（キーボード・VoiceOverから押せる）
-function tapCover(st) {
-  return (st.phase === 'wait' || st.phase === 'flow')
-    ? '<button class="tapcover" data-act="tapcard" aria-label="答えをすぐ出す"></button>' : '';
-}
-function replayBtn(st) {
-  return (st.phase === 'wait' || st.phase === 'flow' || st.phase === 'answered')
-    ? `<button class="btn outline replay" data-act="replay">${ic.refresh}もう一度</button>` : '';
+  // 答えを待つ・流れている間は「答えを見る」1つだけ。押すと待たずに全部出る（仕様078の代わり）。答えが出たら判定の2つに替わる
+  if (!open && (st.phase === 'wait' || st.phase === 'flow')) {
+    return `<div class="bottom">${listen}<button class="btn primary" data-act="tapcard">答えを見る</button></div>`;
+  }
+  return `<div class="bottom">${listen}<div class="row"><button class="btn secondary" data-act="ng">言えなかった</button><button class="btn primary" data-act="ok">言えた</button></div></div>`;
 }
 
 function renderCard(st, p) {
@@ -568,13 +557,11 @@ function renderSay(st, p, setting) {
   const step = st.steps[st.si];
   const it = step.item;
   const delay = answerDelayFor(setting, it.said || 0);
-  const tappable = st.phase === 'wait' || st.phase === 'flow';
   const chip = step.label === '文で言う' ? patChip(p) : '';
   return `${topRow(st)}
   <div class="middle">
     ${chip}
-    <div class="card${tappable ? ' tappable' : ''}">
-      ${tapCover(st)}${replayBtn(st)}
+    <div class="card">
       <p class="native">${esc(it.ja)}</p>
       ${lineHTML(st, delay, setting)}
       ${answerHTML(it, st)}
@@ -586,13 +573,11 @@ function renderSay(st, p, setting) {
 function renderSlot(st, p, setting) {
   const s = st.steps[st.si].item;
   const delay = answerDelayFor(setting, 0);
-  const tappable = st.phase === 'wait' || st.phase === 'flow';
   const baseWords = s.base.split(' ').map((w, i) => s.unit.includes(i) ? `<u>${esc(w)}</u>` : esc(w)).join(' ').replace(/<\/u> <u>/g, ' ');
   return `${topRow(st)}
   <div class="middle">
     ${patChip(p)}
-    <div class="card${tappable ? ' tappable' : ''}">
-      ${tapCover(st)}${replayBtn(st)}
+    <div class="card">
       <p class="base" lang="en">${baseWords}</p>
       <div class="cue"><span class="what">${esc(s.what)}を替える</span>
         <span class="from" lang="en">${esc(s.from)}</span><span class="arrow" aria-hidden="true">→</span><span class="sr">を</span><span class="to" lang="en">${esc(s.to)}</span><span class="sr">に</span></div>
@@ -988,7 +973,6 @@ live.addEventListener('click', (e) => {
   }
   if (act === 'set-notice') { noticeOn = !noticeOn; draw(); live.querySelector('[data-act=set-notice]').focus(); return; }
   if (act === 'notice-time') { noticeMin = (noticeMin + Number(el.dataset.by) + 1440) % 1440; draw(); live.querySelector(`[data-by="${el.dataset.by}"]`).focus(); return; }
-  if (act === 'replay') { stopSpeech(); return runShowing(); }
   if (act === 'listen') {
     // 押したときだけ読む（決定005）。ブラウザの読み上げがあれば使う
     if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(el.dataset.text); u.lang = 'en-US'; speechSynthesis.speak(u); }
@@ -1048,7 +1032,7 @@ const FRAMES = [
     n: '型と意味だけ。3秒の線が伸びる間に1回声に出す（#45、仕様035）。上の線は階段の中の位置だけ（R-30）。その下の「今日0 / 25」が今日の分（R-33）。',
     jump: jumpTo(0) },
   { t: '4. 通知から開いた1枚目（日本語→待ち）', st: st0(1, { phase: 'wait', shown: 0, lineFrac: 0.55 }),
-    n: '通知で型を見て言ったので、声に出すは済み（線の1本目が黒）にして、型の1文目から始める（tempoの流れ）。答えの場所は空白で、要素も置かない（#507）。カード全体がbuttonで、叩けば待たずに全部出る（仕様078）。黒の実線は押せる印で、叩ける間だけ付ける（答えが出たら消える）。静止画は絵なので押せない。',
+    n: '通知で型を見て言ったので、声に出すは済み（線の1本目が黒）にして、型の1文目から始める（tempoの流れ）。答えの場所は空白で、要素も置かない（#507）。待つ間、下には「答えを見る」1つだけ（押すと待たずに全部出る。仕様078の代わり）。答えが出たら「言えなかった」「言えた」に替わる。カードは押せないので線はなく、「もう一度」も置かない（提案）。',
     jump: jumpTo(1) },
   { t: '5. 答えが左から1語ずつ', st: st0(1, { phase: 'flow', shown: 4 }),
     n: 'ひと言目（型の部分、紫）が先に出て、0.5秒の間をおいて残りが左から1語ずつ（#43、#248、決定009の5）。',
@@ -1087,7 +1071,7 @@ const FRAMES = [
     n: '今日の分が終わったら「今日の分 おわり」（R-33）。「もう少し練習する」は同じ意味のまま（次の型の階段→今日の分の外の文）。お祝いの演出は足さない。',
     jump: () => { setAx(false); goHome(); } },
   { t: '17. 親指の届く範囲（右手で持ったとき）', st: st0(1, { phase: 'missed', shown: n0 }), thumb: true,
-    n: '聞く・言い直し・判定は下の「楽に届く」範囲に置いた（tempoの配置）。カードを叩く操作もカードの下半分で届く。右上は「やめる」だけ。範囲は一般的な片手持ちの目安で、実機では未確認。',
+    n: '聞く・言い直し・判定は下の「楽に届く」範囲に置いた（tempoの配置）。「答えを見る」も同じ下の位置。右上は「やめる」だけ。範囲は一般的な片手持ちの目安で、実機では未確認。',
     jump: missAt(1) },
   { t: '18. 文字サイズ最大：ホーム', st: { screen: 'home', todayDone: 0 }, ax: true,
     n: 'iOSの最大（本文17→53、見出し34→60）。高さを固定せず、スクロールして見える部分まで縦に伸ばして見せた。ボタンは文字に合わせて伸びる。タブの文字はiOSと同じく大きくしない（#508）。',
