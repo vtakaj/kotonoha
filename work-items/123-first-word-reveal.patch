@@ -1,0 +1,419 @@
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index cf5cf0d..a7c8e79 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -79,9 +79,10 @@ const expectNoTimerLeft = () => {
+   expect(jest.getTimerCount()).toBe(0);
+ };
+ 
+-// Lets the answer flow in (spec 058): 7000 ms, then 240 ms a word; 11000 ms covers every phrase of these tests from the
+-// moment it is shown (the longest has 16 words, 7000 + 240 * 16 = 10840 ms).
+-const reveal = () => advance(11000);
++// Lets the answer flow in (spec 058): 7000 ms, then 240 ms a word, and 500 ms more after the first words (spec 123);
++// 11500 ms covers every phrase of these tests from the moment it is shown (the longest has 16 words,
++// 7000 + 240 * 16 + 500 = 11340 ms).
++const reveal = () => advance(11500);
+ 
+ // The texts of the whole tree, in tree order.
+ function textOrder(): string[] {
+@@ -566,9 +567,12 @@ test('the answer flows in one word at a time', async () => {
+     [7239, mark('fresh', 'hidden', 'hidden', 'hidden')],
+     [7240, mark('shown', 'fresh', 'hidden', 'hidden')],
+     [7719, mark('shown', 'shown', 'fresh', 'hidden')],
+-    [7720, mark('shown', 'shown', 'shown', 'fresh')],
+-    [7959, mark('shown', 'shown', 'shown', 'fresh')],
+-    [7960, mark('shown', 'shown', 'shown', 'shown')],
++    // Nice to meet are the first words (spec 123): they stand alone for 500 ms.
++    [7720, mark('shown', 'shown', 'shown', 'hidden')],
++    [8219, mark('shown', 'shown', 'shown', 'hidden')],
++    [8220, mark('shown', 'shown', 'shown', 'fresh')],
++    [8459, mark('shown', 'shown', 'shown', 'fresh')],
++    [8460, mark('shown', 'shown', 'shown', 'shown')],
+   ];
+   let now = 0;
+   for (const [at, expected] of steps) {
+@@ -576,8 +580,8 @@ test('the answer flows in one word at a time', async () => {
+     now = at;
+     expect(kinds()).toEqual(expected);
+     expect(wordTexts()).toEqual(['Nice', 'to', 'meet', 'you']);
+-    if (at < 7960) expect(screen.queryByText('聞く')).toBeNull();
+-    if (at < 7960) expect(marksShown()).toBe(false);
++    if (at < 8460) expect(screen.queryByText('聞く')).toBeNull();
++    if (at < 8460) expect(marksShown()).toBe(false);
+   }
+   expect(screen.getByText('聞く')).toBeTruthy();
+   expect(marksShown()).toBe(true);
+@@ -585,7 +589,7 @@ test('the answer flows in one word at a time', async () => {
+ 
+ test('the looks of the three kinds of word', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+-  await advance(7720);
++  await advance(8220);
+   const colour = { shown: palette.text, fresh: palette.textSoft, hidden: palette.card };
+   const words = wordElements();
+   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
+@@ -620,7 +624,7 @@ test('the label holds only the words that are visible', async () => {
+   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice');
+   await advance(480);
+   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet');
+-  await advance(480);
++  await advance(980);
+   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet you');
+ });
+ 
+@@ -633,6 +637,68 @@ test('a screen reader cannot read the answer while it is hidden (#507)', async (
+   expect(answer().props.accessibilityLabel).toBe('Nice');
+ });
+ 
++// Spec 123 (decision 009, item 5): the first words, then a pause, then the rest.
++test('the rest of the answer comes 500 ms after the first words (spec 123)', async () => {
++  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
++  // Nice to meet are the first words; meet is shown at 7480 and fresh until 7720.
++  await advance(7720);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
++  expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet');
++  await advance(499);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
++  expect(marksShown()).toBe(false);
++  await advance(1);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
++  await advance(240);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
++  expect(marksShown()).toBe(true);
++});
++
++test('no pause when the first words are the whole answer', async () => {
++  // Thank you is all first words: whole at 7000 + 240 * 2, as before spec 123.
++  await render(<Practice phrases={[phraseOf('Thank you')]} onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(7479);
++  expect(kinds()).toEqual(mark('shown', 'fresh'));
++  expect(marksShown()).toBe(false);
++  await advance(1);
++  expect(kinds()).toEqual(mark('shown', 'shown'));
++  expect(marksShown()).toBe(true);
++});
++
++test('no pause in first-words mode', async () => {
++  // Only the first words show before the mark, so nothing follows them: the marks come at 7000 + 240 * 3.
++  await render(<Practice phrases={[nice]} firstWordsOnly onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(7719);
++  expect(marksShown()).toBe(false);
++  await advance(1);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
++  expect(marksShown()).toBe(true);
++});
++
++test('a screen reader can show the answer at once with a button (spec 123)', async () => {
++  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
++  const reveal = () => screen.queryByRole('button', { name: '答えをすぐ出す' });
++  // While waiting and while the words flow in; its name does not give the answer away (#507).
++  expect(reveal()).not.toBeNull();
++  expect(screen.getByText('Nice to meet you').props.accessible).toBe(false);
++  await advance(7000);
++  expect(reveal()).not.toBeNull();
++  await fireEvent.press(reveal()!);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
++  expect(marksShown()).toBe(true);
++  // Once the answer is whole there is nothing to show, so the button is gone; もう一度 brings it back.
++  expect(reveal()).toBeNull();
++  await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
++  expect(reveal()).not.toBeNull();
++});
++
++test('the answer is left-aligned (spec 123)', async () => {
++  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(styleOf(screen.getByText('Nice to meet you')).textAlign).toBe('left');
++  // The native sentence stays centred.
++  expect(styleOf(screen.getByText('はじめまして')).textAlign).toBe('center');
++});
++
+ test('the screen while the words appear', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+   for (const ms of [7000, 700]) {
+@@ -645,7 +711,7 @@ test('the screen while the words appear', async () => {
+ 
+ test('the marks are usable with the whole answer', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+-  await advance(7959);
++  await advance(8459);
+   expect(marksShown()).toBe(false);
+   await advance(1);
+   expect(marksShown()).toBe(true);
+@@ -688,7 +754,7 @@ test('every showing starts with no hint', async () => {
+   const { onMark, saves } = controlledSaves();
+   // A phrase that comes back.
+   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+-  await advance(7960);
++  await advance(8460);
+   await fireEvent.press(screen.getByText('言えなかった'));
+   await settle(() => saves[0].resolve());
+   await fireEvent.press(screen.getByText('次へ'));
+@@ -702,7 +768,7 @@ test('every showing starts with no hint', async () => {
+ test('every showing starts with no hint, after a mark and after 次へ', async () => {
+   const { onMark, saves } = controlledSaves();
+   await render(<Practice phrases={[nice, phraseOf('Thank you', 'm')]} onMark={onMark} onClose={jest.fn()} />);
+-  await advance(7960);
++  await advance(8460);
+   await fireEvent.press(screen.getByText('言えた'));
+   await settle(() => saves[0].resolve());
+   expect(kinds()).toEqual(mark('hidden', 'hidden'));
+@@ -722,7 +788,7 @@ test('every showing starts with no hint, after a mark and after 次へ', async (
+ test('the answer stays whole while saving and after a failed save', async () => {
+   const { onMark, saves } = controlledSaves();
+   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+-  await advance(7960);
++  await advance(8460);
+   await fireEvent.press(screen.getByText('言えた'));
+   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+   await advance(20000);
+@@ -768,7 +834,8 @@ test('the pattern words flow in like the others', async () => {
+   expect(kinds()).toEqual(mark('shown', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden'));
+   expect(styleOf(wordElements()[0]).color).toBe(palette.pattern);
+   expect(styleOf(wordElements()[1]).color).toBe(palette.textSoft);
+-  await advance(240 * 5 - 1);
++  // I'm about to are the first words (spec 123): the rest waits 500 ms more.
++  await advance(240 * 5 + 500 - 1);
+   expect(marksShown()).toBe(false);
+   await advance(1);
+   expect(kinds()).toEqual(Array(6).fill('shown'));
+@@ -805,14 +872,14 @@ const listen = () => screen.queryByText(LISTEN);
+ const pressListen = () => fireEvent.press(screen.getByText(LISTEN));
+ 
+ test('聞く comes with the whole answer', async () => {
+-  // By time: Nice to meet you has four words, so the answer is whole at 7000 + 240 * 4.
++  // By time: Nice to meet you has four words after three first words, so the answer is whole at 7000 + 240 * 4 + 500.
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+   expect(listen()).toBeNull();
+   await advance(7000);
+   expect(kinds()).toContain('fresh');
+   expect(marksShown()).toBe(false);
+   expect(listen()).toBeNull();
+-  await advance(959);
++  await advance(1459);
+   expect(listen()).toBeNull();
+   await advance(1);
+   expect(marksShown()).toBe(true);
+@@ -1024,7 +1091,7 @@ const hidden = (n: number) => Array.from({ length: n }, () => 'hidden' as Kind);
+ 
+ test('the question and the place of the answer on one card', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+-  expect(cardOrder()).toEqual([REPLAY, 'native-sentence', 'time-left', 'words']);
++  expect(cardOrder()).toEqual(['reveal-now', REPLAY, 'native-sentence', 'time-left', 'words']);
+   expect(kinds()).toEqual(hidden(4));
+   expect(within(screen.getByTestId('answer-card')).getAllByTestId('answer-word-hidden')).toHaveLength(4);
+   // The native sentence is on the card only.
+@@ -1038,7 +1105,7 @@ test('the native sentence keeps its look', async () => {
+   expectNativeLook();
+   await advance(7240);
+   expectNativeLook();
+-  await advance(720);
++  await advance(1220);
+   expectNativeLook();
+   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'shown']);
+ });
+@@ -1063,7 +1130,7 @@ test('the time bar keeps its place', async () => {
+ test('the marks wait for the whole answer', async () => {
+   const onMark = jest.fn();
+   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+-  for (const ms of [0, 7959]) {
++  for (const ms of [0, 8459]) {
+     await advance(ms);
+     expectMarksWaiting();
+     const before = JSON.stringify(screen.toJSON());
+@@ -1080,7 +1147,7 @@ test('the marks wait for the whole answer', async () => {
+ 
+ test('聞く keeps its place', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+-  for (const ms of [0, 7959]) {
++  for (const ms of [0, 8459]) {
+     await advance(ms);
+     expect(screen.getByTestId('listen-space')).toBeTruthy();
+     expect(listen()).toBeNull();
+@@ -1176,7 +1243,7 @@ test('もう一度 starts the showing again', async () => {
+   await render(<Practice phrases={[nice, other]} onMark={onMark} onClose={jest.fn()} />);
+   const barRuns = () => timing.mock.calls.filter(([, c]) => c.duration === 7000 && c.toValue === 0).length;
+   expect(barRuns()).toBe(1);
+-  await advance(7720);
++  await advance(8220);
+   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
+   await fireEvent.press(screen.getByRole('button', { name: REPLAY }));
+   expect(kinds()).toEqual(hidden(4));
+@@ -1193,6 +1260,10 @@ test('もう一度 starts the showing again', async () => {
+   await advance(240 * 3 - 1);
+   expect(kinds()).toEqual(['shown', 'shown', 'fresh', 'hidden']);
+   await advance(1);
++  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'hidden']);
++  await advance(499);
++  expect(kinds()).toEqual(['shown', 'shown', 'shown', 'hidden']);
++  await advance(1);
+   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
+   await advance(239);
+   expect(kinds()).toEqual(['shown', 'shown', 'shown', 'fresh']);
+@@ -1300,7 +1371,7 @@ test('the answer card is white, with no border', async () => {
+   await advance(7000);
+   check();
+   expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden'));
+-  await advance(720);
++  await advance(1220);
+   check();
+   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
+   await reveal();
+@@ -1412,7 +1483,7 @@ test('a phrase of a pattern shows its answer like any phrase', async () => {
+   expect(kinds()).toEqual(hidden(9));
+   await advance(1);
+   expect(kinds()).toEqual(['fresh', ...hidden(8)]);
+-  await advance(240 * 9 - 1);
++  await advance(240 * 9 + 500 - 1);
+   expect(marksShown()).toBe(false);
+   await advance(1);
+   expect(marksShown()).toBe(true);
+@@ -2278,7 +2349,7 @@ describe('the time of a card (R-31)', () => {
+     await settle(() => saves[0].reject(new Error('disk full')));
+     await advance(30_000);
+     await fireEvent.press(screen.getByRole('button', { name: 'もう一度' }));
+-    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 11000]);
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11500, 11500]);
+   });
+ 
+   test('a phrase that comes back is a new card, with its own time; the time after 言えなかった is not counted', async () => {
+@@ -2290,9 +2361,9 @@ describe('the time of a card (R-31)', () => {
+     // The whole answer stays with 言い直した and 次へ; this time belongs to no card.
+     await advance(20_000);
+     await fireEvent.press(screen.getByText('次へ'));
+-    await advance(8000);
++    await advance(8500);
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11500, 8500]);
+   });
+ 
+   test('the time after 言えなかった is not counted when 言い直した is pressed either', async () => {
+@@ -2303,9 +2374,9 @@ describe('the time of a card (R-31)', () => {
+     await settle(() => saves[0].resolve());
+     await advance(20_000);
+     await fireEvent.press(screen.getByText('言い直した'));
+-    await advance(8000);
++    await advance(8500);
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11000, 8000]);
++    expect(onMark.mock.calls.map((_, i) => timeOf(onMark, i))).toEqual([11500, 8500]);
+   });
+ 
+   test('in first-words mode the 1500 ms of the whole answer after the mark is not counted', async () => {
+@@ -2329,7 +2400,7 @@ describe('the time of a card (R-31)', () => {
+     expect(onCard()).toBe(false);
+     await reveal();
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(timeOf(onMark)).toBe(11000);
++    expect(timeOf(onMark)).toBe(11500);
+   });
+ });
+ 
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 4581aca..b7eeabd 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -16,15 +16,19 @@ const MAX_SHOWINGS = 3;
+ // A step shows one more word; the phrase is answered after its last word has been fresh for one step.
+ const STEP_MS = 240;
+ 
++// Decision 009, item 5 (spec 123): after the first words of the answer, the rest waits this long. Provisional.
++const FIRST_WORDS_PAUSE_MS = 500;
++
+ // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
+ const PATTERN_CARD_MS = 3000;
+ 
+ // First-words mode: how long the whole answer shows after the mark, before the next phrase.
+ const WHOLE_ANSWER_MS = 1500;
+ 
+-// The look of the i-th word (from 1) at `step`. Step 0 is waiting; at step k the k-th word is fresh and the words before
+-// it are shown; the last step is the whole answer.
+-const wordLook = (i: number, step: number) => (i < step ? 'shown' : i === step ? 'fresh' : 'hidden');
++// The look of the i-th word (from 1) at `at`, the place of the answer. 0 is waiting; at k the k-th word is fresh and the
++// words before it are shown; at k + 0.5 the words up to the k-th are shown and none is fresh; the last place is the whole
++// answer.
++const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
+ 
+ type SaveState = 'none' | 'saving' | 'failed';
+ // `first` is the first phrase of its pattern, which the pattern card comes before.
+@@ -88,10 +92,14 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+   const head = finished ? undefined : queue[0];
+   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
+   const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
+-  const shownCount = firstOnly && head ? firstWordCount(head.phrase.target, head.pattern?.pattern) : words.length;
+-  const answeredAt = shownCount + 1;
++  const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
++  const shownCount = firstOnly ? firstCount : words.length;
++  // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
++  const paused = firstCount < shownCount;
++  const answeredAt = shownCount + (paused ? 2 : 1);
++  const placeOf = (s: number) => (!paused || s <= firstCount ? s : s === firstCount + 1 ? firstCount + 0.5 : s - 1);
+   // Before the mark only the first words can show; after it, all of them.
+-  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step));
++  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
+   // Counted from `before` only, so a phrase keeps its time through one practice.
+   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
+   const delayMs = answerDelayFor(settingMs, saidCount);
+@@ -152,11 +160,12 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+   useEffect(() => {
+     if (finished || carding || answered) return;
+     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
+-    const timers = Array.from({ length: answeredAt }, (_, i) =>
+-      setTimeout(() => setStep(i + 1), delayMs + STEP_MS * i),
+-    );
++    // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
++    const timeOf = (s: number) =>
++      paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
++    const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
+     return () => timers.forEach((timer) => clearTimeout(timer));
+-  }, [showKey, finished, carding, answered, answeredAt, delayMs]);
++  }, [showKey, finished, carding, answered, answeredAt, delayMs, paused, firstCount]);
+ 
+   useEffect(() => {
+     if (finished || carding || !waiting) return;
+@@ -308,6 +317,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+   // An empty label is no label on iOS: VoiceOver would read the hidden words, so the answer is not an accessibility element until a word shows (#507).
+   const answerHidden = visibleWords.length === 0;
+ 
++  const revealNow = () => {
++    if (!answered) setStep(answeredAt);
++  };
++
+   const wordStyleOf = (i: number) => {
+     const look = lookOf(i + 1);
+     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
+@@ -327,10 +340,18 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+           testID="answer-card"
+           accessible={false}
+           style={styles.answerCard}
+-          onPress={() => {
+-            if (!answered) setStep(answeredAt);
+-          }}
++          onPress={revealNow}
+         >
++          {/* Under the other children, so もう一度 stays on top; a screen reader can press it (spec 123). */}
++          {answered ? null : (
++            <Pressable
++              testID="reveal-now"
++              accessibilityRole="button"
++              accessibilityLabel="答えをすぐ出す"
++              style={styles.revealNow}
++              onPress={revealNow}
++            />
++          )}
+           {save === 'none' ? (
+             <Button
+               kind="outline"
+@@ -433,10 +454,11 @@ const styles = StyleSheet.create({
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+   answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+   replay: { alignSelf: 'flex-end' },
++  revealNow: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 36 },
+   // Inside the card, a track of the card's own colour could not be seen.
+   cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
+   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
+-  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
+   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
+   shown: { ...fonts.heavy, color: palette.text },
+   fresh: { ...fonts.heavy, color: palette.textSoft },
