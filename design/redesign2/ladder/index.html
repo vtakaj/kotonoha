@@ -113,6 +113,22 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
 .today { background:var(--card); border-radius:28px; padding:20px; display:flex; flex-direction:column; gap:12px; }
 .today-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px; }
 .stat { background:var(--flat); border-radius:20px; padding:12px 16px; display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; }
+.today { border:2px solid var(--text); }
+.today-head { align-items:center; }
+.today-head .t { display:flex; flex-direction:column; gap:2px; }
+.stairs { flex:none; width:104px; height:48px; }
+.example { background:var(--ground); border-radius:20px; padding:12px 12px 12px 16px; display:flex; align-items:center; gap:10px; }
+.example .t { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.example .icon-btn { background:var(--card); border:2px solid var(--text); flex:none; }
+.tiles { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; }
+.tile { font:inherit; color:var(--text); min-height:84px; border-radius:20px; border:2px solid var(--text); background:var(--card);
+  padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; text-align:center; line-height:1.25; }
+.tile .nw { white-space:nowrap; }
+.tile .dot { width:36px; height:36px; flex:none; border-radius:18px; display:flex; align-items:center; justify-content:center; border:2px solid var(--text); }
+.phone.ax .tiles { grid-template-columns:1fr; }
+.phone.ax .tile { flex-direction:row; justify-content:flex-start; padding:10px 14px; }
+.phone.ax .stairs { display:none; }
+.phone.ax .example { flex-direction:column; align-items:flex-start; }
 .tabs { flex:none; display:flex; border-top:2px solid var(--text); background:var(--card); padding:6px 8px 24px; }
 .tabs button { flex:1; min-height:52px; border:none; background:transparent; font:inherit; font-size:12px; color:var(--textSoft); display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; }
 .tabs button.on { color:var(--text); font-weight:700; }
@@ -325,6 +341,7 @@ button:focus-visible { outline:3px solid var(--pattern); outline-offset:2px; }
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const PATTERNS = [
   { id: 'about-to', pattern: "I'm about to ~", first: "I'm about to...", gloss: 'ちょうど〜するところ', patLen: 3,
+    example: { en: "I'm about to head home.", ja: 'ちょうど帰るところです' },
     say: [
       { id: 'about-1', ja: 'ちょうど電話するところです', en: "I'm about to make a call.", said: 0 },
       { id: 'about-2', ja: 'ちょうど会議に入るところです', en: "I'm about to join a meeting.", said: 2 },
@@ -340,6 +357,7 @@ const PATTERNS = [
     scene: { label: 'Giving an update', q: 'Are you free now?' },
   },
   { id: 'still-working-on', pattern: "I'm still working on ~", first: "I'm still working on...", gloss: 'まだ〜に取り組んでいる', patLen: 4,
+    example: { en: "I'm still working on the report.", ja: 'まだ報告書に取り組んでいます' },
     say: [
       { id: 'still-1', ja: 'まだ資料を作っています', en: "I'm still working on the slides.", said: 3 },
       { id: 'still-2', ja: 'まだその不具合を直しています', en: "I'm still working on that bug.", said: 1 },
@@ -612,26 +630,42 @@ function renderScene(st, p) {
   ${bottomHTML(st, null, 'scene')}`;
 }
 
+// ホームの飾りと入口（提案）。階段の絵は段の名前を出さない飾り（REVIEW：ホームの段のラベルを消した）
+const clockSVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>';
+function stairsSVG() {
+  const c = ['var(--sticker2)', 'var(--sticker4)', 'var(--sticker1)', 'var(--sticker3)', 'var(--accent)'];
+  const steps = c.map((fill, i) => `<rect x="${2 + i * 20}" y="${38 - i * 8}" width="20" height="${8 + i * 8}" rx="3" fill="${fill}" stroke="#1D1B2E" stroke-width="2"/>`).join('');
+  return `<svg class="stairs" viewBox="0 0 104 48" aria-hidden="true">${steps}</svg>`;
+}
+const patWords = (en, n) => en.split(' ').map((w, i) => `<span class="${i < n ? 'pat b' : ''}">${esc(w)}</span>`).join(' ');
+const tile = (icon, color, label) => `<button class="tile" data-act="none"><span class="dot" style="background:${color}">${icon}</span><span class="f13 b">${label}</span></button>`;
+
 function renderHome(st) {
   const p = PATTERNS[0];
+  const ex = p.example;
   const week = lastSevenDays(st.log || liveLog());
   const left = Math.max(0, TODAY_TOTAL - (st.todayDone ?? 0));
   return `<div class="screen">
     <div class="hhead"><div class="logo">${ic.leaf}<span lang="en">Hitokotome</span></div>
       <button class="icon-btn" data-act="settings" aria-label="設定">${ic.gear}</button></div>
+    <p class="f16 soft">おはようございます</p>
     <div class="today">
-      <div class="today-head"><p class="f16 b">今日のひとこと目</p><p class="f14 soft">12月23日</p></div>
+      <div class="today-head"><div class="t"><p class="f16 b">今日のひとこと目</p><p class="f14 soft">12月23日（水）</p></div>${stairsSVG()}</div>
       <p class="f40 b pat" lang="en" style="line-height:1.15">${esc(p.first)}</p>
       <p class="f18 soft">${esc(p.gloss)}</p>
+      <div class="example">
+        <div class="t"><p class="f14 soft">たとえば</p><p class="f18" lang="en">${patWords(ex.en, p.patLen)}</p><p class="f14 soft">${esc(ex.ja)}</p></div>
+        <button class="icon-btn" data-act="listen" data-text="${esc(ex.en)}" aria-label="例文を聞く">${ic.speaker}</button>
+      </div>
       <button class="btn primary" data-act="start" style="min-height:64px">${ic.play}練習する</button>
     </div>
     <button class="btn secondary" data-act="none" style="justify-content:space-between;flex-wrap:wrap">
       <span>いつもの練習</span><span class="f14 soft" style="font-weight:400">今日の分 あと${left}問</span></button>
-    <div class="row wrap">
-      <button class="btn outline" data-act="none">型をえらぶ</button>
-      <button class="btn outline" data-act="none">場面で言う</button>
-      <button class="btn outline" data-act="none">続きを言う</button>
-      <button class="btn outline" data-act="none">3秒で言える？</button>
+    <div class="tiles">
+      ${tile(ic.book, 'var(--sticker4)', '型をえらぶ')}
+      ${tile(ic.refresh, 'var(--sticker3)', '場面で言う')}
+      ${tile(ic.play, 'var(--sticker2)', '続きを言う')}
+      ${tile(clockSVG, 'var(--sticker1)', '<span class="nw">3秒で</span><span class="nw">言える？</span>')}
     </div>
     <div class="stat"><span class="f14 b">この7日間</span><span class="f14">勉強時間<b>${studyTimeText(week)}</b></span><span class="f14">口に出したフレーズ<b>${week.phrases}</b></span></div>
   </div>
@@ -1010,7 +1044,7 @@ const FRAMES = [
     n: '通知は今のアプリと同じ「今日のひとこと目」と英語のチャンクそのもの（src/dailyNotice.ts、noticePlan.ts）。見た瞬間に1回声に出せる（#294）。押すと練習が始まる。',
     jump: () => { setAx(false); goLock(); } },
   { t: '2. 起動直後（ホーム）', st: { screen: 'home', todayDone: 0 },
-    n: '名前は今のアプリ・通知・設定と同じ「今日のひとこと目」に戻した。段のラベルは消した（#462）。主の「練習する」1回で、階段→今日の分の残りまで進む。いつもの練習は従で残す。',
+    n: '名前は今のアプリ・通知・設定と同じ「今日のひとこと目」に戻した。段のラベルは消した（#462）。主の「練習する」1回で、階段→今日の分の残りまで進む。いつもの練習は従で残す。ホームが寂しいという声を受けて（提案）、今日の型の例文1つ（「聞く」付き）、段の名前を出さない階段の絵、色の付いた入口4つを足した。例文は練習で出る文と別にした（答えを先に見せない）。統計は増やしていない（R-31）。',
     jump: () => { setAx(false); goHome(); } },
   { t: '3. 型カード（声に出す）', st: st0(0, { phase: 'card', lineFrac: 0.45 }),
     n: '型と意味だけ。3秒の線が伸びる間に1回声に出す（#45、仕様035）。上の線は階段の中の位置だけ（R-30）。その下の「今日0 / 25」が今日の分（R-33）。',
