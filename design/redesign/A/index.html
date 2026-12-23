@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案A 場面の会話 — Hitokotome 刷新コンペ</title>
+<meta name="claude:search" content="英語フレーズ練習アプリ Hitokotome の刷新案A「場面の会話」のモック。練習を会議などの場面での一往復として、メッセージアプリ風の画面で見せる。スマホ画面を横に並べたデザイン案。">
+<style>
+  /* 色は今の allSeason パレットから。地は少し落ち着かせ、ステッカー色は「場面の顔」と「自分の吹き出し」に使う */
+  :root{
+    --ground:#F3F5F9; --card:#FFFFFF; --ink:#1D1B2E; --soft:#4A4860; --line:#C9CCD8;
+    --accent:#FF7A59; --yellow:#FFD84D; --mint:#9BE3C3; --pink:#FFB8C6; --sky:#A9D4FF; --lilac:#C9B8FF;
+    --pattern:#4B22B0; --flat:#E6E9F0; --ok:#1E7A45;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+    color:var(--ink);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#D9DCE5;padding:32px 24px 64px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{margin:0 0 24px;color:var(--soft);font-size:14px;max-width:900px;line-height:1.7}
+  .row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+  .shot{width:390px}
+  .cap{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+  .cap span{font-weight:400;color:var(--soft)}
+  .phone{width:390px;min-height:844px;background:var(--ground);border-radius:44px;border:10px solid #15141F;
+    position:relative;display:flex;flex-direction:column;overflow:hidden}
+  .status{display:flex;justify-content:space-between;padding:14px 26px 6px;font-weight:700;font-size:15px}
+  .body{flex:1;display:flex;flex-direction:column;padding:0 16px}
+  button{font:inherit;color:inherit}
+  .btn{min-height:48px;border-radius:24px;border:2px solid var(--ink);background:var(--card);font-weight:700;font-size:16px;
+    padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+  .btn.primary{background:var(--accent)}
+  .btn.ghost{border-color:transparent;background:transparent;text-decoration:underline}
+  .btn.wide{width:100%}
+  .icon{width:22px;height:22px;flex:none}
+  /* 上のバー（メッセージアプリのスレッド見出し） */
+  .bar{display:flex;align-items:center;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin:0 -16px;padding-left:12px;padding-right:12px;background:var(--card)}
+  .bar .t{flex:1;min-width:0}
+  .bar .t b{display:block;font-size:17px}
+  .bar .t small{color:var(--soft);font-size:13px}
+  .iconbtn{min-width:44px;min-height:44px;border-radius:22px;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .ava{width:40px;height:40px;border-radius:14px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
+  .ava.sm{width:32px;height:32px;border-radius:11px;font-size:15px}
+  /* 吹き出し */
+  .thread{flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 0}
+  .stamp{align-self:center;font-size:12px;color:var(--soft);background:var(--flat);border-radius:10px;padding:4px 10px}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+  .msg.them{align-self:flex-start}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .bub{border-radius:20px;padding:12px 14px;font-size:17px;line-height:1.45;border:2px solid var(--ink);background:var(--card)}
+  .them .bub{border-bottom-left-radius:6px}
+  .me .bub{border-bottom-right-radius:6px;background:var(--yellow)}
+  .bub .who{display:block;font-size:12px;color:var(--soft);font-weight:700;margin-bottom:2px}
+  .bub.past{border-color:var(--line);background:var(--card);color:var(--soft);font-size:15px}
+  .me .bub.past{background:#FFF3C4;color:var(--ink)}
+  .intent{align-self:flex-end;max-width:92%;border:2px dashed var(--ink);border-radius:20px;border-bottom-right-radius:6px;background:var(--card);padding:12px 14px}
+  .intent .lab{font-size:12px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:6px}
+  .intent p{margin:4px 0 0;font-size:20px;font-weight:700;line-height:1.45}
+  .hidden-ans{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .dots{border:2px solid var(--ink);background:var(--yellow);border-radius:20px;border-bottom-right-radius:6px;padding:14px 18px;display:flex;gap:6px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--ink);opacity:.75;display:block}
+  .dots i:nth-child(2){opacity:.5}.dots i:nth-child(3){opacity:.3}
+  .first{background:var(--card);border-radius:6px;padding:0 4px;box-shadow:inset 0 -3px 0 var(--pattern);font-weight:800}
+  .ans{font-size:21px;font-weight:700}
+  /* 下の操作パネル（キーボードの位置） */
+  .dock{background:var(--card);border-top:1px solid var(--line);margin:0 -16px;padding:14px 16px 26px;display:flex;flex-direction:column;gap:12px}
+  .timer{display:flex;align-items:center;gap:12px}
+  .timer .track{flex:1;height:10px;border-radius:5px;background:var(--flat);border:1.5px solid var(--ink);overflow:hidden}
+  .timer .fill{height:100%;background:var(--accent)}
+  .timer b{font-size:15px;white-space:nowrap}
+  .pair{display:flex;gap:12px}.pair .btn{flex:1}
+  .hint{font-size:14px;color:var(--soft);margin:0;line-height:1.6}
+  /* ホーム（受信箱） */
+  .hello{padding:8px 0 4px}
+  .hello h2{font-size:26px;margin:4px 0 2px}
+  .hello p{margin:0;color:var(--soft);font-size:14px}
+  .today{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:14px;margin:12px 0 8px}
+  .meter{display:flex;gap:6px;margin:10px 0 12px}
+  .meter i{flex:1;height:10px;border-radius:5px;border:1.5px solid var(--ink);background:var(--flat)}
+  .meter i.on{background:var(--accent)}
+  .inbox{list-style:none;margin:0 -16px;padding:0;background:var(--card);border-top:1px solid var(--line)}
+  .inbox li{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-height:72px}
+  .inbox .mid{flex:1;min-width:0}
+  .inbox .mid b{font-size:16px;display:flex;justify-content:space-between;gap:8px}
+  .inbox .mid b small{font-weight:400;color:var(--soft);font-size:13px;white-space:nowrap}
+  .inbox .mid span{display:block;color:var(--soft);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{min-width:28px;height:28px;border-radius:14px;background:var(--accent);border:2px solid var(--ink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .done{color:var(--ok);font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px}
+  .sectionh{font-size:13px;font-weight:700;color:var(--soft);margin:16px 0 6px}
+  .pin{display:flex;gap:10px;align-items:center;background:var(--yellow);border:2px solid var(--ink);border-radius:18px;padding:10px 12px}
+  .pin .mid{flex:1}
+  .pin small{font-size:12px;font-weight:700;color:var(--soft)}
+  .pin b{display:block;font-size:18px}
+  .week{display:flex;gap:0;margin-top:12px;border-radius:16px;background:var(--flat);padding:10px 14px}
+  .week div{flex:1}
+  .week small{color:var(--soft);font-size:12px}
+  .week b{display:block;font-size:20px}
+  /* タブ */
+  .tabs{display:flex;border-top:1px solid var(--line);background:var(--card);margin:auto -16px 0;padding:6px 8px 22px}
+  .tabs a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft);text-decoration:none}
+  .tabs a.on{color:var(--ink);font-weight:800}
+  .tabs a.on .icon{background:var(--yellow);border-radius:10px;padding:2px;width:30px;height:26px;border:1.5px solid var(--ink)}
+  .fab{position:absolute;right:20px;bottom:100px;width:58px;height:58px;border-radius:29px;background:var(--accent);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  /* フレーズ集 */
+  .seg{display:flex;background:var(--flat);border-radius:22px;padding:4px;margin:12px 0}
+  .seg span{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:18px;font-weight:700;font-size:14px;color:var(--soft)}
+  .seg span.on{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+  .scene{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:12px 14px;margin-bottom:12px}
+  .scene .hd{display:flex;align-items:center;gap:10px}
+  .scene .hd .mid{flex:1}
+  .scene .hd b{font-size:17px}
+  .scene .hd small{display:block;color:var(--soft);font-size:13px}
+  .mini{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .mini .q{align-self:flex-start;background:var(--ground);border-radius:14px;border-bottom-left-radius:4px;padding:6px 10px;font-size:14px}
+  .mini .a{align-self:flex-end;background:#FFF3C4;border-radius:14px;border-bottom-right-radius:4px;padding:6px 10px;font-size:14px}
+  .sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--ink);background:#1FA85A;position:relative;flex:none}
+  .sw::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;border:1.5px solid var(--ink)}
+  .sw.off{background:#D6D6E0}.sw.off::after{right:auto;left:3px}
+  .swwrap{min-width:52px;min-height:44px;display:flex;align-items:center}
+  .scene.off{border-style:dashed}
+  /* 終わり */
+  .log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  .log li{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line)}
+  .log li .mid{flex:1;font-size:14px;line-height:1.5}
+  .log li .mid em{font-style:normal;color:var(--soft);display:block}
+  .mark{font-size:12px;font-weight:800;border-radius:10px;padding:3px 8px;white-space:nowrap;border:1.5px solid var(--ink)}
+  .mark.ok{background:var(--mint)}.mark.ng{background:var(--card)}
+  /* 記録 */
+  .cal{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:12px}
+  .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .cal .grid span{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--ground)}
+  .cal .grid span.h{font-weight:700;background:transparent;color:var(--soft);aspect-ratio:auto;padding:2px 0}
+  .cal .grid .l1{background:#FFE9A8}.cal .grid .l2{background:var(--yellow)}.cal .grid .l3{background:var(--accent)}
+  .cal .grid .td{outline:2.5px solid var(--ink)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .stat{background:var(--card);border-radius:18px;padding:12px;border:1.5px solid var(--line)}
+  .stat small{color:var(--soft);font-size:12px;display:block}
+  .stat b{font-size:24px}
+  .stat b small{display:inline;font-size:13px;color:var(--ink)}
+  .bars{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:18px;padding:12px;border:1.5px solid var(--line)}
+  .bars div{display:flex;align-items:center;gap:8px;font-size:13px}
+  .bars div span:first-child{width:108px;flex:none}
+  .bars i{height:12px;border-radius:6px;border:1.5px solid var(--ink);display:block}
+  /* 登録 */
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13px;font-weight:700}
+  .field .in{min-height:52px;border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:12px 14px;font-size:16px;line-height:1.5}
+  .field .in.empty{color:var(--soft)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid var(--ink);background:var(--card);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+  .chip.on{background:var(--mint)}
+  .preview{border:1.5px solid var(--line);border-radius:18px;padding:10px;background:var(--ground);display:flex;flex-direction:column;gap:6px}
+  .note{font-size:12px;color:var(--soft);line-height:1.6;margin:8px 0 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .legend{max-width:1100px;background:#fff;border-radius:16px;padding:16px 20px;margin-top:32px;font-size:14px;line-height:1.8}
+  .legend h2{font-size:16px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<h1>案A「場面の会話」</h1>
+<p class="lead">練習を、会議・進み具合・雑談・チャットの返事などの「場面」の中の一往復として見せる。相手の吹き出しが来て、自分の番に日本語の「言いたいこと」が出る。答えの吹き出しは「…」のまま。英語で口に出してから、自分の吹き出しが英語になる。ホームはメッセージアプリの受信箱のように「今日の場面」が並ぶ。</p>
+
+<!-- 共通のアイコン -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9c1.3 1.6 1.3 4.4 0 6M18.5 6.5c2.7 3 2.7 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mouth" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 10 10 4 20 4c0 10-6 16-15 15z" fill="#1FA85A" stroke="#1D1B2E" stroke-width="1.8"/><path d="M5 19l8-8" stroke="#1D1B2E" stroke-width="1.6"/></symbol>
+</svg>
+
+<div class="row">
+
+<!-- 1 ホーム -->
+<section class="shot" aria-label="ホーム">
+<p class="cap">1. ホーム（使い込んだとき） <span>— 今日の場面の受信箱</span></p>
+<div class="phone">
+  <div class="status"><span>8:12</span><span>●●●</span></div>
+  <div class="body">
+    <div style="display:flex;align-items:center;gap:8px;padding-top:4px">
+      <svg class="icon" style="width:28px;height:28px" aria-hidden="true"><use href="#i-leaf"/></svg>
+      <b style="font-size:18px;flex:1">Hitokotome</b>
+      <button class="iconbtn" aria-label="設定"><svg class="icon"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="hello">
+      <h2>今日の場面</h2>
+      <p>5つの場面、22往復。1場面は2〜3分</p>
+    </div>
+    <div class="today" role="group" aria-label="今日の分 5場面のうち2場面おわり">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b>今日の分</b><small style="color:var(--soft)">2 / 5 場面</small>
+      </div>
+      <div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <button class="btn primary wide">続きの場面へ：進み具合を伝える</button>
+    </div>
+
+    <p class="sectionh">まだの場面</p>
+    <ul class="inbox">
+      <li>
+        <div class="ava" style="background:var(--pink)" aria-hidden="true">進</div>
+        <div class="mid"><b>進み具合を伝える <small>同僚・朝会</small></b><span>"Any updates on that issue?"</span></div>
+        <div class="badge" aria-label="あと6往復">6</div>
+      </li>
+      <li>
+        <div class="ava" style="background:var(--sky)" aria-hidden="true">✉</div>
+        <div class="mid"><b>チャットの返事 <small>取引先</small></b><span>"Could you send me the file by Friday?"</span></div>
+        <div class="badge" aria-label="あと4往復">4</div>
+      </li>
+      <li>
+        <div class="ava" style="background:var(--yellow)" aria-hidden="true">雑</div>
+        <div class="mid"><b>雑談で <small>ランチ</small></b><span>"What have you been up to?"</span></div>
+        <div class="badge" aria-label="あと3往復">3</div>
+      </li>
+    </ul>
+    <p class="sectionh">おわった場面</p>
+    <ul class="inbox">
+      <li>
+        <div class="ava" style="background:var(--mint)" aria-hidden="true">会</div>
+        <div class="mid"><b>会議で <small>定例</small></b><span>You: I'll check the schedule and…</span></div>
+        <span class="done"><svg class="icon" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg>5往復</span>
+      </li>
+    </ul>
+
+    <div class="week" role="group" aria-label="この7日間">
+      <div><small>この7日間</small><b>38分</b></div>
+      <div><small>口に出したフレーズ</small><b>64</b></div>
+    </div>
+
+    <nav class="tabs" aria-label="タブ">
+      <a class="on" href="#"><svg class="icon"><use href="#i-chat"/></svg>場面</a>
+      <a href="#"><svg class="icon"><use href="#i-book"/></svg>フレーズ集</a>
+      <a href="#"><svg class="icon"><use href="#i-cal"/></svg>記録</a>
+    </nav>
+  </div>
+</div>
+</section>
+
+<!-- 2 練習：答え前 -->
+<section class="shot" aria-label="練習 答えが出る前">
+<p class="cap">2. 練習：答えが出る前 <span>— 相手の吹き出しと、自分の番</span></p>
+<div class="phone">
+  <div class="status"><span>8:14</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="場面を閉じる"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="ava sm" style="background:var(--mint)" aria-hidden="true">会</div>
+      <div class="t"><b>会議で</b><small>定例ミーティング・3 / 5 往復</small></div>
+    </div>
+    <div class="thread">
+      <span class="stamp">さっきの往復</span>
+      <div class="msg them"><div class="bub past"><span class="who">Alex</span>Do you have any questions?</div></div>
+      <div class="msg me"><div class="bub past">Let me confirm one thing.</div></div>
+      <span class="stamp">いまの往復</span>
+      <div class="msg them">
+        <div class="ava sm" style="background:var(--sky)" aria-hidden="true">A</div>
+        <div class="bub"><span class="who">Alex</span>Can we finish this by Friday?</div>
+      </div>
+      <div class="intent" role="group" aria-label="あなたの番。言いたいこと：日程を確認して折り返します">
+        <span class="lab"><svg class="icon" style="width:16px;height:16px" aria-hidden="true"><use href="#i-mouth"/></svg>あなたの番 ・ 言いたいこと</span>
+        <p>日程を確認して折り返します</p>
+      </div>
+      <div class="hidden-ans">
+        <div class="dots" role="img" aria-label="英語の答えはまだ出ていません"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="timer" role="timer" aria-label="答えが出るまで あと4秒">
+        <svg class="icon" aria-hidden="true"><use href="#i-mouth"/></svg>
+        <div class="track" aria-hidden="true"><div class="fill" style="width:43%"></div></div>
+        <b>あと4秒</b>
+      </div>
+      <p class="hint">声に出して言ってから、答えを待つ。ひと言目が出ればOK。</p>
+      <div class="pair">
+        <button class="btn" aria-label="相手の発言を読み上げる"><svg class="icon"><use href="#i-speak"/></svg>相手を聞く</button>
+        <button class="btn primary">もう言えた</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 3 練習：答えのあと -->
+<section class="shot" aria-label="練習 答えが出たあと">
+<p class="cap">3. 練習：答えが出たあと <span>— 自分の吹き出しが英語になる</span></p>
+<div class="phone">
+  <div class="status"><span>8:14</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="場面を閉じる"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="ava sm" style="background:var(--mint)" aria-hidden="true">会</div>
+      <div class="t"><b>会議で</b><small>定例ミーティング・3 / 5 往復</small></div>
+    </div>
+    <div class="thread">
+      <span class="stamp">いまの往復</span>
+      <div class="msg them">
+        <div class="ava sm" style="background:var(--sky)" aria-hidden="true">A</div>
+        <div class="bub"><span class="who">Alex</span>Can we finish this by Friday?</div>
+      </div>
+      <div class="intent" style="padding:8px 12px"><span class="lab">言いたいこと</span><p style="font-size:15px">日程を確認して折り返します</p></div>
+      <div class="msg me">
+        <div class="bub ans"><span class="first">I'll check</span> the schedule and get back to you.</div>
+      </div>
+      <div style="align-self:flex-end;display:flex;gap:8px">
+        <button class="btn" style="min-height:44px;font-size:14px"><svg class="icon"><use href="#i-speak"/></svg>聞く</button>
+      </div>
+      <p class="hint" style="align-self:flex-end;text-align:right">下線がひと言目。<b>I'll check</b> が先に出て、少しあとに残りが出た</p>
+    </div>
+    <div class="dock">
+      <b style="font-size:16px">言えた？</b>
+      <div class="pair">
+        <button class="btn">言えなかった</button>
+        <button class="btn primary"><svg class="icon"><use href="#i-check"/></svg>言えた</button>
+      </div>
+      <p class="hint">言えたら、Alex の返事が来て次の往復へ。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 4 言い直し -->
+<section class="shot" aria-label="言えなかったあとの言い直し">
+<p class="cap">4. 言えなかったあと <span>— 答えを残したまま1回だけ言い直す</span></p>
+<div class="phone">
+  <div class="status"><span>8:15</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="場面を閉じる"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="ava sm" style="background:var(--mint)" aria-hidden="true">会</div>
+      <div class="t"><b>会議で</b><small>定例ミーティング・3 / 5 往復</small></div>
+    </div>
+    <div class="thread">
+      <div class="msg them">
+        <div class="ava sm" style="background:var(--sky)" aria-hidden="true">A</div>
+        <div class="bub"><span class="who">Alex</span>Can we finish this by Friday?</div>
+      </div>
+      <div class="msg me">
+        <div class="bub ans"><span class="first">I'll check</span> the schedule and get back to you.</div>
+      </div>
+      <div class="msg them">
+        <div class="ava sm" style="background:var(--sky)" aria-hidden="true">A</div>
+        <div class="bub"><span class="who">Alex</span>Sorry, could you say that again?</div>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:6px">相手に聞き返された、つもりで。<br>答えを見ながら、もう一度声に出す。</p>
+    </div>
+    <div class="dock">
+      <button class="btn wide"><svg class="icon"><use href="#i-speak"/></svg>お手本を聞く</button>
+      <div class="pair">
+        <button class="btn">飛ばす</button>
+        <button class="btn primary"><svg class="icon"><use href="#i-retry"/></svg>言い直した</button>
+      </div>
+      <p class="hint">言い直しは記録しない。この往復は、場面の最後にもう一度出る。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 5 場面の終わり -->
+<section class="shot" aria-label="場面の終わり">
+<p class="cap">5. 場面の終わり <span>— 会話のログとしてふり返る</span></p>
+<div class="phone">
+  <div class="status"><span>8:17</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="ホームへ"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="ava sm" style="background:var(--mint)" aria-hidden="true">会</div>
+      <div class="t"><b>会議で ・ おわり</b><small>5往復 ・ 2分40秒</small></div>
+    </div>
+    <div style="padding:16px 0 8px">
+      <h2 style="font-size:24px;margin:0">今日、言えた 4往復</h2>
+      <p class="hint">今日の分は あと3場面</p>
+      <div class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    </div>
+    <ul class="log" aria-label="この場面の往復">
+      <li><div class="mid"><em>Do you have any questions?</em>Let me confirm one thing.</div><span class="mark ok">言えた</span></li>
+      <li><div class="mid"><em>Were you at yesterday's meeting?</em>I couldn't make it to the meeting.</div><span class="mark ok">言えた</span></li>
+      <li><div class="mid"><em>Can we finish this by Friday?</em>I'll check the schedule and get back to you.</div><span class="mark ng">もう一回</span></li>
+      <li><div class="mid"><em>Anything else on this topic?</em>Let's wrap up here for today.</div><span class="mark ok">言えた</span></li>
+      <li><div class="mid"><em>Can you show us how it works?</em>Let me walk you through it.</div><span class="mark ok">言えた</span></li>
+    </ul>
+    <div style="margin-top:auto;padding:16px 0 28px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn primary wide">次の場面：進み具合を伝える</button>
+      <button class="btn wide">この場面をもう少し練習する</button>
+      <button class="btn ghost wide">ホームへ戻る</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 6 フレーズ集 -->
+<section class="shot" aria-label="フレーズ集">
+<p class="cap">6. フレーズ集 <span>— 場面ごとに、相手の発言と自分の返しの組で並ぶ</span></p>
+<div class="phone">
+  <div class="status"><span>8:20</span><span>●●●</span></div>
+  <div class="body">
+    <h2 style="font-size:26px;margin:8px 0 0">フレーズ集</h2>
+    <div class="seg" role="tablist" aria-label="並べ方">
+      <span class="on" role="tab" aria-selected="true">場面で</span>
+      <span role="tab" aria-selected="false">型で</span>
+      <span role="tab" aria-selected="false">すべて</span>
+    </div>
+    <div class="scene">
+      <div class="hd">
+        <div class="ava" style="background:var(--mint)" aria-hidden="true">会</div>
+        <div class="mid"><b>会議で</b><small>3冊 ・ 46往復</small></div>
+        <span class="swwrap"><span class="sw" role="switch" aria-checked="true" aria-label="会議で を練習に入れる"></span></span>
+      </div>
+      <div class="mini" aria-hidden="true">
+        <span class="q">Do you have any questions?</span>
+        <span class="a">Let me confirm one thing.</span>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="hd">
+        <div class="ava" style="background:var(--pink)" aria-hidden="true">進</div>
+        <div class="mid"><b>進み具合を伝える</b><small>2冊 ・ 32往復</small></div>
+        <span class="swwrap"><span class="sw" role="switch" aria-checked="true" aria-label="進み具合を伝える を練習に入れる"></span></span>
+      </div>
+      <div class="mini" aria-hidden="true">
+        <span class="q">What are you working on?</span>
+        <span class="a">I'm still working on the slides.</span>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="hd">
+        <div class="ava" style="background:var(--sky)" aria-hidden="true">✉</div>
+        <div class="mid"><b>チャットの返事</b><small>自分のフレーズ ・ 12往復</small></div>
+        <span class="swwrap"><span class="sw" role="switch" aria-checked="true" aria-label="チャットの返事 を練習に入れる"></span></span>
+      </div>
+    </div>
+    <div class="scene off">
+      <div class="hd">
+        <div class="ava" style="background:var(--flat)" aria-hidden="true">旅</div>
+        <div class="mid"><b>旅行で</b><small>休み中 ・ 14往復</small></div>
+        <span class="swwrap"><span class="sw off" role="switch" aria-checked="false" aria-label="旅行で を練習に入れる"></span></span>
+      </div>
+    </div>
+    <p class="sectionh" style="margin-top:4px">足せる場面</p>
+    <div class="chips"><span class="chip">＋ 雑談で</span><span class="chip">＋ 考えを伝える</span></div>
+    <a class="fab" href="#" aria-label="フレーズを足す"><svg class="icon" style="width:28px;height:28px"><use href="#i-plus"/></svg></a>
+    <nav class="tabs" aria-label="タブ">
+      <a href="#"><svg class="icon"><use href="#i-chat"/></svg>場面</a>
+      <a class="on" href="#"><svg class="icon"><use href="#i-book"/></svg>フレーズ集</a>
+      <a href="#"><svg class="icon"><use href="#i-cal"/></svg>記録</a>
+    </nav>
+  </div>
+</div>
+</section>
+
+<!-- 7 場面の中身 -->
+<section class="shot" aria-label="場面の中身">
+<p class="cap">7. 場面の中身 <span>— 往復の一覧。冊（フレーズ集）は小見出し</span></p>
+<div class="phone">
+  <div class="status"><span>8:21</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="フレーズ集へ戻る"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="ava sm" style="background:var(--pink)" aria-hidden="true">進</div>
+      <div class="t"><b>進み具合を伝える</b><small>相手：同僚・上司 ・ 32往復</small></div>
+      <button class="iconbtn" aria-label="この場面で練習する" style="background:var(--accent);border:2px solid var(--ink)">▶</button>
+    </div>
+    <p class="sectionh">型で言う（アプリのフレーズ集）</p>
+    <div class="scene" style="padding:10px 12px">
+      <small style="color:var(--pattern);font-weight:800">I'm still working on ~ ・ まだ〜に取り組んでいる</small>
+      <div class="mini">
+        <span class="q">What are you working on?</span>
+        <span class="a">まだ資料を作っています<br><b>I'm still working on the slides.</b></span>
+      </div>
+    </div>
+    <div class="scene" style="padding:10px 12px">
+      <small style="color:var(--pattern);font-weight:800">I'm waiting for ~ ・ 〜を待っています</small>
+      <div class="mini">
+        <span class="q">Any updates on that issue?</span>
+        <span class="a">レビューを待っています<br><b>I'm waiting for the review.</b></span>
+      </div>
+    </div>
+    <p class="sectionh">進捗と遅れを伝える（アプリのフレーズ集）</p>
+    <div class="scene" style="padding:10px 12px">
+      <div class="mini">
+        <span class="q">Are you free now?</span>
+        <span class="a">ちょうど会議に入るところです<br><b>I'm about to join a meeting.</b></span>
+      </div>
+    </div>
+    <p class="note">相手の発言がないフレーズは、場面の説明（例：「朝会で、自分の番」）を相手の吹き出しの代わりに出す。</p>
+  </div>
+</div>
+</section>
+
+<!-- 8 登録 -->
+<section class="shot" aria-label="フレーズの登録">
+<p class="cap">8. フレーズを足す <span>— 「どの場面で、誰に返す？」から</span></p>
+<div class="phone">
+  <div class="status"><span>8:25</span><span>●●●</span></div>
+  <div class="body">
+    <div class="bar">
+      <button class="iconbtn" aria-label="閉じる">✕</button>
+      <div class="t"><b>フレーズを足す</b></div>
+      <button class="btn primary" style="min-height:44px;font-size:15px;padding:6px 16px">保存</button>
+    </div>
+    <div style="padding-top:16px">
+      <div class="field">
+        <label>どの場面で言う？</label>
+        <div class="chips">
+          <span class="chip">会議で</span><span class="chip">進み具合</span><span class="chip on">チャットの返事</span><span class="chip">＋ 新しい場面</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f1">相手の発言（なくてもよい）</label>
+        <div class="in" id="f1">Could you send me the file by Friday?</div>
+      </div>
+      <div class="field">
+        <label>言いたいこと（日本語）</label>
+        <div class="in">木曜までに送ります</div>
+      </div>
+      <div class="field">
+        <label>英語</label>
+        <div class="in">I'll send it over by Thursday.</div>
+      </div>
+      <p class="sectionh">練習ではこう見える</p>
+      <div class="preview" aria-hidden="true">
+        <div class="mini" style="margin:0">
+          <span class="q">Could you send me the file by Friday?</span>
+          <span class="a" style="background:#fff;border:1.5px dashed var(--ink)">木曜までに送ります</span>
+        </div>
+      </div>
+      <p class="note">まとめて貼り付け、他のアプリの共有メニューから足すときも、場面を1つ選ぶだけ。日本語と相手の発言はあとで足せる。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 9 記録 -->
+<section class="shot" aria-label="記録">
+<p class="cap">9. 記録 <span>— 何日、どの場面で話したか</span></p>
+<div class="phone">
+  <div class="status"><span>8:30</span><span>●●●</span></div>
+  <div class="body">
+    <h2 style="font-size:26px;margin:8px 0 12px">記録</h2>
+    <div class="stats">
+      <div class="stat"><small>続けた日数</small><b>12<small> 日</small></b><small>いちばん長く 21日</small></div>
+      <div class="stat"><small>この7日間</small><b>38<small> 分</small></b><small>64フレーズ</small></div>
+    </div>
+    <div class="cal" role="group" aria-label="2026年12月のカレンダー。色が濃い日ほど多く話した">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="iconbtn" aria-label="前の月"><svg class="icon"><use href="#i-back"/></svg></button>
+        <b>2026年12月</b>
+        <button class="iconbtn" aria-label="次の月" style="transform:scaleX(-1)"><svg class="icon"><use href="#i-back"/></svg></button>
+      </div>
+      <div class="grid">
+        <span class="h">月</span><span class="h">火</span><span class="h">水</span><span class="h">木</span><span class="h">金</span><span class="h">土</span><span class="h">日</span>
+        <span class="l1">1</span><span class="l2">2</span><span class="l1">3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+        <span>8</span><span class="l1">9</span><span>10</span><span class="l1">11</span><span class="l2">12</span><span class="l2">13</span><span class="l1">14</span>
+        <span class="l2">15</span><span class="l3">16</span><span class="l2">17</span><span class="l2">18</span><span class="l1">19</span><span class="l2">20</span><span class="l3">21</span>
+        <span class="l2">22</span><span class="l2 td" aria-label="今日 23日">23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span>
+        <span>29</span><span>30</span><span>31</span><span></span><span></span><span></span><span></span>
+      </div>
+      <p class="note">日・月・年で切り替え。時間を記録する前の練習は、往復の数だけを出す。</p>
+    </div>
+    <p class="sectionh">今月、話した場面</p>
+    <div class="bars" aria-label="今月の場面ごとの往復数">
+      <div><span>会議で</span><i style="width:150px;background:var(--mint)"></i><b>142</b></div>
+      <div><span>進み具合を伝える</span><i style="width:110px;background:var(--pink)"></i><b>104</b></div>
+      <div><span>チャットの返事</span><i style="width:60px;background:var(--sky)"></i><b>57</b></div>
+      <div><span>雑談で</span><i style="width:34px;background:var(--yellow)"></i><b>31</b></div>
+    </div>
+    <nav class="tabs" aria-label="タブ">
+      <a href="#"><svg class="icon"><use href="#i-chat"/></svg>場面</a>
+      <a href="#"><svg class="icon"><use href="#i-book"/></svg>フレーズ集</a>
+      <a class="on" href="#"><svg class="icon"><use href="#i-cal"/></svg>記録</a>
+    </nav>
+  </div>
+</div>
+</section>
+
+<!-- 10 ホーム（初めて） -->
+<section class="shot" aria-label="ホーム 初めて開いたとき">
+<p class="cap">10. ホーム（初めて開いたとき） <span>— 最初の場面を1つ選ぶ</span></p>
+<div class="phone">
+  <div class="status"><span>9:00</span><span>●●●</span></div>
+  <div class="body">
+    <div class="thread" style="flex:none">
+      <div class="msg them">
+        <div class="ava sm" style="background:var(--card)" aria-hidden="true"><svg class="icon" style="width:20px;height:20px"><use href="#i-leaf"/></svg></div>
+        <div class="bub">Hi! 英語で話す場面を、ひとつ選んでください。<br>相手のひと言に、英語で返す練習をします。</div>
+      </div>
+    </div>
+    <ul class="inbox" style="margin-top:8px">
+      <li><div class="ava" style="background:var(--mint)" aria-hidden="true">会</div><div class="mid"><b>会議で</b><span>聞き返す・確認する・まとめる</span></div></li>
+      <li><div class="ava" style="background:var(--pink)" aria-hidden="true">進</div><div class="mid"><b>進み具合を伝える</b><span>朝会で、今やっていることを言う</span></div></li>
+      <li><div class="ava" style="background:var(--lilac)" aria-hidden="true">考</div><div class="mid"><b>考えを伝える</b><span>意見・心配・理由</span></div></li>
+      <li><div class="ava" style="background:var(--yellow)" aria-hidden="true">雑</div><div class="mid"><b>雑談で</b><span>週末のこと、最近のこと</span></div></li>
+      <li><div class="ava" style="background:var(--sky)" aria-hidden="true">旅</div><div class="mid"><b>旅行で</b><span>道・お店・困ったとき</span></div></li>
+    </ul>
+    <div class="pin" style="margin-top:16px">
+      <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+      <div class="mid"><small>毎朝8時に、今日のひと言目を届けます</small><b>I'm about to ~</b></div>
+    </div>
+    <p class="note">あとで場面は増やせる。自分のフレーズは「チャットの返事」など好きな場面に入る。</p>
+    <div style="margin-top:auto;padding:12px 0 28px">
+      <button class="btn primary wide">会議で から始める</button>
+    </div>
+  </div>
+</div>
+</section>
+
+</div>
+
+<div class="legend">
+  <h2>このモックの見方</h2>
+  答えを隠している間（画面2）は、自分の吹き出しを「…」だけにし、単語の数や長さも出さない。読み上げでは「英語の答えはまだ出ていません」とだけ読む。ボタンとスイッチは高さ44pt以上。文字の組は固定の高さを持たず、吹き出しは中身に合わせて伸びる。人名「Alex」は架空の相手役。
+</div>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitokotome 刷新案B：1画面集中のミニマル</title>
+<meta name="claude:search" content="英語フレーズ練習アプリ Hitokotome の刷新案B「1画面集中のミニマル」のモック。開くとすぐ練習が始まり、スワイプで言えた・言えなかったを付ける。紙色の地に朱色1つのスマホ画面を並べたデザイン案。">
+<style>
+  :root {
+    --paper: #FAFAF7;   /* 地 */
+    --ink: #16161A;     /* 文字（地に対して 17:1） */
+    --soft: #5A5A66;    /* 補助の文字（地に対して 6.5:1） */
+    --hair: #DADAD3;    /* 罫線（飾りだけ。文字には使わない） */
+    --accent: #C43D1E;  /* ただ1つのアクセント（白文字 5.2:1、地の上の文字 5.0:1） */
+    --tint1: #F6DDD5;
+    --tint2: #E9A893;
+    --sheet: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #ECECE6; color: var(--ink);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", sans-serif; line-height: 1.5; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lead { color: var(--soft); margin: 0 0 28px; max-width: 900px; }
+  .row { display: flex; gap: 36px; align-items: flex-start; overflow-x: auto; padding-bottom: 32px; }
+  .col { flex: 0 0 390px; }
+  .cap { font-weight: 700; margin: 0 0 4px; }
+  .note { font-size: 13px; color: var(--soft); margin: 10px 0 0; }
+  .note b { color: var(--ink); }
+
+  /* スマホ画面：幅 390、高さは固定せず min-height（大きな文字で伸びる） */
+  .phone { width: 390px; min-height: 844px; background: var(--paper); border-radius: 44px; border: 1px solid #C9C9C1;
+    display: flex; flex-direction: column; padding: 56px 28px 22px; position: relative; overflow: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: var(--soft); font-size: 14px; }
+  .bar { height: 3px; background: var(--hair); border-radius: 2px; margin-top: 6px; }
+  .bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+  .stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
+  .ja { font-size: 32px; font-weight: 700; line-height: 1.4; margin: 0; }
+  .wait { margin-top: 44px; }
+  .timer { height: 4px; background: var(--hair); border-radius: 2px; }
+  .timer i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .waitword { margin: 14px 0 0; color: var(--soft); font-size: 16px; }
+  .en { font-size: 32px; font-weight: 700; line-height: 1.3; margin: 44px 0 0; }
+  .en .first { color: var(--accent); }
+  .kata { display: inline-block; margin-top: 14px; font-size: 14px; color: var(--soft); }
+  .mini { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .ghost { min-height: 44px; min-width: 44px; padding: 8px 14px; border: 0; background: transparent; color: var(--ink);
+    font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .acts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { flex: 1 1 150px; min-height: 60px; padding: 14px 16px; border-radius: 16px; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .btn.no { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .btn.yes { background: var(--accent); color: #fff; border: 2px solid var(--accent); }
+  .btn.wide { flex-basis: 100%; }
+  .handle { margin-top: 12px; min-height: 44px; width: 100%; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--soft);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .handle::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--ink); opacity: .35; }
+
+  /* スワイプ中の絵 */
+  .swipe .stage { transform: translateX(86px) rotate(4deg); transform-origin: 50% 120%; }
+  .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; background: var(--accent); color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; letter-spacing: .2em; }
+  .arrow { position: absolute; left: 120px; top: 150px; color: var(--accent); font-size: 14px; font-weight: 700; }
+
+  /* 引き出すシート */
+  .dim { position: absolute; inset: 0; background: rgba(22,22,26,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--sheet); border-radius: 28px 28px 0 0; padding: 10px 24px 26px; }
+  .sheet.full { top: 56px; display: flex; flex-direction: column; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--hair); margin: 0 auto 14px; }
+  .sh { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+  .sh h2 { font-size: 20px; margin: 0; }
+  .lbl { font-size: 13px; color: var(--soft); margin: 18px 0 2px; }
+  .item { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 17px; }
+  .item small { display: block; color: var(--soft); font-size: 13px; }
+  .item .r { color: var(--soft); font-size: 14px; white-space: nowrap; }
+  .item.on { font-weight: 700; }
+  .item.on .r { color: var(--accent); font-weight: 700; }
+  .sw { flex: 0 0 52px; height: 32px; border-radius: 16px; background: #8A8A94; position: relative; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; }
+  .sw.on { background: var(--accent); } .sw.on::after { left: 23px; }
+  .leaf { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+
+  /* 記録 */
+  .big { display: flex; gap: 28px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .big div { font-size: 13px; color: var(--soft); }
+  .big b { display: block; font-size: 44px; line-height: 1.1; color: var(--ink); }
+  .big b span { font-size: 18px; }
+  .seg { display: flex; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; margin: 18px 0 12px; }
+  .seg span { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .seg .on { background: var(--ink); color: #fff; font-weight: 700; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 14px; }
+  .cal span { min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+  .cal .w { color: var(--soft); font-size: 12px; min-height: 24px; }
+  .cal .l1 { background: var(--tint1); } .cal .l2 { background: var(--tint2); } .cal .l3 { background: var(--accent); color: #fff; font-weight: 700; }
+  .cal .today { outline: 2px solid var(--ink); outline-offset: -2px; font-weight: 700; }
+  .cal .fut { color: #8A8A94; }
+
+  /* 登録 */
+  .field { display: block; margin-top: 16px; font-size: 13px; color: var(--soft); }
+  .field div { margin-top: 6px; min-height: 56px; padding: 14px; border: 2px solid var(--ink); border-radius: 14px; font-size: 18px; color: var(--ink); background: #fff; }
+  .field div.ph { color: var(--soft); border-color: #8A8A94; }
+
+  .endnum { font-size: 76px; font-weight: 700; line-height: 1; margin: 0; }
+  .endnum span { font-size: 22px; }
+</style>
+</head>
+<body>
+<h1>案B：1画面集中のミニマル</h1>
+<p class="lead">開いたら、もう1枚目の日本語が出ている。ホームもタブもなく、練習が入り口。色は朱色1つと余白、大きな文字だけ。記録・フレーズ集・設定は、画面の下の取っ手から引き出すシートに置く。左端の1台はさわれる試作（ボタン、左右のドラッグ、取っ手が動く）。</p>
+
+<div class="row">
+
+  <!-- 0 さわれる試作 -->
+  <div class="col">
+    <p class="cap">0. さわれる試作</p>
+    <div class="phone" id="demo">
+      <div class="top"><span id="dCount">今日 1 / 5</span><span></span></div>
+      <div class="bar"><i id="dBar" style="width:0%"></i></div>
+      <div class="stage" id="dStage" style="touch-action:pan-y">
+        <p class="ja" id="dJa"></p>
+        <div id="dWait" class="wait">
+          <div class="timer"><i id="dTimer" style="width:100%"></i></div>
+          <p class="waitword" aria-label="英語はまだ出ていません">声に出して。</p>
+        </div>
+        <div id="dAns" hidden>
+          <p class="en" id="dEn"></p>
+          <div class="mini"><button class="ghost" id="dRetry">もう一度</button></div>
+        </div>
+      </div>
+      <div class="acts" id="dActs" style="visibility:hidden">
+        <button class="btn no" id="dNo">← 言えなかった</button>
+        <button class="btn yes" id="dYes">言えた →</button>
+      </div>
+      <button class="handle" id="dHandle">記録・フレーズ集</button>
+      <div id="dSheet" hidden>
+        <div class="dim" id="dDim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="item on"><span>いつもの練習</span><span class="r">練習中</span></div>
+          <div class="item"><span>フレーズ集</span><span class="r">›</span></div>
+          <div class="item"><span>記録</span><span class="r">›</span></div>
+          <div class="item"><span>フレーズを足す</span><span class="r">›</span></div>
+          <p class="note">試作ではここまで。中身は右の静止画 5〜8。地の暗いところを押すと閉じる。</p>
+        </div>
+      </div>
+    </div>
+    <p class="note">答えの英語は、出る瞬間まで画面にも読み上げ用の文字にも置かない（試作でも、出るときに初めて書き込む）。</p>
+  </div>
+
+  <!-- 1 開いた直後 = 答えの前 -->
+  <div class="col">
+    <p class="cap">1. 開いた直後＝練習（答えが出る前）</p>
+    <div class="phone">
+      <div class="top"><span>今日 3 / 20</span><span></span></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="stage">
+        <p class="ja">確認して、あとで連絡します</p>
+        <div class="wait">
+          <div class="timer"><i style="width:62%"></i></div>
+          <p class="waitword" aria-label="英語はまだ出ていません">声に出して。</p>
+        </div>
+      </div>
+      <div class="acts" style="visibility:hidden"><button class="btn no">← 言えなかった</button><button class="btn yes">言えた →</button></div>
+      <button class="handle">記録・フレーズ集</button>
+    </div>
+    <p class="note"><b>ホームはこの画面。</b>起動して待たずに1枚目が出る。朱色の線が縮みきると英語が出る（既定7秒）。答えの場所は空白で、単語の数や長さも見せない。判定のボタンは答えが出るまで出さない（場所だけ空けておき、出ても文字が動かない）。初めて開いたときだけ、線の下の言葉を「日本語を見て、英語が出る前に声に出す」にする。</p>
+  </div>
+
+  <!-- 2 答えの後 -->
+  <div class="col">
+    <p class="cap">2. 練習（答えが出たあと）</p>
+    <div class="phone">
+      <div class="top"><span>今日 3 / 20</span><span></span></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="stage">
+        <p class="ja">確認して、あとで連絡します</p>
+        <p class="en"><span class="first">I'll check</span> and get back to you.</p>
+        <div class="mini">
+          <button class="ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>聞く</button>
+          <button class="ghost">もう一度</button>
+        </div>
+      </div>
+      <div class="acts"><button class="btn no">← 言えなかった</button><button class="btn yes">言えた →</button></div>
+      <button class="handle">記録・フレーズ集</button>
+    </div>
+    <p class="note">ひと言目（文の書き出し）が先に朱色で出て、少しあとに残りが出る（決定009）。ボタンの矢印がスワイプの向きを教える。<b>ボタンだけでも全部できる。</b></p>
+  </div>
+
+  <!-- 3 スワイプ中 -->
+  <div class="col">
+    <p class="cap">3. スワイプで付ける（右＝言えた）</p>
+    <div class="phone swipe">
+      <div class="edge">言えた</div>
+      <div class="arrow">指で右へ ⟶</div>
+      <div class="top"><span>今日 3 / 20</span><span></span></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="stage">
+        <p class="ja">確認して、あとで連絡します</p>
+        <p class="en"><span class="first">I'll check</span> and get back to you.</p>
+      </div>
+      <div class="acts"><button class="btn no">← 言えなかった</button><button class="btn yes">言えた →</button></div>
+      <button class="handle">記録・フレーズ集</button>
+    </div>
+    <p class="note">静止画。画面のどこを持ってもよい。右へ引くと左の端から朱色の帯と「言えた」が出て、離すと記録して次の1枚へ。左へ引くと右の端から黒い枠の帯と「言えなかった」。幅の3分の1まで引かずに離すと元に戻る。答えが出る前はスワイプしても何も付かない。</p>
+  </div>
+
+  <!-- 4 言い直し -->
+  <div class="col">
+    <p class="cap">4. 言えなかったあと：1回だけ言い直す</p>
+    <div class="phone">
+      <div class="top"><span>今日 3 / 20</span><span></span></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="stage">
+        <p class="ja" style="font-size:20px;color:var(--soft)">確認して、あとで連絡します</p>
+        <p class="en" style="margin-top:20px"><span class="first">I'll check</span> and get back to you.</p>
+        <p class="waitword">答えを見ながら、もう1回、声に出す。</p>
+        <div class="mini"><button class="ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>聞く</button></div>
+      </div>
+      <div class="acts"><button class="btn yes wide">言った。次へ →</button></div>
+      <button class="handle">とばす</button>
+    </div>
+    <p class="note">日本語を小さくし、英語を主役にする。言い直しの成否は記録しない（R-32）。このフレーズは同じ回の後ろでもう一度出る。</p>
+  </div>
+
+  <!-- 5 引き出し -->
+  <div class="col">
+    <p class="cap">5. 取っ手を引く：練習の外側</p>
+    <div class="phone">
+      <div class="top"><span>今日 3 / 20</span><span></span></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="stage"><p class="ja">確認して、あとで連絡します</p></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sh"><span class="leaf"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 10 4 20 4c0 10-5 16-16 16z" fill="none" stroke="#16161A" stroke-width="2"/><path d="M4 20L14 10" stroke="#16161A" stroke-width="2"/></svg>Hitokotome</span><button class="ghost" aria-label="設定">設定</button></div>
+        <p class="lbl">今日の分</p>
+        <div class="item"><span>3 / 20<small>うち新しいフレーズ 5</small></span><span class="r">この7日間 42分</span></div>
+        <p class="lbl">練習を切り替える</p>
+        <div class="item on"><span>いつもの練習</span><span class="r">練習中</span></div>
+        <div class="item"><span>型の練習<small>型を1回言って、文を2つ</small></span><span class="r">›</span></div>
+        <div class="item"><span>3秒で言える？</span><span class="r">›</span></div>
+        <div class="item"><span>続きを言う</span><span class="r">›</span></div>
+        <div class="item"><span>場面で言う<small>英語の問いに英語で答える</small></span><span class="r">›</span></div>
+        <p class="lbl">持ちもの</p>
+        <div class="item"><span>フレーズ集</span><span class="r">6冊 ›</span></div>
+        <div class="item"><span>記録</span><span class="r">6日つづいた ›</span></div>
+        <div class="item"><span>フレーズを足す</span><span class="r">＋</span></div>
+      </div>
+    </div>
+    <p class="note">シートを開いている間、答えのタイマーは止まり、閉じると同じ1枚を最初からやり直す（英語は隠れたまま）。練習の種類を替えても、同じ1画面の形（日本語か問い → 待つ → 答え → 付ける）で始まる。葉はここにロゴとしてだけ残す。</p>
+  </div>
+
+  <!-- 6 フレーズ集 -->
+  <div class="col">
+    <p class="cap">6. フレーズ集</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet full">
+        <div class="grab"></div>
+        <div class="sh"><h2>フレーズ集</h2><button class="ghost">閉じる</button></div>
+        <div class="item"><span>自分のフレーズ<small>12フレーズ・足せる</small></span><span class="sw on" role="switch" aria-checked="true" aria-label="練習に出す"></span></div>
+        <div class="item"><span>はじめのフレーズ集<small>30フレーズ</small></span><span class="sw on" role="switch" aria-checked="true" aria-label="練習に出す"></span></div>
+        <div class="item"><span>型のセット<small>20の型</small></span><span class="sw on" role="switch" aria-checked="true" aria-label="練習に出す"></span></div>
+        <div class="item"><span>会議を回す</span><span class="sw on" role="switch" aria-checked="true" aria-label="練習に出す"></span></div>
+        <div class="item"><span>進捗と遅れを伝える</span><span class="sw on" role="switch" aria-checked="true" aria-label="練習に出す"></span></div>
+        <div class="item"><span>旅行で困ったとき<small>休ませている</small></span><span class="sw" role="switch" aria-checked="false" aria-label="練習に出す"></span></div>
+        <div style="flex:1"></div>
+        <div class="acts"><button class="btn no wide">＋ フレーズ集をつくる</button></div>
+      </div>
+    </div>
+    <p class="note">行を押すと中身（英語と日本語の一覧、直す・消す・足す）。スイッチは練習に出すかどうか。色の付いたカードはやめ、罫線と文字だけ。冊数と件数は見本の数字。</p>
+  </div>
+
+  <!-- 7 記録 -->
+  <div class="col">
+    <p class="cap">7. 記録</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet full">
+        <div class="grab"></div>
+        <div class="sh"><h2>記録</h2><button class="ghost">閉じる</button></div>
+        <p class="lbl">この7日間</p>
+        <div class="big"><div><b>42<span>分</span></b>勉強時間</div><div><b>36<span>フレーズ</span></b>口に出した</div></div>
+        <p class="lbl" style="color:var(--ink)">6日つづいた（いちばん長くて 14日）</p>
+        <div class="seg"><span class="on">日</span><span>月</span><span>年</span></div>
+        <p class="lbl" style="margin-top:0;color:var(--ink);font-weight:700">2026年12月</p>
+        <div class="cal" id="cal"></div>
+        <p class="note">色が濃い日ほど長く練習した。12月10日より前は時間の記録がない（回数だけ）。</p>
+      </div>
+    </div>
+    <p class="note">数字は2つだけを大きく。言えた・言えなかったの割合や状態は出さない（R-30）。日を押すと、その日の時間とフレーズ数が出る。数字は見本。</p>
+  </div>
+
+  <!-- 8 登録 -->
+  <div class="col">
+    <p class="cap">8. フレーズを足す</p>
+    <div class="phone">
+      <div class="dim"></div>
+      <div class="sheet full">
+        <div class="grab"></div>
+        <div class="sh"><h2>フレーズを足す</h2><button class="ghost">閉じる</button></div>
+        <div class="seg"><span class="on">1つずつ</span><span>まとめて貼る</span></div>
+        <label class="field">言いたい英語<div>I'll be out next Monday.</div></label>
+        <label class="field">日本語（あとでもよい）<div class="ph">来週の月曜は不在です</div></label>
+        <p class="note">「自分のフレーズ」に入る。ほかのアプリの共有メニューからも、英語の文を1タップで足せる。</p>
+        <div style="flex:1"></div>
+        <div class="acts"><button class="btn yes wide">足す</button></div>
+      </div>
+    </div>
+    <p class="note">「まとめて貼る」は、チャットの表や対訳をそのまま貼る今の機能（仕様012）。足したフレーズは、次の1枚として練習にすぐ出せる。</p>
+  </div>
+
+  <!-- 9 おわり -->
+  <div class="col">
+    <p class="cap">9. 今日の分のおわり</p>
+    <div class="phone">
+      <div class="top"><span>今日 20 / 20</span><span></span></div>
+      <div class="bar"><i style="width:100%;background:var(--accent)"></i></div>
+      <div class="stage">
+        <p class="endnum">20<span> フレーズ、口に出した。</span></p>
+        <p class="waitword" style="color:var(--ink);font-size:18px">今日の分はおわり。7分。</p>
+        <p class="waitword">言えた 16・言えなかった 4</p>
+      </div>
+      <div class="acts"><button class="btn no wide">もう少し練習する</button></div>
+      <button class="handle">記録・フレーズ集</button>
+    </div>
+    <p class="note">終わった日にもう一度開くと、この画面が入り口になる（終わったことが分かる。R-33）。「もう少し練習する」で、また1枚目から。朱色のボタンを置かないのは、ここでは終えてよいから。</p>
+  </div>
+
+</div>
+
+<script>
+// 記録のカレンダー（2026年12月。1日は火曜。今日は23日）
+(function () {
+  var cal = document.getElementById('cal'), h = '';
+  ['日','月','火','水','木','金','土'].forEach(function (w) { h += '<span class="w">' + w + '</span>'; });
+  var lv = {1:1,2:2,4:1,7:2,8:3,9:1,10:2,11:1,14:1,15:3,16:2,18:1,19:2,20:1,21:3,22:2,23:1};
+  h += '<span></span><span></span>';
+  for (var d = 1; d <= 31; d++) {
+    var c = d > 23 ? 'fut' : (lv[d] ? 'l' + lv[d] : '');
+    if (d === 23) c += ' today';
+    h += '<span class="' + c + '">' + d + '</span>';
+  }
+  cal.innerHTML = h;
+})();
+
+// さわれる試作
+(function () {
+  var P = [
+    ['確認して、あとで連絡します', "I'll check", ' and get back to you.'],
+    ['少し考えさせてください', 'Let me think', ' about that for a second.'],
+    ['画面は見えていますか', 'Can you see', ' my screen?'],
+    ['それはまだ決まっていません', "That hasn't been", ' decided yet.'],
+    ['今日はここまでにしましょう', "Let's wrap up", ' here for today.']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var i = 0, shown = false, t0 = 0, raf = 0, WAIT = 5000;
+  function start() {
+    shown = false; cancelAnimationFrame(raf);
+    $('dCount').textContent = '今日 ' + (i + 1) + ' / ' + P.length;
+    $('dBar').style.width = (i / P.length * 100) + '%';
+    $('dJa').textContent = P[i][0];
+    $('dEn').textContent = '';            // 答えは出るまで DOM に置かない
+    $('dAns').hidden = true; $('dWait').hidden = false;
+    $('dActs').style.visibility = 'hidden';
+    $('dStage').style.transform = '';
+    t0 = performance.now(); tick();
+  }
+  function tick() {
+    var r = 1 - (performance.now() - t0) / WAIT;
+    if (r <= 0) return reveal();
+    $('dTimer').style.width = (r * 100) + '%';
+    raf = requestAnimationFrame(tick);
+  }
+  function reveal() {
+    shown = true;
+    var f = document.createElement('span'); f.className = 'first'; f.textContent = P[i][1];
+    $('dEn').appendChild(f);
+    $('dWait').hidden = true; $('dAns').hidden = false;
+    setTimeout(function () { if (shown) $('dEn').appendChild(document.createTextNode(P[i][2])); }, 600);
+    $('dActs').style.visibility = 'visible';
+  }
+  function next() { i = (i + 1) % P.length; start(); }
+  $('dYes').onclick = next; $('dNo').onclick = next; $('dRetry').onclick = start;
+  $('dHandle').onclick = function () { cancelAnimationFrame(raf); $('dSheet').hidden = false; };
+  $('dDim').onclick = function () { $('dSheet').hidden = true; start(); };
+  var st = $('dStage'), x0 = null;
+  st.addEventListener('pointerdown', function (e) { if (shown && !e.target.closest('button')) { x0 = e.clientX; st.setPointerCapture(e.pointerId); } });
+  st.addEventListener('pointermove', function (e) { if (x0 !== null) { var dx = e.clientX - x0; st.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 30 + 'deg)'; } });
+  function up(e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 110) next(); else st.style.transform = ''; }
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  start();
+})();
+</script>
+</body>
+</html>
