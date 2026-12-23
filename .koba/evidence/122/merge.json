@@ -1,0 +1,23 @@
+{
+  "spec": "122",
+  "branch": "koba/122-hidden-answer-a11y",
+  "at": "2026-12-23T08:06:36.753Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the accessibility tree of practice has no answer while the answer is hidden",
+    "and has the words shown once they appear (the operator attaches the trees in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

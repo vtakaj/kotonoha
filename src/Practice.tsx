@@ -304,6 +304,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     );
   }
 
+  const visibleWords = words.filter((_, i) => lookOf(i + 1) !== 'hidden');
+  // An empty label is no label on iOS: VoiceOver would read the hidden words, so the answer is not an accessibility element until a word shows (#507).
+  const answerHidden = visibleWords.length === 0;
+
   const wordStyleOf = (i: number) => {
     const look = lookOf(i + 1);
     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
@@ -356,7 +360,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               {`${delayMs / 1000}秒に短縮`}
             </Text>
           ) : null}
-          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => lookOf(i + 1) !== 'hidden').join(' ')}>
+          <Text
+            style={styles.target}
+            accessibilityLabel={visibleWords.join(' ')}
+            accessible={!answerHidden}
+          >
             {words.map((word, i) => (
               <Fragment key={i}>
                 {i > 0 ? ' ' : null}

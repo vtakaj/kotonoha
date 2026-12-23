@@ -1,7 +1,7 @@
 ---
 id: 122
 title: A screen reader cannot read the answer in practice while it is hidden
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/122-hidden-answer-a11y.md
 irreversible: []
 issues: [507]
