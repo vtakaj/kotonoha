@@ -1,0 +1,48 @@
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 17cf67e..cf5cf0d 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -624,6 +624,15 @@ test('the label holds only the words that are visible', async () => {
+   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet you');
+ });
+ 
++test('a screen reader cannot read the answer while it is hidden (#507)', async () => {
++  await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
++  const answer = () => screen.getByText('Nice to meet you');
++  expect(answer().props.accessible).toBe(false);
++  await advance(7000);
++  expect(answer().props.accessible).toBe(true);
++  expect(answer().props.accessibilityLabel).toBe('Nice');
++});
++
+ test('the screen while the words appear', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+   for (const ms of [7000, 700]) {
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index ef48ae6..4581aca 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -304,6 +304,10 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+     );
+   }
+ 
++  const visibleWords = words.filter((_, i) => lookOf(i + 1) !== 'hidden');
++  // An empty label is no label on iOS: VoiceOver would read the hidden words, so the answer is not an accessibility element until a word shows (#507).
++  const answerHidden = visibleWords.length === 0;
++
+   const wordStyleOf = (i: number) => {
+     const look = lookOf(i + 1);
+     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
+@@ -356,7 +360,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
+               {`${delayMs / 1000}秒に短縮`}
+             </Text>
+           ) : null}
+-          <Text style={styles.target} accessibilityLabel={words.filter((_, i) => lookOf(i + 1) !== 'hidden').join(' ')}>
++          <Text
++            style={styles.target}
++            accessibilityLabel={visibleWords.join(' ')}
++            accessible={!answerHidden}
++          >
+             {words.map((word, i) => (
+               <Fragment key={i}>
+                 {i > 0 ? ' ' : null}
