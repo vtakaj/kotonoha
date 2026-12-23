@@ -648,7 +648,6 @@ function renderHome(st) {
   return `<div class="screen">
     <div class="hhead"><div class="logo">${ic.leaf}<span lang="en">Hitokotome</span></div>
       <button class="icon-btn" data-act="settings" aria-label="設定">${ic.gear}</button></div>
-    <p class="f16 soft">おはようございます</p>
     <div class="today">
       <div class="today-head"><div class="t"><p class="f16 b">今日のひとこと目</p><p class="f14 soft">12月23日（水）</p></div>${stairsSVG()}</div>
       <p class="f40 b pat" lang="en" style="line-height:1.15">${esc(p.first)}</p>
@@ -1044,7 +1043,7 @@ const FRAMES = [
     n: '通知は今のアプリと同じ「今日のひとこと目」と英語のチャンクそのもの（src/dailyNotice.ts、noticePlan.ts）。見た瞬間に1回声に出せる（#294）。押すと練習が始まる。',
     jump: () => { setAx(false); goLock(); } },
   { t: '2. 起動直後（ホーム）', st: { screen: 'home', todayDone: 0 },
-    n: '名前は今のアプリ・通知・設定と同じ「今日のひとこと目」に戻した。段のラベルは消した（#462）。主の「練習する」1回で、階段→今日の分の残りまで進む。いつもの練習は従で残す。ホームが寂しいという声を受けて（提案）、今日の型の例文1つ（「聞く」付き）、段の名前を出さない階段の絵、色の付いた入口4つを足した。例文は練習で出る文と別にした（答えを先に見せない）。統計は増やしていない（R-31）。',
+    n: '名前は今のアプリ・通知・設定と同じ「今日のひとこと目」に戻した。段のラベルは消した（#462）。主の「練習する」1回で、階段→今日の分の残りまで進む。いつもの練習は従で残す。ホームが寂しいという声を受けて（提案）、今日の型の例文1つ（「聞く」付き）、段の名前を出さない階段の絵、色の付いた入口4つを足した。あいさつの行は置かない。例文は練習で出る文と別にした（答えを先に見せない）。統計は増やしていない（R-31）。',
     jump: () => { setAx(false); goHome(); } },
   { t: '3. 型カード（声に出す）', st: st0(0, { phase: 'card', lineFrac: 0.45 }),
     n: '型と意味だけ。3秒の線が伸びる間に1回声に出す（#45、仕様035）。上の線は階段の中の位置だけ（R-30）。その下の「今日0 / 25」が今日の分（R-33）。',
