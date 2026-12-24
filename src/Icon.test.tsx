@@ -218,6 +218,6 @@ test('the clock of the tile 3秒で言える？ is a circle with its hands, in t
   expectSvg('clock', 20);
   const parts = below('icon-clock').map((n) => n.props);
   expect(parts.filter((p) => p.cx !== undefined)).toEqual([expect.objectContaining({ cx: 12, cy: 13, r: 8 })]);
-  expect(parts.filter((p) => p.d !== undefined)).toHaveLength(1);
+  expect(parts.filter((p) => p.d !== undefined).map((p) => p.d)).toEqual(['M12 9v4l2.5 2M9 2h6']);
   expect(parts.filter((p) => p.stroke !== undefined)).toEqual([expect.objectContaining({ stroke: palette.accent, fill: 'none', strokeWidth: 2 })]);
 });

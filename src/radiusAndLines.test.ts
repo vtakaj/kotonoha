@@ -5,8 +5,8 @@ import { PILL, RADIUS } from './theme';
 
 const SRC = __dirname;
 
-// The source files of the app (no tests, no test helpers).
-const sources = readdirSync(SRC)
+// The source files of the app (no tests, no test helpers), those in the folders under src too (spec 132).
+const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\.testutil\./.test(f))
   .map((f) => ({ file: f, text: readFileSync(join(SRC, f), 'utf8') }));
 
@@ -17,6 +17,11 @@ const corners = sources.flatMap(({ file, text }) =>
 
 // The one exception: the key of the calendar is a 12-point sample of a cell, too small for RADIUS (it would turn round).
 const EXCEPTIONS = [{ file: 'App.tsx', value: '3' }];
+
+test('the search for corners reads the folders under src too (spec 132)', () => {
+  const files = sources.map((s) => s.file);
+  expect(files).toEqual(expect.arrayContaining(['App.tsx', join('phraseSets', 'chunkSet.ts'), join('storage', 'types.ts')]));
+});
 
 test('RADIUS is 16 and PILL is fully round (spec 127)', () => {
   expect(RADIUS).toBe(16);
