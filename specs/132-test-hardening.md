@@ -1,7 +1,7 @@
 ---
 id: 132
 title: Tests only — the test follow-ups of specs 124, 125, 127, 128, 129, 130 and 131
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/132-test-hardening.md
 irreversible: []
 issues: [531, 533, 535, 538, 540, 542, 544]
