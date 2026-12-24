@@ -1,0 +1,29 @@
+{
+  "spec": "134",
+  "branch": "koba/134-a11y-names-targets",
+  "at": "2026-12-24T14:16:40.347Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on a real iPhone with VoiceOver on (or, for (1) and (2), with Accessibility Inspector on the simulator)",
+    "the owner (1) moves over home and hears 「3秒で言える？」 on the tile that shows it",
+    "「この7日間、勉強時間 N分」 and 「この7日間、口に出したフレーズ Nフレーズ」 each as one stop",
+    "(2) opens the calendar and hears 「今日 N回練習」 and 「続けて N日」 each as one stop",
+    "(3) on a real iPhone with Voice Control on says 「3秒で言える？をタップ」 and the challenge opens; with VoiceOver off",
+    "on the simulator or the iPhone",
+    "(4) taps just above and just below a scene chip of 場面からえらぶ (within 3 pt) and the scene opens",
+    "and taps just above and just below a filter of フレーズ集 (within 2 pt) and the filter changes; (5) the chips",
+    "the filters and what is around them sit where they were before (the operator attaches screenshots of home and フレーズ集 before and after the change in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

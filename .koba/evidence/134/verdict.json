@@ -1,0 +1,1 @@
+{ "spec": "134", "verdict": "pass", "head": "27d9086e68081ed3e5758ae674c25cce2b1b970c", "at": "2026-12-24T14:15:33Z", "follow_ups": ["`src/App.test.tsx`, \"on home, each figure of この7日間 is one element read with its unit (spec 134)\": pin the expected study time (for example `勉強時間` with a fixed value) instead of building the expected label from the shown text."] }

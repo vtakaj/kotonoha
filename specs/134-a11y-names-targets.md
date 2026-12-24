@@ -1,7 +1,7 @@
 ---
 id: 134
 title: Accessibility — 3秒で言える？ is named by its words, the figures of home and the calendar are read with their units, and the scene chips and the filters of フレーズ集 can be pressed over 44
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/134-a11y-names-targets.md
 irreversible: []
 issues: [509, 510, 511]
