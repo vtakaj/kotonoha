@@ -1,0 +1,30 @@
+{
+  "spec": "135",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T14:28:59.194Z",
+  "duration_ms": 32697,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/135-no-lone-last-char",
+  "head": "a3f127d69a4762af25b688ebb1657c728a5d3992",
+  "uncommitted": [
+    ".bak/s135/App.tsx.orig",
+    ".bak/s135/Practice.tsx.orig"
+  ],
+  "changed_files": [
+    ".bak/s135/App.tsx.orig",
+    ".bak/s135/Practice.tsx.orig",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
