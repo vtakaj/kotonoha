@@ -1,0 +1,40 @@
+
+  ● swaps of the chunk set (spec 126) › a subject or tense swap follows its pattern unless it is listed as changing the fixed part (spec 126)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+    @@ -15,11 +15,13 @@
+          "keep-doing",
+          "ideally",
+          "nothing-has-changed-on",
+          "havent-yet",
+          "once-we-know",
+    +     "wondering-if",
+          "looks-like-theres",
+    +     "turned-out-to-be",
+          "wrap-up-and-move-on",
+          "waiting-for",
+          "let-me-confirm",
+          "what-do-you-mean-by",
+          "check-and-get-back",
+
+      82 |         })
+      83 |         .map((c) => c.id);
+    > 84 |       expect([kind, breaks]).toEqual([kind, BREAKS_FIXED_PART[kind]]);
+         |                              ^
+      85 |     }
+      86 |   });
+      87 | });
+
+      at toEqual (src/phraseSets/chunkSwaps.test.ts:84:30)
+      at Object._loop (src/phraseSets/chunkSwaps.test.ts:77:44)
+
+
+Test Suites: 1 failed, 46 skipped, 1 of 47 total
+Tests:       5 failed, 780 skipped, 785 total
+Snapshots:   0 total
+Time:        3.422 s
+Ran all test suites with tests matching "spec 126".
