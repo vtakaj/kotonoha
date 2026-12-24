@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Leaf from './Leaf';
 import type { ContinueItem } from './practiceSelection';
-import { fonts, palette } from './theme';
+import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
   quit: { minWidth: 44 },
   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
-  card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
+  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
   opening: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
-  examples: { backgroundColor: palette.flat, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+  examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
   example: { ...fonts.body, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1 },

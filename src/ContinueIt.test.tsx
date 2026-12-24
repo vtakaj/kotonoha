@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import ContinueIt from './ContinueIt';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { fonts, palette } from './theme';
+import { fonts, palette, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
 
 // Ten chunks of CHUNK_SET, each with its first words and its two sentences (the pattern starting with ~ has no opening).
@@ -168,7 +168,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
   await render(<ContinueIt items={list} onClose={jest.fn()} />);
   expect(expectOneFlatLook()).toBeGreaterThan(0);
   const card = styleOf(screen.getByTestId('continue-card'));
-  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
+  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
   for (const key of ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth']) {
     expect(card[key]).toBeUndefined();
   }

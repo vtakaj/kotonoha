@@ -1,0 +1,38 @@
+{
+  "spec": "127",
+  "branch": "koba/127-radius-and-lines",
+  "at": "2026-12-24T08:05:34.074Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the owner looks at home",
+    "the calendar",
+    "practice",
+    "the 3-second challenge",
+    "場面で言う",
+    "続きを言う",
+    "the phrase sets (with the sheet and the dialog) and the settings",
+    "and checks that every card",
+    "panel",
+    "cell",
+    "field and dialog has the same corner of 16",
+    "that buttons",
+    "chips",
+    "tags",
+    "tracks and switches are fully round",
+    "that the bar at the left of 3秒で言える？ has no black line",
+    "and that nothing else looks changed (colours, the 2-point border of what is pressed, the system typeface of R-18); the calendar's key keeps its small corner (the operator attaches screenshots of these screens in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

@@ -1,0 +1,39 @@
+{
+  "spec": "127",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T08:05:07.400Z",
+  "duration_ms": 26435,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/127-radius-and-lines",
+  "head": "02e12e4bd4ee5380104d9f55b88afad055381b39",
+  "uncommitted": [],
+  "changed_files": [
+    "src/About.tsx",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/SceneSay.test.tsx",
+    "src/SceneSay.tsx",
+    "src/SetContents.tsx",
+    "src/Settings.tsx",
+    "src/lookHelpers.testutil.ts",
+    "src/radiusAndLines.test.ts",
+    "src/theme.ts",
+    "src/ui.test.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -23,7 +23,7 @@ import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, ty
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { stopSpeaking } from './speech';
-import { fonts, palette, TAPPABLE } from './theme';
+import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
@@ -1588,22 +1588,22 @@ const tabs = StyleSheet.create({
     paddingBottom: 18,
   },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  pill: { width: 56, height: 30, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   pillOn: { backgroundColor: palette.sticker1, ...TAPPABLE },
   label: { ...type.soft, fontSize: 12 },
   labelOn: { ...type.heavy, fontSize: 12 },
 });
 
 // What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
-const CARD = { ...TAPPABLE, borderRadius: 24 };
-const SMALL = { ...TAPPABLE, borderRadius: 18 };
+const CARD = { ...TAPPABLE, borderRadius: RADIUS };
+const SMALL = { ...TAPPABLE, borderRadius: PILL };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
 const SAY_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 
 const dash = StyleSheet.create({
   content: { gap: 8 },
-  panel: { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 },
+  panel: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 },
   count: { ...type.heavy, fontSize: 30 },
   sayText: { ...type.heavy, fontSize: 13, color: palette.text },
   pair: { flexDirection: 'row', gap: 12 },
@@ -1613,12 +1613,12 @@ const dash = StyleSheet.create({
   unit: { ...type.heavy, fontSize: 16 },
   grid: { gap: 5 },
   gridRow: { flexDirection: 'row', gap: 5 },
-  cell: { flex: 1, height: 44, borderRadius: 8 },
+  cell: { flex: 1, height: 44, borderRadius: RADIUS },
   cellMiddle: { alignItems: 'center', justifyContent: 'center' },
   dayCell: { borderWidth: 1.5 },
   dayNumber: { ...type.heavy, fontSize: 13 },
   futureNumber: { ...type.soft, fontSize: 13 },
-  badge: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 26, height: 26, borderRadius: PILL, backgroundColor: palette.line, alignItems: 'center', justifyContent: 'center' },
   monthPanel: { gap: 8 },
   monthHead: { flexDirection: 'row', alignItems: 'center' },
   monthStep: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -1645,19 +1645,19 @@ const dash = StyleSheet.create({
   studyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   studyName: { ...type.soft, fontSize: 14 },
   studyFigures: { ...type.heavy, fontSize: 16 },
-  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 6, paddingHorizontal: 14 },
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
   saidTarget: { ...type.heavy, fontSize: 20, lineHeight: 26, flexShrink: 1 },
   challenge: { ...CARD, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
-  challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
+  challengeIcon: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.raised, overflow: 'hidden' },
   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
   continue: { backgroundColor: palette.sticker5 },
-  continuePill: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+  continuePill: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   continuePillText: { ...type.heavy, fontSize: 11, lineHeight: 12 },
   challengeText: { flex: 1 },
   challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
-  challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
+  challengeMark: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
   sceneRow: { gap: 4 },
   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   say: {
@@ -1679,7 +1679,7 @@ const dash = StyleSheet.create({
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
   todayDate: { ...type.soft, fontSize: 14 },
-  todayBubble: { backgroundColor: palette.card, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
+  todayBubble: { backgroundColor: palette.card, borderRadius: RADIUS, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
   todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   todayText: { flex: 1 },
@@ -1687,7 +1687,7 @@ const dash = StyleSheet.create({
   todayPlay: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: PILL,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.accent,
@@ -1720,7 +1720,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     borderWidth: 2,
     borderColor: palette.line,
-    borderRadius: 16,
+    borderRadius: RADIUS,
     padding: 12,
     backgroundColor: palette.card,
   },
@@ -1734,7 +1734,7 @@ const styles = StyleSheet.create({
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
-  card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   itemText: { flex: 1, gap: 2 },
   native: { ...fonts.body, color: palette.text, fontSize: 18 },

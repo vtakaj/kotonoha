@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
 import { TagChips } from './PhraseSets';
 import type { Phrase } from './storage';
-import { fonts, palette, stickerAt, TAPPABLE } from './theme';
+import { fonts, palette, RADIUS, stickerAt, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     gap: 14,
     backgroundColor: palette.card,
     ...TAPPABLE,
-    borderRadius: 28,
+    borderRadius: RADIUS,
     paddingVertical: 14,
     paddingHorizontal: 18,
     minHeight: 72,

@@ -1,7 +1,7 @@
 // Helpers shared by the tests that check the look (spec 013). Used only from *.test.tsx files.
 import { screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { fonts, palette, type Palette } from './theme';
+import { fonts, palette, PILL, type Palette } from './theme';
 
 export type Style = Record<string, unknown>;
 
@@ -98,7 +98,8 @@ export function expectOneFlatLook(): number {
     const bordered = Number(s.borderWidth ?? 0) > 0 && s.borderColor === palette.text;
     if (bordered && !isField && id !== 'month-key-swatch') expect([label, aroundRole(n)]).toEqual([label, true]);
     // A card or panel that is not tapped itself is white, flat or on the ground, unless it holds what is tapped and has the border of it.
-    if (!n.role && hasFace(s) && Number(s.borderRadius ?? 0) >= 14 && !shownFaces.includes(s.backgroundColor as string)) {
+    // A card or panel is a box (spec 127: RADIUS); what is fully round (PILL: a tag, a badge) is not one.
+    if (!n.role && hasFace(s) && Number(s.borderRadius ?? 0) >= 14 && s.borderRadius !== PILL && !shownFaces.includes(s.backgroundColor as string)) {
       expect([label, isTappable(s) && aroundRole(n)]).toEqual([label, true]);
     }
   });

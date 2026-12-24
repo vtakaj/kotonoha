@@ -5,7 +5,7 @@ import { versionLabel } from './appVersion';
 import { noticeTimeLabel } from './noticePlan';
 import Icon from './Icon';
 import { DELAY_CHOICES, NOTICE_STEP_MINUTES } from './storage';
-import { fonts, palette, TAPPABLE } from './theme';
+import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { type } from './textStyles';
 
 type Props = {
@@ -173,23 +173,23 @@ const styles = StyleSheet.create({
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
-  panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: 24, padding: 16 },
-  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: RADIUS, padding: 16 },
+  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: palette.accent },
   other: { backgroundColor: palette.card },
   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
   aboutText: { ...fonts.body, color: palette.text, fontSize: 16 },
-  aboutRow: { ...TAPPABLE, height: 48, borderRadius: 24, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
+  aboutRow: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
   otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
-  noticePanel: { backgroundColor: palette.card, borderRadius: 24, padding: 16, gap: 8 },
+  noticePanel: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 8 },
   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noticeText: { ...fonts.body, color: palette.text, fontSize: 16, flex: 1 },
   noticeTime: { ...fonts.heavy, color: palette.text, fontSize: 20, minWidth: 64, textAlign: 'center' },
-  stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: 24, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+  stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   stepperText: { ...fonts.heavy, color: palette.text, fontSize: 20 },
   // The same switch as the phrase sets have.
   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
+  track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+  knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
 });

@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } fr
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
-import { fonts, palette, stickerAt, TAPPABLE } from './theme';
+import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { Button } from './ui';
 
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
   chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     ...TAPPABLE,
-    borderRadius: 28,
+    borderRadius: RADIUS,
     minHeight: 72,
     paddingVertical: 14,
     paddingLeft: 18,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   size: { ...type.soft, fontSize: 14 },
   soft: { color: palette.textSoft },
   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  small: { borderRadius: 10, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+  small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
   smallText: { ...fonts.body, color: palette.textSoft, fontSize: 12 },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
@@ -311,8 +311,8 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingBottom: 40,
     backgroundColor: palette.ground,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
+    borderTopLeftRadius: RADIUS,
+    borderTopRightRadius: RADIUS,
   },
   sheetTitle: { ...type.heavy, fontSize: 18 },
   label: { ...type.soft, fontSize: 14 },
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.card,
     borderWidth: 2,
     borderColor: palette.line,
-    borderRadius: 24,
+    borderRadius: PILL,
   },
   chipAdd: { flexDirection: 'row', gap: 6, alignSelf: 'flex-start', borderStyle: 'dashed' },
   row: { flexDirection: 'row', gap: 12 },
@@ -333,8 +333,8 @@ const styles = StyleSheet.create({
   deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   deleteText: { ...fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
   dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: 32 },
+  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: RADIUS },
   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
+  track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+  knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
 });
