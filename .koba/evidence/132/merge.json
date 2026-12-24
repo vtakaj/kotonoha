@@ -1,0 +1,19 @@
+{
+  "spec": "132",
+  "branch": "koba/132-test-hardening",
+  "at": "2026-12-24T10:24:03.022Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}
