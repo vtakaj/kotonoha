@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-24T13:54:26.928Z",
-  "duration_ms": 26145,
+  "started_at": "2026-12-24T13:57:28.812Z",
+  "duration_ms": 25864,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/133-missed-goes-on",
-  "head": "4ab82e6f2edc0eaa18151568ad08a2fa5df48404",
+  "head": "cc37c36ff128b4e636cbf24fdceb13816e214033",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",

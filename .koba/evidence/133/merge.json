@@ -1,0 +1,26 @@
+{
+  "spec": "133",
+  "branch": "koba/133-missed-goes-on",
+  "at": "2026-12-24T13:57:54.885Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する and marks 言えなかった on a sentence of today's pattern",
+    "on a card of 替えて言う",
+    "on 続きを言う and on 場面で言う; each time the next step comes at once",
+    "with no 次へ / 言い直した and no examples; the missed sentence and the missed swap (with 「もとの文」) come back after today's share; in ひと言目 mode 言えなかった shows the whole answer for 1.5 s with 聞く",
+    "then goes on; the owner also says whether the tempo is right and whether the examples of 続きを言う / 場面で言う are missed after a miss"
+  ],
+  "via": "pull request"
+}
