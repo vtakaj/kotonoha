@@ -41,6 +41,11 @@ type Props = {
   patterns?: PracticePattern[];
   // Spec 124: practice opened from the notice has no pattern card; it starts with the first sentence.
   noCard?: boolean;
+  // Spec 125 (R-33): today's amount, the sentences of it tried today and all of it. Given, the top shows 「今日 N / M」
+  // in place of 残り; it is read at each render, so N moves as the marks are saved.
+  todayCount?: { done: number; total: number };
+  // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
+  onMore?: () => void;
   // The saved results before practice; the count of 言えた on a card comes from them.
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
@@ -55,7 +60,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -225,7 +230,21 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
             </View>
           ) : null}
         </ScrollView>
-        <Button kind="primary" label="ホームに戻る" onPress={close} />
+        {onMore ? (
+          <View style={styles.endButtons}>
+            <Button
+              kind="primary"
+              label="もう少し練習する"
+              onPress={() => {
+                stopSpeaking();
+                onMore();
+              }}
+            />
+            <Button kind="outline" label="ホームに戻る" onPress={close} />
+          </View>
+        ) : (
+          <Button kind="primary" label="ホームに戻る" onPress={close} />
+        )}
       </View>
     );
   }
@@ -280,9 +299,15 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
 
   const top = (
     <View style={styles.top}>
-      <View testID="remaining-pill" style={styles.pill}>
-        <Text style={type.body}>{`残り ${queue.length}`}</Text>
-      </View>
+      {todayCount && todayCount.total > 0 ? (
+        <View testID="today-count" style={styles.pill}>
+          <Text style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
+        </View>
+      ) : (
+        <View testID="remaining-pill" style={styles.pill}>
+          <Text style={type.body}>{`残り ${queue.length}`}</Text>
+        </View>
+      )}
       <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
     </View>
   );
@@ -413,6 +438,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
+  endButtons: { gap: 12 },
   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
   answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },

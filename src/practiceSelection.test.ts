@@ -516,6 +516,27 @@ describe("today's amount (R-33)", () => {
     expect(todayAmount([], [], new Date(2026, 2, 2, 8))).toEqual({ phrases: [], left: [] });
   });
 
+  test("the sentences of today's pattern come first and are counted inside the 25 (spec 125)", () => {
+    const { phrases, attempts } = missedAndNew(23, 7);
+    const now = new Date(2026, 2, 2, 8);
+    // Two new phrases lead: the other new phrases still number at most 5, and the whole is cut to 25.
+    const amount = todayAmount(phrases, attempts, now, ['n05', 'n06']);
+    expect(amount.phrases).toHaveLength(25);
+    expect(ids(amount.phrases)).toEqual([
+      'n05',
+      'n06',
+      ...Array.from({ length: 5 }, (_, i) => `n${pad(i)}`),
+      ...Array.from({ length: 18 }, (_, i) => `m${pad(i)}`),
+    ]);
+    // A lead already in the amount is not counted twice.
+    const twice = todayAmount(phrases, attempts, now, ['m00']);
+    expect(ids(twice.phrases).filter((id) => id === 'm00')).toHaveLength(1);
+    expect(ids(twice.phrases)[0]).toBe('m00');
+    expect(twice.phrases).toHaveLength(25);
+    // A lead that is not among the phrases (off, or no Japanese yet) is left out.
+    expect(todayAmount(phrases, attempts, now, ['missing'])).toEqual(todayAmount(phrases, attempts, now));
+  });
+
   test('due is missed, turning, and turned and due; a turned phrase not due is not in it', () => {
     const turnedDue = phrase('turned-due', registered(0));
     const turnedNotDue = phrase('turned-not-due', registered(1));

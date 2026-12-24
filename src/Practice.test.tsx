@@ -2448,3 +2448,48 @@ test('noCard: no pattern card, the first sentence at once with its chip (spec 12
   expectChip(KNOW_PATTERN);
   expect(screen.getByText('残り 4')).toBeTruthy();
 });
+
+// ---- Spec 125: 今日 N / M at the top, and もう少し練習する at the end ----
+
+test('todayCount: the top shows 今日 N / M in place of 残り, read at each render (spec 125)', async () => {
+  const view = await render(<Practice phrases={phrases} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 0 / 25');
+  expect(screen.queryByTestId('remaining-pill')).toBeNull();
+  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 1, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 1 / 25');
+  // N never shows past M.
+  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 30, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 25 / 25');
+  // With no amount, 残り as before.
+  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 0, total: 0 }} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.queryByTestId('today-count')).toBeNull();
+  expect(screen.getByText('残り 2')).toBeTruthy();
+});
+
+test('onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)', async () => {
+  const onMore = jest.fn();
+  const onClose = jest.fn();
+  await render(<Practice phrases={[phrases[0]]} onMore={onMore} onMark={jest.fn()} onClose={onClose} />);
+  await fireEvent.press(screen.getByText('答えを見る'));
+  await fireEvent.press(screen.getByText('言えた'));
+  await act(async () => {});
+  expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
+  const more = screen.getByRole('button', { name: 'もう少し練習する' });
+  const home = screen.getByRole('button', { name: 'ホームに戻る' });
+  expectButton('もう少し練習する', 'primary');
+  expectButton('ホームに戻る', 'outline');
+  await fireEvent.press(more);
+  expect(onMore).toHaveBeenCalledTimes(1);
+  expect(onClose).not.toHaveBeenCalled();
+  await fireEvent.press(home);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('without onMore the end screen has ホームに戻る only (spec 125)', async () => {
+  await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await fireEvent.press(screen.getByText('答えを見る'));
+  await fireEvent.press(screen.getByText('言えた'));
+  await act(async () => {});
+  expect(screen.getByRole('button', { name: 'ホームに戻る' })).toBeTruthy();
+  expect(screen.queryByText('もう少し練習する')).toBeNull();
+});
