@@ -1,0 +1,25 @@
+{
+  "spec": "129",
+  "branch": "koba/129-continue-scene-steps",
+  "at": "2026-12-24T08:57:35.492Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する and checks that after the two sentences and the three swaps of today's pattern come a step with the small label 「続きを言う」 (自分の言葉で続けよう and the English opening of the pattern, 例を見る, 言えた / 言えなかった, no timer and no 答えを見る)",
+    "then a step with the label 「場面で言う」 (the scene's English label and its question)",
+    "that 「今日 N / M」 does not move on them",
+    "and that today's share follows; a tapped daily notification shows the same two after its swaps; the ▶ of 今日のひとこと目 shows none; the 続きを言う and 場面で言う tiles of home still open their own screens; the owner also says whether the ladder is now too long (the operator attaches screenshots of both steps, before and after 例を見る, in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

@@ -1,7 +1,7 @@
 ---
 id: 129
 title: 続きを言う and 場面で言う become the last steps of the ladder — after the swaps of the pattern, one opening and one question of it, not recorded
-status: approved                # draft / approved / done (only a human can set approved)
+status: done                    # draft / approved / done (only a human can set approved)
 work_item: work-items/129-continue-scene-steps.md
 irreversible: []
 issues: []

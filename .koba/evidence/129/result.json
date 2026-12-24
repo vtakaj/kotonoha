@@ -1,0 +1,27 @@
+{
+  "spec": "129",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T08:57:13.437Z",
+  "duration_ms": 21844,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/129-continue-scene-steps",
+  "head": "bfe1cfd11cfd6cf750f9ed1d200c6b04b8b869c5",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/talkSteps.test.ts",
+    "src/talkSteps.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
