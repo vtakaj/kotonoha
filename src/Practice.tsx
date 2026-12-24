@@ -460,7 +460,10 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           </View>
         ) : null}
         <View testID="answer-card" accessible={false} style={styles.answerCard}>
-          <Text testID="native-sentence" style={styles.native}>
+          {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
+              alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
+              limit and no smaller font, so the sentence is never cut. */}
+          <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
             {phrase.native}
           </Text>
           <View
