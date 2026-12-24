@@ -1,0 +1,11 @@
+{
+  "spec": "128",
+  "verdict": "pass",
+  "head": "f2ef70f4a23c2a029a4e04d96febbd5f8cc5eaf9",
+  "at": "2026-12-24T08:35:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`: add a test that the もう少し練習する ladder shows the swap cards. Today `passSwaps` in the spec 125 test also passes when no swap appears, so nothing fails if `onMore` stops showing them.",
+    "`src/App.test.tsx`, \"a tapped notification shows the swaps of its chunk…\": also check all three swaps and that nothing is saved.",
+    "`src/Practice.test.tsx`, \"a card of 替えて言う is not recorded…\": add a check that a swap missed each time is shown at most 3 times (spec 006)."
+  ]
+}
