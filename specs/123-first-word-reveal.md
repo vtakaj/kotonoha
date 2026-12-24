@@ -1,7 +1,7 @@
 ---
 id: 123
 title: In practice the first words of the answer come first, 答えを見る at the bottom shows the answer at once, the card's もう一度 goes, and the answer is left-aligned
-status: approved                # draft / approved / done (only a human can set approved)
+status: done                    # draft / approved / done (only a human can set approved)
 work_item: work-items/123-first-word-reveal.md
 irreversible: []
 issues: []

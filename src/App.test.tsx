@@ -262,13 +262,14 @@ function setClock(minute: number) {
 }
 
 // Waits for a phrase on the practice screen, then lets its answer flow in with fake timers (7000 ms, then 240 ms a
-// word; 11000 ms covers every phrase of these tests: 7000 + 240 * 16 = 10840 ms for the longest).
+// word, and 500 ms after the first words; 11500 ms covers every phrase of these tests: 7000 + 240 * 16 + 500 = 11340 ms
+// for the longest).
 async function reveal() {
-  await screen.findByText('言えた');
+  await screen.findByText('答えを見る');
   // Turning fake timers on here would leave the timers the practice already started real, so they must be on before.
   if (!fakeTimers) throw new Error('reveal() needs fake timers from before the practice starts');
   await act(async () => {
-    jest.advanceTimersByTime(11000);
+    jest.advanceTimersByTime(11500);
   });
 }
 
@@ -1831,7 +1832,7 @@ async function addPhraseAndPractice() {
   await screen.findByText('Good morning');
   await goHome();
   await fireEvent.press(screen.getByText('練習する'));
-  await screen.findByText('言えた');
+  await screen.findByText('答えを見る');
 }
 
 describe('the system back on Android', () => {
@@ -1949,7 +1950,7 @@ describe('the system back on Android', () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えた'));
     // The next phrase is shown, so the first result has been saved.
-    await screen.findByText('言えた');
+    await screen.findByText('答えを見る');
     expect(await pressBack()).toBe(true);
     expect(await screen.findByText('練習する')).toBeTruthy();
     expectHome();
@@ -6385,7 +6386,7 @@ describe('what 練習する practises', () => {
     await fireEvent.press(screen.getByText('練習する'));
     const shown: string[] = [];
     for (let i = 0; i < 6; i++) {
-      await screen.findByText('言えた');
+      await screen.findByText('答えを見る');
       shown.push(screen.getByTestId('native-sentence').props.children as string);
       await reveal();
       await fireEvent.press(screen.getByText('言えた'));
@@ -6884,9 +6885,8 @@ describe('one flat look on every screen', () => {
 
     // Practice, before and after the answer.
     await fireEvent.press(screen.getByText('練習する'));
-    await screen.findByText('言えた');
+    await screen.findByText('答えを見る');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
-    expectOnePair();
     await reveal();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     expectOnePair();
@@ -6900,9 +6900,8 @@ describe('one flat look on every screen', () => {
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     await passCard();
-    await screen.findByText('言えた');
+    await screen.findByText('答えを見る');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
-    expectOnePair();
     for (let i = 0; i < 2; i++) {
       await reveal();
       await fireEvent.press(screen.getByText('言えた'));
@@ -7944,7 +7943,7 @@ describe('study time (R-31)', () => {
     await reveal();
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) await act(async () => {});
-    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11000 }]);
+    expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11500 }]);
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByTestId('dashboard');
     expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '1分未満', '口に出したフレーズ', '1', 'フレーズ']);

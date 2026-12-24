@@ -1,0 +1,511 @@
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+FAIL src/Practice.test.tsx
+  ● the rest of the answer comes 500 ms after the first words (spec 123)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "shown",
+        "shown",
+        "shown",
+    -   "hidden",
+    +   "fresh",
+      ]
+
+      645 |   // Nice to meet are the first words; meet is shown at 7480 and fresh until 7720.
+      646 |   await advance(7720);
+    > 647 |   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+          |                   ^
+      648 |   expect(screen.getByText('Nice to meet you').props.accessibilityLabel).toBe('Nice to meet');
+      649 |   await advance(499);
+      650 |   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden'));
+
+      at Object.toEqual (src/Practice.test.tsx:647:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 答えを見る shows the whole answer at once (spec 123)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      682 |   const seeAnswer = () => screen.queryAllByRole('button', { name: '答えを見る' });
+      683 |   // One button in the bottom area, under the card and the place of 聞く, and no marks.
+    > 684 |   expect(seeAnswer()).toHaveLength(1);
+          |                       ^
+      685 |   const button = seeAnswer()[0];
+      686 |   expect(button.props.testID).toBe('reveal-now');
+      687 |   expect(button.props.accessibilityLabel).toBe('答えを見る');
+
+      at Object.toHaveLength (src/Practice.test.tsx:684:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the card has no もう一度 and cannot be pressed (spec 123)
+
+    expect(received).toBeNull()
+
+    Received: <View accessibilityLabel="もう一度" accessibilityRole="button" accessibilityState={{"busy": undefined, "checked": undefined, "disabled": undefined, "expanded": undefined, "selected": undefined}} accessibilityValue={{"max": undefined, "min": undefined, "now": undefined, "text": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]} onResponderTerminate={[Function onResponderTerminate]} onResponderTerminationRequest={[Function onResponderTerminationRequest]} onStartShouldSetResponder={[Function onStartShouldSetResponder]} style={[{"alignItems": "center", "borderRadius": 28, "justifyContent": "center", "minHeight": 56, "paddingHorizontal": 12}, {"backgroundColor": "#FFFFFF", "borderColor": "#1D1B2E", "borderWidth": 2, "minHeight": 44}, {"alignSelf": "flex-end"}, null]}><View style={{"alignItems": "center", "flexDirection": "row", "gap": 6}}><RNSVGSvgView accessibilityElementsHidden={true} align="xMidYMid" bbHeight={20} bbWidth={20} focusable={false} height={20} importantForAccessibility="no-hide-descendants" meetOrSlice={0} minX={0} minY={0} style={[{"backgroundColor": "transparent", "borderWidth": 0}, {"flex": 0, "height": 20, "width": 20}]} testID="icon-refresh" vbHeight={24} vbWidth={24} width={20}><RNSVGGroup fill={{"payload": 4278190080, "type": 0}}><RNSVGGroup fill={null} propList={["fill", "stroke", "strokeWidth", "strokeLinecap", "strokeLinejoin"]} stroke={{"payload": 4283058272, "type": 0}} strokeLinecap={1} strokeLinejoin={1} strokeWidth={2}><RNSVGPath d="M20 12a8 8 0 1 1-2.34-5.66" fill={{"payload": 4278190080, "type": 0}} /><RNSVGPath d="M20 4v5h-5" fill={{"payload": 4278190080, "type": 0}} /></RNSVGGroup></RNSVGGroup></RNSVGSvgView><Text style={[{"fontSize": 18}, {"color": "#4A4860", "fontSize": 16, "fontWeight": "400"}]}>もう一度</Text></View></View>
+
+      709 |   const check = () => {
+      710 |     const card = screen.getByTestId('answer-card');
+    > 711 |     expect(within(card).queryByRole('button', { name: 'もう一度' })).toBeNull();
+          |                                                                  ^
+      712 |     expect(within(card).queryByText('もう一度')).toBeNull();
+      713 |     expect(card.props.onPress).toBeUndefined();
+      714 |     expect(pressableAbove(card)).toBe(false);
+
+      at toBeNull (src/Practice.test.tsx:711:66)
+      at Object.check (src/Practice.test.tsx:717:3)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the answer is left-aligned (spec 123)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "left"
+    Received: "center"
+
+      733 | test('the answer is left-aligned (spec 123)', async () => {
+      734 |   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+    > 735 |   expect(styleOf(screen.getByText('Nice to meet you')).textAlign).toBe('left');
+          |                                                                   ^
+      736 |   // The native sentence stays centred.
+      737 |   expect(styleOf(screen.getByText('はじめまして')).textAlign).toBe('center');
+      738 | });
+
+      at Object.toBe (src/Practice.test.tsx:735:67)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 答えを見る stays until the answer is whole (spec 123)
+
+    Unable to find an element with role: button, name: 答えを見る
+
+    [36m<View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"remaining-pill"[39m
+        [36m>[39m
+          [36m<Text>[39m
+            [0m残り 1[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+        [36m<View[39m
+          [33maccessibilityLabel[39m=[32m"やめる"[39m
+          [33maccessibilityRole[39m=[32m"button"[39m
+          [33maccessible[39m=[32m{true}[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<RNSVGSvgView[39m
+              [33maccessibilityElementsHidden[39m=[32m{true}[39m
+              [33mimportantForAccessibility[39m=[32m"no-hide-descendants"[39m
+              [33mtestID[39m=[32m"icon-door"[39m
+            [36m>[39m
+              [36m<RNSVGGroup>[39m
+                [36m<RNSVGGroup>[39m
+                  [36m<RNSVGPath />[39m
+                  [36m<RNSVGPath />[39m
+                  [36m<RNSVGPath />[39m
+                [36m</RNSVGGroup>[39m
+              [36m</RNSVGGroup>[39m
+            [36m</RNSVGSvgView>[39m
+            [36m<Text>[39m
+              [0mやめる[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{false}[39m
+          [33mtestID[39m=[32m"answer-card"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"もう一度"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<View>[39m
+              [36m<RNSVGSvgView[39m
+                [33maccessibilityElementsHidden[39m=[32m{true}[39m
+                [33mimportantForAccessibility[39m=[32m"no-hide-descendants"[39m
+                [33mtestID[39m=[32m"icon-refresh"[39m
+              [36m>[39m
+                [36m<RNSVGGroup>[39m
+                  [36m<RNSVGGroup>[39m
+                    [36m<RNSVGPath />[39m
+                    [36m<RNSVGPath />[39m
+                  [36m</RNSVGGroup>[39m
+                [36m</RNSVGGroup>[39m
+              [36m</RNSVGSvgView>[39m
+              [36m<Text>[39m
+                [0mもう一度[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mtestID[39m=[32m"native-sentence"[39m
+          [36m>[39m
+            [0mはじめまして[0m
+          [36m</Text>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"progressbar"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"time-left"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"time-left-fill"[39m
+            [36m/>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33maccessibilityLabel[39m=[32m""[39m
+            [33maccessible[39m=[32m{false}[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mNice[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mto[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mmeet[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0myou[0m
+            [36m</Text>[39m
+          [36m</Text>[39m
+        [36m</View>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"listen-space"[39m
+        [36m/>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessibilityState[39m=[32m{
+              {
+                "disabled": true,
+              }
+            }[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0m言えなかった[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessibilityState[39m=[32m{
+              {
+                "disabled": true,
+              }
+            }[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0m言えた[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      1197 |   for (const ms of [0, 7000, 960, 499]) {
+      1198 |     await advance(ms);
+    > 1199 |     expect(screen.getAllByRole('button', { name: '答えを見る' })).toHaveLength(1);
+           |                   ^
+      1200 |   }
+      1201 |   await advance(1);
+      1202 |   expect(screen.queryByText('答えを見る')).toBeNull();
+
+      at Object.getAllByRole (src/Practice.test.tsx:1199:19)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 答えを見る is not a showing (spec 123)
+
+    Unable to find an element with role: button, name: 答えを見る
+
+    [36m<View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"remaining-pill"[39m
+        [36m>[39m
+          [36m<Text>[39m
+            [0m残り 1[0m
+          [36m</Text>[39m
+        [36m</View>[39m
+        [36m<View[39m
+          [33maccessibilityLabel[39m=[32m"やめる"[39m
+          [33maccessibilityRole[39m=[32m"button"[39m
+          [33maccessible[39m=[32m{true}[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<RNSVGSvgView[39m
+              [33maccessibilityElementsHidden[39m=[32m{true}[39m
+              [33mimportantForAccessibility[39m=[32m"no-hide-descendants"[39m
+              [33mtestID[39m=[32m"icon-door"[39m
+            [36m>[39m
+              [36m<RNSVGGroup>[39m
+                [36m<RNSVGGroup>[39m
+                  [36m<RNSVGPath />[39m
+                  [36m<RNSVGPath />[39m
+                  [36m<RNSVGPath />[39m
+                [36m</RNSVGGroup>[39m
+              [36m</RNSVGGroup>[39m
+            [36m</RNSVGSvgView>[39m
+            [36m<Text>[39m
+              [0mやめる[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{false}[39m
+          [33mtestID[39m=[32m"answer-card"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"もう一度"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<View>[39m
+              [36m<RNSVGSvgView[39m
+                [33maccessibilityElementsHidden[39m=[32m{true}[39m
+                [33mimportantForAccessibility[39m=[32m"no-hide-descendants"[39m
+                [33mtestID[39m=[32m"icon-refresh"[39m
+              [36m>[39m
+                [36m<RNSVGGroup>[39m
+                  [36m<RNSVGGroup>[39m
+                    [36m<RNSVGPath />[39m
+                    [36m<RNSVGPath />[39m
+                  [36m</RNSVGGroup>[39m
+                [36m</RNSVGGroup>[39m
+              [36m</RNSVGSvgView>[39m
+              [36m<Text>[39m
+                [0mもう一度[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33mtestID[39m=[32m"native-sentence"[39m
+          [36m>[39m
+            [0mはじめまして[0m
+          [36m</Text>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"progressbar"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"time-left"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"time-left-fill"[39m
+            [36m/>[39m
+          [36m</View>[39m
+          [36m<Text[39m
+            [33maccessibilityLabel[39m=[32m""[39m
+            [33maccessible[39m=[32m{false}[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mNice[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mto[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0mmeet[0m
+            [36m</Text>[39m
+            [0m [0m
+            [36m<Text[39m
+              [33mtestID[39m=[32m"answer-word-hidden"[39m
+            [36m>[39m
+              [0myou[0m
+            [36m</Text>[39m
+          [36m</Text>[39m
+        [36m</View>[39m
+        [36m<View[39m
+          [33mtestID[39m=[32m"listen-space"[39m
+        [36m/>[39m
+      [36m</View>[39m
+      [36m<View>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessibilityState[39m=[32m{
+              {
+                "disabled": true,
+              }
+            }[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0m言えなかった[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessibilityState[39m=[32m{
+              {
+                "disabled": true,
+              }
+            }[39m
+            [33maccessible[39m=[32m{true}[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0m言えた[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      1269 |   for (let i = 0; i < 3; i++) {
+      1270 |     await advance(500);
+    > 1271 |     await fireEvent.press(screen.getByRole('button', { name: '答えを見る' }));
+           |                                  ^
+      1272 |     await fireEvent.press(screen.getByText('言えなかった'));
+      1273 |     await settle(() => saves[i].resolve());
+      1274 |     await fireEvent.press(screen.getByText('次へ'));
+
+      at getByRole (src/Practice.test.tsx:1271:34)
+          at _loop4.next (<anonymous>)
+      at Object._loop4 (src/Practice.test.tsx:1269:29)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● no 答えを見る while saving or after a failed save (spec 123)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      1282 |   await render(<Practice phrases={[nice]} onMark={onMark} onClose={jest.fn()} />);
+      1283 |   const seeAnswer = () => screen.queryAllByRole('button', { name: '答えを見る' });
+    > 1284 |   expect(seeAnswer()).toHaveLength(1);
+           |                       ^
+      1285 |   await reveal();
+      1286 |   expect(seeAnswer()).toHaveLength(0);
+      1287 |   await fireEvent.press(screen.getByText('言えた'));
+
+      at Object.toHaveLength (src/Practice.test.tsx:1284:23)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 128 skipped, 135 total
+Snapshots:   0 total
+Time:        0.948 s, estimated 1 s
+Ran all test suites matching src/Practice.test.tsx with tests matching "spec 123".

@@ -1,0 +1,24 @@
+{
+  "spec": "123",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T07:15:12.026Z",
+  "duration_ms": 15714,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/123-first-word-reveal",
+  "head": "9894537ba9e4c480561515dc80a480d633b74316",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
