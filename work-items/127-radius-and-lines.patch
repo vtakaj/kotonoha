@@ -1,0 +1,1023 @@
+diff --git a/src/About.tsx b/src/About.tsx
+index 6f25a05..443ce2c 100644
+--- a/src/About.tsx
++++ b/src/About.tsx
+@@ -3,7 +3,7 @@ import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
+ import Icon from './Icon';
+ import { licenseText } from './licenseText';
+ import licenses from './licenses.json';
+-import { fonts, palette, TAPPABLE } from './theme';
++import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ 
+ // The pages the stores ask for (spec 117): the privacy policy and the support page, on GitHub.
+@@ -73,10 +73,10 @@ const styles = StyleSheet.create({
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   label: { ...type.heavy, fontSize: 16 },
+-  row: { ...TAPPABLE, height: 48, borderRadius: 24, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
++  row: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
+   rowText: { ...fonts.body, color: palette.text, fontSize: 16 },
+   list: { flex: 1 },
+-  item: { backgroundColor: palette.flat, borderRadius: 16, padding: 12, marginBottom: 8, gap: 4 },
++  item: { backgroundColor: palette.flat, borderRadius: RADIUS, padding: 12, marginBottom: 8, gap: 4 },
+   name: { ...fonts.heavy, color: palette.text, fontSize: 14 },
+   text: { ...fonts.body, color: palette.text, fontSize: 12 },
+ });
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index b24319e..47c7010 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9,7 +9,7 @@ import licenses from './licenses.json';
+ import { versionLabel } from './appVersion';
+ import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { fonts, palette, stickerAt } from './theme';
++import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+ import { type } from './textStyles';
+ import * as speech from './speech';
+@@ -1148,7 +1148,7 @@ test('a phrase is a card', async () => {
+   const card = screen.getByTestId('phrase-card');
+   const style = styleOf(card);
+   expect(style.backgroundColor).toBe(palette.sticker1);
+-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
++  expect(Number(style.borderRadius)).toBe(RADIUS);
+   expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
+   expect(style.height).toBeUndefined();
+   const inside = within(card);
+@@ -1197,7 +1197,7 @@ test('a pair is a card', async () => {
+   for (const card of cards) {
+     const style = styleOf(card);
+     expect(style.backgroundColor).toBe(palette.card);
+-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
++    expect(Number(style.borderRadius)).toBe(RADIUS);
+     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
+     expect(style.height).toBeUndefined();
+     expect(within(card).queryByTestId('leaf-pale')).toBeNull();
+@@ -1358,7 +1358,7 @@ test('phrases are stickers', async () => {
+     expect(style.backgroundColor).toBe(expected[i]);
+     expect(style.borderWidth).toBe(2);
+     expect(style.borderColor).toBe(palette.text);
+-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
++    expect(Number(style.borderRadius)).toBe(RADIUS);
+   });
+ });
+ 
+@@ -1391,7 +1391,7 @@ test('pairs are white cards, with no border', async () => {
+     expect(style.backgroundColor).toBe(palette.card);
+     expect(style.borderWidth).toBeUndefined();
+     expect(style.borderColor).toBeUndefined();
+-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
++    expect(Number(style.borderRadius)).toBe(RADIUS);
+   });
+ });
+ 
+@@ -2213,10 +2213,10 @@ test('the settings screen', async () => {
+     const choice = screen.getByTestId(`delay-${ms}`);
+     expect(choice.props.accessibilityRole).toBe('radio');
+     expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 7000 });
+-    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
++    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
+   }
+   const panel = screen.getByTestId('delay-3000').parent!;
+-  expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
++  expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
+   expect(within(panel).getAllByRole('radio')).toHaveLength(4);
+   const hint = screen.getByText('日本語が出てから、英語が流れはじめるまで。');
+   expect(styleOf(hint)).toMatchObject(type.soft);
+@@ -2251,7 +2251,7 @@ describe('このアプリについて (#475, #478)', () => {
+     const row = screen.getByTestId('about-button');
+     expect(row.props.accessibilityRole).toBe('button');
+     expect(within(row).getByText('このアプリについて')).toBeTruthy();
+-    expect(styleOf(row)).toMatchObject({ height: 48, borderRadius: 24, backgroundColor: palette.card, borderWidth: 2 });
++    expect(styleOf(row)).toMatchObject({ height: 48, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 2 });
+     const order = treeOrder();
+     expect(order.indexOf('#about-button')).toBeLessThan(order.indexOf('#app-version'));
+     expect(order.indexOf('#notice-note')).toBeLessThan(order.indexOf('#about-button'));
+@@ -2638,7 +2638,7 @@ describe('the phrase sets screen', () => {
+   const filterIds = () => screen.getAllByTestId(/^tag-filter-/).map((n) => n.props.testID as string);
+   const expectChip = (chip: { props: { style?: unknown; accessibilityState?: unknown } }, on: boolean) => {
+     const style = styleOf(chip);
+-    expect(style).toMatchObject({ height: 40, borderRadius: 20 });
++    expect(style).toMatchObject({ height: 40, borderRadius: PILL });
+     if (on) {
+       expect(style).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
+     } else {
+@@ -2689,7 +2689,7 @@ describe('the phrase sets screen', () => {
+     const { spy } = await openedSets();
+     for (const [id, name, size, colour] of SETS) {
+       const card = screen.getByTestId(`set-${id}`);
+-      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
++      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
+       expect(styleOf(card).borderStyle).not.toBe('dashed');
+       expect(within(card).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+       expect(hasMask(card)).toBe(false);
+@@ -2712,7 +2712,7 @@ describe('the phrase sets screen', () => {
+       expect(styleOf(within(sw).getByTestId(`set-switch-track-${id}`))).toMatchObject({
+         width: 48,
+         height: 28,
+-        borderRadius: 14,
++        borderRadius: PILL,
+         borderWidth: 2,
+         borderColor: palette.line,
+         backgroundColor: palette.leafTurned,
+@@ -2720,7 +2720,7 @@ describe('the phrase sets screen', () => {
+       expect(styleOf(within(sw).getByTestId(`set-switch-knob-${id}`))).toMatchObject({
+         width: 20,
+         height: 20,
+-        borderRadius: 10,
++        borderRadius: PILL,
+         backgroundColor: palette.card,
+         borderWidth: 1.5,
+         borderColor: palette.line,
+@@ -2786,7 +2786,7 @@ describe('the phrase sets screen', () => {
+         const chips = findTagChips(id);
+         expect(chips.map((c) => c.text)).toEqual(tags);
+         for (const c of chips) {
+-          expect(c.chip).toMatchObject({ borderRadius: 10, overflow: 'hidden' });
++          expect(c.chip).toMatchObject({ borderRadius: PILL, overflow: 'hidden' });
+           expect(c.layer).toMatchObject({ backgroundColor: palette.card, opacity: 0.7 });
+           expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
+         }
+@@ -2892,7 +2892,7 @@ describe('the phrase sets screen', () => {
+     expect(styleOf(screen.getByTestId('set-switch-track-chunks-1'))).toMatchObject({ backgroundColor: palette.leafOff, width: 48, height: 28 });
+     expect(styleOf(screen.getByTestId('set-switch-knob-chunks-1')).alignSelf).toBe('flex-start');
+     const card = screen.getByTestId('set-chunks-1');
+-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: 28 });
++    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: RADIUS });
+     expect(styleOf(within(card).getByText('型で言う')).color).toBe(palette.textSoft);
+     expect(styleOf(within(card).getByText('32の型・64フレーズ')).color).toBe(palette.textSoft);
+     expect(hasMask(card)).toBe(true);
+@@ -3090,7 +3090,7 @@ describe('the phrase sets screen', () => {
+     await screen.findByTestId('dashboard');
+     await openSets();
+     const card = screen.getByTestId('set-mine');
+-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
++    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
+     expect(within(card).getByText('自分のフレーズ')).toBeTruthy();
+     expect(within(card).getByText('2フレーズ')).toBeTruthy();
+     const sw = within(card).getByTestId('set-switch-mine');
+@@ -3423,14 +3423,14 @@ describe('the phrase sets screen', () => {
+       backgroundColor: palette.card,
+       borderWidth: 2,
+       borderColor: palette.line,
+-      borderRadius: 24,
++      borderRadius: PILL,
+     });
+   };
+   const expectChoice = (tag: string, on: boolean) => {
+     const chip = choice(tag);
+     expect(chip.props.accessibilityRole).toBe('checkbox');
+     expect(chip.props.accessibilityState).toMatchObject({ checked: on });
+-    expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: 20, paddingHorizontal: 16 });
++    expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: PILL, paddingHorizontal: 16 });
+     if (on) {
+       expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
+       expect(chipText(chip, tag)).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+@@ -3472,8 +3472,8 @@ describe('the phrase sets screen', () => {
+     const s = styleOf(sheet());
+     expect(s).toMatchObject({
+       backgroundColor: palette.ground,
+-      borderTopLeftRadius: 32,
+-      borderTopRightRadius: 32,
++      borderTopLeftRadius: RADIUS,
++      borderTopRightRadius: RADIUS,
+       gap: 14,
+       padding: 24,
+       paddingBottom: 40,
+@@ -3501,7 +3501,7 @@ describe('the phrase sets screen', () => {
+     expectField('new-tag-input');
+     const add = screen.getByTestId('new-tag-add');
+     expect(add.props.accessibilityRole).toBe('button');
+-    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
++    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: PILL, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
+     expect(styleOf(within(add).getByText('新しいタグ'))).toMatchObject({ color: palette.textSoft });
+     expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true }).props.width).toBe(16);
+     expect(propsUnder('new-tag-add').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+@@ -3617,7 +3617,7 @@ describe('the phrase sets screen', () => {
+     const colours = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2];
+     ids.forEach((id, i) => {
+       const card = screen.getByTestId(`set-${id}`);
+-      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
++      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
+       expect(styleOf(card).backgroundColor).toBe(stickerAt(1 + (i % 4)));
+       expect(styleOf(card).backgroundColor).not.toBe(palette.sticker1);
+       expect(within(card).getByText(names[i])).toBeTruthy();
+@@ -3669,7 +3669,7 @@ describe('the phrase sets screen', () => {
+       borderStyle: 'dashed',
+       borderWidth: 2,
+       borderColor: palette.textSoft,
+-      borderRadius: 28,
++      borderRadius: RADIUS,
+     });
+     expect(styleOf(within(screen.getByTestId(`set-${id}`)).getByText('旅行で使う')).color).toBe(palette.textSoft);
+     expect(hasMask(screen.getByTestId(`set-${id}`))).toBe(true);
+@@ -3844,7 +3844,7 @@ describe('the phrase sets screen', () => {
+     expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
+     await fireEvent.press(screen.getByTestId('set-delete'));
+     const d = styleOf(dialog());
+-    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: 32, gap: 14, padding: 24 });
++    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: RADIUS, gap: 14, padding: 24 });
+     expect(d.borderWidth).toBeUndefined();
+     expect(d.borderColor).toBeUndefined();
+     expect(d.width).toBe('100%');
+@@ -4156,7 +4156,7 @@ test('the look of the dashboard', async () => {
+   await screen.findByTestId('dashboard');
+ 
+   // The panels only show numbers: flat (spec 089), with no edge. Home has no panel of leaves (R-30).
+-  const panel = { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 };
++  const panel = { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 };
+   expect(screen.queryByTestId('dash-leaves')).toBeNull();
+   expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
+   expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 8 });
+@@ -4193,7 +4193,7 @@ test('the look of the dashboard', async () => {
+   for (const c of future) expect(styleOf(c)).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+   expect(styleOf(july.find((c) => c.props.accessibilityLabel === '7月1日 1回')!)).toMatchObject({
+     height: 44,
+-    borderRadius: 8,
++    borderRadius: RADIUS,
+     borderWidth: 3,
+     borderColor: palette.accent,
+     backgroundColor: palette.leafPale,
+@@ -4210,7 +4210,7 @@ test('the look of the dashboard', async () => {
+   const cells = dayCells();
+   expect(cells).toHaveLength(30);
+   const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
+-  const base = { height: 44, borderRadius: 8 };
++  const base = { height: 44, borderRadius: RADIUS };
+   // 0 tries.
+   expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
+   // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
+@@ -4735,7 +4735,7 @@ test('the look of the row', async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('last-said');
+-  expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
++  expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
+   expect(styleOf(lastSaidRow()).borderWidth).toBeUndefined();
+   expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17 });
+   const target = screen.getByTestId('last-said-target');
+@@ -4899,6 +4899,22 @@ test('the look of the entry', async () => {
+   spy.mockRestore();
+ });
+ 
++test('the entry is a box of RADIUS with the border; its bar is round with no line, its ▶ round with the border (spec 127)', async () => {
++  stubAppState();
++  const { spy } = await bothSetsDatabase();
++  setNow(WEDNESDAY);
++  await render(<App />);
++  await screen.findByTestId('challenge-entry');
++  expect(styleOf(challengeEntry())).toMatchObject({ borderRadius: RADIUS, borderWidth: 2, borderColor: palette.text });
++  // The bar is only a picture inside what is pressed: no line of its own (decision 011, item 8).
++  const bar = styleOf(screen.getByTestId('challenge-entry-bar'));
++  expect(bar.borderRadius).toBe(PILL);
++  expect(bar.borderWidth).toBeUndefined();
++  expect(bar.borderColor).toBeUndefined();
++  expect(styleOf(screen.getByTestId('challenge-entry-mark'))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
++  spy.mockRestore();
++});
++
+ // ---- Spec 064: start from a scene ----
+ 
+ const sceneChipIds = () => {
+@@ -5322,10 +5338,10 @@ describe('first-words mode in the settings', () => {
+     expect(within(screen.getByTestId('judge-first')).getByText('ひと言目だけ')).toBeTruthy();
+     for (const id of ['judge-whole', 'judge-first']) {
+       expect(screen.getByTestId(id).props.accessibilityRole).toBe('radio');
+-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
++      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
+     }
+     const panel = screen.getByTestId('judge-whole').parent!;
+-    expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
++    expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
+     expect(within(panel).getAllByRole('radio')).toHaveLength(2);
+     expect(styleOf(screen.getByText(FIRST_NOTE))).toMatchObject(type.soft);
+     const order = treeOrder();
+@@ -5448,7 +5464,7 @@ describe('the footer and the calendar', () => {
+       const on = t.id === shown;
+       expect(tab.props.accessibilityState).toMatchObject({ selected: on });
+       const pill = styleOf(screen.getByTestId(`${t.id}-pill`));
+-      expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: 15 });
++      expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: PILL });
+       if (on) expect(pill).toMatchObject({ backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.text });
+       else {
+         expect([undefined, 'transparent']).toContain(pill.backgroundColor);
+@@ -6016,7 +6032,7 @@ describe('the month view of the calendar', () => {
+ 
+   test('the month: its title, the weekdays, the days filled by tries, today framed, the key and the total', async () => {
+     const spy = await openMonth();
+-    const panel = { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 };
++    const panel = { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 };
+     expect(styleOf(screen.getByTestId('dash-month'))).toMatchObject(panel);
+     expect(styleOf(screen.getByTestId('dash-month')).borderWidth).toBeUndefined();
+     expect(screen.queryByTestId('dash-weeks')).toBeNull();
+@@ -6055,7 +6071,7 @@ describe('the month view of the calendar', () => {
+     expect(styleOf(blanks[0].parent!.parent!)).toMatchObject({ gap: 5 });
+     expect(blanks[0].parent!.parent!.children).toHaveLength(5);
+ 
+-    const base = { flex: 1, height: 44, borderRadius: 8, borderWidth: 1.5 };
++    const base = { flex: 1, height: 44, borderRadius: RADIUS, borderWidth: 1.5 };
+     expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.card, borderColor: palette.leafOff });
+     expect(styleOf(dayByLabel('7月3日 1回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+     expect(styleOf(dayByLabel('7月12日 2回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+@@ -6174,7 +6190,7 @@ describe('the month view of the calendar', () => {
+     const badges = screen.getAllByTestId('day-chosen');
+     expect(badges).toHaveLength(1);
+     expect(within(today).getByTestId('day-chosen')).toBe(badges[0]);
+-    expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line });
++    expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: PILL, backgroundColor: palette.line });
+     expect(styleOf(within(badges[0]).getByText('15'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.card });
+     // Today keeps its frame while chosen.
+     expect(styleOf(today)).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
+@@ -6187,7 +6203,7 @@ describe('the month view of the calendar', () => {
+     expect(at[2]).toBeGreaterThan(at[1]);
+     expect(styleOf(screen.getByTestId('day-list'))).toMatchObject({
+       backgroundColor: palette.flat,
+-      borderRadius: 18,
++      borderRadius: RADIUS,
+       paddingVertical: 10,
+       paddingHorizontal: 16,
+       gap: 8,
+@@ -6411,7 +6427,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+   ];
+   const expectFlat = (id: string, background: string) => {
+     const style = styleOf(screen.getByTestId(id));
+-    expect(style).toMatchObject({ backgroundColor: background, borderRadius: 18 });
++    expect(style).toMatchObject({ backgroundColor: background, borderRadius: RADIUS });
+     for (const key of EDGES) expect(style[key]).toBeUndefined();
+   };
+   const expectTapped = (id: string, radius: number, background?: string) => {
+@@ -6459,13 +6475,13 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+ 
+   test('on home, the entries are cards that can be tapped: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark', async () => {
+     const { spy } = await openHomeWithEverything();
+-    expectTapped('today-card', 24, palette.sticker1);
+-    expectTapped('challenge-entry', 24, palette.sticker4);
++    expectTapped('today-card', RADIUS, palette.sticker1);
++    expectTapped('challenge-entry', RADIUS, palette.sticker4);
+     const play = screen.getByTestId('today-play');
+     expect(styleOf(play)).toMatchObject({
+       width: 60,
+       height: 60,
+-      borderRadius: 30,
++      borderRadius: PILL,
+       backgroundColor: palette.accent,
+       borderWidth: 2,
+       borderColor: palette.text,
+@@ -6479,7 +6495,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     expect(styleOf(last as never)).toMatchObject({
+       width: 36,
+       height: 36,
+-      borderRadius: 18,
++      borderRadius: PILL,
+       borderWidth: 2,
+       borderColor: palette.text,
+       backgroundColor: palette.card,
+@@ -6495,7 +6511,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     const { spy } = await openHomeWithEverything();
+     const chips = ['scene-patterns', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
+     for (const id of chips) {
+-      expectTapped(id, 18);
++      expectTapped(id, PILL);
+       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
+       expect(screen.getByTestId(id).props.hitSlop).toMatchObject({ top: 3, bottom: 3 });
+     }
+@@ -6535,7 +6551,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     }
+     for (const id of ['dash-gain-row', 'dash-patterns', 'dash-patterns-bar']) expect(screen.queryByTestId(id)).toBeNull();
+     const today = screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === '7月1日 1回')!;
+-    expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: 8, borderWidth: 3, borderColor: palette.accent });
++    expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: RADIUS, borderWidth: 3, borderColor: palette.accent });
+     spy.mockRestore();
+   });
+ 
+@@ -7311,7 +7327,7 @@ describe('続きを言う', () => {
+     await render(<App />);
+     await screen.findByTestId('continue-entry');
+     expect(styleOf(entry())).toEqual({ ...styleOf(screen.getByTestId('challenge-entry')), backgroundColor: palette.sticker5 });
+-    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: 24 });
++    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
+     expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
+     expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
+ 
+@@ -7488,7 +7504,7 @@ describe('場面で言う', () => {
+       backgroundColor: palette.card,
+       borderWidth: 2,
+       borderColor: palette.text,
+-      borderRadius: 18,
++      borderRadius: PILL,
+       minHeight: 24,
+       paddingVertical: 1,
+       paddingHorizontal: 8,
+@@ -8051,7 +8067,7 @@ describe('study time (R-31)', () => {
+   }
+   const expectFlatPanel = (id: string) => {
+     const style = styleOf(screen.getByTestId(id));
+-    expect(style).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
++    expect(style).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
+     expect(style.borderWidth ?? 0).toBe(0);
+   };
+ 
+diff --git a/src/App.tsx b/src/App.tsx
+index a0be4d5..e055501 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -23,7 +23,7 @@ import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, ty
+ import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { stopSpeaking } from './speech';
+-import { fonts, palette, TAPPABLE } from './theme';
++import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ import { todayPattern, type TodayPattern } from './todayPattern';
+ import { Button } from './ui';
+@@ -1588,22 +1588,22 @@ const tabs = StyleSheet.create({
+     paddingBottom: 18,
+   },
+   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
+-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
++  pill: { width: 56, height: 30, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   pillOn: { backgroundColor: palette.sticker1, ...TAPPABLE },
+   label: { ...type.soft, fontSize: 12 },
+   labelOn: { ...type.heavy, fontSize: 12 },
+ });
+ 
+ // What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
+-const CARD = { ...TAPPABLE, borderRadius: 24 };
+-const SMALL = { ...TAPPABLE, borderRadius: 18 };
++const CARD = { ...TAPPABLE, borderRadius: RADIUS };
++const SMALL = { ...TAPPABLE, borderRadius: PILL };
+ // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
+ const CHIP_SLOP = { top: 3, bottom: 3 };
+ const SAY_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
+ 
+ const dash = StyleSheet.create({
+   content: { gap: 8 },
+-  panel: { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 },
++  panel: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 },
+   count: { ...type.heavy, fontSize: 30 },
+   sayText: { ...type.heavy, fontSize: 13, color: palette.text },
+   pair: { flexDirection: 'row', gap: 12 },
+@@ -1613,12 +1613,12 @@ const dash = StyleSheet.create({
+   unit: { ...type.heavy, fontSize: 16 },
+   grid: { gap: 5 },
+   gridRow: { flexDirection: 'row', gap: 5 },
+-  cell: { flex: 1, height: 44, borderRadius: 8 },
++  cell: { flex: 1, height: 44, borderRadius: RADIUS },
+   cellMiddle: { alignItems: 'center', justifyContent: 'center' },
+   dayCell: { borderWidth: 1.5 },
+   dayNumber: { ...type.heavy, fontSize: 13 },
+   futureNumber: { ...type.soft, fontSize: 13 },
+-  badge: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line, alignItems: 'center', justifyContent: 'center' },
++  badge: { width: 26, height: 26, borderRadius: PILL, backgroundColor: palette.line, alignItems: 'center', justifyContent: 'center' },
+   monthPanel: { gap: 8 },
+   monthHead: { flexDirection: 'row', alignItems: 'center' },
+   monthStep: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+@@ -1645,19 +1645,19 @@ const dash = StyleSheet.create({
+   studyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
+   studyName: { ...type.soft, fontSize: 14 },
+   studyFigures: { ...type.heavy, fontSize: 16 },
+-  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
++  saidRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 6, paddingHorizontal: 14 },
+   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+   saidTarget: { ...type.heavy, fontSize: 20, lineHeight: 26, flexShrink: 1 },
+   challenge: { ...CARD, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
+-  challengeIcon: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.raised, borderWidth: 2, borderColor: palette.line, overflow: 'hidden' },
++  challengeIcon: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.raised, overflow: 'hidden' },
+   challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
+   continue: { backgroundColor: palette.sticker5 },
+-  continuePill: { width: 40, height: 14, borderRadius: 7, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
++  continuePill: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+   continuePillText: { ...type.heavy, fontSize: 11, lineHeight: 12 },
+   challengeText: { flex: 1 },
+   challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
+-  challengeMark: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
++  challengeMark: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
+   sceneRow: { gap: 4 },
+   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   say: {
+@@ -1679,7 +1679,7 @@ const dash = StyleSheet.create({
+   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+   todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
+   todayDate: { ...type.soft, fontSize: 14 },
+-  todayBubble: { backgroundColor: palette.card, borderRadius: 24, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
++  todayBubble: { backgroundColor: palette.card, borderRadius: RADIUS, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
+   todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
+   todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+   todayText: { flex: 1 },
+@@ -1687,7 +1687,7 @@ const dash = StyleSheet.create({
+   todayPlay: {
+     width: 60,
+     height: 60,
+-    borderRadius: 30,
++    borderRadius: PILL,
+     alignItems: 'center',
+     justifyContent: 'center',
+     backgroundColor: palette.accent,
+@@ -1720,7 +1720,7 @@ const styles = StyleSheet.create({
+     fontSize: 18,
+     borderWidth: 2,
+     borderColor: palette.line,
+-    borderRadius: 16,
++    borderRadius: RADIUS,
+     padding: 12,
+     backgroundColor: palette.card,
+   },
+@@ -1734,7 +1734,7 @@ const styles = StyleSheet.create({
+   practiseButton: { flex: 1 },
+   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
+   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
+-  card: { backgroundColor: palette.card, borderRadius: 28, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
++  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+   phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+   itemText: { flex: 1, gap: 2 },
+   native: { ...fonts.body, color: palette.text, fontSize: 18 },
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index 9a89303..0f1f323 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
+ import Leaf from './Leaf';
+ import { speak, stopSpeaking } from './speech';
+ import type { Phrase } from './storage/types';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+ import { type } from './textStyles';
+ import { Button } from './ui';
+@@ -128,15 +128,15 @@ const styles = StyleSheet.create({
+   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
+   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
++  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   quit: { minWidth: 44 },
+   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+-  card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
++  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+   first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+   target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
+   // Inside the card, a track of the card's own colour could not be seen.
+-  track: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
++  track: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
+   fill: { height: 24, backgroundColor: palette.accent },
+   cheer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+   row: { flexDirection: 'row', gap: 12 },
+diff --git a/src/ContinueIt.test.tsx b/src/ContinueIt.test.tsx
+index 342c1aa..46448b1 100644
+--- a/src/ContinueIt.test.tsx
++++ b/src/ContinueIt.test.tsx
+@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import ContinueIt from './ContinueIt';
+ import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { fonts, palette } from './theme';
++import { fonts, palette, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+ 
+ // Ten chunks of CHUNK_SET, each with its first words and its two sentences (the pattern starting with ~ has no opening).
+@@ -168,7 +168,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+   await render(<ContinueIt items={list} onClose={jest.fn()} />);
+   expect(expectOneFlatLook()).toBeGreaterThan(0);
+   const card = styleOf(screen.getByTestId('continue-card'));
+-  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
++  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
+   for (const key of ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth']) {
+     expect(card[key]).toBeUndefined();
+   }
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index ad47aa1..580cd13 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -2,7 +2,7 @@ import { useState } from 'react';
+ import { StyleSheet, Text, View } from 'react-native';
+ import Leaf from './Leaf';
+ import type { ContinueItem } from './practiceSelection';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import { Button } from './ui';
+ 
+@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
+   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
+-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
++  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   quit: { minWidth: 44 },
+   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+-  card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
++  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
+   opening: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+-  examples: { backgroundColor: palette.flat, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
++  examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+   example: { ...fonts.body, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1 },
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index 111fd64..d46a3f0 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } fr
+ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { PhraseSetInfo } from './storage';
+-import { fonts, palette, stickerAt, TAPPABLE } from './theme';
++import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ import { Button } from './ui';
+ 
+@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
++  chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
+   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
+   chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
+@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
+     alignItems: 'center',
+     gap: 10,
+     ...TAPPABLE,
+-    borderRadius: 28,
++    borderRadius: RADIUS,
+     minHeight: 72,
+     paddingVertical: 14,
+     paddingLeft: 18,
+@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
+   size: { ...type.soft, fontSize: 14 },
+   soft: { color: palette.textSoft },
+   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+-  small: { borderRadius: 10, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
++  small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
+   smallText: { ...fonts.body, color: palette.textSoft, fontSize: 12 },
+   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+@@ -311,8 +311,8 @@ const styles = StyleSheet.create({
+     padding: 24,
+     paddingBottom: 40,
+     backgroundColor: palette.ground,
+-    borderTopLeftRadius: 32,
+-    borderTopRightRadius: 32,
++    borderTopLeftRadius: RADIUS,
++    borderTopRightRadius: RADIUS,
+   },
+   sheetTitle: { ...type.heavy, fontSize: 18 },
+   label: { ...type.soft, fontSize: 14 },
+@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
+     backgroundColor: palette.card,
+     borderWidth: 2,
+     borderColor: palette.line,
+-    borderRadius: 24,
++    borderRadius: PILL,
+   },
+   chipAdd: { flexDirection: 'row', gap: 6, alignSelf: 'flex-start', borderStyle: 'dashed' },
+   row: { flexDirection: 'row', gap: 12 },
+@@ -333,8 +333,8 @@ const styles = StyleSheet.create({
+   deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+   deleteText: { ...fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
+   dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+-  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: 32 },
++  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: RADIUS },
+   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+-  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
++  track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
++  knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
+ });
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 8af54be..9d6acd7 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -4,7 +4,7 @@ import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
+ import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
+ import Practice from './Practice';
+ import { speak, stopSpeaking } from './speech';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL } from './theme';
+ import { type } from './textStyles';
+ import type { AttemptResult, Phrase } from './storage/types';
+ import { OUTLINE_BUTTON_HEIGHT } from './ui';
+@@ -2060,7 +2060,7 @@ describe('the end screen lists what was practised', () => {
+     }
+     expectText(NG, 'textSoft', 'body');
+     expect(styleOf(screen.getByText(NG)).fontSize).toBe(13);
+-    const shape = { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 };
++    const shape = { borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 };
+     expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(2);
+     const ok = styleOf(screen.getAllByTestId('end-mark-ok')[0]);
+     const ng = styleOf(screen.getByTestId('end-mark-ng'));
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 53cd048..33cd4d0 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -7,7 +7,7 @@ import { patternWords } from './patternWords';
+ import type { PracticePattern } from './practiceSelection';
+ import { speak, stopSpeaking } from './speech';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+ 
+@@ -439,11 +439,11 @@ const styles = StyleSheet.create({
+   middle: { flex: 1, justifyContent: 'center', gap: 16 },
+   bottom: { gap: 12 },
+   endButtons: { gap: 12 },
+-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
++  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+-  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
++  answerCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+   // Inside the card, a track of the card's own colour could not be seen.
+-  cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
++  cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
+   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
+   target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
+   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
+@@ -453,14 +453,14 @@ const styles = StyleSheet.create({
+   // A shown word of the pattern of a phrase of pattern practice.
+   shownPattern: { ...fonts.heavy, color: palette.pattern },
+   sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+-  patternCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
++  patternCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+   patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
+-  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
++  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
+   chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+   chipPattern: { ...fonts.heavy, color: palette.pattern, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1, opacity: 1 },
+-  track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
++  track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
+   fill: { height: 24, backgroundColor: palette.accent },
+   summary: { gap: 16, paddingTop: 24 },
+   endTitle: { ...type.heavy, fontSize: 26 },
+@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
+   endHeading: { ...type.heavy, fontSize: 20 },
+   practisedTarget: { ...type.heavy, fontSize: 17 },
+   practisedNative: { ...type.soft, fontSize: 14 },
+-  mark2: { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 },
++  mark2: { borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
+   markOk: { backgroundColor: palette.sticker2 },
+   markNg: { backgroundColor: palette.flat },
+   markOkText: { ...type.heavy, fontSize: 13 },
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index afeec3c..a098d90 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -6,7 +6,7 @@ import type { SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+ import { SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
+ import { SCENE_COLOURS, SCENES } from './scenes';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL, RADIUS } from './theme';
+ 
+ const chunkOf = (id: string) => CHUNK_SET.chunks.find((c) => c.id === id)!;
+ 
+@@ -208,7 +208,7 @@ test('the scene mark: an existing icon where one fits, else a dot, in a ring of
+     expect(styleOf(mark)).toMatchObject({
+       width: 96,
+       height: 96,
+-      borderRadius: 48,
++      borderRadius: PILL,
+       backgroundColor: palette.card,
+       borderWidth: 6,
+       borderColor: SCENE_COLOURS[scene.id],
+@@ -239,7 +239,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   await render(<SceneSay items={list} onClose={jest.fn()} />);
+   expect(expectOneFlatLook()).toBeGreaterThan(0);
+   const card = styleOf(screen.getByTestId('say-card'));
+-  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
++  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
+   for (const key of NO_BORDER) expect(card[key]).toBeUndefined();
+   expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.heavy, fontSize: 30, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index b7747a7..6487703 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -5,7 +5,7 @@ import Leaf from './Leaf';
+ import type { SceneSayItem } from './practiceSelection';
+ import { SCENE_LOOKS } from './sceneQuestions';
+ import { SCENE_COLOURS } from './scenes';
+-import { fonts, palette } from './theme';
++import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import { Button } from './ui';
+ 
+@@ -90,15 +90,15 @@ const styles = StyleSheet.create({
+   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
+-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
++  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   quit: { minWidth: 44 },
+   // Only shown, so a ring in the scene's colour and no border in the text colour.
+-  disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: 48, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+-  dot: { width: 24, height: 24, borderRadius: 12 },
++  disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: PILL, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
++  dot: { width: 24, height: 24, borderRadius: PILL },
+   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
+-  card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24 },
++  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
+   question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+-  examples: { backgroundColor: palette.flat, borderRadius: 24, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
++  examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+   example: { ...fonts.body, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   markButton: { flex: 1 },
+diff --git a/src/SetContents.tsx b/src/SetContents.tsx
+index da3ae75..de69541 100644
+--- a/src/SetContents.tsx
++++ b/src/SetContents.tsx
+@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import Icon from './Icon';
+ import { TagChips } from './PhraseSets';
+ import type { Phrase } from './storage';
+-import { fonts, palette, stickerAt, TAPPABLE } from './theme';
++import { fonts, palette, RADIUS, stickerAt, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ import { Button } from './ui';
+ 
+@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
+     gap: 14,
+     backgroundColor: palette.card,
+     ...TAPPABLE,
+-    borderRadius: 28,
++    borderRadius: RADIUS,
+     paddingVertical: 14,
+     paddingHorizontal: 18,
+     minHeight: 72,
+diff --git a/src/Settings.tsx b/src/Settings.tsx
+index 0c38763..f46f74c 100644
+--- a/src/Settings.tsx
++++ b/src/Settings.tsx
+@@ -5,7 +5,7 @@ import { versionLabel } from './appVersion';
+ import { noticeTimeLabel } from './noticePlan';
+ import Icon from './Icon';
+ import { DELAY_CHOICES, NOTICE_STEP_MINUTES } from './storage';
+-import { fonts, palette, TAPPABLE } from './theme';
++import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ 
+ type Props = {
+@@ -173,23 +173,23 @@ const styles = StyleSheet.create({
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   label: { ...type.heavy, fontSize: 16 },
+-  panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: 24, padding: 16 },
+-  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
++  panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: RADIUS, padding: 16 },
++  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   chosen: { backgroundColor: palette.accent },
+   other: { backgroundColor: palette.card },
+   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
+   version: { ...type.soft, textAlign: 'center' },
+   aboutText: { ...fonts.body, color: palette.text, fontSize: 16 },
+-  aboutRow: { ...TAPPABLE, height: 48, borderRadius: 24, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
++  aboutRow: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
+   otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+-  noticePanel: { backgroundColor: palette.card, borderRadius: 24, padding: 16, gap: 8 },
++  noticePanel: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 8 },
+   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+   noticeText: { ...fonts.body, color: palette.text, fontSize: 16, flex: 1 },
+   noticeTime: { ...fonts.heavy, color: palette.text, fontSize: 20, minWidth: 64, textAlign: 'center' },
+-  stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: 24, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
++  stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+   stepperText: { ...fonts.heavy, color: palette.text, fontSize: 20 },
+   // The same switch as the phrase sets have.
+   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+-  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
++  track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
++  knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
+ });
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index a9b8daa..fd61f29 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -1,7 +1,7 @@
+ // Helpers shared by the tests that check the look (spec 013). Used only from *.test.tsx files.
+ import { screen, within } from '@testing-library/react-native';
+ import { StyleSheet } from 'react-native';
+-import { fonts, palette, type Palette } from './theme';
++import { fonts, palette, PILL, type Palette } from './theme';
+ 
+ export type Style = Record<string, unknown>;
+ 
+@@ -98,7 +98,8 @@ export function expectOneFlatLook(): number {
+     const bordered = Number(s.borderWidth ?? 0) > 0 && s.borderColor === palette.text;
+     if (bordered && !isField && id !== 'month-key-swatch') expect([label, aroundRole(n)]).toEqual([label, true]);
+     // A card or panel that is not tapped itself is white, flat or on the ground, unless it holds what is tapped and has the border of it.
+-    if (!n.role && hasFace(s) && Number(s.borderRadius ?? 0) >= 14 && !shownFaces.includes(s.backgroundColor as string)) {
++    // A card or panel is a box (spec 127: RADIUS); what is fully round (PILL: a tag, a badge) is not one.
++    if (!n.role && hasFace(s) && Number(s.borderRadius ?? 0) >= 14 && s.borderRadius !== PILL && !shownFaces.includes(s.backgroundColor as string)) {
+       expect([label, isTappable(s) && aroundRole(n)]).toEqual([label, true]);
+     }
+   });
+diff --git a/src/radiusAndLines.test.ts b/src/radiusAndLines.test.ts
+new file mode 100644
+index 0000000..fe79f76
+--- /dev/null
++++ b/src/radiusAndLines.test.ts
+@@ -0,0 +1,31 @@
++// Corners and lines (decision 011, item 8; spec 127), read from the source: every corner of a style is RADIUS or PILL.
++import { readdirSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { PILL, RADIUS } from './theme';
++
++const SRC = __dirname;
++
++// The source files of the app (no tests, no test helpers).
++const sources = readdirSync(SRC)
++  .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\.testutil\./.test(f))
++  .map((f) => ({ file: f, text: readFileSync(join(SRC, f), 'utf8') }));
++
++// Every `border...Radius: value` written in a source file, with the value as written.
++const corners = sources.flatMap(({ file, text }) =>
++  [...text.matchAll(/\bborder\w*Radius:\s*([^,}\n]+)/g)].map((m) => ({ file, value: m[1].trim() })),
++);
++
++// The one exception: the key of the calendar is a 12-point sample of a cell, too small for RADIUS (it would turn round).
++const EXCEPTIONS = [{ file: 'App.tsx', value: '3' }];
++
++test('RADIUS is 16 and PILL is fully round (spec 127)', () => {
++  expect(RADIUS).toBe(16);
++  // Above half of the tallest thing with round ends (the 96-point disc of 場面で言う), so it is always cut to a half circle.
++  expect(PILL).toBeGreaterThanOrEqual(999);
++});
++
++test('every corner in the source is RADIUS or PILL, the key of the calendar aside (spec 127)', () => {
++  expect(corners.length).toBeGreaterThan(40);
++  const others = corners.filter((c) => c.value !== 'RADIUS' && c.value !== 'PILL');
++  expect(others).toEqual(EXCEPTIONS);
++});
+diff --git a/src/theme.ts b/src/theme.ts
+index bf70f1d..c6d9a03 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -33,6 +33,12 @@ export const palette: Palette = palettes.allSeason;
+ // It is here, not in ui.tsx, because lint refuses a shared object exported from a file of components.
+ export const TAPPABLE = { borderWidth: 2, borderColor: palette.text };
+ 
++// Corners (decision 011, item 8; spec 127): every box (card, panel, cell, field, dialog) has the one radius RADIUS,
++// and everything with round ends (button, pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully
++// round with PILL, which React Native cuts to half the shorter side.
++export const RADIUS = 16;
++export const PILL = 999;
++
+ const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5] as const;
+ 
+ // The n-th card of a list (from 0) takes the sticker colours in turn.
+diff --git a/src/ui.test.tsx b/src/ui.test.tsx
+index efa7850..105b59a 100644
+--- a/src/ui.test.tsx
++++ b/src/ui.test.tsx
+@@ -1,6 +1,6 @@
+ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import { styleOf } from './lookHelpers.testutil';
+-import { palette } from './theme';
++import { palette, PILL } from './theme';
+ import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+ 
+ // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
+@@ -36,6 +36,13 @@ function iconColour(testID: string): unknown {
+   return inside?.props.fill !== undefined && inside.props.fill !== 'none' ? inside.props.fill : inside?.props.stroke;
+ }
+ 
++test('every kind of button is fully round and keeps the 2-point border (spec 127)', async () => {
++  for (const kind of ['primary', 'secondary', 'outline'] as const) {
++    await render(<Button kind={kind} label={kind} onPress={jest.fn()} />);
++    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
++  }
++});
++
+ test('the outline height is exported', async () => {
+   expect(OUTLINE_BUTTON_HEIGHT).toBe(44);
+   await render(<Button kind="outline" label="聞く" onPress={jest.fn()} />);
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 3e22306..884c74d 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -1,6 +1,6 @@
+ import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+ import Icon, { type IconName } from './Icon';
+-import { fonts, palette, TAPPABLE } from './theme';
++import { fonts, palette, PILL, TAPPABLE } from './theme';
+ 
+ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+ 
+@@ -56,7 +56,7 @@ export function Button({
+ }
+ 
+ const styles = StyleSheet.create({
+-  button: { minHeight: 56, paddingHorizontal: 12, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
++  button: { minHeight: 56, paddingHorizontal: 12, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   primary: { ...TAPPABLE, backgroundColor: palette.accent },
+   secondary: { ...TAPPABLE, backgroundColor: palette.raised },
+   outline: { ...TAPPABLE, backgroundColor: palette.card, minHeight: OUTLINE_BUTTON_HEIGHT },
