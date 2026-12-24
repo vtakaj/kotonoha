@@ -1,0 +1,118 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 4c9f576..6beae0f 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9325,3 +9325,27 @@ describe('names and places to press (spec 134)', () => {
+     spy.mockRestore();
+   });
+ });
++
++describe('no lone last character (spec 135)', () => {
++  test('on home, the name of each tile stays on one line and gets smaller to fit, with the same words and look (spec 135)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('challenge-entry');
++    for (const [id, name] of [
++      ['scene-patterns', '型をえらぶ'],
++      ['say-entry', '場面で言う'],
++      ['continue-entry', '続きを言う'],
++      ['challenge-entry', '3秒で言える？'],
++    ]) {
++      // #550: the words stay as they are (a shorter name is the owner's decision); the text fits the tile instead.
++      const text = within(screen.getByTestId(id)).getByText(name);
++      expect(text.props.numberOfLines).toBe(1);
++      expect(text.props.adjustsFontSizeToFit).toBe(true);
++      expect(text.props.minimumFontScale).toBe(0.6);
++      expect(styleOf(text)).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' });
++    }
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 39c07c4..162c356 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1203,6 +1203,10 @@ function Stairs() {
+   );
+ }
+ 
++// Spec 135: how small the name of a tile may get to stay on one line (13 pt down to about 8 pt). At the standard text
++// size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
++const TILE_NAME_MIN_SCALE = 0.6;
++
+ // One entrance tile of home (spec 130): a coloured disc with an icon, and the name under it; the same place and the same
+ // screen as the entrance it replaces.
+ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; label: string; name: string; icon: IconName; colour: string; onPress: () => void }) {
+@@ -1211,7 +1215,11 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string;
+       <View testID={`${testID}-dot`} style={[dash.tileDot, { backgroundColor: colour }]}>
+         <Icon name={icon} size={20} color={palette.text} />
+       </View>
+-      <Text style={dash.tileName}>{name}</Text>
++      {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
++          not left alone on a second line; the words do not change. */}
++      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} style={dash.tileName}>
++        {name}
++      </Text>
+     </Pressable>
+   );
+ }
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 96fc319..2648335 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2695,3 +2695,37 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
+     ]);
+   });
+ });
++
++// ---- Spec 135: the Japanese sentence of a card does not leave its last character alone on a line ----
++
++describe('no lone last character on the card (spec 135)', () => {
++  // #551: on the card the sentence wraps as it needs (two or three lines for a long one), but the last line does not
++  // hold one character alone; there is no line limit and no smaller font, so the sentence is never cut ("…").
++  const expectWholeSentence = (native: string) => {
++    const el = screen.getByTestId('native-sentence');
++    expect(el.props.children).toBe(native);
++    expect(el.props.lineBreakStrategyIOS).toBe('push-out');
++    expect(el.props.textBreakStrategy).toBe('balanced');
++    expect(el.props.numberOfLines).toBeUndefined();
++    expect(el.props.ellipsizeMode).toBeUndefined();
++    expect(el.props.adjustsFontSizeToFit).toBeUndefined();
++    expectNativeLook();
++  };
++
++  test('a long sentence breaks without a lone last character, is never cut, and keeps its look before and after the answer (spec 135)', async () => {
++    const long = { ...phraseOf("We'll keep an eye on it."), native: '私たちで引き続き様子を見ます' };
++    await render(<Practice phrases={[long]} onMark={jest.fn()} onClose={jest.fn()} />);
++    expectWholeSentence(long.native);
++    await fireEvent.press(screen.getByText('答えを見る'));
++    expectWholeSentence(long.native);
++  });
++
++  test('every card of a pattern breaks the same way: its sentences and its cards of 替えて言う (spec 135)', async () => {
++    const knowSwaps = CHUNK_SWAPS['once-we-know'];
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
++    for (const native of [know1.native, know2.native, ...knowSwaps.map((s) => s.native), phrases[0].native]) {
++      expectWholeSentence(native);
++      await passTo(1);
++    }
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 31a2b1b..ea023ba 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -460,7 +460,10 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+           </View>
+         ) : null}
+         <View testID="answer-card" accessible={false} style={styles.answerCard}>
+-          <Text testID="native-sentence" style={styles.native}>
++          {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
++              alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
++              limit and no smaller font, so the sentence is never cut. */}
++          <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
+             {phrase.native}
+           </Text>
+           <View
