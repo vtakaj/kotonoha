@@ -2695,3 +2695,37 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
     ]);
   });
 });
+
+// ---- Spec 135: the Japanese sentence of a card does not leave its last character alone on a line ----
+
+describe('no lone last character on the card (spec 135)', () => {
+  // #551: on the card the sentence wraps as it needs (two or three lines for a long one), but the last line does not
+  // hold one character alone; there is no line limit and no smaller font, so the sentence is never cut ("…").
+  const expectWholeSentence = (native: string) => {
+    const el = screen.getByTestId('native-sentence');
+    expect(el.props.children).toBe(native);
+    expect(el.props.lineBreakStrategyIOS).toBe('push-out');
+    expect(el.props.textBreakStrategy).toBe('balanced');
+    expect(el.props.numberOfLines).toBeUndefined();
+    expect(el.props.ellipsizeMode).toBeUndefined();
+    expect(el.props.adjustsFontSizeToFit).toBeUndefined();
+    expectNativeLook();
+  };
+
+  test('a long sentence breaks without a lone last character, is never cut, and keeps its look before and after the answer (spec 135)', async () => {
+    const long = { ...phraseOf("We'll keep an eye on it."), native: '私たちで引き続き様子を見ます' };
+    await render(<Practice phrases={[long]} onMark={jest.fn()} onClose={jest.fn()} />);
+    expectWholeSentence(long.native);
+    await fireEvent.press(screen.getByText('答えを見る'));
+    expectWholeSentence(long.native);
+  });
+
+  test('every card of a pattern breaks the same way: its sentences and its cards of 替えて言う (spec 135)', async () => {
+    const knowSwaps = CHUNK_SWAPS['once-we-know'];
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
+    for (const native of [know1.native, know2.native, ...knowSwaps.map((s) => s.native), phrases[0].native]) {
+      expectWholeSentence(native);
+      await passTo(1);
+    }
+  });
+});

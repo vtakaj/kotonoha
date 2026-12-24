@@ -1,7 +1,7 @@
 ---
 id: 135
 title: No lone last character — the names of the home tiles stay on one line, and the Japanese sentence of a card does not leave one character alone on its last line
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/135-no-lone-last-char.md
 irreversible: []
 issues: [550, 551]

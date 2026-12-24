@@ -1,0 +1,145 @@
+{
+  "spec": "135",
+  "exit_code": 0,
+  "wall_ms": 244198,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "duration_api_ms": 114306,
+  "stop_reason": "end_turn",
+  "session_id": "c42b86bc-396b-4962-b9d7-1f13c117af4a",
+  "total_cost_usd": 0.9494245999999998,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 38703,
+    "cache_read_input_tokens": 856675,
+    "output_tokens": 5804,
+    "output_tokens_details": {
+      "thinking_tokens": 351
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 38703,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 8943,
+      "cacheReadInputTokens": 929575,
+      "cacheCreationInputTokens": 63036,
+      "webSearchRequests": 0,
+      "costUSD": 0.7962399999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 943,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 2159,
+      "cacheReadInputTokens": 208031,
+      "cacheCreationInputTokens": 44307,
+      "webSearchRequests": 0,
+      "costUSD": 0.1531846,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 156,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01REohWrVnvfQyHD6JPPH2cd",
+      "tool_input": {
+        "command": "cmp .bak/s135/App.tsx.orig src/App.tsx && cmp .bak/s135/Practice.tsx.orig src/Practice.tsx && command rm -r .bak && git status --short",
+        "description": "Verify backups match, then remove them"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2135,
+  "type": "result",
+  "duration_ms": 241243,
+  "uuid": "b2a0a58e-25cf-4212-8c5d-2d6f347536a6",
+  "ttft_stream_ms": 1564,
+  "time_to_request_ms": 63,
+  "time_to_request_phases_ms": {
+    "other": 13,
+    "system_prompt": 5,
+    "resume_other": 0,
+    "process_user_input": 1,
+    "input_command": 14,
+    "input_hooks": 0,
+    "transcript_persist": 9,
+    "tool_pool_refresh": 2,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 0,
+    "query_setup": 1,
+    "model_gates": 0,
+    "tool_schema_build": 7,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 4
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 13,
+  "time_to_request_cpu_ms": 79,
+  "time_to_request_major_faults": 208,
+  "first_content_frame_ms": 1564,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1203,6 +1203,10 @@ function Stairs() {
   );
 }
 
+// Spec 135: how small the name of a tile may get to stay on one line (13 pt down to about 8 pt). At the standard text
+// size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
+const TILE_NAME_MIN_SCALE = 0.6;
+
 // One entrance tile of home (spec 130): a coloured disc with an icon, and the name under it; the same place and the same
 // screen as the entrance it replaces.
 function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; label: string; name: string; icon: IconName; colour: string; onPress: () => void }) {
@@ -1211,7 +1215,11 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; 
       <View testID={`${testID}-dot`} style={[dash.tileDot, { backgroundColor: colour }]}>
         <Icon name={icon} size={20} color={palette.text} />
       </View>
-      <Text style={dash.tileName}>{name}</Text>
+      {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
+          not left alone on a second line; the words do not change. */}
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} style={dash.tileName}>
+        {name}
+      </Text>
     </Pressable>
   );
 }

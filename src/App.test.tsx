@@ -9325,3 +9325,27 @@ describe('names and places to press (spec 134)', () => {
     spy.mockRestore();
   });
 });
+
+describe('no lone last character (spec 135)', () => {
+  test('on home, the name of each tile stays on one line and gets smaller to fit, with the same words and look (spec 135)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('challenge-entry');
+    for (const [id, name] of [
+      ['scene-patterns', '型をえらぶ'],
+      ['say-entry', '場面で言う'],
+      ['continue-entry', '続きを言う'],
+      ['challenge-entry', '3秒で言える？'],
+    ]) {
+      // #550: the words stay as they are (a shorter name is the owner's decision); the text fits the tile instead.
+      const text = within(screen.getByTestId(id)).getByText(name);
+      expect(text.props.numberOfLines).toBe(1);
+      expect(text.props.adjustsFontSizeToFit).toBe(true);
+      expect(text.props.minimumFontScale).toBe(0.6);
+      expect(styleOf(text)).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' });
+    }
+    spy.mockRestore();
+  });
+});
