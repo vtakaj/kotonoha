@@ -1,0 +1,521 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index f02d64c..45bd13b 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -11,6 +11,7 @@ import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, pro
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+ import { SWAP_CARDS } from './swapCards';
++import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+ import { type } from './textStyles';
+@@ -7888,10 +7889,18 @@ describe('the daily notification (R-35, #294)', () => {
+ async function passSwaps() {
+   while (screen.queryByTestId('swap-label') !== null) {
+     await fireEvent.press(screen.getByText('言えた'));
++    await passTalks();
+     await reveal();
+   }
+ }
+ 
++// Spec 129: a ladder shows the steps of 続きを言う and 場面で言う after the swaps; they are not among its sentences either.
++async function passTalks() {
++  while (screen.queryByTestId('talk-label') !== null) {
++    await fireEvent.press(screen.getByText('言えた'));
++  }
++}
++
+ describe("練習する starts with today's pattern (spec 124)", () => {
+   const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+ 
+@@ -8090,6 +8099,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () =>
+     }
+     expect(await attemptCount(db)).toBe(2);
+     expect(todayN()).toBe(n);
++    await passTalks();
+     // Today's share follows, with no label and no chip; the ten sentences are the two of the pattern and eight more.
+     await reveal();
+     expect(screen.queryByTestId('swap-label')).toBeNull();
+@@ -8138,6 +8148,93 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () =>
+   });
+ });
+ 
++// ---- Spec 129: 続きを言う and 場面で言う in the ladder ----
++
++describe('続きを言う and 場面で言う after 替えて言う (spec 129)', () => {
++  const todayN = () => Number(/今日 (\d+) \//.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
++  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
++  const talkNow = () => {
++    const label = within(screen.getByTestId('talk-label'));
++    return [['続きを言う', '場面で言う'].find((t) => label.queryByText(t) !== null), String(screen.getByTestId('talk-prompt').props.children)];
++  };
++  const markOk = async () => {
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++
++  test("練習する shows the opening of 続きを言う and the question of 場面で言う of today's pattern after its swaps; they are not saved, do not move 今日 N / M, and are not among the ten (spec 129)", async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const chunk = patternOnCard();
++    const opening = continueStepOf(chunk.id)!;
++    const scene = sceneStepOf(chunk.id)!;
++    expect(opening).toBeDefined();
++    expect(scene).toBeDefined();
++    await passCard();
++    for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
++    expect(await attemptCount(db)).toBe(2);
++    const n = todayN();
++    expect(talkNow()).toEqual(['続きを言う', opening.opening]);
++    expect(screen.queryByText('答えを見る')).toBeNull();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    expect(talkNow()).toEqual(['場面で言う', scene.question]);
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    expect(await attemptCount(db)).toBe(2);
++    expect(todayN()).toBe(n);
++    // Today's share follows; the ten sentences are the two of the pattern and eight more.
++    await reveal();
++    expect(screen.queryByTestId('talk-label')).toBeNull();
++    expect(screen.queryByTestId('pattern-chip')).toBeNull();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    for (let i = 0; i < PRACTICE_SIZE - 3; i++) await markOk();
++    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
++    expect(screen.queryByText(scene.question)).toBeNull();
++    spy.mockRestore();
++  });
++
++  test('a tapped notification shows the opening and the question of its chunk after its swaps (spec 129)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(new Date(2026, 6, 1, 6));
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    const chunk = feelLike();
++    await act(async () => mockTap(chunk.id));
++    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
++    for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
++    expect(talkNow()).toEqual(['続きを言う', 'I feel like...']);
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(talkNow()).toEqual(['場面で言う', 'What do you want to do tonight?']);
++    spy.mockRestore();
++  });
++
++  test("the practice of today's pattern alone shows no step of 続きを言う or 場面で言う (spec 129)", async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByTestId('today-card'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await passCard();
++    await markOk();
++    await markOk();
++    expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
++    expect(screen.queryByTestId('talk-label')).toBeNull();
++    spy.mockRestore();
++  });
++});
++
+ // ---- R-31: the study time and the phrases practised, on home and on the calendar ----
+ 
+ describe('study time (R-31)', () => {
+diff --git a/src/App.tsx b/src/App.tsx
+index 5339164..34506b0 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1126,6 +1126,7 @@ export default function App() {
+           todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
+           onMore={ladder ? startMore : undefined}
+           swapCards={ladder ? SWAP_CARDS : undefined}
++          talkSteps={ladder}
+           answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index a99bc6c..91921cd 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2574,3 +2574,98 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
+     expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+   });
+ });
++
++// ---- Spec 129: 続きを言う and 場面で言う after 替えて言う ----
++
++describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pattern (spec 129)', () => {
++  const knowSwaps = CHUNK_SWAPS['once-we-know'];
++  const talkLabel = () => screen.queryByTestId('talk-label');
++  const prompt = () => String(screen.getByTestId('talk-prompt').props.children);
++  const knowExamples = [
++    "Once we know the date, I'll let you know.",
++    "Once we know the cause, I'll fix it.",
++  ];
++
++  test('the swaps of a pattern are followed by its opening of 続きを言う, then its question of 場面で言う, then the phrases (spec 129)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    for (let i = 0; i < 3; i++) {
++      expect(nativeNow()).toBe(knowSwaps[i].native);
++      expect(talkLabel()).toBeNull();
++      await passTo(1);
++    }
++    // 続きを言う: the English opening only, no timer and no 答えを見る; the marks can be pressed at once.
++    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
++    expect(screen.getByText('自分の言葉で続けよう')).toBeTruthy();
++    expect(prompt()).toBe('Once we know...');
++    expect(styleOf(screen.getByTestId('talk-prompt')).color).toBe(palette.pattern);
++    expect(screen.queryByTestId('native-sentence')).toBeNull();
++    expect(screen.queryByTestId('time-left')).toBeNull();
++    expect(screen.queryByText('答えを見る')).toBeNull();
++    expect(screen.queryByTestId('talk-examples')).toBeNull();
++    await fireEvent.press(screen.getByText('例を見る'));
++    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
++    await fireEvent.press(screen.getByText('言えた'));
++    // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
++    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
++    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
++    expect(prompt()).toBe('When will it be ready?');
++    expect(screen.queryByTestId('talk-examples')).toBeNull();
++    expect(screen.getByText('例を見る')).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    expect(nativeNow()).toBe('おはよう');
++    expect(talkLabel()).toBeNull();
++  });
++
++  test('a step of 続きを言う or 場面で言う is not recorded, not in the end list, and a missed one shows the examples and does not come back (spec 129)', async () => {
++    const onMark = jest.fn();
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={onMark} onClose={jest.fn()} />);
++    // Without swaps, the steps follow the sentences.
++    await passTo(2);
++    expect(prompt()).toBe('Once we know...');
++    await fireEvent.press(screen.getByText('言えなかった'));
++    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
++    expect(screen.queryByText('言えた')).toBeNull();
++    expect(screen.queryByText('例を見る')).toBeNull();
++    await fireEvent.press(screen.getByText('言い直した'));
++    expect(prompt()).toBe('When will it be ready?');
++    await fireEvent.press(screen.getByText('言えなかった'));
++    await fireEvent.press(screen.getByText('次へ'));
++    expect(nativeNow()).toBe('おはよう');
++    await passTo(1);
++    // Neither comes back, and only the sentences were saved.
++    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
++    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
++    expect(screen.queryByText('Once we know...')).toBeNull();
++    expect(screen.queryByText('When will it be ready?')).toBeNull();
++  });
++
++  test('a pattern with no data skips a step, the label is a pill with no line, and the card has none (spec 129)', async () => {
++    const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
++    const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
++    await render(<Practice patterns={[turned, own]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(1);
++    // A pattern that starts with ~ has no opening: straight to its question.
++    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
++    expect(prompt()).toBe("How's it going so far?");
++    const label = styleOf(screen.getByTestId('talk-label'));
++    expect(label.borderRadius).toBe(PILL);
++    expect(label.borderWidth).toBeUndefined();
++    expect(styleOf(screen.getByTestId('talk-card')).borderWidth).toBeUndefined();
++    await fireEvent.press(screen.getByText('例を見る'));
++    expect(styleOf(screen.getByTestId('talk-examples')).borderWidth).toBeUndefined();
++    await fireEvent.press(screen.getByText('言えた'));
++    // A pattern of one's own has neither.
++    expect(nativeNow()).toBe('ありがとう');
++    await passTo(1);
++    expect(talkLabel()).toBeNull();
++    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
++  });
++
++  test('without talkSteps the swaps are followed by the phrases, as before (spec 129)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(5);
++    expect(talkLabel()).toBeNull();
++    expect(nativeNow()).toBe('おはよう');
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 0fcc587..98bdcd4 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -4,10 +4,12 @@ import { splitWords } from './chunks';
+ import { answerDelayFor } from './answerDelay';
+ import { firstWordCount } from './firstWords';
+ import { patternWords } from './patternWords';
+-import type { PracticePattern } from './practiceSelection';
++import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
++import { SCENE_LOOKS } from './sceneQuestions';
+ import { speak, stopSpeaking } from './speech';
+ import type { SwapKind } from './phraseSets/chunkSwaps';
+ import { SWAP_LABELS, swapCardsOf } from './swapCards';
++import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+@@ -36,7 +38,23 @@ const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fres
+ type SaveState = 'none' | 'saving' | 'failed' | 'off';
+ // `first` is the first phrase of its pattern, which the pattern card comes before.
+ // `swap`: a card of 替えて言う (spec 128), shown like a phrase and not recorded.
+-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind };
++// `talk`: a step of 続きを言う or 場面で言う (spec 129), answered in one's own words; not recorded and not repeated.
++type Talk = { kind: 'continue'; item: ContinueItem } | { kind: 'scene'; item: SceneSayItem };
++type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; talk?: Talk };
++
++// Spec 129: the steps of 続きを言う and 場面で言う of a pattern, each with a phrase that only keeps its place in the queue.
++const talkEntries = (pattern: PracticePattern): Entry[] => {
++  const talks: Talk[] = [];
++  const opening = continueStepOf(pattern.chunkId);
++  if (opening) talks.push({ kind: 'continue', item: opening });
++  const scene = sceneStepOf(pattern.chunkId);
++  if (scene) talks.push({ kind: 'scene', item: scene });
++  return talks.map((talk) => {
++    const text = talk.kind === 'continue' ? talk.item.opening : talk.item.question;
++    const phrase: Phrase = { id: `${talk.kind}:${pattern.chunkId}`, native: text, target: '', nativeLang: 'ja', targetLang: 'en', createdAt: '' };
++    return { phrase, shown: 1, pattern, first: false, talk };
++  });
++};
+ 
+ type Props = {
+   phrases?: Phrase[];
+@@ -53,6 +71,9 @@ type Props = {
+   // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
+   // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase.
+   swapCards?: number;
++  // Spec 129: given, the swaps of each pattern (or its sentences, with none) are followed by one question of 続きを言う
++  // and one of 場面で言う for it. They are answered in one's own words, not recorded, and a missed one does not come back.
++  talkSteps?: boolean;
+   // The saved results before practice; the count of 言えた on a card comes from them.
+   attempts?: Attempt[];
+   // The time the native sentence stands alone before the answer flows in.
+@@ -67,7 +88,7 @@ type Props = {
+   onClose: () => void;
+ };
+ 
+-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
++export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+   // Taken once: a value that changes during a practice does not reach it.
+   const [settingMs] = useState(answerDelayMs);
+   const [firstOnly] = useState(firstWordsOnly);
+@@ -75,6 +96,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
+   // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
+   const [missed, setMissed] = useState(false);
++  // Spec 129: 例を見る was pressed on a step of 続きを言う or 場面で言う.
++  const [examples, setExamples] = useState(false);
+   const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
+   // The saved results as they were when practice began.
+   const [before] = useState(attempts);
+@@ -86,6 +109,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+       ...(swapCards > 0 && pattern.phrases.length > 0
+         ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind }))
+         : []),
++      ...(talkSteps && pattern.phrases.length > 0 ? talkEntries(pattern) : []),
+     ]),
+     ...given.map((phrase) => ({ phrase, shown: 1, first: false })),
+   ]);
+@@ -110,7 +134,9 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const finished = queue.length === 0;
+   const head = finished ? undefined : queue[0];
+   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
+-  const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
++  // Spec 129: a step of 続きを言う or 場面で言う has no answer to wait for, so no timer and no words.
++  const talking = head?.talk !== undefined;
++  const words = finished || carding || talking || !head ? [] : splitWords(head.phrase.target);
+   const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
+   const shownCount = firstOnly ? firstCount : words.length;
+   // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
+@@ -139,6 +165,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     setResult(null);
+     setRevealing(null);
+     setMissed(false);
++    setExamples(false);
+   };
+ 
+   const advance = (r: AttemptResult) => {
+@@ -177,22 +204,22 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   }, [carding, showKey, sayBar]);
+ 
+   useEffect(() => {
+-    if (finished || carding || answered) return;
++    if (finished || carding || talking || answered) return;
+     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
+     // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
+     const timeOf = (s: number) =>
+       paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
+     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
+     return () => timers.forEach((timer) => clearTimeout(timer));
+-  }, [showKey, finished, carding, answered, answeredAt, delayMs, paused, firstCount]);
++  }, [showKey, finished, carding, talking, answered, answeredAt, delayMs, paused, firstCount]);
+ 
+   useEffect(() => {
+-    if (finished || carding || !waiting) return;
++    if (finished || carding || talking || !waiting) return;
+     bar.setValue(1);
+     const animation = Animated.timing(bar, { toValue: 0, duration: delayMs, useNativeDriver: false });
+     animation.start();
+     return () => animation.stop();
+-  }, [showKey, finished, carding, waiting, bar, delayMs]);
++  }, [showKey, finished, carding, talking, waiting, bar, delayMs]);
+ 
+   if (finished) {
+     // A phrase is practised when one of its marks was saved; `phrases` is in the order they were first shown.
+@@ -261,7 +288,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     );
+   }
+ 
+-  const { phrase, pattern, swap } = queue[0];
++  const { phrase, pattern, swap, talk } = queue[0];
+   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
+   // undefined when the phrase no longer follows its pattern (the user corrected it).
+   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
+@@ -357,6 +384,59 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     );
+   }
+ 
++  if (talk) {
++    // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. 言えなかった
++    // shows the examples with 次へ and 言い直した, as a missed sentence keeps its answer (#389); both go on, and the step
++    // does not come back (the way a missed step comes back is a later spec).
++    const talkOn = () => {
++      if (handled.current === showKey) return;
++      handled.current = showKey;
++      advance('ok');
++    };
++    return (
++      <View style={styles.container}>
++        {top}
++        <View style={styles.middle}>
++          <View testID="talk-label" style={styles.swapLabel}>
++            <Text style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
++          </View>
++          <Text testID="talk-heading" style={styles.sayHeading}>
++            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
++          </Text>
++          <View testID="talk-card" style={styles.answerCard}>
++            <Text testID="talk-prompt" style={talk.kind === 'continue' ? styles.talkOpening : styles.talkQuestion}>
++              {talk.kind === 'continue' ? talk.item.opening : talk.item.question}
++            </Text>
++          </View>
++          {examples || missed ? (
++            <View testID="talk-examples" style={styles.talkExamples}>
++              {talk.item.examples.map((example) => (
++                <Text key={example} testID="talk-example" style={styles.talkExample}>
++                  {example}
++                </Text>
++              ))}
++            </View>
++          ) : (
++            <Button kind="outline" label="例を見る" onPress={() => setExamples(true)} />
++          )}
++        </View>
++        <View style={styles.bottom}>
++          {missed ? (
++            <View style={styles.row}>
++              <Button kind="secondary" label="次へ" onPress={talkOn} style={styles.mark} />
++              <Button kind="primary" label="言い直した" onPress={talkOn} style={styles.mark} />
++            </View>
++          ) : (
++            <View style={styles.row}>
++              <Button kind="secondary" label="言えなかった" onPress={() => setMissed(true)} style={styles.mark} />
++              <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
++            </View>
++          )}
++        </View>
++      </View>
++    );
++  }
++
+   const visibleWords = words.filter((_, i) => lookOf(i + 1) !== 'hidden');
+   // An empty label is no label on iOS: VoiceOver would read the hidden words, so the answer is not an accessibility element until a word shows (#507).
+   const answerHidden = visibleWords.length === 0;
+@@ -489,6 +569,11 @@ const styles = StyleSheet.create({
+   // Spec 128: only shown, so no line (spec 127).
+   swapLabel: { alignSelf: 'center', backgroundColor: palette.sticker1, borderRadius: PILL, paddingVertical: 4, paddingHorizontal: 12 },
+   swapLabelText: { ...fonts.heavy, color: palette.text, fontSize: 14 },
++  // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
++  talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
++  talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
++  talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
++  talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1, opacity: 1 },
+   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
+diff --git a/src/talkSteps.test.ts b/src/talkSteps.test.ts
+new file mode 100644
+index 0000000..84d561b
+--- /dev/null
++++ b/src/talkSteps.test.ts
+@@ -0,0 +1,31 @@
++import { CHUNK_SET } from './phraseSets/chunkSet';
++import type { Phrase } from './storage';
++import { selectContinue } from './practiceSelection';
++import { SCENE_QUESTIONS } from './sceneQuestions';
++import { continueStepOf, sceneStepOf } from './talkSteps';
++
++const chunk = (id: string) => CHUNK_SET.chunks.find((c) => c.id === id)!;
++const targets = (id: string) => chunk(id).phrases.map((p) => p.target);
++
++test('continueStepOf gives the opening of 続きを言う and sceneStepOf the first question of the chunk, each with its own sentences; none where the data has none (spec 129)', () => {
++  // The same opening as the screen of 続きを言う.
++  const phrase: Phrase = { id: 'p', native: 'n', target: 't', nativeLang: 'ja', targetLang: 'en', createdAt: '' };
++  const entry = { chunkId: 'once-we-know', phrase };
++  expect(continueStepOf('once-we-know')).toEqual(selectContinue([entry], () => 0)[0]);
++  expect(continueStepOf('once-we-know')).toEqual({ chunkId: 'once-we-know', opening: 'Once we know...', examples: targets('once-we-know') });
++  // A pattern that starts with ~ has no English to start from, and a pattern of one's own has no data.
++  expect(chunk('turned-out-to-be').pattern.trim().startsWith('~')).toBe(true);
++  expect(continueStepOf('turned-out-to-be')).toBeUndefined();
++  expect(continueStepOf('own-pattern')).toBeUndefined();
++  // The first question that lists the chunk, though another lists it too.
++  expect(SCENE_QUESTIONS.filter((q) => q.chunkIds.includes('waiting-for')).map((q) => q.question)).toEqual([
++    'Any updates on that issue?',
++    'When will it be ready?',
++  ]);
++  expect(sceneStepOf('waiting-for')).toEqual({ sceneId: 'progress', question: 'Any updates on that issue?', examples: targets('waiting-for') });
++  expect(sceneStepOf('turned-out-to-be')).toEqual({ sceneId: 'thoughts', question: "How's it going so far?", examples: targets('turned-out-to-be') });
++  // No question lists this chunk.
++  expect(SCENE_QUESTIONS.some((q) => q.chunkIds.includes('havent-yet'))).toBe(false);
++  expect(sceneStepOf('havent-yet')).toBeUndefined();
++  expect(sceneStepOf('own-pattern')).toBeUndefined();
++});
+diff --git a/src/talkSteps.ts b/src/talkSteps.ts
+new file mode 100644
+index 0000000..38f14c5
+--- /dev/null
++++ b/src/talkSteps.ts
+@@ -0,0 +1,24 @@
++import { CHUNK_SET } from './phraseSets/chunkSet';
++import type { ContinueItem, SceneSayItem } from './practiceSelection';
++import { SCENE_QUESTIONS } from './sceneQuestions';
++import { firstOf } from './todayPattern';
++
++// Spec 129 (decision 011, item 1): the last two steps of a ladder, after 替えて言う: one question of 続きを言う (spec 099)
++// and one of 場面で言う (spec 101) for the pattern climbed, from the same data as their own screens.
++
++// The opening of the chunk, as 続きを言う gives it; none for a pattern that starts with ~ (no English to start from) or
++// one not in the chunk set (a pattern of one's own).
++export function continueStepOf(chunkId: string): ContinueItem | undefined {
++  const chunk = CHUNK_SET.chunks.find((c) => c.id === chunkId);
++  if (!chunk || chunk.pattern.trim().startsWith('~')) return undefined;
++  return { chunkId, opening: firstOf(chunk.pattern), examples: chunk.phrases.map((p) => p.target) };
++}
++
++// The first question of SCENE_QUESTIONS the chunk answers, with the chunk's own sentences as the examples (as 場面で言う
++// gives them when this chunk is the only one on); none when no question lists the chunk.
++export function sceneStepOf(chunkId: string): SceneSayItem | undefined {
++  const chunk = CHUNK_SET.chunks.find((c) => c.id === chunkId);
++  const q = SCENE_QUESTIONS.find((s) => s.chunkIds.includes(chunkId));
++  if (!chunk || !q) return undefined;
++  return { sceneId: q.sceneId, question: q.question, examples: chunk.phrases.map((p) => p.target) };
++}
