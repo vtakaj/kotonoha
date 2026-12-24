@@ -1,0 +1,26 @@
+{
+  "spec": "123",
+  "branch": "koba/123-first-word-reveal",
+  "at": "2026-12-24T07:15:27.925Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator",
+    "the owner watches a phrase of more than three words flow in and checks that the first words stand alone for a moment before the rest",
+    "that the answer is left-aligned",
+    "that while the answer is not whole the bottom shows only 答えを見る (no 言えた or 言えなかった) and pressing it shows the whole answer and then 言えなかった and 言えた",
+    "that the card has no もう一度 and nothing happens on a tap on it; with VoiceOver on",
+    "「答えを見る、ボタン」 is read at the bottom and the native sentence can still be reached (the operator attaches screenshots and the accessibility tree in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
