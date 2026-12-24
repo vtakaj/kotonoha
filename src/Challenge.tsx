@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import Leaf from './Leaf';
 import { speak, stopSpeaking } from './speech';
 import type { Phrase } from './storage/types';
-import { fonts, palette } from './theme';
+import { fonts, palette, PILL, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
 import { type } from './textStyles';
 import { Button } from './ui';
@@ -128,15 +128,15 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
   quit: { minWidth: 44 },
   heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
-  card: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
   first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
   target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
   // Inside the card, a track of the card's own colour could not be seen.
-  track: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
+  track: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },
   cheer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   row: { flexDirection: 'row', gap: 12 },

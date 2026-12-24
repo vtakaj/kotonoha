@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Icon, { type IconName } from './Icon';
-import { fonts, palette, TAPPABLE } from './theme';
+import { fonts, palette, PILL, TAPPABLE } from './theme';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
 
@@ -56,7 +56,7 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 56, paddingHorizontal: 12, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  button: { minHeight: 56, paddingHorizontal: 12, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   primary: { ...TAPPABLE, backgroundColor: palette.accent },
   secondary: { ...TAPPABLE, backgroundColor: palette.raised },
   outline: { ...TAPPABLE, backgroundColor: palette.card, minHeight: OUTLINE_BUTTON_HEIGHT },

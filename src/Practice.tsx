@@ -7,7 +7,7 @@ import { patternWords } from './patternWords';
 import type { PracticePattern } from './practiceSelection';
 import { speak, stopSpeaking } from './speech';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
-import { fonts, palette } from './theme';
+import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
@@ -439,11 +439,11 @@ const styles = StyleSheet.create({
   middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
   endButtons: { gap: 12 },
-  pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
+  pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
-  answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+  answerCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
   // Inside the card, a track of the card's own colour could not be seen.
-  cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
+  cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
   target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
@@ -453,14 +453,14 @@ const styles = StyleSheet.create({
   // A shown word of the pattern of a phrase of pattern practice.
   shownPattern: { ...fonts.heavy, color: palette.pattern },
   sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
-  patternCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+  patternCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
   patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
-  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 14 },
+  chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
   chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
   chipPattern: { ...fonts.heavy, color: palette.pattern, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
-  track: { height: 24, borderRadius: 12, backgroundColor: palette.card, overflow: 'hidden' },
+  track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },
   endTitle: { ...type.heavy, fontSize: 26 },
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   endHeading: { ...type.heavy, fontSize: 20 },
   practisedTarget: { ...type.heavy, fontSize: 17 },
   practisedNative: { ...type.soft, fontSize: 14 },
-  mark2: { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 },
+  mark2: { borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
   markOk: { backgroundColor: palette.sticker2 },
   markNg: { backgroundColor: palette.flat },
   markOkText: { ...type.heavy, fontSize: 13 },

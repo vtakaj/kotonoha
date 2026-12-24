@@ -6,7 +6,7 @@ import type { SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
 import { SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
 import { SCENE_COLOURS, SCENES } from './scenes';
-import { fonts, palette } from './theme';
+import { fonts, palette, PILL, RADIUS } from './theme';
 
 const chunkOf = (id: string) => CHUNK_SET.chunks.find((c) => c.id === id)!;
 
@@ -208,7 +208,7 @@ test('the scene mark: an existing icon where one fits, else a dot, in a ring of 
     expect(styleOf(mark)).toMatchObject({
       width: 96,
       height: 96,
-      borderRadius: 48,
+      borderRadius: PILL,
       backgroundColor: palette.card,
       borderWidth: 6,
       borderColor: SCENE_COLOURS[scene.id],
@@ -239,7 +239,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
   await render(<SceneSay items={list} onClose={jest.fn()} />);
   expect(expectOneFlatLook()).toBeGreaterThan(0);
   const card = styleOf(screen.getByTestId('say-card'));
-  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: 36 });
+  expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
   for (const key of NO_BORDER) expect(card[key]).toBeUndefined();
   expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.heavy, fontSize: 30, color: palette.text });
   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);

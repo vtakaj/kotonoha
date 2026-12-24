@@ -33,6 +33,12 @@ export const palette: Palette = palettes.allSeason;
 // It is here, not in ui.tsx, because lint refuses a shared object exported from a file of components.
 export const TAPPABLE = { borderWidth: 2, borderColor: palette.text };
 
+// Corners (decision 011, item 8; spec 127): every box (card, panel, cell, field, dialog) has the one radius RADIUS,
+// and everything with round ends (button, pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully
+// round with PILL, which React Native cuts to half the shorter side.
+export const RADIUS = 16;
+export const PILL = 999;
+
 const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5] as const;
 
 // The n-th card of a list (from 0) takes the sticker colours in turn.

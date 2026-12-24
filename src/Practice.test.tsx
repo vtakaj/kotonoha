@@ -4,7 +4,7 @@ import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
 import { speak, stopSpeaking } from './speech';
-import { fonts, palette } from './theme';
+import { fonts, palette, PILL } from './theme';
 import { type } from './textStyles';
 import type { AttemptResult, Phrase } from './storage/types';
 import { OUTLINE_BUTTON_HEIGHT } from './ui';
@@ -2060,7 +2060,7 @@ describe('the end screen lists what was practised', () => {
     }
     expectText(NG, 'textSoft', 'body');
     expect(styleOf(screen.getByText(NG)).fontSize).toBe(13);
-    const shape = { borderRadius: 12, paddingVertical: 2, paddingHorizontal: 10 };
+    const shape = { borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 };
     expect(screen.getAllByTestId('end-mark-ok')).toHaveLength(2);
     const ok = styleOf(screen.getAllByTestId('end-mark-ok')[0]);
     const ng = styleOf(screen.getByTestId('end-mark-ng'));

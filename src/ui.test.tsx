@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { styleOf } from './lookHelpers.testutil';
-import { palette } from './theme';
+import { palette, PILL } from './theme';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
 // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
@@ -35,6 +35,13 @@ function iconColour(testID: string): unknown {
   const inside = nodes.slice(start + 1).find((n) => n.props.stroke !== undefined || n.props.fill !== undefined);
   return inside?.props.fill !== undefined && inside.props.fill !== 'none' ? inside.props.fill : inside?.props.stroke;
 }
+
+test('every kind of button is fully round and keeps the 2-point border (spec 127)', async () => {
+  for (const kind of ['primary', 'secondary', 'outline'] as const) {
+    await render(<Button kind={kind} label={kind} onPress={jest.fn()} />);
+    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
+  }
+});
 
 test('the outline height is exported', async () => {
   expect(OUTLINE_BUTTON_HEIGHT).toBe(44);

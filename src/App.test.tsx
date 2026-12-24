@@ -9,7 +9,7 @@ import licenses from './licenses.json';
 import { versionLabel } from './appVersion';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { fonts, palette, stickerAt } from './theme';
+import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
 import { type } from './textStyles';
 import * as speech from './speech';
@@ -1148,7 +1148,7 @@ test('a phrase is a card', async () => {
   const card = screen.getByTestId('phrase-card');
   const style = styleOf(card);
   expect(style.backgroundColor).toBe(palette.sticker1);
-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
+  expect(Number(style.borderRadius)).toBe(RADIUS);
   expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
   expect(style.height).toBeUndefined();
   const inside = within(card);
@@ -1197,7 +1197,7 @@ test('a pair is a card', async () => {
   for (const card of cards) {
     const style = styleOf(card);
     expect(style.backgroundColor).toBe(palette.card);
-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(24);
+    expect(Number(style.borderRadius)).toBe(RADIUS);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
     expect(style.height).toBeUndefined();
     expect(within(card).queryByTestId('leaf-pale')).toBeNull();
@@ -1358,7 +1358,7 @@ test('phrases are stickers', async () => {
     expect(style.backgroundColor).toBe(expected[i]);
     expect(style.borderWidth).toBe(2);
     expect(style.borderColor).toBe(palette.text);
-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
+    expect(Number(style.borderRadius)).toBe(RADIUS);
   });
 });
 
@@ -1391,7 +1391,7 @@ test('pairs are white cards, with no border', async () => {
     expect(style.backgroundColor).toBe(palette.card);
     expect(style.borderWidth).toBeUndefined();
     expect(style.borderColor).toBeUndefined();
-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(18);
+    expect(Number(style.borderRadius)).toBe(RADIUS);
   });
 });
 
@@ -2213,10 +2213,10 @@ test('the settings screen', async () => {
     const choice = screen.getByTestId(`delay-${ms}`);
     expect(choice.props.accessibilityRole).toBe('radio');
     expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 7000 });
-    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
+    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
   }
   const panel = screen.getByTestId('delay-3000').parent!;
-  expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
+  expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
   expect(within(panel).getAllByRole('radio')).toHaveLength(4);
   const hint = screen.getByText('日本語が出てから、英語が流れはじめるまで。');
   expect(styleOf(hint)).toMatchObject(type.soft);
@@ -2251,7 +2251,7 @@ describe('このアプリについて (#475, #478)', () => {
     const row = screen.getByTestId('about-button');
     expect(row.props.accessibilityRole).toBe('button');
     expect(within(row).getByText('このアプリについて')).toBeTruthy();
-    expect(styleOf(row)).toMatchObject({ height: 48, borderRadius: 24, backgroundColor: palette.card, borderWidth: 2 });
+    expect(styleOf(row)).toMatchObject({ height: 48, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 2 });
     const order = treeOrder();
     expect(order.indexOf('#about-button')).toBeLessThan(order.indexOf('#app-version'));
     expect(order.indexOf('#notice-note')).toBeLessThan(order.indexOf('#about-button'));
@@ -2638,7 +2638,7 @@ describe('the phrase sets screen', () => {
   const filterIds = () => screen.getAllByTestId(/^tag-filter-/).map((n) => n.props.testID as string);
   const expectChip = (chip: { props: { style?: unknown; accessibilityState?: unknown } }, on: boolean) => {
     const style = styleOf(chip);
-    expect(style).toMatchObject({ height: 40, borderRadius: 20 });
+    expect(style).toMatchObject({ height: 40, borderRadius: PILL });
     if (on) {
       expect(style).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
     } else {
@@ -2689,7 +2689,7 @@ describe('the phrase sets screen', () => {
     const { spy } = await openedSets();
     for (const [id, name, size, colour] of SETS) {
       const card = screen.getByTestId(`set-${id}`);
-      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
       expect(styleOf(card).borderStyle).not.toBe('dashed');
       expect(within(card).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
       expect(hasMask(card)).toBe(false);
@@ -2712,7 +2712,7 @@ describe('the phrase sets screen', () => {
       expect(styleOf(within(sw).getByTestId(`set-switch-track-${id}`))).toMatchObject({
         width: 48,
         height: 28,
-        borderRadius: 14,
+        borderRadius: PILL,
         borderWidth: 2,
         borderColor: palette.line,
         backgroundColor: palette.leafTurned,
@@ -2720,7 +2720,7 @@ describe('the phrase sets screen', () => {
       expect(styleOf(within(sw).getByTestId(`set-switch-knob-${id}`))).toMatchObject({
         width: 20,
         height: 20,
-        borderRadius: 10,
+        borderRadius: PILL,
         backgroundColor: palette.card,
         borderWidth: 1.5,
         borderColor: palette.line,
@@ -2786,7 +2786,7 @@ describe('the phrase sets screen', () => {
         const chips = findTagChips(id);
         expect(chips.map((c) => c.text)).toEqual(tags);
         for (const c of chips) {
-          expect(c.chip).toMatchObject({ borderRadius: 10, overflow: 'hidden' });
+          expect(c.chip).toMatchObject({ borderRadius: PILL, overflow: 'hidden' });
           expect(c.layer).toMatchObject({ backgroundColor: palette.card, opacity: 0.7 });
           expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
         }
@@ -2892,7 +2892,7 @@ describe('the phrase sets screen', () => {
     expect(styleOf(screen.getByTestId('set-switch-track-chunks-1'))).toMatchObject({ backgroundColor: palette.leafOff, width: 48, height: 28 });
     expect(styleOf(screen.getByTestId('set-switch-knob-chunks-1')).alignSelf).toBe('flex-start');
     const card = screen.getByTestId('set-chunks-1');
-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: 28 });
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: RADIUS });
     expect(styleOf(within(card).getByText('型で言う')).color).toBe(palette.textSoft);
     expect(styleOf(within(card).getByText('32の型・64フレーズ')).color).toBe(palette.textSoft);
     expect(hasMask(card)).toBe(true);
@@ -3090,7 +3090,7 @@ describe('the phrase sets screen', () => {
     await screen.findByTestId('dashboard');
     await openSets();
     const card = screen.getByTestId('set-mine');
-    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
+    expect(styleOf(card)).toMatchObject({ backgroundColor: palette.sticker1, borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
     expect(within(card).getByText('自分のフレーズ')).toBeTruthy();
     expect(within(card).getByText('2フレーズ')).toBeTruthy();
     const sw = within(card).getByTestId('set-switch-mine');
@@ -3423,14 +3423,14 @@ describe('the phrase sets screen', () => {
       backgroundColor: palette.card,
       borderWidth: 2,
       borderColor: palette.line,
-      borderRadius: 24,
+      borderRadius: PILL,
     });
   };
   const expectChoice = (tag: string, on: boolean) => {
     const chip = choice(tag);
     expect(chip.props.accessibilityRole).toBe('checkbox');
     expect(chip.props.accessibilityState).toMatchObject({ checked: on });
-    expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: 20, paddingHorizontal: 16 });
+    expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: PILL, paddingHorizontal: 16 });
     if (on) {
       expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
       expect(chipText(chip, tag)).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
@@ -3472,8 +3472,8 @@ describe('the phrase sets screen', () => {
     const s = styleOf(sheet());
     expect(s).toMatchObject({
       backgroundColor: palette.ground,
-      borderTopLeftRadius: 32,
-      borderTopRightRadius: 32,
+      borderTopLeftRadius: RADIUS,
+      borderTopRightRadius: RADIUS,
       gap: 14,
       padding: 24,
       paddingBottom: 40,
@@ -3501,7 +3501,7 @@ describe('the phrase sets screen', () => {
     expectField('new-tag-input');
     const add = screen.getByTestId('new-tag-add');
     expect(add.props.accessibilityRole).toBe('button');
-    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
+    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: PILL, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
     expect(styleOf(within(add).getByText('新しいタグ'))).toMatchObject({ color: palette.textSoft });
     expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true }).props.width).toBe(16);
     expect(propsUnder('new-tag-add').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
@@ -3617,7 +3617,7 @@ describe('the phrase sets screen', () => {
     const colours = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2];
     ids.forEach((id, i) => {
       const card = screen.getByTestId(`set-${id}`);
-      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.text, borderWidth: 2, borderRadius: 28 });
+      expect(styleOf(card)).toMatchObject({ backgroundColor: colours[i], borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
       expect(styleOf(card).backgroundColor).toBe(stickerAt(1 + (i % 4)));
       expect(styleOf(card).backgroundColor).not.toBe(palette.sticker1);
       expect(within(card).getByText(names[i])).toBeTruthy();
@@ -3669,7 +3669,7 @@ describe('the phrase sets screen', () => {
       borderStyle: 'dashed',
       borderWidth: 2,
       borderColor: palette.textSoft,
-      borderRadius: 28,
+      borderRadius: RADIUS,
     });
     expect(styleOf(within(screen.getByTestId(`set-${id}`)).getByText('旅行で使う')).color).toBe(palette.textSoft);
     expect(hasMask(screen.getByTestId(`set-${id}`))).toBe(true);
@@ -3844,7 +3844,7 @@ describe('the phrase sets screen', () => {
     expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
     await fireEvent.press(screen.getByTestId('set-delete'));
     const d = styleOf(dialog());
-    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: 32, gap: 14, padding: 24 });
+    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: RADIUS, gap: 14, padding: 24 });
     expect(d.borderWidth).toBeUndefined();
     expect(d.borderColor).toBeUndefined();
     expect(d.width).toBe('100%');
@@ -4156,7 +4156,7 @@ test('the look of the dashboard', async () => {
   await screen.findByTestId('dashboard');
 
   // The panels only show numbers: flat (spec 089), with no edge. Home has no panel of leaves (R-30).
-  const panel = { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 };
+  const panel = { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 };
   expect(screen.queryByTestId('dash-leaves')).toBeNull();
   expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
   expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 8 });
@@ -4193,7 +4193,7 @@ test('the look of the dashboard', async () => {
   for (const c of future) expect(styleOf(c)).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
   expect(styleOf(july.find((c) => c.props.accessibilityLabel === '7月1日 1回')!)).toMatchObject({
     height: 44,
-    borderRadius: 8,
+    borderRadius: RADIUS,
     borderWidth: 3,
     borderColor: palette.accent,
     backgroundColor: palette.leafPale,
@@ -4210,7 +4210,7 @@ test('the look of the dashboard', async () => {
   const cells = dayCells();
   expect(cells).toHaveLength(30);
   const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
-  const base = { height: 44, borderRadius: 8 };
+  const base = { height: 44, borderRadius: RADIUS };
   // 0 tries.
   expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
   // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
@@ -4735,7 +4735,7 @@ test('the look of the row', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('last-said');
-  expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
+  expect(styleOf(lastSaidRow())).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
   expect(styleOf(lastSaidRow()).borderWidth).toBeUndefined();
   expect(styleOf(screen.getByTestId('last-said-label'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 13, lineHeight: 17 });
   const target = screen.getByTestId('last-said-target');
@@ -4896,6 +4896,22 @@ test('the look of the entry', async () => {
   expect(within(challengeEntry()).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
   expect(within(challengeEntry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
   expectEveryTextThemed();
+  spy.mockRestore();
+});
+
+test('the entry is a box of RADIUS with the border; its bar is round with no line, its ▶ round with the border (spec 127)', async () => {
+  stubAppState();
+  const { spy } = await bothSetsDatabase();
+  setNow(WEDNESDAY);
+  await render(<App />);
+  await screen.findByTestId('challenge-entry');
+  expect(styleOf(challengeEntry())).toMatchObject({ borderRadius: RADIUS, borderWidth: 2, borderColor: palette.text });
+  // The bar is only a picture inside what is pressed: no line of its own (decision 011, item 8).
+  const bar = styleOf(screen.getByTestId('challenge-entry-bar'));
+  expect(bar.borderRadius).toBe(PILL);
+  expect(bar.borderWidth).toBeUndefined();
+  expect(bar.borderColor).toBeUndefined();
+  expect(styleOf(screen.getByTestId('challenge-entry-mark'))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
   spy.mockRestore();
 });
 
@@ -5322,10 +5338,10 @@ describe('first-words mode in the settings', () => {
     expect(within(screen.getByTestId('judge-first')).getByText('ひと言目だけ')).toBeTruthy();
     for (const id of ['judge-whole', 'judge-first']) {
       expect(screen.getByTestId(id).props.accessibilityRole).toBe('radio');
-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: 24, flex: 1 });
+      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
     }
     const panel = screen.getByTestId('judge-whole').parent!;
-    expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: 24, padding: 16, flexDirection: 'row' });
+    expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
     expect(within(panel).getAllByRole('radio')).toHaveLength(2);
     expect(styleOf(screen.getByText(FIRST_NOTE))).toMatchObject(type.soft);
     const order = treeOrder();
@@ -5448,7 +5464,7 @@ describe('the footer and the calendar', () => {
       const on = t.id === shown;
       expect(tab.props.accessibilityState).toMatchObject({ selected: on });
       const pill = styleOf(screen.getByTestId(`${t.id}-pill`));
-      expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: 15 });
+      expect(pill).toMatchObject({ width: 56, height: 30, borderRadius: PILL });
       if (on) expect(pill).toMatchObject({ backgroundColor: palette.sticker1, borderWidth: 2, borderColor: palette.text });
       else {
         expect([undefined, 'transparent']).toContain(pill.backgroundColor);
@@ -6016,7 +6032,7 @@ describe('the month view of the calendar', () => {
 
   test('the month: its title, the weekdays, the days filled by tries, today framed, the key and the total', async () => {
     const spy = await openMonth();
-    const panel = { backgroundColor: palette.flat, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16 };
+    const panel = { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 };
     expect(styleOf(screen.getByTestId('dash-month'))).toMatchObject(panel);
     expect(styleOf(screen.getByTestId('dash-month')).borderWidth).toBeUndefined();
     expect(screen.queryByTestId('dash-weeks')).toBeNull();
@@ -6055,7 +6071,7 @@ describe('the month view of the calendar', () => {
     expect(styleOf(blanks[0].parent!.parent!)).toMatchObject({ gap: 5 });
     expect(blanks[0].parent!.parent!.children).toHaveLength(5);
 
-    const base = { flex: 1, height: 44, borderRadius: 8, borderWidth: 1.5 };
+    const base = { flex: 1, height: 44, borderRadius: RADIUS, borderWidth: 1.5 };
     expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.card, borderColor: palette.leafOff });
     expect(styleOf(dayByLabel('7月3日 1回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
     expect(styleOf(dayByLabel('7月12日 2回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
@@ -6174,7 +6190,7 @@ describe('the month view of the calendar', () => {
     const badges = screen.getAllByTestId('day-chosen');
     expect(badges).toHaveLength(1);
     expect(within(today).getByTestId('day-chosen')).toBe(badges[0]);
-    expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.line });
+    expect(styleOf(badges[0])).toMatchObject({ width: 26, height: 26, borderRadius: PILL, backgroundColor: palette.line });
     expect(styleOf(within(badges[0]).getByText('15'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.card });
     // Today keeps its frame while chosen.
     expect(styleOf(today)).toMatchObject({ borderWidth: 3, borderColor: palette.accent });
@@ -6187,7 +6203,7 @@ describe('the month view of the calendar', () => {
     expect(at[2]).toBeGreaterThan(at[1]);
     expect(styleOf(screen.getByTestId('day-list'))).toMatchObject({
       backgroundColor: palette.flat,
-      borderRadius: 18,
+      borderRadius: RADIUS,
       paddingVertical: 10,
       paddingHorizontal: 16,
       gap: 8,
@@ -6411,7 +6427,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
   ];
   const expectFlat = (id: string, background: string) => {
     const style = styleOf(screen.getByTestId(id));
-    expect(style).toMatchObject({ backgroundColor: background, borderRadius: 18 });
+    expect(style).toMatchObject({ backgroundColor: background, borderRadius: RADIUS });
     for (const key of EDGES) expect(style[key]).toBeUndefined();
   };
   const expectTapped = (id: string, radius: number, background?: string) => {
@@ -6459,13 +6475,13 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
 
   test('on home, the entries are cards that can be tapped: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark', async () => {
     const { spy } = await openHomeWithEverything();
-    expectTapped('today-card', 24, palette.sticker1);
-    expectTapped('challenge-entry', 24, palette.sticker4);
+    expectTapped('today-card', RADIUS, palette.sticker1);
+    expectTapped('challenge-entry', RADIUS, palette.sticker4);
     const play = screen.getByTestId('today-play');
     expect(styleOf(play)).toMatchObject({
       width: 60,
       height: 60,
-      borderRadius: 30,
+      borderRadius: PILL,
       backgroundColor: palette.accent,
       borderWidth: 2,
       borderColor: palette.text,
@@ -6479,7 +6495,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(last as never)).toMatchObject({
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: PILL,
       borderWidth: 2,
       borderColor: palette.text,
       backgroundColor: palette.card,
@@ -6495,7 +6511,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const { spy } = await openHomeWithEverything();
     const chips = ['scene-patterns', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
     for (const id of chips) {
-      expectTapped(id, 18);
+      expectTapped(id, PILL);
       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
       expect(screen.getByTestId(id).props.hitSlop).toMatchObject({ top: 3, bottom: 3 });
     }
@@ -6535,7 +6551,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     }
     for (const id of ['dash-gain-row', 'dash-patterns', 'dash-patterns-bar']) expect(screen.queryByTestId(id)).toBeNull();
     const today = screen.getAllByTestId('dash-day').find((d) => d.props.accessibilityLabel === '7月1日 1回')!;
-    expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: 8, borderWidth: 3, borderColor: palette.accent });
+    expect(styleOf(today)).toMatchObject({ height: 44, borderRadius: RADIUS, borderWidth: 3, borderColor: palette.accent });
     spy.mockRestore();
   });
 
@@ -7311,7 +7327,7 @@ describe('続きを言う', () => {
     await render(<App />);
     await screen.findByTestId('continue-entry');
     expect(styleOf(entry())).toEqual({ ...styleOf(screen.getByTestId('challenge-entry')), backgroundColor: palette.sticker5 });
-    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: 24 });
+    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
     expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
     expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.heavy, fontSize: 17, lineHeight: 22, color: palette.text });
 
@@ -7488,7 +7504,7 @@ describe('場面で言う', () => {
       backgroundColor: palette.card,
       borderWidth: 2,
       borderColor: palette.text,
-      borderRadius: 18,
+      borderRadius: PILL,
       minHeight: 24,
       paddingVertical: 1,
       paddingHorizontal: 8,
@@ -8051,7 +8067,7 @@ describe('study time (R-31)', () => {
   }
   const expectFlatPanel = (id: string) => {
     const style = styleOf(screen.getByTestId(id));
-    expect(style).toMatchObject({ backgroundColor: palette.flat, borderRadius: 18 });
+    expect(style).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
     expect(style.borderWidth ?? 0).toBe(0);
   };
 
