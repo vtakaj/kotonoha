@@ -9,6 +9,8 @@ import licenses from './licenses.json';
 import { versionLabel } from './appVersion';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
+import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+import { SWAP_CARDS } from './swapCards';
 import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
 import { type } from './textStyles';
@@ -7882,6 +7884,14 @@ describe('the daily notification (R-35, #294)', () => {
 
 // ---- Spec 124: 練習する climbs today's pattern first ----
 
+// Spec 128: a ladder shows the cards of 替えて言う after the sentences of its pattern; they are not among its sentences.
+async function passSwaps() {
+  while (screen.queryByTestId('swap-label') !== null) {
+    await fireEvent.press(screen.getByText('言えた'));
+    await reveal();
+  }
+}
+
 describe("練習する starts with today's pattern (spec 124)", () => {
   const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
 
@@ -7903,6 +7913,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     const chips: boolean[] = [];
     for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
+      await passSwaps();
       shown.push(nativeNow());
       chips.push(screen.queryByTestId('pattern-chip') !== null);
       await fireEvent.press(screen.getByText('言えた'));
@@ -8002,6 +8013,7 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
     await passCard();
     for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
+      await passSwaps();
       await fireEvent.press(screen.getByText('言えた'));
     }
     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
@@ -8036,6 +8048,92 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
     expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
     expect(screen.queryByText('もう少し練習する')).toBeNull();
     expectButton('ホームに戻る', 'primary');
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 128: 替えて言う in the ladder ----
+
+describe('替えて言う after the sentences of the pattern (spec 128)', () => {
+  const todayN = () => Number(/今日 (\d+) \//.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
+  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+  const markOk = async () => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+
+  test('練習する shows the SWAP_CARDS swaps of today\'s pattern after its two sentences; they are not saved, do not move 今日 N / M, and are not among the ten (spec 128)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const chunk = patternOnCard();
+    const swaps = CHUNK_SWAPS[chunk.id].slice(0, SWAP_CARDS);
+    expect(swaps).toHaveLength(SWAP_CARDS);
+    await passCard();
+    await markOk();
+    await markOk();
+    expect(await attemptCount(db)).toBe(2);
+    const n = todayN();
+    for (const swap of swaps) {
+      await reveal();
+      expect(nativeNow()).toBe(swap.native);
+      expect(screen.getByTestId('swap-label')).toBeTruthy();
+      expect(screen.getByTestId('pattern-chip')).toBeTruthy();
+      await fireEvent.press(screen.getByText('言えた'));
+      for (let i = 0; i < 3; i++) await act(async () => {});
+    }
+    expect(await attemptCount(db)).toBe(2);
+    expect(todayN()).toBe(n);
+    // Today's share follows, with no label and no chip; the ten sentences are the two of the pattern and eight more.
+    await reveal();
+    expect(screen.queryByTestId('swap-label')).toBeNull();
+    expect(screen.queryByTestId('pattern-chip')).toBeNull();
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+    for (let i = 0; i < PRACTICE_SIZE - 3; i++) await markOk();
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
+    expect(screen.queryByText(swaps[0].target)).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('a tapped notification shows the swaps of its chunk after its two sentences, with no pattern card (spec 128)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(new Date(2026, 6, 1, 6));
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    const chunk = feelLike();
+    await act(async () => mockTap(chunk.id));
+    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    await markOk();
+    await markOk();
+    await reveal();
+    expect(nativeNow()).toBe(CHUNK_SWAPS[chunk.id][0].native);
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the practice of today\'s pattern alone shows no swaps (spec 128)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByTestId('today-card'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+    await markOk();
+    await markOk();
+    expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
+    expect(screen.queryByTestId('swap-label')).toBeNull();
     spy.mockRestore();
   });
 });
