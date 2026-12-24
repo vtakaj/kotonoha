@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
+import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
 import { speak, stopSpeaking } from './speech';
 import { fonts, palette, PILL } from './theme';
 import { type } from './textStyles';
@@ -2492,4 +2493,84 @@ test('without onMore the end screen has ホームに戻る only (spec 125)', asy
   await act(async () => {});
   expect(screen.getByRole('button', { name: 'ホームに戻る' })).toBeTruthy();
   expect(screen.queryByText('もう少し練習する')).toBeNull();
+});
+
+// ---- Spec 128: the cards of 替えて言う after the sentences of a pattern ----
+
+describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)', () => {
+  const knowSwaps = CHUNK_SWAPS['once-we-know'];
+  const swapLabel = () => screen.queryByTestId('swap-label');
+
+  test('the sentences of a pattern are followed by its three swaps, each labelled with what it changes, then the phrases (spec 128)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(nativeNow()).toBe(know1.native);
+    expect(swapLabel()).toBeNull();
+    await passTo(1);
+    expect(nativeNow()).toBe(know2.native);
+    expect(swapLabel()).toBeNull();
+    const labels = ['替えて言う・主語', '替えて言う・時制', '替えて言う・〜の部分'];
+    await passTo(1);
+    for (let i = 0; i < 3; i++) {
+      expect(nativeNow()).toBe(knowSwaps[i].native);
+      expect(within(screen.getByTestId('swap-label')).getByText(labels[i])).toBeTruthy();
+      // The chip of the pattern stays, and the label is only shown: a pill with no line (spec 127).
+      expectChip(KNOW_PATTERN);
+      const style = styleOf(screen.getByTestId('swap-label'));
+      expect(style.borderRadius).toBe(PILL);
+      expect(style.borderWidth).toBeUndefined();
+      await fireEvent.press(screen.getByText('答えを見る'));
+      expect(screen.getAllByTestId('answer-word-shown').map((w) => w.props.children).join(' ')).toBe(knowSwaps[i].target);
+      await fireEvent.press(screen.getByText('言えた'));
+      await act(async () => {});
+    }
+    expect(nativeNow()).toBe('おはよう');
+    expect(swapLabel()).toBeNull();
+  });
+
+  test('a card of 替えて言う is not recorded, not in the end list, and a missed one comes back once more at the end (spec 128)', async () => {
+    const onMark = jest.fn();
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
+    await passTo(2);
+    // The first swap: 言えなかった keeps the answer with 次へ and 言い直した, as a sentence does, and saves nothing.
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await act(async () => {});
+    expect(screen.getByText('言い直した')).toBeTruthy();
+    expect(screen.queryByText('言えた')).toBeNull();
+    await fireEvent.press(screen.getByText('言い直した'));
+    expect(nativeNow()).toBe(knowSwaps[1].native);
+    await passTo(2);
+    expect(nativeNow()).toBe('おはよう');
+    await passTo(1);
+    // The missed swap comes back at the end, with its label.
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    await passTo(1);
+    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    expect(screen.queryByText(knowSwaps[0].target)).toBeNull();
+  });
+
+  test('swapCards 2 shows the subject and the tense only, and a pattern with no swaps skips the step (spec 128)', async () => {
+    const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
+    await render(<Practice patterns={[twoPatterns[0], own]} noCard swapCards={2} onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    await passTo(1);
+    expect(nativeNow()).toBe(knowSwaps[1].native);
+    await passTo(1);
+    // The pattern with no swaps goes straight to its sentence, and nothing follows it.
+    expect(nativeNow()).toBe('ありがとう');
+    expect(swapLabel()).toBeNull();
+    await passTo(1);
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+  });
+
+  test('without swapCards the sentences of a pattern are all, as before (spec 128)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    await passTo(2);
+    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+  });
 });

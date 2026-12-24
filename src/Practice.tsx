@@ -6,6 +6,8 @@ import { firstWordCount } from './firstWords';
 import { patternWords } from './patternWords';
 import type { PracticePattern } from './practiceSelection';
 import { speak, stopSpeaking } from './speech';
+import type { SwapKind } from './phraseSets/chunkSwaps';
+import { SWAP_LABELS, swapCardsOf } from './swapCards';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
@@ -30,9 +32,11 @@ const WHOLE_ANSWER_MS = 1500;
 // answer.
 const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
 
-type SaveState = 'none' | 'saving' | 'failed';
+// 'off': a card of 替えて言う was marked; it is not recorded (spec 128).
+type SaveState = 'none' | 'saving' | 'failed' | 'off';
 // `first` is the first phrase of its pattern, which the pattern card comes before.
-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean };
+// `swap`: a card of 替えて言う (spec 128), shown like a phrase and not recorded.
+type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind };
 
 type Props = {
   phrases?: Phrase[];
@@ -46,6 +50,9 @@ type Props = {
   todayCount?: { done: number; total: number };
   // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
   onMore?: () => void;
+  // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
+  // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase.
+  swapCards?: number;
   // The saved results before practice; the count of 言えた on a card comes from them.
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
@@ -60,7 +67,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -74,7 +81,12 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   // Results of this practice whose save succeeded.
   const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult }[]>([]);
   const [queue, setQueue] = useState<Entry[]>(() => [
-    ...(patterns ?? []).flatMap((pattern) => pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard }))),
+    ...(patterns ?? []).flatMap((pattern) => [
+      ...pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard })),
+      ...(swapCards > 0 && pattern.phrases.length > 0
+        ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind }))
+        : []),
+    ]),
     ...given.map((phrase) => ({ phrase, shown: 1, first: false })),
   ]);
   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
@@ -249,7 +261,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     );
   }
 
-  const { phrase, pattern } = queue[0];
+  const { phrase, pattern, swap } = queue[0];
   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
@@ -291,6 +303,17 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const mark = (r: AttemptResult) => {
     if (busy.current) return;
     markedMs.current = Math.max(0, Date.now() - shownAt.current);
+    if (swap) {
+      // Spec 128: a card of 替えて言う is not recorded; it goes on as a saved mark does.
+      busy.current = true;
+      stopSpeaking();
+      setResult(r);
+      setSave('off');
+      if (r === 'ng') setMissed(true);
+      else if (firstOnly) setRevealing(r);
+      else advance(r);
+      return;
+    }
     startSave(r);
   };
   const retry = () => {
@@ -356,6 +379,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           <View testID="pattern-chip" style={styles.chip}>
             <Text style={styles.chipLabel}>型</Text>
             <Text style={styles.chipPattern}>{pattern.pattern}</Text>
+          </View>
+        ) : null}
+        {swap ? (
+          <View testID="swap-label" style={styles.swapLabel}>
+            <Text style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
           </View>
         ) : null}
         <View testID="answer-card" accessible={false} style={styles.answerCard}>
@@ -458,6 +486,9 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
   chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
   chipPattern: { ...fonts.heavy, color: palette.pattern, fontSize: 18 },
+  // Spec 128: only shown, so no line (spec 127).
+  swapLabel: { alignSelf: 'center', backgroundColor: palette.sticker1, borderRadius: PILL, paddingVertical: 4, paddingHorizontal: 12 },
+  swapLabelText: { ...fonts.heavy, color: palette.text, fontSize: 14 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },

@@ -1,0 +1,25 @@
+{
+  "spec": "128",
+  "branch": "koba/128-swap-step",
+  "at": "2026-12-24T08:34:49.989Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する and checks that after the two sentences of today's pattern come three cards with the 型 chip and the small label 「替えて言う・主語」「替えて言う・時制」「替えて言う・〜の部分」",
+    "each shown like a sentence (Japanese, 答えを見る, 言えた / 言えなかった)",
+    "that 「今日 N / M」 does not move on them",
+    "and that today's share follows; a tapped daily notification shows the same three after its two sentences; the ▶ of 今日のひとこと目 shows none; the owner also says whether three cards are too long (the operator attaches screenshots of a swap card before and after 答えを見る in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

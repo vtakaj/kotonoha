@@ -23,6 +23,7 @@ import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, ty
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { stopSpeaking } from './speech';
+import { SWAP_CARDS } from './swapCards';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
@@ -1124,6 +1125,7 @@ export default function App() {
           key={practiceKey}
           todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
           onMore={ladder ? startMore : undefined}
+          swapCards={ladder ? SWAP_CARDS : undefined}
           answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
