@@ -53,14 +53,18 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 // midnight) only, so practising today does not change it; it changes on the next day, or when the phrases on change.
 // Due is what selectPractice puts before the turned phrases not due: missed, turning, and turned and due (isDue).
 // A phrase is done when it has a try today, 言えた or not; `left` are the phrases of the amount not done yet.
-export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date): TodayAmount {
+// `lead` (spec 125, decision 011, item 3): the ids of the sentences of today's pattern. They come first and are counted
+// inside the TODAY_DUE_MAX + TODAY_NEW_MAX of the amount, so the amount never grows past it.
+export function todayAmount(phrases: Phrase[], attempts: Attempt[], now: Date, lead: string[] = []): TodayAmount {
   const start = startOfDay(now).getTime();
   const before = attempts.filter((a) => new Date(a.at).getTime() < start);
   const ranked = rank(phrases, before, now);
   ranked.sort((a, b) => a.group - b.group || byText(a.time, b.time) || byText(a.phrase.id, b.phrase.id));
-  const fresh = ranked.filter((r) => r.group === 0).slice(0, TODAY_NEW_MAX);
-  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3).slice(0, TODAY_DUE_MAX);
-  const amount = [...fresh, ...due].map((r) => r.phrase);
+  const ahead = new Set(lead);
+  const led = lead.flatMap((id) => phrases.filter((p) => p.id === id));
+  const fresh = ranked.filter((r) => r.group === 0 && !ahead.has(r.phrase.id)).slice(0, TODAY_NEW_MAX);
+  const due = ranked.filter((r) => r.group >= 1 && r.group <= 3 && !ahead.has(r.phrase.id)).slice(0, TODAY_DUE_MAX);
+  const amount = [...led, ...[...fresh, ...due].map((r) => r.phrase)].slice(0, TODAY_DUE_MAX + TODAY_NEW_MAX);
   const triedToday = new Set(attempts.filter((a) => new Date(a.at).getTime() >= start).map((a) => a.phraseId));
   return { phrases: amount, left: amount.filter((p) => !triedToday.has(p.id)) };
 }

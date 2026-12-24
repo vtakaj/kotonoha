@@ -59,6 +59,11 @@ export default function App() {
   const [selection, setSelection] = useState<Phrase[]>([]);
   // Spec 124: the practice opened from the notice starts without the pattern card.
   const [noCard, setNoCard] = useState(false);
+  // Spec 125: whether the practice is a ladder (練習する, the notice, もう少し練習する), the chunks climbed since 練習する,
+  // and a key that mounts a new Practice for each ladder.
+  const [ladder, setLadder] = useState(false);
+  const [climbed, setClimbed] = useState<string[]>([]);
+  const [practiceKey, setPracticeKey] = useState(0);
   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
   // Set while the practice is a pattern practice.
@@ -369,7 +374,9 @@ export default function App() {
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
 
   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
-  const amount = todayAmount(onPhrases, attempts, now);
+  // Spec 125: the sentences of today's pattern are counted inside it (decision 011, item 3).
+  const today = todayPattern({ entries: onChunkEntries, attempts, now });
+  const amount = todayAmount(onPhrases, attempts, now, (today?.phrases ?? []).map((p) => p.id));
   const amountDone = amount.left.length === 0;
   // Spec 124: 練習する climbs a pattern first, its card and its sentences, then goes on to today's share; together they
   // are PRACTICE_SIZE sentences. The phrases of today's amount not yet tried come first among the rest; the rest of the
@@ -385,10 +392,22 @@ export default function App() {
     setPatterns(lead ? [lead] : null);
     setNoCard(!card);
     setSelection(rest);
+    // Spec 125: a ladder shows 「今日 N / M」 and ends with 「もう少し練習する」; a new Practice is mounted for each one.
+    setLadder(true);
+    setClimbed((c) => (lead ? [...c, lead.chunkId] : c));
+    setPracticeKey((k) => k + 1);
     setPractising(true);
   };
-  const startPractice = () =>
+  // Spec 125 (decision 011, item 2): 「もう少し練習する」 climbs the next pattern not climbed in this sitting, in the order
+  // of pattern practice (selectPatterns), then today's share goes on, or what comes after it once it is done (R-33).
+  const startMore = () => {
+    const next = selectPatterns(onChunkEntries, attempts).find((p) => !climbed.includes(p.chunkId));
+    startLadder(next, true);
+  };
+  const startPractice = () => {
+    setClimbed([]);
     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
+  };
 
   const startPatternPractice = () => {
     setSelection([]);
@@ -409,7 +428,6 @@ export default function App() {
     (s) => s.count > 0,
   );
 
-  const today = todayPattern({ entries: onChunkEntries, attempts, now });
   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
 
   // Practice of today's pattern alone (spec 059).
@@ -451,6 +469,8 @@ export default function App() {
     setPatterns(null);
     setSelection([]);
     setNoCard(false);
+    setLadder(false);
+    setClimbed([]);
   };
 
   const openContents = async (id: string) => {
@@ -485,6 +505,7 @@ export default function App() {
     setTab('home');
     // Spec 124 (decision 011, item 5): saying the notice aloud is the first output, so there is no pattern card; today's
     // share follows its sentences, as in 練習する.
+    setClimbed([]);
     startLadder({ chunkId, pattern: chunk.pattern, gloss: chunk.gloss, phrases: own }, false);
   };
   useEffect(() => {
@@ -1099,7 +1120,11 @@ export default function App() {
       ) : saying ? (
         <SceneSay items={saying} onClose={() => setSaying(null)} />
       ) : practising ? (
-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+        <Practice
+          key={practiceKey}
+          todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
+          onMore={ladder ? startMore : undefined}
+          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (

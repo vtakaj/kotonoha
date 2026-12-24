@@ -1,7 +1,7 @@
 ---
 id: 125
 title: In 練習する the top shows 「今日 N / M」 (today's pattern counted inside today's amount), and the end screen's 「もう少し練習する」 climbs the next pattern, then today's share goes on
-status: approved                # draft / approved / done (only a human can set approved)
+status: done                    # draft / approved / done (only a human can set approved)
 work_item: work-items/125-today-count-and-more.md
 irreversible: []
 issues: []
