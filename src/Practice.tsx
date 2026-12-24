@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
 import { answerDelayFor } from './answerDelay';
 import { firstWordCount } from './firstWords';
@@ -16,15 +16,19 @@ const MAX_SHOWINGS = 3;
 // A step shows one more word; the phrase is answered after its last word has been fresh for one step.
 const STEP_MS = 240;
 
+// Decision 009, item 5 (spec 123): after the first words of the answer, the rest waits this long. Provisional.
+const FIRST_WORDS_PAUSE_MS = 500;
+
 // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
 const PATTERN_CARD_MS = 3000;
 
 // First-words mode: how long the whole answer shows after the mark, before the next phrase.
 const WHOLE_ANSWER_MS = 1500;
 
-// The look of the i-th word (from 1) at `step`. Step 0 is waiting; at step k the k-th word is fresh and the words before
-// it are shown; the last step is the whole answer.
-const wordLook = (i: number, step: number) => (i < step ? 'shown' : i === step ? 'fresh' : 'hidden');
+// The look of the i-th word (from 1) at `at`, the place of the answer. 0 is waiting; at k the k-th word is fresh and the
+// words before it are shown; at k + 0.5 the words up to the k-th are shown and none is fresh; the last place is the whole
+// answer.
+const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
 
 type SaveState = 'none' | 'saving' | 'failed';
 // `first` is the first phrase of its pattern, which the pattern card comes before.
@@ -88,10 +92,14 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const head = finished ? undefined : queue[0];
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
   const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
-  const shownCount = firstOnly && head ? firstWordCount(head.phrase.target, head.pattern?.pattern) : words.length;
-  const answeredAt = shownCount + 1;
+  const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
+  const shownCount = firstOnly ? firstCount : words.length;
+  // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
+  const paused = firstCount < shownCount;
+  const answeredAt = shownCount + (paused ? 2 : 1);
+  const placeOf = (s: number) => (!paused || s <= firstCount ? s : s === firstCount + 1 ? firstCount + 0.5 : s - 1);
   // Before the mark only the first words can show; after it, all of them.
-  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step));
+  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
   // Counted from `before` only, so a phrase keeps its time through one practice.
   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
   const delayMs = answerDelayFor(settingMs, saidCount);
@@ -152,11 +160,12 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   useEffect(() => {
     if (finished || carding || answered) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
-    const timers = Array.from({ length: answeredAt }, (_, i) =>
-      setTimeout(() => setStep(i + 1), delayMs + STEP_MS * i),
-    );
+    // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
+    const timeOf = (s: number) =>
+      paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
+    const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [showKey, finished, carding, answered, answeredAt, delayMs]);
+  }, [showKey, finished, carding, answered, answeredAt, delayMs, paused, firstCount]);
 
   useEffect(() => {
     if (finished || carding || !waiting) return;
@@ -263,12 +272,6 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
     markedMs.current = Math.max(0, Date.now() - shownAt.current);
     startSave(r);
   };
-  // The same showing again from waiting; it is not a showing of the queue, so nothing else changes.
-  const replay = () => {
-    stopSpeaking();
-    setStep(0);
-    setShowKey((k) => k + 1);
-  };
   const retry = () => {
     if (!busy.current && save === 'failed' && result) startSave(result);
   };
@@ -308,6 +311,11 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   // An empty label is no label on iOS: VoiceOver would read the hidden words, so the answer is not an accessibility element until a word shows (#507).
   const answerHidden = visibleWords.length === 0;
 
+  // Spec 123: 答えを見る shows the whole answer at once.
+  const revealNow = () => {
+    if (!answered) setStep(answeredAt);
+  };
+
   const wordStyleOf = (i: number) => {
     const look = lookOf(i + 1);
     return look === 'shown' && inPattern?.includes(i) ? styles.shownPattern : wordStyles[look];
@@ -323,24 +331,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
             <Text style={styles.chipPattern}>{pattern.pattern}</Text>
           </View>
         ) : null}
-        <Pressable
-          testID="answer-card"
-          accessible={false}
-          style={styles.answerCard}
-          onPress={() => {
-            if (!answered) setStep(answeredAt);
-          }}
-        >
-          {save === 'none' ? (
-            <Button
-              kind="outline"
-              label="もう一度"
-              accessibilityLabel="もう一度"
-              icon="refresh"
-              onPress={replay}
-              style={styles.replay}
-            />
-          ) : null}
+        <View testID="answer-card" accessible={false} style={styles.answerCard}>
           <Text testID="native-sentence" style={styles.native}>
             {phrase.native}
           </Text>
@@ -374,7 +365,7 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
               </Fragment>
             ))}
           </Text>
-        </Pressable>
+        </View>
         {answered && (!firstOnly || revealing || missed) ? (
           <Button
             kind="outline"
@@ -388,22 +379,13 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
         )}
       </View>
       <View style={styles.bottom}>
-        {save === 'none' ? (
+        {save === 'none' && !answered ? (
+          <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
+        ) : null}
+        {save === 'none' && answered ? (
           <View style={styles.row}>
-            <Button
-              kind="secondary"
-              label="言えなかった"
-              disabled={!answered}
-              onPress={() => mark('ng')}
-              style={styles.mark}
-            />
-            <Button
-              kind="primary"
-              label="言えた"
-              disabled={!answered}
-              onPress={() => mark('ok')}
-              style={styles.mark}
-            />
+            <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
+            <Button kind="primary" label="言えた" onPress={() => mark('ok')} style={styles.mark} />
           </View>
         ) : null}
         {missed ? (
@@ -432,11 +414,10 @@ const styles = StyleSheet.create({
   pill: { backgroundColor: palette.card, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16 },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
   answerCard: { backgroundColor: palette.card, borderRadius: 36, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
-  replay: { alignSelf: 'flex-end' },
   // Inside the card, a track of the card's own colour could not be seen.
   cardTrack: { height: 24, borderRadius: 12, backgroundColor: palette.flat, overflow: 'hidden' },
   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
-  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
   shown: { ...fonts.heavy, color: palette.text },
   fresh: { ...fonts.heavy, color: palette.textSoft },
