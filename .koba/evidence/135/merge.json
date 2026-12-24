@@ -1,0 +1,21 @@
+{
+  "spec": "135",
+  "branch": "koba/135-no-lone-last-char",
+  "at": "2026-12-24T14:32:39.331Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", the size of the issues), with the text size at the standard setting and again at a larger setting (Settings > Accessibility > Display & Text Size > Larger Text, two or three steps up, the app reopened), the owner (1) opens home and sees the four tiles 型をえらぶ, 場面で言う, 続きを言う and 3秒で言える？ each on one line, 3秒で言える？ whole with no 「…」 (smaller than the others is fine), and the tiles as high as before; (2) with the chunk set on, presses 練習する and goes through the sentences and the cards of 替えて言う of today's pattern (「私たちで引き続き様子を見ます」, the sentence of the issue, is a card of 替えて言う of 引き続き〜する, on a day whose pattern is that one), and also opens 型をえらぶ and a pattern with long sentences; no line holds one character alone, and every long Japanese sentence shows whole on one, two or three lines, never cut with 「…」; (3) if (2) still shows a lone last character, writes it in a comment on the pull request with a screenshot (the line break is the platform's, see Decisions for a human); the operator attaches screenshots of home and of that card at both text sizes in a comment on the pull request"
+  ],
+  "via": "pull request"
+}
