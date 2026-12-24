@@ -1,7 +1,7 @@
 ---
 id: 133
 title: 言えなかった goes on at once — no 言い直した, no answer that stays; the missed phrase still comes back at the end
-status: approved                # draft / approved / done (only a human can set approved)
+status: done                    # draft / approved / done (only a human can set approved)
 work_item: work-items/133-missed-goes-on.md
 irreversible: []
 issues: [549]

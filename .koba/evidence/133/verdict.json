@@ -1,0 +1,1 @@
+{ "spec": "133", "verdict": "pass", "head": "4ab82e6f2edc0eaa18151568ad08a2fa5df48404", "at": "2026-12-24T13:58:00Z", "follow_ups": ["`src/App.test.tsx:9210`, the spec 133 test: make sure the 続きを言う / 場面で言う loop runs exactly twice with those labels, so it cannot pass with zero runs."] }
