@@ -1,0 +1,27 @@
+{
+  "spec": "124",
+  "branch": "koba/124-press-starts-from-pattern",
+  "at": "2026-12-24T07:33:20.885Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する on home and checks that the card 「この型を1回、声に出そう」 shows the pattern of 今日のひとこと目",
+    "then its two sentences with the 型 chip",
+    "then sentences of today's share with no chip",
+    "and that 残り starts at 10; with only 自分のフレーズ on",
+    "練習する starts at the first sentence with no card; a tapped daily notification opens practice at the first sentence of its chunk",
+    "with the 型 chip and no card (the operator attaches screenshots of the three starts in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
