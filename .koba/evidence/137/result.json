@@ -1,0 +1,26 @@
+{
+  "spec": "137",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T15:00:21.580Z",
+  "duration_ms": 28689,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/137-swaps-keep-pattern",
+  "head": "b924043f7f932fe9c56bdf3fd85b72eb0ab15414",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.test.tsx",
+    "src/phraseSets/chunkSwaps.test.ts",
+    "src/phraseSets/chunkSwaps.ts",
+    "src/swapCards.test.ts",
+    "src/swapCards.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

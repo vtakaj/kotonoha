@@ -2453,7 +2453,7 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
     await passTo(1);
     expect(nativeNow()).toBe(know2.native);
     expect(swapLabel()).toBeNull();
-    const labels = ['替えて言う・主語', '替えて言う・時制', '替えて言う・〜の部分'];
+    const labels = ['替えて言う・目的語', '替えて言う・動詞', '替えて言う・〜の部分'];
     await passTo(1);
     for (let i = 0; i < 3; i++) {
       expect(nativeNow()).toBe(knowSwaps[i].native);
@@ -2644,7 +2644,7 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
     // Back at the end: the same card (the Japanese, the chip, the label) with the sentence it is built on.
     expect(nativeNow()).toBe(knowSwaps[0].native);
     expectChip(KNOW_PATTERN);
-    expect(within(screen.getByTestId('swap-label')).getByText('替えて言う・主語')).toBeTruthy();
+    expect(within(screen.getByTestId('swap-label')).getByText('替えて言う・目的語')).toBeTruthy();
     expect(within(screen.getByTestId('swap-hint')).getByText('もとの文')).toBeTruthy();
     expect(within(screen.getByTestId('swap-hint')).getByText(knowSentences[knowSwaps[0].base].target)).toBeTruthy();
     // The hint is shown before the answer, and the answer still waits.
