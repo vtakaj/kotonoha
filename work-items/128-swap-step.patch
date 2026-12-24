@@ -1,0 +1,409 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 47c7010..f02d64c 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9,6 +9,8 @@ import licenses from './licenses.json';
+ import { versionLabel } from './appVersion';
+ import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
++import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
++import { SWAP_CARDS } from './swapCards';
+ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+ import { type } from './textStyles';
+@@ -7882,6 +7884,14 @@ describe('the daily notification (R-35, #294)', () => {
+ 
+ // ---- Spec 124: 練習する climbs today's pattern first ----
+ 
++// Spec 128: a ladder shows the cards of 替えて言う after the sentences of its pattern; they are not among its sentences.
++async function passSwaps() {
++  while (screen.queryByTestId('swap-label') !== null) {
++    await fireEvent.press(screen.getByText('言えた'));
++    await reveal();
++  }
++}
++
+ describe("練習する starts with today's pattern (spec 124)", () => {
+   const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+ 
+@@ -7903,6 +7913,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+     const chips: boolean[] = [];
+     for (let i = 0; i < PRACTICE_SIZE; i++) {
+       await reveal();
++      await passSwaps();
+       shown.push(nativeNow());
+       chips.push(screen.queryByTestId('pattern-chip') !== null);
+       await fireEvent.press(screen.getByText('言えた'));
+@@ -8002,6 +8013,7 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+     await passCard();
+     for (let i = 0; i < PRACTICE_SIZE; i++) {
+       await reveal();
++      await passSwaps();
+       await fireEvent.press(screen.getByText('言えた'));
+     }
+     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+@@ -8040,6 +8052,92 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+   });
+ });
+ 
++// ---- Spec 128: 替えて言う in the ladder ----
++
++describe('替えて言う after the sentences of the pattern (spec 128)', () => {
++  const todayN = () => Number(/今日 (\d+) \//.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
++  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
++  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
++  const markOk = async () => {
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++
++  test('練習する shows the SWAP_CARDS swaps of today\'s pattern after its two sentences; they are not saved, do not move 今日 N / M, and are not among the ten (spec 128)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const chunk = patternOnCard();
++    const swaps = CHUNK_SWAPS[chunk.id].slice(0, SWAP_CARDS);
++    expect(swaps).toHaveLength(SWAP_CARDS);
++    await passCard();
++    await markOk();
++    await markOk();
++    expect(await attemptCount(db)).toBe(2);
++    const n = todayN();
++    for (const swap of swaps) {
++      await reveal();
++      expect(nativeNow()).toBe(swap.native);
++      expect(screen.getByTestId('swap-label')).toBeTruthy();
++      expect(screen.getByTestId('pattern-chip')).toBeTruthy();
++      await fireEvent.press(screen.getByText('言えた'));
++      for (let i = 0; i < 3; i++) await act(async () => {});
++    }
++    expect(await attemptCount(db)).toBe(2);
++    expect(todayN()).toBe(n);
++    // Today's share follows, with no label and no chip; the ten sentences are the two of the pattern and eight more.
++    await reveal();
++    expect(screen.queryByTestId('swap-label')).toBeNull();
++    expect(screen.queryByTestId('pattern-chip')).toBeNull();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    for (let i = 0; i < PRACTICE_SIZE - 3; i++) await markOk();
++    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
++    expect(screen.queryByText(swaps[0].target)).toBeNull();
++    spy.mockRestore();
++  });
++
++  test('a tapped notification shows the swaps of its chunk after its two sentences, with no pattern card (spec 128)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(new Date(2026, 6, 1, 6));
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    const chunk = feelLike();
++    await act(async () => mockTap(chunk.id));
++    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
++    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
++    await markOk();
++    await markOk();
++    await reveal();
++    expect(nativeNow()).toBe(CHUNK_SWAPS[chunk.id][0].native);
++    expect(screen.getByTestId('swap-label')).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('the practice of today\'s pattern alone shows no swaps (spec 128)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByTestId('today-card'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await passCard();
++    await markOk();
++    await markOk();
++    expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
++    expect(screen.queryByTestId('swap-label')).toBeNull();
++    spy.mockRestore();
++  });
++});
++
+ // ---- R-31: the study time and the phrases practised, on home and on the calendar ----
+ 
+ describe('study time (R-31)', () => {
+diff --git a/src/App.tsx b/src/App.tsx
+index e055501..5339164 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -23,6 +23,7 @@ import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, ty
+ import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { stopSpeaking } from './speech';
++import { SWAP_CARDS } from './swapCards';
+ import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+ import { todayPattern, type TodayPattern } from './todayPattern';
+@@ -1124,6 +1125,7 @@ export default function App() {
+           key={practiceKey}
+           todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
+           onMore={ladder ? startMore : undefined}
++          swapCards={ladder ? SWAP_CARDS : undefined}
+           answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 9d6acd7..a99bc6c 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
+ import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
+ import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
+ import Practice from './Practice';
++import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+ import { speak, stopSpeaking } from './speech';
+ import { fonts, palette, PILL } from './theme';
+ import { type } from './textStyles';
+@@ -2493,3 +2494,83 @@ test('without onMore the end screen has ホームに戻る only (spec 125)', asy
+   expect(screen.getByRole('button', { name: 'ホームに戻る' })).toBeTruthy();
+   expect(screen.queryByText('もう少し練習する')).toBeNull();
+ });
++
++// ---- Spec 128: the cards of 替えて言う after the sentences of a pattern ----
++
++describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)', () => {
++  const knowSwaps = CHUNK_SWAPS['once-we-know'];
++  const swapLabel = () => screen.queryByTestId('swap-label');
++
++  test('the sentences of a pattern are followed by its three swaps, each labelled with what it changes, then the phrases (spec 128)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(nativeNow()).toBe(know1.native);
++    expect(swapLabel()).toBeNull();
++    await passTo(1);
++    expect(nativeNow()).toBe(know2.native);
++    expect(swapLabel()).toBeNull();
++    const labels = ['替えて言う・主語', '替えて言う・時制', '替えて言う・〜の部分'];
++    await passTo(1);
++    for (let i = 0; i < 3; i++) {
++      expect(nativeNow()).toBe(knowSwaps[i].native);
++      expect(within(screen.getByTestId('swap-label')).getByText(labels[i])).toBeTruthy();
++      // The chip of the pattern stays, and the label is only shown: a pill with no line (spec 127).
++      expectChip(KNOW_PATTERN);
++      const style = styleOf(screen.getByTestId('swap-label'));
++      expect(style.borderRadius).toBe(PILL);
++      expect(style.borderWidth).toBeUndefined();
++      await fireEvent.press(screen.getByText('答えを見る'));
++      expect(screen.getAllByTestId('answer-word-shown').map((w) => w.props.children).join(' ')).toBe(knowSwaps[i].target);
++      await fireEvent.press(screen.getByText('言えた'));
++      await act(async () => {});
++    }
++    expect(nativeNow()).toBe('おはよう');
++    expect(swapLabel()).toBeNull();
++  });
++
++  test('a card of 替えて言う is not recorded, not in the end list, and a missed one comes back once more at the end (spec 128)', async () => {
++    const onMark = jest.fn();
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
++    await passTo(2);
++    // The first swap: 言えなかった keeps the answer with 次へ and 言い直した, as a sentence does, and saves nothing.
++    expect(nativeNow()).toBe(knowSwaps[0].native);
++    await fireEvent.press(screen.getByText('答えを見る'));
++    await fireEvent.press(screen.getByText('言えなかった'));
++    await act(async () => {});
++    expect(screen.getByText('言い直した')).toBeTruthy();
++    expect(screen.queryByText('言えた')).toBeNull();
++    await fireEvent.press(screen.getByText('言い直した'));
++    expect(nativeNow()).toBe(knowSwaps[1].native);
++    await passTo(2);
++    expect(nativeNow()).toBe('おはよう');
++    await passTo(1);
++    // The missed swap comes back at the end, with its label.
++    expect(nativeNow()).toBe(knowSwaps[0].native);
++    expect(screen.getByTestId('swap-label')).toBeTruthy();
++    await passTo(1);
++    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
++    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
++    expect(screen.queryByText(knowSwaps[0].target)).toBeNull();
++  });
++
++  test('swapCards 2 shows the subject and the tense only, and a pattern with no swaps skips the step (spec 128)', async () => {
++    const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
++    await render(<Practice patterns={[twoPatterns[0], own]} noCard swapCards={2} onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    expect(nativeNow()).toBe(knowSwaps[0].native);
++    await passTo(1);
++    expect(nativeNow()).toBe(knowSwaps[1].native);
++    await passTo(1);
++    // The pattern with no swaps goes straight to its sentence, and nothing follows it.
++    expect(nativeNow()).toBe('ありがとう');
++    expect(swapLabel()).toBeNull();
++    await passTo(1);
++    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
++  });
++
++  test('without swapCards the sentences of a pattern are all, as before (spec 128)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} noCard onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(screen.getByText('残り 2')).toBeTruthy();
++    await passTo(2);
++    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 33cd4d0..0fcc587 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -6,6 +6,8 @@ import { firstWordCount } from './firstWords';
+ import { patternWords } from './patternWords';
+ import type { PracticePattern } from './practiceSelection';
+ import { speak, stopSpeaking } from './speech';
++import type { SwapKind } from './phraseSets/chunkSwaps';
++import { SWAP_LABELS, swapCardsOf } from './swapCards';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+@@ -30,9 +32,11 @@ const WHOLE_ANSWER_MS = 1500;
+ // answer.
+ const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
+ 
+-type SaveState = 'none' | 'saving' | 'failed';
++// 'off': a card of 替えて言う was marked; it is not recorded (spec 128).
++type SaveState = 'none' | 'saving' | 'failed' | 'off';
+ // `first` is the first phrase of its pattern, which the pattern card comes before.
+-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean };
++// `swap`: a card of 替えて言う (spec 128), shown like a phrase and not recorded.
++type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind };
+ 
+ type Props = {
+   phrases?: Phrase[];
+@@ -46,6 +50,9 @@ type Props = {
+   todayCount?: { done: number; total: number };
+   // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
+   onMore?: () => void;
++  // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
++  // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase.
++  swapCards?: number;
+   // The saved results before practice; the count of 言えた on a card comes from them.
+   attempts?: Attempt[];
+   // The time the native sentence stands alone before the answer flows in.
+@@ -60,7 +67,7 @@ type Props = {
+   onClose: () => void;
+ };
+ 
+-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
++export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+   // Taken once: a value that changes during a practice does not reach it.
+   const [settingMs] = useState(answerDelayMs);
+   const [firstOnly] = useState(firstWordsOnly);
+@@ -74,7 +81,12 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   // Results of this practice whose save succeeded.
+   const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult }[]>([]);
+   const [queue, setQueue] = useState<Entry[]>(() => [
+-    ...(patterns ?? []).flatMap((pattern) => pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard }))),
++    ...(patterns ?? []).flatMap((pattern) => [
++      ...pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard })),
++      ...(swapCards > 0 && pattern.phrases.length > 0
++        ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind }))
++        : []),
++    ]),
+     ...given.map((phrase) => ({ phrase, shown: 1, first: false })),
+   ]);
+   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
+@@ -249,7 +261,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     );
+   }
+ 
+-  const { phrase, pattern } = queue[0];
++  const { phrase, pattern, swap } = queue[0];
+   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
+   // undefined when the phrase no longer follows its pattern (the user corrected it).
+   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
+@@ -291,6 +303,17 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const mark = (r: AttemptResult) => {
+     if (busy.current) return;
+     markedMs.current = Math.max(0, Date.now() - shownAt.current);
++    if (swap) {
++      // Spec 128: a card of 替えて言う is not recorded; it goes on as a saved mark does.
++      busy.current = true;
++      stopSpeaking();
++      setResult(r);
++      setSave('off');
++      if (r === 'ng') setMissed(true);
++      else if (firstOnly) setRevealing(r);
++      else advance(r);
++      return;
++    }
+     startSave(r);
+   };
+   const retry = () => {
+@@ -358,6 +381,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+             <Text style={styles.chipPattern}>{pattern.pattern}</Text>
+           </View>
+         ) : null}
++        {swap ? (
++          <View testID="swap-label" style={styles.swapLabel}>
++            <Text style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
++          </View>
++        ) : null}
+         <View testID="answer-card" accessible={false} style={styles.answerCard}>
+           <Text testID="native-sentence" style={styles.native}>
+             {phrase.native}
+@@ -458,6 +486,9 @@ const styles = StyleSheet.create({
+   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
+   chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+   chipPattern: { ...fonts.heavy, color: palette.pattern, fontSize: 18 },
++  // Spec 128: only shown, so no line (spec 127).
++  swapLabel: { alignSelf: 'center', backgroundColor: palette.sticker1, borderRadius: PILL, paddingVertical: 4, paddingHorizontal: 12 },
++  swapLabelText: { ...fonts.heavy, color: palette.text, fontSize: 14 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1, opacity: 1 },
+   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
+diff --git a/src/swapCards.test.ts b/src/swapCards.test.ts
+new file mode 100644
+index 0000000..985f30c
+--- /dev/null
++++ b/src/swapCards.test.ts
+@@ -0,0 +1,15 @@
++import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
++import { SWAP_CARDS, SWAP_LABELS, swapCardsOf } from './swapCards';
++
++test('SWAP_CARDS is 3; swapCardsOf gives the first swaps of a chunk as phrases never stored, and none for a pattern not in the chunk set (spec 128)', () => {
++  expect(SWAP_CARDS).toBe(3);
++  const cards = swapCardsOf('about-to');
++  expect(cards.map((c) => c.kind)).toEqual(['subject', 'tense', 'part']);
++  expect(cards.map((c) => [c.phrase.native, c.phrase.target])).toEqual(CHUNK_SWAPS['about-to'].map((s) => [s.native, s.target]));
++  expect(cards.every((c) => c.phrase.id.startsWith('swap:about-to:'))).toBe(true);
++  expect(new Set(cards.map((c) => c.phrase.id)).size).toBe(3);
++  expect(swapCardsOf('about-to', 2).map((c) => c.kind)).toEqual(['subject', 'tense']);
++  expect(swapCardsOf('about-to', 0)).toEqual([]);
++  expect(swapCardsOf('not-a-chunk')).toEqual([]);
++  expect(SWAP_LABELS).toEqual({ subject: '主語', tense: '時制', part: '〜の部分' });
++});
+diff --git a/src/swapCards.ts b/src/swapCards.ts
+new file mode 100644
+index 0000000..b695ddd
+--- /dev/null
++++ b/src/swapCards.ts
+@@ -0,0 +1,20 @@
++import { CHUNK_SWAPS, type SwapKind } from './phraseSets/chunkSwaps';
++import type { Phrase } from './storage';
++
++// Spec 128 (decision 011, items 1 and 4): the cards of 替えて言う a ladder shows after the sentences of its pattern.
++// The data keeps three a pattern (spec 126); the owner may show two, so the number is this one constant.
++export const SWAP_CARDS = 3;
++
++// The small label of a card of 替えて言う: what the card changes.
++export const SWAP_LABELS: Record<SwapKind, string> = { subject: '主語', tense: '時制', part: '〜の部分' };
++
++export type SwapCard = { kind: SwapKind; phrase: Phrase };
++
++// The first `count` swaps of a chunk, each as a phrase that is shown like one and never stored: its id starts with
++// `swap:`. A chunk with no swaps (a pattern not in the chunk set) has none, so the ladder skips the step.
++export function swapCardsOf(chunkId: string, count: number = SWAP_CARDS): SwapCard[] {
++  return (CHUNK_SWAPS[chunkId] ?? []).slice(0, Math.max(0, count)).map((s) => ({
++    kind: s.kind,
++    phrase: { id: `swap:${chunkId}:${s.kind}`, native: s.native, target: s.target, nativeLang: 'ja', targetLang: 'en', createdAt: '' },
++  }));
++}
