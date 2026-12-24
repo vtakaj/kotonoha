@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-24T09:18:30.671Z",
-  "duration_ms": 22833,
+  "started_at": "2026-12-24T09:21:03.068Z",
+  "duration_ms": 23578,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/131-missed-step-return",
-  "head": "0138024dccf7b1844a9dd58b0cd4126090b785a0",
+  "head": "6cd95ccf83e37586c0b677c394eb6d443b20b557",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",

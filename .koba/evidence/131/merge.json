@@ -1,0 +1,29 @@
+{
+  "spec": "131",
+  "branch": "koba/131-missed-step-return",
+  "at": "2026-12-24T09:21:26.851Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する",
+    "marks 言えなかった on the first card of 替えて言う (after 答えを見る) and presses 次へ",
+    "then goes through the ladder and today's share; after the ten sentences the same card comes back with its label and the 型 chip",
+    "and above the Japanese a flat box 「もとの文」 with the English sentence of the pattern it is built on (no line)",
+    "while the answer still waits for 答えを見る; missed again it comes back once more with the box",
+    "then no more; a missed sentence of the pattern or of today's share comes back as it was",
+    "with no box; 続きを言う and 場面で言う do not come back; 「今日 N / M」 does not move on the swap; the owner also says whether the box gives too much away",
+    "and whether 場面で言う should come back too (the operator attaches screenshots of the swap card on its first showing and on its return, before and after 答えを見る, in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
