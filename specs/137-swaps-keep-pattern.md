@@ -1,7 +1,7 @@
 ---
 id: 137
 title: 替えて言う keeps the 型 — every swap keeps the fixed part of its pattern and changes one thing inside the 〜 part, labelled with what it changes
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/137-swaps-keep-pattern.md
 irreversible: []
 issues: [557]
