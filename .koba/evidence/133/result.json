@@ -1,0 +1,24 @@
+{
+  "spec": "133",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T13:54:26.928Z",
+  "duration_ms": 26145,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/133-missed-goes-on",
+  "head": "4ab82e6f2edc0eaa18151568ad08a2fa5df48404",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
