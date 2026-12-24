@@ -57,6 +57,8 @@ export default function App() {
   const [registering, setRegistering] = useState(false);
   const [practising, setPractising] = useState(false);
   const [selection, setSelection] = useState<Phrase[]>([]);
+  // Spec 124: the practice opened from the notice starts without the pattern card.
+  const [noCard, setNoCard] = useState(false);
   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
   // Set while the practice is a pattern practice.
@@ -369,13 +371,27 @@ export default function App() {
   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
   const amount = todayAmount(onPhrases, attempts, now);
   const amountDone = amount.left.length === 0;
-  // The phrases of today's amount not yet tried come first in 練習する; the rest of the round is as spec 083 has it.
-  const startPractice = () => {
-    setSelection(selectPractice(onPhrases, attempts, new Date(), amount.left.map((p) => p.id)));
+  // Spec 124: 練習する climbs a pattern first, its card and its sentences, then goes on to today's share; together they
+  // are PRACTICE_SIZE sentences. The phrases of today's amount not yet tried come first among the rest; the rest of the
+  // round is as spec 083 has it. Without a pattern (no chunk on) it is the round of spec 083 alone.
+  const startLadder = (lead: PracticePattern | undefined, card: boolean) => {
+    const leadIds = new Set((lead?.phrases ?? []).map((p) => p.id));
+    const rest = selectPractice(
+      onPhrases.filter((p) => !leadIds.has(p.id)),
+      attempts,
+      new Date(),
+      amount.left.map((p) => p.id),
+    ).slice(0, PRACTICE_SIZE - leadIds.size);
+    setPatterns(lead ? [lead] : null);
+    setNoCard(!card);
+    setSelection(rest);
     setPractising(true);
   };
+  const startPractice = () =>
+    startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
 
   const startPatternPractice = () => {
+    setSelection([]);
     setPatterns(selectPatterns(onChunkEntries, attempts));
     setPractising(true);
   };
@@ -384,6 +400,7 @@ export default function App() {
   const startScenePractice = (sceneId: string) => {
     const scene = SCENES.find((s) => s.id === sceneId);
     if (!scene) return;
+    setSelection([]);
     setPatterns(selectPatterns(onChunkEntries, attempts, scene.chunkIds));
     setPractising(true);
   };
@@ -398,6 +415,7 @@ export default function App() {
   // Practice of today's pattern alone (spec 059).
   const startTodayPractice = () => {
     if (!today) return;
+    setSelection([]);
     setPatterns([{ chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases }]);
     setPractising(true);
   };
@@ -431,6 +449,8 @@ export default function App() {
     await reload();
     setPractising(false);
     setPatterns(null);
+    setSelection([]);
+    setNoCard(false);
   };
 
   const openContents = async (id: string) => {
@@ -463,8 +483,9 @@ export default function App() {
     closeContents();
     setSetsOpen(false);
     setTab('home');
-    setPatterns([{ chunkId, pattern: chunk.pattern, gloss: chunk.gloss, phrases: own }]);
-    setPractising(true);
+    // Spec 124 (decision 011, item 5): saying the notice aloud is the first output, so there is no pattern card; today's
+    // share follows its sentences, as in 練習する.
+    startLadder({ chunkId, pattern: chunk.pattern, gloss: chunk.gloss, phrases: own }, false);
   };
   useEffect(() => {
     const chunkId = chunkIdOf(noticeResponse);
@@ -1078,7 +1099,7 @@ export default function App() {
       ) : saying ? (
         <SceneSay items={saying} onClose={() => setSaying(null)} />
       ) : practising ? (
-        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+        <Practice answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (

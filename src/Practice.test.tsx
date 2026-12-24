@@ -2409,3 +2409,42 @@ describe("today's amount on the end screen (R-33)", () => {
     expect(screen.queryByTestId('end-today')).toBeNull();
   });
 });
+
+// ---- Spec 124: a pattern and today's share in one practice ----
+
+const passTo = async (count: number) => {
+  // Marks 言えた on `count` sentences, each after 答えを見る.
+  for (let i = 0; i < count; i++) {
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+  }
+};
+
+test('patterns and phrases together: the pattern card, its sentences, then the phrases (spec 124)', async () => {
+  await render(<Practice patterns={[twoPatterns[0]]} phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByText(CARD_TEXT)).toBeTruthy();
+  expect(screen.getByText('残り 4')).toBeTruthy();
+  await advance(3000);
+  expect(nativeNow()).toBe(know1.native);
+  expectChip(KNOW_PATTERN);
+  await passTo(1);
+  expect(nativeNow()).toBe(know2.native);
+  await passTo(1);
+  expect(nativeNow()).toBe('おはよう');
+  expect(screen.queryByTestId('pattern-chip')).toBeNull();
+  expect(onCard()).toBe(false);
+  await passTo(1);
+  expect(nativeNow()).toBe('ありがとう');
+  await passTo(1);
+  expect(screen.getByText('4フレーズ、口に出した！')).toBeTruthy();
+});
+
+test('noCard: no pattern card, the first sentence at once with its chip (spec 124)', async () => {
+  await render(<Practice patterns={[twoPatterns[0]]} phrases={phrases} noCard onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.queryByText(CARD_TEXT)).toBeNull();
+  expect(onCard()).toBe(false);
+  expect(nativeNow()).toBe(know1.native);
+  expectChip(KNOW_PATTERN);
+  expect(screen.getByText('残り 4')).toBeTruthy();
+});

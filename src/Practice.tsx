@@ -36,8 +36,11 @@ type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: 
 
 type Props = {
   phrases?: Phrase[];
-  // Given, the queue is the phrases of these patterns, each pattern after its pattern card.
+  // Given, the queue starts with the phrases of these patterns, each pattern after its pattern card; the phrases above
+  // follow them (spec 124).
   patterns?: PracticePattern[];
+  // Spec 124: practice opened from the notice has no pattern card; it starts with the first sentence.
+  noCard?: boolean;
   // The saved results before practice; the count of 言えた on a card comes from them.
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
@@ -52,7 +55,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -60,16 +63,15 @@ export default function Practice({ phrases: given = [], patterns, attempts = [],
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
   // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
   const [missed, setMissed] = useState(false);
-  const [phrases] = useState(() => (patterns ? patterns.flatMap((p) => p.phrases) : given));
+  const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
   // The saved results as they were when practice began.
   const [before] = useState(attempts);
   // Results of this practice whose save succeeded.
   const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult }[]>([]);
-  const [queue, setQueue] = useState<Entry[]>(() =>
-    patterns
-      ? patterns.flatMap((pattern) => pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 })))
-      : phrases.map((phrase) => ({ phrase, shown: 1, first: false })),
-  );
+  const [queue, setQueue] = useState<Entry[]>(() => [
+    ...(patterns ?? []).flatMap((pattern) => pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard }))),
+    ...given.map((phrase) => ({ phrase, shown: 1, first: false })),
+  ]);
   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
   const [showKey, setShowKey] = useState(0);
   // 0 while waiting, then one more for each word that becomes fresh; the last step is the whole answer.

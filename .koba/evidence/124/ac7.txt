@@ -1,0 +1,2 @@
+Test Suites: 2 failed, 43 skipped, 2 of 45 total
+Tests:       6 failed, 762 skipped, 1 passed, 769 total

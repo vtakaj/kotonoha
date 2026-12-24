@@ -6354,7 +6354,11 @@ describe('no leaf criteria and no rules sheet', () => {
     await screen.findByTestId('challenge-card');
     none();
     expect(await pressBack()).toBe(true);
+    // Spec 124: 練習する starts with today's pattern, its card first.
     await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    none();
+    await passCard();
     await screen.findByTestId('native-sentence');
     none();
     spy.mockRestore();
@@ -6883,8 +6887,10 @@ describe('one flat look on every screen', () => {
     await render(<App />);
     await screen.findByTestId('today-card');
 
-    // Practice, before and after the answer.
+    // Practice, before and after the answer; spec 124: 練習する starts with the card of today's pattern.
     await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
     await screen.findByText('答えを見る');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     await reveal();
@@ -7769,8 +7775,7 @@ describe('the daily notification (R-35, #294)', () => {
     // From the contents of a set (the フレーズ集 is under it).
     await openSet('chunks-1');
     await act(async () => mockTap(feelLike().id));
-    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
-    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
+    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(feelLike().phrases[0].native);
     expect(screen.queryByTestId('set-contents')).toBeNull();
     await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
     await settle();
@@ -7782,7 +7787,7 @@ describe('the daily notification (R-35, #294)', () => {
     await openSets();
     await screen.findByTestId('set-open-chunks-1');
     await act(async () => mockTap(feelLike().id));
-    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(feelLike().phrases[0].native);
     await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
     await settle();
     expect(screen.queryByTestId('set-open-chunks-1')).toBeNull();
@@ -7790,7 +7795,7 @@ describe('the daily notification (R-35, #294)', () => {
     spy.mockRestore();
   });
 
-  test('a tapped notification starts practice of its chunk, as the ▶ of the card does', async () => {
+  test('a tapped notification starts practice of its chunk at its first sentence, with no pattern card; today\'s share follows (spec 124)', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(EARLY);
@@ -7800,9 +7805,10 @@ describe('the daily notification (R-35, #294)', () => {
     await openSettings();
     const chunk = feelLike();
     await act(async () => mockTap(chunk.id));
-    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
-    expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
-    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    expect(screen.getByTestId('pattern-chip')).toBeTruthy();
+    expect(screen.getByText(`残り ${PRACTICE_SIZE}`)).toBeTruthy();
     expect(screen.queryByTestId('notice-switch')).toBeNull();
     // Handled once: the response is cleared.
     expect(mockNotices.response).toBeNull();
@@ -7815,8 +7821,8 @@ describe('the daily notification (R-35, #294)', () => {
     setNow(EARLY);
     mockTap('feel-like');
     await render(<App />);
-    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
-    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
+    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(feelLike().phrases[0].native);
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
     spy.mockRestore();
   });
 
@@ -7851,6 +7857,84 @@ describe('the daily notification (R-35, #294)', () => {
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
     expect(mockNotices.response).toBeNull();
+  });
+});
+
+// ---- Spec 124: 練習する climbs today's pattern first ----
+
+describe("練習する starts with today's pattern (spec 124)", () => {
+  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+
+  test("練習する shows the card of today's pattern, its sentences, then today's share: PRACTICE_SIZE sentences in all (spec 124)", async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const card = within(screen.getByTestId('pattern-card'));
+    const chunk = CHUNK_SET.chunks.find((c) => card.queryByText(c.pattern) !== null)!;
+    expect(chunk).toBeTruthy();
+    expect(screen.getByText(`残り ${PRACTICE_SIZE}`)).toBeTruthy();
+    await passCard();
+    const shown: string[] = [];
+    const chips: boolean[] = [];
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
+      await reveal();
+      shown.push(nativeNow());
+      chips.push(screen.queryByTestId('pattern-chip') !== null);
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    expect(shown.slice(0, chunk.phrases.length)).toEqual(chunk.phrases.map((p) => p.native));
+    expect(chips).toEqual(shown.map((_, i) => i < chunk.phrases.length));
+    expect(new Set(shown).size).toBe(PRACTICE_SIZE);
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('the pattern of 練習する is the one on the card of 今日のひとこと目 (spec 124)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    const label = String((await screen.findByTestId('today-card')).props.accessibilityLabel);
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+    const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
+    expect(label).toBe(`今日のひとこと目 ${firstOf(chunk.pattern)} を練習する`);
+    spy.mockRestore();
+  });
+
+  test('with no chunk on, 練習する starts at the first sentence with no pattern card (spec 124)', async () => {
+    stubAppState();
+    const { db, spy } = await sharedDatabase();
+    await addPhraseRow(db, 'a-own');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByTestId('native-sentence');
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    expect(screen.queryByTestId('pattern-chip')).toBeNull();
+    spy.mockRestore();
+  });
+
+  test("the sentences of 練習する do not stay for the practice of today's pattern after it (spec 124)", async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByTestId('today-card'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    spy.mockRestore();
   });
 });
 
@@ -7940,6 +8024,9 @@ describe('study time (R-31)', () => {
   test('a mark in practice saves the time from the card being shown to the mark, and home counts it', async () => {
     const { db, spy } = await openWith(async () => {});
     await fireEvent.press(screen.getByText('練習する'));
+    // Spec 124: the card of today's pattern comes first; the time starts when the first sentence is shown.
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
     await reveal();
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) await act(async () => {});
