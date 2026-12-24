@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-24T14:58:41.175Z",
-  "duration_ms": 27215,
+  "started_at": "2026-12-24T15:00:21.580Z",
+  "duration_ms": 28689,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/137-swaps-keep-pattern",
-  "head": "c3304e5ce5b33fc1f9b6d39d47a3310e1e726e86",
+  "head": "b924043f7f932fe9c56bdf3fd85b72eb0ab15414",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.test.tsx",

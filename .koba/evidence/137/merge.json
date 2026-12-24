@@ -1,0 +1,26 @@
+{
+  "spec": "137",
+  "branch": "koba/137-swaps-keep-pattern",
+  "at": "2026-12-24T15:00:50.519Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner reads the 96 swaps in `src/phraseSets/chunkSwaps.ts` (the 60 new ones and the 13 relabelled ones are in the tables below) and checks that each English target is natural work English",
+    "keeps the words of its 型 chip",
+    "changes what its label says",
+    "and that the Japanese says the same; on the simulator with the chunk set on",
+    "the owner presses 練習する on a day whose pattern is 「The hard part is ~」 (or taps its notification) and checks that the three cards read 「替えて言う・目的語」「替えて言う・時」「替えて言う・〜の部分」 and that each answer starts with 「The hard part is」",
+    "with the words of the pattern coloured (the operator attaches screenshots of one swap card before and after 答えを見る in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
