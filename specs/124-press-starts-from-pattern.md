@@ -1,7 +1,7 @@
 ---
 id: 124
 title: 練習する starts with today's pattern (its card and its sentences), then today's share, 10 sentences in all; the notice starts at its first sentence with no pattern card
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/124-press-starts-from-pattern.md
 irreversible: []
 issues: []

@@ -1,7 +1,7 @@
 ---
 id: 126
 title: The data of 替えて言う (R-27) — three swaps a pattern (subject, tense, the 〜 part) for the 32 patterns of the chunk set, with no screen yet
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/126-swap-data.md
 irreversible: []
 issues: []
