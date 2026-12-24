@@ -1,3 +1,6 @@
+import { splitWords } from './chunks';
+import { firstWordCount } from './firstWords';
+import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
 import { SWAP_CARDS, SWAP_LABELS, swapCardsOf } from './swapCards';
 
@@ -12,4 +15,31 @@ test('SWAP_CARDS is 3; swapCardsOf gives the first swaps of a chunk as phrases n
   expect(swapCardsOf('about-to', 0)).toEqual([]);
   expect(swapCardsOf('not-a-chunk')).toEqual([]);
   expect(SWAP_LABELS).toEqual({ subject: '主語', tense: '時制', part: '〜の部分' });
+});
+
+test('each swap card carries the sentence it is built on; it is not the answer, and starts like it only with words the 型 chip shows (spec 131)', () => {
+  let shared = 0;
+  const beyondChip: string[] = [];
+  for (const chunk of CHUNK_SET.chunks) {
+    const cards = swapCardsOf(chunk.id);
+    const chipWords = splitWords(chunk.pattern);
+    CHUNK_SWAPS[chunk.id].forEach((s, i) => {
+      const { base, phrase } = cards[i];
+      expect(base).toBe(chunk.phrases[s.base].target);
+      expect(base).not.toBe(phrase.target);
+      // The hint gives no first words of the answer that the 型 chip does not show already (decision 009, #201).
+      const n = firstWordCount(phrase.target, chunk.pattern);
+      const head = splitWords(phrase.target).slice(0, n);
+      if (splitWords(base).slice(0, n).join(' ') === head.join(' ')) {
+        shared++;
+        if (!head.every((w) => chipWords.includes(w))) beyondChip.push(`${chunk.id}:${s.kind}`);
+      }
+    });
+  }
+  // Most 〜 part swaps keep the start of the pattern; the check above is not empty.
+  expect(shared).toBeGreaterThan(0);
+  // The one exception is a pattern that starts with ~, which has no first words of its own on the chip (decision 009,
+  // item 8): its 〜 part swap keeps the subject of the sentence it is built on.
+  expect(beyondChip).toEqual(['turned-out-to-be:part']);
+  expect(swapCardsOf('not-a-chunk')).toEqual([]);
 });

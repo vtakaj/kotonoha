@@ -40,7 +40,8 @@ type SaveState = 'none' | 'saving' | 'failed' | 'off';
 // `swap`: a card of 替えて言う (spec 128), shown like a phrase and not recorded.
 // `talk`: a step of 続きを言う or 場面で言う (spec 129), answered in one's own words; not recorded and not repeated.
 type Talk = { kind: 'continue'; item: ContinueItem } | { kind: 'scene'; item: SceneSayItem };
-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; talk?: Talk };
+// `swapBase` (spec 131): the sentence a card of 替えて言う is built on; when a missed card comes back, it is shown as a hint.
+type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; swapBase?: string; talk?: Talk };
 
 // Spec 129: the steps of 続きを言う and 場面で言う of a pattern, each with a phrase that only keeps its place in the queue.
 const talkEntries = (pattern: PracticePattern): Entry[] => {
@@ -69,7 +70,8 @@ type Props = {
   // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
   onMore?: () => void;
   // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
-  // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase.
+  // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase, with one hint
+  // added: the sentence it is built on (spec 131).
   swapCards?: number;
   // Spec 129: given, the swaps of each pattern (or its sentences, with none) are followed by one question of 続きを言う
   // and one of 場面で言う for it. They are answered in one's own words, not recorded, and a missed one does not come back.
@@ -107,7 +109,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     ...(patterns ?? []).flatMap((pattern) => [
       ...pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard })),
       ...(swapCards > 0 && pattern.phrases.length > 0
-        ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind }))
+        ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind, swapBase: s.base }))
         : []),
       ...(talkSteps && pattern.phrases.length > 0 ? talkEntries(pattern) : []),
     ]),
@@ -288,7 +290,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     );
   }
 
-  const { phrase, pattern, swap, talk } = queue[0];
+  const { phrase, pattern, swap, swapBase, talk, shown } = queue[0];
   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
@@ -466,6 +468,15 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
             <Text style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
           </View>
         ) : null}
+        {swap && swapBase && shown > 1 ? (
+          // Spec 131: a missed card of 替えて言う comes back with one hint, the sentence it is built on, said just before.
+          // It is not the answer and not its first words: the subject or tense swap starts otherwise, and the 〜 part
+          // swap starts with the pattern, which the chip already shows (decision 009, item 4).
+          <View testID="swap-hint" style={styles.swapHint}>
+            <Text style={styles.swapHintLabel}>もとの文</Text>
+            <Text style={styles.swapHintText}>{swapBase}</Text>
+          </View>
+        ) : null}
         <View testID="answer-card" accessible={false} style={styles.answerCard}>
           <Text testID="native-sentence" style={styles.native}>
             {phrase.native}
@@ -569,6 +580,10 @@ const styles = StyleSheet.create({
   // Spec 128: only shown, so no line (spec 127).
   swapLabel: { alignSelf: 'center', backgroundColor: palette.sticker1, borderRadius: PILL, paddingVertical: 4, paddingHorizontal: 12 },
   swapLabelText: { ...fonts.heavy, color: palette.text, fontSize: 14 },
+  // Spec 131: only shown, so no line (spec 127).
+  swapHint: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 12, paddingHorizontal: 16, gap: 4 },
+  swapHintLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+  swapHintText: { ...fonts.heavy, color: palette.text, fontSize: 18 },
   // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
   talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
   talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
