@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { palette } from './theme';
 
-export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book' | 'home' | 'calendar';
+export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book' | 'home' | 'calendar' | 'clock';
 
 // The paths are those of design/kit.js, on a 24 x 24 view box.
 export default function Icon({ name, size = 20, color = palette.text }: { name: IconName; size?: number; color?: string }) {
@@ -92,6 +92,12 @@ export default function Icon({ name, size = 20, color = palette.text }: { name: 
         <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <Path d="M6.5 5.5h11a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18V8a2.5 2.5 0 0 1 2.5-2.5z" />
           <Path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+        </G>
+      ) : null}
+      {name === 'clock' ? (
+        <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Circle cx={12} cy={13} r={8} />
+          <Path d="M12 9v4l2.5 2M9 2h6" />
         </G>
       ) : null}
       {name === 'play' ? (
