@@ -1,0 +1,372 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index de90719..c786ed7 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -11,7 +11,6 @@ import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, pro
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+ import { SWAP_CARDS, swapCardsOf } from './swapCards';
+-import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+ import { type } from './textStyles';
+@@ -7945,6 +7944,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+     expect(chunk).toBeTruthy();
+     // Spec 125: a ladder shows 「今日 N / M」 in place of 残り.
+     expect(screen.getByTestId('today-count')).toBeTruthy();
++    expect(screen.queryByTestId('remaining-pill')).toBeNull();
+     await passCard();
+     const shown: string[] = [];
+     const chips: boolean[] = [];
+@@ -8012,6 +8012,16 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+ 
+ // ---- Spec 125: 今日 N / M in practice, and もう少し練習する ----
+ 
++// Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside feel-like, today's pattern on
++// that day; returns their Japanese.
++async function missedYesterday(db: TestDb, count: number): Promise<string[]> {
++  const { chunkPhrases } = require('./storage/chunkSets') as typeof import('./storage/chunkSets');
++  const entries = (await chunkPhrases(db as never)).filter((e) => e.chunkId !== 'feel-like').slice(0, count);
++  expect(entries).toHaveLength(count);
++  for (const e of entries) await addAttemptRow(db, e.phrase.id, 'ng', new Date(2026, 5, 30, 9).toISOString());
++  return entries.map((e) => e.phrase.native);
++}
++
+ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+   const parse = () => {
+     const m = /今日 (\d+) \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children));
+@@ -8021,16 +8031,17 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+ 
+   test('練習する shows 今日 N / M at the top; M counts the sentences of today\'s pattern and N moves once a sentence is marked (spec 125)', async () => {
+     stubAppState();
+-    const { spy } = await bothSetsDatabase();
++    const { db, spy } = await bothSetsDatabase();
++    // Three phrases missed yesterday, none of today's pattern (feel-like): they are due today.
++    await missedYesterday(db, 3);
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     const first = parse();
+-    expect(first.n).toBe(0);
+-    expect(first.m).toBeGreaterThanOrEqual(2);
+-    expect(first.m).toBeLessThanOrEqual(25);
++    // The 2 sentences of today's pattern, TODAY_NEW_MAX new ones and the 3 due.
++    expect(first).toEqual({ n: 0, m: 10 });
+     expect(screen.queryByTestId('remaining-pill')).toBeNull();
+     await passCard();
+     await reveal();
+@@ -8043,7 +8054,9 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+ 
+   test('もう少し練習する climbs the next pattern, then today\'s share goes on (spec 125)', async () => {
+     stubAppState();
+-    const { spy } = await bothSetsDatabase();
++    const { db, spy } = await bothSetsDatabase();
++    // 20 phrases due, so that the first round leaves 8 or more of today's amount not tried.
++    const due = await missedYesterday(db, 20);
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+@@ -8051,9 +8064,11 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+     await screen.findByText(PATTERN_CARD_TEXT);
+     const firstPattern = patternOnCard();
+     await passCard();
++    const firstRound: string[] = [];
+     for (let i = 0; i < PRACTICE_SIZE; i++) {
+       await reveal();
+       await passSwaps();
++      firstRound.push(String(screen.getByTestId('native-sentence').props.children));
+       await fireEvent.press(screen.getByText('言えた'));
+     }
+     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+@@ -8067,6 +8082,22 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+     await passCard();
+     await reveal();
+     expect(screen.getByTestId('native-sentence').props.children).toBe(second.phrases[0].native);
++    const round: string[] = [];
++    for (let i = 0; i < PRACTICE_SIZE; i++) {
++      if (i > 0) await reveal();
++      await passSwaps();
++      round.push(String(screen.getByTestId('native-sentence').props.children));
++      await fireEvent.press(screen.getByText('言えた'));
++      for (let j = 0; j < 3; j++) await act(async () => {});
++    }
++    // Ten sentences in all: the two of the pattern, then eight of today's amount not tried in the first round.
++    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    expect(round.slice(0, 2)).toEqual(second.phrases.map((p) => p.native));
++    expect(new Set(round).size).toBe(PRACTICE_SIZE);
++    for (const native of round.slice(2)) {
++      expect(due).toContain(native);
++      expect(firstRound).not.toContain(native);
++    }
+     spy.mockRestore();
+   });
+ 
+@@ -8148,7 +8179,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () =>
+ 
+   test('a tapped notification shows the swaps of its chunk after its two sentences, with no pattern card (spec 128)', async () => {
+     stubAppState();
+-    const { spy } = await bothSetsDatabase();
++    const { db, spy } = await bothSetsDatabase();
+     setNow(new Date(2026, 6, 1, 6));
+     await render(<App />);
+     await screen.findByTestId('today-card');
+@@ -8158,9 +8189,18 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () =>
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     await markOk();
+     await markOk();
+-    await reveal();
+-    expect(nativeNow()).toBe(CHUNK_SWAPS[chunk.id][0].native);
+-    expect(screen.getByTestId('swap-label')).toBeTruthy();
++    expect(await attemptCount(db)).toBe(2);
++    const swaps = CHUNK_SWAPS[chunk.id].slice(0, SWAP_CARDS);
++    expect(swaps).toHaveLength(3);
++    for (const swap of swaps) {
++      await reveal();
++      expect(nativeNow()).toBe(swap.native);
++      expect(screen.getByTestId('swap-label')).toBeTruthy();
++      await fireEvent.press(screen.getByText('言えた'));
++      for (let i = 0; i < 3; i++) await act(async () => {});
++    }
++    expect(screen.queryByTestId('swap-label')).toBeNull();
++    expect(await attemptCount(db)).toBe(2);
+     spy.mockRestore();
+   });
+ 
+@@ -8206,20 +8246,17 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     await screen.findByTestId('today-card');
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+-    const chunk = patternOnCard();
+-    const opening = continueStepOf(chunk.id)!;
+-    const scene = sceneStepOf(chunk.id)!;
+-    expect(opening).toBeDefined();
+-    expect(scene).toBeDefined();
++    // The pattern of WEDNESDAY.
++    expect(patternOnCard().id).toBe('feel-like');
+     await passCard();
+     for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
+     expect(await attemptCount(db)).toBe(2);
+     const n = todayN();
+-    expect(talkNow()).toEqual(['続きを言う', opening.opening]);
++    expect(talkNow()).toEqual(['続きを言う', 'I feel like...']);
+     expect(screen.queryByText('答えを見る')).toBeNull();
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+-    expect(talkNow()).toEqual(['場面で言う', scene.question]);
++    expect(talkNow()).toEqual(['場面で言う', 'What do you want to do tonight?']);
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+     expect(await attemptCount(db)).toBe(2);
+@@ -8233,7 +8270,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     for (let i = 0; i < PRACTICE_SIZE - 3; i++) await markOk();
+     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+     expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
+-    expect(screen.queryByText(scene.question)).toBeNull();
++    expect(screen.queryByText('What do you want to do tonight?')).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -8321,6 +8358,105 @@ describe('a missed step of the ladder comes back with one hint (spec 131)', () =
+   });
+ });
+ 
++// ---- Spec 132: what stays after a practice, and the swaps of もう少し練習する ----
++
++describe('after a practice ends by itself (spec 132)', () => {
++  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
++  const flush = async () => {
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++  const markOk = async () => {
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    await flush();
++  };
++  // Says 言えた on every card of a ladder, to the end screen.
++  const toTheEnd = async () => {
++    if (screen.queryByTestId('pattern-card') !== null) await passCard();
++    while (screen.queryByText('ホームに戻る') === null) {
++      if (screen.queryByTestId('talk-label') !== null) {
++        await fireEvent.press(screen.getByText('言えた'));
++        await flush();
++      } else await markOk();
++    }
++  };
++  const goHome = async () => {
++    await fireEvent.press(screen.getByText('ホームに戻る'));
++    await flush();
++    await screen.findByTestId('today-card');
++  };
++  const openApp = async () => {
++    stubAppState();
++    const made = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    return made;
++  };
++  // Pattern practice of five patterns of two sentences: its card, 残り 10, and nothing of a ladder.
++  const expectPatternPractice = async () => {
++    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
++    expect(screen.getByText('残り 10')).toBeTruthy();
++    expect(screen.queryByTestId('today-count')).toBeNull();
++  };
++
++  test('pattern practice and scene practice after the practice of a notice has ended start with their card and nothing of the round before (spec 132)', async () => {
++    const { spy } = await openApp();
++    for (const entry of ['scene-patterns', 'scene-meeting']) {
++      await act(async () => mockTap(feelLike().id));
++      await screen.findByTestId('native-sentence');
++      expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
++      await toTheEnd();
++      await goHome();
++      await fireEvent.press(screen.getByTestId(entry));
++      await expectPatternPractice();
++      await fireEvent.press(screen.getByLabelText('やめる'));
++      await screen.findByTestId('today-card');
++    }
++    spy.mockRestore();
++  });
++
++  test('a notice practice after 練習する has ended starts at its own first sentence with no pattern card, and is ten sentences (spec 132)', async () => {
++    const { spy } = await openApp();
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await toTheEnd();
++    await goHome();
++    // A chunk other than the one just climbed.
++    const chunk = CHUNK_SET.chunks.find((c) => c.id === 'once-we-know')!;
++    await act(async () => mockTap(chunk.id));
++    expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
++    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
++    await toTheEnd();
++    expect(screen.getByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('もう少し練習する shows the swaps of the next pattern after its two sentences (spec 132)', async () => {
++    const { spy } = await openApp();
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await toTheEnd();
++    await fireEvent.press(screen.getByText('もう少し練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
++    expect(chunk.id).not.toBe('feel-like');
++    await passCard();
++    await markOk();
++    await markOk();
++    const swaps = CHUNK_SWAPS[chunk.id].slice(0, SWAP_CARDS);
++    expect(swaps).toHaveLength(3);
++    for (const swap of swaps) {
++      await reveal();
++      expect(screen.getByTestId('swap-label')).toBeTruthy();
++      expect(nativeNow()).toBe(swap.native);
++      await fireEvent.press(screen.getByText('言えた'));
++      await flush();
++    }
++    spy.mockRestore();
++  });
++});
++
+ // ---- R-31: the study time and the phrases practised, on home and on the calendar ----
+ 
+ describe('study time (R-31)', () => {
+@@ -8961,6 +9097,10 @@ describe('the shape of home (spec 130)', () => {
+     const heights = steps.map((p) => Number(p.height));
+     expect([...heights].sort((a, b) => a - b)).toEqual(heights);
+     expect(new Set(heights).size).toBe(5);
++    // The five colours of the mock, from the lowest step to the highest.
++    expect(steps.map((p) => p.fill)).toEqual(
++      [palette.sticker2, palette.sticker4, palette.sticker1, palette.sticker3, palette.accent].map((c) => ({ type: 0, payload: processColor(c) })),
++    );
+     // No names of the steps on home (#462).
+     for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '場面で言う']) {
+       expect(within(todayCard()).queryByText(name, { includeHiddenElements: true })).toBeNull();
+diff --git a/src/Icon.test.tsx b/src/Icon.test.tsx
+index fb731db..537ed17 100644
+--- a/src/Icon.test.tsx
++++ b/src/Icon.test.tsx
+@@ -218,6 +218,6 @@ test('the clock of the tile 3秒で言える？ is a circle with its hands, in t
+   expectSvg('clock', 20);
+   const parts = below('icon-clock').map((n) => n.props);
+   expect(parts.filter((p) => p.cx !== undefined)).toEqual([expect.objectContaining({ cx: 12, cy: 13, r: 8 })]);
+-  expect(parts.filter((p) => p.d !== undefined)).toHaveLength(1);
++  expect(parts.filter((p) => p.d !== undefined).map((p) => p.d)).toEqual(['M12 9v4l2.5 2M9 2h6']);
+   expect(parts.filter((p) => p.stroke !== undefined)).toEqual([expect.objectContaining({ stroke: palette.accent, fill: 'none', strokeWidth: 2 })]);
+ });
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 3f861b1..0ae7a2f 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2544,10 +2544,15 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
+     await passTo(2);
+     expect(nativeNow()).toBe('おはよう');
+     await passTo(1);
+-    // The missed swap comes back at the end, with its label.
+-    expect(nativeNow()).toBe(knowSwaps[0].native);
+-    expect(screen.getByTestId('swap-label')).toBeTruthy();
+-    await passTo(1);
++    // The missed swap comes back at the end, with its label; missed each time, it is shown 3 times in all (spec 006).
++    for (let showing = 2; showing <= 3; showing++) {
++      expect(nativeNow()).toBe(knowSwaps[0].native);
++      expect(screen.getByTestId('swap-label')).toBeTruthy();
++      await fireEvent.press(screen.getByText('答えを見る'));
++      await fireEvent.press(screen.getByText('言えなかった'));
++      await act(async () => {});
++      await fireEvent.press(screen.getByText('言い直した'));
++    }
+     expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
+     expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+     expect(screen.queryByText(knowSwaps[0].target)).toBeNull();
+@@ -2612,7 +2617,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
+     expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+     expect(prompt()).toBe('When will it be ready?');
+     expect(screen.queryByTestId('talk-examples')).toBeNull();
+-    expect(screen.getByText('例を見る')).toBeTruthy();
++    await fireEvent.press(screen.getByText('例を見る'));
++    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+     await fireEvent.press(screen.getByText('言えた'));
+     expect(nativeNow()).toBe('おはよう');
+     expect(talkLabel()).toBeNull();
+@@ -2714,6 +2720,11 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
+     const style = styleOf(screen.getByTestId('swap-hint'));
+     expect(style.borderRadius).toBe(RADIUS);
+     expect(style.borderWidth).toBeUndefined();
++    expect(style.backgroundColor).toBe(palette.flat);
++    // 「もとの文」 is soft at 14 points, the sentence heavy at 18.
++    const inHint = within(screen.getByTestId('swap-hint'));
++    expect(styleOf(inHint.getByText('もとの文'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14 });
++    expect(styleOf(inHint.getByText(knowSentences[knowSwaps[0].base].target))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
+     // Missed again, it comes back once more (at most 3 showings), still with the hint; then no more.
+     await missNow();
+     expect(hint()).not.toBeNull();
+diff --git a/src/radiusAndLines.test.ts b/src/radiusAndLines.test.ts
+index fe79f76..561c3d1 100644
+--- a/src/radiusAndLines.test.ts
++++ b/src/radiusAndLines.test.ts
+@@ -5,8 +5,8 @@ import { PILL, RADIUS } from './theme';
+ 
+ const SRC = __dirname;
+ 
+-// The source files of the app (no tests, no test helpers).
+-const sources = readdirSync(SRC)
++// The source files of the app (no tests, no test helpers), those in the folders under src too (spec 132).
++const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+   .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.|\.testutil\./.test(f))
+   .map((f) => ({ file: f, text: readFileSync(join(SRC, f), 'utf8') }));
+ 
+@@ -18,6 +18,11 @@ const corners = sources.flatMap(({ file, text }) =>
+ // The one exception: the key of the calendar is a 12-point sample of a cell, too small for RADIUS (it would turn round).
+ const EXCEPTIONS = [{ file: 'App.tsx', value: '3' }];
+ 
++test('the search for corners reads the folders under src too (spec 132)', () => {
++  const files = sources.map((s) => s.file);
++  expect(files).toEqual(expect.arrayContaining(['App.tsx', join('phraseSets', 'chunkSet.ts'), join('storage', 'types.ts')]));
++});
++
+ test('RADIUS is 16 and PILL is fully round (spec 127)', () => {
+   expect(RADIUS).toBe(16);
+   // Above half of the tallest thing with round ends (the 96-point disc of 場面で言う), so it is always cut to a half circle.
