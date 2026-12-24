@@ -1,0 +1,27 @@
+{
+  "spec": "130",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T09:06:23.609Z",
+  "duration_ms": 23193,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/130-home-shape",
+  "head": "d49cdf1e0447ddc597afadc64d72a07fdf0648e5",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/phraseSets/chunkExamples.test.ts",
+    "src/phraseSets/chunkExamples.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
