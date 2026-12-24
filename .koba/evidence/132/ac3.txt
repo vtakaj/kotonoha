@@ -1,0 +1,3 @@
+$ npx jest src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/radiusAndLines.test.ts
+exit 0
+Tests:       471 passed, 471 total

@@ -2544,10 +2544,15 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
     await passTo(2);
     expect(nativeNow()).toBe('おはよう');
     await passTo(1);
-    // The missed swap comes back at the end, with its label.
-    expect(nativeNow()).toBe(knowSwaps[0].native);
-    expect(screen.getByTestId('swap-label')).toBeTruthy();
-    await passTo(1);
+    // The missed swap comes back at the end, with its label; missed each time, it is shown 3 times in all (spec 006).
+    for (let showing = 2; showing <= 3; showing++) {
+      expect(nativeNow()).toBe(knowSwaps[0].native);
+      expect(screen.getByTestId('swap-label')).toBeTruthy();
+      await fireEvent.press(screen.getByText('答えを見る'));
+      await fireEvent.press(screen.getByText('言えなかった'));
+      await act(async () => {});
+      await fireEvent.press(screen.getByText('言い直した'));
+    }
     expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
     expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
     expect(screen.queryByText(knowSwaps[0].target)).toBeNull();
@@ -2612,7 +2617,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
     expect(prompt()).toBe('When will it be ready?');
     expect(screen.queryByTestId('talk-examples')).toBeNull();
-    expect(screen.getByText('例を見る')).toBeTruthy();
+    await fireEvent.press(screen.getByText('例を見る'));
+    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
     await fireEvent.press(screen.getByText('言えた'));
     expect(nativeNow()).toBe('おはよう');
     expect(talkLabel()).toBeNull();
@@ -2714,6 +2720,11 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
     const style = styleOf(screen.getByTestId('swap-hint'));
     expect(style.borderRadius).toBe(RADIUS);
     expect(style.borderWidth).toBeUndefined();
+    expect(style.backgroundColor).toBe(palette.flat);
+    // 「もとの文」 is soft at 14 points, the sentence heavy at 18.
+    const inHint = within(screen.getByTestId('swap-hint'));
+    expect(styleOf(inHint.getByText('もとの文'))).toMatchObject({ ...fonts.body, color: palette.textSoft, fontSize: 14 });
+    expect(styleOf(inHint.getByText(knowSentences[knowSwaps[0].base].target))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
     // Missed again, it comes back once more (at most 3 showings), still with the hint; then no more.
     await missNow();
     expect(hint()).not.toBeNull();
