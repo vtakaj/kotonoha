@@ -1,0 +1,23 @@
+{
+  "spec": "126",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T08:16:15.442Z",
+  "duration_ms": 17337,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/126-swap-data",
+  "head": "002cdbcd26fbec8cbee4b002fd8c1717f343720b",
+  "uncommitted": [],
+  "changed_files": [
+    "src/phraseSets/chunkSwaps.test.ts",
+    "src/phraseSets/chunkSwaps.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

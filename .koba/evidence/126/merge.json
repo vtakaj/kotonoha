@@ -1,0 +1,22 @@
+{
+  "spec": "126",
+  "branch": "koba/126-swap-data",
+  "at": "2026-12-24T08:16:32.971Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "the owner reads the 96 swaps in `src/phraseSets/chunkSwaps.ts` and checks that each English target is natural work English that changes one thing of its base sentence",
+    "and that the Japanese native says the same (the list of swaps that change the fixed part of the pattern is in the test `BREAKS_FIXED_PART`)"
+  ],
+  "via": "pull request"
+}
