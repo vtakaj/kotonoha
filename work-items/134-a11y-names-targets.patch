@@ -1,0 +1,229 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index c786ed7..840d58f 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4799,7 +4799,7 @@ test('home has the 3-second challenge', async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('challenge-entry');
+-  const entry = screen.getByRole('button', { name: '3秒チャレンジ' });
++  const entry = screen.getByRole('button', { name: '3秒で言える？' });
+   expect(entry.props.testID).toBe('challenge-entry');
+   expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
+   // #462: the title only, with no line under it.
+@@ -9169,3 +9169,110 @@ describe('the shape of home (spec 130)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 134: what VoiceOver and Voice Control read, and the places to press (#509, #510, #511) ----
++
++describe('names and places to press (spec 134)', () => {
++  // Both sets and one phrase said on two days of this week, one more today: home has every part, and the calendar counts.
++  async function openHomeSaid() {
++    stubAppState();
++    const made = await bothSetsDatabase();
++    const ids = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
++    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(6, 30));
++    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(7, 1, 9));
++    await addAttemptRow(made.db, ids[1].id, 'ng', localIso(7, 1, 10));
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    return made;
++  }
++  const slopOf = (node: { props: { hitSlop?: unknown } }) => node.props.hitSlop as { top: number; bottom: number };
++
++  test('3秒で言える？ is read and pressed by the words it shows; the tiles name what they show (spec 134)', async () => {
++    const { spy } = await openHomeSaid();
++    const entry = screen.getByTestId('challenge-entry');
++    expect(entry.props.accessibilityLabel).toBe('3秒で言える？');
++    expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
++    expect(screen.getByRole('button', { name: '3秒で言える？' })).toBe(entry);
++    expect(screen.queryByRole('button', { name: '3秒チャレンジ' })).toBeNull();
++    for (const [id, name] of [
++      ['say-entry', '場面で言う'],
++      ['continue-entry', '続きを言う'],
++      ['challenge-entry', '3秒で言える？'],
++    ]) {
++      const tile = screen.getByTestId(id);
++      expect(String(tile.props.accessibilityLabel).startsWith(name)).toBe(true);
++      expect(within(tile).getByText(name)).toBeTruthy();
++    }
++    spy.mockRestore();
++  });
++
++  test('on home, each figure of この7日間 is one element read with its unit (spec 134)', async () => {
++    const { spy } = await openHomeSaid();
++    const phrases = screen.getByTestId('week-phrases');
++    expect(phrases.props.accessible).toBe(true);
++    expect(textsIn('week-phrases')).toEqual(['口に出したフレーズ', '2', 'フレーズ']);
++    expect(phrases.props.accessibilityLabel).toBe('この7日間、口に出したフレーズ 2フレーズ');
++    expect(screen.getByLabelText('この7日間、口に出したフレーズ 2フレーズ')).toBe(phrases);
++    const time = screen.getByTestId('week-time');
++    expect(time.props.accessible).toBe(true);
++    const [label, shown] = textsIn('week-time');
++    expect(label).toBe('勉強時間');
++    expect(time.props.accessibilityLabel).toBe(`この7日間、勉強時間 ${shown}`);
++    spy.mockRestore();
++  });
++
++  test('on the calendar, 今日 and 続けて are each one element read with the number and its unit (spec 134)', async () => {
++    const { spy } = await openHomeSaid();
++    await openCalendar();
++    const today = screen.getByTestId('dash-today');
++    const streak = screen.getByTestId('dash-streak');
++    expect(textsIn('dash-today')).toEqual(['今日', '2', '回練習']);
++    expect(textsIn('dash-streak')).toEqual(['続けて', '2', '日']);
++    expect(today.props.accessible).toBe(true);
++    expect(streak.props.accessible).toBe(true);
++    expect(today.props.accessibilityLabel).toBe('今日 2回練習');
++    expect(streak.props.accessibilityLabel).toBe('続けて 2日');
++    expect(screen.getByLabelText('今日 2回練習')).toBe(today);
++    expect(screen.getByLabelText('続けて 2日')).toBe(streak);
++    spy.mockRestore();
++  });
++
++  test('on home, the tiles are at least 44 high, and each scene chip is pressed over 44 inside a row as high as its slop (spec 134)', async () => {
++    const { spy } = await openHomeSaid();
++    for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
++      expect(Number(styleOf(screen.getByTestId(id)).minHeight)).toBeGreaterThanOrEqual(44);
++    }
++    const row = screen.getByTestId('home-scene-chips');
++    const inner = (row.props.contentContainerStyle ?? {}) as { paddingVertical?: number };
++    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
++    expect(chips).toHaveLength(5);
++    for (const chip of chips) {
++      const slop = slopOf(chip);
++      expect(Number(styleOf(chip).minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
++      // A slop never reaches past the scroll view that holds the chips, so its content is padded by as much.
++      expect(inner.paddingVertical).toBeGreaterThanOrEqual(Math.max(slop.top, slop.bottom));
++    }
++    // The padding is taken back outside, so the chips do not move.
++    expect(styleOf(row).marginVertical).toBe(-Number(inner.paddingVertical));
++    spy.mockRestore();
++  });
++
++  test('on フレーズ集, each filter is pressed over 44 inside a row as high as its slop, and looks as before (spec 134)', async () => {
++    const { spy } = await preparedDatabase();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await openSets();
++    const filters = screen.getAllByTestId(/^tag-filter-/);
++    expect(filters.map((f) => f.props.testID)).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-会議', 'tag-filter-日常']);
++    const row = styleOf(screen.getByTestId('tag-filters'));
++    for (const f of filters) {
++      const slop = slopOf(f);
++      expect(styleOf(f).height).toBe(40);
++      expect(Number(styleOf(f).height) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
++      expect(Number(row.paddingVertical)).toBeGreaterThanOrEqual(Math.max(slop.top, slop.bottom));
++    }
++    expect(row.marginVertical).toBe(-Number(row.paddingVertical));
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 66c91e6..39c07c4 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1249,7 +1249,7 @@ function Dashboard({
+     onPatternPractice && { testID: 'scene-patterns', label: 'すべての型を練習する', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
+     onSay && { testID: 'say-entry', label: '場面で言う', name: '場面で言う', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
+     onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, colour: palette.sticker2, onPress: onContinue },
+-    onChallenge && { testID: 'challenge-entry', label: '3秒チャレンジ', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
++    onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
+   ].filter((t) => !!t);
+ 
+   return (
+@@ -1324,7 +1324,7 @@ function Dashboard({
+           <View style={dash.sceneHead}>
+             <Text style={dash.sceneHeading}>場面からえらぶ</Text>
+           </View>
+-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
++          <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
+             {scenes.map((s) => (
+               <Pressable
+                 key={s.id}
+@@ -1345,11 +1345,11 @@ function Dashboard({
+       <View testID="dash-week" style={[dash.panel, dash.week]}>
+         <Text style={dash.weekTitle}>この7日間</Text>
+         <View style={dash.weekRow}>
+-          <View testID="week-time" style={dash.weekItem}>
++          <View testID="week-time" accessible accessibilityLabel={`この7日間、勉強時間 ${studyTimeText(week)}`} style={dash.weekItem}>
+             <Text style={dash.weekLabel}>勉強時間</Text>
+             <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
+           </View>
+-          <View testID="week-phrases" style={dash.weekItem}>
++          <View testID="week-phrases" accessible accessibilityLabel={`この7日間、口に出したフレーズ ${week.phrases}フレーズ`} style={dash.weekItem}>
+             <Text style={dash.weekLabel}>口に出したフレーズ</Text>
+             <View style={dash.numberRow}>
+               <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
+@@ -1407,14 +1407,14 @@ function Calendar({
+   return (
+     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
+       <View style={dash.pair}>
+-        <View testID="dash-today" style={[dash.panel, dash.half]}>
++        <View testID="dash-today" accessible accessibilityLabel={`今日 ${today.tries}回練習`} style={[dash.panel, dash.half]}>
+           <Text style={dash.small}>今日</Text>
+           <View style={dash.numberRow}>
+             <Text style={dash.count}>{String(today.tries)}</Text>
+             <Text style={dash.unit}>回練習</Text>
+           </View>
+         </View>
+-        <View testID="dash-streak" style={[dash.panel, dash.half]}>
++        <View testID="dash-streak" accessible accessibilityLabel={`続けて ${streak.current}日`} style={[dash.panel, dash.half]}>
+           <Text style={dash.small}>続けて</Text>
+           <View style={dash.numberRow}>
+             <Text style={dash.count}>{String(streak.current)}</Text>
+@@ -1652,7 +1652,10 @@ const dash = StyleSheet.create({
+   sceneRow: { gap: 4 },
+   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
+-  sceneChips: { gap: 8 },
++  // Spec 134: a hit slop never reaches past the view that holds it (a scroll view clips it), so the row is as high as the
++  // slop and pulled back by as much: the chips stay where they were, and the slop above and below them can be pressed.
++  sceneScroll: { marginVertical: -CHIP_SLOP.top },
++  sceneChips: { gap: 8, paddingVertical: CHIP_SLOP.top },
+   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
+   sceneName: { ...type.heavy, fontSize: 15 },
+   sceneCount: { ...type.soft, fontSize: 13 },
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index d46a3f0..6155191 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -40,6 +40,9 @@ const STICKER: Record<string, string> = {
+ // Every tag that some set has, once, in order of first appearance.
+ const allTagsOf = (sets: PhraseSetInfo[]) => [...new Set(sets.flatMap((s) => s.tags))];
+ 
++// Spec 134: a filter is 40 high; the slop keeps the place to press at 44 (HIG) without changing how it looks.
++const FILTER_SLOP = { top: 2, bottom: 2 };
++
+ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; testID: string; onPress: () => void }) {
+   return (
+     <Pressable
+@@ -47,6 +50,7 @@ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; test
+       accessibilityRole="button"
+       accessibilityState={{ selected: on }}
+       onPress={onPress}
++      hitSlop={FILTER_SLOP}
+       style={[styles.chip, on ? styles.chipOn : styles.chipOff]}
+     >
+       <Text style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
+@@ -111,7 +115,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
+         </Text>
+         <View style={styles.side} />
+       </View>
+-      <View style={styles.chips}>
++      <View testID="tag-filters" style={styles.filters}>
+         <Chip label="すべて" on={active === null} testID="tag-filter-all" onPress={() => onFilter(null)} />
+         {tags.map((t) => (
+           <Chip key={t} label={t} on={active === t} testID={`tag-filter-${t}`} onPress={() => onFilter(active === t ? null : t)} />
+@@ -272,6 +276,8 @@ const styles = StyleSheet.create({
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
++  // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
++  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
+   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
+   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
