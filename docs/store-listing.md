@@ -42,7 +42,7 @@ speaking,phrases,chunks,business english,meetings,small talk,travel,japanese
 ```text
 Hitokotome is an app for practicing the first words of English out loud.
 
-A Japanese sentence appears, and the English follows a few seconds later. If you say it before the English shows, you said it. If not, keep the answer on screen, hear it, and say it once more. The app is made so that you spend more time speaking than reading.
+A Japanese sentence appears, and the English follows a few seconds later. If you say it before the English shows, you said it. If not, the sentence comes back at the end of the round. The app is made so that you spend more time speaking than reading.
 
 What you can do
 - Choose how long before the answer shows: 3, 5, 7 or 9 seconds. The more often you say a phrase, the shorter its time gets

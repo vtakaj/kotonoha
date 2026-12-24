@@ -30,8 +30,6 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 006-revealed
 - tapOn: '言えなかった'
 - assertNotVisible: '記録しました'
-# Issue #389: the answer stays until 言い直した or 次へ.
-- tapOn: '次へ'
 # The answer appears by itself, so the flow waits for 聞く, which comes with the whole answer.
 - extendedWaitUntil:
     visible: '聞く'
