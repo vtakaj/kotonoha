@@ -1,7 +1,7 @@
 ---
 id: 131
 title: The way a missed step of the ladder comes back — a missed card of 替えて言う comes back with one hint, the sentence it is built on; the other steps come back (or not) as before
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/131-missed-step-return.md
 irreversible: []
 issues: []

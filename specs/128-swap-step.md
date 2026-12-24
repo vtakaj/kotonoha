@@ -1,7 +1,7 @@
 ---
 id: 128
 title: 替えて言う (R-27) becomes a step of the ladder — after the two sentences of the pattern, its three swaps, marked like a sentence and not recorded
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/128-swap-step.md
 irreversible: []
 issues: []

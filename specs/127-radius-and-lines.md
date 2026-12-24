@@ -1,7 +1,7 @@
 ---
 id: 127
 title: One corner for boxes (RADIUS 16) and fully round pills (PILL); the bar icon of 3秒で言える？ loses its line, since only what is pressed has one
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/127-radius-and-lines.md
 irreversible: []
 issues: []

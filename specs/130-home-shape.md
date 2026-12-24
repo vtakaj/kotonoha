@@ -1,7 +1,7 @@
 ---
 id: 130
 title: The shape of home — the card of 今日のひとこと目 with an example, the stairs and 練習する (no count), and four tiles for the other practices; no greeting
-status: draft                 # draft / approved / done (only a human can set approved)
+status: approved                # draft / approved / done (only a human can set approved)
 work_item: work-items/130-home-shape.md
 irreversible: []
 issues: []
