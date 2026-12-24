@@ -1,0 +1,25 @@
+{
+  "spec": "125",
+  "branch": "koba/125-today-count-and-more",
+  "at": "2026-12-24T07:43:35.892Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner presses 練習する and checks that the top shows 「今日 0 / M」 in place of 残り and that N grows by one after each 言えた or 言えなかった on a new sentence of today's amount; at the end",
+    "「もう少し練習する」 (filled) stands above 「ホームに戻る」 (outlined)",
+    "and pressing it shows the card of another pattern",
+    "then its sentences; the ▶ of 今日のひとこと目 still shows 残り and ends with 「ホームに戻る」 only (the operator attaches screenshots of the top, the end screen and the second ladder in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}
