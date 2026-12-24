@@ -1,0 +1,11 @@
+{
+  "spec": "125",
+  "verdict": "pass",
+  "head": "46d24559202e2703c798f38f94ce155cbc4e0a30",
+  "at": "2026-12-24T07:44:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, \"練習する shows 今日 N / M at the top… (spec 125)\": check an exact M in a fixture with known counts (pattern sentences + new + due ≤ 25), instead of a range from 2 to 25.",
+    "`src/App.test.tsx`, \"もう少し練習する climbs the next pattern, then today's share goes on (spec 125)\": also check that today's not-yet-tried phrases follow the second pattern's sentences, and that the round is 10 sentences in all.",
+    "`src/App.test.tsx`, \"練習する shows the card of today's pattern… (spec 124)\": add `expect(screen.queryByTestId('remaining-pill')).toBeNull()`, as spec 125 said this test would check \"no 残り\"."
+  ]
+}

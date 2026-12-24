@@ -1,0 +1,2 @@
+npx jest src/practiceSelection.test.ts -t "spec 125"
+Tests:       25 skipped, 1 passed, 26 total
