@@ -1,0 +1,18 @@
+App broken with the four sed commands of AC-4 (src/App.tsx: setNoCard(false) removed and amount.left.map replaced by []; src/Icon.tsx: hands d without l2.5 2; src/Practice.tsx: swapHint background palette.card).
+
+1) npx jest with the tests of this branch
+exit 1
+Tests:       4 failed, 813 passed, 817 total
+Failed tests:
+  ● a missed card of 替えて言う comes back with one hint (spec 131) › a missed card of 替えて言う comes back at the end with the sentence it is built on, as long as it comes back; nothing is recorded (spec 131)
+  ● after a practice ends by itself (spec 132) › pattern practice and scene practice after the practice of a notice has ended start with their card and nothing of the round before (spec 132)
+  ● the clock of the tile 3秒で言える？ is a circle with its hands, in the colour given (spec 130)
+  ● 今日 N / M and もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+
+2) B="$(git merge-base origin/main HEAD)"; the four test files of Scope put back with git show "$B":src/NAME > src/NAME; npx jest with the app still broken
+exit 0
+Tests:       813 passed, 813 total
+
+3) git checkout HEAD -- src/App.tsx src/Icon.tsx src/Practice.tsx src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/radiusAndLines.test.ts
+$ git diff "$B" -- src | git patch-id --stable
+08f73ec65b552b7fb90fc36fc7e0e718d0846162 0000000000000000000000000000000000000000
