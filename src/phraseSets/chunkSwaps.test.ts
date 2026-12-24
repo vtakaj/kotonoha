@@ -2,39 +2,11 @@ import { chunks } from '../chunks';
 import { patternWords } from '../patternWords';
 import { CHUNK_SET } from './chunkSet';
 import { CHUNK_SWAPS, SWAP_KINDS } from './chunkSwaps';
-
-// The subject and tense swaps that change the fixed part of their pattern, so they do not follow it:
-// the pattern holds the subject (`I'm`, `We're`, `It`, `Let's`) or the tense (`'ll`, `couldn't`, `has changed`).
-// The other four (`wondering-if` subject and tense, `turned-out-to-be` subject, `ideally` tense) change only the 〜 part.
-const BREAKS_FIXED_PART: Record<'subject' | 'tense', string[]> = {
-  subject: [
-    'about-to', 'still-working-on', 'figuring-out-how-to', 'planning-to', 'depends-on', 'hard-part-is',
-    'couldnt-make-it-to', 'walk-you-through', 'came-across', 'still-looking-for', 'be-out', 'keep-doing', 'ideally',
-    'nothing-has-changed-on', 'havent-yet', 'once-we-know', 'looks-like-theres', 'wrap-up-and-move-on', 'waiting-for',
-    'let-me-confirm', 'what-do-you-mean-by', 'check-and-get-back', 'say-again', 'recently-ive-been',
-    'looking-forward-to', 'feel-like', 'takes-about', 'first-time', 'recommendation-for', 'more-slowly',
-  ],
-  tense: [
-    'about-to', 'still-working-on', 'figuring-out-how-to', 'planning-to', 'depends-on', 'hard-part-is',
-    'couldnt-make-it-to', 'walk-you-through', 'came-across', 'still-looking-for', 'be-out', 'keep-doing',
-    'nothing-has-changed-on', 'havent-yet', 'once-we-know', 'looks-like-theres', 'turned-out-to-be',
-    'wrap-up-and-move-on', 'waiting-for', 'let-me-confirm', 'what-do-you-mean-by', 'check-and-get-back', 'say-again',
-    'recently-ive-been', 'looking-forward-to', 'feel-like', 'takes-about', 'first-time', 'recommendation-for',
-    'more-slowly',
-  ],
-};
+import { SWAP_LABELS } from '../swapCards';
 
 const swapsOf = (id: string) => CHUNK_SWAPS[id] ?? [];
 
 describe('swaps of the chunk set (spec 126)', () => {
-  it('every pattern of the chunk set has three swaps: subject, tense, the 〜 part, in that order (spec 126)', () => {
-    expect(CHUNK_SET.chunks).toHaveLength(32);
-    expect(Object.keys(CHUNK_SWAPS).sort()).toEqual(CHUNK_SET.chunks.map((c) => c.id).sort());
-    for (const c of CHUNK_SET.chunks) {
-      expect([c.id, swapsOf(c.id).map((s) => s.kind)]).toEqual([c.id, SWAP_KINDS]);
-    }
-  });
-
   it('every swap has a Japanese native and an English target, built on a phrase of its pattern (spec 126)', () => {
     for (const c of CHUNK_SET.chunks) {
       expect([c.id, swapsOf(c.id).length]).toEqual([c.id, 3]);
@@ -65,23 +37,50 @@ describe('swaps of the chunk set (spec 126)', () => {
     const natives = CHUNK_SET.chunks.flatMap((c) => swapsOf(c.id).map((s) => s.native));
     expect(new Set(natives).size).toBe(natives.length);
   });
+});
 
-  it('every swap of the 〜 part follows its pattern (spec 126)', () => {
+describe('swaps keep the fixed part of their pattern (spec 137)', () => {
+  it('every pattern of the chunk set has three swaps of three different kinds, each kind with a label (spec 137)', () => {
+    expect(CHUNK_SET.chunks).toHaveLength(32);
+    expect(Object.keys(CHUNK_SWAPS).sort()).toEqual(CHUNK_SET.chunks.map((c) => c.id).sort());
+    expect(Object.keys(SWAP_LABELS).sort()).toEqual([...SWAP_KINDS].sort());
     for (const c of CHUNK_SET.chunks) {
-      const part = swapsOf(c.id).find((s) => s.kind === 'part');
-      expect([c.id, part !== undefined && patternWords(c.pattern, part.target) !== undefined]).toEqual([c.id, true]);
+      const kinds = swapsOf(c.id).map((s) => s.kind);
+      expect([c.id, kinds.length, new Set(kinds).size]).toEqual([c.id, 3, 3]);
+      for (const k of kinds) expect([c.id, SWAP_KINDS.includes(k)]).toEqual([c.id, true]);
     }
   });
 
-  it('a subject or tense swap follows its pattern unless it is listed as changing the fixed part (spec 126)', () => {
-    for (const kind of ['subject', 'tense'] as const) {
-      const breaks = CHUNK_SET.chunks
-        .filter((c) => {
-          const swap = swapsOf(c.id).find((s) => s.kind === kind);
-          return swap === undefined || patternWords(c.pattern, swap.target) === undefined;
-        })
-        .map((c) => c.id);
-      expect([kind, breaks]).toEqual([kind, BREAKS_FIXED_PART[kind]]);
+  it('every swap follows its pattern, with no exception: the fixed part of the 型 chip stays (spec 137)', () => {
+    const breaks = CHUNK_SET.chunks.flatMap((c) =>
+      swapsOf(c.id)
+        .filter((s) => patternWords(c.pattern, s.target) === undefined)
+        .map((s) => `${c.id}:${s.kind}`),
+    );
+    expect(breaks).toEqual([]);
+  });
+
+  it('The hard part is ~ (#557): every swap says "The hard part is" and changes what follows (spec 137)', () => {
+    const hard = CHUNK_SET.chunks.find((c) => c.id === 'hard-part-is')!;
+    expect(hard.pattern).toBe('The hard part is ~');
+    for (const s of swapsOf('hard-part-is')) {
+      expect(s.target.startsWith('The hard part is ')).toBe(true);
+      expect(s.native.startsWith('難しいのは')).toBe(true);
+    }
+  });
+
+  it('a subject or tense swap is only where the subject or the tense is inside the 〜 part (spec 137)', () => {
+    const of = (kind: string) => CHUNK_SET.chunks.filter((c) => swapsOf(c.id).some((s) => s.kind === kind)).map((c) => c.id);
+    expect(of('subject')).toEqual(['wondering-if', 'turned-out-to-be']);
+    expect(of('tense')).toEqual(['ideally', 'wondering-if']);
+  });
+
+  it('a number swap says a number that its base sentence does not (spec 137)', () => {
+    const numberOf = (text: string) => text.match(/\d+|\b(?:one|two|three|four|five)\b/gi)?.join(' ') ?? '';
+    for (const c of CHUNK_SET.chunks) {
+      for (const s of swapsOf(c.id).filter((x) => x.kind === 'number')) {
+        expect([c.id, numberOf(s.target) !== '' && numberOf(s.target) !== numberOf(c.phrases[s.base].target)]).toEqual([c.id, true]);
+      }
     }
   });
 });

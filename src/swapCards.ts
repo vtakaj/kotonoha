@@ -6,8 +6,18 @@ import type { Phrase } from './storage';
 // The data keeps three a pattern (spec 126); the owner may show two, so the number is this one constant.
 export const SWAP_CARDS = 3;
 
-// The small label of a card of 替えて言う: what the card changes.
-export const SWAP_LABELS: Record<SwapKind, string> = { subject: '主語', tense: '時制', part: '〜の部分' };
+// The small label of a card of 替えて言う: what the card changes inside the 〜 part (spec 137).
+export const SWAP_LABELS: Record<SwapKind, string> = {
+  subject: '主語',
+  tense: '時制',
+  object: '目的語',
+  verb: '動詞',
+  time: '時',
+  place: '場所',
+  number: '数',
+  person: '相手',
+  part: '〜の部分',
+};
 
 // `base` (spec 131): the English of the chunk's sentence the swap is built on (its `base`), the one said just before
 // the swaps; a missed card comes back with it.
