@@ -1,0 +1,1 @@
+{ "spec": "131", "verdict": "pass", "head": "0138024dccf7b1844a9dd58b0cd4126090b785a0", "at": "2026-12-24T09:20:29Z", "follow_ups": ["`src/Practice.test.tsx` (spec 131 group): assert `styleOf(swap-hint).backgroundColor === palette.flat`, and the size/weight of 「もとの文」 (soft 14) and the sentence (heavy 18). Change 2 of spec 131 asks for them, but no test pins them yet."] }
