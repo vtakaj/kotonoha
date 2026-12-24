@@ -4,10 +4,12 @@ import { splitWords } from './chunks';
 import { answerDelayFor } from './answerDelay';
 import { firstWordCount } from './firstWords';
 import { patternWords } from './patternWords';
-import type { PracticePattern } from './practiceSelection';
+import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
+import { SCENE_LOOKS } from './sceneQuestions';
 import { speak, stopSpeaking } from './speech';
 import type { SwapKind } from './phraseSets/chunkSwaps';
 import { SWAP_LABELS, swapCardsOf } from './swapCards';
+import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
@@ -36,7 +38,23 @@ const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fres
 type SaveState = 'none' | 'saving' | 'failed' | 'off';
 // `first` is the first phrase of its pattern, which the pattern card comes before.
 // `swap`: a card of 替えて言う (spec 128), shown like a phrase and not recorded.
-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind };
+// `talk`: a step of 続きを言う or 場面で言う (spec 129), answered in one's own words; not recorded and not repeated.
+type Talk = { kind: 'continue'; item: ContinueItem } | { kind: 'scene'; item: SceneSayItem };
+type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; talk?: Talk };
+
+// Spec 129: the steps of 続きを言う and 場面で言う of a pattern, each with a phrase that only keeps its place in the queue.
+const talkEntries = (pattern: PracticePattern): Entry[] => {
+  const talks: Talk[] = [];
+  const opening = continueStepOf(pattern.chunkId);
+  if (opening) talks.push({ kind: 'continue', item: opening });
+  const scene = sceneStepOf(pattern.chunkId);
+  if (scene) talks.push({ kind: 'scene', item: scene });
+  return talks.map((talk) => {
+    const text = talk.kind === 'continue' ? talk.item.opening : talk.item.question;
+    const phrase: Phrase = { id: `${talk.kind}:${pattern.chunkId}`, native: text, target: '', nativeLang: 'ja', targetLang: 'en', createdAt: '' };
+    return { phrase, shown: 1, pattern, first: false, talk };
+  });
+};
 
 type Props = {
   phrases?: Phrase[];
@@ -53,6 +71,9 @@ type Props = {
   // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
   // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase.
   swapCards?: number;
+  // Spec 129: given, the swaps of each pattern (or its sentences, with none) are followed by one question of 続きを言う
+  // and one of 場面で言う for it. They are answered in one's own words, not recorded, and a missed one does not come back.
+  talkSteps?: boolean;
   // The saved results before practice; the count of 言えた on a card comes from them.
   attempts?: Attempt[];
   // The time the native sentence stands alone before the answer flows in.
@@ -67,7 +88,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -75,6 +96,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
   // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
   const [missed, setMissed] = useState(false);
+  // Spec 129: 例を見る was pressed on a step of 続きを言う or 場面で言う.
+  const [examples, setExamples] = useState(false);
   const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
   // The saved results as they were when practice began.
   const [before] = useState(attempts);
@@ -86,6 +109,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       ...(swapCards > 0 && pattern.phrases.length > 0
         ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind }))
         : []),
+      ...(talkSteps && pattern.phrases.length > 0 ? talkEntries(pattern) : []),
     ]),
     ...given.map((phrase) => ({ phrase, shown: 1, first: false })),
   ]);
@@ -110,7 +134,9 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const finished = queue.length === 0;
   const head = finished ? undefined : queue[0];
   const carding = head !== undefined && head.pattern !== undefined && head.first && head.shown === 1 && stage === 0;
-  const words = finished || carding || !head ? [] : splitWords(head.phrase.target);
+  // Spec 129: a step of 続きを言う or 場面で言う has no answer to wait for, so no timer and no words.
+  const talking = head?.talk !== undefined;
+  const words = finished || carding || talking || !head ? [] : splitWords(head.phrase.target);
   const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
   const shownCount = firstOnly ? firstCount : words.length;
   // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
@@ -139,6 +165,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     setResult(null);
     setRevealing(null);
     setMissed(false);
+    setExamples(false);
   };
 
   const advance = (r: AttemptResult) => {
@@ -177,22 +204,22 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   }, [carding, showKey, sayBar]);
 
   useEffect(() => {
-    if (finished || carding || answered) return;
+    if (finished || carding || talking || answered) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
     // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
     const timeOf = (s: number) =>
       paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [showKey, finished, carding, answered, answeredAt, delayMs, paused, firstCount]);
+  }, [showKey, finished, carding, talking, answered, answeredAt, delayMs, paused, firstCount]);
 
   useEffect(() => {
-    if (finished || carding || !waiting) return;
+    if (finished || carding || talking || !waiting) return;
     bar.setValue(1);
     const animation = Animated.timing(bar, { toValue: 0, duration: delayMs, useNativeDriver: false });
     animation.start();
     return () => animation.stop();
-  }, [showKey, finished, carding, waiting, bar, delayMs]);
+  }, [showKey, finished, carding, talking, waiting, bar, delayMs]);
 
   if (finished) {
     // A phrase is practised when one of its marks was saved; `phrases` is in the order they were first shown.
@@ -261,7 +288,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     );
   }
 
-  const { phrase, pattern, swap } = queue[0];
+  const { phrase, pattern, swap, talk } = queue[0];
   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
@@ -352,6 +379,59 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
               style={[styles.fill, { width: sayBar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}
             />
           </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (talk) {
+    // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. 言えなかった
+    // shows the examples with 次へ and 言い直した, as a missed sentence keeps its answer (#389); both go on, and the step
+    // does not come back (the way a missed step comes back is a later spec).
+    const talkOn = () => {
+      if (handled.current === showKey) return;
+      handled.current = showKey;
+      advance('ok');
+    };
+    return (
+      <View style={styles.container}>
+        {top}
+        <View style={styles.middle}>
+          <View testID="talk-label" style={styles.swapLabel}>
+            <Text style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
+          </View>
+          <Text testID="talk-heading" style={styles.sayHeading}>
+            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
+          </Text>
+          <View testID="talk-card" style={styles.answerCard}>
+            <Text testID="talk-prompt" style={talk.kind === 'continue' ? styles.talkOpening : styles.talkQuestion}>
+              {talk.kind === 'continue' ? talk.item.opening : talk.item.question}
+            </Text>
+          </View>
+          {examples || missed ? (
+            <View testID="talk-examples" style={styles.talkExamples}>
+              {talk.item.examples.map((example) => (
+                <Text key={example} testID="talk-example" style={styles.talkExample}>
+                  {example}
+                </Text>
+              ))}
+            </View>
+          ) : (
+            <Button kind="outline" label="例を見る" onPress={() => setExamples(true)} />
+          )}
+        </View>
+        <View style={styles.bottom}>
+          {missed ? (
+            <View style={styles.row}>
+              <Button kind="secondary" label="次へ" onPress={talkOn} style={styles.mark} />
+              <Button kind="primary" label="言い直した" onPress={talkOn} style={styles.mark} />
+            </View>
+          ) : (
+            <View style={styles.row}>
+              <Button kind="secondary" label="言えなかった" onPress={() => setMissed(true)} style={styles.mark} />
+              <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
+            </View>
+          )}
         </View>
       </View>
     );
@@ -489,6 +569,11 @@ const styles = StyleSheet.create({
   // Spec 128: only shown, so no line (spec 127).
   swapLabel: { alignSelf: 'center', backgroundColor: palette.sticker1, borderRadius: PILL, paddingVertical: 4, paddingHorizontal: 12 },
   swapLabelText: { ...fonts.heavy, color: palette.text, fontSize: 14 },
+  // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
+  talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
+  talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+  talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+  talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },

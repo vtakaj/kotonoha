@@ -2574,3 +2574,98 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
     expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
   });
 });
+
+// ---- Spec 129: 続きを言う and 場面で言う after 替えて言う ----
+
+describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pattern (spec 129)', () => {
+  const knowSwaps = CHUNK_SWAPS['once-we-know'];
+  const talkLabel = () => screen.queryByTestId('talk-label');
+  const prompt = () => String(screen.getByTestId('talk-prompt').props.children);
+  const knowExamples = [
+    "Once we know the date, I'll let you know.",
+    "Once we know the cause, I'll fix it.",
+  ];
+
+  test('the swaps of a pattern are followed by its opening of 続きを言う, then its question of 場面で言う, then the phrases (spec 129)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    for (let i = 0; i < 3; i++) {
+      expect(nativeNow()).toBe(knowSwaps[i].native);
+      expect(talkLabel()).toBeNull();
+      await passTo(1);
+    }
+    // 続きを言う: the English opening only, no timer and no 答えを見る; the marks can be pressed at once.
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    expect(screen.getByText('自分の言葉で続けよう')).toBeTruthy();
+    expect(prompt()).toBe('Once we know...');
+    expect(styleOf(screen.getByTestId('talk-prompt')).color).toBe(palette.pattern);
+    expect(screen.queryByTestId('native-sentence')).toBeNull();
+    expect(screen.queryByTestId('time-left')).toBeNull();
+    expect(screen.queryByText('答えを見る')).toBeNull();
+    expect(screen.queryByTestId('talk-examples')).toBeNull();
+    await fireEvent.press(screen.getByText('例を見る'));
+    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+    await fireEvent.press(screen.getByText('言えた'));
+    // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
+    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
+    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+    expect(prompt()).toBe('When will it be ready?');
+    expect(screen.queryByTestId('talk-examples')).toBeNull();
+    expect(screen.getByText('例を見る')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(nativeNow()).toBe('おはよう');
+    expect(talkLabel()).toBeNull();
+  });
+
+  test('a step of 続きを言う or 場面で言う is not recorded, not in the end list, and a missed one shows the examples and does not come back (spec 129)', async () => {
+    const onMark = jest.fn();
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={onMark} onClose={jest.fn()} />);
+    // Without swaps, the steps follow the sentences.
+    await passTo(2);
+    expect(prompt()).toBe('Once we know...');
+    await fireEvent.press(screen.getByText('言えなかった'));
+    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+    expect(screen.queryByText('言えた')).toBeNull();
+    expect(screen.queryByText('例を見る')).toBeNull();
+    await fireEvent.press(screen.getByText('言い直した'));
+    expect(prompt()).toBe('When will it be ready?');
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await fireEvent.press(screen.getByText('次へ'));
+    expect(nativeNow()).toBe('おはよう');
+    await passTo(1);
+    // Neither comes back, and only the sentences were saved.
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
+    expect(screen.queryByText('Once we know...')).toBeNull();
+    expect(screen.queryByText('When will it be ready?')).toBeNull();
+  });
+
+  test('a pattern with no data skips a step, the label is a pill with no line, and the card has none (spec 129)', async () => {
+    const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
+    const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
+    await render(<Practice patterns={[turned, own]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(1);
+    // A pattern that starts with ~ has no opening: straight to its question.
+    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
+    expect(prompt()).toBe("How's it going so far?");
+    const label = styleOf(screen.getByTestId('talk-label'));
+    expect(label.borderRadius).toBe(PILL);
+    expect(label.borderWidth).toBeUndefined();
+    expect(styleOf(screen.getByTestId('talk-card')).borderWidth).toBeUndefined();
+    await fireEvent.press(screen.getByText('例を見る'));
+    expect(styleOf(screen.getByTestId('talk-examples')).borderWidth).toBeUndefined();
+    await fireEvent.press(screen.getByText('言えた'));
+    // A pattern of one's own has neither.
+    expect(nativeNow()).toBe('ありがとう');
+    await passTo(1);
+    expect(talkLabel()).toBeNull();
+    expect(screen.getByText('2フレーズ、口に出した！')).toBeTruthy();
+  });
+
+  test('without talkSteps the swaps are followed by the phrases, as before (spec 129)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(5);
+    expect(talkLabel()).toBeNull();
+    expect(nativeNow()).toBe('おはよう');
+  });
+});
