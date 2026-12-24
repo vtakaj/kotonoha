@@ -1,0 +1,33 @@
+{
+  "spec": "130",
+  "branch": "koba/130-home-shape",
+  "at": "2026-12-24T09:10:03.763Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the simulator with the chunk set on",
+    "the owner opens home and compares it with the home of the ladder mock (design/redesign2/ladder/, still 2): the card of 今日のひとこと目 is white with no line",
+    "with the title and the date on the left and the five coloured stairs on the right",
+    "the first words in purple",
+    "the meaning",
+    "the box 「たとえば」 with the English example (the pattern words in purple and heavy)",
+    "its Japanese and a round 聞く button that reads it aloud",
+    "then 練習する with no count; under it the row of the phrase said last (when there is one)",
+    "four tiles in one row (型をえらぶ, 場面で言う, 続きを言う, 3秒で言える？) each opening its own screen",
+    "the chips of 場面からえらぶ",
+    "and この7日間; the owner says whether home still fits on one screen of a small iPhone",
+    "how it looks at the largest text size",
+    "and whether the stairs should keep their black outline (the operator attaches screenshots of home at the standard and the largest text size, and of home with no chunk on, in a comment on the pull request)"
+  ],
+  "via": "pull request"
+}

@@ -1,17 +1,20 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Svg, { Rect } from 'react-native-svg';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Challenge, { type ChallengeItem } from './Challenge';
 import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
-import Icon from './Icon';
+import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
 import { planNotices } from './noticePlan';
 import { readPairs, type Pair } from './pastePairs';
+import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
+import { patternWords } from './patternWords';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
@@ -22,7 +25,7 @@ import SetContents from './SetContents';
 import { lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
-import { stopSpeaking } from './speech';
+import { speak, stopSpeaking } from './speech';
 import { SWAP_CARDS } from './swapCards';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { type } from './textStyles';
@@ -431,14 +434,6 @@ export default function App() {
 
   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
 
-  // Practice of today's pattern alone (spec 059).
-  const startTodayPractice = () => {
-    if (!today) return;
-    setSelection([]);
-    setPatterns([{ chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases }]);
-    setPractising(true);
-  };
-
   // The schedule of the daily notification is replaced whenever its plan changes: on start, after practice, at
   // midnight, when a set is switched, and when the setting changes. Turned off, the plan is empty and clears it.
   const noticePlan = useMemo(
@@ -837,6 +832,19 @@ export default function App() {
     );
   };
 
+  // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
+  // 今日のひとこと目 when there is one, and at the bottom of home otherwise.
+  const practiseButton = (
+    <Button
+      kind="primary"
+      label={amountDone ? 'もう少し練習する' : '練習する'}
+      icon="play"
+      onPress={startPractice}
+      style={styles.practiseButton}
+      testID="practise-button"
+    />
+  );
+
   // The figures of home and of the calendar, counted against the same `now`.
   const figures = dashboardOf({
     attempts,
@@ -1134,11 +1142,11 @@ export default function App() {
         <>
           {loaded ? (
             <Dashboard
-              figures={figures}
               week={lastSevenDays(attempts, now)}
               onPatternPractice={showPatterns ? startPatternPractice : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
-              onToday={startTodayPractice}
+              example={today && CHUNK_EXAMPLES[today.chunkId]}
+              practise={today && onPhrases.length > 0 ? practiseButton : undefined}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
               onContinue={hasContinue ? startContinue : undefined}
@@ -1155,17 +1163,7 @@ export default function App() {
             </Text>
           ) : null}
           <View testID="home-bottom" style={styles.bottom}>
-            {onPhrases.length > 0 ? (
-              <Button
-                kind="primary"
-                lead={`${Math.min(PRACTICE_SIZE, onPhrases.length)}問`}
-                label={amountDone ? 'もう少し練習する' : '練習する'}
-                icon="play"
-                onPress={startPractice}
-                style={styles.practiseButton}
-                testID="practise-button"
-              />
-            ) : null}
+            {onPhrases.length > 0 && !today ? practiseButton : null}
           </View>
         </>
       )}
@@ -1191,13 +1189,41 @@ const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 const dayFill = (tries: number) =>
   tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
 
-// Home (spec 051): how far the learner has come. The panels have no titles; the numbers and their order say what they are.
+// The stairs on the card of 今日のひとこと目 (decision 011, item 8; spec 130): five steps for the five steps of the
+// ladder, drawn as the mock draws them. A picture only: it has no names of the steps (#462) and nothing reads it.
+const STAIR_COLOURS = [palette.sticker2, palette.sticker4, palette.sticker1, palette.sticker3, palette.accent];
+
+function Stairs() {
+  return (
+    <Svg testID="today-stairs" width={104} height={48} viewBox="0 0 104 48" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {STAIR_COLOURS.map((fill, i) => (
+        <Rect key={i} x={2 + i * 20} y={38 - i * 8} width={20} height={8 + i * 8} rx={3} fill={fill} stroke={palette.text} strokeWidth={2} />
+      ))}
+    </Svg>
+  );
+}
+
+// One entrance tile of home (spec 130): a coloured disc with an icon, and the name under it; the same place and the same
+// screen as the entrance it replaces.
+function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; label: string; name: string; icon: IconName; colour: string; onPress: () => void }) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={dash.tile}>
+      <View testID={`${testID}-dot`} style={[dash.tileDot, { backgroundColor: colour }]}>
+        <Icon name={icon} size={20} color={palette.text} />
+      </View>
+      <Text style={dash.tileName}>{name}</Text>
+    </Pressable>
+  );
+}
+
+// Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example, the stairs and 練習する, the tiles of
+// the other practices, the scenes, and the last seven days. No greeting (decision 011, item 8).
 function Dashboard({
-  figures,
   week,
   onPatternPractice,
   today: card,
-  onToday,
+  example,
+  practise,
   said,
   onChallenge,
   onContinue,
@@ -1205,11 +1231,11 @@ function Dashboard({
   scenes,
   onScene,
 }: {
-  figures: Figures;
   week: Study;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string };
-  onToday: () => void;
+  example?: ChunkExample;
+  practise?: ReactNode;
   said?: { label: string; target: string };
   onChallenge?: () => void;
   onContinue?: () => void;
@@ -1217,40 +1243,62 @@ function Dashboard({
   scenes: { id: string; name: string; count: number }[];
   onScene: (id: string) => void;
 }) {
-  const { patterns } = figures;
+  const exampleWords = card && example ? example.target.trim().split(/\s+/) : [];
+  const patternAt = new Set(card && example ? (patternWords(card.pattern, example.target) ?? []) : []);
+  const tiles = [
+    onPatternPractice && { testID: 'scene-patterns', label: 'すべての型を練習する', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
+    onSay && { testID: 'say-entry', label: '場面で言う', name: '場面で言う', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
+    onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, colour: palette.sticker2, onPress: onContinue },
+    onChallenge && { testID: 'challenge-entry', label: '3秒チャレンジ', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
+  ].filter((t) => !!t);
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
       {card ? (
-        <Pressable
-          testID="today-card"
-          accessibilityRole="button"
-          accessibilityLabel={`今日のひとこと目 ${card.first} を練習する`}
-          onPress={onToday}
-          style={dash.todayCard}
-        >
+        <View testID="today-card" style={dash.todayCard}>
           <View style={dash.todayHead}>
-            <Text style={dash.todayTitle}>今日のひとこと目</Text>
-            <Text testID="today-date" style={dash.todayDate}>
-              {card.date}
-            </Text>
-          </View>
-          <View style={dash.todayBubble}>
-            <Text testID="today-first" style={dash.todayFirst}>
-              {card.first}
-            </Text>
-          </View>
-          <View style={dash.todayFoot}>
             <View style={dash.todayText}>
-              <Text testID="today-gloss" style={dash.todayGloss}>
-                {card.gloss}
+              <Text style={dash.todayTitle}>今日のひとこと目</Text>
+              <Text testID="today-date" style={dash.todayDate}>
+                {card.date}
               </Text>
             </View>
-            <View testID="today-play" style={dash.todayPlay}>
-              <Icon name="play" size={28} color={palette.text} />
-            </View>
+            <Stairs />
           </View>
-        </Pressable>
+          <Text testID="today-first" style={dash.todayFirst}>
+            {card.first}
+          </Text>
+          <Text testID="today-gloss" style={dash.todayGloss}>
+            {card.gloss}
+          </Text>
+          {example ? (
+            <View testID="today-example" style={dash.example}>
+              <View style={dash.todayText}>
+                <Text style={dash.exampleLead}>たとえば</Text>
+                <Text testID="today-example-target" style={dash.exampleTarget}>
+                  {exampleWords.map((w, i) => (
+                    <Text key={i} testID={patternAt.has(i) ? 'today-example-pattern' : undefined} style={patternAt.has(i) ? dash.examplePattern : dash.exampleTarget}>
+                      {i > 0 ? ` ${w}` : w}
+                    </Text>
+                  ))}
+                </Text>
+                <Text testID="today-example-native" style={dash.exampleNative}>
+                  {example.native}
+                </Text>
+              </View>
+              <Pressable
+                testID="today-example-listen"
+                accessibilityRole="button"
+                accessibilityLabel="例文を聞く"
+                onPress={() => speak(example.target, 'en')}
+                style={dash.listen}
+              >
+                <Icon name="speaker" size={20} color={palette.text} />
+              </Pressable>
+            </View>
+          ) : null}
+          {practise}
+        </View>
       ) : null}
       {said ? (
         <View testID="last-said" style={dash.saidRow}>
@@ -1264,69 +1312,19 @@ function Dashboard({
           </View>
         </View>
       ) : null}
-      {onChallenge ? (
-        <Pressable
-          testID="challenge-entry"
-          accessibilityRole="button"
-          accessibilityLabel="3秒チャレンジ"
-          onPress={onChallenge}
-          style={dash.challenge}
-        >
-          <View testID="challenge-entry-bar" style={dash.challengeIcon}>
-            <View testID="challenge-entry-bar-fill" style={dash.challengeIconFill} />
-          </View>
-          <View style={dash.challengeText}>
-            <Text style={dash.challengeTitle}>3秒で言える？</Text>
-          </View>
-          <View testID="challenge-entry-mark" style={dash.challengeMark}>
-            <Icon name="play" size={16} color={palette.text} />
-          </View>
-        </Pressable>
+      {tiles.length > 0 ? (
+        <View testID="home-tiles" style={dash.tiles}>
+          {tiles.map((t) => (
+            <Tile key={t.testID} {...t} />
+          ))}
+        </View>
       ) : null}
-      {onContinue ? (
-        <Pressable
-          testID="continue-entry"
-          accessibilityRole="button"
-          accessibilityLabel="続きを言う"
-          onPress={onContinue}
-          style={[dash.challenge, dash.continue]}
-        >
-          <View style={dash.continuePill}>
-            <Text style={dash.continuePillText}>…</Text>
-          </View>
-          <View style={dash.challengeText}>
-            <Text style={dash.challengeTitle}>続きを言う</Text>
-          </View>
-          <View testID="continue-entry-mark" style={dash.challengeMark}>
-            <Icon name="play" size={16} color={palette.text} />
-          </View>
-        </Pressable>
-      ) : null}
-      {scenes.length > 0 || onPatternPractice ? (
+      {scenes.length > 0 ? (
         <View testID="scene-row" style={dash.sceneRow}>
           <View style={dash.sceneHead}>
             <Text style={dash.sceneHeading}>場面からえらぶ</Text>
-            {onSay ? (
-              <Pressable testID="say-entry" accessibilityRole="button" accessibilityLabel="場面で言う" onPress={onSay} hitSlop={SAY_SLOP} style={dash.say}>
-                <Text style={dash.sayText}>場面で言う</Text>
-                <Icon name="play" size={12} color={palette.text} />
-              </Pressable>
-            ) : null}
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
-            {onPatternPractice ? (
-              <Pressable
-                testID="scene-patterns"
-                accessibilityRole="button"
-                accessibilityLabel="すべての型を練習する"
-                onPress={onPatternPractice}
-                hitSlop={CHIP_SLOP}
-                style={[dash.sceneChip, { backgroundColor: palette.card }]}
-              >
-                <Text style={dash.sceneName}>型の練習</Text>
-                <Text style={dash.sceneCount}>{`すべて ${patterns.total}`}</Text>
-              </Pressable>
-            ) : null}
             {scenes.map((s) => (
               <Pressable
                 key={s.id}
@@ -1602,7 +1600,6 @@ const CARD = { ...TAPPABLE, borderRadius: RADIUS };
 const SMALL = { ...TAPPABLE, borderRadius: PILL };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
-const SAY_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 
 const dash = StyleSheet.create({
   content: { gap: 8 },
@@ -1652,50 +1649,31 @@ const dash = StyleSheet.create({
   saidText: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   saidLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
   saidTarget: { ...type.heavy, fontSize: 20, lineHeight: 26, flexShrink: 1 },
-  challenge: { ...CARD, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, backgroundColor: palette.sticker4, paddingVertical: 4, paddingLeft: 14, paddingRight: 10 },
-  challengeIcon: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.raised, overflow: 'hidden' },
-  challengeIconFill: { width: '60%', height: '100%', backgroundColor: palette.accent },
-  continue: { backgroundColor: palette.sticker5 },
-  continuePill: { width: 40, height: 14, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
-  continuePillText: { ...type.heavy, fontSize: 11, lineHeight: 12 },
-  challengeText: { flex: 1 },
-  challengeTitle: { ...type.heavy, fontSize: 17, lineHeight: 22 },
-  challengeMark: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card, ...TAPPABLE },
   sceneRow: { gap: 4 },
   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  say: {
-    ...SMALL,
-    backgroundColor: palette.card,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 24,
-    paddingVertical: 1,
-    paddingHorizontal: 8,
-  },
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   sceneChips: { gap: 8 },
   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
-  todayCard: { ...CARD, backgroundColor: palette.sticker1, paddingVertical: 8, paddingHorizontal: 12, gap: 6 },
-  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  todayTitle: { ...type.heavy, fontSize: 16, flex: 1 },
+  // Spec 130: the card of 今日のひとこと目 is shown, not tapped (spec 093): white, with no line; what is tapped is inside it.
+  todayCard: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 20, gap: 12 },
+  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  todayText: { flex: 1, gap: 2 },
+  todayTitle: { ...type.heavy, fontSize: 16 },
   todayDate: { ...type.soft, fontSize: 14 },
-  todayBubble: { backgroundColor: palette.card, borderRadius: RADIUS, paddingTop: 6, paddingBottom: 8, paddingHorizontal: 14, gap: 2 },
-  todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42 },
-  todayFoot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  todayText: { flex: 1 },
-  todayGloss: { ...type.heavy, fontSize: 16 },
-  todayPlay: {
-    width: 60,
-    height: 60,
-    borderRadius: PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: palette.accent,
-    ...TAPPABLE,
-  },
+  todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42, color: palette.pattern },
+  todayGloss: { ...type.soft, fontSize: 18 },
+  example: { backgroundColor: palette.ground, borderRadius: RADIUS, paddingVertical: 12, paddingLeft: 16, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  exampleLead: { ...type.soft, fontSize: 14 },
+  exampleTarget: { ...type.body, fontSize: 18 },
+  examplePattern: { ...type.heavy, fontSize: 18, color: palette.pattern },
+  exampleNative: { ...type.soft, fontSize: 14 },
+  listen: { width: 44, height: 44, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center', ...TAPPABLE },
+  tiles: { flexDirection: 'row', gap: 8 },
+  tile: { ...CARD, flex: 1, minHeight: 84, backgroundColor: palette.card, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  tileDot: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+  tileName: { ...type.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' },
 });
 
 const styles = StyleSheet.create({
