@@ -1,0 +1,24 @@
+{
+  "spec": "134",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T14:13:19.720Z",
+  "duration_ms": 32352,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/134-a11y-names-targets",
+  "head": "27d9086e68081ed3e5758ae674c25cce2b1b970c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/PhraseSets.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
