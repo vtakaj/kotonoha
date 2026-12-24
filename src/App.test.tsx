@@ -10,7 +10,7 @@ import { versionLabel } from './appVersion';
 import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
-import { SWAP_CARDS } from './swapCards';
+import { SWAP_CARDS, swapCardsOf } from './swapCards';
 import { continueStepOf, sceneStepOf } from './talkSteps';
 import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
@@ -8268,6 +8268,55 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
     await markOk();
     expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
     expect(screen.queryByTestId('talk-label')).toBeNull();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 131: a missed card of 替えて言う comes back with the sentence it is built on ----
+
+describe('a missed step of the ladder comes back with one hint (spec 131)', () => {
+  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+  const markOk = async () => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+
+  test('練習する: a missed swap of today\'s pattern comes back after today\'s share with the sentence it is built on; it is not saved and the press is still ten sentences (spec 131)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const chunk = patternOnCard();
+    const first = swapCardsOf(chunk.id)[0];
+    await passCard();
+    await markOk();
+    await markOk();
+    // The first swap, missed: no hint on its first showing.
+    await reveal();
+    expect(nativeNow()).toBe(first.phrase.native);
+    expect(screen.queryByTestId('swap-hint')).toBeNull();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+    await fireEvent.press(screen.getByText('次へ'));
+    for (let i = 1; i < SWAP_CARDS; i++) await markOk();
+    await passTalks();
+    for (let i = 0; i < PRACTICE_SIZE - 2; i++) {
+      expect(screen.queryByTestId('swap-hint')).toBeNull();
+      await markOk();
+    }
+    // After the ten sentences, the swap comes back with the sentence of the pattern it is built on.
+    expect(nativeNow()).toBe(first.phrase.native);
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    expect(within(screen.getByTestId('swap-hint')).getByText(first.base)).toBeTruthy();
+    expect(chunk.phrases.map((p) => p.target)).toContain(first.base);
+    await markOk();
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
     spy.mockRestore();
   });
 });

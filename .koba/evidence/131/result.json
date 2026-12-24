@@ -1,0 +1,26 @@
+{
+  "spec": "131",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T09:21:03.068Z",
+  "duration_ms": 23578,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/131-missed-step-return",
+  "head": "6cd95ccf83e37586c0b677c394eb6d443b20b557",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/swapCards.test.ts",
+    "src/swapCards.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

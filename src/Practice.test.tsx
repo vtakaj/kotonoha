@@ -3,9 +3,10 @@ import type { ComponentProps } from 'react';
 import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
 import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
+import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
 import { speak, stopSpeaking } from './speech';
-import { fonts, palette, PILL } from './theme';
+import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import type { AttemptResult, Phrase } from './storage/types';
 import { OUTLINE_BUTTON_HEIGHT } from './ui';
@@ -2667,5 +2668,90 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     await passTo(5);
     expect(talkLabel()).toBeNull();
     expect(nativeNow()).toBe('おはよう');
+  });
+});
+
+// ---- Spec 131: a missed step comes back with one hint ----
+
+describe('a missed card of 替えて言う comes back with one hint (spec 131)', () => {
+  const knowSwaps = CHUNK_SWAPS['once-we-know'];
+  const knowSentences = CHUNK_SET.chunks.find((c) => c.id === 'once-we-know')!.phrases;
+  const hint = () => screen.queryByTestId('swap-hint');
+  const missNow = async () => {
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await act(async () => {});
+  };
+
+  test('a missed card of 替えて言う comes back at the end with the sentence it is built on, as long as it comes back; nothing is recorded (spec 131)', async () => {
+    const onMark = jest.fn();
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
+    await passTo(2);
+    // The first showing has no hint.
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    expect(hint()).toBeNull();
+    await missNow();
+    expect(hint()).toBeNull();
+    await fireEvent.press(screen.getByText('次へ'));
+    for (let i = 1; i < 3; i++) {
+      expect(nativeNow()).toBe(knowSwaps[i].native);
+      expect(hint()).toBeNull();
+      await passTo(1);
+    }
+    expect(nativeNow()).toBe('おはよう');
+    expect(hint()).toBeNull();
+    await passTo(1);
+    // Back at the end: the same card (the Japanese, the chip, the label) with the sentence it is built on.
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    expectChip(KNOW_PATTERN);
+    expect(within(screen.getByTestId('swap-label')).getByText('替えて言う・主語')).toBeTruthy();
+    expect(within(screen.getByTestId('swap-hint')).getByText('もとの文')).toBeTruthy();
+    expect(within(screen.getByTestId('swap-hint')).getByText(knowSentences[knowSwaps[0].base].target)).toBeTruthy();
+    // The hint is shown before the answer, and the answer still waits.
+    expect(screen.queryAllByTestId('answer-word-shown')).toHaveLength(0);
+    expect(screen.getByText('答えを見る')).toBeTruthy();
+    // Only shown, so no line (spec 127), and a square of RADIUS.
+    const style = styleOf(screen.getByTestId('swap-hint'));
+    expect(style.borderRadius).toBe(RADIUS);
+    expect(style.borderWidth).toBeUndefined();
+    // Missed again, it comes back once more (at most 3 showings), still with the hint; then no more.
+    await missNow();
+    expect(hint()).not.toBeNull();
+    await fireEvent.press(screen.getByText('言い直した'));
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    expect(hint()).not.toBeNull();
+    await missNow();
+    await fireEvent.press(screen.getByText('次へ'));
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
+    expect(screen.queryByText(knowSwaps[0].target)).toBeNull();
+  });
+
+  test('a missed sentence of the pattern or of the phrases comes back as it was, with no hint (spec 131)', async () => {
+    const onMark = jest.fn();
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
+    await missNow();
+    await fireEvent.press(screen.getByText('次へ'));
+    await passTo(4);
+    expect(nativeNow()).toBe('おはよう');
+    await missNow();
+    await fireEvent.press(screen.getByText('次へ'));
+    // The sentence of the pattern, then the phrase, each as it was shown the first time.
+    expect(nativeNow()).toBe(know1.native);
+    expectChip(KNOW_PATTERN);
+    expect(hint()).toBeNull();
+    expect(screen.queryByTestId('swap-label')).toBeNull();
+    await passTo(1);
+    expect(nativeNow()).toBe('おはよう');
+    expect(hint()).toBeNull();
+    await passTo(1);
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    expect(onMark.mock.calls.map((c) => [c[0], c[1]])).toEqual([
+      [know1.id, 'ng'],
+      [know2.id, 'ok'],
+      ['a', 'ng'],
+      [know1.id, 'ok'],
+      ['a', 'ok'],
+    ]);
   });
 });
