@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-24T08:02:31.355Z",
-  "duration_ms": 17748,
+  "started_at": "2026-12-24T08:05:07.400Z",
+  "duration_ms": 26435,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/127-radius-and-lines",
-  "head": "a63ec5f49b9d5352d0ce7cd41e140351d86a01b4",
+  "head": "02e12e4bd4ee5380104d9f55b88afad055381b39",
   "uncommitted": [],
   "changed_files": [
     "src/About.tsx",
