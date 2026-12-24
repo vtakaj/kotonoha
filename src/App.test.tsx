@@ -4793,7 +4793,7 @@ test('home has the 3-second challenge', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await screen.findByTestId('challenge-entry');
-  const entry = screen.getByRole('button', { name: '3秒チャレンジ' });
+  const entry = screen.getByRole('button', { name: '3秒で言える？' });
   expect(entry.props.testID).toBe('challenge-entry');
   expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
   // #462: the title only, with no line under it.
@@ -9215,6 +9215,113 @@ describe('言えなかった goes on at once (spec 133)', () => {
     }
     expect(screen.queryByTestId('pattern-chip')).toBeNull();
     expect(await attemptCount(db)).toBe(2);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 134: what VoiceOver and Voice Control read, and the places to press (#509, #510, #511) ----
+
+describe('names and places to press (spec 134)', () => {
+  // Both sets and one phrase said on two days of this week, one more today: home has every part, and the calendar counts.
+  async function openHomeSaid() {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    const ids = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(6, 30));
+    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(7, 1, 9));
+    await addAttemptRow(made.db, ids[1].id, 'ng', localIso(7, 1, 10));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    return made;
+  }
+  const slopOf = (node: { props: { hitSlop?: unknown } }) => node.props.hitSlop as { top: number; bottom: number };
+
+  test('3秒で言える？ is read and pressed by the words it shows; the tiles name what they show (spec 134)', async () => {
+    const { spy } = await openHomeSaid();
+    const entry = screen.getByTestId('challenge-entry');
+    expect(entry.props.accessibilityLabel).toBe('3秒で言える？');
+    expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '3秒で言える？' })).toBe(entry);
+    expect(screen.queryByRole('button', { name: '3秒チャレンジ' })).toBeNull();
+    for (const [id, name] of [
+      ['say-entry', '場面で言う'],
+      ['continue-entry', '続きを言う'],
+      ['challenge-entry', '3秒で言える？'],
+    ]) {
+      const tile = screen.getByTestId(id);
+      expect(String(tile.props.accessibilityLabel).startsWith(name)).toBe(true);
+      expect(within(tile).getByText(name)).toBeTruthy();
+    }
+    spy.mockRestore();
+  });
+
+  test('on home, each figure of この7日間 is one element read with its unit (spec 134)', async () => {
+    const { spy } = await openHomeSaid();
+    const phrases = screen.getByTestId('week-phrases');
+    expect(phrases.props.accessible).toBe(true);
+    expect(textsIn('week-phrases')).toEqual(['口に出したフレーズ', '2', 'フレーズ']);
+    expect(phrases.props.accessibilityLabel).toBe('この7日間、口に出したフレーズ 2フレーズ');
+    expect(screen.getByLabelText('この7日間、口に出したフレーズ 2フレーズ')).toBe(phrases);
+    const time = screen.getByTestId('week-time');
+    expect(time.props.accessible).toBe(true);
+    const [label, shown] = textsIn('week-time');
+    expect(label).toBe('勉強時間');
+    expect(time.props.accessibilityLabel).toBe(`この7日間、勉強時間 ${shown}`);
+    spy.mockRestore();
+  });
+
+  test('on the calendar, 今日 and 続けて are each one element read with the number and its unit (spec 134)', async () => {
+    const { spy } = await openHomeSaid();
+    await openCalendar();
+    const today = screen.getByTestId('dash-today');
+    const streak = screen.getByTestId('dash-streak');
+    expect(textsIn('dash-today')).toEqual(['今日', '2', '回練習']);
+    expect(textsIn('dash-streak')).toEqual(['続けて', '2', '日']);
+    expect(today.props.accessible).toBe(true);
+    expect(streak.props.accessible).toBe(true);
+    expect(today.props.accessibilityLabel).toBe('今日 2回練習');
+    expect(streak.props.accessibilityLabel).toBe('続けて 2日');
+    expect(screen.getByLabelText('今日 2回練習')).toBe(today);
+    expect(screen.getByLabelText('続けて 2日')).toBe(streak);
+    spy.mockRestore();
+  });
+
+  test('on home, the tiles are at least 44 high, and each scene chip is pressed over 44 inside a row as high as its slop (spec 134)', async () => {
+    const { spy } = await openHomeSaid();
+    for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
+      expect(Number(styleOf(screen.getByTestId(id)).minHeight)).toBeGreaterThanOrEqual(44);
+    }
+    const row = screen.getByTestId('home-scene-chips');
+    const inner = (row.props.contentContainerStyle ?? {}) as { paddingVertical?: number };
+    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
+    expect(chips).toHaveLength(5);
+    for (const chip of chips) {
+      const slop = slopOf(chip);
+      expect(Number(styleOf(chip).minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+      // A slop never reaches past the scroll view that holds the chips, so its content is padded by as much.
+      expect(inner.paddingVertical).toBeGreaterThanOrEqual(Math.max(slop.top, slop.bottom));
+    }
+    // The padding is taken back outside, so the chips do not move.
+    expect(styleOf(row).marginVertical).toBe(-Number(inner.paddingVertical));
+    spy.mockRestore();
+  });
+
+  test('on フレーズ集, each filter is pressed over 44 inside a row as high as its slop, and looks as before (spec 134)', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSets();
+    const filters = screen.getAllByTestId(/^tag-filter-/);
+    expect(filters.map((f) => f.props.testID)).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-会議', 'tag-filter-日常']);
+    const row = styleOf(screen.getByTestId('tag-filters'));
+    for (const f of filters) {
+      const slop = slopOf(f);
+      expect(styleOf(f).height).toBe(40);
+      expect(Number(styleOf(f).height) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+      expect(Number(row.paddingVertical)).toBeGreaterThanOrEqual(Math.max(slop.top, slop.bottom));
+    }
+    expect(row.marginVertical).toBe(-Number(row.paddingVertical));
     spy.mockRestore();
   });
 });

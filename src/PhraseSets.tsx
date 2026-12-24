@@ -40,6 +40,9 @@ const STICKER: Record<string, string> = {
 // Every tag that some set has, once, in order of first appearance.
 const allTagsOf = (sets: PhraseSetInfo[]) => [...new Set(sets.flatMap((s) => s.tags))];
 
+// Spec 134: a filter is 40 high; the slop keeps the place to press at 44 (HIG) without changing how it looks.
+const FILTER_SLOP = { top: 2, bottom: 2 };
+
 function Chip({ label, on, testID, onPress }: { label: string; on: boolean; testID: string; onPress: () => void }) {
   return (
     <Pressable
@@ -47,6 +50,7 @@ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; test
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       onPress={onPress}
+      hitSlop={FILTER_SLOP}
       style={[styles.chip, on ? styles.chipOn : styles.chipOff]}
     >
       <Text style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
@@ -111,7 +115,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
         </Text>
         <View style={styles.side} />
       </View>
-      <View style={styles.chips}>
+      <View testID="tag-filters" style={styles.filters}>
         <Chip label="すべて" on={active === null} testID="tag-filter-all" onPress={() => onFilter(null)} />
         {tags.map((t) => (
           <Chip key={t} label={t} on={active === t} testID={`tag-filter-${t}`} onPress={() => onFilter(active === t ? null : t)} />
@@ -272,6 +276,8 @@ const styles = StyleSheet.create({
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
   chipOff: { ...TAPPABLE, backgroundColor: palette.card },

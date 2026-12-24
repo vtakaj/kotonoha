@@ -1249,7 +1249,7 @@ function Dashboard({
     onPatternPractice && { testID: 'scene-patterns', label: 'すべての型を練習する', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
     onSay && { testID: 'say-entry', label: '場面で言う', name: '場面で言う', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
     onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, colour: palette.sticker2, onPress: onContinue },
-    onChallenge && { testID: 'challenge-entry', label: '3秒チャレンジ', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
+    onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
   ].filter((t) => !!t);
 
   return (
@@ -1324,7 +1324,7 @@ function Dashboard({
           <View style={dash.sceneHead}>
             <Text style={dash.sceneHeading}>場面からえらぶ</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={dash.sceneChips}>
+          <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
             {scenes.map((s) => (
               <Pressable
                 key={s.id}
@@ -1345,11 +1345,11 @@ function Dashboard({
       <View testID="dash-week" style={[dash.panel, dash.week]}>
         <Text style={dash.weekTitle}>この7日間</Text>
         <View style={dash.weekRow}>
-          <View testID="week-time" style={dash.weekItem}>
+          <View testID="week-time" accessible accessibilityLabel={`この7日間、勉強時間 ${studyTimeText(week)}`} style={dash.weekItem}>
             <Text style={dash.weekLabel}>勉強時間</Text>
             <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
           </View>
-          <View testID="week-phrases" style={dash.weekItem}>
+          <View testID="week-phrases" accessible accessibilityLabel={`この7日間、口に出したフレーズ ${week.phrases}フレーズ`} style={dash.weekItem}>
             <Text style={dash.weekLabel}>口に出したフレーズ</Text>
             <View style={dash.numberRow}>
               <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
@@ -1407,14 +1407,14 @@ function Calendar({
   return (
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
-        <View testID="dash-today" style={[dash.panel, dash.half]}>
+        <View testID="dash-today" accessible accessibilityLabel={`今日 ${today.tries}回練習`} style={[dash.panel, dash.half]}>
           <Text style={dash.small}>今日</Text>
           <View style={dash.numberRow}>
             <Text style={dash.count}>{String(today.tries)}</Text>
             <Text style={dash.unit}>回練習</Text>
           </View>
         </View>
-        <View testID="dash-streak" style={[dash.panel, dash.half]}>
+        <View testID="dash-streak" accessible accessibilityLabel={`続けて ${streak.current}日`} style={[dash.panel, dash.half]}>
           <Text style={dash.small}>続けて</Text>
           <View style={dash.numberRow}>
             <Text style={dash.count}>{String(streak.current)}</Text>
@@ -1652,7 +1652,10 @@ const dash = StyleSheet.create({
   sceneRow: { gap: 4 },
   sceneHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
-  sceneChips: { gap: 8 },
+  // Spec 134: a hit slop never reaches past the view that holds it (a scroll view clips it), so the row is as high as the
+  // slop and pulled back by as much: the chips stay where they were, and the slop above and below them can be pressed.
+  sceneScroll: { marginVertical: -CHIP_SLOP.top },
+  sceneChips: { gap: 8, paddingVertical: CHIP_SLOP.top },
   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
