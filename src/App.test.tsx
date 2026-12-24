@@ -691,7 +691,6 @@ test('the end of practice lists every phrase once, with no 今日、言えた', 
   for (let i = 0; i < 3; i++) {
     await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
-    await fireEvent.press(await screen.findByText('次へ'));
   }
   expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
   expect(screen.queryByText('今日、言えた')).toBeNull();
@@ -752,7 +751,6 @@ test('what was missed comes first next time', async () => {
     await reveal();
     expect(screen.getByText('ありがとう')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えなかった'));
-    await fireEvent.press(await screen.findByText('次へ'));
   }
   await fireEvent.press(await screen.findByText('ホームに戻る'));
   await screen.findByText('もう少し練習する');
@@ -766,11 +764,9 @@ test('what was missed comes first next time', async () => {
 test('the end of practice with nothing said', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
-  await fireEvent.press(await screen.findByText('次へ'));
   for (let i = 0; i < 2; i++) {
     await reveal();
     await fireEvent.press(screen.getByText('言えなかった'));
-    await fireEvent.press(await screen.findByText('次へ'));
   }
   expect(await screen.findByText('1フレーズ、口に出した！')).toBeTruthy();
   expect(screen.queryByText('今日、言えた')).toBeNull();
@@ -807,8 +803,7 @@ test('the list shows the new count after practice', async () => {
 test('a phrase that could not be said has no count of 言えた', async () => {
   await startPractice();
   await fireEvent.press(screen.getByText('言えなかった'));
-  // Once the save has finished the answer stays until 次へ (issue #389); then the phrase comes back with it hidden.
-  await fireEvent.press(await screen.findByText('次へ'));
+  // Once the save has finished, practice goes on at once (spec 133); the phrase comes back with its answer hidden.
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByText('もう少し練習する');
@@ -1970,7 +1965,6 @@ describe('the system back on Android', () => {
     for (let i = 0; i < 3; i++) {
       await reveal();
       await fireEvent.press(screen.getByText('言えなかった'));
-      await fireEvent.press(await screen.findByText('次へ'));
     }
     expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(await pressBack()).toBe(true);
@@ -8339,7 +8333,6 @@ describe('a missed step of the ladder comes back with one hint (spec 131)', () =
     expect(screen.queryByTestId('swap-hint')).toBeNull();
     await fireEvent.press(screen.getByText('言えなかった'));
     for (let i = 0; i < 3; i++) await act(async () => {});
-    await fireEvent.press(screen.getByText('次へ'));
     for (let i = 1; i < SWAP_CARDS; i++) await markOk();
     await passTalks();
     for (let i = 0; i < PRACTICE_SIZE - 2; i++) {
@@ -9166,6 +9159,62 @@ describe('the shape of home (spec 130)', () => {
     const button = within(screen.getByTestId('home-bottom')).getByRole('button', { name: '練習する' });
     expect(button.props.testID).toBe('practise-button');
     expect(screen.queryByText('1問')).toBeNull();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 133 (#549): 言えなかった goes on at once; no 言い直した ----
+
+describe('言えなかった goes on at once (spec 133)', () => {
+  const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
+  const flush = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+  const missNow = async () => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await flush();
+  };
+  const noRetry = () => {
+    expect(screen.queryByText('言い直した')).toBeNull();
+    expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
+  };
+
+  test('練習する: 言えなかった on every step of the ladder goes on to the next step at once; the sentences are saved as missed, and no step shows 言い直した (spec 133)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const chunk = patternOnCard();
+    const swaps = swapCardsOf(chunk.id);
+    await passCard();
+    // The two sentences of the pattern.
+    expect(nativeNow()).toBe(chunk.phrases[0].native);
+    await missNow();
+    noRetry();
+    expect(nativeNow()).toBe(chunk.phrases[1].native);
+    expect(await db.getAllAsync('SELECT result FROM attempts', [])).toEqual([{ result: 'ng' }]);
+    await missNow();
+    noRetry();
+    // The swaps.
+    for (let i = 0; i < SWAP_CARDS; i++) {
+      expect(nativeNow()).toBe(swaps[i].phrase.native);
+      await missNow();
+      noRetry();
+    }
+    // 続きを言う and 場面で言う: no examples come with the miss.
+    while (screen.queryByTestId('talk-label') !== null) {
+      await fireEvent.press(screen.getByText('言えなかった'));
+      await flush();
+      expect(screen.queryByTestId('talk-examples')).toBeNull();
+      noRetry();
+    }
+    expect(screen.queryByTestId('pattern-chip')).toBeNull();
+    expect(await attemptCount(db)).toBe(2);
     spy.mockRestore();
   });
 });

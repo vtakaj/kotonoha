@@ -94,10 +94,9 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
-  // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode).
+  // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode). Spec 133:
+  // 言えなかった goes on as 言えた does, so it has the same 1500 ms of the whole answer.
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
-  // Issue #389: after a saved 言えなかった the whole answer stays, with 聞く, until 言い直した or 次へ.
-  const [missed, setMissed] = useState(false);
   // Spec 129: 例を見る was pressed on a step of 続きを言う or 場面で言う.
   const [examples, setExamples] = useState(false);
   const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
@@ -146,7 +145,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const answeredAt = shownCount + (paused ? 2 : 1);
   const placeOf = (s: number) => (!paused || s <= firstCount ? s : s === firstCount + 1 ? firstCount + 0.5 : s - 1);
   // Before the mark only the first words can show; after it, all of them.
-  const lookOf = (i: number) => (revealing || missed ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
+  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
   // Counted from `before` only, so a phrase keeps its time through one practice.
   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
   const delayMs = answerDelayFor(settingMs, saidCount);
@@ -166,7 +165,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     setSave('none');
     setResult(null);
     setRevealing(null);
-    setMissed(false);
     setExamples(false);
   };
 
@@ -295,13 +293,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
 
-  // 言い直した and 次へ: the mark is already saved, so they only go on, as the mark did before issue #389.
-  const goOn = () => {
-    if (handled.current === showKey) return;
-    handled.current = showKey;
-    stopSpeaking();
-    advance('ng');
-  };
   const skipSave = () => {
     if (handled.current === showKey) return;
     handled.current = showKey;
@@ -319,8 +310,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       .then(
         () => {
           setSaved((s) => [...s, { phraseId: phrase.id, result: r }]);
-          if (r === 'ng') setMissed(true);
-          else if (firstOnly) setRevealing(r);
+          // Spec 133 (#549): 言えなかった goes on at once, as 言えた does; the missed phrase comes back at the end.
+          if (firstOnly) setRevealing(r);
           else advance(r);
         },
         () => {
@@ -338,8 +329,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       stopSpeaking();
       setResult(r);
       setSave('off');
-      if (r === 'ng') setMissed(true);
-      else if (firstOnly) setRevealing(r);
+      if (firstOnly) setRevealing(r);
       else advance(r);
       return;
     }
@@ -387,9 +377,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   }
 
   if (talk) {
-    // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. 言えなかった
-    // shows the examples with 次へ and 言い直した, as a missed sentence keeps its answer (#389); both go on, and the step
-    // does not come back (the way a missed step comes back is a later spec).
+    // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. Spec 133
+    // (#549): 言えなかった goes on at once, as 言えた does, and the step does not come back (spec 131).
     const talkOn = () => {
       if (handled.current === showKey) return;
       handled.current = showKey;
@@ -410,7 +399,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
               {talk.kind === 'continue' ? talk.item.opening : talk.item.question}
             </Text>
           </View>
-          {examples || missed ? (
+          {examples ? (
             <View testID="talk-examples" style={styles.talkExamples}>
               {talk.item.examples.map((example) => (
                 <Text key={example} testID="talk-example" style={styles.talkExample}>
@@ -423,17 +412,10 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           )}
         </View>
         <View style={styles.bottom}>
-          {missed ? (
-            <View style={styles.row}>
-              <Button kind="secondary" label="次へ" onPress={talkOn} style={styles.mark} />
-              <Button kind="primary" label="言い直した" onPress={talkOn} style={styles.mark} />
-            </View>
-          ) : (
-            <View style={styles.row}>
-              <Button kind="secondary" label="言えなかった" onPress={() => setMissed(true)} style={styles.mark} />
-              <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
-            </View>
-          )}
+          <View style={styles.row}>
+            <Button kind="secondary" label="言えなかった" onPress={talkOn} style={styles.mark} />
+            <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
+          </View>
         </View>
       </View>
     );
@@ -512,7 +494,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
             ))}
           </Text>
         </View>
-        {answered && (!firstOnly || revealing || missed) ? (
+        {answered && (!firstOnly || revealing) ? (
           <Button
             kind="outline"
             label="聞く"
@@ -532,12 +514,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           <View style={styles.row}>
             <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
             <Button kind="primary" label="言えた" onPress={() => mark('ok')} style={styles.mark} />
-          </View>
-        ) : null}
-        {missed ? (
-          <View style={styles.row}>
-            <Button kind="secondary" label="次へ" onPress={goOn} style={styles.mark} />
-            <Button kind="primary" label="言い直した" onPress={goOn} style={styles.mark} />
           </View>
         ) : null}
         {save === 'failed' ? (
