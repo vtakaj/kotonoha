@@ -1,0 +1,25 @@
+{
+  "spec": "124",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-24T07:30:18.862Z",
+  "duration_ms": 19305,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/124-press-starts-from-pattern",
+  "head": "f6e96e01fc5e198fe624b4745b49c709c57d29ca",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
