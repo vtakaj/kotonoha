@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
+import { type TreeNode, expectButton, expectEveryTextThemed, expectOneFlatLook, placeIn, styleOf } from './lookHelpers.testutil';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import type { SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
@@ -270,14 +270,6 @@ test('the look: what is tapped has a face and the border, the scene, the questio
 // ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
 
 test('the card and the examples scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
-  type Node = { parent: Node | null; children: unknown[] };
-  // The place, in the column of the screen, of the child that holds a node.
-  const placeIn = (column: Node, node: unknown) => {
-    let n = node as Node;
-    while (n.parent && n.parent !== column) n = n.parent;
-    expect(n.parent).toBe(column);
-    return column.children.indexOf(n);
-  };
   await render(<SceneSay items={items(1)} onClose={jest.fn()} />);
   for (const shown of [false, true]) {
     if (shown) await fireEvent.press(screen.getByText('例を見る'));
@@ -288,7 +280,7 @@ test('the card and the examples scroll; 残り and やめる stay above them and
     expect(within(middle).getByTestId('say-card')).toBeTruthy();
     expect(within(middle).queryAllByTestId('say-examples')).toHaveLength(shown ? 1 : 0);
     if (!shown) expect(within(middle).getByText('例を見る')).toBeTruthy();
-    const column = middle.parent as unknown as Node;
+    const column = middle.parent as unknown as TreeNode;
     const at = placeIn(column, middle);
     expect(within(middle).queryByText('やめる')).toBeNull();
     expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);

@@ -156,3 +156,14 @@ export function rootBackground() {
   const root = [screen.toJSON()].flat()[0] as Json;
   return styleOf(root).backgroundColor;
 }
+
+// A node of the tree as `screen` gives it: what placeIn reads.
+export type TreeNode = { parent: TreeNode | null; children: unknown[] };
+
+// The place, in the column of the screen, of the child that holds a node.
+export function placeIn(column: TreeNode, node: unknown): number {
+  let n = node as TreeNode;
+  while (n.parent && n.parent !== column) n = n.parent;
+  expect(n.parent).toBe(column);
+  return column.children.indexOf(n);
+}

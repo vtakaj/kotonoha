@@ -1,0 +1,27 @@
+{
+  "spec": "141",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T03:52:18.063Z",
+  "duration_ms": 34903,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/141-test-hardening-3",
+  "head": "e3d212e0ab5caa07f434d0aebfc79ff347b8209d",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Challenge.test.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/Practice.test.tsx",
+    "src/SceneSay.test.tsx",
+    "src/lookHelpers.testutil.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

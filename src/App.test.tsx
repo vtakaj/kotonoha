@@ -9475,7 +9475,9 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     allCapped('home-tiles');
     // The heading of the scenes left ぶ alone on a second line at the largest size.
     expect(capOf(screen.getByText('場面からえらぶ'))).toBe(CAP);
-    for (const chip of screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/)) allCapped(chip.props.testID);
+    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
+    expect(chips).toHaveLength(5);
+    for (const chip of chips) allCapped(chip.props.testID);
     // #508: the tab names wrapped into two lines.
     allCapped('tabbar');
     expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
@@ -9524,6 +9526,14 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(tagRows.length).toBeGreaterThan(0);
     for (const row of tagRows) allCapped(row.props.testID);
     allCapped('set-create');
+    // The sheet of a new set: its tag choices and 新しいタグ are chips.
+    await fireEvent.press(screen.getByTestId('set-create'));
+    const choices = screen.getAllByTestId(/^tag-choice-/);
+    expect(choices.length).toBeGreaterThan(0);
+    for (const choice of choices) allCapped(choice.props.testID);
+    allCapped('new-tag-add');
+    expect(capsIn('new-tag-add').map((t) => t.words)).toEqual(['新しいタグ']);
+    await fireEvent.press(within(screen.getByTestId('set-sheet')).getByText('やめる'));
     for (const open of screen.getAllByTestId(/^set-open-/)) {
       const id = String(open.props.testID).replace('set-open-', '');
       const tags = screen.queryByTestId(`set-tags-${id}`) ? capsIn(`set-tags-${id}`) : [];
@@ -9538,6 +9548,33 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     await screen.findByTestId('set-contents');
     await fireEvent.press(screen.getByTestId('set-add-phrase'));
     expect(capOf(await screen.findByRole('header', { name: 'フレーズを足す' }))).toBe(CAP);
+    spy.mockRestore();
+  });
+
+  test('the titles 意味を足す, フレーズを直す and, on both steps, まとめて足す stop at MAX_FONT_SCALE (spec 141)', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    const expectTitleCapped = async (name: string) => {
+      expect([name, capOf(await screen.findByRole('header', { name }))]).toEqual([name, CAP]);
+    };
+    // A share opens 意味を足す; once saved, the phrase is in 自分のフレーズ, where 直す opens フレーズを直す.
+    await mockShare('Circle back on this.');
+    await expectTitleCapped('意味を足す');
+    await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'また後で話しましょう');
+    await fireEvent.press(screen.getByText('保存'));
+    await screen.findByTestId('dashboard');
+    await openMine();
+    await fireEvent.press(within(screen.getByTestId('phrase-card')).getByRole('button', { name: '直す' }));
+    await expectTitleCapped('フレーズを直す');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    await fireEvent.press(screen.getByText('まとめて足す'));
+    expect(screen.getByTestId('paste-input')).toBeTruthy();
+    await expectTitleCapped('まとめて足す');
+    await readText('おはよう\nGood morning');
+    expect(screen.getAllByTestId('pair-card')).toHaveLength(1);
+    await expectTitleCapped('まとめて足す');
     spy.mockRestore();
   });
 });
