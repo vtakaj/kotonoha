@@ -4,7 +4,7 @@ import Leaf from './Leaf';
 import type { ContinueItem } from './practiceSelection';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
-import { Button } from './ui';
+import { Button, PracticeMiddle } from './ui';
 
 // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
 // Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
@@ -48,7 +48,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
         </View>
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
       </View>
-      <View style={styles.middle}>
+      <PracticeMiddle>
         <Text style={styles.heading}>自分の言葉で続けよう</Text>
         <View testID="continue-card" style={styles.card}>
           <Text testID="continue-opening" style={styles.opening}>
@@ -66,7 +66,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
         ) : (
           <Button kind="outline" label="例を見る" onPress={() => setShown(true)} />
         )}
-      </View>
+      </PracticeMiddle>
       <View style={styles.row}>
         <Button kind="secondary" label="言えなかった" onPress={() => mark(false)} style={styles.mark} />
         <Button kind="primary" label="言えた" onPress={() => mark(true)} style={styles.mark} />

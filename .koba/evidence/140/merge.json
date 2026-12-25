@@ -1,0 +1,21 @@
+{
+  "spec": "140",
+  "branch": "koba/140-practice-scrolls",
+  "at": "2026-12-25T03:25:15.884Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14), with the chunk set on, the owner sets the text size (Settings > Accessibility > Display & Text Size > Larger Text, or `xcrun simctl ui <device> content_size <size>`) and reopens the app each time; (1) at the standard size (large), practice (before and after 答えを見る), the pattern card, a step of 続きを言う and 3秒で言える？ look as before this spec, with nothing to scroll; (2) at accessibility-extra-extra-extra-large, on a card of practice, the pill (今日 N / M or 残り N) and やめる are on the screen at the top and 答えを見る at the bottom; the card scrolls between them, and やめる closes practice; (3) at the same size, after 答えを見る, 言えなかった and 言えた stay at the bottom and the answer and 聞く are reached by scrolling; (4) at the same size, 3秒で言える？, 続きを言う and 場面で言う also keep 残り and やめる at the top and their marks at the bottom; (5) the owner says whether what Decisions for a human leaves as it is is acceptable for now"
+  ],
+  "via": "pull request"
+}

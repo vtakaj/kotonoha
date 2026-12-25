@@ -1,0 +1,1 @@
+{ "spec": "140", "verdict": "pass", "head": "e7dbe7eb2a5b548abcacff47b9421a3359d69d41", "at": "2026-12-25T03:25:00Z", "follow_ups": ["The `placeIn` helper is copied into four test files: `src/Practice.test.tsx`, `src/Challenge.test.tsx`, `src/ContinueIt.test.tsx` and `src/SceneSay.test.tsx`. It could move into `src/lookHelpers.testutil.ts`."] }

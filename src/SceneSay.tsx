@@ -7,7 +7,7 @@ import { SCENE_LOOKS } from './sceneQuestions';
 import { SCENE_COLOURS } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
-import { Button } from './ui';
+import { Button, PracticeMiddle } from './ui';
 
 // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on
 // request. Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
@@ -53,7 +53,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
         </View>
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
       </View>
-      <View style={styles.middle}>
+      <PracticeMiddle>
         <View testID="say-scene-mark" style={[styles.disc, { borderColor: colour }]}>
           {look.icon ? <Icon name={look.icon} size={48} color={palette.text} /> : <View testID="say-scene-dot" style={[styles.dot, { backgroundColor: colour }]} />}
         </View>
@@ -76,7 +76,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
         ) : (
           <Button kind="outline" label="例を見る" onPress={() => setShown(true)} />
         )}
-      </View>
+      </PracticeMiddle>
       <View style={styles.row}>
         <Button kind="secondary" label="言えなかった" onPress={() => mark(false)} style={styles.markButton} />
         <Button kind="primary" label="言えた" onPress={() => mark(true)} style={styles.markButton} />

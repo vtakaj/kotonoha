@@ -2803,3 +2803,67 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     for (const words of ['Good morning', 'おはよう', 'Thank you', 'ありがとう']) expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
   });
 });
+
+// ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
+
+describe('the middle of practice scrolls at large text sizes (spec 140)', () => {
+  type Node = { parent: Node | null; children: unknown[] };
+  // The place, in the column of the screen, of the child that holds a node.
+  const placeIn = (column: Node, node: unknown) => {
+    let n = node as Node;
+    while (n.parent && n.parent !== column) n = n.parent;
+    expect(n.parent).toBe(column);
+    return column.children.indexOf(n);
+  };
+  // The middle is the one scroll view; what is named inside is in it, the row at the top (the pill and やめる) is in
+  // the same column before it, and what is named at the bottom is after it, so neither can be pushed off the screen.
+  const expectFrame = (pill: string, inside: string[], bottom: unknown[]) => {
+    const middle = screen.getByTestId('practice-middle');
+    expect(middle.type).toBe('RCTScrollView');
+    for (const id of inside) expect([id, within(middle).queryAllByTestId(id).length]).toEqual([id, 1]);
+    const column = middle.parent as unknown as Node;
+    const at = placeIn(column, middle);
+    expect(within(middle).queryByText('やめる')).toBeNull();
+    expect(within(middle).queryByTestId(pill)).toBeNull();
+    expect(placeIn(column, screen.getByText('やめる'))).toBeLessThan(at);
+    expect(placeIn(column, screen.getByTestId(pill))).toBeLessThan(at);
+    expect(bottom.length).toBeGreaterThan(0);
+    for (const node of bottom) expect(placeIn(column, node)).toBeGreaterThan(at);
+  };
+
+  test('on a card the chip, the sentence, the answer and 聞く scroll; the pill, やめる, 答えを見る and the marks stay (spec 140)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
+    expectFrame('today-count', ['pattern-chip', 'answer-card', 'native-sentence', 'listen-space'], [screen.getByText('答えを見る')]);
+    await fireEvent.press(screen.getByText('答えを見る'));
+    expect(within(screen.getByTestId('practice-middle')).getByText('聞く')).toBeTruthy();
+    expectFrame('today-count', ['answer-card', 'native-sentence'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+    await passTo(1);
+    // A card of 替えて言う: its label scrolls with the card.
+    expectFrame('today-count', ['swap-label', 'answer-card'], [screen.getByText('答えを見る')]);
+  });
+
+  test('on the pattern card and on a step of 続きを言う or 場面で言う the middle scrolls too; 残り, やめる, the bar and the marks stay (spec 140)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(within(screen.getByTestId('practice-middle')).getByText(CARD_TEXT)).toBeTruthy();
+    expectFrame('remaining-pill', ['pattern-card'], [screen.getByTestId('say-time')]);
+    await screen.unmount();
+
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    for (const label of ['続きを言う', '場面で言う']) {
+      expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
+      expectFrame('remaining-pill', ['talk-label', 'talk-heading', 'talk-card'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
+      await fireEvent.press(screen.getByText('例を見る'));
+      expectFrame('remaining-pill', ['talk-examples'], [screen.getByText('言えた')]);
+      await fireEvent.press(screen.getByText('言えた'));
+    }
+    // Then the phrase; the end has its own scroll view and no middle.
+    await act(async () => {});
+    expect(nativeNow()).toBe('おはよう');
+    await passTo(1);
+    expect(screen.getByTestId('end-practised')).toBeTruthy();
+    expect(screen.queryByTestId('practice-middle')).toBeNull();
+  });
+});
