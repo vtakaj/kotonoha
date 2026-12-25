@@ -1,0 +1,31 @@
+{
+  "spec": "140",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T03:22:53.137Z",
+  "duration_ms": 30175,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/140-practice-scrolls",
+  "head": "e7dbe7eb2a5b548abcacff47b9421a3359d69d41",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Challenge.test.tsx",
+    "src/Challenge.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/SceneSay.test.tsx",
+    "src/SceneSay.tsx",
+    "src/ui.test.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
