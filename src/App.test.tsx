@@ -2209,7 +2209,7 @@ test('the settings screen', async () => {
     const choice = screen.getByTestId(`delay-${ms}`);
     expect(choice.props.accessibilityRole).toBe('radio');
     expect(choice.props.accessibilityState).toMatchObject({ checked: ms === 7000 });
-    expect(styleOf(choice)).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
+    expect(styleOf(choice)).toMatchObject({ minHeight: 48, borderRadius: PILL, flex: 1 });
   }
   const panel = screen.getByTestId('delay-3000').parent!;
   expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
@@ -5345,7 +5345,7 @@ describe('first-words mode in the settings', () => {
     expect(within(screen.getByTestId('judge-first')).getByText('ひと言目だけ')).toBeTruthy();
     for (const id of ['judge-whole', 'judge-first']) {
       expect(screen.getByTestId(id).props.accessibilityRole).toBe('radio');
-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ height: 48, borderRadius: PILL, flex: 1 });
+      expect(styleOf(screen.getByTestId(id))).toMatchObject({ minHeight: 48, borderRadius: PILL, flex: 1 });
     }
     const panel = screen.getByTestId('judge-whole').parent!;
     expect(styleOf(panel)).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, flexDirection: 'row' });
@@ -7581,7 +7581,7 @@ describe('the daily notification (R-35, #294)', () => {
     expect(noticeSwitch().props.accessibilityLabel).toBe('毎日の通知');
     expect(isOn()).toBe(false);
     expect(styleOf(screen.getByTestId('notice-switch-track')).backgroundColor).toBe(palette.leafOff);
-    expect(screen.getByText('今日のひとこと目を、1日1回')).toBeTruthy();
+    expect(screen.getByTestId('notice-label')).toHaveTextContent('今日のひとこと目を、1日1回');
     expect(screen.getByTestId('notice-time')).toHaveTextContent('8:00');
     expect(screen.getByRole('button', { name: '30分早く' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '30分遅く' })).toBeTruthy();
@@ -9516,7 +9516,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
   });
 
   test('on フレーズ集, the title, the filters, the tags and つくる stop at MAX_FONT_SCALE, and so does the title of a screen opened over it; the names and sizes of the sets do not (spec 139)', async () => {
-    const { spy } = await preparedDatabase();
+    const { db, spy } = await preparedDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
     await openSets();
@@ -9529,7 +9529,11 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     // The sheet of a new set: its tag choices and 新しいタグ are chips.
     await fireEvent.press(screen.getByTestId('set-create'));
     const choices = screen.getAllByTestId(/^tag-choice-/);
-    expect(choices.length).toBeGreaterThan(0);
+    // #585: one choice for every tag of the seeded sets, no more and no fewer.
+    const seeded = ((await db.getAllAsync('SELECT DISTINCT tag FROM set_tags', [])) as { tag: string }[]).map((r) => `tag-choice-${r.tag}`);
+    expect(seeded.length).toBeGreaterThan(0);
+    expect(choices).toHaveLength(seeded.length);
+    expect(choices.map((c) => String(c.props.testID)).sort()).toEqual([...seeded].sort());
     for (const choice of choices) allCapped(choice.props.testID);
     allCapped('new-tag-add');
     expect(capsIn('new-tag-add').map((t) => t.words)).toEqual(['新しいタグ']);
@@ -9576,5 +9580,66 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(screen.getAllByTestId('pair-card')).toHaveLength(1);
     await expectTitleCapped('まとめて足す');
     spy.mockRestore();
+  });
+});
+
+// ---- Spec 142: the settings at large text sizes (#586, #590) ----
+
+describe('the settings at large text sizes (spec 142)', () => {
+  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+  const CAP = 1.4;
+  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
+  const CHOICES = [
+    ['delay-3000', '3秒'],
+    ['delay-5000', '5秒'],
+    ['delay-7000', '7秒'],
+    ['delay-9000', '9秒'],
+    ['judge-whole', '文ぜんぶ'],
+    ['judge-first', 'ひと言目だけ'],
+  ] as const;
+  const openSettingsScreen = async () => {
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSettings();
+  };
+
+  test('on the settings, the title, the labels of the choices, the steppers, the time and このアプリについて stop at MAX_FONT_SCALE; the headings, the notes, the label of 毎日の通知 and the version do not (spec 142)', async () => {
+    await openSettingsScreen();
+    // The title stands in a row of 44 between the back arrow and the other side, as the titles of spec 139.
+    expect(capOf(screen.getByRole('header', { name: '設定' }))).toBe(CAP);
+    // #586: the labels were cut at the top and the bottom of their pills at the largest size.
+    for (const [id, label] of CHOICES) expect([id, capOf(within(screen.getByTestId(id)).getByText(label))]).toEqual([id, CAP]);
+    // − and ＋ in circles of 48, and the time between them.
+    expect(capOf(within(screen.getByTestId('notice-earlier')).getByText('−'))).toBe(CAP);
+    expect(capOf(within(screen.getByTestId('notice-later')).getByText('＋'))).toBe(CAP);
+    expect(capOf(screen.getByTestId('notice-time'))).toBe(CAP);
+    // A row of 48.
+    expect(capOf(within(screen.getByTestId('about-button')).getByText('このアプリについて'))).toBe(CAP);
+    // What is read grows with the text size.
+    for (const words of ['答えが出るまでの時間', '判定するところ', '毎日の通知', '日本語が出てから、英語が流れはじめるまで。', '今日のひとこと目を、', '1日1回']) {
+      expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
+    }
+    for (const id of ['delay-auto', 'notice-note', 'app-version']) expect([id, capOf(screen.getByTestId(id))]).toEqual([id, undefined]);
+  });
+
+  test('the choices of 答えが出るまでの時間 and 判定するところ are at least 48 high and grow with their label; no fixed height cuts it (spec 142)', async () => {
+    await openSettingsScreen();
+    for (const [id] of CHOICES) {
+      const style = styleOf(screen.getByTestId(id));
+      expect([id, style.height, style.minHeight]).toEqual([id, undefined, 48]);
+      expect(style).toMatchObject({ borderRadius: PILL, flex: 1, alignItems: 'center', justifyContent: 'center' });
+    }
+  });
+
+  test('the label of 毎日の通知 holds 1日1回 as a word of its own, so it wraps to the next line whole, beside the switch (spec 142)', async () => {
+    await openSettingsScreen();
+    const label = screen.getByTestId('notice-label');
+    expect(styleOf(label)).toMatchObject({ flex: 1, flexDirection: 'row', flexWrap: 'wrap' });
+    const words = within(label).getAllByText(/./);
+    expect(words.map((w) => w.props.children)).toEqual(['今日のひとこと目を、', '1日1回']);
+    for (const w of words) expect(styleOf(w)).toMatchObject({ ...fonts.body, color: palette.text, fontSize: 16 });
+    expect(label).toHaveTextContent('今日のひとこと目を、1日1回');
+    // The switch is still beside the label, in the same row.
+    expect(screen.getByTestId('notice-switch').parent).toBe(label.parent);
   });
 });

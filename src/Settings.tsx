@@ -6,7 +6,7 @@ import { noticeTimeLabel } from './noticePlan';
 import Icon from './Icon';
 import { DELAY_CHOICES, NOTICE_STEP_MINUTES } from './storage';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
-import { type } from './textStyles';
+import { MAX_FONT_SCALE, type } from './textStyles';
 
 type Props = {
   // The delay shown as chosen, in milliseconds.
@@ -52,7 +52,7 @@ export default function Settings({
         <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
           <Icon name="back" size={24} color={palette.text} />
         </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.title}>
           設定
         </Text>
         <View style={styles.side} />
@@ -72,7 +72,7 @@ export default function Settings({
                 onPress={() => onChoose(ms)}
                 style={[styles.choice, checked ? styles.chosen : styles.other]}
               >
-                <Text style={checked ? styles.chosenText : styles.otherText}>{`${ms / 1000}秒`}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chosenText : styles.otherText}>{`${ms / 1000}秒`}</Text>
               </Pressable>
             );
           })}
@@ -100,7 +100,7 @@ export default function Settings({
                 onPress={() => onChooseFirstWords(on)}
                 style={[styles.choice, checked ? styles.chosen : styles.other]}
               >
-                <Text style={checked ? styles.chosenText : styles.otherText}>{label}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chosenText : styles.otherText}>{label}</Text>
               </Pressable>
             );
           })}
@@ -114,7 +114,11 @@ export default function Settings({
         <Text style={styles.label}>毎日の通知</Text>
         <View style={styles.noticePanel}>
           <View style={styles.noticeRow}>
-            <Text style={styles.noticeText}>今日のひとこと目を、1日1回</Text>
+            {/* Spec 142 (#590): 1日1回 is a word of its own, so a large text size moves it to the next line whole and never leaves 回 alone. */}
+            <View testID="notice-label" style={styles.noticeLabel}>
+              <Text style={styles.noticeWords}>今日のひとこと目を、</Text>
+              <Text style={styles.noticeWords}>1日1回</Text>
+            </View>
             <Pressable
               testID="notice-switch"
               accessibilityRole="switch"
@@ -131,13 +135,13 @@ export default function Settings({
           <View style={styles.noticeRow}>
             <Text style={styles.noticeText}>時刻</Text>
             <Pressable testID="notice-earlier" accessibilityRole="button" accessibilityLabel="30分早く" onPress={() => step(-NOTICE_STEP_MINUTES)} style={styles.stepper}>
-              <Text style={styles.stepperText}>−</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepperText}>−</Text>
             </Pressable>
-            <Text testID="notice-time" style={styles.noticeTime}>
+            <Text testID="notice-time" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.noticeTime}>
               {noticeTimeLabel(noticeMinutes)}
             </Text>
             <Pressable testID="notice-later" accessibilityRole="button" accessibilityLabel="30分遅く" onPress={() => step(NOTICE_STEP_MINUTES)} style={styles.stepper}>
-              <Text style={styles.stepperText}>＋</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.stepperText}>＋</Text>
             </Pressable>
           </View>
         </View>
@@ -155,7 +159,7 @@ export default function Settings({
           </Text>
         ) : null}
         <Pressable testID="about-button" accessibilityRole="button" onPress={() => setAboutOpen(true)} style={styles.aboutRow}>
-          <Text style={styles.aboutText}>このアプリについて</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.aboutText}>このアプリについて</Text>
         </Pressable>
         <Text testID="app-version" style={styles.version}>
           {versionLabel(Platform.OS)}
@@ -174,7 +178,8 @@ const styles = StyleSheet.create({
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
   panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: RADIUS, padding: 16 },
-  choice: { ...TAPPABLE, flex: 1, height: 48, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+  // Spec 142 (#586): at least 48 and taller when the label wraps (a narrow screen at a large text size); the label stops at MAX_FONT_SCALE.
+  choice: { ...TAPPABLE, flex: 1, minHeight: 48, paddingVertical: 4, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: palette.accent },
   other: { backgroundColor: palette.card },
   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
@@ -185,6 +190,8 @@ const styles = StyleSheet.create({
   noticePanel: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 8 },
   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noticeText: { ...fonts.body, color: palette.text, fontSize: 16, flex: 1 },
+  noticeLabel: { flex: 1, flexDirection: 'row', flexWrap: 'wrap' },
+  noticeWords: { ...fonts.body, color: palette.text, fontSize: 16 },
   noticeTime: { ...fonts.heavy, color: palette.text, fontSize: 20, minWidth: 64, textAlign: 'center' },
   stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   stepperText: { ...fonts.heavy, color: palette.text, fontSize: 20 },
