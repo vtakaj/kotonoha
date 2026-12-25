@@ -8413,6 +8413,10 @@ describe('after a practice ends by itself (spec 132)', () => {
     await fireEvent.press(screen.getByText('練習する'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await toTheEnd();
+    // Today's amount is done here. The app break this is meant to catch (spec 138): the share of a notice practice cut
+    // to what is left of today's amount (`amount.left.length` in `startLadder`), which would make it the chunk's two
+    // sentences alone. It does not guard `closePractice`: every start sets what a practice shows.
+    expect(screen.getByTestId('end-today')).toBeTruthy();
     await goHome();
     // A chunk other than the one just climbed.
     const chunk = CHUNK_SET.chunks.find((c) => c.id === 'once-we-know')!;
@@ -9179,13 +9183,15 @@ describe('言えなかった goes on at once (spec 133)', () => {
       await missNow();
       noRetry();
     }
-    // 続きを言う and 場面で言う: no examples come with the miss.
-    while (screen.queryByTestId('talk-label') !== null) {
+    // 続きを言う, then 場面で言う, one card each: no examples come with the miss.
+    for (const label of ['続きを言う', '場面で言う']) {
+      expect(screen.getByTestId('talk-label')).toHaveTextContent(label);
       await fireEvent.press(screen.getByText('言えなかった'));
       await flush();
       expect(screen.queryByTestId('talk-examples')).toBeNull();
       noRetry();
     }
+    expect(screen.queryByTestId('talk-label')).toBeNull();
     expect(screen.queryByTestId('pattern-chip')).toBeNull();
     expect(await attemptCount(db)).toBe(2);
     spy.mockRestore();
@@ -9196,13 +9202,15 @@ describe('言えなかった goes on at once (spec 133)', () => {
 
 describe('names and places to press (spec 134)', () => {
   // Both sets and one phrase said on two days of this week, one more today: home has every part, and the calendar counts.
-  async function openHomeSaid() {
+  // With `tookMs`, each of the three tries took that long, so the week has a study time (without it, 記録なし).
+  async function openHomeSaid(tookMs?: number) {
     stubAppState();
     const made = await bothSetsDatabase();
     const ids = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
     await addAttemptRow(made.db, ids[0].id, 'ok', localIso(6, 30));
     await addAttemptRow(made.db, ids[0].id, 'ok', localIso(7, 1, 9));
     await addAttemptRow(made.db, ids[1].id, 'ng', localIso(7, 1, 10));
+    if (tookMs !== undefined) await made.db.runAsync('UPDATE attempts SET durationMs = ?', [tookMs]);
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
@@ -9230,7 +9238,8 @@ describe('names and places to press (spec 134)', () => {
   });
 
   test('on home, each figure of この7日間 is one element read with its unit (spec 134)', async () => {
-    const { spy } = await openHomeSaid();
+    // Three tries of 50 seconds: 2 minutes and a half, shown in whole minutes.
+    const { spy } = await openHomeSaid(50_000);
     const phrases = screen.getByTestId('week-phrases');
     expect(phrases.props.accessible).toBe(true);
     expect(textsIn('week-phrases')).toEqual(['口に出したフレーズ', '2', 'フレーズ']);
@@ -9238,9 +9247,9 @@ describe('names and places to press (spec 134)', () => {
     expect(screen.getByLabelText('この7日間、口に出したフレーズ 2フレーズ')).toBe(phrases);
     const time = screen.getByTestId('week-time');
     expect(time.props.accessible).toBe(true);
-    const [label, shown] = textsIn('week-time');
-    expect(label).toBe('勉強時間');
-    expect(time.props.accessibilityLabel).toBe(`この7日間、勉強時間 ${shown}`);
+    expect(textsIn('week-time')).toEqual(['勉強時間', '2分']);
+    expect(time.props.accessibilityLabel).toBe('この7日間、勉強時間 2分');
+    expect(screen.getByLabelText('この7日間、勉強時間 2分')).toBe(time);
     spy.mockRestore();
   });
 

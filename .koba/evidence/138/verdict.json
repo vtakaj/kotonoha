@@ -1,0 +1,1 @@
+{ "spec": "138", "verdict": "pass", "head": "d89e753fa9e3edbc3cb555f587629a849f0105e2", "at": "2026-12-25T02:05:05Z", "follow_ups": ["`.koba/evidence/138/ac4.txt` shortens the name of the failed spec 133 test to \"…; ... (spec 133)\" instead of giving it in full. The evidence would be easier to match if it gave the full names, as AC-4 step 4 asks."] }

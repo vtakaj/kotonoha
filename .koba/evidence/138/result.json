@@ -1,0 +1,23 @@
+{
+  "spec": "138",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T02:05:35.476Z",
+  "duration_ms": 28937,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/138-test-hardening-2",
+  "head": "be3f2ddb1d18ee9859839dd8ace2e99d5c26ca4f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/phraseSets/chunkSwaps.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

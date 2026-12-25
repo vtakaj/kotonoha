@@ -63,9 +63,16 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
   it('The hard part is ~ (#557): every swap says "The hard part is" and changes what follows (spec 137)', () => {
     const hard = CHUNK_SET.chunks.find((c) => c.id === 'hard-part-is')!;
     expect(hard.pattern).toBe('The hard part is ~');
+    // What follows the fixed part, without the case and the punctuation.
+    const rest = (text: string) => text.slice('The hard part is '.length).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    expect(swapsOf('hard-part-is')).toHaveLength(3);
     for (const s of swapsOf('hard-part-is')) {
+      const base = hard.phrases[s.base].target;
+      expect(base.startsWith('The hard part is ')).toBe(true);
       expect(s.target.startsWith('The hard part is ')).toBe(true);
       expect(s.native.startsWith('難しいのは')).toBe(true);
+      expect(rest(s.target)).not.toBe('');
+      expect(rest(s.target)).not.toBe(rest(base));
     }
   });
 
@@ -77,6 +84,8 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
 
   it('a number swap says a number that its base sentence does not (spec 137)', () => {
     const numberOf = (text: string) => text.match(/\d+|\b(?:one|two|three|four|five)\b/gi)?.join(' ') ?? '';
+    // Without a number swap the loop below would check nothing.
+    expect(CHUNK_SET.chunks.some((c) => swapsOf(c.id).some((s) => s.kind === 'number'))).toBe(true);
     for (const c of CHUNK_SET.chunks) {
       for (const s of swapsOf(c.id).filter((x) => x.kind === 'number')) {
         expect([c.id, numberOf(s.target) !== '' && numberOf(s.target) !== numberOf(c.phrases[s.base].target)]).toEqual([c.id, true]);
