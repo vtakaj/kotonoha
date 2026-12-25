@@ -1,0 +1,16 @@
+  ● talkSteps: 続きを言う and 場面で言う after the swaps of a pattern (spec 129) › the step of a question is labelled 質問に答える, the name of its tile on home; its question and examples are as before (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › home has 練習する and the four tiles 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？ only: no scenes, no 場面からえらぶ (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 質問に答える: the tile is shown and read by that name, and opens the questions of the scenes as before (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, every pattern in the order of practice, and 練習する starts them; back goes home (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › a scene on 型をえらぶ narrows the patterns to its own, and 練習する practises those only, as a scene chip of home did (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › on 型をえらぶ, the title, the heading, the chips and 練習する stop at MAX_FONT_SCALE; the patterns and their meanings do not (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › the system back on 型をえらぶ goes home (spec 143)
+  ● talkSteps: 続きを言う and 場面で言う after the swaps of a pattern (spec 129) › the step of a question is labelled 質問に答える, the name of its tile on home; its question and examples are as before (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › home has 練習する and the four tiles 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？ only: no scenes, no 場面からえらぶ (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 質問に答える: the tile is shown and read by that name, and opens the questions of the scenes as before (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, every pattern in the order of practice, and 練習する starts them; back goes home (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › a scene on 型をえらぶ narrows the patterns to its own, and 練習する practises those only, as a scene chip of home did (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › on 型をえらぶ, the title, the heading, the chips and 練習する stop at MAX_FONT_SCALE; the patterns and their meanings do not (spec 143)
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › the system back on 型をえらぶ goes home (spec 143)
+Tests:       7 failed, 845 skipped, 852 total
+16acec2bc4f88c3ec4cd5723bf3d9f69cbd6bc57 0000000000000000000000000000000000000000

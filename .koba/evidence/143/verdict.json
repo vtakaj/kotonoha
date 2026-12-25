@@ -1,0 +1,11 @@
+{
+  "spec": "143",
+  "verdict": "pass",
+  "head": "34c1d90a1021fd20583948050c57a8555789f0c9",
+  "at": "2026-12-25T07:02:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, test \"a scene on 型をえらぶ narrows the patterns to its own… (spec 143)\": the comment \"Another scene, then すべて again.\" appears twice. The first copy (around line 9809) sits above the note check and is out of place; remove it.",
+    "`src/App.test.tsx`, same test: check `pattern-note` reads 「次の5つの型を練習します」 after 会議で is chosen, which covers a scene with more patterns than practice takes.",
+    "`src/App.test.tsx`, test \"型をえらぶ opens its screen: … every pattern in the order of practice …\": the title says \"every pattern\", but the test checks the five patterns practice takes. Reword the title to say \"the five patterns practice takes next\"."
+  ]
+}
