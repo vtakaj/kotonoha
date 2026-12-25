@@ -1,0 +1,23 @@
+{
+  "spec": "142",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T04:54:09.841Z",
+  "duration_ms": 27568,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/142-settings-large-text",
+  "head": "0affa6088bc572621d254995b47d819476ceab55",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Settings.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

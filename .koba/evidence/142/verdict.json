@@ -1,0 +1,11 @@
+{
+  "spec": "142",
+  "verdict": "pass",
+  "head": "0affa6088bc572621d254995b47d819476ceab55",
+  "at": "2026-12-25T04:56:02Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, spec 142 test \"the choices ... are at least 48 high\": add a check for `paddingVertical: 4` on the six choice pills, as change item 2 of the spec says.",
+    "`src/App.test.tsx`, spec 142 test of what is not capped: add 時刻 (and the save messages, when shown) to the texts expected to have no `maxFontSizeMultiplier`.",
+    "`.koba/evidence/142/ac3.txt`: AC-3 asked for the jest output when the change is reverted, but only the `Tests:` summary line was kept. The evidence does not name which tests failed."
+  ]
+}
