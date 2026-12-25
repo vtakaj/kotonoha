@@ -1,7 +1,7 @@
 ---
 id: 144
 title: 型をえらぶ and この7日間 read and drawn well — the count of a chosen chip in the text colour, chips read 「<場面>、<n>個の型」, the note capped, the chip row to the screen edges, and 口に出したフレーズ with no lone character; with the test follow-ups of spec 143
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/144-chips-read-well.md
 irreversible: []
 issues: [600, 601, 602, 597]
