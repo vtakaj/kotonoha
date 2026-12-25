@@ -389,7 +389,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         {top}
         <PracticeMiddle>
           <View testID="talk-label" style={styles.swapLabel}>
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
           </View>
           <Text testID="talk-heading" style={styles.sayHeading}>
             {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
