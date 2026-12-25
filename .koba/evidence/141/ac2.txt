@@ -1,0 +1,3 @@
+npx jest src/App.test.tsx src/Challenge.test.tsx src/ContinueIt.test.tsx src/Practice.test.tsx src/SceneSay.test.tsx
+Test Suites: 5 passed, 5 total
+Tests:       499 passed, 499 total
