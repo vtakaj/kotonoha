@@ -1,0 +1,18 @@
+Five breaks applied (spec step 1), command of step 2.
+
+New tests:
+Tests:       5 failed, 317 skipped, 322 total
+Failed:
+- a notice practice after 練習する has ended starts at its own first sentence with no pattern card, and is ten sentences (spec 132)
+- 練習する: 言えなかった on every step of the ladder goes on to the next step at once; ... (spec 133)
+- on home, each figure of この7日間 is one element read with its unit (spec 134)
+- a number swap says a number that its base sentence does not (spec 137)
+- The hard part is ~ (#557): every swap says "The hard part is" and changes what follows (spec 137)
+
+Old tests (from merge-base), app still broken:
+Tests:       1 failed, 317 skipped, 4 passed, 322 total
+Failed:
+- a notice practice after 練習する has ended starts at its own first sentence with no pattern card, and is ten sentences (spec 132)
+
+Restore: the spec's `git checkout HEAD -- ...` would drop the uncommitted patch (no commit was made, as instructed), so the four files were checked out and the patch reapplied with git apply.
+patch-id after restore: 78112eb69aeb78c7df20c86f21172088ecbac7e7
