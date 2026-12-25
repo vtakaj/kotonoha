@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-25T03:49:05.183Z",
-  "duration_ms": 27003,
+  "started_at": "2026-12-25T03:52:18.063Z",
+  "duration_ms": 34903,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/141-test-hardening-3",
-  "head": "28d782eb728703f332e29498194b9c9cfc8b38a7",
+  "head": "e3d212e0ab5caa07f434d0aebfc79ff347b8209d",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
