@@ -1,7 +1,7 @@
 ---
 id: 142
 title: Large text sizes — on the settings, the labels of the choices (3秒 to 9秒, 文ぜんぶ / ひと言目だけ) stop at MAX_FONT_SCALE and their pills grow with them, the title and the controls of 毎日の通知 are capped as in spec 139, and 1日1回 wraps whole
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/142-settings-large-text.md
 irreversible: []
 issues: [586, 590, 585]
