@@ -6,7 +6,7 @@ import type { Phrase } from './storage/types';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
 import { type } from './textStyles';
-import { Button } from './ui';
+import { Button, PracticeMiddle } from './ui';
 
 // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.
 // Nothing is saved, so the screen has no callback for it.
@@ -77,7 +77,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
         </View>
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
       </View>
-      <View style={styles.middle}>
+      <PracticeMiddle>
         <Text style={styles.heading}>{timeUp ? '出だしはこれ' : '3秒で、出だしを言ってみよう'}</Text>
         <View testID="challenge-card" style={styles.card}>
           <Text style={styles.native}>{phrase.native}</Text>
@@ -114,7 +114,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
             />
           </>
         ) : null}
-      </View>
+      </PracticeMiddle>
       <View style={styles.row}>
         <Button kind="secondary" label="言えなかった" disabled={!timeUp} onPress={() => mark(false)} style={styles.mark} />
         <Button kind="primary" label="言えた" disabled={!timeUp} onPress={() => mark(true)} style={styles.mark} />

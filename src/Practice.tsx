@@ -13,7 +13,7 @@ import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { MAX_FONT_SCALE, type } from './textStyles';
-import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
 
 const MAX_SHOWINGS = 3;
 
@@ -357,13 +357,13 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     return (
       <View style={styles.container}>
         {top}
-        <View style={styles.middle}>
+        <PracticeMiddle>
           <Text style={styles.sayHeading}>この型を1回、声に出そう</Text>
           <View testID="pattern-card" style={styles.patternCard}>
             <Text style={styles.patternBig}>{pattern.pattern}</Text>
             <Text style={type.soft}>{pattern.gloss}</Text>
           </View>
-        </View>
+        </PracticeMiddle>
         <View style={styles.bottom}>
           <View accessible accessibilityRole="progressbar" testID="say-time" style={styles.track}>
             <Animated.View
@@ -387,7 +387,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     return (
       <View style={styles.container}>
         {top}
-        <View style={styles.middle}>
+        <PracticeMiddle>
           <View testID="talk-label" style={styles.swapLabel}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
           </View>
@@ -410,7 +410,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           ) : (
             <Button kind="outline" label="例を見る" onPress={() => setExamples(true)} />
           )}
-        </View>
+        </PracticeMiddle>
         <View style={styles.bottom}>
           <View style={styles.row}>
             <Button kind="secondary" label="言えなかった" onPress={talkOn} style={styles.mark} />
@@ -438,7 +438,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   return (
     <View style={styles.container}>
       {top}
-      <View style={styles.middle}>
+      <PracticeMiddle>
         {pattern ? (
           <View testID="pattern-chip" style={styles.chip}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>
@@ -508,7 +508,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         ) : (
           <View testID="listen-space" style={{ height: OUTLINE_BUTTON_HEIGHT }} />
         )}
-      </View>
+      </PracticeMiddle>
       <View style={styles.bottom}>
         {save === 'none' && !answered ? (
           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
@@ -534,7 +534,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
 const styles = StyleSheet.create({
   container: { flex: 1, gap: 16, paddingBottom: 32 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  middle: { flex: 1, justifyContent: 'center', gap: 16 },
   bottom: { gap: 12 },
   endButtons: { gap: 12 },
   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },

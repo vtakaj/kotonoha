@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet, Text } from 'react-native';
 import { styleOf } from './lookHelpers.testutil';
 import { MAX_FONT_SCALE } from './textStyles';
 import { palette, PILL } from './theme';
-import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
 
 // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
 jest.mock('react-native-svg', () => {
@@ -165,5 +166,26 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
       expect(screen.getByText('練習する').props.maxFontSizeMultiplier).toBe(CAP);
       await screen.unmount();
     }
+  });
+});
+
+// ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
+
+describe('the middle of practice scrolls (spec 140)', () => {
+  test('PracticeMiddle is a vertical scroll view that takes the room left and centres what fits, without a bounce (spec 140)', async () => {
+    await render(
+      <PracticeMiddle>
+        <Text>おはよう</Text>
+      </PracticeMiddle>,
+    );
+    const middle = screen.getByTestId('practice-middle');
+    expect(middle.type).toBe('RCTScrollView');
+    expect(middle.props.horizontal).toBeFalsy();
+    // flex 1 as the plain view had, so the buttons below stay at the bottom; the content grows to the room and is
+    // centred as before, and only what is taller than the room scrolls.
+    expect(styleOf(middle)).toEqual({ flex: 1 });
+    expect(StyleSheet.flatten(middle.props.contentContainerStyle)).toEqual({ flexGrow: 1, justifyContent: 'center', gap: 16 });
+    expect(middle.props.alwaysBounceVertical).toBe(false);
+    expect(within(middle).getByText('おはよう')).toBeTruthy();
   });
 });
