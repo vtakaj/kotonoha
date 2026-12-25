@@ -9415,3 +9415,129 @@ describe('home fits on one screen (spec 136)', () => {
     spy.mockRestore();
   });
 });
+
+// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
+
+describe('text that keeps its place at large text sizes (spec 139)', () => {
+  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+  const CAP = 1.4;
+  type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
+  // Every text under the element of a testID, in tree order, with its own words and its cap (undefined: none).
+  const capsIn = (testID: string) => {
+    const out: { words: string; cap: unknown }[] = [];
+    const walk = (n: Node | string | null | undefined, inside: boolean) => {
+      if (!n || typeof n === 'string') return;
+      const now = inside || n.props.testID === testID;
+      if (now && n.type === 'Text') {
+        const words = (n.children ?? []).filter((c): c is string => typeof c === 'string').join('');
+        out.push({ words, cap: n.props.maxFontSizeMultiplier });
+      }
+      n.children?.forEach((c) => walk(c, now));
+    };
+    [screen.toJSON()].flat().forEach((n) => walk(n as Node, false));
+    expect(out.length).toBeGreaterThan(0);
+    return out;
+  };
+  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
+  const allCapped = (testID: string) => {
+    for (const t of capsIn(testID)) expect([t.words, t.cap]).toEqual([t.words, CAP]);
+  };
+  const noneCapped = (testID: string) => {
+    for (const t of capsIn(testID)) expect([t.words, t.cap]).toEqual([t.words, undefined]);
+  };
+  // Both sets and a phrase said today: home has the card, the row 「今日言えた」, the tiles, the scenes and この7日間.
+  async function openHomeSaid() {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    const ids = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(6, 30));
+    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(7, 1, 9));
+    await addAttemptRow(made.db, ids[1].id, 'ng', localIso(7, 1, 10));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    return made;
+  }
+
+  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, the heading and the chips of the scenes, この7日間 and the tab names stop at MAX_FONT_SCALE (spec 139)', async () => {
+    const { spy } = await openHomeSaid();
+    expect(capOf(screen.getByRole('header', { name: 'Hitokotome' }))).toBe(CAP);
+    // #508: 今日のひとこと目 was a narrow column, its date beside it.
+    expect(capOf(within(todayCard()).getByText('今日のひとこと目'))).toBe(CAP);
+    expect(capOf(screen.getByTestId('today-date'))).toBe(CAP);
+    // The first words are 36 pt: uncapped, a word was cut in the middle at the largest size.
+    expect(capOf(screen.getByTestId('today-first'))).toBe(CAP);
+    // この7日間: each figure and its label in half the panel.
+    allCapped('dash-week');
+    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '勉強時間', '記録なし', '口に出したフレーズ', '2', 'フレーズ']);
+    // #508: 練習する ran off both sides of its button.
+    allCapped('practise-button');
+    allCapped('home-tiles');
+    // The heading of the scenes left ぶ alone on a second line at the largest size.
+    expect(capOf(screen.getByText('場面からえらぶ'))).toBe(CAP);
+    for (const chip of screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/)) allCapped(chip.props.testID);
+    // #508: the tab names wrapped into two lines.
+    allCapped('tabbar');
+    expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
+    spy.mockRestore();
+  });
+
+  test('on home, the meaning of the first words, the example and the phrase said last grow with the text size, with no cap (spec 139)', async () => {
+    const { spy } = await openHomeSaid();
+    for (const id of ['today-gloss', 'today-example-native', 'last-said-label', 'last-said-target']) {
+      expect([id, capOf(screen.getByTestId(id))]).toEqual([id, undefined]);
+    }
+    // The example, with its words of the pattern, and its lead たとえば.
+    noneCapped('today-example');
+    spy.mockRestore();
+  });
+
+  test('on the calendar, the title, 今日 and 続けて, the month, the weekdays, the numbers of the days and the key stop at MAX_FONT_SCALE; the study and the phrases of the day do not (spec 139)', async () => {
+    const { spy } = await openHomeSaid();
+    await openCalendar();
+    expect(capOf(screen.getByRole('header', { name: 'カレンダー' }))).toBe(CAP);
+    expect(capOf(screen.getByTestId('month-title'))).toBe(CAP);
+    const keys = ['0回', '1〜4回', '5〜9回', '10回〜', '今日'];
+    const month = capsIn('dash-month').filter((t) => t.words !== '');
+    // The weekdays and the days of the month, each in a cell of 44, and the key, each label beside a swatch of 12.
+    expect(month.filter((t) => /^\d+$/.test(t.words)).length).toBeGreaterThanOrEqual(28);
+    expect(month.filter((t) => ['月', '火', '水', '木', '金', '土', '日'].includes(t.words))).toHaveLength(7);
+    expect(month.filter((t) => keys.includes(t.words)).map((t) => t.words)).toEqual(keys);
+    for (const t of month) expect([t.words, t.cap]).toEqual([t.words, CAP]);
+    // 今日 and 続けて: a figure and its unit in half the width.
+    allCapped('dash-today');
+    allCapped('dash-streak');
+    noneCapped('dash-study');
+    noneCapped('day-list');
+    allCapped('tabbar');
+    spy.mockRestore();
+  });
+
+  test('on フレーズ集, the title, the filters, the tags and つくる stop at MAX_FONT_SCALE, and so does the title of a screen opened over it; the names and sizes of the sets do not (spec 139)', async () => {
+    const { spy } = await preparedDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSets();
+    expect(capOf(screen.getByRole('header', { name: 'フレーズ集' }))).toBe(CAP);
+    allCapped('tag-filters');
+    const tagRows = screen.getAllByTestId(/^set-tags-/);
+    expect(tagRows.length).toBeGreaterThan(0);
+    for (const row of tagRows) allCapped(row.props.testID);
+    allCapped('set-create');
+    for (const open of screen.getAllByTestId(/^set-open-/)) {
+      const id = String(open.props.testID).replace('set-open-', '');
+      const tags = screen.queryByTestId(`set-tags-${id}`) ? capsIn(`set-tags-${id}`) : [];
+      const texts = capsIn(open.props.testID);
+      // The name and the size of the set, then its tags (capped above).
+      const names = texts.slice(0, texts.length - tags.length);
+      expect(names.length).toBe(2);
+      for (const t of names) expect([t.words, t.cap]).toEqual([t.words, undefined]);
+    }
+    // A screen opened over another (BackTop): its title stands in a row of 44 between the back arrow and the other side.
+    await fireEvent.press(await screen.findByTestId('set-open-mine'));
+    await screen.findByTestId('set-contents');
+    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+    expect(capOf(await screen.findByRole('header', { name: 'フレーズを足す' }))).toBe(CAP);
+    spy.mockRestore();
+  });
+});

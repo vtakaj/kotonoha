@@ -1,0 +1,21 @@
+{
+  "spec": "139",
+  "branch": "koba/139-text-scale-cap",
+  "at": "2026-12-25T03:03:07.429Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14), with the chunk set on, the owner sets the text size (Settings > Accessibility > Display & Text Size > Larger Text, or `xcrun simctl ui <device> content_size <size>`) and reopens the app each time; (1) at the standard size (large) home, the calendar, フレーズ集 and practice look as before this spec; (2) at extra-extra-extra-large (the largest standard size) they also look as before this spec (the cap of 1.4 is over the scale of 1.353 of that size); (3) at accessibility-extra-extra-extra-large, on home, 練習する stays inside its button, the tab names ホーム, カレンダー and フレーズ集 are each on one line under their icons, Hitokotome is on one line beside the leaf, 今日のひとこと目 and its date are each on one line, the first words break between words only, the names of the four tiles and the scene chips are each on one line, and この7日間 shows its figures with their units; the meaning and the example of the card are large and home scrolls; (4) at the same size, on the calendar, 今日 0回練習 and 続けて 0日 are each a label and one line of figure and unit, the weekdays and the days stay in their cells, and the key is on two lines; on フレーズ集 the title and the filters are as at the standard size and the names of the sets are large; (5) the owner says whether what Decisions for a human leaves as it is (practice at the largest size, the names of the sets, the heading of the study on the calendar) is acceptable for now; the operator attaches screenshots of home, the calendar, フレーズ集 and practice at the three sizes in a comment on the pull request"
+  ],
+  "via": "pull request"
+}

@@ -1,7 +1,7 @@
 ---
 id: 139
 title: Large text sizes — the text of what has a fixed size (buttons, tabs, the app name, titles, pills, chips, tiles, the cells of the calendar, the figures in half a panel) stops growing at MAX_FONT_SCALE (1.4); what is read grows on
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/139-text-scale-cap.md
 irreversible: []
 issues: [508]

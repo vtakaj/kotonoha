@@ -27,7 +27,7 @@ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { speak, stopSpeaking } from './speech';
 import { SWAP_CARDS } from './swapCards';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
-import { type } from './textStyles';
+import { MAX_FONT_SCALE, type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
 import { Button } from './ui';
 
@@ -41,7 +41,7 @@ function BackTop({ title, onBack }: { title: string; onBack: () => void }) {
       <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
         <Icon name="back" size={24} color={palette.text} />
       </Pressable>
-      <Text accessibilityRole="header" style={styles.topTitle}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.topTitle}>
         {title}
       </Text>
       <View style={styles.side} />
@@ -1100,14 +1100,14 @@ export default function App() {
     <View style={[styles.container, styles.screen]}>
       {practising || challenge || continuing || saying ? null : tab === 'calendar' ? (
         <View style={styles.calendarTop}>
-          <Text accessibilityRole="header" style={styles.calendarTitle}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.calendarTitle}>
             カレンダー
           </Text>
         </View>
       ) : (
         <View style={styles.brand}>
           <Leaf state="turned" size={30} />
-          <Text accessibilityRole="header" style={styles.appName}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.appName}>
             Hitokotome
           </Text>
           <Pressable
@@ -1204,7 +1204,7 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; 
       </View>
       {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
           not left alone on a second line; the words do not change. */}
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} style={dash.tileName}>
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.tileName}>
         {name}
       </Text>
     </Pressable>
@@ -1254,13 +1254,15 @@ function Dashboard({
         <View testID="today-card" style={dash.todayCard}>
           <View style={dash.todayHead}>
             <View style={dash.todayText}>
-              <Text style={dash.todayTitle}>今日のひとこと目</Text>
-              <Text testID="today-date" style={dash.todayDate}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>今日のひとこと目</Text>
+              <Text testID="today-date" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDate}>
                 {card.date}
               </Text>
             </View>
           </View>
-          <Text testID="today-first" style={dash.todayFirst}>
+          {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
+              text size. */}
+          <Text testID="today-first" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayFirst}>
             {card.first}
           </Text>
           <Text testID="today-gloss" style={dash.todayGloss}>
@@ -1317,7 +1319,7 @@ function Dashboard({
       {scenes.length > 0 ? (
         <View testID="scene-row" style={dash.sceneRow}>
           <View style={dash.sceneHead}>
-            <Text style={dash.sceneHeading}>場面からえらぶ</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneHeading}>場面からえらぶ</Text>
           </View>
           <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
             {scenes.map((s) => (
@@ -1330,25 +1332,26 @@ function Dashboard({
                 hitSlop={CHIP_SLOP}
                 style={[dash.sceneChip, { backgroundColor: SCENE_COLOURS[s.id] }]}
               >
-                <Text style={dash.sceneName}>{s.name}</Text>
-                <Text style={dash.sceneCount}>{s.count}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneCount}>{s.count}</Text>
               </Pressable>
             ))}
           </ScrollView>
         </View>
       ) : null}
+      {/* Spec 139 (#508): a figure and its label share half the width; uncapped, they broke into lines of two characters. */}
       <View testID="dash-week" style={[dash.panel, dash.week]}>
-        <Text style={dash.weekTitle}>この7日間</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekTitle}>この7日間</Text>
         <View style={dash.weekRow}>
           <View testID="week-time" accessible accessibilityLabel={`この7日間、勉強時間 ${studyTimeText(week)}`} style={dash.weekItem}>
-            <Text style={dash.weekLabel}>勉強時間</Text>
-            <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>勉強時間</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{studyTimeText(week)}</Text>
           </View>
           <View testID="week-phrases" accessible accessibilityLabel={`この7日間、口に出したフレーズ ${week.phrases}フレーズ`} style={dash.weekItem}>
-            <Text style={dash.weekLabel}>口に出したフレーズ</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>口に出したフレーズ</Text>
             <View style={dash.numberRow}>
-              <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
-              <Text style={dash.weekUnit}>フレーズ</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{String(week.phrases)}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekUnit}>フレーズ</Text>
             </View>
           </View>
         </View>
@@ -1403,17 +1406,17 @@ function Calendar({
     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
       <View style={dash.pair}>
         <View testID="dash-today" accessible accessibilityLabel={`今日 ${today.tries}回練習`} style={[dash.panel, dash.half]}>
-          <Text style={dash.small}>今日</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.small}>今日</Text>
           <View style={dash.numberRow}>
-            <Text style={dash.count}>{String(today.tries)}</Text>
-            <Text style={dash.unit}>回練習</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.count}>{String(today.tries)}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.unit}>回練習</Text>
           </View>
         </View>
         <View testID="dash-streak" accessible accessibilityLabel={`続けて ${streak.current}日`} style={[dash.panel, dash.half]}>
-          <Text style={dash.small}>続けて</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.small}>続けて</Text>
           <View style={dash.numberRow}>
-            <Text style={dash.count}>{String(streak.current)}</Text>
-            <Text style={dash.unit}>日</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.count}>{String(streak.current)}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.unit}>日</Text>
           </View>
         </View>
       </View>
@@ -1431,7 +1434,7 @@ function Calendar({
           >
             <Icon name="back" size={22} color={canBack ? palette.text : palette.leafOff} />
           </Pressable>
-          <Text testID="month-title" accessibilityRole="header" style={dash.monthTitle}>
+          <Text testID="month-title" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.monthTitle}>
             {`${month.year}年${month.month}月`}
           </Text>
           <Pressable
@@ -1448,7 +1451,7 @@ function Calendar({
         </View>
         <View style={dash.gridRow}>
           {WEEKDAYS.map((w) => (
-            <Text key={w} style={dash.weekday}>
+            <Text key={w} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekday}>
               {w}
             </Text>
           ))}
@@ -1461,7 +1464,7 @@ function Calendar({
                 if (d.future) {
                   return (
                     <View key={d.date} testID="dash-day" style={[dash.cell, dash.cellMiddle, { backgroundColor: 'transparent', borderWidth: 0 }]}>
-                      <Text style={dash.futureNumber}>{String(d.number)}</Text>
+                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.futureNumber}>{String(d.number)}</Text>
                     </View>
                   );
                 }
@@ -1484,10 +1487,10 @@ function Calendar({
                   >
                     {isChosen ? (
                       <View testID="day-chosen" style={dash.badge}>
-                        <Text style={[dash.dayNumber, { color: palette.card }]}>{String(d.number)}</Text>
+                        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[dash.dayNumber, { color: palette.card }]}>{String(d.number)}</Text>
                       </View>
                     ) : (
-                      <Text style={dash.dayNumber}>{String(d.number)}</Text>
+                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.dayNumber}>{String(d.number)}</Text>
                     )}
                   </Pressable>
                 );
@@ -1505,7 +1508,7 @@ function Calendar({
           ].map((k) => (
             <View key={k.label} style={dash.keyItem}>
               <View testID="month-key-swatch" style={[dash.swatch, { backgroundColor: k.fill, borderColor: k.border, borderWidth: k.width }]} />
-              <Text style={dash.keyLabel}>{k.label}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.keyLabel}>{k.label}</Text>
             </View>
           ))}
         </View>
@@ -1565,7 +1568,7 @@ function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calend
           <View testID={`${t.id}-pill`} style={[tabs.pill, t.on ? tabs.pillOn : null]}>
             <Icon name={t.icon} size={22} color={t.on ? palette.text : palette.textSoft} />
           </View>
-          <Text style={t.on ? tabs.labelOn : tabs.label}>{t.label}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={t.on ? tabs.labelOn : tabs.label}>{t.label}</Text>
         </Pressable>
       ))}
     </View>
