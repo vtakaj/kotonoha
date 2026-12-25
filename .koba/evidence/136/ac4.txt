@@ -1,0 +1,157 @@
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+ERROR: failed to copy trust settings of system certificate-25291
+(node:97693) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/App.test.tsx
+  ● home fits on one screen (spec 136) › the card of 今日のひとこと目 has no stairs: its title and date stand alone, with no picture and no names of the steps (spec 136)
+
+    expect(received).toBeNull()
+
+    Received: <RNSVGSvgView accessibilityElementsHidden={true} align="xMidYMid" bbHeight={48} bbWidth={104} focusable={false} height={48} importantForAccessibility="no-hide-descendants" meetOrSlice={0} minX={0} minY={0} style={[{"backgroundColor": "transparent", "borderWidth": 0}, {"flex": 0, "height": 48, "width": 104}]} testID="today-stairs" vbHeight={48} vbWidth={104} width={104}><RNSVGGroup fill={{"payload": 4278190080, "type": 0}}><RNSVGRect fill={{"payload": 4288406467, "type": 0}} height={8} propList={["fill", "stroke", "strokeWidth"]} rx={3} stroke={{"payload": 4280097582, "type": 0}} strokeWidth={2} width={20} x={2} y={38} /><RNSVGRect fill={{"payload": 4289320191, "type": 0}} height={16} propList={["fill", "stroke", "strokeWidth"]} rx={3} stroke={{"payload": 4280097582, "type": 0}} strokeWidth={2} width={20} x={22} y={30} /><RNSVGRect fill={{"payload": 4294957133, "type": 0}} height={24} propList={["fill", "stroke", "strokeWidth"]} rx={3} stroke={{"payload": 4280097582, "type": 0}} strokeWidth={2} width={20} x={42} y={22} /><RNSVGRect fill={{"payload": 4294949062, "type": 0}} height={32} propList={["fill", "stroke", "strokeWidth"]} rx={3} stroke={{"payload": 4280097582, "type": 0}} strokeWidth={2} width={20} x={62} y={14} /><RNSVGRect fill={{"payload": 4294933081, "type": 0}} height={40} propList={["fill", "stroke", "strokeWidth"]} rx={3} stroke={{"payload": 4280097582, "type": 0}} strokeWidth={2} width={20} x={82} y={6} /></RNSVGGroup></RNSVGSvgView>
+
+      9339 |     const { spy } = await openHome();
+      9340 |     // #560: the stairs looked like progress and never changed; they are gone, with nothing in their place.
+    > 9341 |     expect(screen.queryByTestId('today-stairs', { includeHiddenElements: true })).toBeNull();
+           |                                                                                   ^
+      9342 |     const title = within(todayCard()).getByText('今日のひとこと目');
+      9343 |     const head = title.parent?.parent as unknown as Instance;
+      9344 |     expect(styleOf(head as never)).toMatchObject({ flexDirection: 'row' });
+
+      at Object.toBeNull (src/App.test.tsx:9341:83)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● home fits on one screen (spec 136) › with 今日のひとこと目, the empty row under home takes no height, and the card and the tiles are lower, so home fits on one screen (spec 136)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 56
+
+      9362 |     const bottom = screen.getByTestId('home-bottom');
+      9363 |     expect((bottom as unknown as Instance).children).toHaveLength(0);
+    > 9364 |     expect(Number(styleOf(bottom).minHeight ?? 0)).toBe(0);
+           |                                                    ^
+      9365 |     // The card: padding 16 and gap 10.
+      9366 |     expect(styleOf(todayCard())).toMatchObject({ padding: 16, gap: 10 });
+      9367 |     // The tiles: 76 high, with the same padding.
+
+      at Object.toBe (src/App.test.tsx:9364:52)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● home fits on one screen (spec 136) › the disc of every tile sits at the top, with the name under it, whatever the lines of the name (spec 136)
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "alignItems": "center",
+        "gap": 6,
+    -   "justifyContent": "flex-start",
+    +   "justifyContent": "center",
+        "paddingVertical": 8,
+      }
+
+      9396 |       // A column (no flexDirection of its own), its children centred across and stacked from the top.
+      9397 |       expect(look.flexDirection).toBeUndefined();
+    > 9398 |       expect(look).toMatchObject({ alignItems: 'center', justifyContent: 'flex-start', paddingVertical: 8, gap: 6 });
+           |                    ^
+      9399 |       expect(look).toEqual(looks[0]);
+      9400 |     }
+      9401 |     for (const id of TILE_IDS) {
+
+      at Object.toMatchObject (src/App.test.tsx:9398:20)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 312 skipped, 315 total
+Snapshots:   0 total
+Time:        1.436 s, estimated 2 s
+Ran all test suites matching src/App.test.tsx with tests matching "spec 136".
+40f1fc89d7adde681a23285a8d4a88418180143a 0000000000000000000000000000000000000000

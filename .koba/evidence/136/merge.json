@@ -1,0 +1,21 @@
+{
+  "spec": "136",
+  "branch": "koba/136-home-fits",
+  "at": "2026-12-25T00:24:00.686Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14, the size of the issues), with the chunk set on, the owner (1) at the standard text size opens home and sees no stairs at the top right of the card of 今日のひとこと目 (the title and the date alone on their line), and sees home from the header to この7日間 whole above the tab bar, with no panel cut at the bottom, also after saying a phrase so that the row 「今日言えた」 shows; (2) sees the discs of the four tiles 型をえらぶ, 場面で言う, 続きを言う and 3秒で言える？ in one line at the top of their tiles, each name on one line under its disc; (3) sets a larger text size (Settings > Accessibility > Display & Text Size > Larger Text, two or three steps up, the app reopened), opens home again and sees the four discs still in one line; home may then be longer than the screen: the owner scrolls and says whether the way この7日間 is cut at the bottom is acceptable (see Decisions for a human); (4) with no chunk on, 練習する stays at the bottom of home above the tab bar; the operator attaches screenshots of home at both text sizes in a comment on the pull request"
+  ],
+  "via": "pull request"
+}

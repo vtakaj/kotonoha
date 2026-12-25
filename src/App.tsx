@@ -1,5 +1,4 @@
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Rect } from 'react-native-svg';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Challenge, { type ChallengeItem } from './Challenge';
@@ -1162,7 +1161,9 @@ export default function App() {
               {shareMessage === 'already' ? 'もうあります' : '追加できませんでした'}
             </Text>
           ) : null}
-          <View testID="home-bottom" style={styles.bottom}>
+          {/* Spec 136 (#561): with 今日のひとこと目, 練習する is on its card and this row is empty; it then takes no height,
+              so home fits on one screen. With no card it keeps its 56 points for 練習する. */}
+          <View testID="home-bottom" style={[styles.bottom, today ? styles.bottomEmpty : null]}>
             {onPhrases.length > 0 && !today ? practiseButton : null}
           </View>
         </>
@@ -1189,20 +1190,6 @@ const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 const dayFill = (tries: number) =>
   tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
 
-// The stairs on the card of 今日のひとこと目 (decision 011, item 8; spec 130): five steps for the five steps of the
-// ladder, drawn as the mock draws them. A picture only: it has no names of the steps (#462) and nothing reads it.
-const STAIR_COLOURS = [palette.sticker2, palette.sticker4, palette.sticker1, palette.sticker3, palette.accent];
-
-function Stairs() {
-  return (
-    <Svg testID="today-stairs" width={104} height={48} viewBox="0 0 104 48" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {STAIR_COLOURS.map((fill, i) => (
-        <Rect key={i} x={2 + i * 20} y={38 - i * 8} width={20} height={8 + i * 8} rx={3} fill={fill} stroke={palette.text} strokeWidth={2} />
-      ))}
-    </Svg>
-  );
-}
-
 // Spec 135: how small the name of a tile may get to stay on one line (13 pt down to about 8 pt). At the standard text
 // size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
 const TILE_NAME_MIN_SCALE = 0.6;
@@ -1224,8 +1211,9 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; 
   );
 }
 
-// Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example, the stairs and 練習する, the tiles of
-// the other practices, the scenes, and the last seven days. No greeting (decision 011, item 8).
+// Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example and 練習する, the tiles of the other
+// practices, the scenes, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they
+// looked like progress and never changed.
 function Dashboard({
   week,
   onPatternPractice,
@@ -1271,7 +1259,6 @@ function Dashboard({
                 {card.date}
               </Text>
             </View>
-            <Stairs />
           </View>
           <Text testID="today-first" style={dash.todayFirst}>
             {card.first}
@@ -1668,7 +1655,8 @@ const dash = StyleSheet.create({
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
   // Spec 130: the card of 今日のひとこと目 is shown, not tapped (spec 093): white, with no line; what is tapped is inside it.
-  todayCard: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 20, gap: 12 },
+  // Spec 136 (#561): padding 16 and gap 10 (were 20 and 12), so home fits on one screen of an iPhone 6.1".
+  todayCard: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 10 },
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayText: { flex: 1, gap: 2 },
   todayTitle: { ...type.heavy, fontSize: 16 },
@@ -1682,7 +1670,9 @@ const dash = StyleSheet.create({
   exampleNative: { ...type.soft, fontSize: 14 },
   listen: { width: 44, height: 44, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center', ...TAPPABLE },
   tiles: { flexDirection: 'row', gap: 8 },
-  tile: { ...CARD, flex: 1, minHeight: 84, backgroundColor: palette.card, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  // Spec 136: 76 high (was 84, #561), and the disc at the top of every tile, with the name under it (#562): the four
+  // discs stay in one line whatever the height of a name.
+  tile: { ...CARD, flex: 1, minHeight: 76, backgroundColor: palette.card, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
   tileDot: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   tileName: { ...type.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' },
 });
@@ -1721,6 +1711,7 @@ const styles = StyleSheet.create({
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
   bottom: { flexDirection: 'row', justifyContent: 'center', minHeight: 56 },
+  bottomEmpty: { minHeight: 0 },
   // 「もうあります」 sits on its own line above the button, so the button keeps its width (R-34).
   shareMessage: { textAlign: 'center', marginBottom: 8 },
   practiseButton: { flex: 1 },

@@ -1,7 +1,7 @@
 ---
 id: 136
 title: Home fits on one screen — no stairs on the card of 今日のひとこと目, この7日間 whole at the standard text size, and the discs of the four tiles in one line
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/136-home-fits.md
 irreversible: []
 issues: [560, 561, 562]

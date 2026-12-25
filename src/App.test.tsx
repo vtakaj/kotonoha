@@ -5728,7 +5728,7 @@ describe('the footer and the calendar', () => {
       borderColor: palette.text,
       borderWidth: meeting.borderWidth,
       borderRadius: RADIUS,
-      minHeight: 84,
+      minHeight: 76,
     });
     expect(styleOf(within(chip).getByText('型をえらぶ'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
     // The tile of the mock has its name only, with no count.
@@ -6579,12 +6579,11 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(root as never)).toMatchObject({ gap: 8 });
     expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 8 });
 
-    // 今日のひとこと目 (spec 130: the sizes of the ladder mock): the title and the date beside the stairs, the first words,
-    // the meaning, the example and 練習する.
-    expect(styleOf(todayCard())).toMatchObject({ padding: 20, gap: 12 });
+    // 今日のひとこと目 (spec 130: the sizes of the ladder mock; spec 136: padding 16 and gap 10, no stairs): the title and
+    // the date, the first words, the meaning, the example and 練習する.
+    expect(styleOf(todayCard())).toMatchObject({ padding: 16, gap: 10 });
     const title = screen.getByText('今日のひとこと目');
     expect(styleOf(title.parent?.parent as never)).toMatchObject({ flexDirection: 'row', gap: 8 });
-    expect(screen.getByTestId('today-stairs', { includeHiddenElements: true }).props.width).toBe(104);
     const first = screen.getByTestId('today-first');
     expect(styleOf(first)).toMatchObject({ fontSize: 36, lineHeight: 42 });
     expect(styleOf(screen.getByTestId('today-example'))).toMatchObject({ paddingVertical: 12, paddingLeft: 16, paddingRight: 12, gap: 10, flexDirection: 'row' });
@@ -6600,9 +6599,9 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(target.props.numberOfLines).toBe(1);
     expect(target.props.ellipsizeMode).toBe('tail');
 
-    // The tiles (spec 130): four in one row, 84 high.
+    // The tiles (spec 130): four in one row, 76 high (spec 136).
     expect(styleOf(screen.getByTestId('home-tiles'))).toMatchObject({ flexDirection: 'row', gap: 8 });
-    expect(styleOf(screen.getByTestId('challenge-entry'))).toMatchObject({ minHeight: 84, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
+    expect(styleOf(screen.getByTestId('challenge-entry'))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
     expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontSize: 13, lineHeight: 16 });
 
     // 場面からえらぶ: the name and the count of a chip on one line.
@@ -7533,7 +7532,7 @@ describe('場面で言う', () => {
       borderWidth: 2,
       borderColor: palette.text,
       borderRadius: RADIUS,
-      minHeight: 84,
+      minHeight: 76,
       alignItems: 'center',
     });
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
@@ -9079,32 +9078,6 @@ describe('the shape of home (spec 130)', () => {
     spy.mockRestore();
   });
 
-  test('the card has stairs of five steps beside its title, a picture with no names that nothing reads (spec 130)', async () => {
-    const { spy } = await openHome();
-    const stairs = within(todayCard()).getByTestId('today-stairs', { includeHiddenElements: true });
-    expect(stairs.props.accessibilityElementsHidden).toBe(true);
-    expect(stairs.props.importantForAccessibility).toBe('no-hide-descendants');
-    const steps = propsUnder('today-stairs').filter((p) => p.width !== undefined && p.height !== undefined && p.x !== undefined);
-    expect(steps).toHaveLength(5);
-    // Each step is higher than the one before it.
-    const heights = steps.map((p) => Number(p.height));
-    expect([...heights].sort((a, b) => a - b)).toEqual(heights);
-    expect(new Set(heights).size).toBe(5);
-    // The five colours of the mock, from the lowest step to the highest.
-    expect(steps.map((p) => p.fill)).toEqual(
-      [palette.sticker2, palette.sticker4, palette.sticker1, palette.sticker3, palette.accent].map((c) => ({ type: 0, payload: processColor(c) })),
-    );
-    // No names of the steps on home (#462).
-    for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '場面で言う']) {
-      expect(within(todayCard()).queryByText(name, { includeHiddenElements: true })).toBeNull();
-    }
-    // Beside the title: the title comes before the stairs, both before the first words.
-    const order = treeOrder();
-    expect(order.indexOf('今日のひとこと目')).toBeLessThan(order.indexOf('#today-stairs'));
-    expect(order.indexOf('#today-stairs')).toBeLessThan(order.indexOf('#today-first'));
-    spy.mockRestore();
-  });
-
   test('four tiles in the order of the mock open the screens of the entrances they replace (spec 130)', async () => {
     const { spy } = await openHome();
     expect(tileIds()).toEqual(TILE_IDS);
@@ -9345,6 +9318,90 @@ describe('no lone last character (spec 135)', () => {
       expect(text.props.adjustsFontSizeToFit).toBe(true);
       expect(text.props.minimumFontScale).toBe(0.6);
       expect(styleOf(text)).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' });
+    }
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 136: home fits on one screen (#560, #561, #562) ----
+
+describe('home fits on one screen (spec 136)', () => {
+  const openHome = async () => {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    return made;
+  };
+
+  test('the card of 今日のひとこと目 has no stairs: its title and date stand alone, with no picture and no names of the steps (spec 136)', async () => {
+    const { spy } = await openHome();
+    // #560: the stairs looked like progress and never changed; they are gone, with nothing in their place.
+    expect(screen.queryByTestId('today-stairs', { includeHiddenElements: true })).toBeNull();
+    const title = within(todayCard()).getByText('今日のひとこと目');
+    const head = title.parent?.parent as unknown as Instance;
+    expect(styleOf(head as never)).toMatchObject({ flexDirection: 'row' });
+    expect(head.children).toHaveLength(1);
+    expect(textsIn('today-card').slice(0, 2)).toEqual(['今日のひとこと目', monthDay(WEDNESDAY)]);
+    // Still no names of the steps on home (#462).
+    for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '場面で言う']) {
+      expect(within(todayCard()).queryByText(name, { includeHiddenElements: true })).toBeNull();
+    }
+    // The order of the card is unchanged: the title, the first words, the meaning, the example, 練習する.
+    const order = treeOrder();
+    expect(order.indexOf('今日のひとこと目')).toBeLessThan(order.indexOf('#today-first'));
+    expect(order.indexOf('#today-first')).toBeLessThan(order.indexOf('#today-example'));
+    expect(order.indexOf('#today-example')).toBeLessThan(order.indexOf('#practise-button'));
+    spy.mockRestore();
+  });
+
+  test('with 今日のひとこと目, the empty row under home takes no height, and the card and the tiles are lower, so home fits on one screen (spec 136)', async () => {
+    const { spy } = await openHome();
+    // #561: 練習する is on the card, so the row at the bottom is empty and has no height of its own.
+    const bottom = screen.getByTestId('home-bottom');
+    expect((bottom as unknown as Instance).children).toHaveLength(0);
+    expect(Number(styleOf(bottom).minHeight ?? 0)).toBe(0);
+    // The card: padding 16 and gap 10.
+    expect(styleOf(todayCard())).toMatchObject({ padding: 16, gap: 10 });
+    // The tiles: 76 high, with the same padding.
+    for (const id of TILE_IDS) {
+      expect(styleOf(screen.getByTestId(id))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
+    }
+    // What does not change: the sizes of the text, the button and この7日間.
+    expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontSize: 36, lineHeight: 42 });
+    expect(Number(styleOf(screen.getByTestId('practise-button')).minHeight)).toBe(56);
+    expect(styleOf(screen.getByTestId('dash-week'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12, gap: 4 });
+    await screen.unmount();
+    spy.mockRestore();
+
+    // With no card (no chunk on), 練習する is in the row, which keeps its 56 points.
+    const plain = await sharedDatabase();
+    await addPhraseRow(plain.db, 'p1');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習する');
+    expect(screen.queryByTestId('today-card')).toBeNull();
+    const row = screen.getByTestId('home-bottom');
+    expect(Number(styleOf(row).minHeight)).toBe(56);
+    expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
+    plain.spy.mockRestore();
+  });
+
+  test('the disc of every tile sits at the top, with the name under it, whatever the lines of the name (spec 136)', async () => {
+    const { spy } = await openHome();
+    // #562: the disc is pinned to the top of the tile, not centred with the name, so the four discs stay in one line.
+    const looks = TILE_IDS.map((id) => styleOf(screen.getByTestId(id)));
+    for (const look of looks) {
+      // A column (no flexDirection of its own), its children centred across and stacked from the top.
+      expect(look.flexDirection).toBeUndefined();
+      expect(look).toMatchObject({ alignItems: 'center', justifyContent: 'flex-start', paddingVertical: 8, gap: 6 });
+      expect(look).toEqual(looks[0]);
+    }
+    for (const id of TILE_IDS) {
+      const kids = (screen.getByTestId(id) as unknown as Instance).children as Instance[];
+      expect(kids[0].props.testID).toBe(`${id}-dot`);
+      expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36 });
     }
     spy.mockRestore();
   });
