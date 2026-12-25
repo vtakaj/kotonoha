@@ -49,7 +49,7 @@ What you can do
 - With "first words only", the answer shows only the opening of the sentence
 - Phrase sets by scene are included, such as running a meeting, reporting progress and delays, keeping small talk going, and trouble while traveling. Turn on only the ones you use
 - Pattern practice: see a pattern, then say phrases that use it
-- Say it in the scene, and continue it: see only an English question or opening, and answer in English
+- Answer a question, and continue it: see only an English question or opening, and answer in English
 - 3-second challenge: can you say the opening in three seconds?
 - Add your own phrases: paste a chat in one go, or add English sentences from the share menu of other apps
 - Press the listen button (聞く) to hear the English in the device's voice
