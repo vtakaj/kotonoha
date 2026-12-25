@@ -1,0 +1,21 @@
+{
+  "spec": "142",
+  "branch": "koba/142-settings-large-text",
+  "at": "2026-12-25T04:57:01.878Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14), the owner sets the text size (Settings > Accessibility > Display & Text Size > Larger Text, or `xcrun simctl ui <device> content_size <size>`) and reopens the app each time, then opens the settings with the gear; (1) at the standard size (large) the settings look as before this spec: 設定, the four pills 3秒 to 9秒 and the two pills 文ぜんぶ / ひと言目だけ of the same height as before, 今日のひとこと目を、1日1回 on one line beside the switch (the space after 、 is narrower, see Decisions for a human), − 8:00 ＋ and このアプリについて as before; (2) at extra-extra-extra-large (the largest standard size) the label of 毎日の通知 reads 今日のひとこと目を、 and then 1日1回 whole on the next line, with no 回 alone on a line, and the rest looks as before this spec; (3) at accessibility-extra-extra-extra-large, 設定 is on one line in the row of the back arrow, every label of the six pills is whole and readable inside its pill (none is cut at the top or the bottom), − and ＋ stay inside their circles, 8:00 is on one line between them, and このアプリについて is inside its row; the headings and the notes are large and the screen scrolls to the version; (4) the owner says whether what Decisions for a human leaves as it is (the headings, the label of 毎日の通知 at the largest size, practice and the cards of フレーズ集 of #590) is acceptable for now"
+  ],
+  "via": "pull request"
+}
