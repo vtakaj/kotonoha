@@ -1,0 +1,623 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index eece20a..4c61fbf 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9415,3 +9415,129 @@ describe('home fits on one screen (spec 136)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
++
++describe('text that keeps its place at large text sizes (spec 139)', () => {
++  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
++  const CAP = 1.4;
++  type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
++  // Every text under the element of a testID, in tree order, with its own words and its cap (undefined: none).
++  const capsIn = (testID: string) => {
++    const out: { words: string; cap: unknown }[] = [];
++    const walk = (n: Node | string | null | undefined, inside: boolean) => {
++      if (!n || typeof n === 'string') return;
++      const now = inside || n.props.testID === testID;
++      if (now && n.type === 'Text') {
++        const words = (n.children ?? []).filter((c): c is string => typeof c === 'string').join('');
++        out.push({ words, cap: n.props.maxFontSizeMultiplier });
++      }
++      n.children?.forEach((c) => walk(c, now));
++    };
++    [screen.toJSON()].flat().forEach((n) => walk(n as Node, false));
++    expect(out.length).toBeGreaterThan(0);
++    return out;
++  };
++  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
++  const allCapped = (testID: string) => {
++    for (const t of capsIn(testID)) expect([t.words, t.cap]).toEqual([t.words, CAP]);
++  };
++  const noneCapped = (testID: string) => {
++    for (const t of capsIn(testID)) expect([t.words, t.cap]).toEqual([t.words, undefined]);
++  };
++  // Both sets and a phrase said today: home has the card, the row 「今日言えた」, the tiles, the scenes and この7日間.
++  async function openHomeSaid() {
++    stubAppState();
++    const made = await bothSetsDatabase();
++    const ids = (await made.db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
++    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(6, 30));
++    await addAttemptRow(made.db, ids[0].id, 'ok', localIso(7, 1, 9));
++    await addAttemptRow(made.db, ids[1].id, 'ng', localIso(7, 1, 10));
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    return made;
++  }
++
++  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, the heading and the chips of the scenes, この7日間 and the tab names stop at MAX_FONT_SCALE (spec 139)', async () => {
++    const { spy } = await openHomeSaid();
++    expect(capOf(screen.getByRole('header', { name: 'Hitokotome' }))).toBe(CAP);
++    // #508: 今日のひとこと目 was a narrow column, its date beside it.
++    expect(capOf(within(todayCard()).getByText('今日のひとこと目'))).toBe(CAP);
++    expect(capOf(screen.getByTestId('today-date'))).toBe(CAP);
++    // The first words are 36 pt: uncapped, a word was cut in the middle at the largest size.
++    expect(capOf(screen.getByTestId('today-first'))).toBe(CAP);
++    // この7日間: each figure and its label in half the panel.
++    allCapped('dash-week');
++    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '勉強時間', '記録なし', '口に出したフレーズ', '2', 'フレーズ']);
++    // #508: 練習する ran off both sides of its button.
++    allCapped('practise-button');
++    allCapped('home-tiles');
++    // The heading of the scenes left ぶ alone on a second line at the largest size.
++    expect(capOf(screen.getByText('場面からえらぶ'))).toBe(CAP);
++    for (const chip of screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/)) allCapped(chip.props.testID);
++    // #508: the tab names wrapped into two lines.
++    allCapped('tabbar');
++    expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
++    spy.mockRestore();
++  });
++
++  test('on home, the meaning of the first words, the example and the phrase said last grow with the text size, with no cap (spec 139)', async () => {
++    const { spy } = await openHomeSaid();
++    for (const id of ['today-gloss', 'today-example-native', 'last-said-label', 'last-said-target']) {
++      expect([id, capOf(screen.getByTestId(id))]).toEqual([id, undefined]);
++    }
++    // The example, with its words of the pattern, and its lead たとえば.
++    noneCapped('today-example');
++    spy.mockRestore();
++  });
++
++  test('on the calendar, the title, 今日 and 続けて, the month, the weekdays, the numbers of the days and the key stop at MAX_FONT_SCALE; the study and the phrases of the day do not (spec 139)', async () => {
++    const { spy } = await openHomeSaid();
++    await openCalendar();
++    expect(capOf(screen.getByRole('header', { name: 'カレンダー' }))).toBe(CAP);
++    expect(capOf(screen.getByTestId('month-title'))).toBe(CAP);
++    const keys = ['0回', '1〜4回', '5〜9回', '10回〜', '今日'];
++    const month = capsIn('dash-month').filter((t) => t.words !== '');
++    // The weekdays and the days of the month, each in a cell of 44, and the key, each label beside a swatch of 12.
++    expect(month.filter((t) => /^\d+$/.test(t.words)).length).toBeGreaterThanOrEqual(28);
++    expect(month.filter((t) => ['月', '火', '水', '木', '金', '土', '日'].includes(t.words))).toHaveLength(7);
++    expect(month.filter((t) => keys.includes(t.words)).map((t) => t.words)).toEqual(keys);
++    for (const t of month) expect([t.words, t.cap]).toEqual([t.words, CAP]);
++    // 今日 and 続けて: a figure and its unit in half the width.
++    allCapped('dash-today');
++    allCapped('dash-streak');
++    noneCapped('dash-study');
++    noneCapped('day-list');
++    allCapped('tabbar');
++    spy.mockRestore();
++  });
++
++  test('on フレーズ集, the title, the filters, the tags and つくる stop at MAX_FONT_SCALE, and so does the title of a screen opened over it; the names and sizes of the sets do not (spec 139)', async () => {
++    const { spy } = await preparedDatabase();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await openSets();
++    expect(capOf(screen.getByRole('header', { name: 'フレーズ集' }))).toBe(CAP);
++    allCapped('tag-filters');
++    const tagRows = screen.getAllByTestId(/^set-tags-/);
++    expect(tagRows.length).toBeGreaterThan(0);
++    for (const row of tagRows) allCapped(row.props.testID);
++    allCapped('set-create');
++    for (const open of screen.getAllByTestId(/^set-open-/)) {
++      const id = String(open.props.testID).replace('set-open-', '');
++      const tags = screen.queryByTestId(`set-tags-${id}`) ? capsIn(`set-tags-${id}`) : [];
++      const texts = capsIn(open.props.testID);
++      // The name and the size of the set, then its tags (capped above).
++      const names = texts.slice(0, texts.length - tags.length);
++      expect(names.length).toBe(2);
++      for (const t of names) expect([t.words, t.cap]).toEqual([t.words, undefined]);
++    }
++    // A screen opened over another (BackTop): its title stands in a row of 44 between the back arrow and the other side.
++    await fireEvent.press(await screen.findByTestId('set-open-mine'));
++    await screen.findByTestId('set-contents');
++    await fireEvent.press(screen.getByTestId('set-add-phrase'));
++    expect(capOf(await screen.findByRole('header', { name: 'フレーズを足す' }))).toBe(CAP);
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 708bbab..990019c 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -27,7 +27,7 @@ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { speak, stopSpeaking } from './speech';
+ import { SWAP_CARDS } from './swapCards';
+ import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+-import { type } from './textStyles';
++import { MAX_FONT_SCALE, type } from './textStyles';
+ import { todayPattern, type TodayPattern } from './todayPattern';
+ import { Button } from './ui';
+ 
+@@ -41,7 +41,7 @@ function BackTop({ title, onBack }: { title: string; onBack: () => void }) {
+       <Pressable testID="back-button" accessibilityRole="button" accessibilityLabel="戻る" onPress={onBack} style={styles.side}>
+         <Icon name="back" size={24} color={palette.text} />
+       </Pressable>
+-      <Text accessibilityRole="header" style={styles.topTitle}>
++      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.topTitle}>
+         {title}
+       </Text>
+       <View style={styles.side} />
+@@ -1100,14 +1100,14 @@ export default function App() {
+     <View style={[styles.container, styles.screen]}>
+       {practising || challenge || continuing || saying ? null : tab === 'calendar' ? (
+         <View style={styles.calendarTop}>
+-          <Text accessibilityRole="header" style={styles.calendarTitle}>
++          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.calendarTitle}>
+             カレンダー
+           </Text>
+         </View>
+       ) : (
+         <View style={styles.brand}>
+           <Leaf state="turned" size={30} />
+-          <Text accessibilityRole="header" style={styles.appName}>
++          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.appName}>
+             Hitokotome
+           </Text>
+           <Pressable
+@@ -1204,7 +1204,7 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string;
+       </View>
+       {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
+           not left alone on a second line; the words do not change. */}
+-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} style={dash.tileName}>
++      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.tileName}>
+         {name}
+       </Text>
+     </Pressable>
+@@ -1254,13 +1254,15 @@ function Dashboard({
+         <View testID="today-card" style={dash.todayCard}>
+           <View style={dash.todayHead}>
+             <View style={dash.todayText}>
+-              <Text style={dash.todayTitle}>今日のひとこと目</Text>
+-              <Text testID="today-date" style={dash.todayDate}>
++              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>今日のひとこと目</Text>
++              <Text testID="today-date" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDate}>
+                 {card.date}
+               </Text>
+             </View>
+           </View>
+-          <Text testID="today-first" style={dash.todayFirst}>
++          {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
++              text size. */}
++          <Text testID="today-first" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayFirst}>
+             {card.first}
+           </Text>
+           <Text testID="today-gloss" style={dash.todayGloss}>
+@@ -1317,7 +1319,7 @@ function Dashboard({
+       {scenes.length > 0 ? (
+         <View testID="scene-row" style={dash.sceneRow}>
+           <View style={dash.sceneHead}>
+-            <Text style={dash.sceneHeading}>場面からえらぶ</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneHeading}>場面からえらぶ</Text>
+           </View>
+           <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
+             {scenes.map((s) => (
+@@ -1330,25 +1332,26 @@ function Dashboard({
+                 hitSlop={CHIP_SLOP}
+                 style={[dash.sceneChip, { backgroundColor: SCENE_COLOURS[s.id] }]}
+               >
+-                <Text style={dash.sceneName}>{s.name}</Text>
+-                <Text style={dash.sceneCount}>{s.count}</Text>
++                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
++                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneCount}>{s.count}</Text>
+               </Pressable>
+             ))}
+           </ScrollView>
+         </View>
+       ) : null}
++      {/* Spec 139 (#508): a figure and its label share half the width; uncapped, they broke into lines of two characters. */}
+       <View testID="dash-week" style={[dash.panel, dash.week]}>
+-        <Text style={dash.weekTitle}>この7日間</Text>
++        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekTitle}>この7日間</Text>
+         <View style={dash.weekRow}>
+           <View testID="week-time" accessible accessibilityLabel={`この7日間、勉強時間 ${studyTimeText(week)}`} style={dash.weekItem}>
+-            <Text style={dash.weekLabel}>勉強時間</Text>
+-            <Text style={dash.weekNumber}>{studyTimeText(week)}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>勉強時間</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{studyTimeText(week)}</Text>
+           </View>
+           <View testID="week-phrases" accessible accessibilityLabel={`この7日間、口に出したフレーズ ${week.phrases}フレーズ`} style={dash.weekItem}>
+-            <Text style={dash.weekLabel}>口に出したフレーズ</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>口に出したフレーズ</Text>
+             <View style={dash.numberRow}>
+-              <Text style={dash.weekNumber}>{String(week.phrases)}</Text>
+-              <Text style={dash.weekUnit}>フレーズ</Text>
++              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{String(week.phrases)}</Text>
++              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekUnit}>フレーズ</Text>
+             </View>
+           </View>
+         </View>
+@@ -1403,17 +1406,17 @@ function Calendar({
+     <ScrollView testID="calendar" style={styles.list} contentContainerStyle={dash.content}>
+       <View style={dash.pair}>
+         <View testID="dash-today" accessible accessibilityLabel={`今日 ${today.tries}回練習`} style={[dash.panel, dash.half]}>
+-          <Text style={dash.small}>今日</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.small}>今日</Text>
+           <View style={dash.numberRow}>
+-            <Text style={dash.count}>{String(today.tries)}</Text>
+-            <Text style={dash.unit}>回練習</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.count}>{String(today.tries)}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.unit}>回練習</Text>
+           </View>
+         </View>
+         <View testID="dash-streak" accessible accessibilityLabel={`続けて ${streak.current}日`} style={[dash.panel, dash.half]}>
+-          <Text style={dash.small}>続けて</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.small}>続けて</Text>
+           <View style={dash.numberRow}>
+-            <Text style={dash.count}>{String(streak.current)}</Text>
+-            <Text style={dash.unit}>日</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.count}>{String(streak.current)}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.unit}>日</Text>
+           </View>
+         </View>
+       </View>
+@@ -1431,7 +1434,7 @@ function Calendar({
+           >
+             <Icon name="back" size={22} color={canBack ? palette.text : palette.leafOff} />
+           </Pressable>
+-          <Text testID="month-title" accessibilityRole="header" style={dash.monthTitle}>
++          <Text testID="month-title" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.monthTitle}>
+             {`${month.year}年${month.month}月`}
+           </Text>
+           <Pressable
+@@ -1448,7 +1451,7 @@ function Calendar({
+         </View>
+         <View style={dash.gridRow}>
+           {WEEKDAYS.map((w) => (
+-            <Text key={w} style={dash.weekday}>
++            <Text key={w} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekday}>
+               {w}
+             </Text>
+           ))}
+@@ -1461,7 +1464,7 @@ function Calendar({
+                 if (d.future) {
+                   return (
+                     <View key={d.date} testID="dash-day" style={[dash.cell, dash.cellMiddle, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+-                      <Text style={dash.futureNumber}>{String(d.number)}</Text>
++                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.futureNumber}>{String(d.number)}</Text>
+                     </View>
+                   );
+                 }
+@@ -1484,10 +1487,10 @@ function Calendar({
+                   >
+                     {isChosen ? (
+                       <View testID="day-chosen" style={dash.badge}>
+-                        <Text style={[dash.dayNumber, { color: palette.card }]}>{String(d.number)}</Text>
++                        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[dash.dayNumber, { color: palette.card }]}>{String(d.number)}</Text>
+                       </View>
+                     ) : (
+-                      <Text style={dash.dayNumber}>{String(d.number)}</Text>
++                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.dayNumber}>{String(d.number)}</Text>
+                     )}
+                   </Pressable>
+                 );
+@@ -1505,7 +1508,7 @@ function Calendar({
+           ].map((k) => (
+             <View key={k.label} style={dash.keyItem}>
+               <View testID="month-key-swatch" style={[dash.swatch, { backgroundColor: k.fill, borderColor: k.border, borderWidth: k.width }]} />
+-              <Text style={dash.keyLabel}>{k.label}</Text>
++              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.keyLabel}>{k.label}</Text>
+             </View>
+           ))}
+         </View>
+@@ -1565,7 +1568,7 @@ function TabBar({ shown, onHome, onCalendar, onSets }: { shown: 'home' | 'calend
+           <View testID={`${t.id}-pill`} style={[tabs.pill, t.on ? tabs.pillOn : null]}>
+             <Icon name={t.icon} size={22} color={t.on ? palette.text : palette.textSoft} />
+           </View>
+-          <Text style={t.on ? tabs.labelOn : tabs.label}>{t.label}</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={t.on ? tabs.labelOn : tabs.label}>{t.label}</Text>
+         </Pressable>
+       ))}
+     </View>
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index 6155191..45eecb5 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -4,7 +4,7 @@ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { PhraseSetInfo } from './storage';
+ import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
+-import { type } from './textStyles';
++import { MAX_FONT_SCALE, type } from './textStyles';
+ import { Button } from './ui';
+ 
+ type Props = {
+@@ -53,7 +53,7 @@ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; test
+       hitSlop={FILTER_SLOP}
+       style={[styles.chip, on ? styles.chipOn : styles.chipOff]}
+     >
+-      <Text style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
++      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
+     </Pressable>
+   );
+ }
+@@ -65,7 +65,7 @@ export function TagChips({ id, tags }: { id: string; tags: string[] }) {
+       {tags.map((t) => (
+         <View key={t} style={styles.small}>
+           <View style={styles.smallLayer} />
+-          <Text style={styles.smallText}>{t}</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.smallText}>{t}</Text>
+         </View>
+       ))}
+     </View>
+@@ -110,7 +110,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
+     <>
+       <View style={styles.top}>
+         <View style={styles.side} />
+-        <Text accessibilityRole="header" style={styles.title}>
++        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.title}>
+           フレーズ集
+         </Text>
+         <View style={styles.side} />
+@@ -214,7 +214,7 @@ export function SetSheet({ title, submitLabel, initialName, initialTags, knownTa
+                   onPress={() => toggle(t)}
+                   style={[styles.chip, checked ? styles.chipOn : styles.chipOff]}
+                 >
+-                  <Text style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
++                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
+                 </Pressable>
+               );
+             })}
+@@ -230,7 +230,7 @@ export function SetSheet({ title, submitLabel, initialName, initialTags, knownTa
+           />
+           <Pressable testID="new-tag-add" accessibilityRole="button" onPress={addDraft} style={[styles.chip, styles.chipOff, styles.chipAdd]}>
+             <Icon name="plus" size={16} color={palette.textSoft} />
+-            <Text style={styles.chipTextOff}>新しいタグ</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipTextOff}>新しいタグ</Text>
+           </Pressable>
+           {error === 'taken' ? <Text style={type.soft}>同じ名前のフレーズ集があります</Text> : null}
+           {error === 'failed' ? <Text style={type.soft}>保存できませんでした</Text> : null}
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index d110b0a..88b4245 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2729,3 +2729,77 @@ describe('no lone last character on the card (spec 135)', () => {
+     }
+   });
+ });
++
++// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
++
++describe('text that keeps its place at large text sizes (spec 139)', () => {
++  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
++  const CAP = 1.4;
++  type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
++  // Every text under the element of a testID, in tree order, with its own words and its cap (undefined: none).
++  const capsIn = (testID: string) => {
++    const out: { words: string; cap: unknown }[] = [];
++    const walk = (n: Node | string | null | undefined, inside: boolean) => {
++      if (!n || typeof n === 'string') return;
++      const now = inside || n.props.testID === testID;
++      if (now && n.type === 'Text') out.push({ words: (n.children ?? []).filter((c) => typeof c === 'string').join(''), cap: n.props.maxFontSizeMultiplier });
++      n.children?.forEach((c) => walk(c, now));
++    };
++    [screen.toJSON()].flat().forEach((n) => walk(n as Node, false));
++    expect(out.length).toBeGreaterThan(0);
++    return out;
++  };
++  const expectCaps = (testID: string, cap: number | undefined) => {
++    for (const t of capsIn(testID)) expect([testID, t.words, t.cap]).toEqual([testID, t.words, cap]);
++  };
++  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
++
++  test('on practice, the pill at the top, やめる, the chip of the pattern and the label of 替えて言う stop at MAX_FONT_SCALE; the sentence and the answer do not (spec 139)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
++    expectCaps('today-count', CAP);
++    expect(capOf(screen.getByText('やめる'))).toBe(CAP);
++    // The chip is a pill on one line: 型 and the pattern.
++    expectCaps('pattern-chip', CAP);
++    expect(capsIn('pattern-chip').map((t) => t.words)).toEqual(['型', KNOW_PATTERN]);
++    expect(capOf(screen.getByTestId('native-sentence'))).toBeUndefined();
++    await fireEvent.press(screen.getByText('答えを見る'));
++    const words = screen.getAllByTestId('answer-word-shown');
++    expect(words.length).toBeGreaterThan(0);
++    for (const w of words) expect(capOf(w)).toBeUndefined();
++    // The marks are buttons: their labels stop too.
++    expect(capOf(screen.getByText('言えた'))).toBe(CAP);
++    expect(capOf(screen.getByText('言えなかった'))).toBe(CAP);
++    await fireEvent.press(screen.getByText('言えた'));
++    await act(async () => {});
++    await passTo(1);
++    expectCaps('swap-label', CAP);
++    expect(capOf(screen.getByTestId('native-sentence'))).toBeUndefined();
++  });
++
++  test('without an amount for today the pill 残り stops at MAX_FONT_SCALE too; the pattern card and its heading do not (spec 139)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
++    expectCaps('remaining-pill', CAP);
++    expect(capOf(screen.getByText(CARD_TEXT))).toBeUndefined();
++    expectCaps('pattern-card', undefined);
++  });
++
++  test('on a step of 続きを言う or 場面で言う the label stops at MAX_FONT_SCALE, and the prompt and the examples do not; on the end, the marks of the phrases stop and the phrases do not (spec 139)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    expectCaps('talk-label', CAP);
++    expect(capOf(screen.getByTestId('talk-heading'))).toBeUndefined();
++    expect(capOf(screen.getByTestId('talk-prompt'))).toBeUndefined();
++    await fireEvent.press(screen.getByText('例を見る'));
++    for (const e of screen.getAllByTestId('talk-example')) expect(capOf(e)).toBeUndefined();
++    await screen.unmount();
++
++    // おはよう said; ありがとう missed three times, so it ends missed.
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++    for (const m of ['言えた', '言えなかった', '言えなかった', '言えなかった'] as const) await markAndSave(saves, m);
++    await screen.findByTestId('end-practised');
++    expectCaps('end-mark-ok', CAP);
++    expectCaps('end-mark-ng', CAP);
++    for (const words of ['Good morning', 'おはよう', 'Thank you', 'ありがとう']) expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index ea023ba..759bcd8 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -12,7 +12,7 @@ import { SWAP_LABELS, swapCardsOf } from './swapCards';
+ import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+-import { type } from './textStyles';
++import { MAX_FONT_SCALE, type } from './textStyles';
+ import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+ 
+ const MAX_SHOWINGS = 3;
+@@ -262,7 +262,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+                     <Text style={styles.practisedNative}>{p.native}</Text>
+                   </View>
+                   <View testID={r === 'ok' ? 'end-mark-ok' : 'end-mark-ng'} style={[styles.mark2, r === 'ok' ? styles.markOk : styles.markNg]}>
+-                    <Text style={r === 'ok' ? styles.markOkText : styles.markNgText}>{r === 'ok' ? '言えた' : '言えなかった'}</Text>
++                    <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={r === 'ok' ? styles.markOkText : styles.markNgText}>{r === 'ok' ? '言えた' : '言えなかった'}</Text>
+                   </View>
+                 </View>
+               ))}
+@@ -343,11 +343,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     <View style={styles.top}>
+       {todayCount && todayCount.total > 0 ? (
+         <View testID="today-count" style={styles.pill}>
+-          <Text style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
+         </View>
+       ) : (
+         <View testID="remaining-pill" style={styles.pill}>
+-          <Text style={type.body}>{`残り ${queue.length}`}</Text>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`残り ${queue.length}`}</Text>
+         </View>
+       )}
+       <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
+@@ -389,7 +389,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         {top}
+         <View style={styles.middle}>
+           <View testID="talk-label" style={styles.swapLabel}>
+-            <Text style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
+           </View>
+           <Text testID="talk-heading" style={styles.sayHeading}>
+             {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
+@@ -441,13 +441,13 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+       <View style={styles.middle}>
+         {pattern ? (
+           <View testID="pattern-chip" style={styles.chip}>
+-            <Text style={styles.chipLabel}>型</Text>
+-            <Text style={styles.chipPattern}>{pattern.pattern}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipPattern}>{pattern.pattern}</Text>
+           </View>
+         ) : null}
+         {swap ? (
+           <View testID="swap-label" style={styles.swapLabel}>
+-            <Text style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
+           </View>
+         ) : null}
+         {swap && swapBase && shown > 1 ? (
+diff --git a/src/textStyles.ts b/src/textStyles.ts
+index 3f8b8cf..a75e1f5 100644
+--- a/src/textStyles.ts
++++ b/src/textStyles.ts
+@@ -7,3 +7,10 @@ export const type = StyleSheet.create({
+   soft: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+   heavy: { ...fonts.heavy, color: palette.text },
+ });
++
++// Spec 139 (#508): the largest text scale of what has a fixed size or stands on one line (buttons, tabs, the app name,
++// titles in a row of 44, pills, chips, the names of the tiles, the cells and the key of the calendar), of the figures in half a panel
++// and of the first words of 今日のひとこと目 and the heading 場面からえらぶ. iOS scales text by about 1.35 at the largest standard size
++// (extra-extra-extra-large) and up to about 3.6 at the accessibility sizes; 1.4 leaves every standard size as it is and
++// stops these texts there. What is read (sentences, meanings, examples, names of the sets) is not capped.
++export const MAX_FONT_SCALE = 1.4;
+diff --git a/src/ui.test.tsx b/src/ui.test.tsx
+index 105b59a..b832e5d 100644
+--- a/src/ui.test.tsx
++++ b/src/ui.test.tsx
+@@ -1,5 +1,6 @@
+ import { fireEvent, render, screen } from '@testing-library/react-native';
+ import { styleOf } from './lookHelpers.testutil';
++import { MAX_FONT_SCALE } from './textStyles';
+ import { palette, PILL } from './theme';
+ import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
+ 
+@@ -138,3 +139,31 @@ test('a button without disabled', async () => {
+   await fireEvent.press(button);
+   expect(onPress).toHaveBeenCalledTimes(1);
+ });
++
++// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
++
++describe('text that keeps its place at large text sizes (spec 139)', () => {
++  test('MAX_FONT_SCALE leaves every standard text size of iOS as it is and stops before the accessibility sizes (spec 139)', () => {
++    // React Native on iOS scales text by 1.353 at extra-extra-extra-large, the largest standard size, and by 1.786 at
++    // accessibility-medium, the first accessibility size (RCTAccessibilityManager).
++    expect(MAX_FONT_SCALE).toBe(1.4);
++    expect(MAX_FONT_SCALE).toBeGreaterThanOrEqual(1.353);
++    expect(MAX_FONT_SCALE).toBeLessThan(1.786);
++  });
++
++  test('the label and the lead of every kind of button stop at MAX_FONT_SCALE, so they stay inside the pill (spec 139)', async () => {
++    // MAX_FONT_SCALE, written out so that a missing cap is not read as undefined = undefined.
++    const CAP = 1.4;
++    for (const kind of ['primary', 'secondary', 'outline'] as const) {
++      // #508: 「10問 練習する」 ran off both sides of its button at the largest text size.
++      await render(<Button kind={kind} lead="10問" label="練習する" icon="play" onPress={jest.fn()} />);
++      const texts = allNodes().filter((n) => n.type === 'Text');
++      expect(texts).toHaveLength(2);
++      for (const t of texts) expect([kind, t.props.maxFontSizeMultiplier]).toEqual([kind, CAP]);
++      await screen.unmount();
++      await render(<Button kind={kind} label="練習する" onPress={jest.fn()} />);
++      expect(screen.getByText('練習する').props.maxFontSizeMultiplier).toBe(CAP);
++      await screen.unmount();
++    }
++  });
++});
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 884c74d..243a72c 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -1,5 +1,6 @@
+ import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+ import Icon, { type IconName } from './Icon';
++import { MAX_FONT_SCALE } from './textStyles';
+ import { fonts, palette, PILL, TAPPABLE } from './theme';
+ 
+ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+@@ -7,7 +8,8 @@ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+ // The height of an outline button; a screen that holds the place of one uses it.
+ export const OUTLINE_BUTTON_HEIGHT = 44;
+ 
+-// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height.
++// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height. The label does not grow past
++// MAX_FONT_SCALE (spec 139), so it stays inside the pill at the accessibility text sizes.
+ export function Button({
+   label,
+   lead,
+@@ -45,11 +47,11 @@ export function Button({
+       {icon || lead !== undefined ? (
+         <View style={styles.row}>
+           {icon ? <Icon name={icon} size={iconSize} color={labels[kind].color as string} /> : null}
+-          {lead !== undefined ? <Text style={[styles.label, labels[kind]]}>{lead}</Text> : null}
+-          {label !== undefined ? <Text style={[styles.label, labels[kind]]}>{label}</Text> : null}
++          {lead !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{lead}</Text> : null}
++          {label !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text> : null}
+         </View>
+       ) : label !== undefined ? (
+-        <Text style={[styles.label, labels[kind]]}>{label}</Text>
++        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text>
+       ) : null}
+     </Pressable>
+   );
