@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-25T03:22:53.137Z",
-  "duration_ms": 30175,
+  "started_at": "2026-12-25T03:24:46.559Z",
+  "duration_ms": 29099,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/140-practice-scrolls",
-  "head": "e7dbe7eb2a5b548abcacff47b9421a3359d69d41",
+  "head": "8056228d525b5fb2aa5f9f51b787ab9f95cabef7",
   "uncommitted": [],
   "changed_files": [
     "src/Challenge.test.tsx",
