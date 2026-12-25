@@ -1,0 +1,447 @@
+diff --git a/src/Challenge.test.tsx b/src/Challenge.test.tsx
+index d3eb1e6..c21e498 100644
+--- a/src/Challenge.test.tsx
++++ b/src/Challenge.test.tsx
+@@ -1,5 +1,5 @@
+ import { useState } from 'react';
+-import { act, fireEvent, render, screen } from '@testing-library/react-native';
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+ import { Animated } from 'react-native';
+ import Challenge from './Challenge';
+ import { expectButton, expectEveryTextThemed, styleOf } from './lookHelpers.testutil';
+@@ -231,3 +231,35 @@ test('the look of the challenge', async () => {
+   expectButton('ホームへ', 'primary');
+   expectEveryTextThemed();
+ });
++
++// ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
++
++test('the heading, the card and 聞く scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
++  type Node = { parent: Node | null; children: unknown[] };
++  // The place, in the column of the screen, of the child that holds a node.
++  const placeIn = (column: Node, node: unknown) => {
++    let n = node as Node;
++    while (n.parent && n.parent !== column) n = n.parent;
++    expect(n.parent).toBe(column);
++    return column.children.indexOf(n);
++  };
++  await render(<Challenge items={items(1)} onClose={jest.fn()} />);
++  for (const shown of ['before', 'after']) {
++    if (shown === 'after') await advance(3000);
++    const middle = screen.getByTestId('practice-middle');
++    expect(middle.type).toBe('RCTScrollView');
++    expect(within(middle).getByTestId('challenge-card')).toBeTruthy();
++    expect(within(middle).getByText(shown === 'after' ? '出だしはこれ' : '3秒で、出だしを言ってみよう')).toBeTruthy();
++    if (shown === 'after') expect(within(middle).getByText('聞く')).toBeTruthy();
++    const column = middle.parent as unknown as Node;
++    const at = placeIn(column, middle);
++    expect(within(middle).queryByText('やめる')).toBeNull();
++    expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('やめる'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('言えなかった'))).toBeGreaterThan(at);
++    expect(placeIn(column, screen.getByText('言えた'))).toBeGreaterThan(at);
++  }
++  await fireEvent.press(screen.getByText('言えた'));
++  expect(screen.getByTestId('challenge-score')).toBeTruthy();
++  expect(screen.queryByTestId('practice-middle')).toBeNull();
++});
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index 0f1f323..6f30491 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -6,7 +6,7 @@ import type { Phrase } from './storage/types';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+ import { type } from './textStyles';
+-import { Button } from './ui';
++import { Button, PracticeMiddle } from './ui';
+ 
+ // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.
+ // Nothing is saved, so the screen has no callback for it.
+@@ -77,7 +77,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+         </View>
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
+       </View>
+-      <View style={styles.middle}>
++      <PracticeMiddle>
+         <Text style={styles.heading}>{timeUp ? '出だしはこれ' : '3秒で、出だしを言ってみよう'}</Text>
+         <View testID="challenge-card" style={styles.card}>
+           <Text style={styles.native}>{phrase.native}</Text>
+@@ -114,7 +114,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+             />
+           </>
+         ) : null}
+-      </View>
++      </PracticeMiddle>
+       <View style={styles.row}>
+         <Button kind="secondary" label="言えなかった" disabled={!timeUp} onPress={() => mark(false)} style={styles.mark} />
+         <Button kind="primary" label="言えた" disabled={!timeUp} onPress={() => mark(true)} style={styles.mark} />
+diff --git a/src/ContinueIt.test.tsx b/src/ContinueIt.test.tsx
+index 46448b1..23711d7 100644
+--- a/src/ContinueIt.test.tsx
++++ b/src/ContinueIt.test.tsx
+@@ -1,5 +1,5 @@
+ import { useState } from 'react';
+-import { fireEvent, render, screen } from '@testing-library/react-native';
++import { fireEvent, render, screen, within } from '@testing-library/react-native';
+ import ContinueIt from './ContinueIt';
+ import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+@@ -199,3 +199,35 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+   expectButton('ホームへ', 'primary');
+   expectEveryTextThemed();
+ });
++
++// ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
++
++test('the card and the examples scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
++  type Node = { parent: Node | null; children: unknown[] };
++  // The place, in the column of the screen, of the child that holds a node.
++  const placeIn = (column: Node, node: unknown) => {
++    let n = node as Node;
++    while (n.parent && n.parent !== column) n = n.parent;
++    expect(n.parent).toBe(column);
++    return column.children.indexOf(n);
++  };
++  await render(<ContinueIt items={items(1)} onClose={jest.fn()} />);
++  for (const shown of [false, true]) {
++    if (shown) await fireEvent.press(screen.getByText('例を見る'));
++    const middle = screen.getByTestId('practice-middle');
++    expect(middle.type).toBe('RCTScrollView');
++    expect(within(middle).getByTestId('continue-card')).toBeTruthy();
++    expect(within(middle).queryAllByTestId('continue-examples')).toHaveLength(shown ? 1 : 0);
++    if (!shown) expect(within(middle).getByText('例を見る')).toBeTruthy();
++    const column = middle.parent as unknown as Node;
++    const at = placeIn(column, middle);
++    expect(within(middle).queryByText('やめる')).toBeNull();
++    expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('やめる'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('言えなかった'))).toBeGreaterThan(at);
++    expect(placeIn(column, screen.getByText('言えた'))).toBeGreaterThan(at);
++  }
++  await fireEvent.press(screen.getByText('言えた'));
++  expect(screen.getByTestId('continue-score')).toBeTruthy();
++  expect(screen.queryByTestId('practice-middle')).toBeNull();
++});
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index 580cd13..623cda9 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -4,7 +4,7 @@ import Leaf from './Leaf';
+ import type { ContinueItem } from './practiceSelection';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+-import { Button } from './ui';
++import { Button, PracticeMiddle } from './ui';
+ 
+ // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
+ // Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
+@@ -48,7 +48,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+         </View>
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
+       </View>
+-      <View style={styles.middle}>
++      <PracticeMiddle>
+         <Text style={styles.heading}>自分の言葉で続けよう</Text>
+         <View testID="continue-card" style={styles.card}>
+           <Text testID="continue-opening" style={styles.opening}>
+@@ -66,7 +66,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+         ) : (
+           <Button kind="outline" label="例を見る" onPress={() => setShown(true)} />
+         )}
+-      </View>
++      </PracticeMiddle>
+       <View style={styles.row}>
+         <Button kind="secondary" label="言えなかった" onPress={() => mark(false)} style={styles.mark} />
+         <Button kind="primary" label="言えた" onPress={() => mark(true)} style={styles.mark} />
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 88b4245..fe0ae55 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2803,3 +2803,67 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     for (const words of ['Good morning', 'おはよう', 'Thank you', 'ありがとう']) expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
+   });
+ });
++
++// ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
++
++describe('the middle of practice scrolls at large text sizes (spec 140)', () => {
++  type Node = { parent: Node | null; children: unknown[] };
++  // The place, in the column of the screen, of the child that holds a node.
++  const placeIn = (column: Node, node: unknown) => {
++    let n = node as Node;
++    while (n.parent && n.parent !== column) n = n.parent;
++    expect(n.parent).toBe(column);
++    return column.children.indexOf(n);
++  };
++  // The middle is the one scroll view; what is named inside is in it, the row at the top (the pill and やめる) is in
++  // the same column before it, and what is named at the bottom is after it, so neither can be pushed off the screen.
++  const expectFrame = (pill: string, inside: string[], bottom: unknown[]) => {
++    const middle = screen.getByTestId('practice-middle');
++    expect(middle.type).toBe('RCTScrollView');
++    for (const id of inside) expect([id, within(middle).queryAllByTestId(id).length]).toEqual([id, 1]);
++    const column = middle.parent as unknown as Node;
++    const at = placeIn(column, middle);
++    expect(within(middle).queryByText('やめる')).toBeNull();
++    expect(within(middle).queryByTestId(pill)).toBeNull();
++    expect(placeIn(column, screen.getByText('やめる'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByTestId(pill))).toBeLessThan(at);
++    expect(bottom.length).toBeGreaterThan(0);
++    for (const node of bottom) expect(placeIn(column, node)).toBeGreaterThan(at);
++  };
++
++  test('on a card the chip, the sentence, the answer and 聞く scroll; the pill, やめる, 答えを見る and the marks stay (spec 140)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
++    expectFrame('today-count', ['pattern-chip', 'answer-card', 'native-sentence', 'listen-space'], [screen.getByText('答えを見る')]);
++    await fireEvent.press(screen.getByText('答えを見る'));
++    expect(within(screen.getByTestId('practice-middle')).getByText('聞く')).toBeTruthy();
++    expectFrame('today-count', ['answer-card', 'native-sentence'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
++    await fireEvent.press(screen.getByText('言えた'));
++    await act(async () => {});
++    await passTo(1);
++    // A card of 替えて言う: its label scrolls with the card.
++    expectFrame('today-count', ['swap-label', 'answer-card'], [screen.getByText('答えを見る')]);
++  });
++
++  test('on the pattern card and on a step of 続きを言う or 場面で言う the middle scrolls too; 残り, やめる, the bar and the marks stay (spec 140)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(within(screen.getByTestId('practice-middle')).getByText(CARD_TEXT)).toBeTruthy();
++    expectFrame('remaining-pill', ['pattern-card'], [screen.getByTestId('say-time')]);
++    await screen.unmount();
++
++    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    for (const label of ['続きを言う', '場面で言う']) {
++      expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
++      expectFrame('remaining-pill', ['talk-label', 'talk-heading', 'talk-card'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
++      await fireEvent.press(screen.getByText('例を見る'));
++      expectFrame('remaining-pill', ['talk-examples'], [screen.getByText('言えた')]);
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    // Then the phrase; the end has its own scroll view and no middle.
++    await act(async () => {});
++    expect(nativeNow()).toBe('おはよう');
++    await passTo(1);
++    expect(screen.getByTestId('end-practised')).toBeTruthy();
++    expect(screen.queryByTestId('practice-middle')).toBeNull();
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 759bcd8..5cee694 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -13,7 +13,7 @@ import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+-import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
++import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+ 
+ const MAX_SHOWINGS = 3;
+ 
+@@ -357,13 +357,13 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     return (
+       <View style={styles.container}>
+         {top}
+-        <View style={styles.middle}>
++        <PracticeMiddle>
+           <Text style={styles.sayHeading}>この型を1回、声に出そう</Text>
+           <View testID="pattern-card" style={styles.patternCard}>
+             <Text style={styles.patternBig}>{pattern.pattern}</Text>
+             <Text style={type.soft}>{pattern.gloss}</Text>
+           </View>
+-        </View>
++        </PracticeMiddle>
+         <View style={styles.bottom}>
+           <View accessible accessibilityRole="progressbar" testID="say-time" style={styles.track}>
+             <Animated.View
+@@ -387,7 +387,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     return (
+       <View style={styles.container}>
+         {top}
+-        <View style={styles.middle}>
++        <PracticeMiddle>
+           <View testID="talk-label" style={styles.swapLabel}>
+             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
+           </View>
+@@ -410,7 +410,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+           ) : (
+             <Button kind="outline" label="例を見る" onPress={() => setExamples(true)} />
+           )}
+-        </View>
++        </PracticeMiddle>
+         <View style={styles.bottom}>
+           <View style={styles.row}>
+             <Button kind="secondary" label="言えなかった" onPress={talkOn} style={styles.mark} />
+@@ -438,7 +438,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   return (
+     <View style={styles.container}>
+       {top}
+-      <View style={styles.middle}>
++      <PracticeMiddle>
+         {pattern ? (
+           <View testID="pattern-chip" style={styles.chip}>
+             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>
+@@ -508,7 +508,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         ) : (
+           <View testID="listen-space" style={{ height: OUTLINE_BUTTON_HEIGHT }} />
+         )}
+-      </View>
++      </PracticeMiddle>
+       <View style={styles.bottom}>
+         {save === 'none' && !answered ? (
+           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
+@@ -534,7 +534,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+ const styles = StyleSheet.create({
+   container: { flex: 1, gap: 16, paddingBottom: 32 },
+   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+-  middle: { flex: 1, justifyContent: 'center', gap: 16 },
+   bottom: { gap: 12 },
+   endButtons: { gap: 12 },
+   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index a098d90..55cfba9 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -266,3 +266,37 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   expectButton('ホームへ', 'primary');
+   expectEveryTextThemed();
+ });
++
++// ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
++
++test('the card and the examples scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
++  type Node = { parent: Node | null; children: unknown[] };
++  // The place, in the column of the screen, of the child that holds a node.
++  const placeIn = (column: Node, node: unknown) => {
++    let n = node as Node;
++    while (n.parent && n.parent !== column) n = n.parent;
++    expect(n.parent).toBe(column);
++    return column.children.indexOf(n);
++  };
++  await render(<SceneSay items={items(1)} onClose={jest.fn()} />);
++  for (const shown of [false, true]) {
++    if (shown) await fireEvent.press(screen.getByText('例を見る'));
++    const middle = screen.getByTestId('practice-middle');
++    expect(middle.type).toBe('RCTScrollView');
++    expect(within(middle).getByTestId('say-scene-mark')).toBeTruthy();
++    expect(within(middle).getByTestId('say-scene-label')).toBeTruthy();
++    expect(within(middle).getByTestId('say-card')).toBeTruthy();
++    expect(within(middle).queryAllByTestId('say-examples')).toHaveLength(shown ? 1 : 0);
++    if (!shown) expect(within(middle).getByText('例を見る')).toBeTruthy();
++    const column = middle.parent as unknown as Node;
++    const at = placeIn(column, middle);
++    expect(within(middle).queryByText('やめる')).toBeNull();
++    expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('やめる'))).toBeLessThan(at);
++    expect(placeIn(column, screen.getByText('言えなかった'))).toBeGreaterThan(at);
++    expect(placeIn(column, screen.getByText('言えた'))).toBeGreaterThan(at);
++  }
++  await fireEvent.press(screen.getByText('言えた'));
++  expect(screen.getByTestId('say-score')).toBeTruthy();
++  expect(screen.queryByTestId('practice-middle')).toBeNull();
++});
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index 6487703..d14d453 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -7,7 +7,7 @@ import { SCENE_LOOKS } from './sceneQuestions';
+ import { SCENE_COLOURS } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+-import { Button } from './ui';
++import { Button, PracticeMiddle } from './ui';
+ 
+ // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on
+ // request. Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
+@@ -53,7 +53,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+         </View>
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
+       </View>
+-      <View style={styles.middle}>
++      <PracticeMiddle>
+         <View testID="say-scene-mark" style={[styles.disc, { borderColor: colour }]}>
+           {look.icon ? <Icon name={look.icon} size={48} color={palette.text} /> : <View testID="say-scene-dot" style={[styles.dot, { backgroundColor: colour }]} />}
+         </View>
+@@ -76,7 +76,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+         ) : (
+           <Button kind="outline" label="例を見る" onPress={() => setShown(true)} />
+         )}
+-      </View>
++      </PracticeMiddle>
+       <View style={styles.row}>
+         <Button kind="secondary" label="言えなかった" onPress={() => mark(false)} style={styles.markButton} />
+         <Button kind="primary" label="言えた" onPress={() => mark(true)} style={styles.markButton} />
+diff --git a/src/ui.test.tsx b/src/ui.test.tsx
+index b832e5d..bf9423e 100644
+--- a/src/ui.test.tsx
++++ b/src/ui.test.tsx
+@@ -1,8 +1,9 @@
+-import { fireEvent, render, screen } from '@testing-library/react-native';
++import { fireEvent, render, screen, within } from '@testing-library/react-native';
++import { StyleSheet, Text } from 'react-native';
+ import { styleOf } from './lookHelpers.testutil';
+ import { MAX_FONT_SCALE } from './textStyles';
+ import { palette, PILL } from './theme';
+-import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
++import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+ 
+ // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
+ jest.mock('react-native-svg', () => {
+@@ -167,3 +168,24 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     }
+   });
+ });
++
++// ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
++
++describe('the middle of practice scrolls (spec 140)', () => {
++  test('PracticeMiddle is a vertical scroll view that takes the room left and centres what fits, without a bounce (spec 140)', async () => {
++    await render(
++      <PracticeMiddle>
++        <Text>おはよう</Text>
++      </PracticeMiddle>,
++    );
++    const middle = screen.getByTestId('practice-middle');
++    expect(middle.type).toBe('RCTScrollView');
++    expect(middle.props.horizontal).toBeFalsy();
++    // flex 1 as the plain view had, so the buttons below stay at the bottom; the content grows to the room and is
++    // centred as before, and only what is taller than the room scrolls.
++    expect(styleOf(middle)).toEqual({ flex: 1 });
++    expect(StyleSheet.flatten(middle.props.contentContainerStyle)).toEqual({ flexGrow: 1, justifyContent: 'center', gap: 16 });
++    expect(middle.props.alwaysBounceVertical).toBe(false);
++    expect(within(middle).getByText('おはよう')).toBeTruthy();
++  });
++});
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 243a72c..92a6939 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -1,4 +1,5 @@
+-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
++import type { ReactNode } from 'react';
++import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+ import Icon, { type IconName } from './Icon';
+ import { MAX_FONT_SCALE } from './textStyles';
+ import { fonts, palette, PILL, TAPPABLE } from './theme';
+@@ -57,7 +58,20 @@ export function Button({
+   );
+ }
+ 
++// The middle of a screen of practice, between the row at the top (the pill and やめる) and the buttons at the bottom.
++// When it fits, it is centred as a plain view was; when the text is too large for the screen (the accessibility text
++// sizes), it scrolls, so the top row and the buttons stay on the screen (spec 140, #576). It does not bounce when it fits.
++export function PracticeMiddle({ testID = 'practice-middle', children }: { testID?: string; children: ReactNode }) {
++  return (
++    <ScrollView testID={testID} style={styles.middle} contentContainerStyle={styles.middleContent} alwaysBounceVertical={false}>
++      {children}
++    </ScrollView>
++  );
++}
++
+ const styles = StyleSheet.create({
++  middle: { flex: 1 },
++  middleContent: { flexGrow: 1, justifyContent: 'center', gap: 16 },
+   button: { minHeight: 56, paddingHorizontal: 12, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   primary: { ...TAPPABLE, backgroundColor: palette.accent },
+   secondary: { ...TAPPABLE, backgroundColor: palette.raised },
