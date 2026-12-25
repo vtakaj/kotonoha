@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-25T03:00:18.136Z",
-  "duration_ms": 29473,
+  "started_at": "2026-12-25T03:02:37.752Z",
+  "duration_ms": 29453,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/139-text-scale-cap",
-  "head": "8b396263c23823f4a9faf5901b91f1cc8bc300d7",
+  "head": "0164fb212c4bc77c4e74a22a8cdd9a2795b76673",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
