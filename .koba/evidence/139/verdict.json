@@ -1,0 +1,6 @@
+{ "spec": "139", "verdict": "pass", "head": "8b396263c23823f4a9faf5901b91f1cc8bc300d7", "at": "2026-12-25T03:03:00Z", "follow_ups": [
+  "`src/App.test.tsx` (spec 139, test \"on フレーズ集\"): add checks that the tag choices and 新しいタグ in the tag sheet carry `maxFontSizeMultiplier` 1.4, as the spec's table requires.",
+  "`src/App.test.tsx` (spec 139): check the cap on the other `BackTop` titles (まとめて足す, フレーズを直す, 意味を足す), not only フレーズを足す.",
+  "`src/App.test.tsx` (spec 139, home test): assert that exactly 5 scene chips are found before checking their caps.",
+  "`src/Practice.test.tsx` (spec 139): add a check that the label of a 場面で言う step is capped at 1.4."
+] }

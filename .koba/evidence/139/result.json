@@ -1,0 +1,29 @@
+{
+  "spec": "139",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T03:00:18.136Z",
+  "duration_ms": 29473,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/139-text-scale-cap",
+  "head": "8b396263c23823f4a9faf5901b91f1cc8bc300d7",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/textStyles.ts",
+    "src/ui.test.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
