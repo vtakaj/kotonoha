@@ -1,7 +1,7 @@
 ---
 id: 143
 title: The menu of home — the scenes become a filter on a screen of 型をえらぶ, 場面で言う is named 質問に答える, and home keeps 練習する and four tiles only; with the test follow-ups of spec 142
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/143-home-menu.md
 irreversible: []
 issues: [594, 593]
