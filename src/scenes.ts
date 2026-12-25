@@ -11,7 +11,7 @@ export const SCENE_COLOURS: Record<string, string> = {
   travel: palette.sticker4,
 };
 
-// The scenes home starts pattern practice from (spec 064). Every chunk of CHUNK_SET is in exactly one scene.
+// The scenes that narrow pattern practice (spec 064; on 型をえらぶ since spec 143). Every chunk of CHUNK_SET is in exactly one scene.
 export const SCENES: Scene[] = [
   {
     id: 'meeting',

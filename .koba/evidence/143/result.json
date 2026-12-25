@@ -1,0 +1,26 @@
+{
+  "spec": "143",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-25T07:01:01.794Z",
+  "duration_ms": 41382,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/143-home-menu",
+  "head": "e02e1eb5de18e07468966a9cc679a63b95104a40",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/scenes.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "spec": "143",
+  "branch": "koba/143-home-menu",
+  "at": "2026-12-25T07:01:43.413Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14) at the standard text size, with the chunk set on, the owner (1) opens home and sees the card of 今日のひとこと目 with 練習する, the four tiles 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？, and この7日間, with no row 場面からえらぶ and no scene chips, all of it above the tab bar; (2) presses 型をえらぶ and sees a screen titled 型をえらぶ with a back arrow, the heading 場面でしぼる, the chips すべて (chosen) and 会議で, 進み具合を伝える, 考えを伝える, 雑談で, 旅行で with their counts, the line 次の5つの型を練習します, five patterns with their meanings, and 練習する at the bottom; (3) presses 雑談で: the chip takes its colour, すべて turns white, and the list shows the four patterns of 雑談で; presses 練習する and sees the card of the first of them; やめる brings home back; (4) presses 質問に答える and sees the questions of the scenes as before (残り 10, a scene and an English question); (5) presses 練習する on home and climbs to the step after 続きを言う: its label reads 質問に答える; (6) says whether what Decisions for a human leaves to the owner is acceptable (the new screen and its words, the list of five, the docs to fix)"
+  ],
+  "via": "pull request"
+}

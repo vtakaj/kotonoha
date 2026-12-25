@@ -2214,7 +2214,7 @@ describe('言えなかった goes on at once (spec 133)', () => {
     expect(nativeNow()).toBe(knowSwaps[1].native);
     noRetry();
     await passTo(2);
-    for (const label of ['続きを言う', '場面で言う']) {
+    for (const label of ['続きを言う', '質問に答える']) {
       expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
       await fireEvent.press(screen.getByText('言えなかった'));
       expect(screen.queryByTestId('talk-examples')).toBeNull();
@@ -2553,7 +2553,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
     await fireEvent.press(screen.getByText('言えた'));
     // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
-    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
     expect(prompt()).toBe('When will it be ready?');
     expect(screen.queryByTestId('talk-examples')).toBeNull();
@@ -2583,13 +2583,27 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     expect(screen.queryByText('When will it be ready?')).toBeNull();
   });
 
+  test('the step of a question is labelled 質問に答える, the name of its tile on home; its question and examples are as before (spec 143)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    // #594: named by what is done, as the tile 質問に答える; the old name is gone.
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+    expect(screen.queryByText('場面で言う', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+    expect(prompt()).toBe('When will it be ready?');
+    await fireEvent.press(screen.getByText('例を見る'));
+    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+  });
+
   test('a pattern with no data skips a step, the label is a pill with no line, and the card has none (spec 129)', async () => {
     const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
     const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
     await render(<Practice patterns={[turned, own]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
     await passTo(1);
     // A pattern that starts with ~ has no opening: straight to its question.
-    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     expect(prompt()).toBe("How's it going so far?");
     const label = styleOf(screen.getByTestId('talk-label'));
     expect(label.borderRadius).toBe(PILL);
@@ -2795,7 +2809,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capsIn('talk-label').map((t) => t.words)).toEqual(['続きを言う']);
     await fireEvent.press(screen.getByText('言えた'));
     await act(async () => {});
-    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['場面で言う']);
+    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['質問に答える']);
     expectCaps('talk-label', CAP);
     await screen.unmount();
 
@@ -2850,7 +2864,7 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () => 
 
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
     await passTo(2);
-    for (const label of ['続きを言う', '場面で言う']) {
+    for (const label of ['続きを言う', '質問に答える']) {
       expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
       expectFrame('remaining-pill', ['talk-label', 'talk-heading', 'talk-card'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
       await fireEvent.press(screen.getByText('例を見る'));
