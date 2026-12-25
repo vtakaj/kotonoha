@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
-import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
+import { type TreeNode, expectButton, expectEveryTextThemed, expectText, placeIn, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
@@ -2791,6 +2791,12 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capOf(screen.getByTestId('talk-prompt'))).toBeUndefined();
     await fireEvent.press(screen.getByText('例を見る'));
     for (const e of screen.getAllByTestId('talk-example')) expect(capOf(e)).toBeUndefined();
+    // The step above is 続きを言う; the next one is 場面で言う, whose label stops too.
+    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['続きを言う']);
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['場面で言う']);
+    expectCaps('talk-label', CAP);
     await screen.unmount();
 
     // おはよう said; ありがとう missed three times, so it ends missed.
@@ -2807,21 +2813,13 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
 // ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
 
 describe('the middle of practice scrolls at large text sizes (spec 140)', () => {
-  type Node = { parent: Node | null; children: unknown[] };
-  // The place, in the column of the screen, of the child that holds a node.
-  const placeIn = (column: Node, node: unknown) => {
-    let n = node as Node;
-    while (n.parent && n.parent !== column) n = n.parent;
-    expect(n.parent).toBe(column);
-    return column.children.indexOf(n);
-  };
   // The middle is the one scroll view; what is named inside is in it, the row at the top (the pill and やめる) is in
   // the same column before it, and what is named at the bottom is after it, so neither can be pushed off the screen.
   const expectFrame = (pill: string, inside: string[], bottom: unknown[]) => {
     const middle = screen.getByTestId('practice-middle');
     expect(middle.type).toBe('RCTScrollView');
     for (const id of inside) expect([id, within(middle).queryAllByTestId(id).length]).toEqual([id, 1]);
-    const column = middle.parent as unknown as Node;
+    const column = middle.parent as unknown as TreeNode;
     const at = placeIn(column, middle);
     expect(within(middle).queryByText('やめる')).toBeNull();
     expect(within(middle).queryByTestId(pill)).toBeNull();
