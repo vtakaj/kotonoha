@@ -1,0 +1,1168 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 7a549f4..fe3285d 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -295,6 +295,20 @@ async function openCalendar() {
+   await screen.findByTestId('calendar');
+ }
+ 
++// Spec 143: 型をえらぶ opens its screen, with the scenes as a filter over the patterns.
++async function openPatterns() {
++  await fireEvent.press(await screen.findByTestId('scene-patterns'));
++  await screen.findByTestId('pattern-list');
++}
++
++// Spec 143: 練習する on the screen of 型をえらぶ starts the practice of the patterns of the chosen scene (すべて unless one
++// is given).
++async function startPatternPractice(scene?: string) {
++  await openPatterns();
++  if (scene) await fireEvent.press(screen.getByTestId(`scene-${scene}`));
++  await fireEvent.press(screen.getByTestId('patterns-start'));
++}
++
+ async function openHome() {
+   await fireEvent.press(screen.getByTestId('tab-home'));
+   await screen.findByTestId('dashboard');
+@@ -2043,7 +2057,7 @@ test('pattern practice starts from the home screen', async () => {
+   expect(order.indexOf('型をえらぶ')).toBeGreaterThanOrEqual(0);
+   expect(order.indexOf('型をえらぶ')).toBeGreaterThan(order.indexOf('練習する'));
+ 
+-  await fireEvent.press(screen.getByTestId('scene-patterns'));
++  await startPatternPractice();
+   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+   expect(within(screen.getByTestId('pattern-card')).getByText("Once we know ~, I'll ~")).toBeTruthy();
+   expect(screen.getByText('残り 10')).toBeTruthy();
+@@ -2080,7 +2094,7 @@ test('pattern practice ends with the end screen', async () => {
+   fakeTimers = true;
+   await render(<App />);
+   await screen.findByText('練習する');
+-  await fireEvent.press(screen.getByText('型をえらぶ'));
++  await startPatternPractice();
+   for (let pattern = 0; pattern < 5; pattern++) {
+     await screen.findByText(PATTERN_CARD_TEXT);
+     await passCard();
+@@ -4290,7 +4304,7 @@ test('型の練習 is the chip on home, and the calendar has no patterns panel',
+   expect(screen.queryByText(/の型が言えた/)).toBeNull();
+   expect(screen.queryByText('型をえらぶ')).toBeNull();
+   await openHome();
+-  await fireEvent.press(screen.getByTestId('scene-patterns'));
++  await startPatternPractice();
+   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+   expect(screen.getByTestId('pattern-card')).toBeTruthy();
+   spy.mockRestore();
+@@ -4693,8 +4707,8 @@ test("the row sits under today's card", async () => {
+   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
+   expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('last-said') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+-  expect(contents.indexOf('scene-row')).toBe(contents.indexOf('home-tiles') + 1);
+-  expect(contents.slice(-2)).toEqual(['scene-row', 'dash-week']);
++  expect(contents.indexOf('dash-week')).toBe(contents.indexOf('home-tiles') + 1);
++  expect(contents.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+   await screen.unmount();
+ 
+   // With the chunk set off there is no card, and the row is first.
+@@ -4806,8 +4820,8 @@ test('home has the 3-second challenge', async () => {
+   let children = dashboardChildren();
+   expect(children.indexOf('home-tiles')).toBe(children.indexOf('today-card') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+-  expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
+-  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
++  expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
++  expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+ 
+   await fireEvent.press(entry);
+   expect(await screen.findByText('残り 5')).toBeTruthy();
+@@ -4830,8 +4844,8 @@ test('home has the 3-second challenge', async () => {
+   children = dashboardChildren();
+   expect(children.indexOf('home-tiles')).toBe(children.indexOf('last-said') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+-  expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
+-  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
++  expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
++  expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+   spy.mockRestore();
+   second.spy.mockRestore();
+ });
+@@ -4928,25 +4942,21 @@ const sceneChipIds = () => {
+   const row = screen.getByTestId('scene-row');
+   return orderUnder(row as unknown as Instance)
+     .filter((x) => x.startsWith('#scene-'))
+-    .filter((x) => x !== '#scene-row' && x !== '#scene-patterns');
++    .filter((x) => x !== '#scene-row' && x !== '#scene-patterns' && x !== '#scene-all');
+ };
+ const sceneChip = (id: string) => ({ name: textsIn(`scene-${id}`)[0], count: String(textsIn(`scene-${id}`)[1]) });
+ 
+-test('home has the scenes', async () => {
++test('型をえらぶ has the scenes', async () => {
+   stubAppState();
+   const { spy } = await bothSetsDatabase();
+   setNow(WEDNESDAY);
+   await render(<App />);
+-  await screen.findByTestId('scene-row');
+-  expect(within(screen.getByTestId('scene-row')).getByText('場面からえらぶ')).toBeTruthy();
++  await openPatterns();
++  expect(within(screen.getByTestId('scene-row')).getByText('場面でしぼる')).toBeTruthy();
+   expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
+   const chips = ['meeting', 'progress', 'thoughts', 'chat', 'travel'].map(sceneChip);
+   expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える', '雑談で', '旅行で']);
+   expect(chips.map((c) => c.count)).toEqual(['7', '11', '6', '4', '4']);
+-  const children = dashboardChildren();
+-  expect(tileIds()).toEqual(TILE_IDS);
+-  expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
+-  expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
+   spy.mockRestore();
+ });
+ 
+@@ -4957,8 +4967,7 @@ test('a scene practises its patterns', async () => {
+   jest.useFakeTimers();
+   fakeTimers = true;
+   await render(<App />);
+-  await screen.findByTestId('scene-chat');
+-  await fireEvent.press(screen.getByRole('button', { name: '雑談での型を練習する' }));
++  await startPatternPractice('chat');
+   const seen: string[] = [];
+   for (let i = 0; i < 4; i++) {
+     await screen.findByText(PATTERN_CARD_TEXT);
+@@ -4973,7 +4982,7 @@ test('a scene practises its patterns', async () => {
+   expect(seen).toEqual(chat);
+   expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
+   await fireEvent.press(screen.getByText('ホームに戻る'));
+-  await screen.findByTestId('scene-row');
++  await screen.findByTestId('dashboard');
+   expect(screen.queryByText('練習したフレーズ')).toBeNull();
+   spy.mockRestore();
+ });
+@@ -4983,11 +4992,14 @@ test('only scenes with phrases on', async () => {
+   const first = await bothSetsDatabase();
+   await onlyFirstChunks(first.db, 6);
+   await render(<App />);
+-  await screen.findByTestId('scene-row');
++  await openPatterns();
+   expect(sceneChipIds()).toEqual(['#scene-progress', '#scene-thoughts']);
+   expect(sceneChip('progress')).toEqual({ name: '進み具合を伝える', count: '4' });
+   expect(sceneChip('thoughts')).toEqual({ name: '考えを伝える', count: '2' });
++  // Spec 143: a scene has its colour when it is chosen.
++  await fireEvent.press(screen.getByTestId('scene-progress'));
+   expect(styleOf(screen.getByTestId('scene-progress')).backgroundColor).toBe(palette.sticker3);
++  await fireEvent.press(screen.getByTestId('scene-thoughts'));
+   expect(styleOf(screen.getByTestId('scene-thoughts')).backgroundColor).toBe(palette.sticker5);
+   await screen.unmount();
+   first.spy.mockRestore();
+@@ -4997,7 +5009,7 @@ test('only scenes with phrases on', async () => {
+   const travel = ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'];
+   await second.db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${travel.map(() => '?').join(',')})`, travel);
+   await render(<App />);
+-  await screen.findByTestId('scene-row');
++  await openPatterns();
+   expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat']);
+   expect(['meeting', 'progress', 'thoughts', 'chat'].map((id) => sceneChip(id).count)).toEqual(['7', '11', '6', '4']);
+   expect(screen.queryByTestId('scene-travel')).toBeNull();
+@@ -5018,7 +5030,7 @@ test('the look of the scenes', async () => {
+   const { spy } = await bothSetsDatabase();
+   setNow(WEDNESDAY);
+   await render(<App />);
+-  await screen.findByTestId('scene-row');
++  await openPatterns();
+   const row = screen.getByTestId('scene-row');
+   // Walk up from a chip: a horizontal ScrollView sits between it and the row.
+   let up = (screen.getByTestId('scene-meeting') as unknown as Instance).parent;
+@@ -5027,7 +5039,7 @@ test('the look of the scenes', async () => {
+   expect(upType === ScrollView || upType === 'RCTScrollView').toBe(true);
+   expect(up?.props.horizontal).toBe(true);
+   expect(up).not.toBe(row);
+-  expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ ...fonts.heavy, fontSize: 15, lineHeight: 20, color: palette.text });
++  expect(styleOf(screen.getByText('場面でしぼる'))).toMatchObject({ ...fonts.heavy, fontSize: 15, lineHeight: 20, color: palette.text });
+   const colours: Record<string, string> = {
+     meeting: palette.sticker2,
+     progress: palette.sticker3,
+@@ -5036,6 +5048,8 @@ test('the look of the scenes', async () => {
+     travel: palette.sticker4,
+   };
+   for (const [id, colour] of Object.entries(colours)) {
++    // Spec 143: a scene has its colour when it is chosen.
++    await fireEvent.press(screen.getByTestId(`scene-${id}`));
+     const chip = screen.getByTestId(`scene-${id}`);
+     expect(chip.props.accessibilityRole).toBe('button');
+     expect(styleOf(chip)).toMatchObject({ backgroundColor: colour, borderColor: palette.text });
+@@ -5043,8 +5057,9 @@ test('the look of the scenes', async () => {
+     expect(Number(styleOf(chip).minHeight) + Number((chip.props.hitSlop as { top: number }).top) * 2).toBeGreaterThanOrEqual(44);
+     expect(styleOf(chip).borderStyle).not.toBe('dashed');
+     const name = textsIn(`scene-${id}`)[0];
+-    expect(chip.props.accessibilityLabel).toBe(`${name}の型を練習する`);
+-    expect(screen.getByRole('button', { name: `${name}の型を練習する` })).toBe(chip);
++    const label = `${name}の型 ${textsIn(`scene-${id}`)[1]}`;
++    expect(chip.props.accessibilityLabel).toBe(label);
++    expect(screen.getByRole('button', { name: label })).toBe(chip);
+     expect(styleOf(within(chip).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+     const count = within(chip).getByText(String(textsIn(`scene-${id}`)[1]));
+     expect(styleOf(count)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+@@ -5576,9 +5591,11 @@ describe('the footer and the calendar', () => {
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    for (const id of ['today-card', 'last-said', 'challenge-entry', 'continue-entry', 'scene-row', 'settings-button']) {
++    for (const id of ['today-card', 'last-said', 'challenge-entry', 'continue-entry', 'scene-patterns', 'settings-button']) {
+       expect(screen.getByTestId(id)).toBeTruthy();
+     }
++    // Spec 143: the scenes moved to 型をえらぶ.
++    expect(screen.queryByTestId('scene-row')).toBeNull();
+     expect(screen.getByText('練習する')).toBeTruthy();
+     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+     // R-30: no leaf states, no 復習する.
+@@ -5707,26 +5724,24 @@ describe('the footer and the calendar', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('the 型の練習 chip comes first in the scenes, and starts pattern practice', async () => {
++  test('the 型の練習 tile comes first in the tiles, and opens 型をえらぶ, where pattern practice starts', async () => {
+     stubAppState();
+     const { spy } = await bothSetsDatabase();
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('scene-patterns');
+     const chip = screen.getByTestId('scene-patterns');
+-    // Spec 130: the first of the tiles (型をえらぶ in the mock); the scenes stay in their row, before none of it.
++    // Spec 130: the first of the tiles (型をえらぶ in the mock). Spec 143: the scenes are no longer on home.
+     expect(tileIds()[0]).toBe('scene-patterns');
+-    const ids = orderUnder(screen.getByTestId('scene-row') as unknown as Instance).filter((x) => x.startsWith('#scene-') && x !== '#scene-row');
+-    expect(ids).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
++    expect(screen.queryByTestId('scene-row')).toBeNull();
+     expect(textsIn('scene-patterns')).toEqual(['型をえらぶ']);
+     expect(chip.props.accessibilityRole).toBe('button');
+-    expect(chip.props.accessibilityLabel).toBe('すべての型を練習する');
+-    expect(screen.getByRole('button', { name: 'すべての型を練習する' })).toBe(chip);
+-    const meeting = styleOf(screen.getByTestId('scene-meeting'));
++    expect(chip.props.accessibilityLabel).toBe('型をえらぶ');
++    expect(screen.getByRole('button', { name: '型をえらぶ' })).toBe(chip);
+     expect(styleOf(chip)).toMatchObject({
+       backgroundColor: palette.card,
+       borderColor: palette.text,
+-      borderWidth: meeting.borderWidth,
++      borderWidth: 2,
+       borderRadius: RADIUS,
+       minHeight: 76,
+     });
+@@ -5736,7 +5751,7 @@ describe('the footer and the calendar', () => {
+     expect(screen.getAllByText('型をえらぶ')).toHaveLength(1);
+     expect(screen.queryByTestId('dash-patterns')).toBeNull();
+ 
+-    await fireEvent.press(chip);
++    await startPatternPractice();
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+     expect(screen.getByTestId('pattern-card')).toBeTruthy();
+     spy.mockRestore();
+@@ -5761,6 +5776,8 @@ describe('the footer and the calendar', () => {
+       await screen.findByTestId('scene-patterns');
+       expect(textsIn('scene-patterns')).toEqual(['型をえらぶ']);
+       expect(tileIds()).toContain('scene-patterns');
++      // Spec 143: nor does it on 型をえらぶ.
++      await openPatterns();
+       expect(screen.queryByTestId('scene-row')).toBeNull();
+       await screen.unmount();
+     } finally {
+@@ -6513,10 +6530,11 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('on home, the small things that can be tapped have a 2-point border and no edge below: the chips', async () => {
++  test('on 型をえらぶ, the small things that can be tapped have a 2-point border and no edge below: the chips', async () => {
+     const { spy } = await openHomeWithEverything();
+-    // Spec 130: 型の練習 is a tile now; the chips are the scenes.
+-    const chips = ['scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
++    // Spec 130: 型の練習 is a tile now; the chips are the scenes. Spec 143: they are on 型をえらぶ, after すべて.
++    await openPatterns();
++    const chips = ['scene-all', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
+     for (const id of chips) {
+       expectTapped(id, PILL);
+       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
+@@ -6604,16 +6622,17 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     expect(styleOf(screen.getByTestId('challenge-entry'))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
+     expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontSize: 13, lineHeight: 16 });
+ 
+-    // 場面からえらぶ: the name and the count of a chip on one line.
++    // No leaves panel (R-30).
++    expect(screen.queryByTestId('dash-leaves')).toBeNull();
++    expectEveryTextThemed();
++
++    // The scenes (on 型をえらぶ since spec 143): the name and the count of a chip on one line.
++    await openPatterns();
+     expect(styleOf(screen.getByTestId('scene-row'))).toMatchObject({ gap: 4 });
+-    expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontSize: 15, lineHeight: 20 });
++    expect(styleOf(screen.getByText('場面でしぼる'))).toMatchObject({ fontSize: 15, lineHeight: 20 });
+     for (const id of ['scene-meeting']) {
+       expect(styleOf(screen.getByTestId(id))).toMatchObject({ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 });
+     }
+-
+-    // No leaves panel (R-30).
+-    expect(screen.queryByTestId('dash-leaves')).toBeNull();
+-    expectEveryTextThemed();
+     spy.mockRestore();
+   });
+ 
+@@ -6636,9 +6655,10 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     const parts = [
+       '#settings-button', '#today-card', '練習する', '#last-said',
+       '#scene-patterns', '#say-entry', '#continue-entry', '#challenge-entry', '3秒で言える？',
+-      '#scene-row', '場面からえらぶ',
+       '#tabbar',
+     ];
++    // Spec 143: the scenes moved to 型をえらぶ.
++    expect(order.indexOf('#scene-row')).toBe(-1);
+     const at = parts.map((p) => order.indexOf(p));
+     expect(at.filter((i) => i < 0)).toEqual([]);
+     expect([...at].sort((a, b) => a - b)).toEqual(at);
+@@ -6832,7 +6852,7 @@ describe('one flat look on every screen', () => {
+     return node;
+   };
+ 
+-  test('home, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat', async () => {
++  test('home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat', async () => {
+     stubAppState();
+     const { db, spy } = await bothSetsDatabase();
+     const defaults = (await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? ORDER BY rowid LIMIT 2', ['default'])) as { id: string }[];
+@@ -6848,7 +6868,7 @@ describe('one flat look on every screen', () => {
+     await screen.findByTestId('last-said');
+ 
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    for (const id of ['today-example-listen', 'challenge-entry', 'scene-patterns', 'scene-meeting']) expectTapped(id);
++    for (const id of ['today-example-listen', 'challenge-entry', 'scene-patterns']) expectTapped(id);
+     expectButton('練習する', 'primary');
+     // Spec 130: the card of 今日のひとこと目 is only shown; 練習する and 聞く inside it are what is tapped.
+     for (const key of EDGES) expect(styleOf(screen.getByTestId('today-card'))[key]).toBeUndefined();
+@@ -6856,6 +6876,17 @@ describe('one flat look on every screen', () => {
+     // No leaves panel, no 復習する and no ？ with its sheet (R-30).
+     for (const id of ['dash-leaves', 'almost-review', 'leaf-rules-mark', 'leaf-rules-button']) expect(screen.queryByTestId(id)).toBeNull();
+ 
++    // 型をえらぶ (spec 143): the chips and 練習する are tapped, the patterns are shown.
++    await openPatterns();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    for (const id of ['scene-all', 'scene-meeting']) expectTapped(id);
++    expectButton('練習する', 'primary');
++    const rows = screen.getAllByTestId(/^pattern-/).map((n) => String(n.props.testID)).filter((id) => id !== 'pattern-list' && id !== 'pattern-note');
++    expect(rows.length).toBeGreaterThan(0);
++    for (const id of rows) expectFlat(id);
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('dashboard');
++
+     // The calendar.
+     await openCalendar();
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+@@ -7233,7 +7264,7 @@ describe('続きを言う', () => {
+     expect(within(button).queryByText('英語の出だしから、自分の言葉で')).toBeNull();
+     const children = dashboardChildren();
+     expect(tileIds()).toEqual(TILE_IDS);
+-    expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
++    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
+ 
+     await fireEvent.press(button);
+     expect(await screen.findByText('残り 10')).toBeTruthy();
+@@ -7399,18 +7430,19 @@ describe('場面で言う', () => {
+     await render(<App />);
+     await screen.findByTestId('say-entry');
+     expect(screen.getAllByTestId('say-entry')).toHaveLength(1);
+-    const button = screen.getByRole('button', { name: '場面で言う' });
++    const button = screen.getByRole('button', { name: '質問に答える' });
+     expect(button).toBe(sayEntry());
+     // Spec 130: the second of the tiles (the mock), no longer on the heading of the scenes.
+     expect(within(screen.getByTestId('home-tiles')).getByTestId('say-entry')).toBe(button);
+-    expect(within(button).getByText('場面で言う')).toBeTruthy();
++    expect(within(button).getByText('質問に答える')).toBeTruthy();
+     const order = treeOrder();
+     expect(tileIds()[1]).toBe('say-entry');
+-    expect(order.indexOf('#say-entry')).toBeLessThan(order.indexOf('場面からえらぶ'));
++    // Spec 143: the scenes are no longer on home.
++    expect(order).not.toContain('#scene-row');
+     const children = dashboardChildren();
+     expect(children).not.toContain('say-entry');
+-    expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
+-    expect(children.slice(-2)).toEqual(['scene-row', 'dash-week']);
++    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
++    expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+ 
+     await fireEvent.press(button);
+     expect(await screen.findByText('残り 10')).toBeTruthy();
+@@ -7504,7 +7536,7 @@ describe('場面で言う', () => {
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     expect(screen.queryByTestId('say-entry')).toBeNull();
+-    expect(screen.queryByText('場面で言う')).toBeNull();
++    expect(screen.queryByText('質問に答える')).toBeNull();
+     await screen.unmount();
+ 
+     const second = await bothSetsDatabase();
+@@ -7512,7 +7544,7 @@ describe('場面で言う', () => {
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     expect(screen.queryByTestId('say-entry')).toBeNull();
+-    expect(screen.queryByText('場面で言う')).toBeNull();
++    expect(screen.queryByText('質問に答える')).toBeNull();
+     expect(screen.getByTestId('dashboard')).toBeTruthy();
+     spy.mockRestore();
+     second.spy.mockRestore();
+@@ -7536,17 +7568,12 @@ describe('場面で言う', () => {
+       alignItems: 'center',
+     });
+     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+-    expect(styleOf(screen.getByText('場面で言う'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
++    expect(styleOf(screen.getByText('質問に答える'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+     expect(styleOf(screen.getByTestId('say-entry-dot')).backgroundColor).toBe(palette.sticker3);
+     expect(within(sayEntry()).getByTestId('icon-refresh', { includeHiddenElements: true }).props.width).toBe(20);
+ 
+-    // The heading of the scenes is alone on its row now.
+-    const heading = screen.getByText('場面からえらぶ') as unknown as Instance;
+-    const row = (heading as unknown as { parent: Instance }).parent;
+-    expect(styleOf(row as never)).toMatchObject({ flexDirection: 'row', justifyContent: 'space-between' });
+-    expect(row.children.map((c) => (c as Instance).props?.testID)).toEqual([undefined]);
+-    expect(styleOf(screen.getByTestId('scene-row'))).toMatchObject({ gap: 4 });
+-    expect(styleOf(screen.getByText('場面からえらぶ'))).toMatchObject({ fontSize: 15, lineHeight: 20 });
++    // Spec 143: the heading of the scenes is not on home; the scenes are on 型をえらぶ.
++    expect(screen.queryByTestId('scene-row')).toBeNull();
+     expectEveryTextThemed();
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+ 
+@@ -7996,7 +8023,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+     await screen.findByText(PATTERN_CARD_TEXT);
+     await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
+     await screen.findByTestId('today-card');
+-    await fireEvent.press(screen.getByTestId('scene-patterns'));
++    await startPatternPractice();
+     await screen.findByText(PATTERN_CARD_TEXT);
+     expect(screen.getByText('残り 2')).toBeTruthy();
+     spy.mockRestore();
+@@ -8102,7 +8129,7 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    await fireEvent.press(screen.getByTestId('scene-patterns'));
++    await startPatternPractice();
+     await screen.findByText(PATTERN_CARD_TEXT);
+     expect(screen.getByText('残り 2')).toBeTruthy();
+     expect(screen.queryByTestId('today-count')).toBeNull();
+@@ -8205,7 +8232,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () =>
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    await fireEvent.press(screen.getByTestId('scene-patterns'));
++    await startPatternPractice();
+     await screen.findByText(PATTERN_CARD_TEXT);
+     await passCard();
+     await markOk();
+@@ -8223,7 +8250,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+   const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+   const talkNow = () => {
+     const label = within(screen.getByTestId('talk-label'));
+-    return [['続きを言う', '場面で言う'].find((t) => label.queryByText(t) !== null), String(screen.getByTestId('talk-prompt').props.children)];
++    return [['続きを言う', '質問に答える'].find((t) => label.queryByText(t) !== null), String(screen.getByTestId('talk-prompt').props.children)];
+   };
+   const markOk = async () => {
+     await reveal();
+@@ -8249,7 +8276,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     expect(screen.queryByText('答えを見る')).toBeNull();
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+-    expect(talkNow()).toEqual(['場面で言う', 'What do you want to do tonight?']);
++    expect(talkNow()).toEqual(['質問に答える', 'What do you want to do tonight?']);
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+     expect(await attemptCount(db)).toBe(2);
+@@ -8279,7 +8306,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
+     expect(talkNow()).toEqual(['続きを言う', 'I feel like...']);
+     await fireEvent.press(screen.getByText('言えた'));
+-    expect(talkNow()).toEqual(['場面で言う', 'What do you want to do tonight?']);
++    expect(talkNow()).toEqual(['質問に答える', 'What do you want to do tonight?']);
+     spy.mockRestore();
+   });
+ 
+@@ -8291,7 +8318,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    await fireEvent.press(screen.getByTestId('scene-patterns'));
++    await startPatternPractice();
+     await screen.findByText(PATTERN_CARD_TEXT);
+     await passCard();
+     await markOk();
+@@ -8394,13 +8421,13 @@ describe('after a practice ends by itself (spec 132)', () => {
+ 
+   test('pattern practice and scene practice after the practice of a notice has ended start with their card and nothing of the round before (spec 132)', async () => {
+     const { spy } = await openApp();
+-    for (const entry of ['scene-patterns', 'scene-meeting']) {
++    for (const scene of [undefined, 'meeting']) {
+       await act(async () => mockTap(feelLike().id));
+       await screen.findByTestId('native-sentence');
+       expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+       await toTheEnd();
+       await goHome();
+-      await fireEvent.press(screen.getByTestId(entry));
++      await startPatternPractice(scene);
+       await expectPatternPractice();
+       await fireEvent.press(screen.getByLabelText('やめる'));
+       await screen.findByTestId('today-card');
+@@ -8497,7 +8524,7 @@ describe('study time (R-31)', () => {
+     expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出したフレーズ', '2', 'フレーズ']);
+     expect(screen.queryByTestId('week-untimed')).toBeNull();
+     // After the scenes, where the leaves panel was (spec 104), with its padding.
+-    expect(dashboardChildren().slice(-2)).toEqual(['scene-row', 'dash-week']);
++    expect(dashboardChildren().slice(-2)).toEqual(['home-tiles', 'dash-week']);
+     expectFlatPanel('dash-week');
+     expect(styleOf(screen.getByTestId('dash-week'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12 });
+     expect(within(screen.getByTestId('dash-week')).queryAllByRole('button')).toHaveLength(0);
+@@ -9085,11 +9112,11 @@ describe('the shape of home (spec 130)', () => {
+   test('four tiles in the order of the mock open the screens of the entrances they replace (spec 130)', async () => {
+     const { spy } = await openHome();
+     expect(tileIds()).toEqual(TILE_IDS);
+-    expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '場面で言う', '続きを言う', '3秒で言える？']);
++    expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
+     const children = dashboardChildren();
+     expect(children.slice(0, 2)).toEqual(['today-card', 'home-tiles']);
+     // 型をえらぶ: pattern practice.
+-    await fireEvent.press(screen.getByTestId('scene-patterns'));
++    await startPatternPractice();
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+     expect(screen.getByText('残り 10')).toBeTruthy();
+     await fireEvent.press(screen.getByLabelText('やめる'));
+@@ -9107,7 +9134,7 @@ describe('the shape of home (spec 130)', () => {
+     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+     await screen.findByTestId('home-tiles');
+     // The scenes keep their chips under the tiles (nothing is taken away, decision 011, item 7).
+-    expect(children.indexOf('scene-row')).toBe(children.indexOf('home-tiles') + 1);
++    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
+     spy.mockRestore();
+   });
+ 
+@@ -9184,7 +9211,7 @@ describe('言えなかった goes on at once (spec 133)', () => {
+       noRetry();
+     }
+     // 続きを言う, then 場面で言う, one card each: no examples come with the miss.
+-    for (const label of ['続きを言う', '場面で言う']) {
++    for (const label of ['続きを言う', '質問に答える']) {
+       expect(screen.getByTestId('talk-label')).toHaveTextContent(label);
+       await fireEvent.press(screen.getByText('言えなかった'));
+       await flush();
+@@ -9226,7 +9253,7 @@ describe('names and places to press (spec 134)', () => {
+     expect(screen.getByRole('button', { name: '3秒で言える？' })).toBe(entry);
+     expect(screen.queryByRole('button', { name: '3秒チャレンジ' })).toBeNull();
+     for (const [id, name] of [
+-      ['say-entry', '場面で言う'],
++      ['say-entry', '質問に答える'],
+       ['continue-entry', '続きを言う'],
+       ['challenge-entry', '3秒で言える？'],
+     ]) {
+@@ -9269,15 +9296,17 @@ describe('names and places to press (spec 134)', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('on home, the tiles are at least 44 high, and each scene chip is pressed over 44 inside a row as high as its slop (spec 134)', async () => {
++  test('on home, the tiles are at least 44 high, and on 型をえらぶ each scene chip is pressed over 44 inside a row as high as its slop (spec 134)', async () => {
+     const { spy } = await openHomeSaid();
+     for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
+       expect(Number(styleOf(screen.getByTestId(id)).minHeight)).toBeGreaterThanOrEqual(44);
+     }
++    // Spec 143: the chips are on 型をえらぶ, after すべて.
++    await openPatterns();
+     const row = screen.getByTestId('home-scene-chips');
+     const inner = (row.props.contentContainerStyle ?? {}) as { paddingVertical?: number };
+-    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
+-    expect(chips).toHaveLength(5);
++    const chips = screen.getAllByTestId(/^scene-(all|meeting|progress|thoughts|chat|travel)$/);
++    expect(chips).toHaveLength(6);
+     for (const chip of chips) {
+       const slop = slopOf(chip);
+       expect(Number(styleOf(chip).minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+@@ -9317,7 +9346,7 @@ describe('no lone last character (spec 135)', () => {
+     await screen.findByTestId('challenge-entry');
+     for (const [id, name] of [
+       ['scene-patterns', '型をえらぶ'],
+-      ['say-entry', '場面で言う'],
++      ['say-entry', '質問に答える'],
+       ['continue-entry', '続きを言う'],
+       ['challenge-entry', '3秒で言える？'],
+     ]) {
+@@ -9354,7 +9383,7 @@ describe('home fits on one screen (spec 136)', () => {
+     expect(head.children).toHaveLength(1);
+     expect(textsIn('today-card').slice(0, 2)).toEqual(['今日のひとこと目', monthDay(WEDNESDAY)]);
+     // Still no names of the steps on home (#462).
+-    for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '場面で言う']) {
++    for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '質問に答える']) {
+       expect(within(todayCard()).queryByText(name, { includeHiddenElements: true })).toBeNull();
+     }
+     // The order of the card is unchanged: the title, the first words, the meaning, the example, 練習する.
+@@ -9459,7 +9488,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     return made;
+   }
+ 
+-  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, the heading and the chips of the scenes, この7日間 and the tab names stop at MAX_FONT_SCALE (spec 139)', async () => {
++  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, この7日間 and the tab names stop at MAX_FONT_SCALE, and so do the heading and the chips of the scenes on 型をえらぶ (spec 139)', async () => {
+     const { spy } = await openHomeSaid();
+     expect(capOf(screen.getByRole('header', { name: 'Hitokotome' }))).toBe(CAP);
+     // #508: 今日のひとこと目 was a narrow column, its date beside it.
+@@ -9473,14 +9502,15 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     // #508: 練習する ran off both sides of its button.
+     allCapped('practise-button');
+     allCapped('home-tiles');
+-    // The heading of the scenes left ぶ alone on a second line at the largest size.
+-    expect(capOf(screen.getByText('場面からえらぶ'))).toBe(CAP);
+-    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
+-    expect(chips).toHaveLength(5);
+-    for (const chip of chips) allCapped(chip.props.testID);
+     // #508: the tab names wrapped into two lines.
+     allCapped('tabbar');
+     expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
++    // The heading of the scenes left ぶ alone on a second line at the largest size (on 型をえらぶ since spec 143).
++    await openPatterns();
++    expect(capOf(screen.getByText('場面でしぼる'))).toBe(CAP);
++    const chips = screen.getAllByTestId(/^scene-(all|meeting|progress|thoughts|chat|travel)$/);
++    expect(chips).toHaveLength(6);
++    for (const chip of chips) allCapped(chip.props.testID);
+     spy.mockRestore();
+   });
+ 
+@@ -9616,10 +9646,29 @@ describe('the settings at large text sizes (spec 142)', () => {
+     // A row of 48.
+     expect(capOf(within(screen.getByTestId('about-button')).getByText('このアプリについて'))).toBe(CAP);
+     // What is read grows with the text size.
+-    for (const words of ['答えが出るまでの時間', '判定するところ', '毎日の通知', '日本語が出てから、英語が流れはじめるまで。', '今日のひとこと目を、', '1日1回']) {
++    // Spec 143 (#593): 時刻 too.
++    for (const words of ['答えが出るまでの時間', '判定するところ', '毎日の通知', '日本語が出てから、英語が流れはじめるまで。', '今日のひとこと目を、', '1日1回', '時刻']) {
+       expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
+     }
+     for (const id of ['delay-auto', 'notice-note', 'app-version']) expect([id, capOf(screen.getByTestId(id))]).toEqual([id, undefined]);
++    // Spec 143 (#593): the messages, when they are shown: a failed save of the delay and of 判定するところ, and a
++    // notification not allowed.
++    mockBeforeSetDelay = async () => {
++      throw new Error('disk full');
++    };
++    mockBeforeSetFirstWords = async () => {
++      throw new Error('disk full');
++    };
++    mockNotices.answer = false;
++    await fireEvent.press(screen.getByTestId('delay-3000'));
++    await fireEvent.press(screen.getByTestId('judge-first'));
++    await fireEvent.press(screen.getByTestId('notice-switch'));
++    await screen.findByTestId('judge-save-failed');
++    await screen.findByTestId('notice-denied');
++    const failed = screen.getAllByText('保存できませんでした');
++    expect(failed).toHaveLength(2);
++    for (const message of failed) expect(capOf(message)).toBeUndefined();
++    for (const id of ['judge-save-failed', 'notice-denied']) expect([id, capOf(screen.getByTestId(id))]).toEqual([id, undefined]);
+   });
+ 
+   test('the choices of 答えが出るまでの時間 and 判定するところ are at least 48 high and grow with their label; no fixed height cuts it (spec 142)', async () => {
+@@ -9627,6 +9676,8 @@ describe('the settings at large text sizes (spec 142)', () => {
+     for (const [id] of CHOICES) {
+       const style = styleOf(screen.getByTestId(id));
+       expect([id, style.height, style.minHeight]).toEqual([id, undefined, 48]);
++      // Spec 143 (#593): with the padding of item 2 of spec 142.
++      expect([id, style.paddingVertical]).toEqual([id, 4]);
+       expect(style).toMatchObject({ borderRadius: PILL, flex: 1, alignItems: 'center', justifyContent: 'center' });
+     }
+   });
+@@ -9643,3 +9694,178 @@ describe('the settings at large text sizes (spec 142)', () => {
+     expect(screen.getByTestId('notice-switch').parent).toBe(label.parent);
+   });
+ });
++
++// ---- Spec 143: the menu of home (#594) ----
++
++describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', () => {
++  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
++  const CAP = 1.4;
++  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
++  const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
++  const openHomeFull = async () => {
++    stubAppState();
++    const made = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    return made;
++  };
++  // The patterns shown on 型をえらぶ, in their order on the screen.
++  const shownPatterns = () =>
++    orderUnder(screen.getByTestId('pattern-list') as unknown as Instance)
++      .filter((x) => x.startsWith('#pattern-') && x !== '#pattern-list' && x !== '#pattern-note')
++      .map((x) => x.slice('#pattern-'.length));
++  // Every pattern of a scene (or all of them), in the order of CHUNK_SET.
++  const patternsIn = (sceneId?: string) =>
++    CHUNK_SET.chunks.filter((c) => sceneId === undefined || SCENES.find((s) => s.id === sceneId)!.chunkIds.includes(c.id));
++  // Nothing is said yet, so practice takes the first five of them (selectPatterns, PATTERN_PRACTICE_SIZE).
++  const patternsOf = (sceneId?: string) => patternsIn(sceneId).slice(0, 5);
++
++  test('home has 練習する and the four tiles 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？ only: no scenes, no 場面からえらぶ (spec 143)', async () => {
++    const { spy } = await openHomeFull();
++    expect(screen.getByTestId('practise-button')).toBeTruthy();
++    expect(tileIds()).toEqual(['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']);
++    expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
++    const order = treeOrder();
++    for (const gone of ['#scene-row', '#home-scene-chips', '#scene-meeting', '#scene-all', '場面からえらぶ', '場面でしぼる', '場面で言う']) {
++      expect([gone, order.includes(gone)]).toEqual([gone, false]);
++    }
++    // After the tiles comes この7日間, the last part of home (spec 136 keeps it on one screen).
++    const children = ((screen.getByTestId('dashboard') as unknown as Instance).children[0] as Instance).children.map((c) => (c as Instance).props?.testID);
++    expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
++    spy.mockRestore();
++  });
++
++  test('質問に答える: the tile is shown and read by that name, and opens the questions of the scenes as before (spec 143)', async () => {
++    const { spy } = await openHomeFull();
++    const tile = screen.getByTestId('say-entry');
++    expect(tile.props.accessibilityLabel).toBe('質問に答える');
++    expect(screen.getByRole('button', { name: '質問に答える' })).toBe(tile);
++    expect(within(tile).getByText('質問に答える')).toBeTruthy();
++    expect(screen.queryByRole('button', { name: '場面で言う' })).toBeNull();
++    await fireEvent.press(tile);
++    await screen.findByTestId('say-card');
++    expect(screen.getByText('残り 10')).toBeTruthy();
++    expect(screen.getByTestId('say-scene-label')).toBeTruthy();
++    expect(screen.getByTestId('say-question')).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('型をえらぶ opens its screen: the title, すべて chosen, every pattern in the order of practice, and 練習する starts them; back goes home (spec 143)', async () => {
++    const { spy } = await openHomeFull();
++    const tile = screen.getByTestId('scene-patterns');
++    expect(tile.props.accessibilityLabel).toBe('型をえらぶ');
++    await fireEvent.press(tile);
++    await screen.findByTestId('pattern-list');
++    expect(screen.getByRole('header', { name: '型をえらぶ' })).toBeTruthy();
++    expect(screen.queryByTestId('dashboard')).toBeNull();
++    expect(screen.queryByTestId('tabbar')).toBeNull();
++    // すべて first and chosen, then the scenes with their counts.
++    const chips = orderUnder(screen.getByTestId('home-scene-chips') as unknown as Instance).filter((x) => /^#scene-/.test(x));
++    expect(chips).toEqual(['#scene-all', '#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
++    expect(textsIn('scene-all')).toEqual(['すべて', String(CHUNK_SET.chunks.length)]);
++    expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: true });
++    expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.accent);
++    for (const s of SCENES) {
++      expect(screen.getByTestId(`scene-${s.id}`).props.accessibilityState).toEqual({ selected: false });
++      expect(styleOf(screen.getByTestId(`scene-${s.id}`)).backgroundColor).toBe(palette.card);
++    }
++    // The five patterns practice takes next, with their meanings, in its order; すべて counts every pattern on.
++    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型を練習します');
++    expect(shownPatterns()).toEqual(patternsOf().map((c) => c.id));
++    const first = patternsOf()[0];
++    expect(textsIn(`pattern-${first.id}`)).toEqual([first.pattern, first.gloss]);
++    expect(styleOf(within(screen.getByTestId(`pattern-${first.id}`)).getByText(first.pattern))).toMatchObject({ ...fonts.heavy, fontSize: 18, color: palette.pattern });
++    expect(styleOf(within(screen.getByTestId(`pattern-${first.id}`)).getByText(first.gloss))).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
++    expectButton('練習する', 'primary');
++
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('dashboard');
++    expect(screen.queryByTestId('pattern-list')).toBeNull();
++
++    await openPatterns();
++    await fireEvent.press(screen.getByTestId('patterns-start'));
++    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
++    expect(within(screen.getByTestId('pattern-card')).getByText(first.pattern)).toBeTruthy();
++    expect(screen.queryByTestId('pattern-list')).toBeNull();
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    spy.mockRestore();
++  });
++
++  test('a scene on 型をえらぶ narrows the patterns to its own, and 練習する practises those only, as a scene chip of home did (spec 143)', async () => {
++    jest.useFakeTimers();
++    fakeTimers = true;
++    const { spy } = await openHomeFull();
++    await openPatterns();
++    await fireEvent.press(screen.getByTestId('scene-chat'));
++    expect(screen.getByTestId('scene-chat').props.accessibilityState).toEqual({ selected: true });
++    expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: false });
++    expect(styleOf(screen.getByTestId('scene-chat')).backgroundColor).toBe(palette.sticker1);
++    expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.card);
++    const chat = patternsOf('chat');
++    expect(chat.map((c) => c.id)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
++    expect(shownPatterns()).toEqual(chat.map((c) => c.id));
++    // Another scene, then すべて again.
++    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の4つの型を練習します');
++    // Another scene (seven patterns, practice takes five), then すべて again.
++    await fireEvent.press(screen.getByTestId('scene-meeting'));
++    expect(patternsIn('meeting')).toHaveLength(7);
++    expect(shownPatterns()).toEqual(patternsOf('meeting').map((c) => c.id));
++    await fireEvent.press(screen.getByTestId('scene-all'));
++    expect(shownPatterns()).toEqual(patternsOf().map((c) => c.id));
++    await fireEvent.press(screen.getByTestId('scene-chat'));
++
++    await fireEvent.press(screen.getByTestId('patterns-start'));
++    const seen: string[] = [];
++    for (let i = 0; i < chat.length; i++) {
++      await screen.findByText(PATTERN_CARD_TEXT);
++      seen.push(...textsIn('pattern-card').filter((t) => t.includes('~')));
++      await passCard();
++      for (let phrase = 0; phrase < 2; phrase++) {
++        await reveal();
++        await fireEvent.press(screen.getByText('言えた'));
++      }
++    }
++    expect(seen).toEqual(chat.map((c) => c.pattern));
++    expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('on 型をえらぶ, the title, the heading, the chips and 練習する stop at MAX_FONT_SCALE; the patterns and their meanings do not (spec 143)', async () => {
++    const { spy } = await openHomeFull();
++    await openPatterns();
++    expect(capOf(screen.getByRole('header', { name: '型をえらぶ' }))).toBe(CAP);
++    expect(capOf(screen.getByText('場面でしぼる'))).toBe(CAP);
++    for (const chip of screen.getAllByTestId(/^scene-(all|meeting|progress|thoughts|chat|travel)$/)) {
++      for (const t of within(chip).getAllByText(/./)) expect([chip.props.testID, capOf(t)]).toEqual([chip.props.testID, CAP]);
++    }
++    expect(capOf(within(screen.getByTestId('patterns-start')).getByText('練習する'))).toBe(CAP);
++    for (const t of within(screen.getByTestId('pattern-list')).getAllByText(/./)) expect([t.props.children, capOf(t)]).toEqual([t.props.children, undefined]);
++    spy.mockRestore();
++  });
++
++  test('the system back on 型をえらぶ goes home (spec 143)', async () => {
++    let handlers: (() => boolean | null | undefined)[] = [];
++    const backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
++      handlers.push(h);
++      return { remove: () => (handlers = handlers.filter((x) => x !== h)) };
++    }) as never);
++    const { spy } = await openHomeFull();
++    await openPatterns();
++    let handled = false;
++    await act(async () => {
++      for (const h of [...handlers].reverse()) {
++        if (h()) {
++          handled = true;
++          break;
++        }
++      }
++    });
++    expect(handled).toBe(true);
++    expect(screen.queryByTestId('pattern-list')).toBeNull();
++    expect(screen.getByTestId('dashboard')).toBeTruthy();
++    backSpy.mockRestore();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 990019c..a85fe9a 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -71,6 +71,8 @@ export default function App() {
+   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
+   // Set while the practice is a pattern practice.
+   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
++  // Spec 143: the screen of 型をえらぶ is open.
++  const [choosing, setChoosing] = useState(false);
+   const [loaded, setLoaded] = useState(false);
+   // The phrases of the 3-second challenge, fixed when it opens; null while it is closed.
+   const [challenge, setChallenge] = useState<ChallengeItem[] | null>(null);
+@@ -412,18 +414,14 @@ export default function App() {
+     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
+   };
+ 
+-  const startPatternPractice = () => {
++  // The patterns of pattern practice, all of them or those of one scene (spec 064), in the order practice takes them.
++  const patternsOf = (sceneId: string | null) =>
++    selectPatterns(onChunkEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
++  // Spec 143: practice starts from the screen of 型をえらぶ, with the patterns its scene filter shows.
++  const startPatternPractice = (sceneId: string | null) => {
++    setChoosing(false);
+     setSelection([]);
+-    setPatterns(selectPatterns(onChunkEntries, attempts));
+-    setPractising(true);
+-  };
+-
+-  // Pattern practice of one scene (spec 064).
+-  const startScenePractice = (sceneId: string) => {
+-    const scene = SCENES.find((s) => s.id === sceneId);
+-    if (!scene) return;
+-    setSelection([]);
+-    setPatterns(selectPatterns(onChunkEntries, attempts, scene.chunkIds));
++    setPatterns(patternsOf(sceneId));
+     setPractising(true);
+   };
+   const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
+@@ -762,6 +760,10 @@ export default function App() {
+         setSettingsOpen(false);
+         return true;
+       }
++      if (choosing) {
++        setChoosing(false);
++        return true;
++      }
+       if (practising) {
+         stopSpeaking();
+         void closePractice();
+@@ -789,7 +791,7 @@ export default function App() {
+     return () => subscription.remove();
+     // closePractice only reads reload, which is stable.
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, practising, challenge, continuing, saying, tab]);
++  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, challenge, continuing, saying, tab]);
+ 
+   const countLines = (
+     <>
+@@ -1073,6 +1075,16 @@ export default function App() {
+     );
+   }
+ 
++  if (choosing) {
++    return (
++      <View style={styles.container}>
++        <BackTop title="型をえらぶ" onBack={() => setChoosing(false)} />
++        <PatternPick total={onChunkIds.size} scenes={sceneChips} patternsOf={patternsOf} onStart={startPatternPractice} />
++        <StatusBar style="dark" />
++      </View>
++    );
++  }
++
+   if (settingsOpen) {
+     return (
+       <View style={styles.container}>
+@@ -1142,7 +1154,7 @@ export default function App() {
+           {loaded ? (
+             <Dashboard
+               week={lastSevenDays(attempts, now)}
+-              onPatternPractice={showPatterns ? startPatternPractice : undefined}
++              onPatternPractice={showPatterns ? () => setChoosing(true) : undefined}
+               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
+               example={today && CHUNK_EXAMPLES[today.chunkId]}
+               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
+@@ -1150,8 +1162,6 @@ export default function App() {
+               onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
+               onContinue={hasContinue ? startContinue : undefined}
+               onSay={hasSay ? startSay : undefined}
+-              scenes={sceneChips}
+-              onScene={startScenePractice}
+             />
+           ) : (
+             <View style={styles.list} />
+@@ -1211,9 +1221,72 @@ function Tile({ testID, label, name, icon, colour, onPress }: { testID: string;
+   );
+ }
+ 
++// 型をえらぶ (spec 143): the scenes of spec 064, which were chips on home, narrow the patterns; すべて (every pattern on,
++// `total`) is chosen when the screen opens. The patterns listed are those practice takes next (up to
++// PATTERN_PRACTICE_SIZE, in its order), and 練習する starts it.
++function PatternPick({
++  total,
++  scenes,
++  patternsOf,
++  onStart,
++}: {
++  total: number;
++  scenes: { id: string; name: string; count: number }[];
++  patternsOf: (sceneId: string | null) => PracticePattern[];
++  onStart: (sceneId: string | null) => void;
++}) {
++  const [scene, setScene] = useState<string | null>(null);
++  const shown = patternsOf(scene);
++  const chips = [{ id: 'all', name: 'すべて', count: total }, ...scenes];
++  return (
++    <>
++      {scenes.length > 0 ? (
++        <View testID="scene-row" style={dash.sceneRow}>
++          <View style={dash.sceneHead}>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneHeading}>場面でしぼる</Text>
++          </View>
++          <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
++            {chips.map((s) => {
++              const id = s.id === 'all' ? null : s.id;
++              const on = id === scene;
++              return (
++                <Pressable
++                  key={s.id}
++                  testID={`scene-${s.id}`}
++                  accessibilityRole="button"
++                  accessibilityLabel={`${s.name}の型 ${s.count}`}
++                  accessibilityState={{ selected: on }}
++                  onPress={() => setScene(id)}
++                  hitSlop={CHIP_SLOP}
++                  style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.accent : SCENE_COLOURS[id]) : palette.card }]}
++                >
++                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
++                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneCount}>{s.count}</Text>
++                </Pressable>
++              );
++            })}
++          </ScrollView>
++        </View>
++      ) : null}
++      <ScrollView testID="pattern-list" style={styles.list} contentContainerStyle={dash.content}>
++        <Text testID="pattern-note" style={type.soft}>{`次の${shown.length}つの型を練習します`}</Text>
++        {shown.map((p) => (
++          <View key={p.chunkId} testID={`pattern-${p.chunkId}`} style={dash.panel}>
++            <Text style={dash.patternName}>{p.pattern}</Text>
++            <Text style={dash.patternGloss}>{p.gloss}</Text>
++          </View>
++        ))}
++      </ScrollView>
++      <View style={styles.footer}>
++        <Button kind="primary" label="練習する" icon="play" testID="patterns-start" onPress={() => onStart(scene)} />
++      </View>
++    </>
++  );
++}
++
+ // Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example and 練習する, the tiles of the other
+-// practices, the scenes, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they
+-// looked like progress and never changed.
++// practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
++// progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
+ function Dashboard({
+   week,
+   onPatternPractice,
+@@ -1224,8 +1297,6 @@ function Dashboard({
+   onChallenge,
+   onContinue,
+   onSay,
+-  scenes,
+-  onScene,
+ }: {
+   week: Study;
+   onPatternPractice?: () => void;
+@@ -1236,14 +1307,12 @@ function Dashboard({
+   onChallenge?: () => void;
+   onContinue?: () => void;
+   onSay?: () => void;
+-  scenes: { id: string; name: string; count: number }[];
+-  onScene: (id: string) => void;
+ }) {
+   const exampleWords = card && example ? example.target.trim().split(/\s+/) : [];
+   const patternAt = new Set(card && example ? (patternWords(card.pattern, example.target) ?? []) : []);
+   const tiles = [
+-    onPatternPractice && { testID: 'scene-patterns', label: 'すべての型を練習する', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
+-    onSay && { testID: 'say-entry', label: '場面で言う', name: '場面で言う', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
++    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
++    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
+     onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, colour: palette.sticker2, onPress: onContinue },
+     onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
+   ].filter((t) => !!t);
+@@ -1316,29 +1385,6 @@ function Dashboard({
+           ))}
+         </View>
+       ) : null}
+-      {scenes.length > 0 ? (
+-        <View testID="scene-row" style={dash.sceneRow}>
+-          <View style={dash.sceneHead}>
+-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneHeading}>場面からえらぶ</Text>
+-          </View>
+-          <ScrollView testID="home-scene-chips" horizontal showsHorizontalScrollIndicator={false} style={dash.sceneScroll} contentContainerStyle={dash.sceneChips}>
+-            {scenes.map((s) => (
+-              <Pressable
+-                key={s.id}
+-                testID={`scene-${s.id}`}
+-                accessibilityRole="button"
+-                accessibilityLabel={`${s.name}の型を練習する`}
+-                onPress={() => onScene(s.id)}
+-                hitSlop={CHIP_SLOP}
+-                style={[dash.sceneChip, { backgroundColor: SCENE_COLOURS[s.id] }]}
+-              >
+-                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
+-                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneCount}>{s.count}</Text>
+-              </Pressable>
+-            ))}
+-          </ScrollView>
+-        </View>
+-      ) : null}
+       {/* Spec 139 (#508): a figure and its label share half the width; uncapped, they broke into lines of two characters. */}
+       <View testID="dash-week" style={[dash.panel, dash.week]}>
+         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekTitle}>この7日間</Text>
+@@ -1657,6 +1703,8 @@ const dash = StyleSheet.create({
+   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
+   sceneName: { ...type.heavy, fontSize: 15 },
+   sceneCount: { ...type.soft, fontSize: 13 },
++  patternName: { ...type.heavy, fontSize: 18, color: palette.pattern },
++  patternGloss: { ...type.soft, fontSize: 14 },
+   // Spec 130: the card of 今日のひとこと目 is shown, not tapped (spec 093): white, with no line; what is tapped is inside it.
+   // Spec 136 (#561): padding 16 and gap 10 (were 20 and 12), so home fits on one screen of an iPhone 6.1".
+   todayCard: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 10 },
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index dae51f3..04ab2cc 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2214,7 +2214,7 @@ describe('言えなかった goes on at once (spec 133)', () => {
+     expect(nativeNow()).toBe(knowSwaps[1].native);
+     noRetry();
+     await passTo(2);
+-    for (const label of ['続きを言う', '場面で言う']) {
++    for (const label of ['続きを言う', '質問に答える']) {
+       expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
+       await fireEvent.press(screen.getByText('言えなかった'));
+       expect(screen.queryByTestId('talk-examples')).toBeNull();
+@@ -2553,7 +2553,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
+     expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+     await fireEvent.press(screen.getByText('言えた'));
+     // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
+-    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
++    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+     expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+     expect(prompt()).toBe('When will it be ready?');
+     expect(screen.queryByTestId('talk-examples')).toBeNull();
+@@ -2583,13 +2583,27 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
+     expect(screen.queryByText('When will it be ready?')).toBeNull();
+   });
+ 
++  test('the step of a question is labelled 質問に答える, the name of its tile on home; its question and examples are as before (spec 143)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    // #594: named by what is done, as the tile 質問に答える; the old name is gone.
++    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
++    expect(screen.queryByText('場面で言う', { includeHiddenElements: true })).toBeNull();
++    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
++    expect(prompt()).toBe('When will it be ready?');
++    await fireEvent.press(screen.getByText('例を見る'));
++    expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
++  });
++
+   test('a pattern with no data skips a step, the label is a pill with no line, and the card has none (spec 129)', async () => {
+     const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
+     const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
+     await render(<Practice patterns={[turned, own]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+     await passTo(1);
+     // A pattern that starts with ~ has no opening: straight to its question.
+-    expect(within(screen.getByTestId('talk-label')).getByText('場面で言う')).toBeTruthy();
++    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+     expect(prompt()).toBe("How's it going so far?");
+     const label = styleOf(screen.getByTestId('talk-label'));
+     expect(label.borderRadius).toBe(PILL);
+@@ -2795,7 +2809,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     expect(capsIn('talk-label').map((t) => t.words)).toEqual(['続きを言う']);
+     await fireEvent.press(screen.getByText('言えた'));
+     await act(async () => {});
+-    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['場面で言う']);
++    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['質問に答える']);
+     expectCaps('talk-label', CAP);
+     await screen.unmount();
+ 
+@@ -2850,7 +2864,7 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () =>
+ 
+     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+     await passTo(2);
+-    for (const label of ['続きを言う', '場面で言う']) {
++    for (const label of ['続きを言う', '質問に答える']) {
+       expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
+       expectFrame('remaining-pill', ['talk-label', 'talk-heading', 'talk-card'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
+       await fireEvent.press(screen.getByText('例を見る'));
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 5cee694..7bbd77b 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -389,7 +389,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         {top}
+         <PracticeMiddle>
+           <View testID="talk-label" style={styles.swapLabel}>
+-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
++            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
+           </View>
+           <Text testID="talk-heading" style={styles.sayHeading}>
+             {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
+diff --git a/src/scenes.ts b/src/scenes.ts
+index 4f60da6..d907f57 100644
+--- a/src/scenes.ts
++++ b/src/scenes.ts
+@@ -11,7 +11,7 @@ export const SCENE_COLOURS: Record<string, string> = {
+   travel: palette.sticker4,
+ };
+ 
+-// The scenes home starts pattern practice from (spec 064). Every chunk of CHUNK_SET is in exactly one scene.
++// The scenes that narrow pattern practice (spec 064; on 型をえらぶ since spec 143). Every chunk of CHUNK_SET is in exactly one scene.
+ export const SCENES: Scene[] = [
+   {
+     id: 'meeting',
