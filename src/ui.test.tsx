@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { styleOf } from './lookHelpers.testutil';
+import { MAX_FONT_SCALE } from './textStyles';
 import { palette, PILL } from './theme';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
@@ -137,4 +138,32 @@ test('a button without disabled', async () => {
   expect(styleOf(button).opacity).toBeUndefined();
   await fireEvent.press(button);
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
+
+describe('text that keeps its place at large text sizes (spec 139)', () => {
+  test('MAX_FONT_SCALE leaves every standard text size of iOS as it is and stops before the accessibility sizes (spec 139)', () => {
+    // React Native on iOS scales text by 1.353 at extra-extra-extra-large, the largest standard size, and by 1.786 at
+    // accessibility-medium, the first accessibility size (RCTAccessibilityManager).
+    expect(MAX_FONT_SCALE).toBe(1.4);
+    expect(MAX_FONT_SCALE).toBeGreaterThanOrEqual(1.353);
+    expect(MAX_FONT_SCALE).toBeLessThan(1.786);
+  });
+
+  test('the label and the lead of every kind of button stop at MAX_FONT_SCALE, so they stay inside the pill (spec 139)', async () => {
+    // MAX_FONT_SCALE, written out so that a missing cap is not read as undefined = undefined.
+    const CAP = 1.4;
+    for (const kind of ['primary', 'secondary', 'outline'] as const) {
+      // #508: 「10問 練習する」 ran off both sides of its button at the largest text size.
+      await render(<Button kind={kind} lead="10問" label="練習する" icon="play" onPress={jest.fn()} />);
+      const texts = allNodes().filter((n) => n.type === 'Text');
+      expect(texts).toHaveLength(2);
+      for (const t of texts) expect([kind, t.props.maxFontSizeMultiplier]).toEqual([kind, CAP]);
+      await screen.unmount();
+      await render(<Button kind={kind} label="練習する" onPress={jest.fn()} />);
+      expect(screen.getByText('練習する').props.maxFontSizeMultiplier).toBe(CAP);
+      await screen.unmount();
+    }
+  });
 });

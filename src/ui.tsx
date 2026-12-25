@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Icon, { type IconName } from './Icon';
+import { MAX_FONT_SCALE } from './textStyles';
 import { fonts, palette, PILL, TAPPABLE } from './theme';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
@@ -7,7 +8,8 @@ export type ButtonKind = 'primary' | 'secondary' | 'outline';
 // The height of an outline button; a screen that holds the place of one uses it.
 export const OUTLINE_BUTTON_HEIGHT = 44;
 
-// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height.
+// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height. The label does not grow past
+// MAX_FONT_SCALE (spec 139), so it stays inside the pill at the accessibility text sizes.
 export function Button({
   label,
   lead,
@@ -45,11 +47,11 @@ export function Button({
       {icon || lead !== undefined ? (
         <View style={styles.row}>
           {icon ? <Icon name={icon} size={iconSize} color={labels[kind].color as string} /> : null}
-          {lead !== undefined ? <Text style={[styles.label, labels[kind]]}>{lead}</Text> : null}
-          {label !== undefined ? <Text style={[styles.label, labels[kind]]}>{label}</Text> : null}
+          {lead !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{lead}</Text> : null}
+          {label !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text> : null}
         </View>
       ) : label !== undefined ? (
-        <Text style={[styles.label, labels[kind]]}>{label}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text>
       ) : null}
     </Pressable>
   );

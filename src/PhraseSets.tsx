@@ -4,7 +4,7 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
 import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
-import { type } from './textStyles';
+import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button } from './ui';
 
 type Props = {
@@ -53,7 +53,7 @@ function Chip({ label, on, testID, onPress }: { label: string; on: boolean; test
       hitSlop={FILTER_SLOP}
       style={[styles.chip, on ? styles.chipOn : styles.chipOff]}
     >
-      <Text style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={on ? styles.chipTextOn : styles.chipTextOff}>{label}</Text>
     </Pressable>
   );
 }
@@ -65,7 +65,7 @@ export function TagChips({ id, tags }: { id: string; tags: string[] }) {
       {tags.map((t) => (
         <View key={t} style={styles.small}>
           <View style={styles.smallLayer} />
-          <Text style={styles.smallText}>{t}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.smallText}>{t}</Text>
         </View>
       ))}
     </View>
@@ -110,7 +110,7 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
     <>
       <View style={styles.top}>
         <View style={styles.side} />
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.title}>
           フレーズ集
         </Text>
         <View style={styles.side} />
@@ -214,7 +214,7 @@ export function SetSheet({ title, submitLabel, initialName, initialTags, knownTa
                   onPress={() => toggle(t)}
                   style={[styles.chip, checked ? styles.chipOn : styles.chipOff]}
                 >
-                  <Text style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
                 </Pressable>
               );
             })}
@@ -230,7 +230,7 @@ export function SetSheet({ title, submitLabel, initialName, initialTags, knownTa
           />
           <Pressable testID="new-tag-add" accessibilityRole="button" onPress={addDraft} style={[styles.chip, styles.chipOff, styles.chipAdd]}>
             <Icon name="plus" size={16} color={palette.textSoft} />
-            <Text style={styles.chipTextOff}>新しいタグ</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipTextOff}>新しいタグ</Text>
           </Pressable>
           {error === 'taken' ? <Text style={type.soft}>同じ名前のフレーズ集があります</Text> : null}
           {error === 'failed' ? <Text style={type.soft}>保存できませんでした</Text> : null}

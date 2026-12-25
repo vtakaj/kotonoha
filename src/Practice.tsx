@@ -12,7 +12,7 @@ import { SWAP_LABELS, swapCardsOf } from './swapCards';
 import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, RADIUS } from './theme';
-import { type } from './textStyles';
+import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './ui';
 
 const MAX_SHOWINGS = 3;
@@ -262,7 +262,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
                     <Text style={styles.practisedNative}>{p.native}</Text>
                   </View>
                   <View testID={r === 'ok' ? 'end-mark-ok' : 'end-mark-ng'} style={[styles.mark2, r === 'ok' ? styles.markOk : styles.markNg]}>
-                    <Text style={r === 'ok' ? styles.markOkText : styles.markNgText}>{r === 'ok' ? '言えた' : '言えなかった'}</Text>
+                    <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={r === 'ok' ? styles.markOkText : styles.markNgText}>{r === 'ok' ? '言えた' : '言えなかった'}</Text>
                   </View>
                 </View>
               ))}
@@ -343,11 +343,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     <View style={styles.top}>
       {todayCount && todayCount.total > 0 ? (
         <View testID="today-count" style={styles.pill}>
-          <Text style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
         </View>
       ) : (
         <View testID="remaining-pill" style={styles.pill}>
-          <Text style={type.body}>{`残り ${queue.length}`}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`残り ${queue.length}`}</Text>
         </View>
       )}
       <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
@@ -389,7 +389,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         {top}
         <View style={styles.middle}>
           <View testID="talk-label" style={styles.swapLabel}>
-            <Text style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '場面で言う'}</Text>
           </View>
           <Text testID="talk-heading" style={styles.sayHeading}>
             {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
@@ -441,13 +441,13 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       <View style={styles.middle}>
         {pattern ? (
           <View testID="pattern-chip" style={styles.chip}>
-            <Text style={styles.chipLabel}>型</Text>
-            <Text style={styles.chipPattern}>{pattern.pattern}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipPattern}>{pattern.pattern}</Text>
           </View>
         ) : null}
         {swap ? (
           <View testID="swap-label" style={styles.swapLabel}>
-            <Text style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{`替えて言う・${SWAP_LABELS[swap]}`}</Text>
           </View>
         ) : null}
         {swap && swapBase && shown > 1 ? (

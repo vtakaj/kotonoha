@@ -2729,3 +2729,77 @@ describe('no lone last character on the card (spec 135)', () => {
     }
   });
 });
+
+// ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
+
+describe('text that keeps its place at large text sizes (spec 139)', () => {
+  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+  const CAP = 1.4;
+  type Node = { type: string; props: Record<string, unknown>; children?: (Node | string)[] | null };
+  // Every text under the element of a testID, in tree order, with its own words and its cap (undefined: none).
+  const capsIn = (testID: string) => {
+    const out: { words: string; cap: unknown }[] = [];
+    const walk = (n: Node | string | null | undefined, inside: boolean) => {
+      if (!n || typeof n === 'string') return;
+      const now = inside || n.props.testID === testID;
+      if (now && n.type === 'Text') out.push({ words: (n.children ?? []).filter((c) => typeof c === 'string').join(''), cap: n.props.maxFontSizeMultiplier });
+      n.children?.forEach((c) => walk(c, now));
+    };
+    [screen.toJSON()].flat().forEach((n) => walk(n as Node, false));
+    expect(out.length).toBeGreaterThan(0);
+    return out;
+  };
+  const expectCaps = (testID: string, cap: number | undefined) => {
+    for (const t of capsIn(testID)) expect([testID, t.words, t.cap]).toEqual([testID, t.words, cap]);
+  };
+  const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
+
+  test('on practice, the pill at the top, やめる, the chip of the pattern and the label of 替えて言う stop at MAX_FONT_SCALE; the sentence and the answer do not (spec 139)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
+    expectCaps('today-count', CAP);
+    expect(capOf(screen.getByText('やめる'))).toBe(CAP);
+    // The chip is a pill on one line: 型 and the pattern.
+    expectCaps('pattern-chip', CAP);
+    expect(capsIn('pattern-chip').map((t) => t.words)).toEqual(['型', KNOW_PATTERN]);
+    expect(capOf(screen.getByTestId('native-sentence'))).toBeUndefined();
+    await fireEvent.press(screen.getByText('答えを見る'));
+    const words = screen.getAllByTestId('answer-word-shown');
+    expect(words.length).toBeGreaterThan(0);
+    for (const w of words) expect(capOf(w)).toBeUndefined();
+    // The marks are buttons: their labels stop too.
+    expect(capOf(screen.getByText('言えた'))).toBe(CAP);
+    expect(capOf(screen.getByText('言えなかった'))).toBe(CAP);
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+    await passTo(1);
+    expectCaps('swap-label', CAP);
+    expect(capOf(screen.getByTestId('native-sentence'))).toBeUndefined();
+  });
+
+  test('without an amount for today the pill 残り stops at MAX_FONT_SCALE too; the pattern card and its heading do not (spec 139)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
+    expectCaps('remaining-pill', CAP);
+    expect(capOf(screen.getByText(CARD_TEXT))).toBeUndefined();
+    expectCaps('pattern-card', undefined);
+  });
+
+  test('on a step of 続きを言う or 場面で言う the label stops at MAX_FONT_SCALE, and the prompt and the examples do not; on the end, the marks of the phrases stop and the phrases do not (spec 139)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expectCaps('talk-label', CAP);
+    expect(capOf(screen.getByTestId('talk-heading'))).toBeUndefined();
+    expect(capOf(screen.getByTestId('talk-prompt'))).toBeUndefined();
+    await fireEvent.press(screen.getByText('例を見る'));
+    for (const e of screen.getAllByTestId('talk-example')) expect(capOf(e)).toBeUndefined();
+    await screen.unmount();
+
+    // おはよう said; ありがとう missed three times, so it ends missed.
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+    for (const m of ['言えた', '言えなかった', '言えなかった', '言えなかった'] as const) await markAndSave(saves, m);
+    await screen.findByTestId('end-practised');
+    expectCaps('end-mark-ok', CAP);
+    expectCaps('end-mark-ng', CAP);
+    for (const words of ['Good morning', 'おはよう', 'Thank you', 'ありがとう']) expect([words, capOf(screen.getByText(words))]).toEqual([words, undefined]);
+  });
+});
