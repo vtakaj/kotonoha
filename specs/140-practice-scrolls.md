@@ -1,7 +1,7 @@
 ---
 id: 140
 title: Large text sizes — the middle of practice (and of 3秒で言える？, 続きを言う, 場面で言う) scrolls, so the pill and やめる stay at the top and the buttons at the bottom
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/140-practice-scrolls.md
 irreversible: []
 issues: [576]
