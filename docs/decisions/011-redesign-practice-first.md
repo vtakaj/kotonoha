@@ -37,3 +37,7 @@ Status: proposed. The first version of this file (proposal B, "opening the app s
 - Whether 0.5 s after the first words is right on a device (one constant)
 - Whether three swap cards are too long; two if so
 - The data of swapping a part is the largest piece of work
+
+## Later changes
+
+- 2026-12-25 (#594): the last step of the ladder, 「場面で言う」, is renamed 「質問に答える」 (answer a question); what it does is the same. 「場面からえらぶ」 on home became a filter inside the 型をえらぶ screen (spec 143).
