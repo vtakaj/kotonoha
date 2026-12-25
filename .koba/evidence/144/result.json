@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-25T23:47:28.058Z",
-  "duration_ms": 28294,
+  "started_at": "2026-12-25T23:49:57.255Z",
+  "duration_ms": 26446,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/144-chips-read-well",
-  "head": "4540a6fad107c9b4dc8bce26e8f53153a3e27fca",
+  "head": "3f8f8d17dc43422554d6116d292a394982fd7c59",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",

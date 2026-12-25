@@ -1,0 +1,21 @@
+{
+  "spec": "144",
+  "branch": "koba/144-chips-read-well",
+  "at": "2026-12-25T23:50:23.909Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14) with the chunk set on, the owner sets the text size and reopens the app each time; (1) at the standard size, opens 型をえらぶ and sees すべて chosen with its count 32 in dark text on the orange fill, the other counts in the soft colour, and the chips starting where they did before (in line with the heading 場面でしぼる); scrolls the chips to the side and sees them run under the screen edge, with no cut at the side padding; (2) with VoiceOver on, moves over the chips and hears 「すべて、32個の型」, 「会議で、7個の型」, 「進み具合を伝える、11個の型」 and 「考えを伝える、6個の型」, with すべて said to be selected; (3) at accessibility-extra-extra-extra-large, opens 型をえらぶ and sees the line 次の5つの型を練習します no larger than the title 型をえらぶ; (4) at accessibility-extra-extra-extra-large, on home, scrolls to この7日間 and sees 口に出した and フレーズ on lines of their own, with no ズ alone; (5) says whether what Decisions for a human leaves to the owner is acceptable (the label split into two words, the colour of a chosen scene chip, item 3 of #602 left out)"
+  ],
+  "via": "pull request"
+}
