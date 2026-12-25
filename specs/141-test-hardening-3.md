@@ -1,7 +1,7 @@
 ---
 id: 141
 title: Tests only — the test follow-ups of specs 139 and 140
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/141-test-hardening-3.md
 irreversible: []
 issues: [579, 582]
