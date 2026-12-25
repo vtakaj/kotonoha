@@ -1,0 +1,240 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 4c61fbf..784497f 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9475,7 +9475,9 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     allCapped('home-tiles');
+     // The heading of the scenes left ぶ alone on a second line at the largest size.
+     expect(capOf(screen.getByText('場面からえらぶ'))).toBe(CAP);
+-    for (const chip of screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/)) allCapped(chip.props.testID);
++    const chips = screen.getAllByTestId(/^scene-(meeting|progress|thoughts|chat|travel)$/);
++    expect(chips).toHaveLength(5);
++    for (const chip of chips) allCapped(chip.props.testID);
+     // #508: the tab names wrapped into two lines.
+     allCapped('tabbar');
+     expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
+@@ -9524,6 +9526,14 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     expect(tagRows.length).toBeGreaterThan(0);
+     for (const row of tagRows) allCapped(row.props.testID);
+     allCapped('set-create');
++    // The sheet of a new set: its tag choices and 新しいタグ are chips.
++    await fireEvent.press(screen.getByTestId('set-create'));
++    const choices = screen.getAllByTestId(/^tag-choice-/);
++    expect(choices.length).toBeGreaterThan(0);
++    for (const choice of choices) allCapped(choice.props.testID);
++    allCapped('new-tag-add');
++    expect(capsIn('new-tag-add').map((t) => t.words)).toEqual(['新しいタグ']);
++    await fireEvent.press(within(screen.getByTestId('set-sheet')).getByText('やめる'));
+     for (const open of screen.getAllByTestId(/^set-open-/)) {
+       const id = String(open.props.testID).replace('set-open-', '');
+       const tags = screen.queryByTestId(`set-tags-${id}`) ? capsIn(`set-tags-${id}`) : [];
+@@ -9540,4 +9550,31 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     expect(capOf(await screen.findByRole('header', { name: 'フレーズを足す' }))).toBe(CAP);
+     spy.mockRestore();
+   });
++
++  test('the titles 意味を足す, フレーズを直す and, on both steps, まとめて足す stop at MAX_FONT_SCALE (spec 141)', async () => {
++    const { spy } = await preparedDatabase();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    const expectTitleCapped = async (name: string) => {
++      expect([name, capOf(await screen.findByRole('header', { name }))]).toEqual([name, CAP]);
++    };
++    // A share opens 意味を足す; once saved, the phrase is in 自分のフレーズ, where 直す opens フレーズを直す.
++    await mockShare('Circle back on this.');
++    await expectTitleCapped('意味を足す');
++    await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'また後で話しましょう');
++    await fireEvent.press(screen.getByText('保存'));
++    await screen.findByTestId('dashboard');
++    await openMine();
++    await fireEvent.press(within(screen.getByTestId('phrase-card')).getByRole('button', { name: '直す' }));
++    await expectTitleCapped('フレーズを直す');
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await fireEvent.press(screen.getByTestId('set-add-phrase'));
++    await fireEvent.press(screen.getByText('まとめて足す'));
++    expect(screen.getByTestId('paste-input')).toBeTruthy();
++    await expectTitleCapped('まとめて足す');
++    await readText('おはよう\nGood morning');
++    expect(screen.getAllByTestId('pair-card')).toHaveLength(1);
++    await expectTitleCapped('まとめて足す');
++    spy.mockRestore();
++  });
+ });
+diff --git a/src/Challenge.test.tsx b/src/Challenge.test.tsx
+index c21e498..163f9a0 100644
+--- a/src/Challenge.test.tsx
++++ b/src/Challenge.test.tsx
+@@ -2,7 +2,7 @@ import { useState } from 'react';
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+ import { Animated } from 'react-native';
+ import Challenge from './Challenge';
+-import { expectButton, expectEveryTextThemed, styleOf } from './lookHelpers.testutil';
++import { type TreeNode, expectButton, expectEveryTextThemed, placeIn, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { speak, stopSpeaking } from './speech';
+ import { fonts, palette } from './theme';
+@@ -235,14 +235,6 @@ test('the look of the challenge', async () => {
+ // ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
+ 
+ test('the heading, the card and 聞く scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
+-  type Node = { parent: Node | null; children: unknown[] };
+-  // The place, in the column of the screen, of the child that holds a node.
+-  const placeIn = (column: Node, node: unknown) => {
+-    let n = node as Node;
+-    while (n.parent && n.parent !== column) n = n.parent;
+-    expect(n.parent).toBe(column);
+-    return column.children.indexOf(n);
+-  };
+   await render(<Challenge items={items(1)} onClose={jest.fn()} />);
+   for (const shown of ['before', 'after']) {
+     if (shown === 'after') await advance(3000);
+@@ -251,7 +243,7 @@ test('the heading, the card and 聞く scroll; 残り and やめる stay above t
+     expect(within(middle).getByTestId('challenge-card')).toBeTruthy();
+     expect(within(middle).getByText(shown === 'after' ? '出だしはこれ' : '3秒で、出だしを言ってみよう')).toBeTruthy();
+     if (shown === 'after') expect(within(middle).getByText('聞く')).toBeTruthy();
+-    const column = middle.parent as unknown as Node;
++    const column = middle.parent as unknown as TreeNode;
+     const at = placeIn(column, middle);
+     expect(within(middle).queryByText('やめる')).toBeNull();
+     expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
+diff --git a/src/ContinueIt.test.tsx b/src/ContinueIt.test.tsx
+index 23711d7..35db697 100644
+--- a/src/ContinueIt.test.tsx
++++ b/src/ContinueIt.test.tsx
+@@ -1,7 +1,7 @@
+ import { useState } from 'react';
+ import { fireEvent, render, screen, within } from '@testing-library/react-native';
+ import ContinueIt from './ContinueIt';
+-import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
++import { type TreeNode, expectButton, expectEveryTextThemed, expectOneFlatLook, placeIn, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { fonts, palette, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+@@ -203,14 +203,6 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+ // ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
+ 
+ test('the card and the examples scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
+-  type Node = { parent: Node | null; children: unknown[] };
+-  // The place, in the column of the screen, of the child that holds a node.
+-  const placeIn = (column: Node, node: unknown) => {
+-    let n = node as Node;
+-    while (n.parent && n.parent !== column) n = n.parent;
+-    expect(n.parent).toBe(column);
+-    return column.children.indexOf(n);
+-  };
+   await render(<ContinueIt items={items(1)} onClose={jest.fn()} />);
+   for (const shown of [false, true]) {
+     if (shown) await fireEvent.press(screen.getByText('例を見る'));
+@@ -219,7 +211,7 @@ test('the card and the examples scroll; 残り and やめる stay above them and
+     expect(within(middle).getByTestId('continue-card')).toBeTruthy();
+     expect(within(middle).queryAllByTestId('continue-examples')).toHaveLength(shown ? 1 : 0);
+     if (!shown) expect(within(middle).getByText('例を見る')).toBeTruthy();
+-    const column = middle.parent as unknown as Node;
++    const column = middle.parent as unknown as TreeNode;
+     const at = placeIn(column, middle);
+     expect(within(middle).queryByText('やめる')).toBeNull();
+     expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index fe0ae55..dae51f3 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -1,7 +1,7 @@
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+ import type { ComponentProps } from 'react';
+ import { Animated, processColor, ScrollView, StyleSheet } from 'react-native';
+-import { expectButton, expectEveryTextThemed, expectText, styleOf } from './lookHelpers.testutil';
++import { type TreeNode, expectButton, expectEveryTextThemed, expectText, placeIn, styleOf } from './lookHelpers.testutil';
+ import Practice from './Practice';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+@@ -2791,6 +2791,12 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     expect(capOf(screen.getByTestId('talk-prompt'))).toBeUndefined();
+     await fireEvent.press(screen.getByText('例を見る'));
+     for (const e of screen.getAllByTestId('talk-example')) expect(capOf(e)).toBeUndefined();
++    // The step above is 続きを言う; the next one is 場面で言う, whose label stops too.
++    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['続きを言う']);
++    await fireEvent.press(screen.getByText('言えた'));
++    await act(async () => {});
++    expect(capsIn('talk-label').map((t) => t.words)).toEqual(['場面で言う']);
++    expectCaps('talk-label', CAP);
+     await screen.unmount();
+ 
+     // おはよう said; ありがとう missed three times, so it ends missed.
+@@ -2807,21 +2813,13 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+ // ---- Spec 140: the middle of practice scrolls at large text sizes, so やめる stays on the screen (#576) ----
+ 
+ describe('the middle of practice scrolls at large text sizes (spec 140)', () => {
+-  type Node = { parent: Node | null; children: unknown[] };
+-  // The place, in the column of the screen, of the child that holds a node.
+-  const placeIn = (column: Node, node: unknown) => {
+-    let n = node as Node;
+-    while (n.parent && n.parent !== column) n = n.parent;
+-    expect(n.parent).toBe(column);
+-    return column.children.indexOf(n);
+-  };
+   // The middle is the one scroll view; what is named inside is in it, the row at the top (the pill and やめる) is in
+   // the same column before it, and what is named at the bottom is after it, so neither can be pushed off the screen.
+   const expectFrame = (pill: string, inside: string[], bottom: unknown[]) => {
+     const middle = screen.getByTestId('practice-middle');
+     expect(middle.type).toBe('RCTScrollView');
+     for (const id of inside) expect([id, within(middle).queryAllByTestId(id).length]).toEqual([id, 1]);
+-    const column = middle.parent as unknown as Node;
++    const column = middle.parent as unknown as TreeNode;
+     const at = placeIn(column, middle);
+     expect(within(middle).queryByText('やめる')).toBeNull();
+     expect(within(middle).queryByTestId(pill)).toBeNull();
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index 55cfba9..8151b1a 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -1,6 +1,6 @@
+ import { useState } from 'react';
+ import { fireEvent, render, screen, within } from '@testing-library/react-native';
+-import { expectButton, expectEveryTextThemed, expectOneFlatLook, styleOf } from './lookHelpers.testutil';
++import { type TreeNode, expectButton, expectEveryTextThemed, expectOneFlatLook, placeIn, styleOf } from './lookHelpers.testutil';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import type { SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+@@ -270,14 +270,6 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+ // ---- Spec 140: the middle scrolls at large text sizes, so やめる stays on the screen (#576) ----
+ 
+ test('the card and the examples scroll; 残り and やめる stay above them and the marks below; the end has no scroll (spec 140)', async () => {
+-  type Node = { parent: Node | null; children: unknown[] };
+-  // The place, in the column of the screen, of the child that holds a node.
+-  const placeIn = (column: Node, node: unknown) => {
+-    let n = node as Node;
+-    while (n.parent && n.parent !== column) n = n.parent;
+-    expect(n.parent).toBe(column);
+-    return column.children.indexOf(n);
+-  };
+   await render(<SceneSay items={items(1)} onClose={jest.fn()} />);
+   for (const shown of [false, true]) {
+     if (shown) await fireEvent.press(screen.getByText('例を見る'));
+@@ -288,7 +280,7 @@ test('the card and the examples scroll; 残り and やめる stay above them and
+     expect(within(middle).getByTestId('say-card')).toBeTruthy();
+     expect(within(middle).queryAllByTestId('say-examples')).toHaveLength(shown ? 1 : 0);
+     if (!shown) expect(within(middle).getByText('例を見る')).toBeTruthy();
+-    const column = middle.parent as unknown as Node;
++    const column = middle.parent as unknown as TreeNode;
+     const at = placeIn(column, middle);
+     expect(within(middle).queryByText('やめる')).toBeNull();
+     expect(placeIn(column, screen.getByTestId('remaining-pill'))).toBeLessThan(at);
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index fd61f29..132d2a8 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -156,3 +156,14 @@ export function rootBackground() {
+   const root = [screen.toJSON()].flat()[0] as Json;
+   return styleOf(root).backgroundColor;
+ }
++
++// A node of the tree as `screen` gives it: what placeIn reads.
++export type TreeNode = { parent: TreeNode | null; children: unknown[] };
++
++// The place, in the column of the screen, of the child that holds a node.
++export function placeIn(column: TreeNode, node: unknown): number {
++  let n = node as TreeNode;
++  while (n.parent && n.parent !== column) n = n.parent;
++  expect(n.parent).toBe(column);
++  return column.children.indexOf(n);
++}
