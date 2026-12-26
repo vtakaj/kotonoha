@@ -1,4 +1,0 @@
-npx jest src/App.test.tsx -t "もう少し練習する climbs the next pattern"
-Tests:       288 skipped, 1 passed, 289 total
-npx jest src/Practice.test.tsx -t "onMore: the end screen"
-Tests:       139 skipped, 1 passed, 140 total

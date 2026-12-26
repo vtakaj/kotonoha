@@ -1,9 +1,0 @@
-
-> kotonoha@0.0.0 licenses
-> node scripts/licenses.mjs
-
-src/licenses.json: 467 packages, 186 texts, 57 without a license file
-exit: 0
---- git status --porcelain src/licenses.json (after commit a527993):
---- end of status
-packages 467, texts 186

@@ -1,2 +1,0 @@
-npm audit --omit=dev --json: plist = null
-npm audit  --json: plist = null

@@ -1,5 +1,0 @@
-96:        versionName "0.9.0"
-108:            if (findProperty('kotonohaUploadStoreFile')) {
-111:                        throw new GradleException("${name} is not set, but kotonohaUploadStoreFile is. Set all four kotonohaUpload* properties.")
-114:                storeFile file(findProperty('kotonohaUploadStoreFile'))
-128:            signingConfig findProperty('kotonohaUploadStoreFile') ? signingConfigs.release : signingConfigs.debug

@@ -1,1 +1,0 @@
-Tests:       296 skipped, 6 passed, 302 total

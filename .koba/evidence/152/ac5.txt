@@ -1,2 +1,0 @@
-Tests:       892 skipped, 1 passed, 893 total
-exit 0

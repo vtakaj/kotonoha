@@ -1,4 +1,0 @@
-FAIL src/App.test.tsx
-  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
-    Unable to find an element with role: button, name: 1問 練習する
-Tests:       1 failed, 278 skipped, 279 total

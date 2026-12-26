@@ -1,8 +1,0 @@
-(node:75466) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-
-Test Suites: 48 skipped, 2 passed, 2 of 50 total
-Tests:       845 skipped, 7 passed, 852 total
-Snapshots:   0 total
-Time:        7.254 s
-Ran all test suites with tests matching "spec 143".
