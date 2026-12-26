@@ -10458,9 +10458,10 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
       seen.push(`hintSeen.${t.name}=1`);
       await settleStart();
       expect(await rowsOf(db)).toEqual(expect.arrayContaining([...seen, 'onboarding=1']));
-      // Every other line closes with 閉じる; the screen stays.
+      // 閉じる is a button by its role and name inside the line (spec 155). Every other line closes with it; the screen stays.
+      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '閉じる' });
       if (i % 2 === 0) {
-        await fireEvent.press(screen.getByTestId('tile-hint-close'));
+        await fireEvent.press(closeButton);
         expect(screen.queryByTestId('tile-hint')).toBeNull();
         if (t.screen) expect(screen.getByTestId(t.screen)).toBeTruthy();
       }
