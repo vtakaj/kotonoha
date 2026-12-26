@@ -99,8 +99,12 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     // A key named color, quoted or not, with any spaces or line breaks around the colon; backgroundColor and the like do not
     // count, as the key must start there (spec 154).
     const textGold = /(?<![\w$])['"]?color['"]?\s*:\s*palette\.gold\b/gi;
-    expect(['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'].every((s) => s.match(textGold)?.length === 1)).toBe(true);
-    expect(['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'].some((s) => s.match(textGold))).toBe(false);
+    // Each sample beside its count, so a failure names the sample that broke (spec 155).
+    const count = (s: string) => s.match(textGold)?.length ?? 0;
+    const hits = ['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'];
+    expect(hits.map((s) => [s, count(s)])).toEqual(hits.map((s) => [s, 1]));
+    const misses = ['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'];
+    expect(misses.map((s) => [s, count(s)])).toEqual(misses.map((s) => [s, 0]));
     const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(textGold) ?? []).map(() => f));
     expect(uses).toEqual([]);
     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);

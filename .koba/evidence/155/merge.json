@@ -1,0 +1,19 @@
+{
+  "spec": "155",
+  "branch": "koba/155-follow-ups-153-154",
+  "at": "2026-12-26T15:05:49.138Z",
+  "koba": {
+    "version": "0.18.0",
+    "rev": "v0.11.0-19-gb14cf64"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

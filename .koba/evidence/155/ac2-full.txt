@@ -166,11 +166,11 @@ ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
-(node:92843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:9656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 Test Suites: 3 passed, 3 total
-Tests:       505 skipped, 7 passed, 512 total
+Tests:       356 skipped, 4 passed, 360 total
 Snapshots:   0 total
-Time:        4.628 s
-Ran all test suites matching src/App.test.tsx|src/theme.test.ts|src/Practice.test.tsx with tests matching "shows 7 bars between its title|今週○日 sits beside the title|今週○日 stops at MAX_FONT_SCALE|練習する is the deep green with a white label|the gold is never a colour of text|ends with one success tap|a milestone makes the end bigger".
+Time:        2.901 s, estimated 5 s
+Ran all test suites matching src/Hint.test.tsx|src/App.test.tsx|src/theme.test.ts with tests matching "閉じる is a pill on the card|the flat lines have no border|the first tap on each tile opens its screen|the gold is never a colour of text".
