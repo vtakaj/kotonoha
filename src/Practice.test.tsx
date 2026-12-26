@@ -2957,6 +2957,22 @@ describe('haptics and the end of a milestone (spec 149)', () => {
       expect(done).not.toHaveBeenCalled();
       await screen.unmount();
     }
+    // b is in the practice and in today's amount, but its save fails and 次へ leaves it unmarked: some is left (spec 154).
+    done.mockClear();
+    {
+      const { onMark, saves } = controlledSaves();
+      await render(<Practice phrases={phrases} todayLeft={['a', 'b']} attempts={longAgo} onMark={onMark} onClose={jest.fn()} />);
+      await markAndSave(saves, '言えた');
+      await reveal();
+      await fireEvent.press(screen.getByText('言えた'));
+      await settle(() => saves[1].reject(new Error('disk full')));
+      await fireEvent.press(screen.getByText('次へ'));
+      await screen.findByText('ホームに戻る');
+      expect(onMark.mock.calls.map((c) => c[0])).toEqual(['a', 'b']);
+      expect(screen.queryByTestId('end-today')).toBeNull();
+      expect(done).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
     // The last save pending, then done.
     done.mockClear();
     tap.mockClear();
@@ -2981,7 +2997,8 @@ describe('haptics and the end of a milestone (spec 149)', () => {
     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
     expect(styleOf(screen.getByTestId('end-milestone-line'))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
     const mark = screen.getByTestId('end-milestone-mark');
-    expect(styleOf(mark)).toMatchObject({ width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 });
+    // The restrained gold of spec 148, as under 「できた！」 on home (spec 154).
+    expect(styleOf(mark)).toMatchObject({ width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.gold });
     expect(mark.props.accessible).toBe(false);
     expect(mark.props.importantForAccessibility).toBe('no');
     expect(textsIn(block as unknown as { children: unknown[] })).toEqual(['はじめて、今日の分が終わった']);

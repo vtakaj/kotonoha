@@ -96,7 +96,12 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     const dir = __dirname;
     // Every source file under src, subfolders included.
     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
-    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(/color: palette\.gold\b/g) ?? []).map(() => f));
+    // A key named color, quoted or not, with any spaces or line breaks around the colon; backgroundColor and the like do not
+    // count, as the key must start there (spec 154).
+    const textGold = /(?<![\w$])['"]?color['"]?\s*:\s*palette\.gold\b/gi;
+    expect(['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'].every((s) => s.match(textGold)?.length === 1)).toBe(true);
+    expect(['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'].some((s) => s.match(textGold))).toBe(false);
+    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(textGold) ?? []).map(() => f));
     expect(uses).toEqual([]);
     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
   });

@@ -611,8 +611,8 @@ const styles = StyleSheet.create({
   endCounts: { ...type.soft, fontSize: 16 },
   endToday: { ...type.heavy, fontSize: 18 },
   milestone: { gap: 8, alignItems: 'flex-start' },
-  // Spec 149: spec 148 (not merged when this was written) adds palette.gold for such a mark; until then, the yellow.
-  milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 },
+  // Spec 149, gold since spec 154: the restrained gold of spec 148, as the mark under 「できた！」 on home.
+  milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.gold },
   milestoneLine: { ...type.heavy, fontSize: 18 },
   section: { gap: 16 },
   endHeading: { ...type.heavy, fontSize: 20 },
