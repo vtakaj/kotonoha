@@ -1,0 +1,1812 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index cce6aed..69e331f 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -2695,7 +2695,7 @@ describe('the phrase sets screen', () => {
+ 
+   const SETS = [
+     ['default', '会議のひとこと', '30フレーズ', palette.sticker4],
+-    ['chunks-1', '型で言う', '32の型・64フレーズ', palette.sticker5],
++    ['chunks-1', '型で言う', '37の型・74フレーズ', palette.sticker5],
+   ] as const;
+   const isChecked = (id: string) => screen.getByTestId(`set-switch-${id}`).props.accessibilityState?.checked;
+   const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+@@ -2806,7 +2806,7 @@ describe('the phrase sets screen', () => {
+           expect(c.textStyle).toMatchObject({ fontSize: 12, color: palette.textSoft });
+         }
+         const order = treeOrder();
+-        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '32の型・64フレーズ'));
++        expect(order.indexOf(`#set-tags-${id}`)).toBeGreaterThan(order.indexOf(id === 'default' ? '30フレーズ' : '37の型・74フレーズ'));
+       }
+     };
+     check();
+@@ -2909,7 +2909,7 @@ describe('the phrase sets screen', () => {
+     const card = screen.getByTestId('set-chunks-1');
+     expect(styleOf(card)).toMatchObject({ backgroundColor: palette.card, borderStyle: 'dashed', borderWidth: 2, borderColor: palette.textSoft, borderRadius: RADIUS });
+     expect(styleOf(within(card).getByText('型で言う')).color).toBe(palette.textSoft);
+-    expect(styleOf(within(card).getByText('32の型・64フレーズ')).color).toBe(palette.textSoft);
++    expect(styleOf(within(card).getByText('37の型・74フレーズ')).color).toBe(palette.textSoft);
+     expect(hasMask(card)).toBe(true);
+     expect(hasMask(screen.getByTestId('set-default'))).toBe(false);
+     // The other set is as it was.
+@@ -2923,7 +2923,7 @@ describe('the phrase sets screen', () => {
+     const cards = () => screen.getAllByTestId('phrase-card');
+     const chunkCard = () => cards().find((c) => within(c).queryByText(chunk.target) !== null)!;
+     expect(within(chunkCard()).getByTestId('said-count').props.children).toBe('1回');
+-    expect(cards()).toHaveLength(64);
++    expect(cards()).toHaveLength(74);
+     expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+     await goHome();
+     await openSet('default');
+@@ -2946,9 +2946,9 @@ describe('the phrase sets screen', () => {
+     expect(hasMask(screen.getByTestId('set-chunks-1'))).toBe(false);
+     await fireEvent.press(screen.getByTestId('tab-home'));
+     await openSet('chunks-1');
+-    expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
++    expect(screen.getAllByTestId('phrase-card')).toHaveLength(74);
+     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([]);
+-    expect(await setCount(db, 'chunks-1')).toBe(64);
++    expect(await setCount(db, 'chunks-1')).toBe(74);
+     spy.mockRestore();
+   });
+ 
+@@ -3043,7 +3043,7 @@ describe('the phrase sets screen', () => {
+       expect(screen.getAllByTestId('phrase-card')).toHaveLength(30);
+       await goHome();
+       await openSet('chunks-1');
+-      expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
++      expect(screen.getAllByTestId('phrase-card')).toHaveLength(74);
+       await goHome();
+ 
+       // Turning one on brings the buttons back, with no restart.
+@@ -3262,7 +3262,7 @@ describe('the phrase sets screen', () => {
+     await screen.findByTestId('dashboard');
+     await openSets();
+     await fireEvent.press(screen.getByTestId('set-open-chunks-1'));
+-    expect(screen.getAllByTestId('phrase-card')).toHaveLength(64);
++    expect(screen.getAllByTestId('phrase-card')).toHaveLength(74);
+     expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+     await fireEvent.press(screen.getByTestId('back-button'));
+     await fireEvent.press(screen.getByTestId('set-switch-mine'));
+@@ -4463,7 +4463,8 @@ test('the midnight timer and the AppState listener are removed on unmount', asyn
+ 
+ // ---- Spec 059: home opens with today's first words ----
+ 
+-// The chunk of WEDNESDAY (2026-07-01) with all 32 chunks on, and nothing said.
++// The chunk of WEDNESDAY (2026-07-01) with all 37 chunks on, and nothing said (spec 157; with the 32 chunks before it, it was 「I feel like ~」).
++const lookingForward = () => CHUNK_SET.chunks.find((c) => c.id === 'looking-forward-to')!;
+ const feelLike = () => CHUNK_SET.chunks.find((c) => c.id === 'feel-like')!;
+ const monthDay = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
+ // The AppState listener the tests of spec 057 caught is not given back by their restore, so these tests bring their own.
+@@ -4485,12 +4486,12 @@ test("home opens with today's first words", async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('today-card');
+-  const chunk = feelLike();
++  const chunk = lookingForward();
+   const card = within(todayCard());
+   expect(card.getByText('今日のひとこと目')).toBeTruthy();
+   expect(card.getByTestId('today-date').props.children).toBe('7月1日');
+-  expect(chunk.pattern).toBe('I feel like ~');
+-  expect(todayFirst()).toBe('I feel like...');
++  expect(chunk.pattern).toBe("I'm looking forward to ~");
++  expect(todayFirst()).toBe("I'm looking forward to...");
+   expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
+   // #462: no Japanese of an example and no cheer on the card.
+   expect(card.queryByText(chunk.phrases[0].native)).toBeNull();
+@@ -4513,9 +4514,9 @@ test("the card practises today's pattern", async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('today-card');
+-  const chunk = feelLike();
+-  expect(todayFirst()).toBe('I feel like...');
+-  const first = 'I feel like...';
++  const chunk = lookingForward();
++  expect(todayFirst()).toBe("I'm looking forward to...");
++  const first = "I'm looking forward to...";
+   // Spec 130: the card is not a button; its buttons are 練習する (decision 011, items 1 and 7) and 聞く of the example.
+   expect(todayCard().props.accessibilityRole).toBeUndefined();
+   const button = within(todayCard()).getByRole('button', { name: '練習する' });
+@@ -4619,7 +4620,7 @@ test("the look of today's card", async () => {
+   walk(screen.toJSON() as unknown as Json, false);
+   // The title, the date, the first words and the meaning first (#462: no cheer); spec 130 adds the example and 練習する after them.
+   const words = (t: Json) => (t.children ?? []).map((c) => (typeof c === 'string' ? c : '')).join('');
+-  expect(texts.slice(0, 4).map(words)).toEqual(['今日のひとこと目', '7月1日', 'I feel like...', feelLike().gloss]);
++  expect(texts.slice(0, 4).map(words)).toEqual(['今日のひとこと目', '7月1日', "I'm looking forward to...", lookingForward().gloss]);
+   expect(texts.length).toBeGreaterThan(4);
+   for (const t of texts) {
+     expect(Object.values(palette)).toContain(styleOf(t).color);
+@@ -4962,7 +4963,7 @@ test('型をえらぶ has the scenes', async () => {
+   expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
+   const chips = ['meeting', 'progress', 'thoughts', 'chat', 'travel'].map(sceneChip);
+   expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える', '雑談で', '旅行で']);
+-  expect(chips.map((c) => c.count)).toEqual(['7', '11', '6', '4', '4']);
++  expect(chips.map((c) => c.count)).toEqual(['10', '11', '6', '5', '5']);
+   spy.mockRestore();
+ });
+ 
+@@ -4975,7 +4976,7 @@ test('a scene practises its patterns', async () => {
+   await render(<App />);
+   await startPatternPractice('chat');
+   const seen: string[] = [];
+-  for (let i = 0; i < 4; i++) {
++  for (let i = 0; i < 5; i++) {
+     await screen.findByText(PATTERN_CARD_TEXT);
+     seen.push(...textsIn('pattern-card').filter((t) => t.includes('~')));
+     await passCard();
+@@ -4984,7 +4985,7 @@ test('a scene practises its patterns', async () => {
+       await fireEvent.press(screen.getByText('言えた'));
+     }
+   }
+-  const chat = ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'].map((id) => CHUNK_SET.chunks.find((c) => c.id === id)!.pattern);
++  const chat = ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was'].map((id) => CHUNK_SET.chunks.find((c) => c.id === id)!.pattern);
+   expect(seen).toEqual(chat);
+   expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
+   await fireEvent.press(screen.getByText('ホームに戻る'));
+@@ -5010,14 +5011,14 @@ test('only scenes with phrases on', async () => {
+   await screen.unmount();
+   first.spy.mockRestore();
+ 
+-  // 28 chunks: no travel.
++  // 32 chunks: no travel.
+   const second = await bothSetsDatabase();
+-  const travel = ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'];
++  const travel = ['takes-about', 'first-time', 'recommendation-for', 'more-slowly', 'where-is'];
+   await second.db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${travel.map(() => '?').join(',')})`, travel);
+   await render(<App />);
+   await openPatterns();
+   expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat']);
+-  expect(['meeting', 'progress', 'thoughts', 'chat'].map((id) => sceneChip(id).count)).toEqual(['7', '11', '6', '4']);
++  expect(['meeting', 'progress', 'thoughts', 'chat'].map((id) => sceneChip(id).count)).toEqual(['10', '11', '6', '5']);
+   expect(screen.queryByTestId('scene-travel')).toBeNull();
+   await screen.unmount();
+   second.spy.mockRestore();
+@@ -7707,7 +7708,7 @@ describe('the daily notification (R-35, #294)', () => {
+     setNow(EARLY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    expect(todayFirst()).toBe('I feel like...');
++    expect(todayFirst()).toBe("I'm looking forward to...");
+     await openSettings();
+     await fireEvent.press(noticeSwitch());
+     await settle();
+@@ -7717,8 +7718,8 @@ describe('the daily notification (R-35, #294)', () => {
+     expect(await storedSettings(db)).toMatchObject({ dailyNotice: '1' });
+     expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+     const first = mockNotices.scheduled[0];
+-    expect(first.content).toEqual({ title: '今日のひとこと目', body: 'I feel like ~', data: { chunkId: 'feel-like' } });
+-    expect(first.content.body).toBe(feelLike().pattern);
++    expect(first.content).toEqual({ title: '今日のひとこと目', body: "I'm looking forward to ~", data: { chunkId: 'looking-forward-to' } });
++    expect(first.content.body).toBe(lookingForward().pattern);
+     for (const n of mockNotices.scheduled) {
+       expect(CHUNK_SET.chunks.find((c) => c.id === n.content.data.chunkId)?.pattern).toBe(n.content.body);
+     }
+@@ -8109,11 +8110,11 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+ 
+ // ---- Spec 125: 今日 N / M in practice, and もう少し練習する ----
+ 
+-// Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside feel-like, today's pattern on
++// Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside looking-forward-to, today's pattern on
+ // that day; returns their Japanese.
+ async function missedYesterday(db: TestDb, count: number): Promise<string[]> {
+   const { chunkPhrases } = require('./storage/chunkSets') as typeof import('./storage/chunkSets');
+-  const entries = (await chunkPhrases(db as never)).filter((e) => e.chunkId !== 'feel-like').slice(0, count);
++  const entries = (await chunkPhrases(db as never)).filter((e) => e.chunkId !== 'looking-forward-to').slice(0, count);
+   expect(entries).toHaveLength(count);
+   for (const e of entries) await addAttemptRow(db, e.phrase.id, 'ng', new Date(2026, 5, 30, 9).toISOString());
+   return entries.map((e) => e.phrase.native);
+@@ -8344,16 +8345,16 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     // The pattern of WEDNESDAY.
+-    expect(patternOnCard().id).toBe('feel-like');
++    expect(patternOnCard().id).toBe('looking-forward-to');
+     await passCard();
+     for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
+     expect(await attemptCount(db)).toBe(2);
+     const n = todayN();
+-    expect(talkNow()).toEqual(['続きを言う', 'I feel like...']);
++    expect(talkNow()).toEqual(['続きを言う', "I'm looking forward to..."]);
+     expect(screen.queryByText('答えを見る')).toBeNull();
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+-    expect(talkNow()).toEqual(['質問に答える', 'What do you want to do tonight?']);
++    expect(talkNow()).toEqual(['質問に答える', 'Any plans for the weekend?']);
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+     expect(await attemptCount(db)).toBe(2);
+@@ -8367,7 +8368,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     for (let i = 0; i < PRACTICE_SIZE - 3; i++) await markOk();
+     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+     expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
+-    expect(screen.queryByText('What do you want to do tonight?')).toBeNull();
++    expect(screen.queryByText('Any plans for the weekend?')).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -8540,7 +8541,7 @@ describe('after a practice ends by itself (spec 132)', () => {
+     await fireEvent.press(screen.getByText('もう少し練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+-    expect(chunk.id).not.toBe('feel-like');
++    expect(chunk.id).not.toBe('looking-forward-to');
+     await passCard();
+     await markOk();
+     await markOk();
+@@ -9236,18 +9237,18 @@ describe('the shape of home (spec 130)', () => {
+ 
+   test('the card of 今日のひとこと目 shows the first words, the meaning, an example with the pattern words in the colour of the pattern, and 練習する with no count (spec 130)', async () => {
+     const { spy } = await openHome();
+-    const chunk = feelLike();
++    const chunk = lookingForward();
+     const example = CHUNK_EXAMPLES[chunk.id];
+     const card = within(todayCard());
+-    expect(card.getByTestId('today-first').props.children).toBe('I feel like...');
++    expect(card.getByTestId('today-first').props.children).toBe("I'm looking forward to...");
+     expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
+     expect(card.getByText('たとえば')).toBeTruthy();
+     const words = card.getByTestId('today-example-target').props.children as { props: { children: string } }[];
+     expect(words.map((w) => w.props.children).join('')).toBe(example.target);
+     expect(card.getByTestId('today-example-native').props.children).toBe(example.native);
+-    // The pattern words (I feel like) are heavy and purple; the rest is plain.
++    // The pattern words (I'm looking forward to) are heavy and purple; the rest is plain.
+     const coloured = card.getAllByTestId('today-example-pattern');
+-    expect(coloured.map((t) => String(t.props.children).trim())).toEqual(['I', 'feel', 'like']);
++    expect(coloured.map((t) => String(t.props.children).trim())).toEqual(["I'm", 'looking', 'forward', 'to']);
+     for (const t of coloured) expect(styleOf(t)).toMatchObject({ ...fonts.heavy, color: palette.pattern });
+     // The example is not one of the sentences that practice asks (no answer shown before it is said).
+     for (const p of chunk.phrases) {
+@@ -9272,7 +9273,7 @@ describe('the shape of home (spec 130)', () => {
+     expect(said).not.toHaveBeenCalled();
+     await fireEvent.press(listen);
+     expect(said).toHaveBeenCalledTimes(1);
+-    expect(said).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['feel-like'].target, 'en');
++    expect(said).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['looking-forward-to'].target, 'en');
+     expect(screen.getByTestId('today-card')).toBeTruthy();
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     said.mockRestore();
+@@ -9975,12 +9976,12 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
+     expect(styleOf(screen.getByTestId('scene-chat')).backgroundColor).toBe(palette.sticker1);
+     expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.card);
+     const chat = patternsOf('chat');
+-    expect(chat.map((c) => c.id)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
++    expect(chat.map((c) => c.id)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was']);
+     expect(shownPatterns()).toEqual(chat.map((c) => c.id));
+-    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の4つの型を練習します');
+-    // Another scene (seven patterns, practice takes five), then すべて again.
++    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型を練習します');
++    // Another scene (ten patterns, practice takes five), then すべて again.
+     await fireEvent.press(screen.getByTestId('scene-meeting'));
+-    expect(patternsIn('meeting')).toHaveLength(7);
++    expect(patternsIn('meeting')).toHaveLength(10);
+     expect(shownPatterns()).toEqual(patternsOf('meeting').map((c) => c.id));
+     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型を練習します');
+     await fireEvent.press(screen.getByTestId('scene-all'));
+@@ -10096,9 +10097,9 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at
+     const { spy } = await openHomeFull();
+     await openPick();
+     expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe(`すべて、${CHUNK_SET.chunks.length}個の型`);
+-    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe('すべて、32個の型');
++    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe('すべて、37個の型');
+     expect(screen.getByTestId('scene-progress').props.accessibilityLabel).toBe('進み具合を伝える、11個の型');
+-    expect(screen.getByTestId('scene-meeting').props.accessibilityLabel).toBe('会議で、7個の型');
++    expect(screen.getByTestId('scene-meeting').props.accessibilityLabel).toBe('会議で、10個の型');
+     for (const chip of screen.getAllByTestId(CHIP_IDS)) {
+       const [name, count] = within(chip).getAllByText(/./).map((t) => String(t.props.children));
+       expect(chip.props.accessibilityLabel).toBe(`${name}、${count}個の型`);
+@@ -10118,7 +10119,7 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at
+     expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
+     expect(screen.getByRole('header', { name: '型をえらぶ' }).props.maxFontSizeMultiplier).toBe(CAP);
+     await fireEvent.press(screen.getByTestId('scene-chat'));
+-    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の4つの型を練習します');
++    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型を練習します');
+     expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
+     spy.mockRestore();
+   });
+@@ -10221,12 +10222,12 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-date'));
+     expect(textsIn('today-card').slice(0, 3)).toEqual(['できた！', '今日のひとこと目', '7月1日']);
+     // Today's pattern stays, and its example is heard again with 聞く.
+-    expect(todayFirst()).toBe('I feel like...');
+-    expect(card.getByTestId('today-gloss').props.children).toBe(feelLike().gloss);
++    expect(todayFirst()).toBe("I'm looking forward to...");
++    expect(card.getByTestId('today-gloss').props.children).toBe(lookingForward().gloss);
+     const speak = jest.spyOn(speech, 'speak').mockImplementation(() => {});
+     await fireEvent.press(card.getByRole('button', { name: '例文を聞く' }));
+     expect(speak).toHaveBeenCalledTimes(1);
+-    expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['feel-like'].target, 'en');
++    expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['looking-forward-to'].target, 'en');
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     speak.mockRestore();
+     expect(card.queryByTestId('today-plan')).toBeNull();
+@@ -10246,7 +10247,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     expect(screen.queryAllByRole('button').filter((b) => styleOf(b).backgroundColor === palette.accent)).toHaveLength(0);
+     await fireEvent.press(button);
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+-    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
++    expect(within(screen.getByTestId('pattern-card')).getByText(lookingForward().pattern)).toBeTruthy();
+     spy.mockRestore();
+   });
+ 
+@@ -10501,3 +10502,64 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 157: 疑問形 in 替えて言う, and the question patterns ----
++
++describe('疑問形 and the question patterns (spec 157)', () => {
++  const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
++  const labelNow = () => String(within(screen.getByTestId('swap-label')).getByText(/替えて言う/).props.children);
++  const markOk = async () => {
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++
++  test('練習する shows the 疑問形 card of today\'s pattern second among its swaps, labelled 替えて言う・疑問形 with the 型 chip, and saves nothing (spec 157)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const chunk = lookingForward();
++    expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
++    await passCard();
++    await markOk();
++    await markOk();
++    expect(await attemptCount(db)).toBe(2);
++    await reveal();
++    expect(labelNow()).toBe('替えて言う・時');
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    await reveal();
++    expect(labelNow()).toBe('替えて言う・疑問形');
++    expect(nativeNow()).toBe('週末を楽しみにしていますか');
++    expect(within(screen.getByTestId('pattern-chip')).getByText(chunk.pattern)).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++    await reveal();
++    expect(labelNow()).toBe('替えて言う・〜の部分');
++    expect(await attemptCount(db)).toBe(2);
++    spy.mockRestore();
++  });
++
++  test('型をえらぶ with 旅行で practises Where is ~ after the four patterns of the scene (spec 157)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await startPatternPractice('travel');
++    const seen: string[] = [];
++    for (let i = 0; i < 5; i++) {
++      await screen.findByText(PATTERN_CARD_TEXT);
++      seen.push(...textsIn('pattern-card').filter((t) => t.includes('~')));
++      await passCard();
++      for (let phrase = 0; phrase < 2; phrase++) await markOk();
++    }
++    expect(seen).toEqual(['It takes about ~', 'This is our first time ~', 'Do you have a recommendation for ~', 'Please ~ more slowly', 'Where is ~']);
++    expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
++    expect(screen.getByText('Where is the ticket office?')).toBeTruthy();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/noticePlan.test.ts b/src/noticePlan.test.ts
+index c9d3585..4d9e041 100644
+--- a/src/noticePlan.test.ts
++++ b/src/noticePlan.test.ts
+@@ -30,7 +30,7 @@ test('a week of notices at the chosen time, each the English chunk of 今日の
+     const today = todayPattern({ entries, attempts: [], now: n.at })!;
+     expect(n).toEqual({ at: n.at, chunkId: today.chunkId, body: today.pattern });
+   }
+-  expect(notices[0].body).toBe('I feel like ~');
++  expect(notices[0].body).toBe("I'm looking forward to ~");
+   // The days differ: the chunk moves day by day as on the card.
+   expect(new Set(notices.map((n) => n.chunkId)).size).toBe(7);
+ });
+diff --git a/src/phraseSets/chunkExamples.ts b/src/phraseSets/chunkExamples.ts
+index e9b0f40..7514bcf 100644
+--- a/src/phraseSets/chunkExamples.ts
++++ b/src/phraseSets/chunkExamples.ts
+@@ -36,4 +36,9 @@ export const CHUNK_EXAMPLES: Record<string, ChunkExample> = {
+   'first-time': { native: '日本は初めてです', target: 'This is our first time in Japan.' },
+   'recommendation-for': { native: '夕食のおすすめはありますか', target: 'Do you have a recommendation for dinner?' },
+   'more-slowly': { native: 'もっとゆっくり歩いてください', target: 'Please walk more slowly.' },
++  'what-do-you-think-about': { native: 'その考えをどう思いますか', target: 'What do you think about the idea?' },
++  'why-dont-we': { native: '一緒にやってみませんか', target: "Why don't we try it together?" },
++  'when-can-you': { native: 'いつ来られますか', target: 'When can you come?' },
++  'where-is': { native: '出口はどこですか', target: 'Where is the exit?' },
++  'how-was': { native: '会議はどうでしたか', target: 'How was the meeting?' },
+ };
+diff --git a/src/phraseSets/chunkSet.test.ts b/src/phraseSets/chunkSet.test.ts
+index 00b4334..3088cc5 100644
+--- a/src/phraseSets/chunkSet.test.ts
++++ b/src/phraseSets/chunkSet.test.ts
+@@ -38,6 +38,11 @@ const EXPECTED: Row[] = [
+   ['first-time', 'This is our first time ~', '〜は初めてです', [['スキーは初めてです', 'This is our first time skiing.'], ['ここに来るのは初めてです', 'This is our first time here.']]],
+   ['recommendation-for', 'Do you have a recommendation for ~', '〜のおすすめはありますか', [['ランチのおすすめはありますか', 'Do you have a recommendation for lunch?'], ['スキースクールのおすすめはありますか', 'Do you have a recommendation for a ski school?']]],
+   ['more-slowly', 'Please ~ more slowly', 'ゆっくり〜してください', [['もっとゆっくり話してください', 'Please speak more slowly.'], ['もっとゆっくり言ってください', 'Please say it more slowly.']]],
++  ['what-do-you-think-about', 'What do you think about ~', '〜をどう思いますか', [['新しい案をどう思いますか', 'What do you think about the new plan?'], ['このデザインをどう思いますか', 'What do you think about this design?']]],
++  ['why-dont-we', "Why don't we ~", '〜しませんか', [['少し休憩しませんか', "Why don't we take a short break?"], ['来週また話しませんか', "Why don't we talk again next week?"]]],
++  ['when-can-you', 'When can you ~', 'いつ〜できますか', [['いつ資料を送ってもらえますか', 'When can you send me the slides?'], ['いつ見てもらえますか', 'When can you take a look?']]],
++  ['where-is', 'Where is ~', '〜はどこですか', [['チケット売り場はどこですか', 'Where is the ticket office?'], ['一番近いトイレはどこですか', 'Where is the nearest restroom?']]],
++  ['how-was', 'How was ~', '〜はどうでしたか', [['休暇はどうでしたか', 'How was your vacation?'], ['出張はどうでしたか', 'How was your business trip?']]],
+ ];
+ 
+ const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
+@@ -50,7 +55,7 @@ const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
+ const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
+ 
+ describe('chunk set', () => {
+-  it('the chunk set is the 32 patterns of specs 034 and 045', () => {
++  it('the chunk set is the 37 patterns of specs 034, 045 and 157', () => {
+     expect(CHUNK_SET.id).toBe('chunks-1');
+     expect(CHUNK_SET.chunks).toEqual(literal);
+     for (const c of CHUNK_SET.chunks) {
+@@ -100,3 +105,17 @@ describe('chunk set', () => {
+     }
+   });
+ });
++
++describe('the question patterns of spec 157', () => {
++  it('the five patterns of spec 157 ask with What, Why, When, Where and How, and come after the 32 (spec 157)', () => {
++    const asked = CHUNK_SET.chunks.slice(32);
++    expect(asked.map((c) => c.pattern)).toEqual(['What do you think about ~', "Why don't we ~", 'When can you ~', 'Where is ~', 'How was ~']);
++    for (const c of asked) {
++      expect(c.pattern.endsWith('~')).toBe(true);
++      for (const p of c.phrases) {
++        expect([c.id, p.target.endsWith('?'), p.native.endsWith('か')]).toEqual([c.id, true, true]);
++        expect(p.target.startsWith(c.pattern.slice(0, -2))).toBe(true);
++      }
++    }
++  });
++});
+diff --git a/src/phraseSets/chunkSet.ts b/src/phraseSets/chunkSet.ts
+index a68f91f..50c03a3 100644
+--- a/src/phraseSets/chunkSet.ts
++++ b/src/phraseSets/chunkSet.ts
+@@ -297,5 +297,50 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+         { native: 'もっとゆっくり言ってください', target: 'Please say it more slowly.' },
+       ],
+     },
++    {
++      id: 'what-do-you-think-about',
++      pattern: 'What do you think about ~',
++      gloss: '〜をどう思いますか',
++      phrases: [
++        { native: '新しい案をどう思いますか', target: 'What do you think about the new plan?' },
++        { native: 'このデザインをどう思いますか', target: 'What do you think about this design?' },
++      ],
++    },
++    {
++      id: 'why-dont-we',
++      pattern: "Why don't we ~",
++      gloss: '〜しませんか',
++      phrases: [
++        { native: '少し休憩しませんか', target: "Why don't we take a short break?" },
++        { native: '来週また話しませんか', target: "Why don't we talk again next week?" },
++      ],
++    },
++    {
++      id: 'when-can-you',
++      pattern: 'When can you ~',
++      gloss: 'いつ〜できますか',
++      phrases: [
++        { native: 'いつ資料を送ってもらえますか', target: 'When can you send me the slides?' },
++        { native: 'いつ見てもらえますか', target: 'When can you take a look?' },
++      ],
++    },
++    {
++      id: 'where-is',
++      pattern: 'Where is ~',
++      gloss: '〜はどこですか',
++      phrases: [
++        { native: 'チケット売り場はどこですか', target: 'Where is the ticket office?' },
++        { native: '一番近いトイレはどこですか', target: 'Where is the nearest restroom?' },
++      ],
++    },
++    {
++      id: 'how-was',
++      pattern: 'How was ~',
++      gloss: '〜はどうでしたか',
++      phrases: [
++        { native: '休暇はどうでしたか', target: 'How was your vacation?' },
++        { native: '出張はどうでしたか', target: 'How was your business trip?' },
++      ],
++    },
+   ],
+ };
+diff --git a/src/phraseSets/chunkSwaps.test.ts b/src/phraseSets/chunkSwaps.test.ts
+index aac8578..132ed43 100644
+--- a/src/phraseSets/chunkSwaps.test.ts
++++ b/src/phraseSets/chunkSwaps.test.ts
+@@ -1,5 +1,6 @@
+ import { chunks } from '../chunks';
+ import { patternWords } from '../patternWords';
++import { CHUNK_EXAMPLES } from './chunkExamples';
+ import { CHUNK_SET } from './chunkSet';
+ import { CHUNK_SWAPS, SWAP_KINDS } from './chunkSwaps';
+ import { SWAP_LABELS } from '../swapCards';
+@@ -31,7 +32,7 @@ describe('swaps of the chunk set (spec 126)', () => {
+       ...chunks.flatMap((c) => c.examples.map((e) => e.target)),
+     ]);
+     const targets = CHUNK_SET.chunks.flatMap((c) => swapsOf(c.id).map((s) => s.target));
+-    expect(targets).toHaveLength(96);
++    expect(targets).toHaveLength(111);
+     expect(targets.filter((t) => examples.has(t))).toEqual([]);
+     expect(new Set(targets).size).toBe(targets.length);
+     const natives = CHUNK_SET.chunks.flatMap((c) => swapsOf(c.id).map((s) => s.native));
+@@ -41,7 +42,7 @@ describe('swaps of the chunk set (spec 126)', () => {
+ 
+ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
+   it('every pattern of the chunk set has three swaps of three different kinds, each kind with a label (spec 137)', () => {
+-    expect(CHUNK_SET.chunks).toHaveLength(32);
++    expect(CHUNK_SET.chunks).toHaveLength(37);
+     expect(Object.keys(CHUNK_SWAPS).sort()).toEqual(CHUNK_SET.chunks.map((c) => c.id).sort());
+     expect(Object.keys(SWAP_LABELS).sort()).toEqual([...SWAP_KINDS].sort());
+     for (const c of CHUNK_SET.chunks) {
+@@ -51,10 +52,10 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
+     }
+   });
+ 
+-  it('every swap follows its pattern, with no exception: the fixed part of the 型 chip stays (spec 137)', () => {
++  it('every swap but a 疑問形 swap follows its pattern: the fixed part of the 型 chip stays (spec 137)', () => {
+     const breaks = CHUNK_SET.chunks.flatMap((c) =>
+       swapsOf(c.id)
+-        .filter((s) => patternWords(c.pattern, s.target) === undefined)
++        .filter((s) => s.kind !== 'question' && patternWords(c.pattern, s.target) === undefined)
+         .map((s) => `${c.id}:${s.kind}`),
+     );
+     expect(breaks).toEqual([]);
+@@ -93,3 +94,69 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
+     }
+   });
+ });
++
++describe('疑問形 and the question patterns (spec 157)', () => {
++  // [chunk id, base, Japanese, English]: the 疑問形 swap of each pattern that has one, in the order of CHUNK_SET.
++  const QUESTIONS: [string, number, string, string][] = [
++    ['still-working-on', 0, 'まだ資料を作っていますか', 'Are you still working on the slides?'],
++    ['planning-to', 1, '金曜は休むつもりですか', 'Are you planning to take Friday off?'],
++    ['depends-on', 1, '天気次第ですか', 'Does it depend on the weather?'],
++    ['couldnt-make-it-to', 0, '昨日の会議に出られましたか', "Did you make it to yesterday's meeting?"],
++    ['walk-you-through', 0, '手順を順に説明してもらえますか', 'Can you walk me through the steps?'],
++    ['still-looking-for', 1, 'まだ会場を探していますか', 'Are you still looking for a venue?'],
++    ['be-out', 0, '金曜日は一日不在ですか', 'Will you be out all day on Friday?'],
++    ['keep-doing', 1, '引き続き様子を見てもらえますか', 'Can you keep an eye on it?'],
++    ['nothing-has-changed-on', 1, '予算の件は何か変わりましたか', 'Has anything changed on the budget?'],
++    ['havent-yet', 0, 'もう返事をしましたか', 'Have you replied yet?'],
++    ['wrap-up-and-move-on', 1, 'デモを終えて、質問に移りましょうか', 'Shall we wrap up the demo and move on to questions?'],
++    ['waiting-for', 1, 'レビューを待っていますか', 'Are you waiting for the review?'],
++    ['let-me-confirm', 1, '日程を確認してもらえますか', 'Can you confirm the schedule?'],
++    ['check-and-get-back', 0, '日程を確認して折り返してもらえますか', 'Can you check the schedule and get back to me?'],
++    ['recently-ive-been', 1, '最近、よく走っていますか', 'Have you been running a lot recently?'],
++    ['looking-forward-to', 1, '週末を楽しみにしていますか', 'Are you looking forward to the weekend?'],
++    ['feel-like', 0, 'ビールが飲みたい気分ですか', 'Do you feel like having a beer?'],
++    ['takes-about', 1, '電車で約20分かかりますか', 'Does it take about 20 minutes by train?'],
++    ['first-time', 1, 'ここに来るのは初めてですか', 'Is this your first time here?'],
++    ['more-slowly', 0, 'もっとゆっくり話してもらえますか', 'Can you speak more slowly?'],
++  ];
++  const ASKED = ['what-do-you-think-about', 'why-dont-we', 'when-can-you', 'where-is', 'how-was'];
++
++  it('the 疑問形 swaps are the 20 of spec 157, each the second swap of its pattern and a question on its base sentence (spec 157)', () => {
++    const found = CHUNK_SET.chunks.flatMap((c) =>
++      swapsOf(c.id)
++        .filter((s) => s.kind === 'question')
++        .map((s) => [c.id, s.base, s.native, s.target]),
++    );
++    expect(found).toEqual(QUESTIONS);
++    for (const [id] of QUESTIONS) {
++      const chunk = CHUNK_SET.chunks.find((c) => c.id === id)!;
++      const swaps = swapsOf(id);
++      expect([id, swaps.map((s) => s.kind).indexOf('question')]).toEqual([id, 1]);
++      const q = swaps[1];
++      expect(q.target.endsWith('?')).toBe(true);
++      expect(chunk.phrases[q.base].target.endsWith('?')).toBe(false);
++      expect(q.native.endsWith('か')).toBe(true);
++    }
++    expect(SWAP_LABELS.question).toBe('疑問形');
++  });
++
++  it('only a 疑問形 swap leaves its pattern; the patterns that already ask and the five of spec 157 have none (spec 157)', () => {
++    for (const c of CHUNK_SET.chunks) {
++      for (const s of swapsOf(c.id)) {
++        expect([c.id, s.kind, patternWords(c.pattern, s.target) === undefined]).toEqual([c.id, s.kind, s.kind === 'question']);
++      }
++    }
++    const withQuestion = CHUNK_SET.chunks.filter((c) => swapsOf(c.id).some((s) => s.kind === 'question')).map((c) => c.id);
++    for (const id of [...ASKED, 'what-do-you-mean-by', 'say-again', 'recommendation-for']) expect(withQuestion).not.toContain(id);
++  });
++
++  it('the five patterns of spec 157 have three swaps of three kinds each, as the others, and an example (spec 157)', () => {
++    expect(CHUNK_SET.chunks.slice(32).map((c) => c.id)).toEqual(ASKED);
++    for (const id of ASKED) {
++      const kinds = swapsOf(id).map((s) => s.kind);
++      expect([id, kinds.length, new Set(kinds).size]).toEqual([id, 3, 3]);
++      expect(CHUNK_EXAMPLES[id]).toBeDefined();
++    }
++    expect(swapsOf('where-is').map((s) => s.target)).toEqual(['Where is the bus stop?', 'Where is the restroom on this floor?', 'Where is Gate 5?']);
++  });
++});
+diff --git a/src/phraseSets/chunkSwaps.ts b/src/phraseSets/chunkSwaps.ts
+index 2afc0d3..75a0772 100644
+--- a/src/phraseSets/chunkSwaps.ts
++++ b/src/phraseSets/chunkSwaps.ts
+@@ -2,13 +2,16 @@
+ // pattern's phrases (`base`, an index into its phrases) said again with one thing changed.
+ // Spec 137 (#557): every swap keeps the fixed part of its pattern (the words of the 型 chip) and changes one thing
+ // inside the 〜 part; `kind` names what it changes (the label of the card, `SWAP_LABELS`). The third swap of each
+-// pattern says the same words as the 〜 part swap of spec 126.
+-export type SwapKind = 'subject' | 'tense' | 'object' | 'verb' | 'time' | 'place' | 'number' | 'person' | 'part';
++// pattern says the same words as the 〜 part swap of spec 126 (in the 32 patterns of specs 034 and 045).
++// Spec 157 (#657): a `question` swap says its sentence as a question (Do you...? / Did you...? / Can you...?), so it
++// changes the fixed part; it is the second swap of a pattern where the question is natural, and the only kind that may
++// leave the pattern.
++export type SwapKind = 'subject' | 'tense' | 'object' | 'verb' | 'time' | 'place' | 'number' | 'person' | 'part' | 'question';
+ 
+ export type ChunkSwap = { kind: SwapKind; base: number; native: string; target: string };
+ 
+ // Every kind a swap can have, in the order of their labels.
+-export const SWAP_KINDS: SwapKind[] = ['subject', 'tense', 'object', 'verb', 'time', 'place', 'number', 'person', 'part'];
++export const SWAP_KINDS: SwapKind[] = ['subject', 'tense', 'object', 'verb', 'time', 'place', 'number', 'person', 'part', 'question'];
+ 
+ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   'about-to': [
+@@ -18,7 +21,7 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'still-working-on': [
+     { kind: 'time', base: 0, native: '明日の資料をまだ作っています', target: "I'm still working on tomorrow's slides." },
+-    { kind: 'place', base: 0, native: '家でまだ資料を作っています', target: "I'm still working on the slides at home." },
++    { kind: 'question', base: 0, native: 'まだ資料を作っていますか', target: 'Are you still working on the slides?' },
+     { kind: 'object', base: 0, native: 'まだ報告書を作っています', target: "I'm still working on the report." },
+   ],
+   'figuring-out-how-to': [
+@@ -28,12 +31,12 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'planning-to': [
+     { kind: 'time', base: 0, native: '来月それを公開するつもりです', target: "I'm planning to release it next month." },
+-    { kind: 'object', base: 0, native: '来週アプリを公開するつもりです', target: "I'm planning to release the app next week." },
++    { kind: 'question', base: 1, native: '金曜は休むつもりですか', target: 'Are you planning to take Friday off?' },
+     { kind: 'part', base: 0, native: '来週それを更新するつもりです', target: "I'm planning to update it next week." },
+   ],
+   'depends-on': [
+     { kind: 'time', base: 0, native: '来年の予算次第です', target: "It depends on next year's budget." },
+-    { kind: 'place', base: 1, native: '現地の天気次第です', target: 'It depends on the weather there.' },
++    { kind: 'question', base: 1, native: '天気次第ですか', target: 'Does it depend on the weather?' },
+     { kind: 'object', base: 0, native: '日程次第です', target: 'It depends on the schedule.' },
+   ],
+   'hard-part-is': [
+@@ -43,12 +46,12 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'couldnt-make-it-to': [
+     { kind: 'time', base: 0, native: '今朝の会議に出られませんでした', target: "I couldn't make it to this morning's meeting." },
+-    { kind: 'part', base: 0, native: '会議に間に合いませんでした', target: "I couldn't make it to the meeting on time." },
++    { kind: 'question', base: 0, native: '昨日の会議に出られましたか', target: "Did you make it to yesterday's meeting?" },
+     { kind: 'object', base: 1, native: 'レビュー会に出られませんでした', target: "I couldn't make it to the review." },
+   ],
+   'walk-you-through': [
+     { kind: 'time', base: 1, native: '今週の変更点を順に説明します', target: "I'll walk you through this week's changes." },
+-    { kind: 'number', base: 0, native: '3つの手順を順に説明します', target: "I'll walk you through the three steps." },
++    { kind: 'question', base: 0, native: '手順を順に説明してもらえますか', target: 'Can you walk me through the steps?' },
+     { kind: 'object', base: 0, native: '新しい設計を順に説明します', target: "I'll walk you through the new design." },
+   ],
+   'came-across': [
+@@ -58,17 +61,17 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'still-looking-for': [
+     { kind: 'time', base: 1, native: '引き続き来月の会場を探しています', target: "We're still looking for a venue for next month." },
+-    { kind: 'place', base: 1, native: '引き続き駅の近くで会場を探しています', target: "We're still looking for a venue near the station." },
++    { kind: 'question', base: 1, native: 'まだ会場を探していますか', target: 'Are you still looking for a venue?' },
+     { kind: 'object', base: 0, native: '引き続き新しいメンバーを探しています', target: "We're still looking for a new member." },
+   ],
+   'be-out': [
+     { kind: 'time', base: 0, native: '月曜日は一日いません', target: "I'll be out all day on Monday." },
+-    { kind: 'place', base: 0, native: '金曜日は一日会社にいません', target: "I'll be out of the office all day on Friday." },
++    { kind: 'question', base: 0, native: '金曜日は一日不在ですか', target: 'Will you be out all day on Friday?' },
+     { kind: 'part', base: 0, native: '明日は昼までいません', target: "I'll be out until noon tomorrow." },
+   ],
+   'keep-doing': [
+     { kind: 'time', base: 0, native: '明日も引き続きテストします', target: "I'll keep testing it tomorrow." },
+-    { kind: 'verb', base: 0, native: '今日も引き続き確認します', target: "I'll keep checking it today." },
++    { kind: 'question', base: 1, native: '引き続き様子を見てもらえますか', target: 'Can you keep an eye on it?' },
+     { kind: 'part', base: 1, native: '引き続き状況を知らせます', target: "I'll keep you posted." },
+   ],
+   ideally: [
+@@ -78,12 +81,12 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'nothing-has-changed-on': [
+     { kind: 'time', base: 1, native: '予算の件は先週から変わりありません', target: 'Nothing has changed on the budget since last week.' },
+-    { kind: 'part', base: 0, native: '私の知る限り、例の件は変わりありません', target: 'Nothing has changed on that issue as far as I know.' },
++    { kind: 'question', base: 1, native: '予算の件は何か変わりましたか', target: 'Has anything changed on the budget?' },
+     { kind: 'object', base: 1, native: 'こちらは変わりありません', target: 'Nothing has changed on our side.' },
+   ],
+   'havent-yet': [
+     { kind: 'object', base: 1, native: 'まだその報告書を読んでいません', target: "I haven't read the report yet." },
+-    { kind: 'verb', base: 1, native: 'まだその書類に署名していません', target: "I haven't signed the document yet." },
++    { kind: 'question', base: 0, native: 'もう返事をしましたか', target: 'Have you replied yet?' },
+     { kind: 'part', base: 1, native: 'まだ数字を確認していません', target: "I haven't checked the numbers yet." },
+   ],
+   'once-we-know': [
+@@ -108,17 +111,17 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'wrap-up-and-move-on': [
+     { kind: 'object', base: 1, native: 'プレゼンを終えて、質問に移りましょう', target: "Let's wrap up the presentation and move on to questions." },
+-    { kind: 'time', base: 1, native: '今日のデモを終えて、質問に移りましょう', target: "Let's wrap up today's demo and move on to questions." },
++    { kind: 'question', base: 1, native: 'デモを終えて、質問に移りましょうか', target: 'Shall we wrap up the demo and move on to questions?' },
+     { kind: 'part', base: 1, native: 'レビューを終えて、次の項目に移りましょう', target: "Let's wrap up the review and move on to the next item." },
+   ],
+   'waiting-for': [
+     { kind: 'time', base: 1, native: '今日の午後のレビューを待っています', target: "I'm waiting for this afternoon's review." },
+-    { kind: 'number', base: 1, native: 'あと2件のレビューを待っています', target: "I'm waiting for two more reviews." },
++    { kind: 'question', base: 1, native: 'レビューを待っていますか', target: 'Are you waiting for the review?' },
+     { kind: 'object', base: 1, native: 'テストの結果を待っています', target: "I'm waiting for the test results." },
+   ],
+   'let-me-confirm': [
+     { kind: 'number', base: 0, native: '2点確認させてください', target: 'Let me confirm two things.' },
+-    { kind: 'time', base: 1, native: '来週の日程を確認させてください', target: "Let me confirm next week's schedule." },
++    { kind: 'question', base: 1, native: '日程を確認してもらえますか', target: 'Can you confirm the schedule?' },
+     { kind: 'object', base: 1, native: '締め切りを確認させてください', target: 'Let me confirm the deadline.' },
+   ],
+   'what-do-you-mean-by': [
+@@ -128,7 +131,7 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'check-and-get-back': [
+     { kind: 'time', base: 0, native: '明日の日程を確認して折り返します', target: "I'll check tomorrow's schedule and get back to you." },
+-    { kind: 'person', base: 1, native: '上司に確認して折り返します', target: "I'll check with my manager and get back to you." },
++    { kind: 'question', base: 0, native: '日程を確認して折り返してもらえますか', target: 'Can you check the schedule and get back to me?' },
+     { kind: 'object', base: 0, native: '数字を確認して折り返します', target: "I'll check the numbers and get back to you." },
+   ],
+   'say-again': [
+@@ -138,27 +141,27 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'recently-ive-been': [
+     { kind: 'object', base: 0, native: '最近、旅行のアプリを作っています', target: "Recently, I've been making a travel app." },
+-    { kind: 'verb', base: 0, native: '最近、英語のアプリを試しています', target: "Recently, I've been testing an English app." },
++    { kind: 'question', base: 1, native: '最近、よく走っていますか', target: 'Have you been running a lot recently?' },
+     { kind: 'part', base: 0, native: '最近、在宅で働いています', target: "Recently, I've been working from home." },
+   ],
+   'looking-forward-to': [
+     { kind: 'time', base: 1, native: '来週末を楽しみにしています', target: "I'm looking forward to next weekend." },
+-    { kind: 'place', base: 0, native: '北海道へのスキー旅行を楽しみにしています', target: "I'm looking forward to the ski trip to Hokkaido." },
++    { kind: 'question', base: 1, native: '週末を楽しみにしていますか', target: 'Are you looking forward to the weekend?' },
+     { kind: 'part', base: 1, native: '一緒に働けるのを楽しみにしています', target: "I'm looking forward to working with you." },
+   ],
+   'feel-like': [
+     { kind: 'object', base: 0, native: 'コーヒーが飲みたい気分です', target: 'I feel like having a coffee.' },
+-    { kind: 'verb', base: 0, native: 'ビールを頼みたい気分です', target: 'I feel like ordering a beer.' },
++    { kind: 'question', base: 0, native: 'ビールが飲みたい気分ですか', target: 'Do you feel like having a beer?' },
+     { kind: 'part', base: 0, native: '散歩したい気分です', target: 'I feel like taking a walk.' },
+   ],
+   'takes-about': [
+     { kind: 'number', base: 1, native: '電車で約30分かかります', target: 'It takes about 30 minutes by train.' },
+-    { kind: 'place', base: 0, native: '会社まで約10分かかります', target: 'It takes about 10 minutes to get to the office.' },
++    { kind: 'question', base: 1, native: '電車で約20分かかりますか', target: 'Does it take about 20 minutes by train?' },
+     { kind: 'part', base: 1, native: 'バスで約1時間かかります', target: 'It takes about an hour by bus.' },
+   ],
+   'first-time': [
+     { kind: 'place', base: 0, native: '日本でスキーをするのは初めてです', target: 'This is our first time skiing in Japan.' },
+-    { kind: 'time', base: 1, native: '冬にここに来るのは初めてです', target: 'This is our first time here in winter.' },
++    { kind: 'question', base: 1, native: 'ここに来るのは初めてですか', target: 'Is this your first time here?' },
+     { kind: 'part', base: 1, native: '一緒に仕事をするのは初めてです', target: 'This is our first time working together.' },
+   ],
+   'recommendation-for': [
+@@ -168,7 +171,32 @@ export const CHUNK_SWAPS: Record<string, ChunkSwap[]> = {
+   ],
+   'more-slowly': [
+     { kind: 'verb', base: 0, native: 'もっとゆっくり運転してください', target: 'Please drive more slowly.' },
+-    { kind: 'object', base: 1, native: '数字をもっとゆっくり言ってください', target: 'Please say the number more slowly.' },
++    { kind: 'question', base: 0, native: 'もっとゆっくり話してもらえますか', target: 'Can you speak more slowly?' },
+     { kind: 'part', base: 0, native: 'もっとゆっくり読んでください', target: 'Please read it more slowly.' },
+   ],
++  'what-do-you-think-about': [
++    { kind: 'object', base: 0, native: '新しい名前をどう思いますか', target: 'What do you think about the new name?' },
++    { kind: 'time', base: 0, native: '来年の計画をどう思いますか', target: "What do you think about next year's plan?" },
++    { kind: 'part', base: 0, native: '来月に延ばすのをどう思いますか', target: 'What do you think about moving it to next month?' },
++  ],
++  'why-dont-we': [
++    { kind: 'time', base: 1, native: '明日また話しませんか', target: "Why don't we talk again tomorrow?" },
++    { kind: 'number', base: 0, native: '10分休憩しませんか', target: "Why don't we take a 10-minute break?" },
++    { kind: 'part', base: 0, native: '先にランチにしませんか', target: "Why don't we have lunch first?" },
++  ],
++  'when-can-you': [
++    { kind: 'object', base: 0, native: 'いつ報告書を送ってもらえますか', target: 'When can you send me the report?' },
++    { kind: 'person', base: 0, native: 'いつチームに資料を送ってもらえますか', target: 'When can you send the slides to the team?' },
++    { kind: 'verb', base: 1, native: 'いつ始められますか', target: 'When can you start?' },
++  ],
++  'where-is': [
++    { kind: 'object', base: 0, native: 'バス停はどこですか', target: 'Where is the bus stop?' },
++    { kind: 'place', base: 1, native: 'この階のトイレはどこですか', target: 'Where is the restroom on this floor?' },
++    { kind: 'number', base: 0, native: '5番ゲートはどこですか', target: 'Where is Gate 5?' },
++  ],
++  'how-was': [
++    { kind: 'time', base: 0, native: '夏休みはどうでしたか', target: 'How was your summer vacation?' },
++    { kind: 'place', base: 1, native: '大阪への出張はどうでしたか', target: 'How was your business trip to Osaka?' },
++    { kind: 'part', base: 0, native: '初日はどうでしたか', target: 'How was your first day?' },
++  ],
+ };
+diff --git a/src/practiceSelection.test.ts b/src/practiceSelection.test.ts
+index 4956a02..d4c3d85 100644
+--- a/src/practiceSelection.test.ts
++++ b/src/practiceSelection.test.ts
+@@ -220,9 +220,9 @@ const idOf = (c: number, k = 0) => `${CHUNKS[c].id}-${k}`;
+ test('the patterns of a practice', () => {
+   expect(PATTERN_PRACTICE_SIZE).toBe(5);
+ 
+-  // A new database: 64 entries, no attempts, one shared createdAt.
++  // A new database: 74 entries, no attempts, one shared createdAt.
+   const all = entriesOf(CHUNKS.map((_, i) => i));
+-  expect(all).toHaveLength(64);
++  expect(all).toHaveLength(74);
+   const fresh = selectPatterns(all, []);
+   expect(chunkIds(fresh)).toEqual(CHUNKS.slice(0, 5).map((c) => c.id));
+   fresh.forEach((p, i) => {
+@@ -335,7 +335,7 @@ test('pattern practice of a scene', () => {
+   const progress = SCENES.find((s) => s.id === 'progress')!;
+ 
+   const inChat = selectPatterns(all, [], chat.chunkIds);
+-  expect(chunkIds(inChat)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
++  expect(chunkIds(inChat)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was']);
+   expect(inChat.every((p) => p.phrases.length === 2)).toBe(true);
+ 
+   const inProgress = selectPatterns(all, [], progress.chunkIds);
+@@ -347,7 +347,7 @@ test('pattern practice of a scene', () => {
+   // The order inside a scene follows the usual ranking: a pattern with every phrase turned goes last.
+   const at = CHUNKS.findIndex((c) => c.id === 'came-across');
+   const turned = [0, 1].flatMap((k) => [attempt(idOf(at, k), 'ok', day(1)), attempt(idOf(at, k), 'ok', day(2))]);
+-  expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'came-across']);
++  expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was', 'came-across']);
+ });
+ 
+ // ---- Spec 099: the questions of 続きを言う ----
+diff --git a/src/scenes.test.ts b/src/scenes.test.ts
+index f52911b..3a6d6a4 100644
+--- a/src/scenes.test.ts
++++ b/src/scenes.test.ts
+@@ -1,5 +1,8 @@
+ import { CHUNK_SET } from './phraseSets/chunkSet';
++import { SCENE_QUESTIONS } from './sceneQuestions';
+ import { SCENES } from './scenes';
++import { CHUNKS_ADDED_IN_V13 } from './storage/phraseSets';
++import { continueStepOf, sceneStepOf } from './talkSteps';
+ 
+ test('every pattern has one scene', () => {
+   expect(SCENES.map((s) => [s.id, s.name])).toEqual([
+@@ -9,9 +12,20 @@ test('every pattern has one scene', () => {
+     ['chat', '雑談で'],
+     ['travel', '旅行で'],
+   ]);
+-  expect(SCENES.map((s) => s.chunkIds.length)).toEqual([7, 11, 6, 4, 4]);
++  expect(SCENES.map((s) => s.chunkIds.length)).toEqual([10, 11, 6, 5, 5]);
+   expect(SCENES.map((s) => s.chunkIds)).toEqual([
+-    ['couldnt-make-it-to', 'walk-you-through', 'wrap-up-and-move-on', 'let-me-confirm', 'what-do-you-mean-by', 'check-and-get-back', 'say-again'],
++    [
++      'couldnt-make-it-to',
++      'walk-you-through',
++      'wrap-up-and-move-on',
++      'let-me-confirm',
++      'what-do-you-mean-by',
++      'check-and-get-back',
++      'say-again',
++      'what-do-you-think-about',
++      'why-dont-we',
++      'when-can-you',
++    ],
+     [
+       'about-to',
+       'still-working-on',
+@@ -26,8 +40,8 @@ test('every pattern has one scene', () => {
+       'waiting-for',
+     ],
+     ['depends-on', 'hard-part-is', 'ideally', 'wondering-if', 'looks-like-theres', 'turned-out-to-be'],
+-    ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'],
+-    ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'],
++    ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was'],
++    ['takes-about', 'first-time', 'recommendation-for', 'more-slowly', 'where-is'],
+   ]);
+ 
+   const all = SCENES.flatMap((s) => s.chunkIds);
+@@ -36,3 +50,26 @@ test('every pattern has one scene', () => {
+   expect([...all].sort()).toEqual([...known].sort());
+   expect(new Set(all).size).toBe(all.length);
+ });
++
++test('the five patterns of spec 157 are in 会議で, 雑談で and 旅行で; no question of 質問に答える lists them, so their ladder skips 場面で言う (spec 157)', () => {
++  const sceneOf = (id: string) => SCENES.find((s) => s.chunkIds.includes(id))?.id;
++  expect(['what-do-you-think-about', 'why-dont-we', 'when-can-you', 'where-is', 'how-was'].map(sceneOf)).toEqual([
++    'meeting',
++    'meeting',
++    'meeting',
++    'travel',
++    'chat',
++  ]);
++  expect(SCENE_QUESTIONS).toHaveLength(22);
++  const listed = SCENE_QUESTIONS.flatMap((q) => q.chunkIds);
++  for (const id of CHUNKS_ADDED_IN_V13) expect(listed).not.toContain(id);
++  // So a ladder of one of them has 続きを言う and skips 場面で言う.
++  expect(CHUNKS_ADDED_IN_V13.map((id) => continueStepOf(id)?.opening)).toEqual([
++    'What do you think about...',
++    "Why don't we...",
++    'When can you...',
++    'Where is...',
++    'How was...',
++  ]);
++  expect(CHUNKS_ADDED_IN_V13.map((id) => sceneStepOf(id))).toEqual([undefined, undefined, undefined, undefined, undefined]);
++});
+diff --git a/src/scenes.ts b/src/scenes.ts
+index d907f57..39507dd 100644
+--- a/src/scenes.ts
++++ b/src/scenes.ts
+@@ -16,7 +16,18 @@ export const SCENES: Scene[] = [
+   {
+     id: 'meeting',
+     name: '会議で',
+-    chunkIds: ['couldnt-make-it-to', 'walk-you-through', 'wrap-up-and-move-on', 'let-me-confirm', 'what-do-you-mean-by', 'check-and-get-back', 'say-again'],
++    chunkIds: [
++      'couldnt-make-it-to',
++      'walk-you-through',
++      'wrap-up-and-move-on',
++      'let-me-confirm',
++      'what-do-you-mean-by',
++      'check-and-get-back',
++      'say-again',
++      'what-do-you-think-about',
++      'why-dont-we',
++      'when-can-you',
++    ],
+   },
+   {
+     id: 'progress',
+@@ -40,6 +51,6 @@ export const SCENES: Scene[] = [
+     name: '考えを伝える',
+     chunkIds: ['depends-on', 'hard-part-is', 'ideally', 'wondering-if', 'looks-like-theres', 'turned-out-to-be'],
+   },
+-  { id: 'chat', name: '雑談で', chunkIds: ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'] },
+-  { id: 'travel', name: '旅行で', chunkIds: ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'] },
++  { id: 'chat', name: '雑談で', chunkIds: ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was'] },
++  { id: 'travel', name: '旅行で', chunkIds: ['takes-about', 'first-time', 'recommendation-for', 'more-slowly', 'where-is'] },
+ ];
+diff --git a/src/storage/database.test.ts b/src/storage/database.test.ts
+index e516510..84a331e 100644
+--- a/src/storage/database.test.ts
++++ b/src/storage/database.test.ts
+@@ -10,9 +10,9 @@ import { chunkPhrases } from './chunkSets';
+ import { migrate, SCHEMA_VERSION, type Database } from './database';
+ import { phraseRepository } from './phraseRepository';
+ import { phraseSetRepository } from './phraseSetRepository';
+-import { addChunkSet, addMoreSets, addPhraseSet, CHUNKS_ADDED_IN_V6, prepareDatabase } from './phraseSets';
++import { addChunkSet, addMoreSets, addPhraseSet, CHUNKS_ADDED_IN_V13, CHUNKS_ADDED_IN_V6, prepareDatabase } from './phraseSets';
+ 
+-import { versionElevenDatabase, versionNineDatabase, wrapDatabase } from './testDatabase';
++import { CHUNK_SET_BEFORE_V13, versionElevenDatabase, versionNineDatabase, versionTwelveDatabase, wrapDatabase } from './testDatabase';
+ 
+ const emptyDatabase = () => wrapDatabase(new DatabaseSync(':memory:'));
+ // A new database gets the default set, the chunk set, the eight more sets, 体調が悪いとき and the seven sets of spec 145 (specs 032, 034, 094, 096 and 145).
+@@ -77,17 +77,17 @@ describe('database', () => {
+   it('a new database gets the default set', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(SCHEMA_VERSION).toBe(12);
+-    expect(await version(db)).toBe(12);
++    expect(SCHEMA_VERSION).toBe(13);
++    expect(await version(db)).toBe(13);
+     const all = await rows(db);
+-    expect(all).toHaveLength(245);
++    expect(all).toHaveLength(255);
+     const listed = await phraseRepository(db).list();
+     const defaultIds = new Set(listed.slice(0, 30).map((p) => p.id));
+     const mine = all.filter((r) => defaultIds.has(r.id));
+     expect(mine).toHaveLength(30);
+     expect(mine.every((r) => r.setId === 'default' && r.nativeLang === 'ja' && r.targetLang === 'en')).toBe(true);
+     expect(new Set(mine.map((r) => r.createdAt)).size).toBe(1);
+-    expect(new Set(all.map((r) => r.id)).size).toBe(245);
++    expect(new Set(all.map((r) => r.id)).size).toBe(255);
+     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+     expect(listed[0].native).toBe('聞き取れませんでした。もう一度言ってもらえますか');
+     expect(listed[29].native).toBe('難しいのは、続けることです');
+@@ -96,14 +96,14 @@ describe('database', () => {
+   it('a new database gets the chunk set and the default set', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
+       'SELECT id, chunkId, setId FROM phrases',
+       [],
+     );
+-    expect(columns).toHaveLength(245);
++    expect(columns).toHaveLength(255);
+     const listed = await phraseRepository(db).list();
+-    expect(listed).toHaveLength(245);
++    expect(listed).toHaveLength(255);
+     const byId = new Map(columns.map((c) => [c.id, c]));
+     const first30 = listed.slice(0, 30);
+     expect(first30.map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+@@ -129,18 +129,18 @@ describe('database', () => {
+     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
+       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+       [],
+     );
+-    expect(all).toHaveLength(217);
++    expect(all).toHaveLength(227);
+     expect(all.slice(0, 2)).toEqual([
+       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: 'default', chunkId: null },
+       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
+     ]);
+-    expect(all.slice(2, 66).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
+-      Array(64).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
++    expect(all.slice(2, 76).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
++      Array(74).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
+     );
+     expect(all.filter((r) => r.setId === 'default')).toHaveLength(1);
+     expect(await attemptRepository(db).list()).toEqual([
+@@ -149,32 +149,32 @@ describe('database', () => {
+ 
+     const v1 = await version1Database(true);
+     await prepareDatabase(v1);
+-    expect(await version(v1)).toBe(12);
++    expect(await version(v1)).toBe(13);
+     const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
+       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+       [],
+     );
+-    expect(v1Rows).toHaveLength(217);
++    expect(v1Rows).toHaveLength(227);
+     expect(v1Rows.slice(0, 2)).toEqual([
+       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: null, chunkId: null },
+       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
+     ]);
+-    expect(v1Rows.slice(2, 66).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
+-      Array(64).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
++    expect(v1Rows.slice(2, 76).map((r) => ({ setId: r.setId, chunkIdIsNull: r.chunkId === null }))).toEqual(
++      Array(74).fill({ setId: 'chunks-1', chunkIdIsNull: false }),
+     );
+ 
+     const empty = await version1Database(false);
+     await prepareDatabase(empty);
+-    expect(await version(empty)).toBe(12);
++    expect(await version(empty)).toBe(13);
+     const emptyRows = await rows(empty);
+-    expect(emptyRows).toHaveLength(215);
+-    expect(emptyRows.slice(0, 64).every((r) => r.setId === 'chunks-1')).toBe(true);
++    expect(emptyRows).toHaveLength(225);
++    expect(emptyRows.slice(0, 74).every((r) => r.setId === 'chunks-1')).toBe(true);
+   });
+ 
+   it('version 4 adds settings', async () => {
+     const db = emptyDatabase();
+     await migrate(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
+       [],
+@@ -199,7 +199,7 @@ describe('database', () => {
+     ]);
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     // The eight more sets of version 9 come in too; the rows with no set, default or chunks-1 are the learner's.
+     const own = (await rows(db)).filter((r) => r.setId === null || r.setId === 'default' || r.setId === 'chunks-1');
+     expect(own.map((r) => r.id)).toEqual(['p1']);
+@@ -221,7 +221,7 @@ describe('database', () => {
+   it('version 5 adds set tags', async () => {
+     const db = emptyDatabase();
+     await migrate(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_tags') ORDER BY cid",
+       [],
+@@ -251,7 +251,7 @@ describe('database', () => {
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO settings VALUES (?, ?)', ['answerDelayMs', '3000']);
+     await migrate(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
+     expect(await attemptRepository(db).list()).toEqual([
+       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
+@@ -299,7 +299,7 @@ describe('database', () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+     await prepareDatabase(db);
+-    expect(await rows(db)).toHaveLength(245);
++    expect(await rows(db)).toHaveLength(255);
+ 
+     const repo = phraseRepository(db);
+     for (const p of await repo.list()) await repo.remove(p.id);
+@@ -313,17 +313,17 @@ describe('database', () => {
+     const v2 = emptyDatabase();
+     await v2.execAsync(V2_SCHEMA);
+     expect(await migrate(v2)).toEqual({ created: false });
+-    expect(await version(v2)).toBe(12);
++    expect(await version(v2)).toBe(13);
+     expect(await migrate(v2)).toEqual({ created: false });
+ 
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+     await prepareDatabase(db);
+-    expect(await rows(db)).toHaveLength(245);
++    expect(await rows(db)).toHaveLength(255);
+ 
+     const repo = phraseRepository(db);
+     const chunkRows = await db.getAllAsync<{ id: string }>("SELECT id FROM phrases WHERE setId = 'chunks-1'", []);
+-    expect(chunkRows).toHaveLength(64);
++    expect(chunkRows).toHaveLength(74);
+     for (const { id } of chunkRows) await repo.remove(id);
+     await prepareDatabase(db);
+     expect(await rows(db)).toHaveLength(181);
+@@ -372,7 +372,7 @@ describe('database', () => {
+     await prepareDatabase(db);
+     const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, ...p })));
+     const all = await chunkPhrases(db);
+-    expect(all).toHaveLength(64);
++    expect(all).toHaveLength(74);
+     expect(all.map((e) => e.chunkId)).toEqual(expected.map((e) => e.chunkId));
+     expect(all.map((e) => ({ native: e.phrase.native, target: e.phrase.target }))).toEqual(
+       expected.map(({ native, target }) => ({ native, target })),
+@@ -386,7 +386,7 @@ describe('database', () => {
+     const repo = phraseRepository(db);
+     await repo.remove(all[5].phrase.id);
+     const fewer = await chunkPhrases(db);
+-    expect(fewer).toHaveLength(63);
++    expect(fewer).toHaveLength(73);
+     expect(fewer.map((e) => e.phrase.id)).not.toContain(all[5].phrase.id);
+ 
+     await repo.update(all[0].phrase.id, { native: '直した', target: 'Fixed.' });
+@@ -398,7 +398,7 @@ describe('database', () => {
+       ['x1', 'ふめい', 'Unknown.', 'ja', 'en', '2026-01-01T00:00:00.000Z', 'chunks-1', 'unknown'],
+     );
+     const withUnknown = await chunkPhrases(db);
+-    expect(withUnknown).toHaveLength(63);
++    expect(withUnknown).toHaveLength(73);
+     expect(withUnknown.map((e) => e.phrase.id)).not.toContain('x1');
+   });
+ 
+@@ -436,19 +436,19 @@ describe('database', () => {
+ 
+     await repo.update(list[1].id, { native: '直した', target: 'Fixed.' });
+     const after = await repo.list();
+-    expect(after).toHaveLength(245);
++    expect(after).toHaveLength(255);
+     expect(after[1]).toEqual({ ...list[1], native: '直した', target: 'Fixed.' });
+     expect(after.filter((_, i) => i !== 1)).toEqual(list.filter((_, i) => i !== 1));
+ 
+-    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(245);
++    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(255);
+ 
+     await repo.remove(list[0].id);
+-    expect(await repo.list()).toHaveLength(244);
++    expect(await repo.list()).toHaveLength(254);
+   });
+ 
+   // Spec 045: the twelve patterns added in version 6 reach a database that has the chunk set in.
+   const OLD_CHUNK_SET = { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.slice(0, 20) };
+-  const NEW_CHUNKS = CHUNK_SET.chunks.slice(20);
++  const NEW_CHUNKS = CHUNK_SET.chunks.slice(20, 32);
+   const NEW_ENTRIES = NEW_CHUNKS.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, native: p.native, target: p.target })));
+   type Full = Row & { chunkId: string | null };
+   const fullRows = (db: Database) =>
+@@ -491,9 +491,9 @@ describe('database', () => {
+     const before = await fullRows(db);
+     expect(before).toHaveLength(41);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const after = await fullRows(db);
+-    expect(after).toHaveLength(216);
++    expect(after).toHaveLength(226);
+     expect(after.slice(0, 41)).toEqual(before);
+     // The 71 phrases of the eight more sets come after the 24 new patterns.
+     const added = after.slice(41, 65);
+@@ -521,22 +521,22 @@ describe('database', () => {
+   it('version 3 to 6 adds the new patterns once', async () => {
+     const db = await expectNewPatternsAdded(3);
+     await prepareDatabase(db);
+-    expect(await rows(db)).toHaveLength(216);
++    expect(await rows(db)).toHaveLength(226);
+     expect((await chunkPhrases(db)).map((e) => e.chunkId)).toEqual(CHUNK_SET.chunks.flatMap((c) => c.phrases.map(() => c.id)));
+   });
+ 
+   it('version 5 to 6 with the set out adds nothing', async () => {
+     const db = await oldDatabase(5, false);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const ownIds = async () =>
+       (await rows(db)).filter((r) => r.setId === null || r.setId === 'chunks-1').map((r) => r.id);
+     expect(await ownIds()).toEqual(['p1']);
+     await prepareDatabase(db);
+     expect(await rows(db)).toHaveLength(152);
+     await phraseSetRepository(db).add('chunks-1');
+-    expect(await phraseSetRepository(db).count('chunks-1')).toBe(64);
+-    expect(await rows(db)).toHaveLength(216);
++    expect(await phraseSetRepository(db).count('chunks-1')).toBe(74);
++    expect(await rows(db)).toHaveLength(226);
+   });
+ 
+   it('adding the new patterns is all or none', async () => {
+@@ -563,10 +563,10 @@ describe('database', () => {
+     const db = await oldDatabase(5, true);
+     await prepareDatabase(db);
+     const first = await fullRows(db);
+-    expect(first).toHaveLength(216);
++    expect(first).toHaveLength(226);
+     await prepareDatabase(db);
+     expect(await fullRows(db)).toEqual(first);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+   });
+ 
+   it('the patterns added in version 6', () => {
+@@ -591,7 +591,7 @@ describe('database', () => {
+   it('version 7 adds set_off', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_off') ORDER BY cid",
+       [],
+@@ -622,16 +622,16 @@ describe('database', () => {
+       'en',
+       '2026-01-01T00:00:00.000Z',
+     ]);
+-    await addChunkSet(db, CHUNK_SET);
++    await addChunkSet(db, CHUNK_SET_BEFORE_V13);
+     await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await expect(db.getAllAsync('SELECT * FROM set_off', [])).rejects.toThrow();
+     const before = await fullRows(db);
+-    expect(before).toHaveLength(1 + CHUNK_SET.chunks.flatMap((c) => c.phrases).length);
++    expect(before).toHaveLength(1 + CHUNK_SET_BEFORE_V13.chunks.flatMap((c) => c.phrases).length);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
+-    // The rows before stay first; the 151 phrases of the sixteen more sets come after them.
++    expect(await version(db)).toBe(13);
++    // The rows before stay first; the 151 phrases of the sixteen more sets come after them, then the 10 of the patterns of spec 157.
+     const after = await fullRows(db);
+-    expect(after).toHaveLength(before.length + 151);
++    expect(after).toHaveLength(before.length + 151 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+     // Only default and chunks-1 are compared; the sixteen more sets have their own OFF rows and tags.
+     const old = ['default', 'chunks-1'];
+@@ -647,7 +647,7 @@ describe('database', () => {
+   it('version 8 adds phrase_sets', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
+       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('phrase_sets') ORDER BY cid",
+       [],
+@@ -673,16 +673,16 @@ describe('database', () => {
+       'en',
+       '2026-01-01T00:00:00.000Z',
+     ]);
+-    await addChunkSet(db, CHUNK_SET);
++    await addChunkSet(db, CHUNK_SET_BEFORE_V13);
+     await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
+     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+     await expect(db.getAllAsync('SELECT * FROM phrase_sets', [])).rejects.toThrow();
+     const before = await fullRows(db);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
+-    // The rows before stay first; the 151 phrases of the sixteen more sets come after them.
++    expect(await version(db)).toBe(13);
++    // The rows before stay first; the 151 phrases of the sixteen more sets come after them, then the 10 of the patterns of spec 157.
+     const after = await fullRows(db);
+-    expect(after).toHaveLength(before.length + 151);
++    expect(after).toHaveLength(before.length + 151 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+     expect(await db.getAllAsync('SELECT * FROM phrase_sets', [])).toEqual([]);
+     // Only default and chunks-1 are compared; the sixteen more sets have their own OFF rows and tags.
+@@ -736,12 +736,12 @@ describe('the sets of spec 094', () => {
+   it('a new database gets the eight sets, off, with their tags', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     await expectMoreSetsIn(db);
+     expect(await offRows(db)).toEqual(APP_IDS);
+     expect(await tagsOf(db, 'default')).toEqual(['ビジネス', '会議']);
+     expect(await tagsOf(db, 'chunks-1')).toEqual(['ビジネス', '日常']);
+-    expect(await rows(db)).toHaveLength(245);
++    expect(await rows(db)).toHaveLength(255);
+     const listed = await phraseRepository(db).list();
+     // The default set is listed first.
+     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+@@ -752,7 +752,7 @@ describe('the sets of spec 094', () => {
+     const db = emptyDatabase();
+     await migrate(db);
+     await db.execAsync('PRAGMA user_version = 8');
+-    await addChunkSet(db, CHUNK_SET);
++    await addChunkSet(db, CHUNK_SET_BEFORE_V13);
+     await addPhraseSet(db, DEFAULT_SET);
+     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+     await db.runAsync('INSERT INTO phrases (id, native, target, nativeLang, targetLang, createdAt) VALUES (?, ?, ?, ?, ?, ?)', [
+@@ -772,11 +772,13 @@ describe('the sets of spec 094', () => {
+ 
+     await prepareDatabase(db);
+     // The same step goes on to version 12: 体調が悪いとき and then the seven sets of spec 145 come after the eight.
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const after = await fullRows(db);
+-    expect(after).toHaveLength(before.length + 71 + 10 + 70);
++    // Then the 10 phrases of the patterns of spec 157 (version 13), as the chunk set is in, though off.
++    expect(after).toHaveLength(before.length + 71 + 10 + 70 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+-    expect(after.slice(before.length).every((r) => APP_IDS.includes(r.setId ?? ''))).toBe(true);
++    expect(after.slice(before.length, -10).every((r) => APP_IDS.includes(r.setId ?? ''))).toBe(true);
++    expect(after.slice(-10).every((r) => r.setId === 'chunks-1')).toBe(true);
+     await expectMoreSetsIn(db);
+     expect(await offRows(db)).toEqual(['chunks-1', ...APP_IDS]);
+     expect((await tagRows(db)).filter((t) => !APP_IDS.includes(t.setId))).toEqual(tagsBefore);
+@@ -800,7 +802,7 @@ describe('the sets of spec 094', () => {
+     await phraseSetRepository(db).remove('family');
+     await prepareDatabase(db);
+     expect(await phraseSetRepository(db).count('family')).toBe(0);
+-    expect(await rows(db)).toHaveLength(245 - 9);
++    expect(await rows(db)).toHaveLength(255 - 9);
+   });
+ 
+   it('adding the eight sets is all or none', async () => {
+@@ -828,7 +830,7 @@ describe('the sets of spec 094', () => {
+   it('a new database that skips the default set gets none of them', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db, { skipDefaultSet: true });
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await rows(db)).toEqual([]);
+     expect(await offRows(db)).toEqual([]);
+     expect((await tagRows(db)).filter((t) => MORE_IDS.includes(t.setId))).toEqual([]);
+@@ -865,10 +867,10 @@ describe('the sets of spec 096', () => {
+   it('a new database gets 体調が悪いとき, off, with its tag', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     await expectHealthSetIn(db);
+     expect(await offRows(db)).toEqual([...MORE_IDS, 'feeling-unwell', ...DAILY_IDS]);
+-    expect(await rows(db)).toHaveLength(245);
++    expect(await rows(db)).toHaveLength(255);
+     const listed = await phraseRepository(db).list();
+     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+   });
+@@ -895,10 +897,10 @@ describe('the sets of spec 096', () => {
+     expect(before).toHaveLength(165 + 1);
+ 
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const after = await fullRows(db);
+-    // The same step goes on to version 12: the 70 phrases of spec 145 come after the 10 of this set.
+-    expect(after).toHaveLength(before.length + 10 + 70);
++    // The same step goes on to version 13: the 70 phrases of spec 145 and the 10 of spec 157 come after the 10 of this set.
++    expect(after).toHaveLength(before.length + 10 + 70 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+     expect(after.slice(before.length, before.length + 10).every((r) => r.setId === 'feeling-unwell')).toBe(true);
+     await expectHealthSetIn(db);
+@@ -924,7 +926,7 @@ describe('the sets of spec 096', () => {
+     await phraseSetRepository(db).remove('feeling-unwell');
+     await prepareDatabase(db);
+     expect(await phraseSetRepository(db).count('feeling-unwell')).toBe(0);
+-    expect(await rows(db)).toHaveLength(245 - 10);
++    expect(await rows(db)).toHaveLength(255 - 10);
+   });
+ 
+   it('adding 体調が悪いとき is all or none', async () => {
+@@ -951,7 +953,7 @@ describe('the sets of spec 096', () => {
+   it('a new database that skips the default set does not get it', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db, { skipDefaultSet: true });
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await rows(db)).toEqual([]);
+     expect(await offRows(db)).toEqual([]);
+     expect((await tagRows(db)).filter((t) => t.setId === 'feeling-unwell')).toEqual([]);
+@@ -970,7 +972,7 @@ describe('the time of a card (R-31)', () => {
+   it('a new database has the column durationMs on attempts, which may be NULL', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await columnsOf(db)).toEqual([
+       { name: 'id', type: 'TEXT', notnull: 1 },
+       { name: 'phraseId', type: 'TEXT', notnull: 1 },
+@@ -988,7 +990,7 @@ describe('the time of a card (R-31)', () => {
+     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a2', 'p1', 'ng', '2026-01-04T00:00:00.000Z']);
+     const phrasesBefore = await rows(db);
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await db.getAllAsync('SELECT id, phraseId, result, at, durationMs FROM attempts ORDER BY id', [])).toEqual([
+       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z', durationMs: null },
+       { id: 'a2', phraseId: 'p1', result: 'ng', at: '2026-01-04T00:00:00.000Z', durationMs: null },
+@@ -1006,7 +1008,7 @@ describe('the time of a card (R-31)', () => {
+     await attemptRepository(db).add('p1', 'ok', 1234);
+     await db.execAsync('PRAGMA user_version = 10');
+     await migrate(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 1234 }]);
+   });
+ });
+@@ -1040,10 +1042,10 @@ describe('the sets of spec 145', () => {
+   it('a new database gets the seven sets, off, with their tags (spec 145)', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     await expectDailySetsIn(db);
+     expect(await offRows(db)).toEqual([...EARLIER_IDS, ...DAILY_IDS]);
+-    expect(await rows(db)).toHaveLength(245);
++    expect(await rows(db)).toHaveLength(255);
+     const listed = await phraseRepository(db).list();
+     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+   });
+@@ -1062,11 +1064,12 @@ describe('the sets of spec 145', () => {
+     expect(offBefore).toEqual(EARLIER_IDS);
+ 
+     await prepareDatabase(db);
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     const after = await fullRows(db);
+-    expect(after).toHaveLength(before.length + 70);
++    // The same step goes on to version 13: the 10 phrases of the patterns of spec 157 come after the 70.
++    expect(after).toHaveLength(before.length + 70 + 10);
+     expect(after.slice(0, before.length)).toEqual(before);
+-    expect(after.slice(before.length).every((r) => DAILY_IDS.includes(r.setId ?? ''))).toBe(true);
++    expect(after.slice(before.length, -10).every((r) => DAILY_IDS.includes(r.setId ?? ''))).toBe(true);
+     await expectDailySetsIn(db);
+     expect(await offRows(db)).toEqual([...offBefore, ...DAILY_IDS]);
+     expect((await tagRows(db)).filter((t) => !DAILY_IDS.includes(t.setId))).toEqual(tagsBefore);
+@@ -1112,9 +1115,110 @@ describe('the sets of spec 145', () => {
+   it('a new database that skips the default set gets none of the seven (spec 145)', async () => {
+     const db = emptyDatabase();
+     await prepareDatabase(db, { skipDefaultSet: true });
+-    expect(await version(db)).toBe(12);
++    expect(await version(db)).toBe(13);
+     expect(await rows(db)).toEqual([]);
+     expect(await offRows(db)).toEqual([]);
+     expect((await tagRows(db)).filter((t) => DAILY_IDS.includes(t.setId))).toEqual([]);
+   });
+ });
++
++describe('the patterns of spec 157', () => {
++  type Full = Row & { chunkId: string | null };
++  const fullRows = (db: Database) =>
++    db.getAllAsync<Full>('SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid', []);
++  const ASKED = CHUNK_SET.chunks.filter((c) => CHUNKS_ADDED_IN_V13.includes(c.id));
++  // As addChunkSet inserts them: last-first, so the first phrase of the first pattern is the last row.
++  const ASKED_ROWS = ASKED.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, native: p.native, target: p.target }))).reverse();
++  const chunkIdsOf = async (db: Database) => (await chunkPhrases(db)).map((e) => e.chunkId);
++  const ALL_CHUNK_IDS = CHUNK_SET.chunks.flatMap((c) => c.phrases.map(() => c.id));
++
++  it('CHUNKS_ADDED_IN_V13 is the five ids of spec 157, at places 32 to 36 of the chunk set (spec 157)', () => {
++    expect(CHUNKS_ADDED_IN_V13).toEqual(['what-do-you-think-about', 'why-dont-we', 'when-can-you', 'where-is', 'how-was']);
++    CHUNKS_ADDED_IN_V13.forEach((id, i) => expect(CHUNK_SET.chunks[32 + i].id).toBe(id));
++    expect(CHUNK_SET.chunks).toHaveLength(37);
++  });
++
++  it('a new database gets the 37 patterns once, the five of spec 157 last (spec 157)', async () => {
++    const db = emptyDatabase();
++    await prepareDatabase(db);
++    expect(await version(db)).toBe(13);
++    expect(await chunkIdsOf(db)).toEqual(ALL_CHUNK_IDS);
++    expect(await phraseSetRepository(db).count('chunks-1')).toBe(74);
++    expect((await chunkPhrases(db)).slice(64).map((e) => e.phrase.target)).toEqual(ASKED.flatMap((c) => c.phrases.map((p) => p.target)));
++  });
++
++  it('version 12 to 13 adds the five patterns to a device with the chunk set in, on or off, and keeps every row (spec 157)', async () => {
++    for (const off of [false, true]) {
++      const db = await versionTwelveDatabase();
++      if (off) await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
++      await attemptRepository(db).add((await chunkPhrases(db))[0].phrase.id, 'ok', 1234);
++      expect(await version(db)).toBe(12);
++      const before = await fullRows(db);
++      const attemptsBefore = await attemptRepository(db).list();
++      const offBefore = await db.getAllAsync('SELECT setId FROM set_off ORDER BY setId', []);
++      expect(before).toHaveLength(245);
++      expect(before.some((r) => r.chunkId !== null && CHUNKS_ADDED_IN_V13.includes(r.chunkId))).toBe(false);
++
++      await prepareDatabase(db);
++      expect(await version(db)).toBe(13);
++      const after = await fullRows(db);
++      expect(after).toHaveLength(before.length + 10);
++      expect(after.slice(0, before.length)).toEqual(before);
++      const added = after.slice(before.length);
++      expect(added.map((r) => ({ chunkId: r.chunkId, native: r.native, target: r.target }))).toEqual(ASKED_ROWS);
++      expect(added.every((r) => r.setId === 'chunks-1' && r.nativeLang === 'ja' && r.targetLang === 'en')).toBe(true);
++      expect(new Set(added.map((r) => r.createdAt)).size).toBe(1);
++      expect(await chunkIdsOf(db)).toEqual(ALL_CHUNK_IDS);
++      expect(await attemptRepository(db).list()).toEqual(attemptsBefore);
++      expect(await db.getAllAsync('SELECT setId FROM set_off ORDER BY setId', [])).toEqual(offBefore);
++    }
++  });
++
++  it('version 3 to 13 adds the patterns of versions 6 and 13, each once (spec 157)', async () => {
++    const db = emptyDatabase();
++    await db.execAsync(`${V2_SCHEMA}\nALTER TABLE phrases ADD COLUMN chunkId TEXT;\nPRAGMA user_version = 3;`);
++    await addChunkSet(db, { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.slice(0, 20) });
++    await prepareDatabase(db);
++    expect(await version(db)).toBe(13);
++    expect(await chunkIdsOf(db)).toEqual(ALL_CHUNK_IDS);
++    await prepareDatabase(db);
++    expect(await chunkIdsOf(db)).toEqual(ALL_CHUNK_IDS);
++  });
++
++  it('version 12 to 13 with the chunk set out adds nothing; putting it back adds the 37 (spec 157)', async () => {
++    const db = await versionTwelveDatabase();
++    await db.runAsync('DELETE FROM phrases WHERE setId = ?', ['chunks-1']);
++    const before = await fullRows(db);
++    await prepareDatabase(db);
++    expect(await version(db)).toBe(13);
++    expect(await fullRows(db)).toEqual(before);
++    await phraseSetRepository(db).add('chunks-1');
++    expect(await chunkIdsOf(db)).toEqual(ALL_CHUNK_IDS);
++  });
++
++  it('adding the five patterns is all or none, and a second prepare at version 13 adds nothing (spec 157)', async () => {
++    const raw = await versionTwelveDatabase();
++    const before = await fullRows(raw);
++    let inserts = 0;
++    const db: Database = {
++      ...raw,
++      async runAsync(sql, params) {
++        if (/INSERT INTO phrases/i.test(sql)) {
++          inserts += 1;
++          if (inserts === 4) throw new Error('boom');
++        }
++        return raw.runAsync(sql, params);
++      },
++    };
++    await expect(prepareDatabase(db)).rejects.toThrow('boom');
++    expect(inserts).toBe(4);
++    expect(await fullRows(raw)).toEqual(before);
++
++    const fresh = await versionTwelveDatabase();
++    await prepareDatabase(fresh);
++    const first = await fullRows(fresh);
++    await prepareDatabase(fresh);
++    expect(await fullRows(fresh)).toEqual(first);
++    expect(await version(fresh)).toBe(13);
++  });
++});
+diff --git a/src/storage/database.ts b/src/storage/database.ts
+index 55c6a67..8de5d0c 100644
+--- a/src/storage/database.ts
++++ b/src/storage/database.ts
+@@ -7,7 +7,7 @@ export interface Database {
+ }
+ 
+ export const DATABASE_NAME = 'kotonoha.db';
+-export const SCHEMA_VERSION = 12;
++export const SCHEMA_VERSION = 13;
+ 
+ const SCHEMA_V1 = `
+ CREATE TABLE phrases (
+@@ -93,6 +93,11 @@ const SCHEMA_V12 = `
+ PRAGMA user_version = 12;
+ `;
+ 
++// Version 13: no table or column changes; the 10 phrases of five more patterns of the chunk set are added by prepareDatabase (spec 157).
++const SCHEMA_V13 = `
++PRAGMA user_version = 13;
++`;
++
+ // `created` is true only when the database was empty (version 0) before the call.
+ export async function migrate(db: Database): Promise<{ created: boolean }> {
+   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
+@@ -134,5 +139,8 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
+   if (current < 12) {
+     await db.execAsync(SCHEMA_V12);
+   }
++  if (current < 13) {
++    await db.execAsync(SCHEMA_V13);
++  }
+   return { created: current < 1 };
+ }
+diff --git a/src/storage/phraseSetRepository.test.ts b/src/storage/phraseSetRepository.test.ts
+index c60cfa9..b656a19 100644
+--- a/src/storage/phraseSetRepository.test.ts
++++ b/src/storage/phraseSetRepository.test.ts
+@@ -29,15 +29,15 @@ const countAll = async (db: Database, table: 'phrases' | 'attempts') =>
+ test('list gives on', async () => {
+   const db = await newDatabase();
+   const sets = phraseSetRepository(db);
+-  expect(CHUNK_PHRASES).toBe(64);
++  expect(CHUNK_PHRASES).toBe(74);
+   expect(await sets.list()).toEqual([
+     { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
+-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
++    { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
+   ]);
+   // A set with no phrase is left out.
+   await sets.remove('default');
+   expect(await sets.list()).toEqual([
+-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
++    { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
+   ]);
+ });
+ 
+@@ -252,7 +252,7 @@ test('add puts a set back once', async () => {
+   await sets.add('default');
+   await sets.add('chunks-1');
+   expect(await countBySet(db, 'default')).toBe(30);
+-  expect(await countBySet(db, 'chunks-1')).toBe(64);
++  expect(await countBySet(db, 'chunks-1')).toBe(74);
+ 
+   // The chunk set comes back with the chunkId of each phrase.
+   await sets.remove('chunks-1');
+@@ -262,13 +262,13 @@ test('add puts a set back once', async () => {
+     'SELECT native, chunkId FROM phrases WHERE setId = ?',
+     ['chunks-1'],
+   );
+-  expect(rows).toHaveLength(64);
++  expect(rows).toHaveLength(74);
+   const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => `${c.id}|${p.native}`));
+   expect(rows.map((r) => `${r.chunkId}|${r.native}`).sort()).toEqual([...expected].sort());
+ 
+   await expect(sets.add('nope')).rejects.toThrow();
+   await expect(sets.remove('nope')).rejects.toThrow();
+-  expect(await countAll(db, 'phrases')).toBe(94);
++  expect(await countAll(db, 'phrases')).toBe(104);
+ });
+ 
+ // ---- Spec 049: phrase sets of one's own ----
+@@ -439,7 +439,7 @@ test('the phrases of a set of one\'s own', async () => {
+   expect(await sets.phraseIds(id)).toEqual(ids);
+   // The sets of the app are as they were.
+   expect(await sets.count('default')).toBe(30);
+-  expect((await sets.list()).map((s) => s.size)).toEqual(['30フレーズ', '32の型・64フレーズ']);
++  expect((await sets.list()).map((s) => s.size)).toEqual(['30フレーズ', '37の型・74フレーズ']);
+ });
+ 
+ test('offPhraseIds with a set of one\'s own', async () => {
+@@ -508,7 +508,7 @@ test('delete', async () => {
+   expect(await tagsOf(db, other)).toEqual(['ビジネス']);
+   expect(await tagsOf(db, 'default')).toEqual(defaultTags);
+   expect(await countBySet(db, 'default')).toBe(30);
+-  expect(await countBySet(db, 'chunks-1')).toBe(64);
++  expect(await countBySet(db, 'chunks-1')).toBe(74);
+   // Gone for good: no count, no tags, and its name is free again.
+   await expect(sets.count(id)).rejects.toThrow();
+   await expect(sets.delete(id)).rejects.toThrow();
+@@ -595,7 +595,7 @@ describe('the sets of spec 094', () => {
+     const sets = phraseSetRepository(await databaseWithMore());
+     expect(await sets.list()).toEqual([
+       { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
+-      { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
++      { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
+       ...MORE_INFO,
+       HEALTH_INFO,
+       ...DAILY_INFO,
+diff --git a/src/storage/phraseSets.ts b/src/storage/phraseSets.ts
+index 2591993..a4c7110 100644
+--- a/src/storage/phraseSets.ts
++++ b/src/storage/phraseSets.ts
+@@ -85,6 +85,9 @@ export const CHUNKS_ADDED_IN_V6 = [
+   'more-slowly',
+ ];
+ 
++// The patterns added to the chunk set by spec 157, in the order of CHUNK_SET.
++export const CHUNKS_ADDED_IN_V13 = ['what-do-you-think-about', 'why-dont-we', 'when-can-you', 'where-is', 'how-was'];
++
+ // The chunk set goes into every database brought to version 3 by this call; the default set only into a database this
+ // call created. A stop between the steps leaves the database without the set it was due.
+ // skipDefaultSet (the E2E flows, spec 033) leaves out both sets of a new database, so that a flow starts from an empty list.
+@@ -105,5 +108,13 @@ export async function prepareDatabase(db: Database, options?: { skipDefaultSet?:
+   if (before < 9) await addMoreSets(db, MORE_SETS);
+   if (before < 10) await addMoreSets(db, [HEALTH_SET]);
+   if (before < 12) await addMoreSets(db, DAILY_SETS);
++  if (before >= 3 && before < 13) {
++    // As in version 6: a device that has the chunk set in (on or off) gets the patterns added in version 13; one that took
++    // it out gets them with the whole set later.
++    const has = await db.getAllAsync<{ n: number }>('SELECT COUNT(*) AS n FROM phrases WHERE setId = ?', [CHUNK_SET.id]);
++    if ((has[0]?.n ?? 0) > 0) {
++      await addChunkSet(db, { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.filter((c) => CHUNKS_ADDED_IN_V13.includes(c.id)) });
++    }
++  }
+   if (created) await addPhraseSet(db, DEFAULT_SET);
+ }
+diff --git a/src/storage/testDatabase.ts b/src/storage/testDatabase.ts
+index ee631be..58e0031 100644
+--- a/src/storage/testDatabase.ts
++++ b/src/storage/testDatabase.ts
+@@ -1,10 +1,14 @@
+ import { DatabaseSync } from 'node:sqlite';
+ import { CHUNK_SET } from '../phraseSets/chunkSet';
++import { DAILY_SETS } from '../phraseSets/dailySets';
+ import { DEFAULT_SET } from '../phraseSets/defaultSet';
+ import { HEALTH_SET } from '../phraseSets/healthSet';
+ import { MORE_SETS } from '../phraseSets/moreSets';
+ import { migrate, type Database } from './database';
+-import { addChunkSet, addMoreSets, addPhraseSet } from './phraseSets';
++import { addChunkSet, addMoreSets, addPhraseSet, CHUNKS_ADDED_IN_V13 } from './phraseSets';
++
++// The chunk set as a device below version 13 has it: the 32 patterns of specs 034 and 045, without those of spec 157.
++export const CHUNK_SET_BEFORE_V13 = { id: CHUNK_SET.id, chunks: CHUNK_SET.chunks.filter((c) => !CHUNKS_ADDED_IN_V13.includes(c.id)) };
+ 
+ // An in-memory database with the shipped schema, for unit tests (Node has no native expo-sqlite).
+ export function wrapDatabase(raw: DatabaseSync): Database {
+@@ -45,7 +49,7 @@ export async function versionNineDatabase(): Promise<Database> {
+   const db = await migratedTo(9);
+   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
+   if (rows[0]?.user_version !== 9) throw new Error(`expected version 9, got ${rows[0]?.user_version}`);
+-  await addChunkSet(db, CHUNK_SET);
++  await addChunkSet(db, CHUNK_SET_BEFORE_V13);
+   await addMoreSets(db, MORE_SETS);
+   await addPhraseSet(db, DEFAULT_SET);
+   return db;
+@@ -55,9 +59,21 @@ export async function versionNineDatabase(): Promise<Database> {
+ // It has no phrase, tag or OFF row of the seven sets of spec 145.
+ export async function versionElevenDatabase(): Promise<Database> {
+   const db = await migratedTo(11);
+-  await addChunkSet(db, CHUNK_SET);
++  await addChunkSet(db, CHUNK_SET_BEFORE_V13);
++  await addMoreSets(db, MORE_SETS);
++  await addMoreSets(db, [HEALTH_SET]);
++  await addPhraseSet(db, DEFAULT_SET);
++  return db;
++}
++
++// A device left at version 12: the shipped steps up to 12, then the calls prepareDatabase made at version 12.
++// It has no phrase of the five patterns of spec 157.
++export async function versionTwelveDatabase(): Promise<Database> {
++  const db = await migratedTo(12);
++  await addChunkSet(db, CHUNK_SET_BEFORE_V13);
+   await addMoreSets(db, MORE_SETS);
+   await addMoreSets(db, [HEALTH_SET]);
++  await addMoreSets(db, DAILY_SETS);
+   await addPhraseSet(db, DEFAULT_SET);
+   return db;
+ }
+diff --git a/src/swapCards.test.ts b/src/swapCards.test.ts
+index 0f786ce..fb3a741 100644
+--- a/src/swapCards.test.ts
++++ b/src/swapCards.test.ts
+@@ -24,6 +24,7 @@ test('SWAP_CARDS is 3; swapCardsOf gives the first swaps of a chunk as phrases n
+     number: '数',
+     person: '相手',
+     part: '〜の部分',
++    question: '疑問形',
+   });
+ });
+ 
+@@ -53,3 +54,16 @@ test('each swap card carries the sentence it is built on; it is not the answer,
+   expect(beyondChip).toEqual(['turned-out-to-be:part']);
+   expect(swapCardsOf('not-a-chunk')).toEqual([]);
+ });
++
++test('a 疑問形 card is labelled 疑問形 and comes second of the three; SWAP_CARDS stays 3, so SWAP_CARDS 2 still shows it (spec 157)', () => {
++  expect(SWAP_CARDS).toBe(3);
++  const cards = swapCardsOf('looking-forward-to');
++  expect(cards.map((c) => c.kind)).toEqual(['time', 'question', 'part']);
++  expect(SWAP_LABELS[cards[1].kind]).toBe('疑問形');
++  expect(cards[1].phrase.id).toBe('swap:looking-forward-to:question');
++  expect(cards[1].phrase.target).toBe('Are you looking forward to the weekend?');
++  expect(cards[1].base).toBe("I'm looking forward to the weekend.");
++  expect(swapCardsOf('looking-forward-to', 2).map((c) => c.kind)).toEqual(['time', 'question']);
++  // A pattern with no 疑問形 keeps its three swaps of spec 137.
++  expect(swapCardsOf('about-to').map((c) => c.kind)).toEqual(['verb', 'object', 'part']);
++});
+diff --git a/src/swapCards.ts b/src/swapCards.ts
+index eab3a42..1c7fd8b 100644
+--- a/src/swapCards.ts
++++ b/src/swapCards.ts
+@@ -17,6 +17,7 @@ export const SWAP_LABELS: Record<SwapKind, string> = {
+   number: '数',
+   person: '相手',
+   part: '〜の部分',
++  question: '疑問形',
+ };
+ 
+ // `base` (spec 131): the English of the chunk's sentence the swap is built on (its `base`), the one said just before
