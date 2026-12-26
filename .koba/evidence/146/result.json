@@ -1,0 +1,23 @@
+{
+  "spec": "146",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T03:26:35.022Z",
+  "duration_ms": 27016,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/146-home-hero",
+  "head": "60ae8413676b6ab38d3b1b34a31aaf19892bcf87",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
