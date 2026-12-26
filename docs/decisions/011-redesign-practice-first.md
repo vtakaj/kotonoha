@@ -41,3 +41,4 @@ Status: proposed. The first version of this file (proposal B, "opening the app s
 ## Later changes
 
 - 2026-12-25 (#594): the last step of the ladder, 「場面で言う」, is renamed 「質問に答える」 (answer a question); what it does is the same. 「場面からえらぶ」 on home became a filter inside the 型をえらぶ screen (spec 143).
+- 2026-12-26 (#608): この7日間 on home also shows a small bar for each of the 7 days and 「今週○日」 beside its title (spec 147); the colours become a warm off-white ground, deep green, pale green and a restrained gold (spec 148).
