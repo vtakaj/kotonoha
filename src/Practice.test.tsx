@@ -493,20 +493,20 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('残り 2', 'text', 'body');
   expectText('おはよう', 'text', 'heavy');
   expectText('やめる', 'textSoft', 'body');
-  expectText('答えを見る', 'text', 'heavy');
+  expectText('答えを見る', 'onAccent', 'heavy');
   // After the answer.
   await reveal();
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'heavy');
   expectText('Good morning', 'text', 'heavy');
   expectText('言えなかった', 'text', 'heavy');
-  expectText('言えた', 'text', 'heavy');
+  expectText('言えた', 'onAccent', 'heavy');
   // After a failed save.
   await fireEvent.press(screen.getByText('言えた'));
   await settle(() => saves[0].reject(new Error('disk full')));
   expectEveryTextThemed();
   expectText('記録できませんでした', 'textSoft', 'body');
-  expectText('もう一度', 'text', 'heavy');
+  expectText('もう一度', 'onAccent', 'heavy');
   expectText('次へ', 'text', 'heavy');
   // The end screen.
   await fireEvent.press(screen.getByText('もう一度'));
@@ -517,7 +517,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('練習したフレーズ', 'text', 'heavy');
   expectText('Good morning', 'text', 'heavy');
   expectText('おはよう', 'textSoft', 'body');
-  expectText('ホームに戻る', 'text', 'heavy');
+  expectText('ホームに戻る', 'onAccent', 'heavy');
 });
 
 test('every text on the end screen with no leaf', async () => {
@@ -527,7 +527,7 @@ test('every text on the end screen with no leaf', async () => {
   expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
   expectEveryTextThemed();
   expectText('1フレーズ、口に出した！', 'text', 'heavy');
-  expectText('ホームに戻る', 'text', 'heavy');
+  expectText('ホームに戻る', 'onAccent', 'heavy');
 });
 
 // Spec 014: the answer appears a word at a time.
@@ -1623,7 +1623,7 @@ test('every text of pattern practice has a palette colour and the typeface', asy
   expectText('日程がわかったら知らせます', 'text', 'heavy');
   await reveal();
   expectEveryTextThemed();
-  expectText('言えた', 'text', 'heavy');
+  expectText('言えた', 'onAccent', 'heavy');
 });
 
 test('ordinary practice has no group', async () => {

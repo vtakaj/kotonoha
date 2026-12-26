@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
+  chipOn: { ...TAPPABLE, backgroundColor: palette.leafPale },
   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
   chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
   chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: 15 },

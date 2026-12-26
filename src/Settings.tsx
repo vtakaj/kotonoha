@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: RADIUS, padding: 16 },
   // Spec 142 (#586): at least 48 and taller when the label wraps (a narrow screen at a large text size); the label stops at MAX_FONT_SCALE.
   choice: { ...TAPPABLE, flex: 1, minHeight: 48, paddingVertical: 4, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
-  chosen: { backgroundColor: palette.accent },
+  chosen: { backgroundColor: palette.leafPale },
   other: { backgroundColor: palette.card },
   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
   version: { ...type.soft, textAlign: 'center' },
