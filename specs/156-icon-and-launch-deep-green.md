@@ -1,7 +1,7 @@
 ---
 id: 156
 title: The app icon and the launch screen in the new colours — an off-white leaf on deep green with a small gold mark under it, on iOS, on Android and on the launch screen
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/156-icon-and-launch-deep-green.md
 irreversible: []
 issues: [652]
