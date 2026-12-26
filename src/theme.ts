@@ -1,27 +1,33 @@
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
   allSeason: {
-    ground: '#F3F5F9',
+    // Spec 148 (#608): a warm off-white ground, deep green for what starts practice, pale green for soft fills, and a
+    // restrained gold kept for what is done or reached. Every text colour reads at 4.5:1 or more on every fill it sits on.
+    ground: '#FAF7F0',
     card: '#FFFFFF',
     raised: '#FFFFFF',
-    raisedEdge: '#1D1B2E',
-    line: '#1D1B2E',
-    text: '#1D1B2E',
-    textSoft: '#4A4860',
-    accent: '#FF7A59',
-    accentEdge: '#1D1B2E',
-    leafPale: '#E4E2F7',
-    leafTurning: '#7BD88F',
-    leafTurned: '#1FA85A',
-    leafOff: '#D6D6E0',
-    sticker1: '#FFD84D',
-    sticker2: '#9BE3C3',
-    sticker3: '#FFB8C6',
-    sticker4: '#A9D4FF',
-    sticker5: '#C9B8FF',
-    pattern: '#4B22B0',
+    raisedEdge: '#23211C',
+    line: '#23211C',
+    text: '#23211C',
+    textSoft: '#5C574E',
+    accent: '#1F5A44',
+    accentEdge: '#23211C',
+    // The label and icon on the accent (a primary button).
+    onAccent: '#FFFFFF',
+    leafPale: '#D4EAD6',
+    leafTurning: '#A8D5AE',
+    leafTurned: '#5FAE7A',
+    leafOff: '#D9D3C7',
+    sticker1: '#F7DC86',
+    sticker2: '#BFE3C9',
+    sticker3: '#F6C7B8',
+    sticker4: '#BFDBEA',
+    sticker5: '#D9CEEC',
+    pattern: '#245F73',
+    // Never a text colour (3.16:1 on the card): a small mark only.
+    gold: '#B8892B',
     // What is only shown, not pressed: a little darker than the ground.
-    flat: '#E6E9F0',
+    flat: '#EFEAE0',
   },
 };
 

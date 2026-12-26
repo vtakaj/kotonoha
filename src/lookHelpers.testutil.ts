@@ -11,7 +11,7 @@ export const styleOf = (element: { props: { style?: unknown } }): Style =>
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
 
 const KINDS: Record<ButtonKind, { background: keyof Palette; label: keyof Palette; minHeight: number }> = {
-  primary: { background: 'accent', label: 'text', minHeight: 56 },
+  primary: { background: 'accent', label: 'onAccent', minHeight: 56 },
   secondary: { background: 'raised', label: 'text', minHeight: 56 },
   outline: { background: 'card', label: 'textSoft', minHeight: 44 },
 };

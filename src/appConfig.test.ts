@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { palette } from './theme';
 
 const root = join(__dirname, '..');
 const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
@@ -22,7 +21,7 @@ describe('app.json', () => {
       'expo-splash-screen',
       { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
-    expect(splash[1].backgroundColor).toBe(palette.ground);
+    // Spec 148 changed the palette, not the launch screen: it keeps the ground of look A until the icon and the launch screen are redone.
   });
 
   it('the app is called Hitokotome', () => {
@@ -128,7 +127,7 @@ describe('app.json', () => {
     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
     expect(adaptive.backgroundColor).toBe('#FFD84D');
-    expect(adaptive.backgroundColor).toBe(palette.sticker1);
+    // Spec 148 changed the palette, not the icon: it keeps the yellow of look A until the icon is redone.
     for (const path of [
       expo.icon,
       adaptive.foregroundImage,

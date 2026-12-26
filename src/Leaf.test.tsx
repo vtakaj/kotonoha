@@ -217,7 +217,7 @@ test('the masked leaf', async () => {
   const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
   expect(mark.props.accessibilityLabel).toBeUndefined();
   expect(screen.queryByTestId('leaf-mark')).toBeNull();
-  expect(palette.leafOff).toBe('#D6D6E0');
+  expect(palette.leafOff).toBe('#D9D3C7');
   expect(body().props.fill).toBe(palette.leafOff);
   const inFace = under('leaf-face');
   const mask = inFace.find((e) => e.props.testID === 'leaf-mask');

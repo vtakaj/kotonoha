@@ -1267,7 +1267,7 @@ function PatternPick({
                   accessibilityState={{ selected: on }}
                   onPress={() => setScene(id)}
                   hitSlop={CHIP_SLOP}
-                  style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.accent : SCENE_COLOURS[id]) : palette.card }]}
+                  style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.leafPale : SCENE_COLOURS[id]) : palette.card }]}
                 >
                   <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
                   <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[dash.sceneCount, on ? { color: palette.text } : null]}>
@@ -1342,9 +1342,13 @@ function Dashboard({
       {card ? (
         <View testID="today-card" style={dash.todayCard}>
           {done ? (
-            <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
-              できた！
-            </Text>
+            <View style={dash.todayDoneHead}>
+              <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
+                できた！
+              </Text>
+              {/* Spec 148 (#608): the restrained gold, kept for what is done; only drawn, not read. */}
+              <View testID="today-done-mark" style={dash.todayDoneMark} />
+            </View>
           ) : null}
           <View style={dash.todayHead}>
             <View style={dash.todayText}>
@@ -1793,6 +1797,8 @@ const dash = StyleSheet.create({
   todayTitle: { ...type.heavy, fontSize: 16 },
   // Spec 146: 「できた！」 at the top of the card once today's amount is done.
   todayDone: { ...type.heavy, fontSize: 28, lineHeight: 34 },
+  todayDoneHead: { gap: 6 },
+  todayDoneMark: { width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold },
   // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
   plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
   planSize: { ...type.heavy, fontSize: 16 },
