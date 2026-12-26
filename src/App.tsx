@@ -834,10 +834,11 @@ export default function App() {
   };
 
   // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
-  // 今日のひとこと目 when there is one, and at the bottom of home otherwise.
+  // 今日のひとこと目 when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's
+  // amount is done, it is the quiet 「もう少し練習する」 (outline) under 「できた！」.
   const practiseButton = (
     <Button
-      kind="primary"
+      kind={amountDone && today ? 'outline' : 'primary'}
       label={amountDone ? 'もう少し練習する' : '練習する'}
       icon="play"
       onPress={startPractice}
@@ -1154,6 +1155,7 @@ export default function App() {
           {loaded ? (
             <Dashboard
               week={lastSevenDays(attempts, now)}
+              done={amountDone}
               onPatternPractice={showPatterns ? () => setChoosing(true) : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
               example={today && CHUNK_EXAMPLES[today.chunkId]}
@@ -1204,13 +1206,18 @@ const dayFill = (tries: number) =>
 // size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
 const TILE_NAME_MIN_SCALE = 0.6;
 
-// One entrance tile of home (spec 130): a coloured disc with an icon, and the name under it; the same place and the same
-// screen as the entrance it replaces.
-function Tile({ testID, label, name, icon, colour, onPress }: { testID: string; label: string; name: string; icon: IconName; colour: string; onPress: () => void }) {
+// Spec 146 (#608): about how many minutes one press of 練習する takes (PRACTICE_SIZE sentences); the hero shows it with the
+// number of sentences before practice starts.
+const SESSION_MINUTES = 3;
+
+// One entrance tile of home (spec 130): a disc with an icon, and the name under it; the same place and the same screen as
+// the entrance it replaces. Spec 146 (#608): the tiles step back behind the hero: the disc is the colour of the ground,
+// not a sticker colour, and the icon and the name are soft, the name in the regular weight.
+function Tile({ testID, label, name, icon, onPress }: { testID: string; label: string; name: string; icon: IconName; onPress: () => void }) {
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={dash.tile}>
-      <View testID={`${testID}-dot`} style={[dash.tileDot, { backgroundColor: colour }]}>
-        <Icon name={icon} size={20} color={palette.text} />
+      <View testID={`${testID}-dot`} style={dash.tileDot}>
+        <Icon name={icon} size={20} color={palette.textSoft} />
       </View>
       {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
           not left alone on a second line; the words do not change. */}
@@ -1289,8 +1296,12 @@ function PatternPick({
 // Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example and 練習する, the tiles of the other
 // practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
 // progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
+// Spec 146 (#608): the card is the one hero of home. Before today's amount is done it shows how long a press is
+// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card says 「できた！」, keeps today's
+// pattern and its example with 聞く, and the way to more practice is a quiet button.
 function Dashboard({
   week,
+  done,
   onPatternPractice,
   today: card,
   example,
@@ -1301,6 +1312,7 @@ function Dashboard({
   onSay,
 }: {
   week: Study;
+  done?: boolean;
   onPatternPractice?: () => void;
   today?: TodayPattern & { date: string };
   example?: ChunkExample;
@@ -1313,16 +1325,21 @@ function Dashboard({
   const exampleWords = card && example ? example.target.trim().split(/\s+/) : [];
   const patternAt = new Set(card && example ? (patternWords(card.pattern, example.target) ?? []) : []);
   const tiles = [
-    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'book' as const, colour: palette.sticker4, onPress: onPatternPractice },
-    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'refresh' as const, colour: palette.sticker3, onPress: onSay },
-    onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, colour: palette.sticker2, onPress: onContinue },
-    onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, colour: palette.sticker1, onPress: onChallenge },
+    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'book' as const, onPress: onPatternPractice },
+    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'refresh' as const, onPress: onSay },
+    onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, onPress: onContinue },
+    onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, onPress: onChallenge },
   ].filter((t) => !!t);
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
       {card ? (
         <View testID="today-card" style={dash.todayCard}>
+          {done ? (
+            <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
+              できた！
+            </Text>
+          ) : null}
           <View style={dash.todayHead}>
             <View style={dash.todayText}>
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>今日のひとこと目</Text>
@@ -1363,6 +1380,17 @@ function Dashboard({
               >
                 <Icon name="speaker" size={20} color={palette.text} />
               </Pressable>
+            </View>
+          ) : null}
+          {practise && !done ? (
+            <View
+              testID="today-plan"
+              accessible
+              accessibilityLabel={`${PRACTICE_SIZE}問・約${SESSION_MINUTES}分。${PRACTICE_SIZE}問で終わります`}
+              style={dash.plan}
+            >
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.planSize}>{`${PRACTICE_SIZE}問・約${SESSION_MINUTES}分`}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.planEnd}>{`${PRACTICE_SIZE}問で終わります`}</Text>
             </View>
           ) : null}
           {practise}
@@ -1723,6 +1751,12 @@ const dash = StyleSheet.create({
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayText: { flex: 1, gap: 2 },
   todayTitle: { ...type.heavy, fontSize: 16 },
+  // Spec 146: 「できた！」 at the top of the card once today's amount is done.
+  todayDone: { ...type.heavy, fontSize: 28, lineHeight: 34 },
+  // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
+  plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  planSize: { ...type.heavy, fontSize: 16 },
+  planEnd: { ...type.soft, fontSize: 14 },
   todayDate: { ...type.soft, fontSize: 14 },
   todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42, color: palette.pattern },
   todayGloss: { ...type.soft, fontSize: 18 },
@@ -1736,8 +1770,8 @@ const dash = StyleSheet.create({
   // Spec 136: 76 high (was 84, #561), and the disc at the top of every tile, with the name under it (#562): the four
   // discs stay in one line whatever the height of a name.
   tile: { ...CARD, flex: 1, minHeight: 76, backgroundColor: palette.card, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
-  tileDot: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
-  tileName: { ...type.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' },
+  tileDot: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ground },
+  tileName: { ...type.soft, fontSize: 13, lineHeight: 16, textAlign: 'center' },
 });
 
 const styles = StyleSheet.create({
