@@ -9952,7 +9952,7 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
 describe('型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144)', () => {
   // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
   const CAP = 1.4;
-  const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
+  const { SCENES, SCENE_COLOURS } = jest.requireActual('./scenes') as typeof import('./scenes');
   const CHIP_IDS = /^scene-(all|meeting|progress|thoughts|chat|travel)$/;
   const openHomeFull = async () => {
     stubAppState();
@@ -9983,6 +9983,8 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
     // すべて is chosen when the screen opens: its count was textSoft, 3.43:1 on the accent (#600).
     expect(styleOf(countOf('all')).color).toBe(palette.text);
     expect(contrast(palette.text, palette.accent)).toBeGreaterThanOrEqual(4.5);
+    // #607: a chosen scene chip is filled with the colour of its scene, so the text colour must be readable on each.
+    for (const s of SCENES) expect([s.id, contrast(palette.text, SCENE_COLOURS[s.id]) >= 4.5]).toEqual([s.id, true]);
     for (const s of SCENES) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
     // A scene chosen: its count turns to the text colour, and that of すべて back to soft.
     await fireEvent.press(screen.getByTestId('scene-progress'));
@@ -10114,7 +10116,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     const done = card.getByTestId('today-done');
     expect(done.props.children).toBe('できた！');
     expect(done.props.accessibilityRole).toBe('header');
-    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, color: palette.text });
+    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.text });
     // The first thing of the card, over the title and the date.
     const order = treeOrder();
     expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#today-done'));
@@ -10176,7 +10178,10 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
       const tile = screen.getByTestId(id);
       expect(styleOf(tile)).toMatchObject({ backgroundColor: palette.card, minHeight: 76 });
       expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36, backgroundColor: palette.ground });
-      for (const p of propsUnder(id).filter((q) => q.stroke !== undefined)) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
+      const strokes = propsUnder(id).filter((q) => q.stroke !== undefined);
+      // #619: with no stroke at all, the check of the colour below would pass with nothing checked.
+      expect([id, strokes.length > 0]).toEqual([id, true]);
+      for (const p of strokes) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
       const name = within(tile).getAllByText(/./)[0];
       expect(styleOf(name)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
       // No sticker colour is left on a tile.

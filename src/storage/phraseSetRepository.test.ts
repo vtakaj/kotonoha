@@ -769,6 +769,7 @@ describe('the sets of spec 145', () => {
     await sets.add('restaurant');
     expect(await sets.count('restaurant')).toBe(10);
     expect((await sets.list()).find((s) => s.id === 'restaurant')?.on).toBe(false);
+    expect((await sets.list()).find((s) => s.id === 'restaurant')?.tags).toEqual(['日常']);
     for (const s of DAILY_SETS) await expect(sets.create(s.name, [])).rejects.toBeInstanceOf(NameTakenError);
   });
 });
