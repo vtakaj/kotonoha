@@ -1,0 +1,50 @@
+{
+  "spec": "153",
+  "branch": "koba/153-first-run-onboarding",
+  "at": "2026-12-26T13:51:43.046Z",
+  "koba": {
+    "version": "0.17.1",
+    "rev": "v0.11.0-17-gd542921"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the iOS simulator or an iPhone with a development or Release build",
+    "the owner (1) deletes the app",
+    "installs this build",
+    "opens it and sees home as before",
+    "with 「10問・約3分」 and 「10問で終わります」 on the hero and no screen or tour before it; (2) presses 練習する",
+    "and after the pattern card sees over the first sentence the two lines 「日本語を見て、英語を声に出そう」 and 「間違えても大丈夫」 with 閉じる",
+    "and can go on without reading them; (3) once the answer shows",
+    "sees over 言えなかった and 言えた the yellow bubble 「噛んでも小さな声でも、言えたら「言えた」でOK」 with its point down",
+    "presses 言えた",
+    "and sees neither again in that practice",
+    "the next one",
+    "or after quitting and reopening the app; (4) taps each of the four tiles once and sees its one line over the screen it opened",
+    "and nothing at the second tap; (5) installs this build over a build of main that has tries saved and sees no line",
+    "bubble or tile line; (6) with VoiceOver on",
+    "hears the lines",
+    "the bubble and 閉じる",
+    "and nothing for the point of the bubble; (7) says whether the wording and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}

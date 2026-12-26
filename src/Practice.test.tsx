@@ -3010,3 +3010,105 @@ describe('haptics and the end of a milestone (spec 149)', () => {
     expect(screen.queryByText('はじめて、今日の分が終わった')).toBeNull();
   });
 });
+
+describe('the first practice: two lines over the first sentence and one bubble over the marks (spec 153)', () => {
+  const lineTexts = () => screen.getAllByTestId('first-lines-line').map((l) => l.props.children);
+  const order = () => textOrder();
+
+  test('the two lines sit over the first sentence after its pattern card, are told once as shown, and go at the first mark; 閉じる takes them away at once (spec 153)', async () => {
+    const onHint = jest.fn();
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice patterns={[twoPatterns[0]]} hints={{ lines: true, bubble: false }} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
+    // Not over the pattern card.
+    expect(onCard()).toBe(true);
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+    expect(onHint).not.toHaveBeenCalled();
+    await advance(3000);
+    expect(nativeNow()).toBe(know1.native);
+    expect(lineTexts()).toEqual(['日本語を見て、英語を声に出そう', '間違えても大丈夫']);
+    // Above the sentence, in the middle of the screen; only shown (flat), with the body text.
+    const texts = order();
+    expect(texts.indexOf('間違えても大丈夫')).toBeLessThan(texts.indexOf(know1.native));
+    expect(within(screen.getByTestId('practice-middle')).getByTestId('first-lines')).toBeTruthy();
+    expect(styleOf(screen.getByTestId('first-lines-box')).backgroundColor).toBe(palette.flat);
+    for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
+    expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
+    expect(onHint.mock.calls).toEqual([['practice-lines']]);
+    // Nothing waits for them: the answer comes as before, and the first mark takes them away.
+    await markAndSave(saves, '言えた');
+    expect(nativeNow()).toBe(know2.native);
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+    expect(onHint.mock.calls).toEqual([['practice-lines']]);
+    await screen.unmount();
+
+    // 閉じる: gone at once, the timer of the answer untouched.
+    const second = jest.fn();
+    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={second} onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(lineTexts()).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId('first-lines-close'));
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+    expect(second.mock.calls).toEqual([['practice-lines']]);
+    await reveal();
+    expect(screen.getByText('言えた')).toBeTruthy();
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+  });
+
+  test('the bubble sits over 言えた and 言えなかった once the answer shows; 言えた, 言えなかった or 閉じる answers it once and it does not come back (spec 153)', async () => {
+    for (const answer of ['言えた', '言えなかった', '閉じる'] as const) {
+      const onHint = jest.fn();
+      const { onMark, saves } = controlledSaves();
+      await render(<Practice phrases={phrases} hints={{ lines: false, bubble: true }} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
+      // Not before the answer: 答えを見る has no bubble.
+      expect(screen.queryByTestId('said-bubble')).toBeNull();
+      await reveal();
+      const bubble = screen.getByTestId('said-bubble');
+      expect(within(bubble).getByText('噛んでも小さな声でも、言えたら「言えた」でOK')).toBeTruthy();
+      expect(styleOf(screen.getByTestId('said-bubble-box')).backgroundColor).toBe(palette.sticker1);
+      expect(styleOf(screen.getByTestId('said-bubble-tail')).backgroundColor).toBe(palette.sticker1);
+      // The point is drawn, not read.
+      expect(screen.getByTestId('said-bubble-tail').props.accessible).toBe(false);
+      expect(screen.getByTestId('said-bubble-tail').props.importantForAccessibility).toBe('no');
+      // Over the two marks, under the middle of the screen.
+      const texts = order();
+      expect(texts.indexOf('噛んでも小さな声でも、言えたら「言えた」でOK')).toBeLessThan(texts.indexOf('言えなかった'));
+      expect(within(screen.getByTestId('practice-middle')).queryByTestId('said-bubble')).toBeNull();
+      expect(onHint).not.toHaveBeenCalled();
+      if (answer === '閉じる') {
+        await fireEvent.press(within(bubble).getByRole('button', { name: '閉じる' }));
+        expect(screen.queryByTestId('said-bubble')).toBeNull();
+        expect(onMark).not.toHaveBeenCalled();
+        await fireEvent.press(screen.getByText('言えた'));
+      } else {
+        await fireEvent.press(screen.getByText(answer));
+        // The press is also the mark, as without the bubble.
+        expect(onMark).toHaveBeenCalledWith('a', answer === '言えた' ? 'ok' : 'ng', expect.any(Number));
+      }
+      await settle(() => saves[0].resolve());
+      expect(onHint.mock.calls).toEqual([['said-bubble']]);
+      expect(screen.queryByTestId('said-bubble')).toBeNull();
+      // The next sentence: no bubble.
+      await reveal();
+      expect(screen.getByText('言えた')).toBeTruthy();
+      expect(screen.queryByTestId('said-bubble')).toBeNull();
+      expect(onHint.mock.calls).toEqual([['said-bubble']]);
+      await screen.unmount();
+    }
+  });
+
+  test('with no notes given, or both seen, practice shows neither the lines nor the bubble and calls nothing (spec 153)', async () => {
+    for (const hints of [undefined, { lines: false, bubble: false }]) {
+      const onHint = jest.fn();
+      const { onMark, saves } = controlledSaves();
+      await render(<Practice phrases={phrases} hints={hints} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
+      expect(screen.queryByTestId('first-lines')).toBeNull();
+      await reveal();
+      expect(screen.queryByTestId('said-bubble')).toBeNull();
+      expect(screen.queryByText('閉じる')).toBeNull();
+      await fireEvent.press(screen.getByText('言えた'));
+      await settle(() => saves[0].resolve());
+      expect(nativeNow()).toBe('ありがとう');
+      expect(onHint).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
+  });
+});

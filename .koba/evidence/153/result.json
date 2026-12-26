@@ -1,0 +1,43 @@
+{
+  "spec": "153",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T13:51:14.521Z",
+  "duration_ms": 28280,
+  "koba": {
+    "version": "0.17.1",
+    "rev": "v0.11.0-17-gd542921"
+  },
+  "branch": "koba/153-first-run-onboarding",
+  "head": "54a91d1f784f034b043f038a77c95e26441b4909",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Hint.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/onboarding.ts",
+    "src/storage/index.ts",
+    "src/storage/settingsRepository.test.ts",
+    "src/storage/settingsRepository.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

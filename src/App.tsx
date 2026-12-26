@@ -6,10 +6,12 @@ import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+import Hint from './Hint';
 import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
 import { planNotices } from './noticePlan';
+import { TILE_LINES, type TileHint } from './onboarding';
 import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -22,7 +24,7 @@ import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
 import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
+import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { speak, stopSpeaking } from './speech';
 import { SWAP_CARDS } from './swapCards';
@@ -257,6 +259,45 @@ export default function App() {
   // The question before a set is deleted.
   const [askingDelete, setAskingDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  // Spec 153 (#631): the first-run notes. Whether this install gets them is decided once, on the first start that reads
+  // it: yes when no try is saved yet, no for an update with tries. Until it is read, none shows.
+  const [hints, setHints] = useState<{ on: boolean; seen: HintName[] }>({ on: false, seen: [] });
+  // The tile whose one line is shown over the screen it opened (shown once, at the first tap).
+  const [tileHint, setTileHint] = useState<TileHint | null>(null);
+
+  useEffect(() => {
+    getGateway()
+      .then(async (g) => {
+        const [stored, seen, tried] = await Promise.all([g.settings.onboarding(), g.settings.hintsSeen(), g.attempts.list()]);
+        const on = stored ?? tried.length === 0;
+        if (stored === null) await g.settings.setOnboarding(on);
+        setHints({ on, seen });
+      })
+      .catch(() => {});
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hintDue = (name: HintName) => hints.on && !hints.seen.includes(name);
+  // Shown or answered once is enough: it is kept at once, and a failed save only means it may show once more.
+  const seeHint = useCallback((name: HintName) => {
+    setHints((h) => (h.seen.includes(name) ? h : { ...h, seen: [...h.seen, name] }));
+    getGateway()
+      .then((g) => g.settings.setHintSeen(name))
+      .catch(() => {});
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // A tile opens its screen as before; the first time, its one line comes over that screen.
+  const withTileHint = (name: TileHint, open: () => void) => () => {
+    const due = hintDue(name);
+    setTileHint(due ? name : null);
+    if (due) seeHint(name);
+    open();
+  };
+  const tileHintLine = (name: TileHint) =>
+    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} onClose={() => setTileHint(null)} /> : null;
+
   const deleteBusy = useRef(false);
 
   const reloadId = useRef(0);
@@ -1080,6 +1121,7 @@ export default function App() {
     return (
       <View style={styles.container}>
         <BackTop title="型をえらぶ" onBack={() => setChoosing(false)} />
+        {tileHintLine('tile-patterns')}
         <PatternPick total={onChunkIds.size} scenes={sceneChips} patternsOf={patternsOf} onStart={startPatternPractice} />
         <StatusBar style="dark" />
       </View>
@@ -1134,6 +1176,7 @@ export default function App() {
           </Pressable>
         </View>
       )}
+      {challenge ? tileHintLine('tile-challenge') : continuing ? tileHintLine('tile-continue') : saying ? tileHintLine('tile-say') : null}
       {challenge ? (
         <Challenge items={challenge} onClose={() => setChallenge(null)} />
       ) : continuing ? (
@@ -1147,7 +1190,7 @@ export default function App() {
           onMore={ladder ? startMore : undefined}
           swapCards={ladder ? SWAP_CARDS : undefined}
           talkSteps={ladder}
-          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
+          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (
@@ -1158,14 +1201,14 @@ export default function App() {
               weekDays={eachOfLastSevenDays(attempts, now)}
               daysThisWeek={daysThisWeek(attempts, now)}
               done={amountDone}
-              onPatternPractice={showPatterns ? () => setChoosing(true) : undefined}
+              onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
               example={today && CHUNK_EXAMPLES[today.chunkId]}
               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
-              onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
-              onContinue={hasContinue ? startContinue : undefined}
-              onSay={hasSay ? startSay : undefined}
+              onChallenge={challengeItems.length > 0 ? withTileHint('tile-challenge', startChallenge) : undefined}
+              onContinue={hasContinue ? withTileHint('tile-continue', startContinue) : undefined}
+              onSay={hasSay ? withTileHint('tile-say', startSay) : undefined}
             />
           ) : (
             <View style={styles.list} />

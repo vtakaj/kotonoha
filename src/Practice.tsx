@@ -5,7 +5,9 @@ import { answerDelayFor } from './answerDelay';
 import EncouragementLine from './EncouragementLine';
 import { firstWordCount } from './firstWords';
 import { doneTap, saidTap } from './haptics';
+import Hint from './Hint';
 import { MILESTONE_LINES, milestoneOf } from './milestones';
+import { PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
 import { patternWords } from './patternWords';
 import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
 import { SCENE_LOOKS } from './sceneQuestions';
@@ -89,15 +91,24 @@ type Props = {
   // R-33: the ids of the phrases of today's amount not tried yet when practice began. Given, the end screen says when
   // the saved results of this practice leave none of them.
   todayLeft?: string[];
+  // Spec 153 (#631): the first-run notes this practice may show, taken once: the two lines over the first sentence, and
+  // the bubble over 言えた and 言えなかった. `onHint` is called when the lines are first shown, and when the bubble is
+  // answered (言えた, 言えなかった or 閉じる).
+  hints?: { lines: boolean; bubble: boolean };
+  onHint?: (name: 'practice-lines' | 'said-bubble') => void;
   // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
   onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
+  // Spec 153: the lines stay until the first mark or 閉じる; the bubble until it is answered.
+  const [linesOn, setLinesOn] = useState(hints?.lines ?? false);
+  const [bubbleOn, setBubbleOn] = useState(hints?.bubble ?? false);
+  const linesTold = useRef(false);
   // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode). Spec 133:
   // 言えなかった goes on as 言えた does, so it has the same 1500 ms of the whole answer.
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
@@ -158,6 +169,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const delayMs = answerDelayFor(settingMs, saidCount);
   const waiting = step === 0;
   const answered = step >= answeredAt;
+  // Spec 153: the lines are over a sentence (not the pattern card or a step of 続きを言う or 質問に答える).
+  const linesShown = linesOn && !finished && !carding && !talking;
+  useEffect(() => {
+    if (!linesShown || linesTold.current) return;
+    linesTold.current = true;
+    onHint?.('practice-lines');
+  }, [linesShown, onHint]);
+  const closeBubble = () => {
+    if (!bubbleOn) return;
+    setBubbleOn(false);
+    onHint?.('said-bubble');
+  };
 
   const close = () => {
     stopSpeaking();
@@ -350,6 +373,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   };
   const mark = (r: AttemptResult) => {
     if (busy.current) return;
+    setLinesOn(false);
+    closeBubble();
     if (r === 'ok') saidTap();
     markedMs.current = Math.max(0, Date.now() - shownAt.current);
     if (swap) {
@@ -473,6 +498,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     <View style={styles.container}>
       {top}
       <PracticeMiddle>
+        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} onClose={() => setLinesOn(false)} /> : null}
         <EncouragementLine line={cheer.line} />
         {pattern ? (
           <View testID="pattern-chip" style={styles.chip}>
@@ -548,6 +574,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         {save === 'none' && !answered ? (
           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
         ) : null}
+        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble onClose={closeBubble} /> : null}
         {save === 'none' && answered ? (
           <View style={styles.row}>
             <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
