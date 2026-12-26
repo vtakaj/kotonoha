@@ -1,0 +1,39 @@
+{
+  "spec": "149",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T13:05:58.317Z",
+  "duration_ms": 28170,
+  "koba": {
+    "version": "0.17.1",
+    "rev": "v0.11.0-17-gd542921"
+  },
+  "branch": "koba/149-haptics-and-milestones",
+  "head": "6d9c2e358052af11039293bfed6ad1ce143ceb8b",
+  "uncommitted": [],
+  "changed_files": [
+    "package-lock.json",
+    "package.json",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/haptics.test.ts",
+    "src/haptics.ts",
+    "src/licenses.json",
+    "src/milestones.test.ts",
+    "src/milestones.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}

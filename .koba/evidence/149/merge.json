@@ -1,0 +1,39 @@
+{
+  "spec": "149",
+  "branch": "koba/149-haptics-and-milestones",
+  "at": "2026-12-26T13:06:26.710Z",
+  "koba": {
+    "version": "0.17.1",
+    "rev": "v0.11.0-17-gd542921"
+  },
+  "decision": "blocked",
+  "blockers": [
+    "no verifier verdict (verdict.json)"
+  ],
+  "eligible": false,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "on an iPhone (the iOS simulator gives no haptics) with a development or Release build and the chunk set on",
+    "the owner (1) in 練習する presses 言えた and feels one light tap each time",
+    "on a sentence",
+    "a card of 替えて言う and a step of 質問に答える",
+    "and nothing on 言えなかった or 答えを見る; (2) practises until today's amount is done and feels one success tap as the end screen comes; a practice after that (もう少し練習する) ends with no tap; (3) on the first day of use (a new install)",
+    "finishing today's amount shows under 「今日の分は終わり」 a short yellow bar and 「はじめて、今日の分が終わった」; (4) with System Haptics off in the iOS settings",
+    "feels nothing in (1) and (2); (5) with VoiceOver on",
+    "hears the line of (3) and nothing for the bar; (6) says whether what Decisions for a human leaves to the owner is acceptable (no switch in the app, the three lines, the yellow bar until spec 148 lands, the first completion counted on the first day only, the milestones on the end screen only)"
+  ],
+  "via": "pull request"
+}
