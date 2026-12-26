@@ -1,0 +1,24 @@
+{
+  "spec": "151",
+  "branch": "koba/151-test-hardening-4",
+  "at": "2026-12-26T04:00:17.560Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}
