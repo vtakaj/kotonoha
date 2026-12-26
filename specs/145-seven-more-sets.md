@@ -1,7 +1,7 @@
 ---
 id: 145
 title: Seven more phrase sets of the app (70 phrases), off until the learner turns them on, on new and existing devices
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/145-seven-more-sets.md
 irreversible: [database schema version 12 adds the 70 phrases of seven phrase sets, their tags and OFF rows to every database, new and existing; the app has no screen that removes a set of the app, so once shipped the sets stay on every device (off unless turned on), and correcting a phrase after release needs another version step]
 issues: [609]
