@@ -1,0 +1,82 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 918910f..a8dabd8 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -9952,7 +9952,7 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
+ describe('型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144)', () => {
+   // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+   const CAP = 1.4;
+-  const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
++  const { SCENES, SCENE_COLOURS } = jest.requireActual('./scenes') as typeof import('./scenes');
+   const CHIP_IDS = /^scene-(all|meeting|progress|thoughts|chat|travel)$/;
+   const openHomeFull = async () => {
+     stubAppState();
+@@ -9983,6 +9983,8 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at
+     // すべて is chosen when the screen opens: its count was textSoft, 3.43:1 on the accent (#600).
+     expect(styleOf(countOf('all')).color).toBe(palette.text);
+     expect(contrast(palette.text, palette.accent)).toBeGreaterThanOrEqual(4.5);
++    // #607: a chosen scene chip is filled with the colour of its scene, so the text colour must be readable on each.
++    for (const s of SCENES) expect([s.id, contrast(palette.text, SCENE_COLOURS[s.id]) >= 4.5]).toEqual([s.id, true]);
+     for (const s of SCENES) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
+     // A scene chosen: its count turns to the text colour, and that of すべて back to soft.
+     await fireEvent.press(screen.getByTestId('scene-progress'));
+@@ -10114,7 +10116,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     const done = card.getByTestId('today-done');
+     expect(done.props.children).toBe('できた！');
+     expect(done.props.accessibilityRole).toBe('header');
+-    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, color: palette.text });
++    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.text });
+     // The first thing of the card, over the title and the date.
+     const order = treeOrder();
+     expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#today-done'));
+@@ -10176,7 +10178,10 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+       const tile = screen.getByTestId(id);
+       expect(styleOf(tile)).toMatchObject({ backgroundColor: palette.card, minHeight: 76 });
+       expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36, backgroundColor: palette.ground });
+-      for (const p of propsUnder(id).filter((q) => q.stroke !== undefined)) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
++      const strokes = propsUnder(id).filter((q) => q.stroke !== undefined);
++      // #619: with no stroke at all, the check of the colour below would pass with nothing checked.
++      expect([id, strokes.length > 0]).toEqual([id, true]);
++      for (const p of strokes) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
+       const name = within(tile).getAllByText(/./)[0];
+       expect(styleOf(name)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+       // No sticker colour is left on a tile.
+diff --git a/src/storage/phraseSetRepository.test.ts b/src/storage/phraseSetRepository.test.ts
+index 1af44b8..c60cfa9 100644
+--- a/src/storage/phraseSetRepository.test.ts
++++ b/src/storage/phraseSetRepository.test.ts
+@@ -769,6 +769,7 @@ describe('the sets of spec 145', () => {
+     await sets.add('restaurant');
+     expect(await sets.count('restaurant')).toBe(10);
+     expect((await sets.list()).find((s) => s.id === 'restaurant')?.on).toBe(false);
++    expect((await sets.list()).find((s) => s.id === 'restaurant')?.tags).toEqual(['日常']);
+     for (const s of DAILY_SETS) await expect(sets.create(s.name, [])).rejects.toBeInstanceOf(NameTakenError);
+   });
+ });
+diff --git a/src/useEncouragement.test.tsx b/src/useEncouragement.test.tsx
+index feed6ba..1f6479a 100644
+--- a/src/useEncouragement.test.tsx
++++ b/src/useEncouragement.test.tsx
+@@ -144,6 +144,22 @@ test('practice: a failed save of 言えなかった shows no line until 次へ g
+   expect(line()).toBe(ENCOURAGEMENTS[0]);
+ });
+ 
++test('practice: after a failed save of 言えなかった, a もう一度 that saves goes on and shows the line (spec 151)', async () => {
++  const onMark = jest.fn().mockRejectedValueOnce(new Error('full'));
++  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++  await mark('言えなかった');
++  expect(screen.getByText('記録できませんでした')).toBeTruthy();
++  expect(line()).toBeNull();
++  await press('もう一度');
++  await act(async () => {});
++  expect(onMark).toHaveBeenCalledTimes(2);
++  expect(onMark).toHaveBeenLastCalledWith('a', 'ng', expect.any(Number));
++  expect(screen.queryByText('記録できませんでした')).toBeNull();
++  expect(screen.getByText('ありがとう')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  expect(inMiddle()).toBe(true);
++});
++
+ test('practice: the line shows also on the pattern card, when that is what comes next (spec 150)', async () => {
+   const two = [{ ...patterns[0], chunkId: 'none', phrases: [phrases[0]] }, { ...patterns[0], chunkId: 'none-2', phrases: [phrases[1]] }];
+   await render(<Practice patterns={two} onMark={jest.fn()} onClose={jest.fn()} />);
