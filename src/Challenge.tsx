@@ -16,7 +16,8 @@ const CHALLENGE_MS = 3000;
 
 export type ChallengeItem = { phrase: Phrase; pattern: string };
 
-export default function Challenge({ items, onClose }: { items: ChallengeItem[]; onClose: () => void }) {
+// Spec 162 (#667): `held` while the tile's first line is shown over the screen; the three seconds start when it goes.
+export default function Challenge({ items, held = false, onClose }: { items: ChallengeItem[]; held?: boolean; onClose: () => void }) {
   // Fixed when the challenge opens.
   const [list] = useState(items);
   const [index, setIndex] = useState(0);
@@ -31,6 +32,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
   useEffect(() => {
     if (finished) return;
     bar.setValue(1);
+    if (held) return;
     const animation = Animated.timing(bar, { toValue: 0, duration: CHALLENGE_MS, useNativeDriver: false });
     animation.start();
     const timer = setTimeout(() => setTimeUp(true), CHALLENGE_MS);
@@ -38,7 +40,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
       clearTimeout(timer);
       animation.stop();
     };
-  }, [index, finished, bar]);
+  }, [index, finished, held, bar]);
 
   const close = () => {
     stopSpeaking();

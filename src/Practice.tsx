@@ -173,6 +173,9 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const answered = step >= answeredAt;
   // Spec 153: the lines are over a sentence (not the pattern card or a step of 続きを言う or 質問に答える).
   const linesShown = linesOn && !finished && !carding && !talking;
+  // Spec 162 (#667): while the lines are shown the answer does not flow in; it starts when they go (閉じる). 答えを見る
+  // shows it at once, as before.
+  const held = linesShown;
   useEffect(() => {
     if (!linesShown || linesTold.current) return;
     linesTold.current = true;
@@ -247,22 +250,23 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   }, [carding, showKey, sayBar]);
 
   useEffect(() => {
-    if (finished || carding || talking || answered) return;
+    if (finished || carding || talking || answered || held) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
     // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
     const timeOf = (s: number) =>
       paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [showKey, finished, carding, talking, answered, answeredAt, delayMs, paused, firstCount]);
+  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, paused, firstCount]);
 
   useEffect(() => {
     if (finished || carding || talking || !waiting) return;
     bar.setValue(1);
+    if (held) return;
     const animation = Animated.timing(bar, { toValue: 0, duration: delayMs, useNativeDriver: false });
     animation.start();
     return () => animation.stop();
-  }, [showKey, finished, carding, talking, waiting, bar, delayMs]);
+  }, [showKey, finished, carding, talking, waiting, held, bar, delayMs]);
 
   if (finished) {
     // A phrase is practised when one of its marks was saved; `phrases` is in the order they were first shown.

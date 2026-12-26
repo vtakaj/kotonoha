@@ -1,0 +1,11 @@
+== AC-1
+git apply --check -R: OK
+7b87654b6f057dd6728342974579a912112adc15 0000000000000000000000000000000000000000
+7b87654b6f057dd6728342974579a912112adc15 0000000000000000000000000000000000000000
+== AC-3
+src/App.test.tsx
+src/App.tsx
+src/Challenge.tsx
+src/Practice.test.tsx
+src/Practice.tsx
+src/firstRunWait.test.tsx

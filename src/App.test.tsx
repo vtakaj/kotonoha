@@ -10415,7 +10415,8 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     expect(screen.getAllByTestId('first-lines-line').map((l) => l.props.children)).toEqual(LINES);
     await settleStart();
     expect(await rowsOf(db)).toEqual(['hintSeen.practice-lines=1', 'onboarding=1']);
-    await reveal();
+    // The answer waits while the lines show (spec 162); 答えを見る shows it.
+    await fireEvent.press(screen.getByText('答えを見る'));
     expect(within(screen.getByTestId('said-bubble')).getByText(BUBBLE)).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
     await settleStart();
@@ -10522,6 +10523,78 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     await passCard();
     expect(screen.queryByTestId('first-lines')).toBeNull();
     expect(await rowsOf(db)).toEqual(['onboarding=0']);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 162 (#667): the timer waits while a first-run note shows ----
+
+describe('a new install: the answer and the three seconds wait while a first-run note shows (spec 162)', () => {
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await act(async () => {});
+  };
+  const wait = (ms: number) =>
+    act(async () => {
+      jest.advanceTimersByTime(ms);
+    });
+  async function start() {
+    stubAppState();
+    mockOnboarding = true;
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await settle();
+    return spy;
+  }
+
+  test('the first sentence of 練習する keeps its answer back under the two lines until 閉じる, and the next sentence waits 7 seconds as before (spec 162)', async () => {
+    const spy = await start();
+    await fireEvent.press(screen.getByTestId('practise-button'));
+    await passCard();
+    expect(screen.getByTestId('first-lines')).toBeTruthy();
+    await wait(60000);
+    expect(screen.queryByText('言えた')).toBeNull();
+    expect(screen.queryAllByTestId('answer-word-hidden').length).toBeGreaterThan(0);
+    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('button', { name: '案内を閉じる' }));
+    await wait(6900);
+    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+    await wait(100);
+    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
+    await wait(11500);
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle();
+    // The next sentence: no lines, and the answer comes after 7 seconds.
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+    await wait(6900);
+    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+    await wait(100);
+    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
+    spy.mockRestore();
+  });
+
+  test('the first tap on 3秒で言える？ keeps the three seconds back under its line until 閉じる; the second tap starts them at once (spec 162)', async () => {
+    const spy = await start();
+    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await screen.findByText('3秒で、出だしを言ってみよう');
+    expect(screen.getByTestId('tile-hint')).toBeTruthy();
+    await wait(60000);
+    expect(screen.queryByTestId('challenge-first')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '説明を閉じる' }));
+    await wait(2900);
+    expect(screen.queryByTestId('challenge-first')).toBeNull();
+    await wait(100);
+    expect(screen.getByText('出だしはこれ')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+    await screen.findByTestId('dashboard');
+    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await screen.findByText('3秒で、出だしを言ってみよう');
+    expect(screen.queryByTestId('tile-hint')).toBeNull();
+    await wait(2900);
+    expect(screen.queryByTestId('challenge-first')).toBeNull();
+    await wait(100);
+    expect(screen.getByText('出だしはこれ')).toBeTruthy();
     spy.mockRestore();
   });
 });

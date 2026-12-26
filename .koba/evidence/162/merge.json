@@ -1,0 +1,29 @@
+{
+  "spec": "162",
+  "branch": "koba/162-first-note-holds-timer",
+  "at": "2026-12-26T23:52:46.049Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator or an iPhone with a development or Release build",
+    "the owner (1) deletes the app",
+    "installs this build",
+    "presses 練習する",
+    "and after the pattern card sees the two lines 「日本語を見て、英語を声に出そう」 「間違えても大丈夫」 over the first sentence with the time bar full and still",
+    "and no word of the answer however long they wait; (2) presses 閉じる and sees the bar drain and the answer come about 7 seconds later; (3) on another new install",
+    "presses 答えを見る under the two lines instead and sees the whole answer at once",
+    "with the two lines still there until 言えた or 言えなかった; (4) sees the second sentence and every later practice run as before; (5) taps 3秒で言える？ for the first time and sees its line 「日本語を見て、3秒で出だしを言います」 with the bar full and still",
+    "presses 閉じる and sees the three seconds start; the second tap starts them at once; (6) says whether what Decisions for a human leaves to the owner is acceptable"
+  ],
+  "via": "pull request"
+}

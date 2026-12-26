@@ -1,6 +1,0 @@
-passed | the count of the sentences at the top (spec 161) countSentences: the top shows N / T in place of 残り; T counts the sentences, N the one in front; the swaps, the steps after them and a sentence that comes back keep N (spec 161)
-passed | the count of the sentences at the top (spec 161) without countSentences the top shows 残り, and with no sentence it shows no count (spec 161)
-passed | the two notes of the first practice are told apart (spec 159) with the two lines and the bubble both on the screen, their buttons are 案内を閉じる and 吹き出しを閉じる, each reading 閉じる, and each closes its own (spec 159)
-passed | the count of the ten sentences in 練習する (spec 161) 練習する shows 「1 / 10」 on the pattern card and, at each sentence, which of the ten it is, the same 10 as 「10問・約3分」 of home; the swaps keep the number and nothing shows 今日 N / M (spec 161)
-passed | the end of the first practice of a new install (spec 159) a new install that finishes today's amount in its first 練習する ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 159)
-passed | the end of a practice of 型をえらぶ that finishes today's amount (spec 160) a practice started from 型をえらぶ that finishes today's amount ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 160)
