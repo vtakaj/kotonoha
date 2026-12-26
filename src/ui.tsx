@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
 });
 
 const labels = StyleSheet.create({
-  primary: { ...fonts.heavy, color: palette.text },
+  primary: { ...fonts.heavy, color: palette.onAccent },
   secondary: { ...fonts.heavy, color: palette.text },
   outline: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
 }) as Record<ButtonKind, TextStyle>;

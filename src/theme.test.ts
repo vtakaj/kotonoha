@@ -1,29 +1,33 @@
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { fonts, palette, palettes } from './theme';
 
 test('the all-season palette', () => {
   expect(palettes.allSeason).toEqual({
-    ground: '#F3F5F9',
+    ground: '#FAF7F0',
     card: '#FFFFFF',
     raised: '#FFFFFF',
-    raisedEdge: '#1D1B2E',
-    line: '#1D1B2E',
-    text: '#1D1B2E',
-    textSoft: '#4A4860',
-    accent: '#FF7A59',
-    accentEdge: '#1D1B2E',
-    leafPale: '#E4E2F7',
-    leafTurning: '#7BD88F',
-    leafTurned: '#1FA85A',
-    leafOff: '#D6D6E0',
-    sticker1: '#FFD84D',
-    sticker2: '#9BE3C3',
-    sticker3: '#FFB8C6',
-    sticker4: '#A9D4FF',
-    sticker5: '#C9B8FF',
-    pattern: '#4B22B0',
-    flat: '#E6E9F0',
+    raisedEdge: '#23211C',
+    line: '#23211C',
+    text: '#23211C',
+    textSoft: '#5C574E',
+    accent: '#1F5A44',
+    accentEdge: '#23211C',
+    onAccent: '#FFFFFF',
+    leafPale: '#D4EAD6',
+    leafTurning: '#A8D5AE',
+    leafTurned: '#5FAE7A',
+    leafOff: '#D9D3C7',
+    sticker1: '#F7DC86',
+    sticker2: '#BFE3C9',
+    sticker3: '#F6C7B8',
+    sticker4: '#BFDBEA',
+    sticker5: '#D9CEEC',
+    pattern: '#245F73',
+    gold: '#B8892B',
+    flat: '#EFEAE0',
   });
-  expect(Object.keys(palettes.allSeason)).toHaveLength(20);
+  expect(Object.keys(palettes.allSeason)).toHaveLength(22);
   expect(palette).toBe(palettes.allSeason);
 });
 
@@ -35,4 +39,81 @@ test('every palette has every role', () => {
 test('the system typeface in two weights, with no font file', () => {
   expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
   expect(JSON.stringify(fonts)).not.toContain('fontFamily');
+});
+
+// ---- Spec 148 (#608): warm off-white, deep green, pale green and a restrained gold ----
+
+describe('the colours of #608: a warm off-white ground, deep green to start, pale green for soft fills, a restrained gold (spec 148)', () => {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  // WCAG relative luminance and contrast of two colours #rrggbb.
+  const luminance = (hex: string) => {
+    const [r, g, b] = channels(hex).map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const round = (n: number) => Math.round(n * 100) / 100;
+
+  test('the ground is a warm off-white, the accent a deep green, the pale fill a pale green and the gold a muted gold (spec 148)', () => {
+    const [gr, gg, gb] = channels(palette.ground);
+    expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
+    const [ar, ag, ab] = channels(palette.accent);
+    expect(ag > ar && ag > ab && luminance(palette.accent) < 0.1).toBe(true);
+    const [pr, pg, pb] = channels(palette.leafPale);
+    expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
+    const [or, og, ob] = channels(palette.gold);
+    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.4).toBe(true);
+    // The flat face is a warm grey-beige, a little darker than the ground; the card is white.
+    const [fr, fg, fb] = channels(palette.flat);
+    expect(fr >= fg && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
+    expect(palette.card).toBe('#FFFFFF');
+  });
+
+  test('every text colour reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148)', () => {
+    const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
+    // [text, fill]: the roles each text colour is drawn on somewhere in the app.
+    const pairs: [keyof typeof palette, keyof typeof palette][] = [
+      ...(['ground', 'card', 'flat', 'leafPale', 'leafTurning', 'leafTurned', ...stickers] as const).map((f) => ['text', f] as [keyof typeof palette, keyof typeof palette]),
+      ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['textSoft', f] as [keyof typeof palette, keyof typeof palette]),
+      ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['pattern', f] as [keyof typeof palette, keyof typeof palette]),
+      ['onAccent', 'accent'],
+      // The chosen day of the calendar: its number in the card colour on a disc of the line colour.
+      ['card', 'line'],
+    ];
+    const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
+    expect(low).toEqual([]);
+    // The ratios the spec lists.
+    expect(round(contrast(palette.onAccent, palette.accent))).toBe(8.06);
+    expect(round(contrast(palette.textSoft, palette.flat))).toBe(5.98);
+    expect(round(contrast(palette.text, palette.leafTurned))).toBe(5.99);
+  });
+
+  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark of 3:1 or more, and no style in src draws text in it (spec 148)', () => {
+    expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
+    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(3);
+    const dir = __dirname;
+    // Every source file under src, subfolders included.
+    const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
+    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(/color: palette\.gold\b/g) ?? []).map(() => f));
+    expect(uses).toEqual([]);
+    expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
+  });
+
+  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148)', () => {
+    const levels = [palette.card, palette.leafPale, palette.leafTurning, palette.leafTurned];
+    for (let i = 1; i < levels.length; i++) {
+      expect(luminance(levels[i])).toBeLessThan(luminance(levels[i - 1]));
+      expect(contrast(levels[i], levels[i - 1])).toBeGreaterThanOrEqual(1.25);
+    }
+    const stickers = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
+    expect(new Set(stickers).size).toBe(5);
+    // Apart, not only in the hex: any two stickers differ by 16 or more in at least one channel.
+    for (let i = 0; i < stickers.length; i++)
+      for (let j = i + 1; j < stickers.length; j++) {
+        const [a, b] = [channels(stickers[i]), channels(stickers[j])];
+        expect(Math.max(...a.map((c, k) => Math.abs(c - b[k])))).toBeGreaterThanOrEqual(16);
+      }
+  });
 });

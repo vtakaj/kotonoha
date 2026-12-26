@@ -56,7 +56,7 @@ test('a button with an icon', async () => {
   const icon = screen.getByTestId('icon-play', { includeHiddenElements: true });
   expect(icon.props.width).toBe(20);
   expect(icon.props.height).toBe(20);
-  expect(iconColour('icon-play')).toBe(palette.text);
+  expect(iconColour('icon-play')).toBe(palette.onAccent);
   const row = icon.parent as NonNullable<typeof icon.parent>;
   expect(styleOf(row).flexDirection).toBe('row');
   expect(styleOf(row).gap).toBe(6);
@@ -111,7 +111,7 @@ describe('a lead before the label', () => {
     expect(children.indexOf(lead)).toBeLessThan(children.indexOf(label));
     expect(styleOf(lead)).toEqual(styleOf(label));
     expect(styleOf(lead).fontSize).toBe(18);
-    expect(styleOf(lead).color).toBe(palette.text);
+    expect(styleOf(lead).color).toBe(palette.onAccent);
     expect(screen.getByRole('button', { name: '10問 練習する' })).toBeTruthy();
   });
 

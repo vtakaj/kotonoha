@@ -1,0 +1,21 @@
+{
+  "spec": "148",
+  "branch": "koba/148-warm-colours",
+  "at": "2026-12-26T12:54:27.831Z",
+  "koba": {
+    "version": "0.17.0",
+    "rev": "v0.11.0-15-g7e33bfd"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14) with the chunk set on, the owner (1) at the standard text size opens home and sees a warm off-white ground, the white card of 今日のひとこと目 with the pattern words in a deep teal, and 練習する in deep green with a white label and icon inside its black 2-point border; この7日間 on a warm grey-beige panel; (2) starts practice and sees 答えを見る and 言えた in the same deep green with white labels, and the progress bar in deep green; (3) practises until today's amount is done, goes home and sees a short gold bar under 「できた！」; (4) opens 型をえらぶ and sees すべて chosen in pale green with dark text, a chosen scene in its own soft colour; opens the settings and sees the chosen choices of 答えが出るまでの時間 and 判定するところ in pale green; opens the phrase collections and sees a chosen tag in pale green; (5) opens the calendar and tells apart the days of 0, 1〜4, 5〜9 and 10回〜 and today's deep green frame; (6) says whether what Decisions for a human leaves to the owner is acceptable (the hex values, the black border kept on the deep green, pale green for chosen chips, the teal of the pattern words, where the gold is used, the icon and launch screen left for later)"
+  ],
+  "via": "pull request"
+}
