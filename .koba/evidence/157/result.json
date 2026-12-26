@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T16:08:49.702Z",
-  "duration_ms": 29481,
+  "started_at": "2026-12-26T16:11:27.653Z",
+  "duration_ms": 33742,
   "koba": {
     "version": "0.19.0",
     "rev": "v0.11.0-21-ge9d8deb"
   },
   "branch": "koba/157-question-forms",
-  "head": "fe387c2fb8fa44a1714ac2efafc60302c536426f",
+  "head": "ac76cdeb5d1b137679f01e1cf763401a24000785",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
