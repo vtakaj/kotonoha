@@ -1,0 +1,1 @@
+{ "spec": "154", "verdict": "pass", "head": "221e0a9ddcbc164277c1452a208b4673bda030bf", "at": "2026-12-26T14:16:00Z", "follow_ups": ["In `src/theme.test.ts` (\"the gold is never a colour of text\"), split the sample-string checks into one `expect` per sample, or use `toEqual` on arrays of match counts, so a failure names the sample that broke."] }

@@ -13,7 +13,7 @@ import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
 import { SWAP_CARDS, swapCardsOf } from './swapCards';
 import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
-import { type } from './textStyles';
+import { MAX_FONT_SCALE, type } from './textStyles';
 import * as speech from './speech';
 
 // A stand-in that shows which style the app asks for.
@@ -8743,7 +8743,14 @@ describe('study time (R-31)', () => {
       const { spy } = await openWith(seedWeek);
       const bars = screen.getByTestId('week-bars', hidden);
       expect(screen.queryAllByTestId(/^week-bar-\d$/, hidden)).toHaveLength(7);
-      expect(styleOf(bars)).toMatchObject({ flexDirection: 'row', alignItems: 'flex-end', height: 28 });
+      expect(styleOf(bars)).toMatchObject({ flexDirection: 'row', alignItems: 'flex-end', height: 28, gap: 6 });
+      // Each bar stands in a slot of its own, right under the row, and the slots share the width equally (spec 154).
+      const slots = [0, 1, 2, 3, 4, 5, 6].map((i) => screen.getByTestId(`week-bar-${i}`, hidden).parent!);
+      expect(new Set(slots).size).toBe(7);
+      for (const slot of slots) {
+        expect(slot.parent).toBe(bars);
+        expect(styleOf(slot)).toMatchObject({ flex: 1 });
+      }
       // 27 June has the most (60 + 60, the second cut at 60): the full 28; the others by their share, at least 4.
       expect([0, 1, 2, 3, 4, 5, 6].map((i) => bar(i).height)).toEqual([7, 2, 28, 4, 14, 2, 7]);
       const days = [palette.leafTurned, palette.leafOff, palette.leafTurned, palette.leafTurned, palette.leafTurned, palette.leafOff, palette.leafTurned];
@@ -8776,7 +8783,7 @@ describe('study time (R-31)', () => {
       // Monday 29 June and today; Sunday 28 June is last week.
       expect(textsIn('week-head')).toEqual(['この7日間', '今週2日']);
       expect(styleOf(screen.getByTestId('week-head'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' });
-      expect(styleOf(screen.getByTestId('week-days'))).toMatchObject({ ...type.soft, fontSize: 13 });
+      expect(styleOf(screen.getByTestId('week-days'))).toMatchObject({ ...type.soft, fontSize: 13, lineHeight: 20 });
       expect(styleOf(screen.getByTestId('week-days')).color).not.toBe(palette.accent);
       expect(screen.queryByText(/途切れ|リセット/)).toBeNull();
       expectEveryTextThemed();
@@ -8800,8 +8807,8 @@ describe('study time (R-31)', () => {
         await addTimedRow(db, ids[0], localIso(6, 30), 60_000);
         await addTimedRow(db, ids[0], localIso(7, 1, 9), 60_000);
       });
-      expect(screen.getByTestId('week-days').props.maxFontSizeMultiplier).toBe(1.4);
-      expect(screen.getByText('この7日間').props.maxFontSizeMultiplier).toBe(1.4);
+      expect(screen.getByTestId('week-days').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+      expect(screen.getByText('この7日間').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
       expect(textsIn('week-head')).toEqual(['この7日間', '今週3日']);
       await openCalendar();
       expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日']);
@@ -10326,6 +10333,10 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     expect(styleOf(mark)).toEqual({ width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold });
     expect(mark.props.accessible).toBeUndefined();
     expect(mark.props.accessibilityLabel).toBeUndefined();
+    // 「できた！」 and the mark share one view, 6 apart (spec 154).
+    const head = screen.getByTestId('today-done').parent!;
+    expect(mark.parent).toBe(head);
+    expect(styleOf(head)).toMatchObject({ gap: 6 });
     // Right under 「できた！」, over the title and the date.
     const order = treeOrder();
     expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-done-mark'));

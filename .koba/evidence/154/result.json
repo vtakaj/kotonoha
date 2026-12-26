@@ -1,0 +1,25 @@
+{
+  "spec": "154",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T14:14:45.496Z",
+  "duration_ms": 27572,
+  "koba": {
+    "version": "0.17.1",
+    "rev": "v0.11.0-17-gd542921"
+  },
+  "branch": "koba/154-follow-ups-147-149",
+  "head": "deabdf0669faf2eb9fe74568592f669ec61aa6a7",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/theme.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
