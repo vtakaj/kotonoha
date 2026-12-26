@@ -1,7 +1,7 @@
 ---
 id: 157
 title: Questions in 型で言う — a card 疑問形 in 替えて言う for 20 patterns (Do you...? / Did you...? / Can you...?), and five patterns that ask (What / Why / When / Where / How), also on devices that already have the set
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/157-question-forms.md
 irreversible: [database schema version 13 adds the 10 phrases of the five new patterns to every database that has the chunk set in (on or off); the app has no screen that removes a pattern, so once shipped they stay on those devices, and correcting a phrase after release needs another version step]
 issues: [657]
