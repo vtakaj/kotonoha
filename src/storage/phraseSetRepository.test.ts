@@ -29,15 +29,15 @@ const countAll = async (db: Database, table: 'phrases' | 'attempts') =>
 test('list gives on', async () => {
   const db = await newDatabase();
   const sets = phraseSetRepository(db);
-  expect(CHUNK_PHRASES).toBe(64);
+  expect(CHUNK_PHRASES).toBe(74);
   expect(await sets.list()).toEqual([
     { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
+    { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
   ]);
   // A set with no phrase is left out.
   await sets.remove('default');
   expect(await sets.list()).toEqual([
-    { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
+    { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
   ]);
 });
 
@@ -252,7 +252,7 @@ test('add puts a set back once', async () => {
   await sets.add('default');
   await sets.add('chunks-1');
   expect(await countBySet(db, 'default')).toBe(30);
-  expect(await countBySet(db, 'chunks-1')).toBe(64);
+  expect(await countBySet(db, 'chunks-1')).toBe(74);
 
   // The chunk set comes back with the chunkId of each phrase.
   await sets.remove('chunks-1');
@@ -262,13 +262,13 @@ test('add puts a set back once', async () => {
     'SELECT native, chunkId FROM phrases WHERE setId = ?',
     ['chunks-1'],
   );
-  expect(rows).toHaveLength(64);
+  expect(rows).toHaveLength(74);
   const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => `${c.id}|${p.native}`));
   expect(rows.map((r) => `${r.chunkId}|${r.native}`).sort()).toEqual([...expected].sort());
 
   await expect(sets.add('nope')).rejects.toThrow();
   await expect(sets.remove('nope')).rejects.toThrow();
-  expect(await countAll(db, 'phrases')).toBe(94);
+  expect(await countAll(db, 'phrases')).toBe(104);
 });
 
 // ---- Spec 049: phrase sets of one's own ----
@@ -439,7 +439,7 @@ test('the phrases of a set of one\'s own', async () => {
   expect(await sets.phraseIds(id)).toEqual(ids);
   // The sets of the app are as they were.
   expect(await sets.count('default')).toBe(30);
-  expect((await sets.list()).map((s) => s.size)).toEqual(['30フレーズ', '32の型・64フレーズ']);
+  expect((await sets.list()).map((s) => s.size)).toEqual(['30フレーズ', '37の型・74フレーズ']);
 });
 
 test('offPhraseIds with a set of one\'s own', async () => {
@@ -508,7 +508,7 @@ test('delete', async () => {
   expect(await tagsOf(db, other)).toEqual(['ビジネス']);
   expect(await tagsOf(db, 'default')).toEqual(defaultTags);
   expect(await countBySet(db, 'default')).toBe(30);
-  expect(await countBySet(db, 'chunks-1')).toBe(64);
+  expect(await countBySet(db, 'chunks-1')).toBe(74);
   // Gone for good: no count, no tags, and its name is free again.
   await expect(sets.count(id)).rejects.toThrow();
   await expect(sets.delete(id)).rejects.toThrow();
@@ -595,7 +595,7 @@ describe('the sets of spec 094', () => {
     const sets = phraseSetRepository(await databaseWithMore());
     expect(await sets.list()).toEqual([
       { id: 'default', name: '会議のひとこと', size: '30フレーズ', on: true, tags: ['ビジネス', '会議'] },
-      { id: 'chunks-1', name: '型で言う', size: '32の型・64フレーズ', on: true, tags: ['ビジネス', '日常'] },
+      { id: 'chunks-1', name: '型で言う', size: '37の型・74フレーズ', on: true, tags: ['ビジネス', '日常'] },
       ...MORE_INFO,
       HEALTH_INFO,
       ...DAILY_INFO,

@@ -16,7 +16,18 @@ export const SCENES: Scene[] = [
   {
     id: 'meeting',
     name: '会議で',
-    chunkIds: ['couldnt-make-it-to', 'walk-you-through', 'wrap-up-and-move-on', 'let-me-confirm', 'what-do-you-mean-by', 'check-and-get-back', 'say-again'],
+    chunkIds: [
+      'couldnt-make-it-to',
+      'walk-you-through',
+      'wrap-up-and-move-on',
+      'let-me-confirm',
+      'what-do-you-mean-by',
+      'check-and-get-back',
+      'say-again',
+      'what-do-you-think-about',
+      'why-dont-we',
+      'when-can-you',
+    ],
   },
   {
     id: 'progress',
@@ -40,6 +51,6 @@ export const SCENES: Scene[] = [
     name: '考えを伝える',
     chunkIds: ['depends-on', 'hard-part-is', 'ideally', 'wondering-if', 'looks-like-theres', 'turned-out-to-be'],
   },
-  { id: 'chat', name: '雑談で', chunkIds: ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like'] },
-  { id: 'travel', name: '旅行で', chunkIds: ['takes-about', 'first-time', 'recommendation-for', 'more-slowly'] },
+  { id: 'chat', name: '雑談で', chunkIds: ['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was'] },
+  { id: 'travel', name: '旅行で', chunkIds: ['takes-about', 'first-time', 'recommendation-for', 'more-slowly', 'where-is'] },
 ];

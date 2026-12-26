@@ -1,5 +1,6 @@
 import { chunks } from '../chunks';
 import { patternWords } from '../patternWords';
+import { CHUNK_EXAMPLES } from './chunkExamples';
 import { CHUNK_SET } from './chunkSet';
 import { CHUNK_SWAPS, SWAP_KINDS } from './chunkSwaps';
 import { SWAP_LABELS } from '../swapCards';
@@ -31,7 +32,7 @@ describe('swaps of the chunk set (spec 126)', () => {
       ...chunks.flatMap((c) => c.examples.map((e) => e.target)),
     ]);
     const targets = CHUNK_SET.chunks.flatMap((c) => swapsOf(c.id).map((s) => s.target));
-    expect(targets).toHaveLength(96);
+    expect(targets).toHaveLength(111);
     expect(targets.filter((t) => examples.has(t))).toEqual([]);
     expect(new Set(targets).size).toBe(targets.length);
     const natives = CHUNK_SET.chunks.flatMap((c) => swapsOf(c.id).map((s) => s.native));
@@ -41,7 +42,7 @@ describe('swaps of the chunk set (spec 126)', () => {
 
 describe('swaps keep the fixed part of their pattern (spec 137)', () => {
   it('every pattern of the chunk set has three swaps of three different kinds, each kind with a label (spec 137)', () => {
-    expect(CHUNK_SET.chunks).toHaveLength(32);
+    expect(CHUNK_SET.chunks).toHaveLength(37);
     expect(Object.keys(CHUNK_SWAPS).sort()).toEqual(CHUNK_SET.chunks.map((c) => c.id).sort());
     expect(Object.keys(SWAP_LABELS).sort()).toEqual([...SWAP_KINDS].sort());
     for (const c of CHUNK_SET.chunks) {
@@ -51,10 +52,10 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
     }
   });
 
-  it('every swap follows its pattern, with no exception: the fixed part of the 型 chip stays (spec 137)', () => {
+  it('every swap but a 疑問形 swap follows its pattern: the fixed part of the 型 chip stays (spec 137)', () => {
     const breaks = CHUNK_SET.chunks.flatMap((c) =>
       swapsOf(c.id)
-        .filter((s) => patternWords(c.pattern, s.target) === undefined)
+        .filter((s) => s.kind !== 'question' && patternWords(c.pattern, s.target) === undefined)
         .map((s) => `${c.id}:${s.kind}`),
     );
     expect(breaks).toEqual([]);
@@ -91,5 +92,71 @@ describe('swaps keep the fixed part of their pattern (spec 137)', () => {
         expect([c.id, numberOf(s.target) !== '' && numberOf(s.target) !== numberOf(c.phrases[s.base].target)]).toEqual([c.id, true]);
       }
     }
+  });
+});
+
+describe('疑問形 and the question patterns (spec 157)', () => {
+  // [chunk id, base, Japanese, English]: the 疑問形 swap of each pattern that has one, in the order of CHUNK_SET.
+  const QUESTIONS: [string, number, string, string][] = [
+    ['still-working-on', 0, 'まだ資料を作っていますか', 'Are you still working on the slides?'],
+    ['planning-to', 1, '金曜は休むつもりですか', 'Are you planning to take Friday off?'],
+    ['depends-on', 1, '天気次第ですか', 'Does it depend on the weather?'],
+    ['couldnt-make-it-to', 0, '昨日の会議に出られましたか', "Did you make it to yesterday's meeting?"],
+    ['walk-you-through', 0, '手順を順に説明してもらえますか', 'Can you walk me through the steps?'],
+    ['still-looking-for', 1, 'まだ会場を探していますか', 'Are you still looking for a venue?'],
+    ['be-out', 0, '金曜日は一日不在ですか', 'Will you be out all day on Friday?'],
+    ['keep-doing', 1, '引き続き様子を見てもらえますか', 'Can you keep an eye on it?'],
+    ['nothing-has-changed-on', 1, '予算の件は何か変わりましたか', 'Has anything changed on the budget?'],
+    ['havent-yet', 0, 'もう返事をしましたか', 'Have you replied yet?'],
+    ['wrap-up-and-move-on', 1, 'デモを終えて、質問に移りましょうか', 'Shall we wrap up the demo and move on to questions?'],
+    ['waiting-for', 1, 'レビューを待っていますか', 'Are you waiting for the review?'],
+    ['let-me-confirm', 1, '日程を確認してもらえますか', 'Can you confirm the schedule?'],
+    ['check-and-get-back', 0, '日程を確認して折り返してもらえますか', 'Can you check the schedule and get back to me?'],
+    ['recently-ive-been', 1, '最近、よく走っていますか', 'Have you been running a lot recently?'],
+    ['looking-forward-to', 1, '週末を楽しみにしていますか', 'Are you looking forward to the weekend?'],
+    ['feel-like', 0, 'ビールが飲みたい気分ですか', 'Do you feel like having a beer?'],
+    ['takes-about', 1, '電車で約20分かかりますか', 'Does it take about 20 minutes by train?'],
+    ['first-time', 1, 'ここに来るのは初めてですか', 'Is this your first time here?'],
+    ['more-slowly', 0, 'もっとゆっくり話してもらえますか', 'Can you speak more slowly?'],
+  ];
+  const ASKED = ['what-do-you-think-about', 'why-dont-we', 'when-can-you', 'where-is', 'how-was'];
+
+  it('the 疑問形 swaps are the 20 of spec 157, each the second swap of its pattern and a question on its base sentence (spec 157)', () => {
+    const found = CHUNK_SET.chunks.flatMap((c) =>
+      swapsOf(c.id)
+        .filter((s) => s.kind === 'question')
+        .map((s) => [c.id, s.base, s.native, s.target]),
+    );
+    expect(found).toEqual(QUESTIONS);
+    for (const [id] of QUESTIONS) {
+      const chunk = CHUNK_SET.chunks.find((c) => c.id === id)!;
+      const swaps = swapsOf(id);
+      expect([id, swaps.map((s) => s.kind).indexOf('question')]).toEqual([id, 1]);
+      const q = swaps[1];
+      expect(q.target.endsWith('?')).toBe(true);
+      expect(chunk.phrases[q.base].target.endsWith('?')).toBe(false);
+      expect(q.native.endsWith('か')).toBe(true);
+    }
+    expect(SWAP_LABELS.question).toBe('疑問形');
+  });
+
+  it('only a 疑問形 swap leaves its pattern; the patterns that already ask and the five of spec 157 have none (spec 157)', () => {
+    for (const c of CHUNK_SET.chunks) {
+      for (const s of swapsOf(c.id)) {
+        expect([c.id, s.kind, patternWords(c.pattern, s.target) === undefined]).toEqual([c.id, s.kind, s.kind === 'question']);
+      }
+    }
+    const withQuestion = CHUNK_SET.chunks.filter((c) => swapsOf(c.id).some((s) => s.kind === 'question')).map((c) => c.id);
+    for (const id of [...ASKED, 'what-do-you-mean-by', 'say-again', 'recommendation-for']) expect(withQuestion).not.toContain(id);
+  });
+
+  it('the five patterns of spec 157 have three swaps of three kinds each, as the others, and an example (spec 157)', () => {
+    expect(CHUNK_SET.chunks.slice(32).map((c) => c.id)).toEqual(ASKED);
+    for (const id of ASKED) {
+      const kinds = swapsOf(id).map((s) => s.kind);
+      expect([id, kinds.length, new Set(kinds).size]).toEqual([id, 3, 3]);
+      expect(CHUNK_EXAMPLES[id]).toBeDefined();
+    }
+    expect(swapsOf('where-is').map((s) => s.target)).toEqual(['Where is the bus stop?', 'Where is the restroom on this floor?', 'Where is Gate 5?']);
   });
 });

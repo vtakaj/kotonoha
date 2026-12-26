@@ -1,2 +1,0 @@
-merge-base c0687cb0fd3b59b0941fc204a3d3cfcfb74aff03 (npx jest): Tests: 923 passed, 923 total
-branch HEAD (koba-verify, verify.log): Tests: 923 passed, 923 total

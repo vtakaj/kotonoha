@@ -36,4 +36,9 @@ export const CHUNK_EXAMPLES: Record<string, ChunkExample> = {
   'first-time': { native: '日本は初めてです', target: 'This is our first time in Japan.' },
   'recommendation-for': { native: '夕食のおすすめはありますか', target: 'Do you have a recommendation for dinner?' },
   'more-slowly': { native: 'もっとゆっくり歩いてください', target: 'Please walk more slowly.' },
+  'what-do-you-think-about': { native: 'その考えをどう思いますか', target: 'What do you think about the idea?' },
+  'why-dont-we': { native: '一緒にやってみませんか', target: "Why don't we try it together?" },
+  'when-can-you': { native: 'いつ来られますか', target: 'When can you come?' },
+  'where-is': { native: '出口はどこですか', target: 'Where is the exit?' },
+  'how-was': { native: '会議はどうでしたか', target: 'How was the meeting?' },
 };

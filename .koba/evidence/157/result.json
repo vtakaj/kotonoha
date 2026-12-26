@@ -1,0 +1,59 @@
+{
+  "spec": "157",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T16:11:27.653Z",
+  "duration_ms": 33742,
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "branch": "koba/157-question-forms",
+  "head": "ac76cdeb5d1b137679f01e1cf763401a24000785",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/noticePlan.test.ts",
+    "src/phraseSets/chunkExamples.ts",
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts",
+    "src/phraseSets/chunkSwaps.test.ts",
+    "src/phraseSets/chunkSwaps.ts",
+    "src/practiceSelection.test.ts",
+    "src/scenes.test.ts",
+    "src/scenes.ts",
+    "src/storage/database.test.ts",
+    "src/storage/database.ts",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/storage/phraseSets.ts",
+    "src/storage/testDatabase.ts",
+    "src/swapCards.test.ts",
+    "src/swapCards.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

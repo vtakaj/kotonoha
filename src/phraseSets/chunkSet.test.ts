@@ -38,6 +38,11 @@ const EXPECTED: Row[] = [
   ['first-time', 'This is our first time ~', '〜は初めてです', [['スキーは初めてです', 'This is our first time skiing.'], ['ここに来るのは初めてです', 'This is our first time here.']]],
   ['recommendation-for', 'Do you have a recommendation for ~', '〜のおすすめはありますか', [['ランチのおすすめはありますか', 'Do you have a recommendation for lunch?'], ['スキースクールのおすすめはありますか', 'Do you have a recommendation for a ski school?']]],
   ['more-slowly', 'Please ~ more slowly', 'ゆっくり〜してください', [['もっとゆっくり話してください', 'Please speak more slowly.'], ['もっとゆっくり言ってください', 'Please say it more slowly.']]],
+  ['what-do-you-think-about', 'What do you think about ~', '〜をどう思いますか', [['新しい案をどう思いますか', 'What do you think about the new plan?'], ['このデザインをどう思いますか', 'What do you think about this design?']]],
+  ['why-dont-we', "Why don't we ~", '〜しませんか', [['少し休憩しませんか', "Why don't we take a short break?"], ['来週また話しませんか', "Why don't we talk again next week?"]]],
+  ['when-can-you', 'When can you ~', 'いつ〜できますか', [['いつ資料を送ってもらえますか', 'When can you send me the slides?'], ['いつ見てもらえますか', 'When can you take a look?']]],
+  ['where-is', 'Where is ~', '〜はどこですか', [['チケット売り場はどこですか', 'Where is the ticket office?'], ['一番近いトイレはどこですか', 'Where is the nearest restroom?']]],
+  ['how-was', 'How was ~', '〜はどうでしたか', [['休暇はどうでしたか', 'How was your vacation?'], ['出張はどうでしたか', 'How was your business trip?']]],
 ];
 
 const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
@@ -50,7 +55,7 @@ const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
 const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
 
 describe('chunk set', () => {
-  it('the chunk set is the 32 patterns of specs 034 and 045', () => {
+  it('the chunk set is the 37 patterns of specs 034, 045 and 157', () => {
     expect(CHUNK_SET.id).toBe('chunks-1');
     expect(CHUNK_SET.chunks).toEqual(literal);
     for (const c of CHUNK_SET.chunks) {
@@ -96,6 +101,20 @@ describe('chunk set', () => {
     for (const c of CHUNK_SET.chunks) {
       for (const p of c.phrases) {
         expect([c.id, p.target, patternWords(c.pattern, p.target) === undefined]).toEqual([c.id, p.target, false]);
+      }
+    }
+  });
+});
+
+describe('the question patterns of spec 157', () => {
+  it('the five patterns of spec 157 ask with What, Why, When, Where and How, and come after the 32 (spec 157)', () => {
+    const asked = CHUNK_SET.chunks.slice(32);
+    expect(asked.map((c) => c.pattern)).toEqual(['What do you think about ~', "Why don't we ~", 'When can you ~', 'Where is ~', 'How was ~']);
+    for (const c of asked) {
+      expect(c.pattern.endsWith('~')).toBe(true);
+      for (const p of c.phrases) {
+        expect([c.id, p.target.endsWith('?'), p.native.endsWith('か')]).toEqual([c.id, true, true]);
+        expect(p.target.startsWith(c.pattern.slice(0, -2))).toBe(true);
       }
     }
   });

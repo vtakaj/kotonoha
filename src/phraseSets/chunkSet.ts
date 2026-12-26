@@ -297,5 +297,50 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
         { native: 'もっとゆっくり言ってください', target: 'Please say it more slowly.' },
       ],
     },
+    {
+      id: 'what-do-you-think-about',
+      pattern: 'What do you think about ~',
+      gloss: '〜をどう思いますか',
+      phrases: [
+        { native: '新しい案をどう思いますか', target: 'What do you think about the new plan?' },
+        { native: 'このデザインをどう思いますか', target: 'What do you think about this design?' },
+      ],
+    },
+    {
+      id: 'why-dont-we',
+      pattern: "Why don't we ~",
+      gloss: '〜しませんか',
+      phrases: [
+        { native: '少し休憩しませんか', target: "Why don't we take a short break?" },
+        { native: '来週また話しませんか', target: "Why don't we talk again next week?" },
+      ],
+    },
+    {
+      id: 'when-can-you',
+      pattern: 'When can you ~',
+      gloss: 'いつ〜できますか',
+      phrases: [
+        { native: 'いつ資料を送ってもらえますか', target: 'When can you send me the slides?' },
+        { native: 'いつ見てもらえますか', target: 'When can you take a look?' },
+      ],
+    },
+    {
+      id: 'where-is',
+      pattern: 'Where is ~',
+      gloss: '〜はどこですか',
+      phrases: [
+        { native: 'チケット売り場はどこですか', target: 'Where is the ticket office?' },
+        { native: '一番近いトイレはどこですか', target: 'Where is the nearest restroom?' },
+      ],
+    },
+    {
+      id: 'how-was',
+      pattern: 'How was ~',
+      gloss: '〜はどうでしたか',
+      phrases: [
+        { native: '休暇はどうでしたか', target: 'How was your vacation?' },
+        { native: '出張はどうでしたか', target: 'How was your business trip?' },
+      ],
+    },
   ],
 };

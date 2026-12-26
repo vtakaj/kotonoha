@@ -30,7 +30,7 @@ test('a week of notices at the chosen time, each the English chunk of 今日の�
     const today = todayPattern({ entries, attempts: [], now: n.at })!;
     expect(n).toEqual({ at: n.at, chunkId: today.chunkId, body: today.pattern });
   }
-  expect(notices[0].body).toBe('I feel like ~');
+  expect(notices[0].body).toBe("I'm looking forward to ~");
   // The days differ: the chunk moves day by day as on the card.
   expect(new Set(notices.map((n) => n.chunkId)).size).toBe(7);
 });
