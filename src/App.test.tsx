@@ -4911,8 +4911,9 @@ test('the look of the entry', async () => {
   // Spec 130: a tile of the mock: white with the border, its colour on the disc with the clock.
   expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.card, borderColor: palette.text });
   expect(Number(styleOf(challengeEntry()).minHeight)).toBeGreaterThanOrEqual(44);
-  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, color: palette.text });
-  expect(styleOf(screen.getByTestId('challenge-entry-dot')).backgroundColor).toBe(palette.sticker1);
+  // Spec 146 (#608): the tile steps back behind the hero: a soft name in the regular weight, a disc of the ground colour.
+  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('challenge-entry-dot')).backgroundColor).toBe(palette.ground);
   expect(within(challengeEntry()).getByTestId('icon-clock', { includeHiddenElements: true })).toBeTruthy();
   expect(within(challengeEntry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
   expectEveryTextThemed();
@@ -5746,7 +5747,8 @@ describe('the footer and the calendar', () => {
       borderRadius: RADIUS,
       minHeight: 76,
     });
-    expect(styleOf(within(chip).getByText('型をえらぶ'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
+    // Spec 146 (#608): the name of a tile is soft, in the regular weight.
+    expect(styleOf(within(chip).getByText('型をえらぶ'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
     // The tile of the mock has its name only, with no count.
     expect(within(chip).queryByText(/すべて/)).toBeNull();
     expect(screen.getAllByText('型をえらぶ')).toHaveLength(1);
@@ -6512,22 +6514,23 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(listen).borderBottomWidth).toBeUndefined();
     expect(within(listen).getByTestId('icon-speaker', { includeHiddenElements: true }).props.width).toBe(20);
 
-    // The four tiles: white with the border, a disc of its colour with no line, an icon in the text colour, no ＞.
-    const tiles: [string, string, string][] = [
-      ['scene-patterns', palette.sticker4, 'book'],
-      ['say-entry', palette.sticker3, 'refresh'],
-      ['continue-entry', palette.sticker2, 'play'],
-      ['challenge-entry', palette.sticker1, 'clock'],
+    // The four tiles: white with the border, a disc with no line, no ＞. Spec 146 (#608): they step back behind the hero:
+    // every disc is the ground colour (no sticker colour) and its icon is soft.
+    const tiles: [string, string][] = [
+      ['scene-patterns', 'book'],
+      ['say-entry', 'refresh'],
+      ['continue-entry', 'play'],
+      ['challenge-entry', 'clock'],
     ];
-    for (const [id, colour, icon] of tiles) {
+    for (const [id, icon] of tiles) {
       expectTapped(id, RADIUS, palette.card);
       const dot = styleOf(screen.getByTestId(`${id}-dot`));
-      expect(dot).toMatchObject({ width: 36, height: 36, borderRadius: PILL, backgroundColor: colour });
+      expect(dot).toMatchObject({ width: 36, height: 36, borderRadius: PILL, backgroundColor: palette.ground });
       expect(dot.borderWidth).toBeUndefined();
       expect(within(screen.getByTestId(id)).getByTestId(`icon-${icon}`, { includeHiddenElements: true }).props.width).toBe(20);
       expect(within(screen.getByTestId(id)).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
     }
-    expect(strokesUnder('challenge-entry')).toContainEqual({ type: 0, payload: processColor(palette.text) });
+    expect(strokesUnder('challenge-entry')).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
     spy.mockRestore();
   });
 
@@ -7450,12 +7453,14 @@ describe('続きを言う', () => {
     expect(styleOf(entry())).toEqual(styleOf(screen.getByTestId('challenge-entry')));
     expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
     expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
-    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, color: palette.text });
+    // Spec 146 (#608): soft and regular, on a disc of the ground colour, as the other tiles.
+    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, color: palette.textSoft });
 
     const node = entry() as unknown as Instance;
     const first = node.children[0] as Instance;
     expect(first.props.testID).toBe('continue-entry-dot');
-    expect(styleOf(first as never)).toEqual({ ...styleOf(screen.getByTestId('challenge-entry-dot')), backgroundColor: palette.sticker2 });
+    expect(styleOf(first as never)).toEqual(styleOf(screen.getByTestId('challenge-entry-dot')));
+    expect(styleOf(first as never).backgroundColor).toBe(palette.ground);
     expect(within(screen.getByTestId('continue-entry-dot')).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(20);
     expect(within(entry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
     expectEveryTextThemed();
@@ -7634,8 +7639,9 @@ describe('場面で言う', () => {
       alignItems: 'center',
     });
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
-    expect(styleOf(screen.getByText('質問に答える'))).toMatchObject({ ...fonts.heavy, fontSize: 13, color: palette.text });
-    expect(styleOf(screen.getByTestId('say-entry-dot')).backgroundColor).toBe(palette.sticker3);
+    // Spec 146 (#608): soft and regular, on a disc of the ground colour, as the other tiles.
+    expect(styleOf(screen.getByText('質問に答える'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+    expect(styleOf(screen.getByTestId('say-entry-dot')).backgroundColor).toBe(palette.ground);
     expect(within(sayEntry()).getByTestId('icon-refresh', { includeHiddenElements: true }).props.width).toBe(20);
 
     // Spec 143: the heading of the scenes is not on home; the scenes are on 型をえらぶ.
@@ -9421,7 +9427,8 @@ describe('no lone last character (spec 135)', () => {
       expect(text.props.numberOfLines).toBe(1);
       expect(text.props.adjustsFontSizeToFit).toBe(true);
       expect(text.props.minimumFontScale).toBe(0.6);
-      expect(styleOf(text)).toMatchObject({ ...fonts.heavy, fontSize: 13, lineHeight: 16, textAlign: 'center' });
+      // Spec 146 (#608): the name is in the regular weight now; the size and the one line stay.
+      expect(styleOf(text)).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, textAlign: 'center' });
     }
     spy.mockRestore();
   });
@@ -10055,5 +10062,140 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
     expect(label.parent).toBe(phrases);
     expect(within(screen.getByTestId('week-time')).getByText('勉強時間')).toBeTruthy();
     spy.mockRestore();
+  });
+});
+
+// ---- Spec 146 (#608): one hero on home ----
+
+describe('the hero of home: today\'s pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146)', () => {
+  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+  const CAP = 1.4;
+  const { CHUNK_EXAMPLES } = require('./phraseSets/chunkExamples') as typeof import('./phraseSets/chunkExamples');
+  // Every phrase on is tried this morning, so today's amount (R-33) is done.
+  const allTriedToday = (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) =>
+    db.runAsync("INSERT INTO attempts (id, phraseId, result, at) SELECT 'done-' || id, id, 'ok', ? FROM phrases", [localIso(7, 1, 9)]);
+  const openHome = async (before?: (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) => Promise<unknown>) => {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    if (before) await before(made.db);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    return made;
+  };
+
+  test('before today\'s amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)', async () => {
+    const { spy } = await openHome();
+    const card = within(todayCard());
+    const plan = card.getByTestId('today-plan');
+    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    expect(PRACTICE_SIZE).toBe(10);
+    expect(plan.props.accessible).toBe(true);
+    expect(plan.props.accessibilityLabel).toBe('10問・約3分。10問で終わります');
+    expect(styleOf(plan)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    const [size, end] = within(plan).getAllByText(/./);
+    expect(styleOf(size)).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
+    expect(styleOf(end)).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
+    // Between the example and 練習する, the last thing of the card; 練習する stays the one primary button.
+    const order = treeOrder();
+    expect(order.indexOf('#today-example')).toBeLessThan(order.indexOf('#today-plan'));
+    expect(order.indexOf('#today-plan')).toBeLessThan(order.indexOf('#practise-button'));
+    expect(card.getByTestId('practise-button')).toBeTruthy();
+    expectButton('練習する', 'primary');
+    expect(card.queryByTestId('today-done')).toBeNull();
+    expect(screen.queryByText('できた！')).toBeNull();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('once today\'s amount is done, the same card says 「できた！」 at its top, keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
+    const { spy } = await openHome(allTriedToday);
+    const card = within(todayCard());
+    const done = card.getByTestId('today-done');
+    expect(done.props.children).toBe('できた！');
+    expect(done.props.accessibilityRole).toBe('header');
+    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, color: palette.text });
+    // The first thing of the card, over the title and the date.
+    const order = treeOrder();
+    expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#today-done'));
+    expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-date'));
+    expect(textsIn('today-card').slice(0, 3)).toEqual(['できた！', '今日のひとこと目', '7月1日']);
+    // Today's pattern stays, and its example is heard again with 聞く.
+    expect(todayFirst()).toBe('I feel like...');
+    expect(card.getByTestId('today-gloss').props.children).toBe(feelLike().gloss);
+    const speak = jest.spyOn(speech, 'speak').mockImplementation(() => {});
+    await fireEvent.press(card.getByRole('button', { name: '例文を聞く' }));
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['feel-like'].target, 'en');
+    expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+    speak.mockRestore();
+    expect(card.queryByTestId('today-plan')).toBeNull();
+    expect(screen.queryByText(/約3分/)).toBeNull();
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today\'s pattern as 練習する does (spec 146)', async () => {
+    const { spy } = await openHome(allTriedToday);
+    const button = within(todayCard()).getByRole('button', { name: 'もう少し練習する' });
+    expect(button.props.testID).toBe('practise-button');
+    expectButton('もう少し練習する', 'outline');
+    expect(within(button).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '練習する' })).toBeNull();
+    // Nothing on home is primary any more.
+    expect(screen.queryAllByRole('button').filter((b) => styleOf(b).backgroundColor === palette.accent)).toHaveLength(0);
+    await fireEvent.press(button);
+    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+    expect(within(screen.getByTestId('pattern-card')).getByText(feelLike().pattern)).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)', async () => {
+    const off = (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) => db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    const { spy } = await openHome(off);
+    expect(screen.queryByTestId('today-card')).toBeNull();
+    expectButton('練習する', 'primary');
+    expect(screen.queryByTestId('today-plan')).toBeNull();
+    await screen.unmount();
+    spy.mockRestore();
+
+    const again = await openHome(async (db) => {
+      await off(db);
+      await allTriedToday(db);
+    });
+    expect(screen.queryByTestId('today-card')).toBeNull();
+    expectButton('もう少し練習する', 'primary');
+    expect(screen.queryByText('できた！')).toBeNull();
+    expect(screen.queryByText(/約3分/)).toBeNull();
+    again.spy.mockRestore();
+  });
+
+  test('the four tiles step back behind the hero: discs of the ground colour, soft icons, and soft names in the regular weight; their sizes and places stay (spec 146)', async () => {
+    const { spy } = await openHome();
+    for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
+      const tile = screen.getByTestId(id);
+      expect(styleOf(tile)).toMatchObject({ backgroundColor: palette.card, minHeight: 76 });
+      expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36, backgroundColor: palette.ground });
+      for (const p of propsUnder(id).filter((q) => q.stroke !== undefined)) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
+      const name = within(tile).getAllByText(/./)[0];
+      expect(styleOf(name)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+      // No sticker colour is left on a tile.
+      for (const s of [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4]) expect(styleOf(screen.getByTestId(`${id}-dot`)).backgroundColor).not.toBe(s);
+    }
+    // After the card, as before.
+    expect(dashboardChildren().indexOf('home-tiles')).toBeGreaterThan(dashboardChildren().indexOf('today-card'));
+    spy.mockRestore();
+  });
+
+  test('「10問・約3分」, 「10問で終わります」 and 「できた！」 stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
+    const { spy } = await openHome();
+    for (const t of within(screen.getByTestId('today-plan')).getAllByText(/./)) expect(t.props.maxFontSizeMultiplier).toBe(CAP);
+    expect(within(todayCard()).getByText('今日のひとこと目').props.maxFontSizeMultiplier).toBe(CAP);
+    await screen.unmount();
+    spy.mockRestore();
+
+    const again = await openHome(allTriedToday);
+    expect(screen.getByTestId('today-done').props.maxFontSizeMultiplier).toBe(CAP);
+    again.spy.mockRestore();
   });
 });
