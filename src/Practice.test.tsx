@@ -2397,22 +2397,67 @@ test('noCard: no pattern card, the first sentence at once with its chip (spec 12
   expect(screen.getByText('残り 4')).toBeTruthy();
 });
 
-// ---- Spec 125: 今日 N / M at the top, and もう少し練習する at the end ----
+// ---- Spec 161 (#669): the top of a ladder counts its sentences, not today's amount ----
 
-test('todayCount: the top shows 今日 N / M in place of 残り, read at each render (spec 125)', async () => {
-  const view = await render(<Practice phrases={phrases} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 0 / 25');
-  expect(screen.queryByTestId('remaining-pill')).toBeNull();
-  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 1, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 1 / 25');
-  // N never shows past M.
-  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 30, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.getByTestId('today-count')).toHaveTextContent('今日 25 / 25');
-  // With no amount, 残り as before.
-  await view.rerender(<Practice phrases={phrases} todayCount={{ done: 0, total: 0 }} onMark={jest.fn()} onClose={jest.fn()} />);
-  expect(screen.queryByTestId('today-count')).toBeNull();
-  expect(screen.getByText('残り 2')).toBeTruthy();
+describe('the count of the sentences at the top (spec 161)', () => {
+  const countNow = () => screen.getByTestId('sentence-count');
+  const expectCount = (n: number, t: number) => {
+    expect(countNow()).toHaveTextContent(`${n} / ${t}`);
+    expect(countNow().props.accessibilityLabel).toBe(`${t}問中${n}問目`);
+    expect(screen.queryByTestId('remaining-pill')).toBeNull();
+  };
+
+  test('countSentences: the top shows N / T in place of 残り; T counts the sentences, N the one in front; the swaps, the steps after them and a sentence that comes back keep N (spec 161)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={phrases} swapCards={3} talkSteps countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    // The pattern card goes with the first sentence.
+    expect(screen.getByText(CARD_TEXT)).toBeTruthy();
+    expectCount(1, 4);
+    expect(screen.queryByText(/今日/)).toBeNull();
+    await advance(3000);
+    expect(nativeNow()).toBe(know1.native);
+    expectCount(1, 4);
+    await passTo(1);
+    expect(nativeNow()).toBe(know2.native);
+    expectCount(2, 4);
+    await passTo(1);
+    // The three swaps and the steps of 続きを言う and 場面で言う keep the number of the sentence before them.
+    for (let i = 0; i < 3; i++) {
+      expect(screen.getByTestId('swap-label')).toBeTruthy();
+      expectCount(2, 4);
+      await passTo(1);
+    }
+    expect(screen.getByTestId('talk-label')).toBeTruthy();
+    while (screen.queryByTestId('talk-label') !== null) {
+      expectCount(2, 4);
+      await fireEvent.press(screen.getByText('言えた'));
+      await act(async () => {});
+    }
+    expect(nativeNow()).toBe(phrases[0].native);
+    expectCount(3, 4);
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await act(async () => {});
+    expect(nativeNow()).toBe(phrases[1].native);
+    expectCount(4, 4);
+    await passTo(1);
+    // おはよう comes back after 言えなかった: it is not a new sentence, so N stays at T.
+    expect(nativeNow()).toBe(phrases[0].native);
+    expectCount(4, 4);
+  });
+
+  test('without countSentences the top shows 残り, and with no sentence it shows no count (spec 161)', async () => {
+    const view = await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(screen.queryByTestId('sentence-count')).toBeNull();
+    await view.rerender(<Practice phrases={phrases} countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    expectCount(1, 2);
+    await screen.unmount();
+    await render(<Practice countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.queryByTestId('sentence-count')).toBeNull();
+  });
 });
+
+// ---- Spec 125: もう少し練習する at the end ----
 
 test('onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)', async () => {
   const onMore = jest.fn();
@@ -2771,8 +2816,8 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
   const capOf = (node: { props: Record<string, unknown> }) => node.props.maxFontSizeMultiplier;
 
   test('on practice, the pill at the top, やめる, the chip of the pattern and the label of 替えて言う stop at MAX_FONT_SCALE; the sentence and the answer do not (spec 139)', async () => {
-    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
-    expectCaps('today-count', CAP);
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    expectCaps('sentence-count', CAP);
     expect(capOf(screen.getByText('やめる'))).toBe(CAP);
     // The chip is a pill on one line: 型 and the pattern.
     expectCaps('pattern-chip', CAP);
@@ -2846,16 +2891,16 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () => 
   };
 
   test('on a card the chip, the sentence, the answer and 聞く scroll; the pill, やめる, 答えを見る and the marks stay (spec 140)', async () => {
-    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} todayCount={{ done: 0, total: 25 }} onMark={jest.fn()} onClose={jest.fn()} />);
-    expectFrame('today-count', ['pattern-chip', 'answer-card', 'native-sentence', 'listen-space'], [screen.getByText('答えを見る')]);
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    expectFrame('sentence-count', ['pattern-chip', 'answer-card', 'native-sentence', 'listen-space'], [screen.getByText('答えを見る')]);
     await fireEvent.press(screen.getByText('答えを見る'));
     expect(within(screen.getByTestId('practice-middle')).getByText('聞く')).toBeTruthy();
-    expectFrame('today-count', ['answer-card', 'native-sentence'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
+    expectFrame('sentence-count', ['answer-card', 'native-sentence'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
     await fireEvent.press(screen.getByText('言えた'));
     await act(async () => {});
     await passTo(1);
     // A card of 替えて言う: its label scrolls with the card.
-    expectFrame('today-count', ['swap-label', 'answer-card'], [screen.getByText('答えを見る')]);
+    expectFrame('sentence-count', ['swap-label', 'answer-card'], [screen.getByText('答えを見る')]);
   });
 
   test('on the pattern card and on a step of 続きを言う or 場面で言う the middle scrolls too; 残り, やめる, the bar and the marks stay (spec 140)', async () => {

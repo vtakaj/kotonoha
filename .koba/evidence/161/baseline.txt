@@ -1,0 +1,21 @@
+Baseline verification (.koba/verify.sh) on the untouched work branch, at main c9b06cc, exit code 0.
+
+Last 18 lines of the output:
+== lint
+== type check
+== unit tests
+== E2E on the iOS simulator: SKIPPED (off the gate; run it with KOBA_E2E=1 on a Mac, or npm run e2e:ios)
+(node:20802) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20803) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20799) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Test Suites: 55 passed, 55 total
+Tests:       941 passed, 941 total
+Snapshots:   0 total
+Time:        34.411 s
+Ran all test suites.

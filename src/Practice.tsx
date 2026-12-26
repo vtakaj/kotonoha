@@ -70,9 +70,11 @@ type Props = {
   patterns?: PracticePattern[];
   // Spec 124: practice opened from the notice has no pattern card; it starts with the first sentence.
   noCard?: boolean;
-  // Spec 125 (R-33): today's amount, the sentences of it tried today and all of it. Given, the top shows 「今日 N / M」
-  // in place of 残り; it is read at each render, so N moves as the marks are saved.
-  todayCount?: { done: number; total: number };
+  // Spec 161 (#669): given, the top shows 「N / T」 in place of 残り: T is the number of sentences of this practice
+  // (PRACTICE_SIZE for 練習する, as home says) and N the one in front, counted from 1. A card of 替えて言う or a step of
+  // 続きを言う or 場面で言う keeps the number of the sentence before it, and a sentence that comes back after 言えなかった
+  // does not count again. Today's amount is not shown here (it stays behind `todayLeft`).
+  countSentences?: boolean;
   // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
   onMore?: () => void;
   // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
@@ -101,7 +103,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, countSentences = false, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -393,11 +395,15 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     if (!busy.current && save === 'failed' && result) startSave(result);
   };
 
+  // Spec 161: the sentences not yet shown are those after the one in front that were never shown; the one in front is
+  // the next after the others.
+  const notShown = new Set(queue.filter((e, i) => i > 0 && e.shown === 1 && e.swap === undefined && e.talk === undefined).map((e) => e.phrase.id)).size;
+  const sentenceNo = phrases.length - notShown;
   const top = (
     <View style={styles.top}>
-      {todayCount && todayCount.total > 0 ? (
-        <View testID="today-count" style={styles.pill}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`今日 ${Math.min(todayCount.done, todayCount.total)} / ${todayCount.total}`}</Text>
+      {countSentences && phrases.length > 0 ? (
+        <View testID="sentence-count" accessible accessibilityLabel={`${phrases.length}問中${sentenceNo}問目`} style={styles.pill}>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`${sentenceNo} / ${phrases.length}`}</Text>
         </View>
       ) : (
         <View testID="remaining-pill" style={styles.pill}>

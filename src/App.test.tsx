@@ -740,8 +740,8 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
   await screen.findByText('English 11');
   await goHome();
   await fireEvent.press(screen.getByText('練習する'));
-  // Spec 125: the top shows today's amount (5 new phrases) in place of 残り.
-  expect(await screen.findByText('今日 0 / 5')).toBeTruthy();
+  // Spec 161 (#669): the top counts the ten sentences of the practice in place of 残り, the first one in front.
+  expect(await screen.findByText(`1 / ${PRACTICE_SIZE}`)).toBeTruthy();
   expect(screen.getByText('日本語0')).toBeTruthy();
   // The words stand in the card from the start, hidden (spec 029).
   expect(screen.getAllByTestId('answer-word-hidden')).toHaveLength(2);
@@ -4528,7 +4528,7 @@ test("the card practises today's pattern", async () => {
   await fireEvent.press(button);
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
   expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
-  expect(screen.getByTestId('today-count')).toBeTruthy();
+  expect(screen.getByTestId('sentence-count')).toBeTruthy();
   await passCard();
   for (let i = 0; i < PRACTICE_SIZE; i++) {
     await reveal();
@@ -5471,8 +5471,8 @@ test('練習する puts a turned phrase not due yet after one that is due', asyn
   await render(<App />);
   await screen.findByTestId('dashboard');
   await fireEvent.press(screen.getByText('練習する'));
-  // Spec 125: today's amount is いま alone (あとで is not due), shown in place of 残り.
-  expect(await screen.findByText('今日 0 / 1')).toBeTruthy();
+  // Spec 161 (#669): the top counts the sentences of the practice, いま first (あとで is not due).
+  expect(await screen.findByText('1 / 2')).toBeTruthy();
   expect(screen.getByTestId('native-sentence').props.children).toBe('いま');
   expect(screen.queryByText('あとで')).toBeNull();
   spy.mockRestore();
@@ -7955,8 +7955,8 @@ describe('the daily notification (R-35, #294)', () => {
     expect(await screen.findByTestId('native-sentence')).toHaveTextContent(chunk.phrases[0].native);
     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
     expect(screen.getByTestId('pattern-chip')).toBeTruthy();
-    // Spec 125: a ladder shows 「今日 N / M」 in place of 残り.
-    expect(screen.getByTestId('today-count')).toBeTruthy();
+    // Spec 125: a ladder has its own count in place of 残り; spec 161: 「N / T」, its sentences.
+    expect(screen.getByTestId('sentence-count')).toBeTruthy();
     expect(screen.queryByTestId('remaining-pill')).toBeNull();
     expect(screen.queryByTestId('notice-switch')).toBeNull();
     // Handled once: the response is cleared.
@@ -8041,8 +8041,8 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     const card = within(screen.getByTestId('pattern-card'));
     const chunk = CHUNK_SET.chunks.find((c) => card.queryByText(c.pattern) !== null)!;
     expect(chunk).toBeTruthy();
-    // Spec 125: a ladder shows 「今日 N / M」 in place of 残り.
-    expect(screen.getByTestId('today-count')).toBeTruthy();
+    // Spec 125: a ladder has its own count in place of 残り; spec 161: 「N / T」, its sentences.
+    expect(screen.getByTestId('sentence-count')).toBeTruthy();
     expect(screen.queryByTestId('remaining-pill')).toBeNull();
     await passCard();
     const shown: string[] = [];
@@ -8109,7 +8109,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
   });
 });
 
-// ---- Spec 125: 今日 N / M in practice, and もう少し練習する ----
+// ---- Spec 125: もう少し練習する (今日 N / M in practice until spec 161) ----
 
 // Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside looking-forward-to, today's pattern on
 // that day; returns their Japanese.
@@ -8121,35 +8121,8 @@ async function missedYesterday(db: TestDb, count: number): Promise<string[]> {
   return entries.map((e) => e.phrase.native);
 }
 
-describe('今日 N / M and もう少し練習する (spec 125)', () => {
-  const parse = () => {
-    const m = /今日 (\d+) \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children));
-    return { n: Number(m![1]), m: Number(m![2]) };
-  };
+describe('もう少し練習する (spec 125)', () => {
   const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
-
-  test('練習する shows 今日 N / M at the top; M counts the sentences of today\'s pattern and N moves once a sentence is marked (spec 125)', async () => {
-    stubAppState();
-    const { db, spy } = await bothSetsDatabase();
-    // Three phrases missed yesterday, none of today's pattern (feel-like): they are due today.
-    await missedYesterday(db, 3);
-    setNow(WEDNESDAY);
-    await render(<App />);
-    await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
-    await screen.findByText(PATTERN_CARD_TEXT);
-    const first = parse();
-    // The 2 sentences of today's pattern, TODAY_NEW_MAX new ones and the 3 due.
-    expect(first).toEqual({ n: 0, m: 10 });
-    expect(screen.queryByTestId('remaining-pill')).toBeNull();
-    await passCard();
-    await reveal();
-    await fireEvent.press(screen.getByText('言えた'));
-    for (let i = 0; i < 3; i++) await act(async () => {});
-    // The first sentence of today's pattern is in today's amount.
-    expect(parse()).toEqual({ n: 1, m: first.m });
-    spy.mockRestore();
-  });
 
   test('もう少し練習する climbs the next pattern, then today\'s share goes on (spec 125)', async () => {
     stubAppState();
@@ -8177,7 +8150,7 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     const second = patternOnCard();
     expect(second.id).not.toBe(firstPattern.id);
-    expect(screen.getByTestId('today-count')).toBeTruthy();
+    expect(screen.getByTestId('sentence-count')).toBeTruthy();
     await passCard();
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe(second.phrases[0].native);
@@ -8211,7 +8184,7 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
     await startPatternPractice();
     await screen.findByText(PATTERN_CARD_TEXT);
     expect(screen.getByText('残り 2')).toBeTruthy();
-    expect(screen.queryByTestId('today-count')).toBeNull();
+    expect(screen.queryByTestId('sentence-count')).toBeNull();
     await passCard();
     for (let i = 0; i < 2; i++) {
       await reveal();
@@ -8224,10 +8197,56 @@ describe('今日 N / M and もう少し練習する (spec 125)', () => {
   });
 });
 
+// ---- Spec 161 (#669): practice counts its ten sentences, as home does, not today's amount ----
+
+describe('the count of the ten sentences in 練習する (spec 161)', () => {
+  test('練習する shows 「1 / 10」 on the pattern card and, at each sentence, which of the ten it is, the same 10 as 「10問・約3分」 of home; the swaps keep the number and nothing shows 今日 N / M (spec 161)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const count = () => screen.getByTestId('sentence-count');
+    const noToday = () => expect(screen.queryByText(/^今日 \d+ \/ \d+$/)).toBeNull();
+    expect(count()).toHaveTextContent(`1 / ${PRACTICE_SIZE}`);
+    expect(count().props.accessibilityLabel).toBe(`${PRACTICE_SIZE}問中1問目`);
+    expect(screen.queryByTestId('remaining-pill')).toBeNull();
+    noToday();
+    await passCard();
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
+      await reveal();
+      while (screen.queryByTestId('swap-label') !== null) {
+        // A swap keeps the number of the sentence before it.
+        expect(count()).toHaveTextContent(`${i} / ${PRACTICE_SIZE}`);
+        await fireEvent.press(screen.getByText('言えた'));
+        while (screen.queryByTestId('talk-label') !== null) {
+          expect(count()).toHaveTextContent(`${i} / ${PRACTICE_SIZE}`);
+          await fireEvent.press(screen.getByText('言えた'));
+        }
+        await reveal();
+      }
+      expect(count()).toHaveTextContent(`${i + 1} / ${PRACTICE_SIZE}`);
+      expect(count().props.accessibilityLabel).toBe(`${PRACTICE_SIZE}問中${i + 1}問目`);
+      noToday();
+      await fireEvent.press(screen.getByText('言えた'));
+      if (i < PRACTICE_SIZE - 1) expect(await screen.findByText('答えを見る')).toBeTruthy();
+    }
+    // Today's amount is still kept behind: it ends within the ten, as spec 159 has it.
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
+    expect(await attemptCount(db)).toBe(PRACTICE_SIZE);
+    spy.mockRestore();
+  });
+});
+
 // ---- Spec 128: 替えて言う in the ladder ----
 
 describe('替えて言う after the sentences of the pattern (spec 128)', () => {
-  const todayN = () => Number(/今日 (\d+) \//.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
+  // Spec 161: N of 「N / T」 at the top, the sentence in front.
+  const countN = () => Number(/^(\d+) \//.exec(String(within(screen.getByTestId('sentence-count')).getByText(/ \/ /).props.children))![1]);
   const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
   const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
   const markOk = async () => {
@@ -8236,7 +8255,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () => 
     for (let i = 0; i < 3; i++) await act(async () => {});
   };
 
-  test('練習する shows the SWAP_CARDS swaps of today\'s pattern after its two sentences; they are not saved, do not move 今日 N / M, and are not among the ten (spec 128)', async () => {
+  test('練習する shows the SWAP_CARDS swaps of today\'s pattern after its two sentences; they are not saved, do not move N / T, and are not among the ten (spec 128)', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
@@ -8251,7 +8270,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () => 
     await markOk();
     await markOk();
     expect(await attemptCount(db)).toBe(2);
-    const n = todayN();
+    const n = countN();
     for (const swap of swaps) {
       await reveal();
       expect(nativeNow()).toBe(swap.native);
@@ -8261,7 +8280,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () => 
       for (let i = 0; i < 3; i++) await act(async () => {});
     }
     expect(await attemptCount(db)).toBe(2);
-    expect(todayN()).toBe(n);
+    expect(countN()).toBe(n);
     await passTalks();
     // Today's share follows, with no label and no chip; the ten sentences are the two of the pattern and eight more.
     await reveal();
@@ -8325,7 +8344,8 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () => 
 // ---- Spec 129: 続きを言う and 場面で言う in the ladder ----
 
 describe('続きを言う and 場面で言う after 替えて言う (spec 129)', () => {
-  const todayN = () => Number(/今日 (\d+) \//.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
+  // Spec 161: N of 「N / T」 at the top, the sentence in front.
+  const countN = () => Number(/^(\d+) \//.exec(String(within(screen.getByTestId('sentence-count')).getByText(/ \/ /).props.children))![1]);
   const patternOnCard = () => CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
   const talkNow = () => {
     const label = within(screen.getByTestId('talk-label'));
@@ -8337,7 +8357,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
     for (let i = 0; i < 3; i++) await act(async () => {});
   };
 
-  test("練習する shows the opening of 続きを言う and the question of 場面で言う of today's pattern after its swaps; they are not saved, do not move 今日 N / M, and are not among the ten (spec 129)", async () => {
+  test("練習する shows the opening of 続きを言う and the question of 場面で言う of today's pattern after its swaps; they are not saved, do not move N / T, and are not among the ten (spec 129)", async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
@@ -8350,16 +8370,18 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
     await passCard();
     for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
     expect(await attemptCount(db)).toBe(2);
-    const n = todayN();
+    const n = countN();
     expect(talkNow()).toEqual(['続きを言う', "I'm looking forward to..."]);
     expect(screen.queryByText('答えを見る')).toBeNull();
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) await act(async () => {});
     expect(talkNow()).toEqual(['質問に答える', 'Any plans for the weekend?']);
+    expect(countN()).toBe(n);
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) await act(async () => {});
     expect(await attemptCount(db)).toBe(2);
-    expect(todayN()).toBe(n);
+    // Spec 161: the steps kept the number of the second sentence; the third sentence, of today's share, is in front now.
+    expect(countN()).toBe(n + 1);
     // Today's share follows; the ten sentences are the two of the pattern and eight more.
     await reveal();
     expect(screen.queryByTestId('talk-label')).toBeNull();
@@ -8495,7 +8517,7 @@ describe('after a practice ends by itself (spec 132)', () => {
   const expectPatternPractice = async () => {
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     expect(screen.getByText('残り 10')).toBeTruthy();
-    expect(screen.queryByTestId('today-count')).toBeNull();
+    expect(screen.queryByTestId('sentence-count')).toBeNull();
   };
 
   test('pattern practice and scene practice after the practice of a notice has ended start with their card and nothing of the round before (spec 132)', async () => {
@@ -10580,21 +10602,20 @@ describe('the end of the first practice of a new install (spec 159)', () => {
     await fireEvent.press(screen.getByText('練習する'));
     await screen.findByText(PATTERN_CARD_TEXT);
     // Today's amount of a new install fits in one practice: the two sentences of today's pattern and the new ones.
-    const countNow = () => String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children);
-    const total = Number(/今日 \d+ \/ (\d+)/.exec(countNow())![1]);
-    expect(total).toBeGreaterThan(0);
-    expect(total).toBeLessThanOrEqual(PRACTICE_SIZE);
     await passCard();
     for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
       await passSwaps();
       await fireEvent.press(screen.getByText('言えた'));
       // Each mark is saved and read back, as on a device: what is left of today's amount empties as it goes.
-      // Spec 160: it waits until the mark is saved and read back, so it cannot go on before what is left has emptied: the
-      // sentences of today's amount come first, and 「今日 N / M」 counts them from what the App read back; the last mark
-      // ends the practice.
-      if (i < PRACTICE_SIZE - 1) expect(await within(screen.getByTestId('today-count')).findByText(`今日 ${Math.min(i + 1, total)} / ${total}`)).toBeTruthy();
-      else expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+      // Spec 161 (#677): it waits until the practice moves on, which it does only once the mark is saved (the next card
+      // with 答えを見る, or the end screen after the last), so the marks are counted after the save. The count at the top
+      // is then the next sentence, or the one just marked while its swaps follow.
+      if (i < PRACTICE_SIZE - 1) {
+        expect(await screen.findByText('答えを見る')).toBeTruthy();
+        const next = screen.queryByTestId('swap-label') !== null ? i + 1 : i + 2;
+        expect(screen.getByTestId('sentence-count')).toHaveTextContent(`${next} / ${PRACTICE_SIZE}`);
+      } else expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
       expect(await attemptCount(db)).toBe(i + 1);
     }
     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();

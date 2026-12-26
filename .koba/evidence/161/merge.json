@@ -1,0 +1,29 @@
+{
+  "spec": "161",
+  "branch": "koba/161-practice-count-of-ten",
+  "at": "2026-12-26T23:20:02.096Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator or an iPhone with a development or Release build and the chunk set on",
+    "the owner (1) sees 「10問・約3分」 and 「10問で終わります」 on the hero of home",
+    "presses 練習する",
+    "and sees 「1 / 10」 at the top on the pattern card and the first sentence",
+    "「2 / 10」 on the second",
+    "the same 「2 / 10」 on the cards of 替えて言う and the steps of 続きを言う and 質問に答える after it",
+    "then 「3 / 10」 and on up to 「10 / 10」 on the last sentence; nothing reads 「今日 N / M」; (2) presses 言えなかった once and sees the sentence come back at the end with the count still 「10 / 10」; (3) on a new install says 言えた to the end and still sees 「今日の分は終わり」 with the mark and line of はじめて、今日の分が終わった (the tap needs an iPhone); (4) with VoiceOver on",
+    "hears the pill as 「10問中3問目」 (for the third); (5) at the largest accessibility text size",
+    "sees the pill stop growing where 残り and やめる stop; (6) says whether the wording and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}
