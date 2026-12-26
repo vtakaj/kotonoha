@@ -1,0 +1,301 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 69e331f..fa0be7e 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -15,6 +15,7 @@ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import * as speech from './speech';
++import * as haptics from './haptics';
+ 
+ // A stand-in that shows which style the app asks for.
+ jest.mock('expo-status-bar', () => {
+@@ -10460,7 +10461,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
+       await settleStart();
+       expect(await rowsOf(db)).toEqual(expect.arrayContaining([...seen, 'onboarding=1']));
+       // 閉じる is a button by its role and name inside the line (spec 155). Every other line closes with it; the screen stays.
+-      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '閉じる' });
++      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '説明を閉じる' });
+       if (i % 2 === 0) {
+         await fireEvent.press(closeButton);
+         expect(screen.queryByTestId('tile-hint')).toBeNull();
+@@ -10563,3 +10564,38 @@ describe('疑問形 and the question patterns (spec 157)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 159 (#668): today's amount is taken when practice begins ----
++
++describe('the end of the first practice of a new install (spec 159)', () => {
++  test('a new install that finishes today\'s amount in its first 練習する ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 159)', async () => {
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    const done = jest.spyOn(haptics, 'doneTap');
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    // Today's amount of a new install fits in one practice: the two sentences of today's pattern and the new ones.
++    const total = Number(/今日 \d+ \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
++    expect(total).toBeGreaterThan(0);
++    expect(total).toBeLessThanOrEqual(PRACTICE_SIZE);
++    await passCard();
++    for (let i = 0; i < PRACTICE_SIZE; i++) {
++      await reveal();
++      await passSwaps();
++      await fireEvent.press(screen.getByText('言えた'));
++      // Each mark is saved and read back, as on a device: what is left of today's amount empties as it goes.
++      for (let j = 0; j < 3; j++) await act(async () => {});
++    }
++    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
++    // #668: with what is left read at each render, it was empty here, and neither the milestone nor the tap came.
++    expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
++    expect(screen.getByTestId('end-milestone-mark')).toBeTruthy();
++    expect(done).toHaveBeenCalledTimes(1);
++    done.mockRestore();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index b7c0c47..5ac3ba6 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -11,7 +11,7 @@ import Icon, { type IconName } from './Icon';
+ import Leaf from './Leaf';
+ import { lastSaid } from './lastSaid';
+ import { planNotices } from './noticePlan';
+-import { TILE_LINES, type TileHint } from './onboarding';
++import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+@@ -69,6 +69,9 @@ export default function App() {
+   const [ladder, setLadder] = useState(false);
+   const [climbed, setClimbed] = useState<string[]>([]);
+   const [practiceKey, setPracticeKey] = useState(0);
++  // Spec 159 (#668): the ids of today's amount not tried yet, taken when a practice starts. The marks saved during it
++  // reload `attempts` and empty `amount.left`; the practice must still see what was left when it began.
++  const [practiceLeft, setPracticeLeft] = useState<string[]>([]);
+   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
+   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
+   // Set while the practice is a pattern practice.
+@@ -296,7 +299,7 @@ export default function App() {
+     open();
+   };
+   const tileHintLine = (name: TileHint) =>
+-    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} onClose={() => setTileHint(null)} /> : null;
++    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} closeLabel={CLOSE_LABELS.tile} onClose={() => setTileHint(null)} /> : null;
+ 
+   const deleteBusy = useRef(false);
+ 
+@@ -438,6 +441,7 @@ export default function App() {
+     setPatterns(lead ? [lead] : null);
+     setNoCard(!card);
+     setSelection(rest);
++    setPracticeLeft(amount.left.map((p) => p.id));
+     // Spec 125: a ladder shows 「今日 N / M」 and ends with 「もう少し練習する」; a new Practice is mounted for each one.
+     setLadder(true);
+     setClimbed((c) => (lead ? [...c, lead.chunkId] : c));
+@@ -463,6 +467,7 @@ export default function App() {
+     setChoosing(false);
+     setSelection([]);
+     setPatterns(patternsOf(sceneId));
++    setPracticeLeft(amount.left.map((p) => p.id));
+     setPractising(true);
+   };
+   const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
+@@ -1190,7 +1195,7 @@ export default function App() {
+           onMore={ladder ? startMore : undefined}
+           swapCards={ladder ? SWAP_CARDS : undefined}
+           talkSteps={ladder}
+-          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
++          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+       ) : (
+diff --git a/src/Hint.test.tsx b/src/Hint.test.tsx
+index 1e4f80c..bc03ef5 100644
+--- a/src/Hint.test.tsx
++++ b/src/Hint.test.tsx
+@@ -1,6 +1,7 @@
+ import { fireEvent, render, screen, within } from '@testing-library/react-native';
+ import Hint from './Hint';
+ import { expectTappable, styleOf } from './lookHelpers.testutil';
++import { MAX_FONT_SCALE } from './textStyles';
+ import { fonts, palette, PILL } from './theme';
+ 
+ // The look of a hint itself, apart from the screens that show one (spec 155).
+@@ -8,8 +9,8 @@ describe('Hint', () => {
+   test('閉じる is a pill on the card with the 2-point border, its label soft at 14, on the flat lines and on the bubble (spec 155)', async () => {
+     for (const bubble of [false, true]) {
+       const onClose = jest.fn();
+-      await render(<Hint testID="hint" lines={['一行目', '二行目']} bubble={bubble} onClose={onClose} />);
+-      const close = within(screen.getByTestId('hint-box')).getByRole('button', { name: '閉じる' });
++      await render(<Hint testID="hint" lines={['一行目', '二行目']} bubble={bubble} closeLabel="案内を閉じる" onClose={onClose} />);
++      const close = within(screen.getByTestId('hint-box')).getByRole('button', { name: '案内を閉じる' });
+       const style = styleOf(close);
+       expectTappable(style);
+       expect(style.borderRadius).toBe(PILL);
+@@ -26,7 +27,7 @@ describe('Hint', () => {
+       [false, palette.flat],
+       [true, palette.sticker1],
+     ] as const) {
+-      await render(<Hint testID="hint" lines={['一行目']} bubble={bubble} onClose={jest.fn()} />);
++      await render(<Hint testID="hint" lines={['一行目']} bubble={bubble} closeLabel="案内を閉じる" onClose={jest.fn()} />);
+       const box = styleOf(screen.getByTestId('hint-box'));
+       expect(box.backgroundColor).toBe(ground);
+       // Every border key but the radius: none is set, on any side.
+@@ -34,4 +35,19 @@ describe('Hint', () => {
+       await screen.unmount();
+     }
+   });
++
++  test('the lines stop growing at MAX_FONT_SCALE, as 閉じる does, and 閉じる is named by closeLabel while it reads 閉じる (spec 159)', async () => {
++    for (const bubble of [false, true]) {
++      await render(<Hint testID="hint" lines={['一行目', '二行目']} bubble={bubble} closeLabel="吹き出しを閉じる" onClose={jest.fn()} />);
++      // #666: at the largest text size the lines took half the screen; they stop where the rest of the app stops.
++      const lines = screen.getAllByTestId('hint-line');
++      expect(lines).toHaveLength(2);
++      for (const line of lines) expect(line.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++      // #667: the name is the one given, and no button is named 閉じる alone; the word shown stays 閉じる.
++      const close = screen.getByRole('button', { name: '吹き出しを閉じる' });
++      expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
++      expect(within(close).getByText('閉じる').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++      await screen.unmount();
++    }
++  });
+ });
+diff --git a/src/Hint.tsx b/src/Hint.tsx
+index aa19c6d..3901b28 100644
+--- a/src/Hint.tsx
++++ b/src/Hint.tsx
+@@ -3,19 +3,31 @@ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ 
+ // The lines are only shown (flat); a bubble is the soft yellow with a tail pointing down at the buttons under it.
+-// 閉じる takes it away.
+-export default function Hint({ testID, lines, bubble = false, onClose }: { testID: string; lines: readonly string[]; bubble?: boolean; onClose: () => void }) {
++// 閉じる takes it away; it is named `closeLabel` for VoiceOver (spec 159), and reads 閉じる on the screen.
++export default function Hint({
++  testID,
++  lines,
++  bubble = false,
++  closeLabel,
++  onClose,
++}: {
++  testID: string;
++  lines: readonly string[];
++  bubble?: boolean;
++  closeLabel: string;
++  onClose: () => void;
++}) {
+   return (
+     <View testID={testID} style={styles.place}>
+       <View testID={`${testID}-box`} style={[styles.box, bubble ? styles.bubble : styles.flat]}>
+         <View style={styles.lines}>
+           {lines.map((line) => (
+-            <Text key={line} testID={`${testID}-line`} style={styles.line}>
++            <Text key={line} testID={`${testID}-line`} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.line}>
+               {line}
+             </Text>
+           ))}
+         </View>
+-        <Pressable testID={`${testID}-close`} accessibilityRole="button" accessibilityLabel="閉じる" hitSlop={8} onPress={onClose} style={styles.close}>
++        <Pressable testID={`${testID}-close`} accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
+           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.closeText}>
+             閉じる
+           </Text>
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 9a2290c..1c54214 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3049,7 +3049,7 @@ describe('the first practice: two lines over the first sentence and one bubble o
+     expect(within(screen.getByTestId('practice-middle')).getByTestId('first-lines')).toBeTruthy();
+     expect(styleOf(screen.getByTestId('first-lines-box')).backgroundColor).toBe(palette.flat);
+     for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
+-    expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
++    expect(screen.getByRole('button', { name: '案内を閉じる' })).toBeTruthy();
+     expect(onHint.mock.calls).toEqual([['practice-lines']]);
+     // Nothing waits for them: the answer comes as before, and the first mark takes them away.
+     await markAndSave(saves, '言えた');
+@@ -3091,7 +3091,7 @@ describe('the first practice: two lines over the first sentence and one bubble o
+       expect(within(screen.getByTestId('practice-middle')).queryByTestId('said-bubble')).toBeNull();
+       expect(onHint).not.toHaveBeenCalled();
+       if (answer === '閉じる') {
+-        await fireEvent.press(within(bubble).getByRole('button', { name: '閉じる' }));
++        await fireEvent.press(within(bubble).getByRole('button', { name: '吹き出しを閉じる' }));
+         expect(screen.queryByTestId('said-bubble')).toBeNull();
+         expect(onMark).not.toHaveBeenCalled();
+         await fireEvent.press(screen.getByText('言えた'));
+@@ -3129,3 +3129,26 @@ describe('the first practice: two lines over the first sentence and one bubble o
+     }
+   });
+ });
++
++// ---- Spec 159 (#667, the part with no decision): each 閉じる has a name of its own ----
++
++describe('the two notes of the first practice are told apart (spec 159)', () => {
++  test('with the two lines and the bubble both on the screen, their buttons are 案内を閉じる and 吹き出しを閉じる, each reading 閉じる, and each closes its own (spec 159)', async () => {
++    const onHint = jest.fn();
++    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: true }} onHint={onHint} onMark={jest.fn()} onClose={jest.fn()} />);
++    await reveal();
++    // Both notes show once the answer is in, before the first mark: two buttons that read 閉じる.
++    expect(screen.getAllByText('閉じる')).toHaveLength(2);
++    expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
++    const lines = within(screen.getByTestId('first-lines')).getByRole('button', { name: '案内を閉じる' });
++    const bubble = within(screen.getByTestId('said-bubble')).getByRole('button', { name: '吹き出しを閉じる' });
++    expect(within(lines).getByText('閉じる')).toBeTruthy();
++    expect(within(bubble).getByText('閉じる')).toBeTruthy();
++    await fireEvent.press(bubble);
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    expect(screen.getByTestId('first-lines')).toBeTruthy();
++    await fireEvent.press(screen.getByRole('button', { name: '案内を閉じる' }));
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(onHint.mock.calls).toEqual([['practice-lines'], ['said-bubble']]);
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 436944b..9b76bdd 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -7,7 +7,7 @@ import { firstWordCount } from './firstWords';
+ import { doneTap, saidTap } from './haptics';
+ import Hint from './Hint';
+ import { MILESTONE_LINES, milestoneOf } from './milestones';
+-import { PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
++import { CLOSE_LABELS, PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
+ import { patternWords } from './patternWords';
+ import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
+ import { SCENE_LOOKS } from './sceneQuestions';
+@@ -498,7 +498,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     <View style={styles.container}>
+       {top}
+       <PracticeMiddle>
+-        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} onClose={() => setLinesOn(false)} /> : null}
++        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} closeLabel={CLOSE_LABELS.lines} onClose={() => setLinesOn(false)} /> : null}
+         <EncouragementLine line={cheer.line} />
+         {pattern ? (
+           <View testID="pattern-chip" style={styles.chip}>
+@@ -574,7 +574,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         {save === 'none' && !answered ? (
+           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
+         ) : null}
+-        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble onClose={closeBubble} /> : null}
++        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble closeLabel={CLOSE_LABELS.bubble} onClose={closeBubble} /> : null}
+         {save === 'none' && answered ? (
+           <View style={styles.row}>
+             <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
+diff --git a/src/onboarding.ts b/src/onboarding.ts
+index 45433ab..a7cd3d5 100644
+--- a/src/onboarding.ts
++++ b/src/onboarding.ts
+@@ -11,3 +11,7 @@ export const TILE_LINES: Record<TileHint, string> = {
+   'tile-continue': '文の出だしに続けて、自分の言葉で言います',
+   'tile-challenge': '日本語を見て、3秒で出だしを言います',
+ };
++
++// Spec 159 (#667, the part with no decision): the button on each note reads 閉じる, but is named for what it closes, so
++// that VoiceOver tells the two lines and the bubble apart when both are on the screen.
++export const CLOSE_LABELS = { lines: '案内を閉じる', bubble: '吹き出しを閉じる', tile: '説明を閉じる' } as const;
