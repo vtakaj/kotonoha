@@ -3,6 +3,14 @@
 # $KOBA_MAIN_DIR is the folder of the original repository.
 set -euo pipefail
 
+# koba-run (v0.18.0 and later) runs this a second time when the spec's patch changes package-lock.json, with only the
+# patch's dependency files applied and their paths in $KOBA_DEPS_FROM_PATCH. Install from that lock file then, even
+# though node_modules is already there (kotonoha#635, koba#36).
+if [ -n "${KOBA_DEPS_FROM_PATCH:-}" ]; then
+  npm ci
+  exit 0
+fi
+
 if [ -d node_modules ]; then
   exit 0
 fi
