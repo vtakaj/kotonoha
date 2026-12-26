@@ -1,7 +1,7 @@
 ---
 id: 153
 title: First-run onboarding by doing — a new install starts from the hero into the first question of ordinary practice, with two lines over its first sentence and one bubble over 言えた and 言えなかった; each tile says one line at its first tap; all can be closed, none comes back, and an install that already has tries gets none
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/153-first-run-onboarding.md
 irreversible: [two kinds of new rows in the settings table on the device, `onboarding` (1 or 0) and `hintSeen.<name>` (1) for six names; a later change of their meaning has to read the rows already written]
 issues: [631]
