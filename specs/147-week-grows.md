@@ -1,7 +1,7 @@
 ---
 id: 147
 title: この7日間 grows — a small bar for each of the last 7 days, as high as the day's study time, over the totals that stay; and a quiet 「今週○日」 beside the title, counted from Monday and not shown at 0
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/147-week-grows.md
 irreversible: []
 issues: [608]

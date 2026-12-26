@@ -36,6 +36,24 @@ export function lastSevenDays(attempts: Tried[], now: Date): Study {
   });
 }
 
+// Spec 147 (#608): the study of each of the last 7 days, the oldest first and today last, for the bars of home.
+export function eachOfLastSevenDays(attempts: Tried[], now: Date): Study[] {
+  const today = dayNumber(now);
+  return Array.from({ length: 7 }, (_, i) => studyOf(attempts, (d) => dayNumber(d) === today - 6 + i));
+}
+
+// Spec 147 (#608): the days with a try in this week, which starts on Monday (local), up to today (今週○日).
+export function daysThisWeek(attempts: { at: string }[], now: Date): number {
+  const today = dayNumber(now);
+  const monday = today - ((now.getDay() + 6) % 7);
+  const days = new Set<number>();
+  for (const a of attempts) {
+    const n = dayNumber(new Date(a.at));
+    if (n >= monday && n <= today) days.add(n);
+  }
+  return days.size;
+}
+
 export const studyOfDay = (attempts: Tried[], date: string) => studyOf(attempts, (d) => dateKey(d) === date);
 export const studyOfMonth = (attempts: Tried[], index: number) => studyOf(attempts, (d) => monthIndex(d) === index);
 export const studyOfYear = (attempts: Tried[], year: number) => studyOf(attempts, (d) => d.getFullYear() === year);

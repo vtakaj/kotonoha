@@ -1,0 +1,21 @@
+{
+  "spec": "147",
+  "branch": "koba/147-week-grows",
+  "at": "2026-12-26T12:36:23.637Z",
+  "koba": {
+    "version": "0.16.0",
+    "rev": "v0.11.0-11-g958ce9d"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14) with the chunk set on and some practice on a few days of the last week, the owner (1) at the standard text size opens home and sees in この7日間, under the title, seven small bars (the oldest left, today right) whose heights follow the study time of each day, a thin line on a day with no practice, and under them 勉強時間 and 口に出したフレーズ as before; beside the title a small soft 「今週○日」 with the number of days practised since Monday; all above the tab bar; (2) with VoiceOver on, moves through この7日間 and hears the title, 「今週○日」 and the two figures, and nothing for the bars; (3) at accessibility-extra-extra-extra-large scrolls home and sees 「今週○日」 whole beside or under the title and no larger than it, and the bars at the same height; then sets the text size back to large; (4) says whether what Decisions for a human leaves to the owner is acceptable (the look of the bars, 「今週○日」 hidden at 0, the place of 「今週○日」)"
+  ],
+  "via": "pull request"
+}
