@@ -5057,12 +5057,13 @@ test('the look of the scenes', async () => {
     expect(Number(styleOf(chip).minHeight) + Number((chip.props.hitSlop as { top: number }).top) * 2).toBeGreaterThanOrEqual(44);
     expect(styleOf(chip).borderStyle).not.toBe('dashed');
     const name = textsIn(`scene-${id}`)[0];
-    const label = `${name}の型 ${textsIn(`scene-${id}`)[1]}`;
+    const label = `${name}、${textsIn(`scene-${id}`)[1]}個の型`;
     expect(chip.props.accessibilityLabel).toBe(label);
     expect(screen.getByRole('button', { name: label })).toBe(chip);
     expect(styleOf(within(chip).getByText(name))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
     const count = within(chip).getByText(String(textsIn(`scene-${id}`)[1]));
-    expect(styleOf(count)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
+    // Spec 144 (#600): the count of the chosen chip is in the text colour.
+    expect(styleOf(count)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.text });
   }
   expect(styleOf(row).borderStyle).not.toBe('dashed');
   expect(within(row).queryByText('案')).toBeNull();
@@ -8521,7 +8522,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[2], new Date(2026, 5, 24, 23, 59).toISOString(), 50_000);
     });
     // 30 + 60 (150 cut at 60) + 45 seconds = 2分 15秒; uncut it would be 3分 45秒. Two phrases.
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出したフレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(screen.queryByTestId('week-untimed')).toBeNull();
     // After the scenes, where the leaves panel was (spec 104), with its padding.
     expect(dashboardChildren().slice(-2)).toEqual(['home-tiles', 'dash-week']);
@@ -8538,7 +8539,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[0], localIso(6, 30), null);
       await addTimedRow(db, ids[1], localIso(7, 1, 9), null);
     });
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '記録なし', '口に出したフレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(screen.queryByTestId('week-untimed')).toBeNull();
     expect(screen.queryByText(NOTE, { exact: false })).toBeNull();
     expectEveryTextThemed();
@@ -8551,7 +8552,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[0], localIso(7, 1, 9), 125_000);
       await addTimedRow(db, ids[1], localIso(7, 1, 9), 70_000);
     });
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出したフレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
     spy.mockRestore();
   });
 
@@ -8559,7 +8560,7 @@ describe('study time (R-31)', () => {
     const { spy } = await openWith(async (db, ids) => {
       await addTimedRow(db, ids[0], localIso(6, 1), null);
     });
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '0分', '口に出したフレーズ', '0', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '0分', '口に出した', 'フレーズ', '0', 'フレーズ']);
     spy.mockRestore();
   });
 
@@ -8575,7 +8576,7 @@ describe('study time (R-31)', () => {
     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11500 }]);
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByTestId('dashboard');
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '1分未満', '口に出したフレーズ', '1', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ']);
     spy.mockRestore();
   });
 
@@ -9269,7 +9270,7 @@ describe('names and places to press (spec 134)', () => {
     const { spy } = await openHomeSaid(50_000);
     const phrases = screen.getByTestId('week-phrases');
     expect(phrases.props.accessible).toBe(true);
-    expect(textsIn('week-phrases')).toEqual(['口に出したフレーズ', '2', 'フレーズ']);
+    expect(textsIn('week-phrases')).toEqual(['口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(phrases.props.accessibilityLabel).toBe('この7日間、口に出したフレーズ 2フレーズ');
     expect(screen.getByLabelText('この7日間、口に出したフレーズ 2フレーズ')).toBe(phrases);
     const time = screen.getByTestId('week-time');
@@ -9498,7 +9499,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capOf(screen.getByTestId('today-first'))).toBe(CAP);
     // この7日間: each figure and its label in half the panel.
     allCapped('dash-week');
-    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '勉強時間', '記録なし', '口に出したフレーズ', '2', 'フレーズ']);
+    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
     // #508: 練習する ran off both sides of its button.
     allCapped('practise-button');
     allCapped('home-tiles');
@@ -9751,7 +9752,7 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     spy.mockRestore();
   });
 
-  test('型をえらぶ opens its screen: the title, すべて chosen, every pattern in the order of practice, and 練習する starts them; back goes home (spec 143)', async () => {
+  test('型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes home (spec 143)', async () => {
     const { spy } = await openHomeFull();
     const tile = screen.getByTestId('scene-patterns');
     expect(tile.props.accessibilityLabel).toBe('型をえらぶ');
@@ -9806,12 +9807,12 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     const chat = patternsOf('chat');
     expect(chat.map((c) => c.id)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
     expect(shownPatterns()).toEqual(chat.map((c) => c.id));
-    // Another scene, then すべて again.
     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の4つの型を練習します');
     // Another scene (seven patterns, practice takes five), then すべて again.
     await fireEvent.press(screen.getByTestId('scene-meeting'));
     expect(patternsIn('meeting')).toHaveLength(7);
     expect(shownPatterns()).toEqual(patternsOf('meeting').map((c) => c.id));
+    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型を練習します');
     await fireEvent.press(screen.getByTestId('scene-all'));
     expect(shownPatterns()).toEqual(patternsOf().map((c) => c.id));
     await fireEvent.press(screen.getByTestId('scene-chat'));
@@ -9841,7 +9842,11 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
       for (const t of within(chip).getAllByText(/./)) expect([chip.props.testID, capOf(t)]).toEqual([chip.props.testID, CAP]);
     }
     expect(capOf(within(screen.getByTestId('patterns-start')).getByText('練習する'))).toBe(CAP);
-    for (const t of within(screen.getByTestId('pattern-list')).getAllByText(/./)) expect([t.props.children, capOf(t)]).toEqual([t.props.children, undefined]);
+    // Spec 144 (#602): the note stops too; the patterns and their meanings do not.
+    const note = screen.getByTestId('pattern-note');
+    for (const t of within(screen.getByTestId('pattern-list')).getAllByText(/./).filter((t) => t !== note)) {
+      expect([t.props.children, capOf(t)]).toEqual([t.props.children, undefined]);
+    }
     spy.mockRestore();
   });
 
@@ -9866,6 +9871,124 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     expect(screen.queryByTestId('pattern-list')).toBeNull();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     backSpy.mockRestore();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 144: 型をえらぶ and この7日間, read and drawn well at every size (#600, #601, #602) ----
+
+describe('型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144)', () => {
+  // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+  const CAP = 1.4;
+  const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
+  const CHIP_IDS = /^scene-(all|meeting|progress|thoughts|chat|travel)$/;
+  const openHomeFull = async () => {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    return made;
+  };
+  const openPick = async () => {
+    await fireEvent.press(await screen.findByTestId('scene-patterns'));
+    await screen.findByTestId('pattern-list');
+  };
+  // WCAG contrast of two colours #rrggbb.
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const countOf = (id: string) => within(screen.getByTestId(`scene-${id}`)).getAllByText(/./)[1];
+
+  test('on 型をえらぶ, the count of the chosen chip is in the text colour, at least 4.5:1 on its fill; the others stay soft (spec 144)', async () => {
+    const { spy } = await openHomeFull();
+    await openPick();
+    // すべて is chosen when the screen opens: its count was textSoft, 3.43:1 on the accent (#600).
+    expect(styleOf(countOf('all')).color).toBe(palette.text);
+    expect(contrast(palette.text, palette.accent)).toBeGreaterThanOrEqual(4.5);
+    for (const s of SCENES) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
+    // A scene chosen: its count turns to the text colour, and that of すべて back to soft.
+    await fireEvent.press(screen.getByTestId('scene-progress'));
+    expect(styleOf(countOf('progress')).color).toBe(palette.text);
+    expect(styleOf(countOf('all')).color).toBe(palette.textSoft);
+    expect(styleOf(within(screen.getByTestId('scene-progress')).getAllByText(/./)[1])).toMatchObject({ ...fonts.body, fontSize: 13 });
+    spy.mockRestore();
+  });
+
+  test('on 型をえらぶ, every chip is read 「<scene>、<n>個の型」, also a scene whose name ends in a verb, and keeps its selected state (spec 144)', async () => {
+    const { spy } = await openHomeFull();
+    await openPick();
+    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe(`すべて、${CHUNK_SET.chunks.length}個の型`);
+    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe('すべて、32個の型');
+    expect(screen.getByTestId('scene-progress').props.accessibilityLabel).toBe('進み具合を伝える、11個の型');
+    expect(screen.getByTestId('scene-meeting').props.accessibilityLabel).toBe('会議で、7個の型');
+    for (const chip of screen.getAllByTestId(CHIP_IDS)) {
+      const [name, count] = within(chip).getAllByText(/./).map((t) => String(t.props.children));
+      expect(chip.props.accessibilityLabel).toBe(`${name}、${count}個の型`);
+      expect(chip.props.accessibilityLabel).not.toMatch(/の型 /);
+      expect(screen.getByRole('button', { name: `${name}、${count}個の型` })).toBe(chip);
+    }
+    expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId('scene-thoughts'));
+    expect(screen.getByRole('button', { name: /^考えを伝える、\d+個の型$/, selected: true })).toBe(screen.getByTestId('scene-thoughts'));
+    expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: false });
+    spy.mockRestore();
+  });
+
+  test('on 型をえらぶ, the note 次のNつの型を練習します stops at MAX_FONT_SCALE, as the title does (spec 144)', async () => {
+    const { spy } = await openHomeFull();
+    await openPick();
+    expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
+    expect(screen.getByRole('header', { name: '型をえらぶ' }).props.maxFontSizeMultiplier).toBe(CAP);
+    await fireEvent.press(screen.getByTestId('scene-chat'));
+    expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の4つの型を練習します');
+    expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
+    spy.mockRestore();
+  });
+
+  test('on 型をえらぶ, the row of the chips runs to the screen edges: its margin takes back the side padding of the screen, and its content is padded by as much (spec 144)', async () => {
+    const { spy } = await openHomeFull();
+    await openPick();
+    const row = screen.getByTestId('home-scene-chips');
+    // The side padding of the screen: the nearest view above the row that has one.
+    let up = row.parent;
+    while (up && styleOf(up).paddingHorizontal === undefined) up = up.parent;
+    expect(up).toBeTruthy();
+    const side = Number(styleOf(up!).paddingHorizontal);
+    expect(side).toBe(24);
+    expect(styleOf(row).marginHorizontal).toBe(-side);
+    const inner = (row.props.contentContainerStyle ?? {}) as { paddingHorizontal?: number; paddingVertical?: number; gap?: number };
+    expect(inner.paddingHorizontal).toBe(side);
+    // Spec 134 is kept: the slop above and below, and the gap between the chips.
+    expect(styleOf(row).marginVertical).toBe(-Number(inner.paddingVertical));
+    expect(inner.gap).toBe(8);
+    // The heading and the list keep the side padding of the screen.
+    expect(styleOf(screen.getByTestId('pattern-list')).marginHorizontal).toBeUndefined();
+    spy.mockRestore();
+  });
+
+  test('on home, 口に出したフレーズ of この7日間 is two words in a row that wraps, so フレーズ moves down whole; it reads and is capped as before (spec 144)', async () => {
+    const { spy } = await openHomeFull();
+    const label = screen.getByTestId('week-phrases-label');
+    expect(styleOf(label)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+    const words = within(label).getAllByText(/./);
+    expect(words.map((w) => w.props.children)).toEqual(['口に出した', 'フレーズ']);
+    for (const w of words) {
+      expect(styleOf(w)).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 17, color: palette.textSoft });
+      expect(w.props.maxFontSizeMultiplier).toBe(CAP);
+    }
+    expect(label).toHaveTextContent('口に出したフレーズ');
+    // The figure is still one element, read as before; 勉強時間 keeps one text.
+    const phrases = screen.getByTestId('week-phrases');
+    expect(phrases.props.accessible).toBe(true);
+    expect(phrases.props.accessibilityLabel).toMatch(/^この7日間、口に出したフレーズ \d+フレーズ$/);
+    expect(label.parent).toBe(phrases);
+    expect(within(screen.getByTestId('week-time')).getByText('勉強時間')).toBeTruthy();
     spy.mockRestore();
   });
 });

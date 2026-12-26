@@ -1,0 +1,12 @@
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the count of the chosen chip is in the text colour, at least 4.5:1 on its fill; the others stay soft (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, every chip is read 「<scene>、<n>個の型」, also a scene whose name ends in a verb, and keeps its selected state (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the note 次のNつの型を練習します stops at MAX_FONT_SCALE, as the title does (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the row of the chips runs to the screen edges: its margin takes back the side padding of the screen, and its content is padded by as much (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on home, 口に出したフレーズ of この7日間 is two words in a row that wraps, so フレーズ moves down whole; it reads and is capped as before (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the count of the chosen chip is in the text colour, at least 4.5:1 on its fill; the others stay soft (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, every chip is read 「<scene>、<n>個の型」, also a scene whose name ends in a verb, and keeps its selected state (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the note 次のNつの型を練習します stops at MAX_FONT_SCALE, as the title does (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the row of the chips runs to the screen edges: its margin takes back the side padding of the screen, and its content is padded by as much (spec 144)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on home, 口に出したフレーズ of この7日間 is two words in a row that wraps, so フレーズ moves down whole; it reads and is capped as before (spec 144)
+Tests:       5 failed, 852 skipped, 857 total
+a7cfb1d1708801988b2d8183418c1b6ab1e9c0e8 0000000000000000000000000000000000000000

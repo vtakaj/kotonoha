@@ -1254,14 +1254,16 @@ function PatternPick({
                   key={s.id}
                   testID={`scene-${s.id}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`${s.name}の型 ${s.count}`}
+                  accessibilityLabel={`${s.name}、${s.count}個の型`}
                   accessibilityState={{ selected: on }}
                   onPress={() => setScene(id)}
                   hitSlop={CHIP_SLOP}
                   style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.accent : SCENE_COLOURS[id]) : palette.card }]}
                 >
                   <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
-                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneCount}>{s.count}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[dash.sceneCount, on ? { color: palette.text } : null]}>
+                    {s.count}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -1269,7 +1271,7 @@ function PatternPick({
         </View>
       ) : null}
       <ScrollView testID="pattern-list" style={styles.list} contentContainerStyle={dash.content}>
-        <Text testID="pattern-note" style={type.soft}>{`次の${shown.length}つの型を練習します`}</Text>
+        <Text testID="pattern-note" maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.soft}>{`次の${shown.length}つの型を練習します`}</Text>
         {shown.map((p) => (
           <View key={p.chunkId} testID={`pattern-${p.chunkId}`} style={dash.panel}>
             <Text style={dash.patternName}>{p.pattern}</Text>
@@ -1394,7 +1396,12 @@ function Dashboard({
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{studyTimeText(week)}</Text>
           </View>
           <View testID="week-phrases" accessible accessibilityLabel={`この7日間、口に出したフレーズ ${week.phrases}フレーズ`} style={dash.weekItem}>
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>口に出したフレーズ</Text>
+            {/* Spec 144 (#602): two words in a row that wraps, as the label of 毎日の通知 (spec 142, #590): when the half is
+                too narrow, フレーズ moves to the next line whole and never leaves ズ alone. */}
+            <View testID="week-phrases-label" style={dash.weekWords}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>口に出した</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekLabel}>フレーズ</Text>
+            </View>
             <View style={dash.numberRow}>
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekNumber}>{String(week.phrases)}</Text>
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekUnit}>フレーズ</Text>
@@ -1644,6 +1651,8 @@ const CARD = { ...TAPPABLE, borderRadius: RADIUS };
 const SMALL = { ...TAPPABLE, borderRadius: PILL };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
+// The side padding of a screen (styles.container). Spec 144 (#602): the chips of the scenes scroll to the screen edges.
+const SCREEN_SIDE = 24;
 
 const dash = StyleSheet.create({
   content: { gap: 8 },
@@ -1683,6 +1692,7 @@ const dash = StyleSheet.create({
   weekRow: { flexDirection: 'row', gap: 12 },
   weekItem: { flex: 1 },
   weekLabel: { ...type.soft, fontSize: 13, lineHeight: 17 },
+  weekWords: { flexDirection: 'row', flexWrap: 'wrap' },
   weekNumber: { ...type.heavy, fontSize: 22, lineHeight: 28 },
   weekUnit: { ...type.heavy, fontSize: 14 },
   study: { gap: 6 },
@@ -1698,8 +1708,10 @@ const dash = StyleSheet.create({
   sceneHeading: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   // Spec 134: a hit slop never reaches past the view that holds it (a scroll view clips it), so the row is as high as the
   // slop and pulled back by as much: the chips stay where they were, and the slop above and below them can be pressed.
-  sceneScroll: { marginVertical: -CHIP_SLOP.top },
-  sceneChips: { gap: 8, paddingVertical: CHIP_SLOP.top },
+  // Spec 144 (#602): the row runs past the side padding of the screen to its edges, and its content is padded by as much,
+  // so the chips start where they were and a chip that does not fit is cut at the screen edge.
+  sceneScroll: { marginVertical: -CHIP_SLOP.top, marginHorizontal: -SCREEN_SIDE },
+  sceneChips: { gap: 8, paddingVertical: CHIP_SLOP.top, paddingHorizontal: SCREEN_SIDE },
   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
@@ -1733,7 +1745,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: palette.ground,
     paddingTop: 80,
-    paddingHorizontal: 24,
+    paddingHorizontal: SCREEN_SIDE,
     gap: 16,
   },
   // Home, the calendar, practice and the 3-second challenge share one root; the mock's screens have a gap of 8 (spec 089).
