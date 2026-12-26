@@ -1,0 +1,1 @@
+{ "spec": "161", "verdict": "pass", "head": "bb649076c78664e2c0967384fc41970b7b0ceeb0", "at": "2026-12-26T23:18:53Z", "follow_ups": ["In `src/App.test.tsx`, \"the count of the ten sentences in 練習する (spec 161)\" should assert that today's amount on the WEDNESDAY new install is below `PRACTICE_SIZE`, so the test keeps reproducing the #669 case if the fixtures change."] }
