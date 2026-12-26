@@ -1,0 +1,7 @@
+  ● app.json › the launch screen is the leaf on the deep green of the icon
+  ● app.json › the release signing plugin is the last plugin and the others are unchanged
+  ● app.json › the icon images are the prepared ones
+  ● app.json › the icons point at the images in assets
+Tests:       4 failed, 8 skipped, 12 total
+7f30245a353c754755fba31657b6f3e3b2dbdfd8 0000000000000000000000000000000000000000
+Tests:       8 skipped, 4 passed, 12 total

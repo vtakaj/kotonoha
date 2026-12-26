@@ -1,0 +1,33 @@
+{
+  "spec": "156",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T15:16:40.625Z",
+  "duration_ms": 29233,
+  "koba": {
+    "version": "0.18.0",
+    "rev": "v0.11.0-19-gb14cf64"
+  },
+  "branch": "koba/156-icon-and-launch-deep-green",
+  "head": "c97a0ceec306d1a1d4345444d6b1fd3005c2efb7",
+  "uncommitted": [],
+  "changed_files": [
+    "app.json",
+    "assets/android-icon-background.png",
+    "assets/android-icon-foreground.png",
+    "assets/android-icon-monochrome.png",
+    "assets/icon.png",
+    "assets/splash-icon.png",
+    "src/appConfig.test.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  }
+}
