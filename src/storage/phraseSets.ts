@@ -1,4 +1,5 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
+import { DAILY_SETS } from '../phraseSets/dailySets';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS, type MoreSet } from '../phraseSets/moreSets';
@@ -103,5 +104,6 @@ export async function prepareDatabase(db: Database, options?: { skipDefaultSet?:
   }
   if (before < 9) await addMoreSets(db, MORE_SETS);
   if (before < 10) await addMoreSets(db, [HEALTH_SET]);
+  if (before < 12) await addMoreSets(db, DAILY_SETS);
   if (created) await addPhraseSet(db, DEFAULT_SET);
 }

@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { exportText } from '../exportText';
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { DAILY_SETS } from '../phraseSets/dailySets';
 import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS } from '../phraseSets/moreSets';
 import { attemptRepository } from './attemptRepository';
@@ -11,15 +12,16 @@ import { phraseRepository } from './phraseRepository';
 import { phraseSetRepository } from './phraseSetRepository';
 import { addChunkSet, addMoreSets, addPhraseSet, CHUNKS_ADDED_IN_V6, prepareDatabase } from './phraseSets';
 
-import { versionNineDatabase, wrapDatabase } from './testDatabase';
+import { versionElevenDatabase, versionNineDatabase, wrapDatabase } from './testDatabase';
 
 const emptyDatabase = () => wrapDatabase(new DatabaseSync(':memory:'));
-// A new database gets the default set, the chunk set, the eight more sets and 体調が悪いとき (specs 032, 034, 094 and 096).
+// A new database gets the default set, the chunk set, the eight more sets, 体調が悪いとき and the seven sets of spec 145 (specs 032, 034, 094, 096 and 145).
 const ALL_SETS =
   DEFAULT_SET.phrases.length +
   CHUNK_SET.chunks.flatMap((c) => c.phrases).length +
   MORE_SETS.flatMap((s) => s.phrases).length +
-  HEALTH_SET.phrases.length;
+  HEALTH_SET.phrases.length +
+  DAILY_SETS.flatMap((s) => s.phrases).length;
 
 const version = async (db: Database) =>
   (await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []))[0].user_version;
@@ -75,17 +77,17 @@ describe('database', () => {
   it('a new database gets the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(SCHEMA_VERSION).toBe(11);
-    expect(await version(db)).toBe(11);
+    expect(SCHEMA_VERSION).toBe(12);
+    expect(await version(db)).toBe(12);
     const all = await rows(db);
-    expect(all).toHaveLength(175);
+    expect(all).toHaveLength(245);
     const listed = await phraseRepository(db).list();
     const defaultIds = new Set(listed.slice(0, 30).map((p) => p.id));
     const mine = all.filter((r) => defaultIds.has(r.id));
     expect(mine).toHaveLength(30);
     expect(mine.every((r) => r.setId === 'default' && r.nativeLang === 'ja' && r.targetLang === 'en')).toBe(true);
     expect(new Set(mine.map((r) => r.createdAt)).size).toBe(1);
-    expect(new Set(all.map((r) => r.id)).size).toBe(175);
+    expect(new Set(all.map((r) => r.id)).size).toBe(245);
     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
     expect(listed[0].native).toBe('聞き取れませんでした。もう一度言ってもらえますか');
     expect(listed[29].native).toBe('難しいのは、続けることです');
@@ -94,22 +96,22 @@ describe('database', () => {
   it('a new database gets the chunk set and the default set', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const columns = await db.getAllAsync<{ id: string; chunkId: string | null; setId: string | null }>(
       'SELECT id, chunkId, setId FROM phrases',
       [],
     );
-    expect(columns).toHaveLength(175);
+    expect(columns).toHaveLength(245);
     const listed = await phraseRepository(db).list();
-    expect(listed).toHaveLength(175);
+    expect(listed).toHaveLength(245);
     const byId = new Map(columns.map((c) => [c.id, c]));
     const first30 = listed.slice(0, 30);
     expect(first30.map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
     expect(first30.every((p) => byId.get(p.id)?.chunkId === null && byId.get(p.id)?.setId === 'default')).toBe(true);
 
     const expected = CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => ({ chunkId: c.id, ...p })));
-    // The chunk set comes after the default set (30), 体調が悪いとき (10) and the eight more sets (71) in the list.
-    const rest = listed.slice(111);
+    // The chunk set comes after the default set (30), the seven sets of spec 145 (70), 体調が悪いとき (10) and the eight more sets (71) in the list.
+    const rest = listed.slice(181);
     expect(rest.map((p) => ({ native: p.native, target: p.target }))).toEqual(
       expected.map(({ native, target }) => ({ native, target })),
     );
@@ -127,12 +129,12 @@ describe('database', () => {
     await db.runAsync('INSERT INTO phrases VALUES (?, ?, ?, ?, ?, ?, NULL)', ['p2', 'ふたつ', 'two', 'ja', 'en', '2026-01-02T00:00:00.000Z']);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const all = await db.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
     );
-    expect(all).toHaveLength(147);
+    expect(all).toHaveLength(217);
     expect(all.slice(0, 2)).toEqual([
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: 'default', chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
@@ -147,12 +149,12 @@ describe('database', () => {
 
     const v1 = await version1Database(true);
     await prepareDatabase(v1);
-    expect(await version(v1)).toBe(11);
+    expect(await version(v1)).toBe(12);
     const v1Rows = await v1.getAllAsync<Row & { chunkId: string | null }>(
       'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
       [],
     );
-    expect(v1Rows).toHaveLength(147);
+    expect(v1Rows).toHaveLength(217);
     expect(v1Rows.slice(0, 2)).toEqual([
       { id: 'p1', native: 'ひとつ', target: 'one', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-01T00:00:00.000Z', setId: null, chunkId: null },
       { id: 'p2', native: 'ふたつ', target: 'two', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-01-02T00:00:00.000Z', setId: null, chunkId: null },
@@ -163,16 +165,16 @@ describe('database', () => {
 
     const empty = await version1Database(false);
     await prepareDatabase(empty);
-    expect(await version(empty)).toBe(11);
+    expect(await version(empty)).toBe(12);
     const emptyRows = await rows(empty);
-    expect(emptyRows).toHaveLength(145);
+    expect(emptyRows).toHaveLength(215);
     expect(emptyRows.slice(0, 64).every((r) => r.setId === 'chunks-1')).toBe(true);
   });
 
   it('version 4 adds settings', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('settings') ORDER BY cid",
       [],
@@ -197,7 +199,7 @@ describe('database', () => {
     ]);
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     // The eight more sets of version 9 come in too; the rows with no set, default or chunks-1 are the learner's.
     const own = (await rows(db)).filter((r) => r.setId === null || r.setId === 'default' || r.setId === 'chunks-1');
     expect(own.map((r) => r.id)).toEqual(['p1']);
@@ -219,7 +221,7 @@ describe('database', () => {
   it('version 5 adds set tags', async () => {
     const db = emptyDatabase();
     await migrate(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_tags') ORDER BY cid",
       [],
@@ -249,7 +251,7 @@ describe('database', () => {
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a1', 'p1', 'ok', '2026-01-03T00:00:00.000Z']);
     await db.runAsync('INSERT INTO settings VALUES (?, ?)', ['answerDelayMs', '3000']);
     await migrate(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect((await rows(db)).map((r) => r.id)).toEqual(['p1']);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -297,7 +299,7 @@ describe('database', () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(175);
+    expect(await rows(db)).toHaveLength(245);
 
     const repo = phraseRepository(db);
     for (const p of await repo.list()) await repo.remove(p.id);
@@ -311,20 +313,20 @@ describe('database', () => {
     const v2 = emptyDatabase();
     await v2.execAsync(V2_SCHEMA);
     expect(await migrate(v2)).toEqual({ created: false });
-    expect(await version(v2)).toBe(11);
+    expect(await version(v2)).toBe(12);
     expect(await migrate(v2)).toEqual({ created: false });
 
     const db = emptyDatabase();
     await prepareDatabase(db);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(175);
+    expect(await rows(db)).toHaveLength(245);
 
     const repo = phraseRepository(db);
     const chunkRows = await db.getAllAsync<{ id: string }>("SELECT id FROM phrases WHERE setId = 'chunks-1'", []);
     expect(chunkRows).toHaveLength(64);
     for (const { id } of chunkRows) await repo.remove(id);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(111);
+    expect(await rows(db)).toHaveLength(181);
   });
 
   it('a database at the current version is not changed', async () => {
@@ -434,14 +436,14 @@ describe('database', () => {
 
     await repo.update(list[1].id, { native: '直した', target: 'Fixed.' });
     const after = await repo.list();
-    expect(after).toHaveLength(175);
+    expect(after).toHaveLength(245);
     expect(after[1]).toEqual({ ...list[1], native: '直した', target: 'Fixed.' });
     expect(after.filter((_, i) => i !== 1)).toEqual(list.filter((_, i) => i !== 1));
 
-    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(175);
+    expect(exportText(after).split('\n').filter((l) => l !== '')).toHaveLength(245);
 
     await repo.remove(list[0].id);
-    expect(await repo.list()).toHaveLength(174);
+    expect(await repo.list()).toHaveLength(244);
   });
 
   // Spec 045: the twelve patterns added in version 6 reach a database that has the chunk set in.
@@ -489,9 +491,9 @@ describe('database', () => {
     const before = await fullRows(db);
     expect(before).toHaveLength(41);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const after = await fullRows(db);
-    expect(after).toHaveLength(146);
+    expect(after).toHaveLength(216);
     expect(after.slice(0, 41)).toEqual(before);
     // The 71 phrases of the eight more sets come after the 24 new patterns.
     const added = after.slice(41, 65);
@@ -519,22 +521,22 @@ describe('database', () => {
   it('version 3 to 6 adds the new patterns once', async () => {
     const db = await expectNewPatternsAdded(3);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(146);
+    expect(await rows(db)).toHaveLength(216);
     expect((await chunkPhrases(db)).map((e) => e.chunkId)).toEqual(CHUNK_SET.chunks.flatMap((c) => c.phrases.map(() => c.id)));
   });
 
   it('version 5 to 6 with the set out adds nothing', async () => {
     const db = await oldDatabase(5, false);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const ownIds = async () =>
       (await rows(db)).filter((r) => r.setId === null || r.setId === 'chunks-1').map((r) => r.id);
     expect(await ownIds()).toEqual(['p1']);
     await prepareDatabase(db);
-    expect(await rows(db)).toHaveLength(82);
+    expect(await rows(db)).toHaveLength(152);
     await phraseSetRepository(db).add('chunks-1');
     expect(await phraseSetRepository(db).count('chunks-1')).toBe(64);
-    expect(await rows(db)).toHaveLength(146);
+    expect(await rows(db)).toHaveLength(216);
   });
 
   it('adding the new patterns is all or none', async () => {
@@ -561,10 +563,10 @@ describe('database', () => {
     const db = await oldDatabase(5, true);
     await prepareDatabase(db);
     const first = await fullRows(db);
-    expect(first).toHaveLength(146);
+    expect(first).toHaveLength(216);
     await prepareDatabase(db);
     expect(await fullRows(db)).toEqual(first);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
   });
 
   it('the patterns added in version 6', () => {
@@ -589,15 +591,15 @@ describe('database', () => {
   it('version 7 adds set_off', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('set_off') ORDER BY cid",
       [],
     );
     expect(columns).toEqual([{ name: 'setId', type: 'TEXT', notnull: 1, pk: 1 }]);
-    // The eight more sets of version 9 and 体調が悪いとき of version 10 are off from the start.
+    // The eight more sets of version 9, 体調が悪いとき of version 10 and the seven of version 12 are off from the start.
     expect(await db.getAllAsync('SELECT * FROM set_off ORDER BY rowid', [])).toEqual(
-      [...MORE_SETS.map((s) => s.id), HEALTH_SET.id].map((setId) => ({ setId })),
+      [...MORE_SETS.map((s) => s.id), HEALTH_SET.id, ...DAILY_SETS.map((s) => s.id)].map((setId) => ({ setId })),
     );
   });
 
@@ -626,12 +628,12 @@ describe('database', () => {
     const before = await fullRows(db);
     expect(before).toHaveLength(1 + CHUNK_SET.chunks.flatMap((c) => c.phrases).length);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
-    // The rows before stay first; the 81 phrases of the nine more sets come after them.
+    expect(await version(db)).toBe(12);
+    // The rows before stay first; the 151 phrases of the sixteen more sets come after them.
     const after = await fullRows(db);
-    expect(after).toHaveLength(before.length + 81);
+    expect(after).toHaveLength(before.length + 151);
     expect(after.slice(0, before.length)).toEqual(before);
-    // Only default and chunks-1 are compared; the nine more sets have their own OFF rows and tags.
+    // Only default and chunks-1 are compared; the sixteen more sets have their own OFF rows and tags.
     const old = ['default', 'chunks-1'];
     const offRows = (await db.getAllAsync('SELECT * FROM set_off', [])) as { setId: string }[];
     expect(offRows.filter((r) => old.includes(r.setId))).toEqual([]);
@@ -645,7 +647,7 @@ describe('database', () => {
   it('version 8 adds phrase_sets', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const columns = await db.getAllAsync<{ name: string; type: string; notnull: number; pk: number }>(
       "SELECT name, type, \"notnull\", pk FROM pragma_table_info('phrase_sets') ORDER BY cid",
       [],
@@ -677,13 +679,13 @@ describe('database', () => {
     await expect(db.getAllAsync('SELECT * FROM phrase_sets', [])).rejects.toThrow();
     const before = await fullRows(db);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
-    // The rows before stay first; the 81 phrases of the nine more sets come after them.
+    expect(await version(db)).toBe(12);
+    // The rows before stay first; the 151 phrases of the sixteen more sets come after them.
     const after = await fullRows(db);
-    expect(after).toHaveLength(before.length + 81);
+    expect(after).toHaveLength(before.length + 151);
     expect(after.slice(0, before.length)).toEqual(before);
     expect(await db.getAllAsync('SELECT * FROM phrase_sets', [])).toEqual([]);
-    // Only default and chunks-1 are compared; the nine more sets have their own OFF rows and tags.
+    // Only default and chunks-1 are compared; the sixteen more sets have their own OFF rows and tags.
     const old = ['default', 'chunks-1'];
     const offRows = (await db.getAllAsync('SELECT * FROM set_off', [])) as { setId: string }[];
     expect(offRows.filter((r) => old.includes(r.setId))).toEqual([{ setId: 'chunks-1' }]);
@@ -703,8 +705,8 @@ describe('the sets of spec 094', () => {
       [],
     );
   const MORE_IDS = MORE_SETS.map((s) => s.id);
-  // The eight sets of this spec and the set that version 10 adds after them; all are off on a new database.
-  const APP_IDS = [...MORE_IDS, HEALTH_SET.id];
+  // The eight sets of this spec and the sets that versions 10 and 12 add after them; all are off on a new database.
+  const APP_IDS = [...MORE_IDS, HEALTH_SET.id, ...DAILY_SETS.map((s) => s.id)];
   const offRows = async (db: Database) =>
     (await db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off ORDER BY rowid', [])).map((r) => r.setId);
   const tagsOf = async (db: Database, setId: string) =>
@@ -734,12 +736,12 @@ describe('the sets of spec 094', () => {
   it('a new database gets the eight sets, off, with their tags', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     await expectMoreSetsIn(db);
     expect(await offRows(db)).toEqual(APP_IDS);
     expect(await tagsOf(db, 'default')).toEqual(['ビジネス', '会議']);
     expect(await tagsOf(db, 'chunks-1')).toEqual(['ビジネス', '日常']);
-    expect(await rows(db)).toHaveLength(175);
+    expect(await rows(db)).toHaveLength(245);
     const listed = await phraseRepository(db).list();
     // The default set is listed first.
     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
@@ -769,10 +771,10 @@ describe('the sets of spec 094', () => {
     expect(await version(db)).toBe(8);
 
     await prepareDatabase(db);
-    // The same step goes on to version 10, which adds 体調が悪いとき after the eight.
-    expect(await version(db)).toBe(11);
+    // The same step goes on to version 12: 体調が悪いとき and then the seven sets of spec 145 come after the eight.
+    expect(await version(db)).toBe(12);
     const after = await fullRows(db);
-    expect(after).toHaveLength(before.length + 71 + 10);
+    expect(after).toHaveLength(before.length + 71 + 10 + 70);
     expect(after.slice(0, before.length)).toEqual(before);
     expect(after.slice(before.length).every((r) => APP_IDS.includes(r.setId ?? ''))).toBe(true);
     await expectMoreSetsIn(db);
@@ -798,7 +800,7 @@ describe('the sets of spec 094', () => {
     await phraseSetRepository(db).remove('family');
     await prepareDatabase(db);
     expect(await phraseSetRepository(db).count('family')).toBe(0);
-    expect(await rows(db)).toHaveLength(175 - 9);
+    expect(await rows(db)).toHaveLength(245 - 9);
   });
 
   it('adding the eight sets is all or none', async () => {
@@ -826,7 +828,7 @@ describe('the sets of spec 094', () => {
   it('a new database that skips the default set gets none of them', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db, { skipDefaultSet: true });
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await rows(db)).toEqual([]);
     expect(await offRows(db)).toEqual([]);
     expect((await tagRows(db)).filter((t) => MORE_IDS.includes(t.setId))).toEqual([]);
@@ -851,6 +853,7 @@ describe('the sets of spec 096', () => {
   const healthTags = async (db: Database) =>
     (await db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [HEALTH_SET.id])).map((r) => r.tag);
   const MORE_IDS = MORE_SETS.map((s) => s.id);
+  const DAILY_IDS = DAILY_SETS.map((s) => s.id);
 
   async function expectHealthSetIn(db: Database) {
     const found = await healthRows(db);
@@ -862,10 +865,10 @@ describe('the sets of spec 096', () => {
   it('a new database gets 体調が悪いとき, off, with its tag', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     await expectHealthSetIn(db);
-    expect(await offRows(db)).toEqual([...MORE_IDS, 'feeling-unwell']);
-    expect(await rows(db)).toHaveLength(175);
+    expect(await offRows(db)).toEqual([...MORE_IDS, 'feeling-unwell', ...DAILY_IDS]);
+    expect(await rows(db)).toHaveLength(245);
     const listed = await phraseRepository(db).list();
     expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
   });
@@ -892,14 +895,15 @@ describe('the sets of spec 096', () => {
     expect(before).toHaveLength(165 + 1);
 
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     const after = await fullRows(db);
-    expect(after).toHaveLength(before.length + 10);
+    // The same step goes on to version 12: the 70 phrases of spec 145 come after the 10 of this set.
+    expect(after).toHaveLength(before.length + 10 + 70);
     expect(after.slice(0, before.length)).toEqual(before);
-    expect(after.slice(before.length).every((r) => r.setId === 'feeling-unwell')).toBe(true);
+    expect(after.slice(before.length, before.length + 10).every((r) => r.setId === 'feeling-unwell')).toBe(true);
     await expectHealthSetIn(db);
-    expect(await offRows(db)).toEqual([...offBefore, 'feeling-unwell']);
-    expect((await tagRows(db)).filter((t) => t.setId !== 'feeling-unwell')).toEqual(tagsBefore);
+    expect(await offRows(db)).toEqual([...offBefore, 'feeling-unwell', ...DAILY_IDS]);
+    expect((await tagRows(db)).filter((t) => t.setId !== 'feeling-unwell' && !DAILY_IDS.includes(t.setId))).toEqual(tagsBefore);
     expect(await db.getAllAsync('SELECT id, name FROM phrase_sets', [])).toEqual([{ id: 's1', name: 'マイセット' }]);
     expect(await attemptRepository(db).list()).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z' },
@@ -920,7 +924,7 @@ describe('the sets of spec 096', () => {
     await phraseSetRepository(db).remove('feeling-unwell');
     await prepareDatabase(db);
     expect(await phraseSetRepository(db).count('feeling-unwell')).toBe(0);
-    expect(await rows(db)).toHaveLength(175 - 10);
+    expect(await rows(db)).toHaveLength(245 - 10);
   });
 
   it('adding 体調が悪いとき is all or none', async () => {
@@ -947,7 +951,7 @@ describe('the sets of spec 096', () => {
   it('a new database that skips the default set does not get it', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db, { skipDefaultSet: true });
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await rows(db)).toEqual([]);
     expect(await offRows(db)).toEqual([]);
     expect((await tagRows(db)).filter((t) => t.setId === 'feeling-unwell')).toEqual([]);
@@ -966,7 +970,7 @@ describe('the time of a card (R-31)', () => {
   it('a new database has the column durationMs on attempts, which may be NULL', async () => {
     const db = emptyDatabase();
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await columnsOf(db)).toEqual([
       { name: 'id', type: 'TEXT', notnull: 1 },
       { name: 'phraseId', type: 'TEXT', notnull: 1 },
@@ -984,13 +988,14 @@ describe('the time of a card (R-31)', () => {
     await db.runAsync('INSERT INTO attempts VALUES (?, ?, ?, ?)', ['a2', 'p1', 'ng', '2026-01-04T00:00:00.000Z']);
     const phrasesBefore = await rows(db);
     await prepareDatabase(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.getAllAsync('SELECT id, phraseId, result, at, durationMs FROM attempts ORDER BY id', [])).toEqual([
       { id: 'a1', phraseId: 'p1', result: 'ok', at: '2026-01-03T00:00:00.000Z', durationMs: null },
       { id: 'a2', phraseId: 'p1', result: 'ng', at: '2026-01-04T00:00:00.000Z', durationMs: null },
     ]);
-    // Version 11 adds no phrase.
-    expect(await rows(db)).toEqual(phrasesBefore);
+    // Version 11 adds no phrase; the only phrases added are those of version 12 (spec 145).
+    const daily = DAILY_SETS.map((s) => s.id);
+    expect((await rows(db)).filter((r) => !daily.includes(r.setId ?? ''))).toEqual(phrasesBefore);
     const listed = await attemptRepository(db).list();
     expect(listed.map((a) => a.durationMs)).toEqual([undefined, undefined]);
   });
@@ -1001,7 +1006,115 @@ describe('the time of a card (R-31)', () => {
     await attemptRepository(db).add('p1', 'ok', 1234);
     await db.execAsync('PRAGMA user_version = 10');
     await migrate(db);
-    expect(await version(db)).toBe(11);
+    expect(await version(db)).toBe(12);
     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 1234 }]);
+  });
+});
+
+describe('the sets of spec 145', () => {
+  const tagRows = (db: Database) =>
+    db.getAllAsync<{ setId: string; tag: string; position: number }>('SELECT setId, tag, position FROM set_tags ORDER BY setId, position', []);
+  const fullRows = (db: Database) =>
+    db.getAllAsync<Row & { chunkId: string | null }>(
+      'SELECT id, native, target, nativeLang, targetLang, createdAt, setId, chunkId FROM phrases ORDER BY rowid',
+      [],
+    );
+  const offRows = async (db: Database) =>
+    (await db.getAllAsync<{ setId: string }>('SELECT setId FROM set_off ORDER BY rowid', [])).map((r) => r.setId);
+  const DAILY_IDS = DAILY_SETS.map((s) => s.id);
+  const EARLIER_IDS = [...MORE_SETS.map((s) => s.id), HEALTH_SET.id];
+
+  async function expectDailySetsIn(db: Database) {
+    for (const set of DAILY_SETS) {
+      const found = await db.getAllAsync<{ native: string; target: string; chunkId: string | null; nativeLang: string; targetLang: string }>(
+        'SELECT native, target, chunkId, nativeLang, targetLang FROM phrases WHERE setId = ? ORDER BY createdAt DESC, rowid DESC',
+        [set.id],
+      );
+      expect(found.map((p) => ({ native: p.native, target: p.target }))).toEqual(set.phrases);
+      expect(found.every((p) => p.chunkId === null && p.nativeLang === 'ja' && p.targetLang === 'en')).toBe(true);
+      const tags = await db.getAllAsync<{ tag: string }>('SELECT tag FROM set_tags WHERE setId = ? ORDER BY position', [set.id]);
+      expect(tags.map((t) => t.tag)).toEqual(set.tags);
+    }
+  }
+
+  it('a new database gets the seven sets, off, with their tags (spec 145)', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(12);
+    await expectDailySetsIn(db);
+    expect(await offRows(db)).toEqual([...EARLIER_IDS, ...DAILY_IDS]);
+    expect(await rows(db)).toHaveLength(245);
+    const listed = await phraseRepository(db).list();
+    expect(listed.slice(0, 30).map((p) => ({ native: p.native, target: p.target }))).toEqual(DEFAULT_SET.phrases);
+  });
+
+  it('version 11 to 12 adds the seven sets, off, and keeps every row (spec 145)', async () => {
+    const db = await versionElevenDatabase();
+    await db.runAsync('INSERT INTO phrase_sets (id, name, createdAt) VALUES (?, ?, ?)', ['s1', '趣味を話す', '2026-01-01T00:00:00.000Z']);
+    await db.runAsync('INSERT INTO set_tags (setId, tag, position) VALUES (?, ?, ?)', ['s1', '旅行', 0]);
+    await attemptRepository(db).add('p1', 'ok', 1234);
+    expect(await version(db)).toBe(11);
+    const before = await fullRows(db);
+    const tagsBefore = await tagRows(db);
+    const offBefore = await offRows(db);
+    const attemptsBefore = await attemptRepository(db).list();
+    expect(before).toHaveLength(175);
+    expect(offBefore).toEqual(EARLIER_IDS);
+
+    await prepareDatabase(db);
+    expect(await version(db)).toBe(12);
+    const after = await fullRows(db);
+    expect(after).toHaveLength(before.length + 70);
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.slice(before.length).every((r) => DAILY_IDS.includes(r.setId ?? ''))).toBe(true);
+    await expectDailySetsIn(db);
+    expect(await offRows(db)).toEqual([...offBefore, ...DAILY_IDS]);
+    expect((await tagRows(db)).filter((t) => !DAILY_IDS.includes(t.setId))).toEqual(tagsBefore);
+    expect(await db.getAllAsync('SELECT id, name FROM phrase_sets', [])).toEqual([{ id: 's1', name: '趣味を話す' }]);
+    expect(await attemptRepository(db).list()).toEqual(attemptsBefore);
+  });
+
+  it('a second prepare at version 12 adds nothing, and a set taken out stays out (spec 145)', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db);
+    await phraseSetRepository(db).remove('hobbies');
+    const first = await fullRows(db);
+    const firstOff = await offRows(db);
+    const firstTags = await tagRows(db);
+    await prepareDatabase(db);
+    expect(await fullRows(db)).toEqual(first);
+    expect(await offRows(db)).toEqual(firstOff);
+    expect(await tagRows(db)).toEqual(firstTags);
+    expect(await phraseSetRepository(db).count('hobbies')).toBe(0);
+  });
+
+  it('adding the seven sets is all or none (spec 145)', async () => {
+    const raw = emptyDatabase();
+    await migrate(raw);
+    let offInserts = 0;
+    const db: Database = {
+      ...raw,
+      async runAsync(sql, params) {
+        if (/INSERT INTO set_off/i.test(sql)) {
+          offInserts += 1;
+          if (offInserts === 7) throw new Error('boom');
+        }
+        return raw.runAsync(sql, params);
+      },
+    };
+    await expect(addMoreSets(db, DAILY_SETS)).rejects.toThrow('boom');
+    expect(offInserts).toBe(7);
+    expect(await rows(raw)).toEqual([]);
+    expect(await offRows(raw)).toEqual([]);
+    expect((await tagRows(raw)).filter((t) => DAILY_IDS.includes(t.setId))).toEqual([]);
+  });
+
+  it('a new database that skips the default set gets none of the seven (spec 145)', async () => {
+    const db = emptyDatabase();
+    await prepareDatabase(db, { skipDefaultSet: true });
+    expect(await version(db)).toBe(12);
+    expect(await rows(db)).toEqual([]);
+    expect(await offRows(db)).toEqual([]);
+    expect((await tagRows(db)).filter((t) => DAILY_IDS.includes(t.setId))).toEqual([]);
   });
 });

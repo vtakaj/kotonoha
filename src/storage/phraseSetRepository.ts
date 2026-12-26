@@ -1,4 +1,5 @@
 import { CHUNK_SET } from '../phraseSets/chunkSet';
+import { DAILY_SETS } from '../phraseSets/dailySets';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
 import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS } from '../phraseSets/moreSets';
@@ -24,8 +25,8 @@ const MINE_NAME = '自分のフレーズ';
 
 const chunkPhraseCount = CHUNK_SET.chunks.reduce((n, c) => n + c.phrases.length, 0);
 
-// The plain phrase sets after 型で言う: the eight of spec 094, then spec 096.
-const APP_SETS = [...MORE_SETS, HEALTH_SET];
+// The plain phrase sets after 型で言う: the eight of spec 094, then spec 096, then the seven of spec 145.
+const APP_SETS = [...MORE_SETS, HEALTH_SET, ...DAILY_SETS];
 
 // The sets the app knows, in the order they are shown.
 const KNOWN = [

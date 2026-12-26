@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { CHUNK_SET } from '../phraseSets/chunkSet';
 import { DEFAULT_SET } from '../phraseSets/defaultSet';
+import { HEALTH_SET } from '../phraseSets/healthSet';
 import { MORE_SETS } from '../phraseSets/moreSets';
 import { migrate, type Database } from './database';
 import { addChunkSet, addMoreSets, addPhraseSet } from './phraseSets';
@@ -46,6 +47,17 @@ export async function versionNineDatabase(): Promise<Database> {
   if (rows[0]?.user_version !== 9) throw new Error(`expected version 9, got ${rows[0]?.user_version}`);
   await addChunkSet(db, CHUNK_SET);
   await addMoreSets(db, MORE_SETS);
+  await addPhraseSet(db, DEFAULT_SET);
+  return db;
+}
+
+// A device left at version 11: the shipped steps up to 11, then the calls prepareDatabase made at version 11.
+// It has no phrase, tag or OFF row of the seven sets of spec 145.
+export async function versionElevenDatabase(): Promise<Database> {
+  const db = await migratedTo(11);
+  await addChunkSet(db, CHUNK_SET);
+  await addMoreSets(db, MORE_SETS);
+  await addMoreSets(db, [HEALTH_SET]);
   await addPhraseSet(db, DEFAULT_SET);
   return db;
 }

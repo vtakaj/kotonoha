@@ -35,6 +35,13 @@ const STICKER: Record<string, string> = {
   'travel-trouble': palette.sticker4,
   prepositions: palette.sticker5,
   'feeling-unwell': palette.sticker2,
+  'make-plans': palette.sticker3,
+  'requests-and-thanks': palette.sticker4,
+  'bugs-and-trouble': palette.sticker5,
+  'family-mornings-and-nights': palette.sticker2,
+  restaurant: palette.sticker3,
+  'getting-around': palette.sticker4,
+  hobbies: palette.sticker5,
 };
 
 // Every tag that some set has, once, in order of first appearance.
