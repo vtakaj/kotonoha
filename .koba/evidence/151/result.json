@@ -1,0 +1,29 @@
+{
+  "spec": "151",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T03:57:53.411Z",
+  "duration_ms": 28624,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/151-test-hardening-4",
+  "head": "0ccfb462a7f9c79298a2bc48e2380319649c10b4",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/storage/phraseSetRepository.test.ts",
+    "src/useEncouragement.test.tsx"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

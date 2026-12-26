@@ -1,0 +1,10 @@
+--- new tests, app broken
+  ● the sets of spec 145 › remove and add put one of the seven back once, still off; its name cannot be taken (spec 145)
+  ● practice: after a failed save of 言えなかった, a もう一度 that saves goes on and shows the line (spec 151)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the count of the chosen chip is in the text colour, at least 4.5:1 on its fill; the others stay soft (spec 144)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once today's amount is done, the same card says 「できた！」 at its top, keeps today's first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › the four tiles step back behind the hero: discs of the ground colour, soft icons, and soft names in the regular weight; their sizes and places stay (spec 146)
+Tests:       5 failed, 389 skipped, 394 total
+--- old tests, app broken
+Tests:       389 skipped, 4 passed, 393 total
+18d0be48ce4fd59385e3cbf1634a8ee8e6f69ee3 0000000000000000000000000000000000000000
