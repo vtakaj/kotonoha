@@ -144,6 +144,22 @@ test('practice: a failed save of 言えなかった shows no line until 次へ g
   expect(line()).toBe(ENCOURAGEMENTS[0]);
 });
 
+test('practice: after a failed save of 言えなかった, a もう一度 that saves goes on and shows the line (spec 151)', async () => {
+  const onMark = jest.fn().mockRejectedValueOnce(new Error('full'));
+  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+  await mark('言えなかった');
+  expect(screen.getByText('記録できませんでした')).toBeTruthy();
+  expect(line()).toBeNull();
+  await press('もう一度');
+  await act(async () => {});
+  expect(onMark).toHaveBeenCalledTimes(2);
+  expect(onMark).toHaveBeenLastCalledWith('a', 'ng', expect.any(Number));
+  expect(screen.queryByText('記録できませんでした')).toBeNull();
+  expect(screen.getByText('ありがとう')).toBeTruthy();
+  expect(line()).toBe(ENCOURAGEMENTS[0]);
+  expect(inMiddle()).toBe(true);
+});
+
 test('practice: the line shows also on the pattern card, when that is what comes next (spec 150)', async () => {
   const two = [{ ...patterns[0], chunkId: 'none', phrases: [phrases[0]] }, { ...patterns[0], chunkId: 'none-2', phrases: [phrases[1]] }];
   await render(<Practice patterns={two} onMark={jest.fn()} onClose={jest.fn()} />);
