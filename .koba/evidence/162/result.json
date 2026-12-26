@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T23:50:10.919Z",
-  "duration_ms": 33549,
+  "started_at": "2026-12-26T23:52:15.466Z",
+  "duration_ms": 30333,
   "koba": {
     "version": "0.19.0",
     "rev": "v0.11.0-21-ge9d8deb"
   },
   "branch": "koba/162-first-note-holds-timer",
-  "head": "92813438179ee69fa2712dbc39679ab35a663064",
+  "head": "e6a918b891a1cadbb382e413fc05a8d17a47a563",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
