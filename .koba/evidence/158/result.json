@@ -1,0 +1,23 @@
+{
+  "spec": "158",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T16:36:46.195Z",
+  "duration_ms": 29791,
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "branch": "koba/158-follow-ups-157",
+  "head": "c02d6d89065fe3c331e782ca55f8e72703aaf09c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/phraseSets/chunkSwaps.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

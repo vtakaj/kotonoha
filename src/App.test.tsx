@@ -10535,6 +10535,8 @@ describe('疑問形 and the question patterns (spec 157)', () => {
     await reveal();
     expect(labelNow()).toBe('替えて言う・疑問形');
     expect(nativeNow()).toBe('週末を楽しみにしていますか');
+    // The revealed answer asks, word for word (spec 158).
+    expect(screen.getByText('Are you looking forward to the weekend?')).toBeTruthy();
     expect(within(screen.getByTestId('pattern-chip')).getByText(chunk.pattern)).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
     for (let i = 0; i < 3; i++) await act(async () => {});

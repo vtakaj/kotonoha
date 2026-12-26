@@ -155,8 +155,15 @@ describe('疑問形 and the question patterns (spec 157)', () => {
     for (const id of ASKED) {
       const kinds = swapsOf(id).map((s) => s.kind);
       expect([id, kinds.length, new Set(kinds).size]).toEqual([id, 3, 3]);
-      expect(CHUNK_EXAMPLES[id]).toBeDefined();
     }
+    // The examples are the ones of table B of spec 157, word for word (spec 158).
+    expect(ASKED.map((id) => [id, CHUNK_EXAMPLES[id]])).toEqual([
+      ['what-do-you-think-about', { native: 'その考えをどう思いますか', target: 'What do you think about the idea?' }],
+      ['why-dont-we', { native: '一緒にやってみませんか', target: "Why don't we try it together?" }],
+      ['when-can-you', { native: 'いつ来られますか', target: 'When can you come?' }],
+      ['where-is', { native: '出口はどこですか', target: 'Where is the exit?' }],
+      ['how-was', { native: '会議はどうでしたか', target: 'How was the meeting?' }],
+    ]);
     expect(swapsOf('where-is').map((s) => s.target)).toEqual(['Where is the bus stop?', 'Where is the restroom on this floor?', 'Where is Gate 5?']);
   });
 });
