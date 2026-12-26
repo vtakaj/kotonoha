@@ -1,7 +1,7 @@
 ---
 id: 149
 title: Haptics and the larger end of a milestone — 言えた is a light tap, a practice that finishes today's amount ends with the success tap, and the first completion, 今週5日 and 100 phrases said add a short mark and one line under 「今日の分は終わり」; no sound, no switch in the app
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/149-haptics-and-milestones.md
 irreversible: [a new dependency, expo-haptics ~58.0.8 (it adds the Android permission VIBRATE to the build); removing it later is a change of package.json and package-lock.json again]
 issues: [608]
