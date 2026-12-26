@@ -1,0 +1,50 @@
+{
+  "spec": "145",
+  "branch": "koba/145-seven-more-sets",
+  "at": "2026-12-26T03:16:19.132Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSetRepository.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/phraseSets.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/testDatabase.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "the owner reads the 70 phrases of change 1 (Japanese and English); on the iOS simulator or a phone (390 x 844, for example iPhone 14)",
+    "on フレーズ集",
+    "(1) scrolls to the end and sees the seven new cards after 体調が悪いとき and before 自分のフレーズ",
+    "off (dashed)",
+    "and can reach 自分のフレーズ and the button that makes a set; (2) turns one of the seven on and sees it take its colour; (3) says whether what Decisions for a human leaves to the owner is acceptable (the 18 sets in one list, the tags, the near-duplicate of item 8 of 予定を決める・変える)"
+  ],
+  "via": "pull request"
+}

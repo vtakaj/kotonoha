@@ -7170,7 +7170,19 @@ describe('the sets of spec 096', () => {
     expect(hasMask(card)).toBe(true);
     await fireEvent.press(screen.getByTestId('tag-filter-日常'));
     const shown = screen.getAllByTestId(/^set-(?!switch|tags|open|create|mine)/).map((n) => n.props.testID);
-    expect(shown).toEqual(['set-chunks-1', 'set-small-talk', 'set-family', 'set-travel-trouble', 'set-prepositions', 'set-feeling-unwell']);
+    expect(shown).toEqual([
+      'set-chunks-1',
+      'set-small-talk',
+      'set-family',
+      'set-travel-trouble',
+      'set-prepositions',
+      'set-feeling-unwell',
+      'set-make-plans',
+      'set-family-mornings-and-nights',
+      'set-restaurant',
+      'set-getting-around',
+      'set-hobbies',
+    ]);
   }
 
   test('a new install shows 体調が悪いとき after the eight, off, with its size and tag', async () => {
@@ -7214,6 +7226,59 @@ describe('the sets of spec 096', () => {
     await openSet('feeling-unwell');
     const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
     expect(natives).toEqual(HEALTH_SET.phrases.map((p) => p.native));
+    spy.mockRestore();
+  });
+});
+
+describe('the sets of spec 145', () => {
+  const { DAILY_SETS } = require('./phraseSets/dailySets') as typeof import('./phraseSets/dailySets');
+  const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+  const STICKERS = [palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
+
+  test('the phrase sets show the seven sets after 体調が悪いとき and before 自分のフレーズ, off, with their sizes and tags (spec 145)', async () => {
+    const { spy } = await bothSetsDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    const order = treeOrder();
+    const at = ['feeling-unwell', ...DAILY_SETS.map((s) => s.id), 'mine'].map((id) => order.indexOf(`#set-${id}`));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const s of DAILY_SETS) {
+      const card = screen.getByTestId(`set-${s.id}`);
+      expect(within(card).getByText(s.name)).toBeTruthy();
+      expect(within(card).getByText('10フレーズ')).toBeTruthy();
+      for (const t of s.tags) expect(within(within(card).getByTestId(`set-tags-${s.id}`)).getByText(t)).toBeTruthy();
+      expect(screen.getByTestId(`set-switch-${s.id}`).props.accessibilityState).toMatchObject({ checked: false });
+      expect(hasMask(card)).toBe(true);
+    }
+    spy.mockRestore();
+  });
+
+  test('turned on, each of the seven sets takes its colour (spec 145)', async () => {
+    const { spy } = await bothSetsDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await fireEvent.press(screen.getByTestId('tab-sets'));
+    await screen.findByTestId('set-default');
+    for (const [i, s] of DAILY_SETS.entries()) {
+      await fireEvent.press(screen.getByTestId(`set-switch-${s.id}`));
+      await act(async () => {});
+      const card = screen.getByTestId(`set-${s.id}`);
+      expect(styleOf(card).backgroundColor).toBe(STICKERS[i]);
+      expect(hasMask(card)).toBe(false);
+    }
+    spy.mockRestore();
+  });
+
+  test('the contents of 趣味を話す list its phrases in order (spec 145)', async () => {
+    const { spy } = await bothSetsDatabase();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await openSet('hobbies');
+    const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+    expect(natives).toEqual(DAILY_SETS[6].phrases.map((p) => p.native));
     spy.mockRestore();
   });
 });
