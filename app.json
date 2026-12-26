@@ -11,7 +11,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F3F5F9",
+          "backgroundColor": "#1F5A44",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
@@ -48,7 +48,7 @@
       "package": "com.vtakaj.kotonoha",
       "versionCode": 17,
       "adaptiveIcon": {
-        "backgroundColor": "#FFD84D",
+        "backgroundColor": "#1F5A44",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

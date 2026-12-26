@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { palette } from './theme';
 
 const root = join(__dirname, '..');
 const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
@@ -13,15 +14,16 @@ const SHARE_PLUGIN = [
 ];
 
 describe('app.json', () => {
-  it('the launch screen is the leaf on the ground colour', () => {
+  it('the launch screen is the leaf on the deep green of the icon', () => {
     const splash = expo.plugins.find(
       (p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen',
     );
     expect(splash).toEqual([
       'expo-splash-screen',
-      { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
+      { backgroundColor: '#1F5A44', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
-    // Spec 148 changed the palette, not the launch screen: it keeps the ground of look A until the icon and the launch screen are redone.
+    // Spec 156: the launch screen stands on the deep green of the icon, the accent of the palette (decision 003).
+    expect(splash[1].backgroundColor).toBe(palette.accent);
   });
 
   it('the app is called Hitokotome', () => {
@@ -73,7 +75,7 @@ describe('app.json', () => {
     expect(expo.plugins.slice(0, -1)).toEqual([
       [
         'expo-splash-screen',
-        { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
+        { backgroundColor: '#1F5A44', image: './assets/splash-icon.png', imageWidth: 160 },
       ],
       ['expo-notifications', { enableRemoteNotifications: false }],
       SHARE_PLUGIN,
@@ -108,13 +110,14 @@ describe('app.json', () => {
       'icon.png',
       'android-icon-foreground.png',
       'android-icon-monochrome.png',
+      'android-icon-background.png',
       'splash-icon.png',
     ];
     // One list, so that a failure names the image that differs.
     const result = names.map((name) => ({
       name,
       equal: readFileSync(join(root, 'assets', name)).equals(
-        readFileSync(join(root, 'specs/assets/039', name)),
+        readFileSync(join(root, 'specs/assets/156', name)),
       ),
     }));
     expect(result).toEqual(names.map((name) => ({ name, equal: true })));
@@ -126,8 +129,9 @@ describe('app.json', () => {
     expect(adaptive.foregroundImage).toBe('./assets/android-icon-foreground.png');
     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
-    expect(adaptive.backgroundColor).toBe('#FFD84D');
-    // Spec 148 changed the palette, not the icon: it keeps the yellow of look A until the icon is redone.
+    expect(adaptive.backgroundColor).toBe('#1F5A44');
+    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen.
+    expect(adaptive.backgroundColor).toBe(palette.accent);
     for (const path of [
       expo.icon,
       adaptive.foregroundImage,
