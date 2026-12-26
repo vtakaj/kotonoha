@@ -1,7 +1,7 @@
 ---
 id: 146
 title: One hero on home — the card of 今日のひとこと目 with 練習する shows 「10問・約3分」 and when it ends before practice, says 「できた！」 once today's amount is done and keeps today's pattern with 聞く, with a quiet 「もう少し練習する」; the four tiles step back
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/146-home-hero.md
 irreversible: []
 issues: [608]
