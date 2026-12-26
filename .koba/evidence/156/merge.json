@@ -1,0 +1,33 @@
+{
+  "spec": "156",
+  "branch": "koba/156-icon-and-launch-deep-green",
+  "at": "2026-12-26T15:20:06.468Z",
+  "koba": {
+    "version": "0.18.0",
+    "rev": "v0.11.0-19-gb14cf64"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "app.json",
+        "rule": "app.json"
+      }
+    ]
+  },
+  "human_check": [
+    "on the iOS simulator after the app is removed and installed again",
+    "the owner sees (1) the app icon on the home screen and in Settings or Spotlight (a small size)",
+    "an off-white leaf with its face on deep green and a short gold bar under it",
+    "the leaf and the bar told apart at the small size; (2) the launch screen",
+    "the same leaf and bar on the same deep green as the icon",
+    "and whether the change from that deep green to the warm off-white of home is acceptable; (3) if an Android emulator is at hand",
+    "the adaptive icon in a round and a squircle mask with nothing cut off",
+    "and the themed (monochrome) icon; (4) says whether what Decisions for a human leaves to the owner is acceptable (the face kept, no dark outline, the gold bar and its size, the gold on deep green at 2.55:1, the launch screen on deep green)"
+  ],
+  "via": "pull request"
+}

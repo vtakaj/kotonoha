@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T15:16:40.625Z",
-  "duration_ms": 29233,
+  "started_at": "2026-12-26T15:19:37.730Z",
+  "duration_ms": 28484,
   "koba": {
     "version": "0.18.0",
     "rev": "v0.11.0-19-gb14cf64"
   },
   "branch": "koba/156-icon-and-launch-deep-green",
-  "head": "c97a0ceec306d1a1d4345444d6b1fd3005c2efb7",
+  "head": "82fd90f6c70bf83a671efce9c4f63470dc91106f",
   "uncommitted": [],
   "changed_files": [
     "app.json",
