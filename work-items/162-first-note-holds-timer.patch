@@ -1,0 +1,347 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index fc74105..56b704b 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10393,7 +10393,8 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
+     expect(screen.getAllByTestId('first-lines-line').map((l) => l.props.children)).toEqual(LINES);
+     await settleStart();
+     expect(await rowsOf(db)).toEqual(['hintSeen.practice-lines=1', 'onboarding=1']);
+-    await reveal();
++    // The answer waits while the lines show (spec 162); 答えを見る shows it.
++    await fireEvent.press(screen.getByText('答えを見る'));
+     expect(within(screen.getByTestId('said-bubble')).getByText(BUBBLE)).toBeTruthy();
+     await fireEvent.press(screen.getByText('言えた'));
+     await settleStart();
+@@ -10504,6 +10505,78 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
+   });
+ });
+ 
++// ---- Spec 162 (#667): the timer waits while a first-run note shows ----
++
++describe('a new install: the answer and the three seconds wait while a first-run note shows (spec 162)', () => {
++  const settle = async () => {
++    for (let i = 0; i < 5; i++) await act(async () => {});
++  };
++  const wait = (ms: number) =>
++    act(async () => {
++      jest.advanceTimersByTime(ms);
++    });
++  async function start() {
++    stubAppState();
++    mockOnboarding = true;
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await settle();
++    return spy;
++  }
++
++  test('the first sentence of 練習する keeps its answer back under the two lines until 閉じる, and the next sentence waits 7 seconds as before (spec 162)', async () => {
++    const spy = await start();
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    await passCard();
++    expect(screen.getByTestId('first-lines')).toBeTruthy();
++    await wait(60000);
++    expect(screen.queryByText('言えた')).toBeNull();
++    expect(screen.queryAllByTestId('answer-word-hidden').length).toBeGreaterThan(0);
++    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
++    await fireEvent.press(screen.getByRole('button', { name: '案内を閉じる' }));
++    await wait(6900);
++    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
++    await wait(100);
++    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
++    await wait(11500);
++    await fireEvent.press(screen.getByText('言えた'));
++    await settle();
++    // The next sentence: no lines, and the answer comes after 7 seconds.
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await wait(6900);
++    expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
++    await wait(100);
++    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
++    spy.mockRestore();
++  });
++
++  test('the first tap on 3秒で言える？ keeps the three seconds back under its line until 閉じる; the second tap starts them at once (spec 162)', async () => {
++    const spy = await start();
++    await fireEvent.press(screen.getByTestId('challenge-entry'));
++    await screen.findByText('3秒で、出だしを言ってみよう');
++    expect(screen.getByTestId('tile-hint')).toBeTruthy();
++    await wait(60000);
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    await fireEvent.press(screen.getByRole('button', { name: '説明を閉じる' }));
++    await wait(2900);
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    await wait(100);
++    expect(screen.getByText('出だしはこれ')).toBeTruthy();
++    await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
++    await screen.findByTestId('dashboard');
++    await fireEvent.press(screen.getByTestId('challenge-entry'));
++    await screen.findByText('3秒で、出だしを言ってみよう');
++    expect(screen.queryByTestId('tile-hint')).toBeNull();
++    await wait(2900);
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    await wait(100);
++    expect(screen.getByText('出だしはこれ')).toBeTruthy();
++    spy.mockRestore();
++  });
++});
++
+ // ---- Spec 157: 疑問形 in 替えて言う, and the question patterns ----
+ 
+ describe('疑問形 and the question patterns (spec 157)', () => {
+diff --git a/src/App.tsx b/src/App.tsx
+index 5ac3ba6..e7bba84 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1183,7 +1183,7 @@ export default function App() {
+       )}
+       {challenge ? tileHintLine('tile-challenge') : continuing ? tileHintLine('tile-continue') : saying ? tileHintLine('tile-say') : null}
+       {challenge ? (
+-        <Challenge items={challenge} onClose={() => setChallenge(null)} />
++        <Challenge items={challenge} held={tileHint === 'tile-challenge'} onClose={() => setChallenge(null)} />
+       ) : continuing ? (
+         <ContinueIt items={continuing} onClose={() => setContinuing(null)} />
+       ) : saying ? (
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index b0852b6..c51738d 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -16,7 +16,8 @@ const CHALLENGE_MS = 3000;
+ 
+ export type ChallengeItem = { phrase: Phrase; pattern: string };
+ 
+-export default function Challenge({ items, onClose }: { items: ChallengeItem[]; onClose: () => void }) {
++// Spec 162 (#667): `held` while the tile's first line is shown over the screen; the three seconds start when it goes.
++export default function Challenge({ items, held = false, onClose }: { items: ChallengeItem[]; held?: boolean; onClose: () => void }) {
+   // Fixed when the challenge opens.
+   const [list] = useState(items);
+   const [index, setIndex] = useState(0);
+@@ -31,6 +32,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+   useEffect(() => {
+     if (finished) return;
+     bar.setValue(1);
++    if (held) return;
+     const animation = Animated.timing(bar, { toValue: 0, duration: CHALLENGE_MS, useNativeDriver: false });
+     animation.start();
+     const timer = setTimeout(() => setTimeUp(true), CHALLENGE_MS);
+@@ -38,7 +40,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+       clearTimeout(timer);
+       animation.stop();
+     };
+-  }, [index, finished, bar]);
++  }, [index, finished, held, bar]);
+ 
+   const close = () => {
+     stopSpeaking();
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 1c54214..5916f33 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3051,14 +3051,16 @@ describe('the first practice: two lines over the first sentence and one bubble o
+     for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
+     expect(screen.getByRole('button', { name: '案内を閉じる' })).toBeTruthy();
+     expect(onHint.mock.calls).toEqual([['practice-lines']]);
+-    // Nothing waits for them: the answer comes as before, and the first mark takes them away.
+-    await markAndSave(saves, '言えた');
++    // Spec 162 (#667): the answer waits while they show; 答えを見る shows it at once, and the first mark takes them away.
++    await fireEvent.press(screen.getByText('答えを見る'));
++    await fireEvent.press(screen.getByText('言えた'));
++    await settle(() => saves[saves.length - 1].resolve());
+     expect(nativeNow()).toBe(know2.native);
+     expect(screen.queryByTestId('first-lines')).toBeNull();
+     expect(onHint.mock.calls).toEqual([['practice-lines']]);
+     await screen.unmount();
+ 
+-    // 閉じる: gone at once, the timer of the answer untouched.
++    // 閉じる: gone at once, and the answer flows in from then (spec 162).
+     const second = jest.fn();
+     await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={second} onMark={jest.fn()} onClose={jest.fn()} />);
+     expect(lineTexts()).toHaveLength(2);
+@@ -3136,7 +3138,8 @@ describe('the two notes of the first practice are told apart (spec 159)', () =>
+   test('with the two lines and the bubble both on the screen, their buttons are 案内を閉じる and 吹き出しを閉じる, each reading 閉じる, and each closes its own (spec 159)', async () => {
+     const onHint = jest.fn();
+     await render(<Practice phrases={phrases} hints={{ lines: true, bubble: true }} onHint={onHint} onMark={jest.fn()} onClose={jest.fn()} />);
+-    await reveal();
++    // The answer waits while the lines show (spec 162); 答えを見る shows it.
++    await fireEvent.press(screen.getByText('答えを見る'));
+     // Both notes show once the answer is in, before the first mark: two buttons that read 閉じる.
+     expect(screen.getAllByText('閉じる')).toHaveLength(2);
+     expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 9b76bdd..661e29d 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -171,6 +171,9 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const answered = step >= answeredAt;
+   // Spec 153: the lines are over a sentence (not the pattern card or a step of 続きを言う or 質問に答える).
+   const linesShown = linesOn && !finished && !carding && !talking;
++  // Spec 162 (#667): while the lines are shown the answer does not flow in; it starts when they go (閉じる). 答えを見る
++  // shows it at once, as before.
++  const held = linesShown;
+   useEffect(() => {
+     if (!linesShown || linesTold.current) return;
+     linesTold.current = true;
+@@ -245,22 +248,23 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   }, [carding, showKey, sayBar]);
+ 
+   useEffect(() => {
+-    if (finished || carding || talking || answered) return;
++    if (finished || carding || talking || answered || held) return;
+     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
+     // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
+     const timeOf = (s: number) =>
+       paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
+     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
+     return () => timers.forEach((timer) => clearTimeout(timer));
+-  }, [showKey, finished, carding, talking, answered, answeredAt, delayMs, paused, firstCount]);
++  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, paused, firstCount]);
+ 
+   useEffect(() => {
+     if (finished || carding || talking || !waiting) return;
+     bar.setValue(1);
++    if (held) return;
+     const animation = Animated.timing(bar, { toValue: 0, duration: delayMs, useNativeDriver: false });
+     animation.start();
+     return () => animation.stop();
+-  }, [showKey, finished, carding, talking, waiting, bar, delayMs]);
++  }, [showKey, finished, carding, talking, waiting, held, bar, delayMs]);
+ 
+   if (finished) {
+     // A phrase is practised when one of its marks was saved; `phrases` is in the order they were first shown.
+diff --git a/src/firstRunWait.test.tsx b/src/firstRunWait.test.tsx
+new file mode 100644
+index 0000000..e841812
+--- /dev/null
++++ b/src/firstRunWait.test.tsx
+@@ -0,0 +1,129 @@
++import { act, fireEvent, render, screen } from '@testing-library/react-native';
++import { Animated } from 'react-native';
++import Challenge from './Challenge';
++import { styleOf } from './lookHelpers.testutil';
++import { CHUNK_SET } from './phraseSets/chunkSet';
++import Practice from './Practice';
++import type { Phrase } from './storage/types';
++
++jest.mock('./speech');
++jest.mock('./haptics');
++
++// Spec 162 (#667): while a first-run note is shown, the timer of the screen under it waits. In practice the answer flows
++// in once the two lines go (閉じる), and 答えを見る still shows it at once; in 3秒チャレンジ the three seconds start
++// once the tile's line goes. Without a note nothing changes.
++
++const phrase = (id: string, native: string, target: string): Phrase => ({
++  id,
++  native,
++  target,
++  nativeLang: 'ja',
++  targetLang: 'en',
++  createdAt: '2026-12-09T00:00:00.000Z',
++});
++const phrases = [phrase('a', 'おはよう', 'Good morning'), phrase('b', 'ありがとう', 'Thank you')];
++
++const advance = (ms: number) =>
++  act(async () => {
++    jest.advanceTimersByTime(ms);
++  });
++
++beforeEach(() => {
++  jest.clearAllMocks();
++  jest.useFakeTimers();
++});
++afterEach(() => {
++  jest.restoreAllMocks();
++  jest.useRealTimers();
++});
++
++const looks = () =>
++  (['shown', 'fresh', 'hidden'] as const).flatMap((look) => screen.queryAllByTestId(`answer-word-${look}`).map(() => look));
++const nativeNow = () => String(screen.getByTestId('native-sentence').props.children);
++const markShown = () => screen.queryByText('言えた') !== null;
++
++describe('the answer waits while the two lines of the first practice show (spec 162)', () => {
++  test('with the two lines over the first sentence, no word of the answer comes and the bar does not drain; 閉じる starts the 7 seconds from then (spec 162)', async () => {
++    const timing = jest.spyOn(Animated, 'timing');
++    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={jest.fn()} onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(screen.getByTestId('first-lines')).toBeTruthy();
++    await advance(60000);
++    expect(looks()).toEqual(['hidden', 'hidden']);
++    expect(markShown()).toBe(false);
++    expect(screen.getByText('答えを見る')).toBeTruthy();
++    expect(timing).not.toHaveBeenCalled();
++    expect(styleOf(screen.getByTestId('time-left-fill')).width).toBe('100%');
++    await fireEvent.press(screen.getByRole('button', { name: '案内を閉じる' }));
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(timing).toHaveBeenCalledTimes(1);
++    expect(timing.mock.calls[0][1]).toMatchObject({ toValue: 0, duration: 7000 });
++    await advance(6900);
++    expect(looks()).toEqual(['hidden', 'hidden']);
++    await advance(100);
++    expect(looks()).toEqual(['fresh', 'hidden']);
++    await advance(11500);
++    expect(markShown()).toBe(true);
++  });
++
++  test('答えを見る under the lines shows the whole answer at once; the lines stay to the first mark, and the next sentence waits 7 seconds as before (spec 162)', async () => {
++    const onMark = jest.fn(() => Promise.resolve());
++    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={jest.fn()} onMark={onMark} onClose={jest.fn()} />);
++    await advance(20000);
++    await fireEvent.press(screen.getByText('答えを見る'));
++    expect(looks()).toEqual(['shown', 'shown']);
++    expect(screen.getByTestId('first-lines')).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    await act(async () => {});
++    expect(onMark).toHaveBeenCalledWith('a', 'ok', expect.any(Number));
++    expect(nativeNow()).toBe('ありがとう');
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await advance(6900);
++    expect(looks()).toEqual(['hidden', 'hidden']);
++    await advance(100);
++    expect(looks()).toEqual(['fresh', 'hidden']);
++  });
++
++  test('without the lines (none given, seen, or only the bubble due) the answer comes after 7 seconds as before (spec 162)', async () => {
++    for (const hints of [undefined, { lines: false, bubble: false }, { lines: false, bubble: true }]) {
++      await render(<Practice phrases={phrases} hints={hints} onHint={jest.fn()} onMark={jest.fn()} onClose={jest.fn()} />);
++      await advance(6900);
++      expect(looks()).toEqual(['hidden', 'hidden']);
++      await advance(100);
++      expect(looks()).toEqual(['fresh', 'hidden']);
++      await screen.unmount();
++    }
++  });
++});
++
++describe('the three seconds of 3秒チャレンジ wait while the tile\'s line shows (spec 162)', () => {
++  const items = CHUNK_SET.chunks.slice(0, 2).map((chunk, i) => ({ pattern: chunk.pattern, phrase: phrase(`p${i + 1}`, `日本語${i + 1}`, `Target ${i + 1}`) }));
++  const enabled = (name: string) => screen.getByRole('button', { name }).props.accessibilityState?.disabled !== true;
++
++  test('held, the three seconds do not pass and the bar does not drain; let go, they start from then (spec 162)', async () => {
++    const timing = jest.spyOn(Animated, 'timing');
++    const onClose = jest.fn();
++    await render(<Challenge items={items} held onClose={onClose} />);
++    await advance(60000);
++    expect(screen.getByText('3秒で、出だしを言ってみよう')).toBeTruthy();
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    expect(enabled('言えた')).toBe(false);
++    expect(timing).not.toHaveBeenCalled();
++    expect(styleOf(screen.getByTestId('challenge-bar')).width).toBe('100%');
++    await screen.rerender(<Challenge items={items} held={false} onClose={onClose} />);
++    expect(timing).toHaveBeenCalledTimes(1);
++    expect(timing.mock.calls[0][1]).toMatchObject({ toValue: 0, duration: 3000 });
++    await advance(2900);
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    await advance(100);
++    expect(screen.getByText('出だしはこれ')).toBeTruthy();
++    expect(enabled('言えた')).toBe(true);
++  });
++
++  test('not held, the three seconds start at once as before (spec 162)', async () => {
++    await render(<Challenge items={items} onClose={jest.fn()} />);
++    await advance(2900);
++    expect(screen.queryByTestId('challenge-first')).toBeNull();
++    await advance(100);
++    expect(screen.getByText('出だしはこれ')).toBeTruthy();
++  });
++});
