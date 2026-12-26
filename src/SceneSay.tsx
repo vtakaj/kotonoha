@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import EncouragementLine from './EncouragementLine';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { SceneSayItem } from './practiceSelection';
@@ -8,6 +9,7 @@ import { SCENE_COLOURS } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
+import { useEncouragement } from './useEncouragement';
 
 // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on
 // request. Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
@@ -17,6 +19,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
   const [index, setIndex] = useState(0);
   const [said, setSaid] = useState(0);
   const [shown, setShown] = useState(false);
+  const cheer = useEncouragement();
 
   if (index >= list.length) {
     return (
@@ -30,6 +33,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
           <Text testID="say-score" style={styles.score}>
             {`${said} / ${list.length} 言えた`}
           </Text>
+          <EncouragementLine line={cheer.line} />
         </View>
         <Button kind="primary" label="ホームへ" onPress={onClose} />
       </View>
@@ -41,6 +45,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
   const colour = SCENE_COLOURS[sceneId];
   const mark = (ok: boolean) => {
     if (ok) setSaid((n) => n + 1);
+    cheer.goOn(!ok);
     setShown(false);
     setIndex((i) => i + 1);
   };
@@ -54,6 +59,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
       </View>
       <PracticeMiddle>
+        <EncouragementLine line={cheer.line} />
         <View testID="say-scene-mark" style={[styles.disc, { borderColor: colour }]}>
           {look.icon ? <Icon name={look.icon} size={48} color={palette.text} /> : <View testID="say-scene-dot" style={[styles.dot, { backgroundColor: colour }]} />}
         </View>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import EncouragementLine from './EncouragementLine';
 import Leaf from './Leaf';
 import { speak, stopSpeaking } from './speech';
 import type { Phrase } from './storage/types';
@@ -7,6 +8,7 @@ import { fonts, palette, PILL, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
+import { useEncouragement } from './useEncouragement';
 
 // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.
 // Nothing is saved, so the screen has no callback for it.
@@ -20,6 +22,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
   const [index, setIndex] = useState(0);
   const [said, setSaid] = useState(0);
   const [timeUp, setTimeUp] = useState(false);
+  const cheer = useEncouragement();
   const [bar] = useState(() => new Animated.Value(1));
   const finished = index >= list.length;
 
@@ -54,6 +57,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
           <Text testID="challenge-score" style={styles.score}>
             {`${said} / ${list.length} 言えた`}
           </Text>
+          <EncouragementLine line={cheer.line} />
         </View>
         <Button kind="primary" label="ホームへ" onPress={close} />
       </View>
@@ -65,6 +69,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
     if (!timeUp) return;
     stopSpeaking();
     if (ok) setSaid((n) => n + 1);
+    cheer.goOn(!ok);
     setTimeUp(false);
     setIndex((i) => i + 1);
   };
@@ -78,6 +83,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[]; 
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
       </View>
       <PracticeMiddle>
+        <EncouragementLine line={cheer.line} />
         <Text style={styles.heading}>{timeUp ? '出だしはこれ' : '3秒で、出だしを言ってみよう'}</Text>
         <View testID="challenge-card" style={styles.card}>
           <Text style={styles.native}>{phrase.native}</Text>
