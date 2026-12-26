@@ -1,0 +1,30 @@
+{
+  "spec": "159",
+  "branch": "koba/159-today-amount-at-start",
+  "at": "2026-12-26T17:42:24.566Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on an iPhone (the iOS simulator gives no haptics) with a development or Release build",
+    "the owner (1) deletes the app",
+    "installs this build",
+    "presses 練習する and says 言えた to the end; under 「今日の分は終わり」 sees the short yellow bar and 「はじめて、今日の分が終わった」",
+    "and feels one success tap as the end screen comes; (2) with VoiceOver on",
+    "in the first practice once the answer shows",
+    "hears the button of the two lines as 「案内を閉じる」 and the one of the bubble as 「吹き出しを閉じる」",
+    "and on the first tap of a tile hears 「説明を閉じる」; on the screen each still reads 閉じる; (3) at the largest accessibility text size",
+    "sees the two lines",
+    "the bubble and a tile's line stop growing where the other capped texts of the app stop (where the bubble sits is not changed here); (4) says whether what Decisions for a human leaves to the owner is acceptable"
+  ],
+  "via": "pull request"
+}

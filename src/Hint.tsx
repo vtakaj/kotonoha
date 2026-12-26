@@ -3,19 +3,31 @@ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { MAX_FONT_SCALE, type } from './textStyles';
 
 // The lines are only shown (flat); a bubble is the soft yellow with a tail pointing down at the buttons under it.
-// 閉じる takes it away.
-export default function Hint({ testID, lines, bubble = false, onClose }: { testID: string; lines: readonly string[]; bubble?: boolean; onClose: () => void }) {
+// 閉じる takes it away; it is named `closeLabel` for VoiceOver (spec 159), and reads 閉じる on the screen.
+export default function Hint({
+  testID,
+  lines,
+  bubble = false,
+  closeLabel,
+  onClose,
+}: {
+  testID: string;
+  lines: readonly string[];
+  bubble?: boolean;
+  closeLabel: string;
+  onClose: () => void;
+}) {
   return (
     <View testID={testID} style={styles.place}>
       <View testID={`${testID}-box`} style={[styles.box, bubble ? styles.bubble : styles.flat]}>
         <View style={styles.lines}>
           {lines.map((line) => (
-            <Text key={line} testID={`${testID}-line`} style={styles.line}>
+            <Text key={line} testID={`${testID}-line`} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.line}>
               {line}
             </Text>
           ))}
         </View>
-        <Pressable testID={`${testID}-close`} accessibilityRole="button" accessibilityLabel="閉じる" hitSlop={8} onPress={onClose} style={styles.close}>
+        <Pressable testID={`${testID}-close`} accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8} onPress={onClose} style={styles.close}>
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.closeText}>
             閉じる
           </Text>

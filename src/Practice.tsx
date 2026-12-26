@@ -7,7 +7,7 @@ import { firstWordCount } from './firstWords';
 import { doneTap, saidTap } from './haptics';
 import Hint from './Hint';
 import { MILESTONE_LINES, milestoneOf } from './milestones';
-import { PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
+import { CLOSE_LABELS, PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
 import { patternWords } from './patternWords';
 import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
 import { SCENE_LOOKS } from './sceneQuestions';
@@ -498,7 +498,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     <View style={styles.container}>
       {top}
       <PracticeMiddle>
-        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} onClose={() => setLinesOn(false)} /> : null}
+        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} closeLabel={CLOSE_LABELS.lines} onClose={() => setLinesOn(false)} /> : null}
         <EncouragementLine line={cheer.line} />
         {pattern ? (
           <View testID="pattern-chip" style={styles.chip}>
@@ -574,7 +574,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         {save === 'none' && !answered ? (
           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
         ) : null}
-        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble onClose={closeBubble} /> : null}
+        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble closeLabel={CLOSE_LABELS.bubble} onClose={closeBubble} /> : null}
         {save === 'none' && answered ? (
           <View style={styles.row}>
             <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />

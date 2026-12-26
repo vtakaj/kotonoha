@@ -11,7 +11,7 @@ import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
 import { lastSaid } from './lastSaid';
 import { planNotices } from './noticePlan';
-import { TILE_LINES, type TileHint } from './onboarding';
+import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
 import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -69,6 +69,9 @@ export default function App() {
   const [ladder, setLadder] = useState(false);
   const [climbed, setClimbed] = useState<string[]>([]);
   const [practiceKey, setPracticeKey] = useState(0);
+  // Spec 159 (#668): the ids of today's amount not tried yet, taken when a practice starts. The marks saved during it
+  // reload `attempts` and empty `amount.left`; the practice must still see what was left when it began.
+  const [practiceLeft, setPracticeLeft] = useState<string[]>([]);
   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
   // Set while the practice is a pattern practice.
@@ -296,7 +299,7 @@ export default function App() {
     open();
   };
   const tileHintLine = (name: TileHint) =>
-    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} onClose={() => setTileHint(null)} /> : null;
+    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} closeLabel={CLOSE_LABELS.tile} onClose={() => setTileHint(null)} /> : null;
 
   const deleteBusy = useRef(false);
 
@@ -438,6 +441,7 @@ export default function App() {
     setPatterns(lead ? [lead] : null);
     setNoCard(!card);
     setSelection(rest);
+    setPracticeLeft(amount.left.map((p) => p.id));
     // Spec 125: a ladder shows 「今日 N / M」 and ends with 「もう少し練習する」; a new Practice is mounted for each one.
     setLadder(true);
     setClimbed((c) => (lead ? [...c, lead.chunkId] : c));
@@ -463,6 +467,7 @@ export default function App() {
     setChoosing(false);
     setSelection([]);
     setPatterns(patternsOf(sceneId));
+    setPracticeLeft(amount.left.map((p) => p.id));
     setPractising(true);
   };
   const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
@@ -1190,7 +1195,7 @@ export default function App() {
           onMore={ladder ? startMore : undefined}
           swapCards={ladder ? SWAP_CARDS : undefined}
           talkSteps={ladder}
-          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
+          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (

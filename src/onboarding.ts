@@ -11,3 +11,7 @@ export const TILE_LINES: Record<TileHint, string> = {
   'tile-continue': '文の出だしに続けて、自分の言葉で言います',
   'tile-challenge': '日本語を見て、3秒で出だしを言います',
 };
+
+// Spec 159 (#667, the part with no decision): the button on each note reads 閉じる, but is named for what it closes, so
+// that VoiceOver tells the two lines and the bubble apart when both are on the screen.
+export const CLOSE_LABELS = { lines: '案内を閉じる', bubble: '吹き出しを閉じる', tile: '説明を閉じる' } as const;
