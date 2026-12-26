@@ -1,0 +1,543 @@
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index 6f30491..b0852b6 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useState } from 'react';
+ import { Animated, StyleSheet, Text, View } from 'react-native';
++import EncouragementLine from './EncouragementLine';
+ import Leaf from './Leaf';
+ import { speak, stopSpeaking } from './speech';
+ import type { Phrase } from './storage/types';
+@@ -7,6 +8,7 @@ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
++import { useEncouragement } from './useEncouragement';
+ 
+ // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.
+ // Nothing is saved, so the screen has no callback for it.
+@@ -20,6 +22,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+   const [index, setIndex] = useState(0);
+   const [said, setSaid] = useState(0);
+   const [timeUp, setTimeUp] = useState(false);
++  const cheer = useEncouragement();
+   const [bar] = useState(() => new Animated.Value(1));
+   const finished = index >= list.length;
+ 
+@@ -54,6 +57,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+           <Text testID="challenge-score" style={styles.score}>
+             {`${said} / ${list.length} 言えた`}
+           </Text>
++          <EncouragementLine line={cheer.line} />
+         </View>
+         <Button kind="primary" label="ホームへ" onPress={close} />
+       </View>
+@@ -65,6 +69,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+     if (!timeUp) return;
+     stopSpeaking();
+     if (ok) setSaid((n) => n + 1);
++    cheer.goOn(!ok);
+     setTimeUp(false);
+     setIndex((i) => i + 1);
+   };
+@@ -78,6 +83,7 @@ export default function Challenge({ items, onClose }: { items: ChallengeItem[];
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
+       </View>
+       <PracticeMiddle>
++        <EncouragementLine line={cheer.line} />
+         <Text style={styles.heading}>{timeUp ? '出だしはこれ' : '3秒で、出だしを言ってみよう'}</Text>
+         <View testID="challenge-card" style={styles.card}>
+           <Text style={styles.native}>{phrase.native}</Text>
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index 623cda9..0e77932 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -1,10 +1,12 @@
+ import { useState } from 'react';
+ import { StyleSheet, Text, View } from 'react-native';
++import EncouragementLine from './EncouragementLine';
+ import Leaf from './Leaf';
+ import type { ContinueItem } from './practiceSelection';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
++import { useEncouragement } from './useEncouragement';
+ 
+ // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
+ // Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
+@@ -14,6 +16,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+   const [index, setIndex] = useState(0);
+   const [said, setSaid] = useState(0);
+   const [shown, setShown] = useState(false);
++  const cheer = useEncouragement();
+ 
+   if (index >= list.length) {
+     return (
+@@ -27,6 +30,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+           <Text testID="continue-score" style={styles.score}>
+             {`${said} / ${list.length} 言えた`}
+           </Text>
++          <EncouragementLine line={cheer.line} />
+         </View>
+         <Button kind="primary" label="ホームへ" onPress={onClose} />
+       </View>
+@@ -36,6 +40,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+   const { opening, examples } = list[index];
+   const mark = (ok: boolean) => {
+     if (ok) setSaid((n) => n + 1);
++    cheer.goOn(!ok);
+     setShown(false);
+     setIndex((i) => i + 1);
+   };
+@@ -49,6 +54,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[];
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
+       </View>
+       <PracticeMiddle>
++        <EncouragementLine line={cheer.line} />
+         <Text style={styles.heading}>自分の言葉で続けよう</Text>
+         <View testID="continue-card" style={styles.card}>
+           <Text testID="continue-opening" style={styles.opening}>
+diff --git a/src/EncouragementLine.tsx b/src/EncouragementLine.tsx
+new file mode 100644
+index 0000000..815b19d
+--- /dev/null
++++ b/src/EncouragementLine.tsx
+@@ -0,0 +1,15 @@
++import { StyleSheet, Text } from 'react-native';
++import { MAX_FONT_SCALE, type } from './textStyles';
++
++// Spec 150 (#610): the line of encouragement, small and calm, with nothing to press.
++export default function EncouragementLine({ line }: { line: string | null }) {
++  return line === null ? null : (
++    <Text testID="encouragement" accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.line}>
++      {line}
++    </Text>
++  );
++}
++
++const styles = StyleSheet.create({
++  line: { ...type.soft, fontSize: 14, textAlign: 'center' },
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 7bbd77b..fe6cb3d 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
+ import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import { splitWords } from './chunks';
+ import { answerDelayFor } from './answerDelay';
++import EncouragementLine from './EncouragementLine';
+ import { firstWordCount } from './firstWords';
+ import { patternWords } from './patternWords';
+ import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
+@@ -14,6 +15,7 @@ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
++import { useEncouragement } from './useEncouragement';
+ 
+ const MAX_SHOWINGS = 3;
+ 
+@@ -99,6 +101,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
+   // Spec 129: 例を見る was pressed on a step of 続きを言う or 場面で言う.
+   const [examples, setExamples] = useState(false);
++  const cheer = useEncouragement();
+   const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
+   // The saved results as they were when practice began.
+   const [before] = useState(attempts);
+@@ -173,6 +176,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+       const [head, ...rest] = q;
+       return r === 'ng' && head.shown < MAX_SHOWINGS ? [...rest, { ...head, shown: head.shown + 1 }] : rest;
+     });
++    cheer.goOn(r === 'ng');
+     showNext();
+   };
+ 
+@@ -252,6 +256,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+               <Text testID="end-counts" style={styles.endCounts}>記録できませんでした</Text>
+             </>
+           )}
++          <EncouragementLine line={cheer.line} />
+           {practised.length > 0 ? (
+             <View testID="end-practised" style={styles.section}>
+               <Text style={styles.endHeading}>練習したフレーズ</Text>
+@@ -358,6 +363,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+       <View style={styles.container}>
+         {top}
+         <PracticeMiddle>
++          <EncouragementLine line={cheer.line} />
+           <Text style={styles.sayHeading}>この型を1回、声に出そう</Text>
+           <View testID="pattern-card" style={styles.patternCard}>
+             <Text style={styles.patternBig}>{pattern.pattern}</Text>
+@@ -379,15 +385,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   if (talk) {
+     // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. Spec 133
+     // (#549): 言えなかった goes on at once, as 言えた does, and the step does not come back (spec 131).
+-    const talkOn = () => {
++    const talkOn = (missed: boolean) => {
+       if (handled.current === showKey) return;
+       handled.current = showKey;
+       advance('ok');
++      // Spec 150: 'ok' only takes the step out of the queue; the line depends on the button pressed.
++      cheer.goOn(missed);
+     };
+     return (
+       <View style={styles.container}>
+         {top}
+         <PracticeMiddle>
++          <EncouragementLine line={cheer.line} />
+           <View testID="talk-label" style={styles.swapLabel}>
+             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
+           </View>
+@@ -413,8 +422,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         </PracticeMiddle>
+         <View style={styles.bottom}>
+           <View style={styles.row}>
+-            <Button kind="secondary" label="言えなかった" onPress={talkOn} style={styles.mark} />
+-            <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
++            <Button kind="secondary" label="言えなかった" onPress={() => talkOn(true)} style={styles.mark} />
++            <Button kind="primary" label="言えた" onPress={() => talkOn(false)} style={styles.mark} />
+           </View>
+         </View>
+       </View>
+@@ -439,6 +448,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     <View style={styles.container}>
+       {top}
+       <PracticeMiddle>
++        <EncouragementLine line={cheer.line} />
+         {pattern ? (
+           <View testID="pattern-chip" style={styles.chip}>
+             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index d14d453..f16f9fc 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -1,5 +1,6 @@
+ import { useState } from 'react';
+ import { StyleSheet, Text, View } from 'react-native';
++import EncouragementLine from './EncouragementLine';
+ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { SceneSayItem } from './practiceSelection';
+@@ -8,6 +9,7 @@ import { SCENE_COLOURS } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
++import { useEncouragement } from './useEncouragement';
+ 
+ // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on
+ // request. Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
+@@ -17,6 +19,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+   const [index, setIndex] = useState(0);
+   const [said, setSaid] = useState(0);
+   const [shown, setShown] = useState(false);
++  const cheer = useEncouragement();
+ 
+   if (index >= list.length) {
+     return (
+@@ -30,6 +33,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+           <Text testID="say-score" style={styles.score}>
+             {`${said} / ${list.length} 言えた`}
+           </Text>
++          <EncouragementLine line={cheer.line} />
+         </View>
+         <Button kind="primary" label="ホームへ" onPress={onClose} />
+       </View>
+@@ -41,6 +45,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+   const colour = SCENE_COLOURS[sceneId];
+   const mark = (ok: boolean) => {
+     if (ok) setSaid((n) => n + 1);
++    cheer.goOn(!ok);
+     setShown(false);
+     setIndex((i) => i + 1);
+   };
+@@ -54,6 +59,7 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
+       </View>
+       <PracticeMiddle>
++        <EncouragementLine line={cheer.line} />
+         <View testID="say-scene-mark" style={[styles.disc, { borderColor: colour }]}>
+           {look.icon ? <Icon name={look.icon} size={48} color={palette.text} /> : <View testID="say-scene-dot" style={[styles.dot, { backgroundColor: colour }]} />}
+         </View>
+diff --git a/src/useEncouragement.test.tsx b/src/useEncouragement.test.tsx
+new file mode 100644
+index 0000000..feed6ba
+--- /dev/null
++++ b/src/useEncouragement.test.tsx
+@@ -0,0 +1,226 @@
++import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
++import { AccessibilityInfo, Platform } from 'react-native';
++import Challenge from './Challenge';
++import ContinueIt from './ContinueIt';
++import { styleOf } from './lookHelpers.testutil';
++import { CHUNK_SET } from './phraseSets/chunkSet';
++import Practice from './Practice';
++import SceneSay from './SceneSay';
++import { SCENE_QUESTIONS } from './sceneQuestions';
++import type { Phrase } from './storage/types';
++import { MAX_FONT_SCALE } from './textStyles';
++import { palette } from './theme';
++import { ENCOURAGEMENTS, pickEncouragement } from './useEncouragement';
++
++jest.mock('./speech');
++
++const phrase = (id: string, native: string, target: string): Phrase => ({
++  id,
++  native,
++  target,
++  nativeLang: 'ja',
++  targetLang: 'en',
++  createdAt: '2026-12-09T00:00:00.000Z',
++});
++const phrases = [phrase('a', 'おはよう', 'Good morning'), phrase('b', 'ありがとう', 'Thank you')];
++const chunk = CHUNK_SET.chunks.find((c) => !c.pattern.startsWith('~') && SCENE_QUESTIONS.some((q) => q.chunkIds.includes(c.id)))!;
++const patterns = [{ chunkId: chunk.id, pattern: chunk.pattern, gloss: '意味', phrases: [phrases[0]] }];
++
++const advance = (ms: number) =>
++  act(async () => {
++    jest.advanceTimersByTime(ms);
++  });
++// Long enough for the whole answer of every phrase here.
++const reveal = () => advance(11500);
++const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
++// The mark of a phrase of Practice, after its answer; the save of jest.fn() settles in the act.
++const mark = async (name: '言えた' | '言えなかった') => {
++  await reveal();
++  await press(name);
++  await act(async () => {});
++};
++const line = () => screen.queryByTestId('encouragement')?.props.children ?? null;
++const inMiddle = () => within(screen.getByTestId('practice-middle')).queryByTestId('encouragement') !== null;
++
++let announce: jest.SpyInstance;
++beforeEach(() => {
++  jest.clearAllMocks();
++  jest.useFakeTimers();
++  jest.spyOn(Math, 'random').mockReturnValue(0);
++  announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
++});
++afterEach(() => {
++  jest.restoreAllMocks();
++  jest.useRealTimers();
++});
++
++test('the twelve lines of encouragement are those of the issue, as written (spec 150)', () => {
++  expect([...ENCOURAGEMENTS]).toEqual([
++    'いいよ、その調子。詰まるのが練習だよ',
++    '大丈夫、また出てくるからね',
++    '間違えた分だけ、覚えやすくなるよ',
++    '6割言えたら十分だよ',
++    '口を動かした時点で前進だよ',
++    '最初は言えないのが普通だよ',
++    'のびしろ、見つけたね',
++    '次はきっと口から出るよ',
++    '恥ずかしくないよ、ここは練習室だよ',
++    '言えなかったのは、覚えるチャンスだよ',
++    'どんどん間違えていこう',
++    'その一言が、次の一言目になるよ',
++  ]);
++});
++
++test('a line is taken at random from all of them, and never the line before (spec 150)', () => {
++  expect(ENCOURAGEMENTS.map((_, i) => pickEncouragement(null, () => i / 12))).toEqual([...ENCOURAGEMENTS]);
++  for (const previous of ENCOURAGEMENTS) {
++    const picked = Array.from({ length: 11 }, (_, i) => pickEncouragement(previous, () => i / 11));
++    expect(picked).toEqual(ENCOURAGEMENTS.filter((l) => l !== previous));
++  }
++  expect(pickEncouragement(null, () => 0.999999)).toBe(ENCOURAGEMENTS[11]);
++  // With no function given, Math.random is used.
++  expect(pickEncouragement(null)).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice: 言えなかった goes on at once, with no press and no wait, and a line stands on top of the next card (spec 150)', async () => {
++  const onMark = jest.fn();
++  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++  expect(line()).toBeNull();
++  await mark('言えなかった');
++  // No timer has run since the press.
++  expect(screen.getByText('ありがとう')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  expect(inMiddle()).toBe(true);
++  expect(screen.getByRole('button', { name: '答えを見る' })).toBeTruthy();
++  expect(onMark).toHaveBeenCalledWith('a', 'ng', expect.any(Number));
++  // It stays while the card is practised, up to the next mark.
++  await reveal();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  await press('言えた');
++  await act(async () => {});
++  expect(screen.getByText('おはよう')).toBeTruthy();
++  expect(line()).toBeNull();
++});
++
++test('practice: no line is shown twice in a row, also with 言えた between (spec 150)', async () => {
++  await render(<Practice phrases={phrases} onMark={jest.fn()} onClose={jest.fn()} />);
++  await mark('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  await mark('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[1]);
++  await mark('言えた');
++  expect(line()).toBeNull();
++  await mark('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice: after the last mark, a 言えなかった shows its line on the end screen (spec 150)', async () => {
++  await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={jest.fn()} />);
++  // A missed phrase is shown three times.
++  for (let i = 0; i < 3; i++) await mark('言えなかった');
++  expect(screen.getByTestId('end-counts')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice in first-words mode: the line comes with the next card, after the same 1.5 seconds as before (spec 150)', async () => {
++  await render(<Practice phrases={phrases} firstWordsOnly onMark={jest.fn()} onClose={jest.fn()} />);
++  await mark('言えなかった');
++  expect(screen.getByText('おはよう')).toBeTruthy();
++  expect(line()).toBeNull();
++  await advance(1499);
++  expect(line()).toBeNull();
++  await advance(1);
++  expect(screen.getByText('ありがとう')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice: a failed save of 言えなかった shows no line until 次へ goes on (spec 150)', async () => {
++  const onMark = jest.fn().mockRejectedValue(new Error('full'));
++  await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
++  await mark('言えなかった');
++  expect(screen.getByText('記録できませんでした')).toBeTruthy();
++  expect(line()).toBeNull();
++  await press('次へ');
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice: the line shows also on the pattern card, when that is what comes next (spec 150)', async () => {
++  const two = [{ ...patterns[0], chunkId: 'none', phrases: [phrases[0]] }, { ...patterns[0], chunkId: 'none-2', phrases: [phrases[1]] }];
++  await render(<Practice patterns={two} onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(3000);
++  await mark('言えなかった');
++  expect(screen.getByTestId('pattern-card')).toBeTruthy();
++  expect(inMiddle()).toBe(true);
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++test('practice: on the steps of 続きを言う and 場面で言う, 言えなかった shows a line and 言えた none (spec 150)', async () => {
++  await render(<Practice patterns={patterns} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++  await mark('言えた');
++  expect(screen.getByTestId('talk-label')).toBeTruthy();
++  await press('言えなかった');
++  expect(screen.getByTestId('talk-label')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  await press('言えた');
++  expect(screen.getByTestId('end-counts')).toBeTruthy();
++  expect(line()).toBeNull();
++});
++
++test('3秒チャレンジ: 言えなかった shows a line on the next card and after the last one; 言えた shows none (spec 150)', async () => {
++  const items = phrases.map((p) => ({ pattern: chunk.pattern, phrase: p }));
++  await render(<Challenge items={[...items, ...items]} onClose={jest.fn()} />);
++  await advance(3000);
++  await press('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  expect(inMiddle()).toBe(true);
++  await advance(3000);
++  await press('言えた');
++  expect(line()).toBeNull();
++  await advance(3000);
++  await press('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[1]);
++  await advance(3000);
++  await press('言えなかった');
++  expect(screen.getByTestId('challenge-score')).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++});
++
++const continueItems = [1, 2].map((i) => ({ chunkId: `c${i}`, opening: `Opening ${i}...`, examples: ['One.', 'Two.'] }));
++const sayItems = SCENE_QUESTIONS.slice(0, 2).map((q) => ({ sceneId: q.sceneId, question: q.question, examples: ['One.'] }));
++
++test.each([
++  ['続きを言う', () => <ContinueIt items={continueItems} onClose={jest.fn()} />, 'continue-score'],
++  ['場面で言う', () => <SceneSay items={sayItems} onClose={jest.fn()} />, 'say-score'],
++])('%s: 言えなかった shows a line on the next card and after the last one (spec 150)', async (_name, view, score) => {
++  await render(view());
++  expect(line()).toBeNull();
++  await press('言えなかった');
++  expect(line()).toBe(ENCOURAGEMENTS[0]);
++  expect(inMiddle()).toBe(true);
++  await press('言えなかった');
++  expect(screen.getByTestId(score)).toBeTruthy();
++  expect(line()).toBe(ENCOURAGEMENTS[1]);
++});
++
++test('the line is small soft text capped at MAX_FONT_SCALE, with nothing to press; VoiceOver is told it, queued (spec 150)', async () => {
++  await render(<ContinueIt items={continueItems} onClose={jest.fn()} />);
++  await press('言えた');
++  expect(announce).not.toHaveBeenCalled();
++  await screen.unmount();
++  await render(<ContinueIt items={continueItems} onClose={jest.fn()} />);
++  await press('言えなかった');
++  expect(announce.mock.calls).toEqual([[ENCOURAGEMENTS[0], { queue: true }]]);
++  const shown = screen.getByTestId('encouragement');
++  expect(shown.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++  expect(shown.props.accessibilityLiveRegion).toBe('polite');
++  expect(shown.props.onPress).toBeUndefined();
++  expect(styleOf(shown)).toMatchObject({ color: palette.textSoft, fontSize: 14, textAlign: 'center' });
++});
++
++test('on Android the live region alone reads the line, so it is not read twice (spec 150)', async () => {
++  jest.replaceProperty(Platform, 'OS', 'android');
++  await render(<ContinueIt items={continueItems} onClose={jest.fn()} />);
++  await press('言えなかった');
++  expect(screen.getByTestId('encouragement').props.accessibilityLiveRegion).toBe('polite');
++  expect(announce).not.toHaveBeenCalled();
++});
+diff --git a/src/useEncouragement.ts b/src/useEncouragement.ts
+new file mode 100644
+index 0000000..8ff0537
+--- /dev/null
++++ b/src/useEncouragement.ts
+@@ -0,0 +1,42 @@
++import { useRef, useState } from 'react';
++import { AccessibilityInfo, Platform } from 'react-native';
++
++// Spec 150 (#610): one short line of encouragement after 言えなかった. The lines are those of the issue, as written.
++export const ENCOURAGEMENTS = [
++  'いいよ、その調子。詰まるのが練習だよ',
++  '大丈夫、また出てくるからね',
++  '間違えた分だけ、覚えやすくなるよ',
++  '6割言えたら十分だよ',
++  '口を動かした時点で前進だよ',
++  '最初は言えないのが普通だよ',
++  'のびしろ、見つけたね',
++  '次はきっと口から出るよ',
++  '恥ずかしくないよ、ここは練習室だよ',
++  '言えなかったのは、覚えるチャンスだよ',
++  'どんどん間違えていこう',
++  'その一言が、次の一言目になるよ',
++] as const;
++
++// A line at random, never `previous`. `random` gives a number from 0 up to, not including, 1.
++export function pickEncouragement(previous: string | null, random: () => number = Math.random): string {
++  const pool = ENCOURAGEMENTS.filter((line) => line !== previous);
++  return pool[Math.floor(random() * pool.length)];
++}
++
++// The line to show. It stands on the screen that comes next and stays until the screen goes on again, so it takes no
++// press and no time.
++export function useEncouragement() {
++  const [line, setLine] = useState<string | null>(null);
++  // Kept when the line is cleared, so the next line is not the one shown last, even with a 言えた between.
++  const last = useRef<string | null>(null);
++  // Called each time a screen goes on, with whether the mark was 言えなかった.
++  const goOn = (missed: boolean) => {
++    if (!missed) return setLine(null);
++    const next = pickEncouragement(last.current);
++    last.current = next;
++    setLine(next);
++    // The live region of EncouragementLine is Android only. On iOS the line is queued, so it cuts off nothing being read.
++    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(next, { queue: true });
++  };
++  return { line, goOn };
++}
