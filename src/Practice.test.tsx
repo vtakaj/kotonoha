@@ -3049,7 +3049,7 @@ describe('the first practice: two lines over the first sentence and one bubble o
     expect(within(screen.getByTestId('practice-middle')).getByTestId('first-lines')).toBeTruthy();
     expect(styleOf(screen.getByTestId('first-lines-box')).backgroundColor).toBe(palette.flat);
     for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
-    expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '案内を閉じる' })).toBeTruthy();
     expect(onHint.mock.calls).toEqual([['practice-lines']]);
     // Nothing waits for them: the answer comes as before, and the first mark takes them away.
     await markAndSave(saves, '言えた');
@@ -3091,7 +3091,7 @@ describe('the first practice: two lines over the first sentence and one bubble o
       expect(within(screen.getByTestId('practice-middle')).queryByTestId('said-bubble')).toBeNull();
       expect(onHint).not.toHaveBeenCalled();
       if (answer === '閉じる') {
-        await fireEvent.press(within(bubble).getByRole('button', { name: '閉じる' }));
+        await fireEvent.press(within(bubble).getByRole('button', { name: '吹き出しを閉じる' }));
         expect(screen.queryByTestId('said-bubble')).toBeNull();
         expect(onMark).not.toHaveBeenCalled();
         await fireEvent.press(screen.getByText('言えた'));
@@ -3127,5 +3127,28 @@ describe('the first practice: two lines over the first sentence and one bubble o
       expect(onHint).not.toHaveBeenCalled();
       await screen.unmount();
     }
+  });
+});
+
+// ---- Spec 159 (#667, the part with no decision): each 閉じる has a name of its own ----
+
+describe('the two notes of the first practice are told apart (spec 159)', () => {
+  test('with the two lines and the bubble both on the screen, their buttons are 案内を閉じる and 吹き出しを閉じる, each reading 閉じる, and each closes its own (spec 159)', async () => {
+    const onHint = jest.fn();
+    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: true }} onHint={onHint} onMark={jest.fn()} onClose={jest.fn()} />);
+    await reveal();
+    // Both notes show once the answer is in, before the first mark: two buttons that read 閉じる.
+    expect(screen.getAllByText('閉じる')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
+    const lines = within(screen.getByTestId('first-lines')).getByRole('button', { name: '案内を閉じる' });
+    const bubble = within(screen.getByTestId('said-bubble')).getByRole('button', { name: '吹き出しを閉じる' });
+    expect(within(lines).getByText('閉じる')).toBeTruthy();
+    expect(within(bubble).getByText('閉じる')).toBeTruthy();
+    await fireEvent.press(bubble);
+    expect(screen.queryByTestId('said-bubble')).toBeNull();
+    expect(screen.getByTestId('first-lines')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '案内を閉じる' }));
+    expect(screen.queryByTestId('first-lines')).toBeNull();
+    expect(onHint.mock.calls).toEqual([['practice-lines'], ['said-bubble']]);
   });
 });

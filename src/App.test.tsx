@@ -15,6 +15,7 @@ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
 import { PRACTICE_SIZE } from './practiceSelection';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import * as speech from './speech';
+import * as haptics from './haptics';
 
 // A stand-in that shows which style the app asks for.
 jest.mock('expo-status-bar', () => {
@@ -10460,7 +10461,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
       await settleStart();
       expect(await rowsOf(db)).toEqual(expect.arrayContaining([...seen, 'onboarding=1']));
       // 閉じる is a button by its role and name inside the line (spec 155). Every other line closes with it; the screen stays.
-      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '閉じる' });
+      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '説明を閉じる' });
       if (i % 2 === 0) {
         await fireEvent.press(closeButton);
         expect(screen.queryByTestId('tile-hint')).toBeNull();
@@ -10560,6 +10561,41 @@ describe('疑問形 and the question patterns (spec 157)', () => {
     expect(seen).toEqual(['It takes about ~', 'This is our first time ~', 'Do you have a recommendation for ~', 'Please ~ more slowly', 'Where is ~']);
     expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(screen.getByText('Where is the ticket office?')).toBeTruthy();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 159 (#668): today's amount is taken when practice begins ----
+
+describe('the end of the first practice of a new install (spec 159)', () => {
+  test('a new install that finishes today\'s amount in its first 練習する ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 159)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    const done = jest.spyOn(haptics, 'doneTap');
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    // Today's amount of a new install fits in one practice: the two sentences of today's pattern and the new ones.
+    const total = Number(/今日 \d+ \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
+    expect(total).toBeGreaterThan(0);
+    expect(total).toBeLessThanOrEqual(PRACTICE_SIZE);
+    await passCard();
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
+      await reveal();
+      await passSwaps();
+      await fireEvent.press(screen.getByText('言えた'));
+      // Each mark is saved and read back, as on a device: what is left of today's amount empties as it goes.
+      for (let j = 0; j < 3; j++) await act(async () => {});
+    }
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
+    // #668: with what is left read at each render, it was empty here, and neither the milestone nor the tap came.
+    expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+    expect(screen.getByTestId('end-milestone-mark')).toBeTruthy();
+    expect(done).toHaveBeenCalledTimes(1);
+    done.mockRestore();
     spy.mockRestore();
   });
 });
