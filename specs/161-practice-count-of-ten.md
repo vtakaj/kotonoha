@@ -1,7 +1,7 @@
 ---
 id: 161
 title: 練習する counts its ten sentences at the top (「N / 10」, the sentence in front), the same 10 as 「10問・約3分」 of home, in place of 「今日 N / M」; today's amount stays behind, and the test of spec 159 waits for the practice to move on before it counts the marks
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/161-practice-count-of-ten.md
 irreversible: []
 issues: [669, 677]
