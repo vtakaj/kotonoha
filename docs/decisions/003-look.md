@@ -8,7 +8,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 
 - A light ground. Phrases are bright stickers with a white edge; text and outlines are drawn in dark ink (spec 030)
 - The typeface is the system one of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK). No font file is bundled. Two weights, Regular (400) and Bold (700); levels are made by weight, size and colour (spec 102, #393)
-- The icon and the launch screen take the same colours (spec 031)
+- The icon and the launch screen take the same colours (spec 031). Since spec 148 they keep the colours of look A (`#F3F5F9`, `#FFD84D`) until a later spec redoes them with the images, so for now they differ from the app
 - Colours come only from the palette `allSeason` in `src/theme.ts`. Screens do not write colours themselves
 
 ## How it came about
@@ -17,6 +17,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 2. The owner compared design proposals and chose look A. Spec 030 changed the colours and the typeface; the typeface name in requirement R-18 was changed in the same pull request
 3. Spec 031 gave the icon and the launch screen, still indigo, the colours of look A
 4. In #393 the owner judged that the rounded typeface makes English and numbers a little soft and reads as childish for an app used at work. Spec 102 changed the typeface to the system one and removed M PLUS Rounded 1c and its settings; the typeface in requirement R-18 was changed in the same pull request as this record
+5. In #608 the owner chose a warm off-white, deep green, pale green and a restrained gold. Spec 148 set those values in the palette; the icon and the launch screen were left for a later spec
 
 ## Smaller decisions (spec 030)
 
@@ -24,8 +25,8 @@ Status: the decisions were approved by the owner through the merges of the pull 
 |---|---|
 | A sticker takes its colour from its place in the list | A colour per phrase would be one more stored value (data shape). A phrase changing colour when a newer one is added above it is accepted |
 | The answer card in practice is always yellow (`sticker1`) | A hidden word is drawn in the colour of its card |
-| One colour (orange) for every primary button, 「言えた」 included | The proposal drew it green; one colour keeps the rule simple |
-| A purple (`pattern`) for the pattern words | Orange on the yellow card has a contrast of 1.86 |
+| One colour (deep green, `#1F5A44`, with a white label) for every primary button, 「言えた」 included | The proposal drew it green; one colour keeps the rule simple. Orange until spec 148 |
+| A deep teal (`pattern`, `#245F73`) for the pattern words | Orange on the yellow card has a contrast of 1.86. Purple until spec 148; the teal keeps the words to say apart from the deep green of the button |
 | The leaf has an outline | The pale leaf is nearly invisible on the light ground (contrast 1.16) |
 | The words of the proposal (「＋ 足す」 and others) are not taken | Only the look changed; the words and behaviour of the screens did not |
 
