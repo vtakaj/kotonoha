@@ -1,7 +1,7 @@
 ---
 id: 159
 title: Today's amount is taken when practice begins, so the first completion shows its milestone and the success tap; and two small fixes of the first-run notes — their lines stop at MAX_FONT_SCALE, and each 閉じる has a name of its own
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/159-today-amount-at-start.md
 irreversible: []
 issues: [668]
