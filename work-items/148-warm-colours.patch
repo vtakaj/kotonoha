@@ -1,0 +1,582 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index a8dabd8..fc298a5 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1268,7 +1268,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('おはよう', 'text', 'body');
+   expectText('Good morning', 'textSoft', 'body');
+   await goHome();
+-  expectText('練習する', 'text', 'heavy');
++  expectText('練習する', 'onAccent', 'heavy');
+ 
+   // The registration screen with each of its two messages.
+   await openMine();
+@@ -1277,7 +1277,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('フレーズを足す', 'text', 'heavy');
+   expectText('母国語', 'textSoft', 'body');
+   expectText('学習中の言語', 'textSoft', 'body');
+-  expectText('登録', 'text', 'heavy');
++  expectText('登録', 'onAccent', 'heavy');
+   expectText('まとめて足す', 'text', 'heavy');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   await register('', '');
+@@ -1297,7 +1297,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectEveryTextThemed();
+   expectText('まとめて足す', 'text', 'heavy');
+   expectText('日本語と英語を貼り付ける', 'textSoft', 'body');
+-  expectText('読み取る', 'text', 'heavy');
++  expectText('読み取る', 'onAccent', 'heavy');
+   await readText('English only.');
+   await screen.findByText('組を読み取れませんでした');
+   expectEveryTextThemed();
+@@ -1314,7 +1314,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('重複していたもの 1組', 'textSoft', 'body');
+   expectText('聞き取れなかった', 'text', 'body');
+   expectText("I didn't catch that.", 'textSoft', 'body');
+-  expectText('3組を登録', 'text', 'heavy');
++  expectText('3組を登録', 'onAccent', 'heavy');
+   expectText('貼り直す', 'text', 'heavy');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   for (const label of screen.getAllByRole('button', { name: '外す' })) {
+@@ -1818,14 +1818,14 @@ test('the look of フレーズを直す', async () => {
+   expectText('フレーズを直す', 'text', 'heavy');
+   expectText('母国語', 'textSoft', 'body');
+   expectText('学習中の言語', 'textSoft', 'body');
+-  expectText('保存', 'text', 'heavy');
++  expectText('保存', 'onAccent', 'heavy');
+   expectText('このフレーズを消す', 'textSoft', 'body');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   checkScreen();
+   expectText('このフレーズを消しますか？', 'text', 'body');
+   expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
+-  expectText('消さない', 'text', 'heavy');
++  expectText('消さない', 'onAccent', 'heavy');
+   expectText('消す', 'text', 'heavy');
+ });
+ 
+@@ -2478,7 +2478,7 @@ test('the look of the choices', async () => {
+   expect(checkedDelays()).toEqual([3000]);
+   expectEveryTextThemed();
+   const chosen = styleOf(screen.getByTestId('delay-3000'));
+-  expect(chosen.backgroundColor).toBe(palette.accent);
++  expect(chosen.backgroundColor).toBe(palette.leafPale);
+   expect(chosen.borderColor).toBe(palette.text);
+   expect(styleOf(screen.getByText('3秒'))).toMatchObject({ color: palette.text, ...fonts.heavy });
+   for (const [ms, label] of [[5000, '5秒'], [7000, '7秒'], [9000, '9秒']] as const) {
+@@ -2650,7 +2650,7 @@ describe('the phrase sets screen', () => {
+     const style = styleOf(chip);
+     expect(style).toMatchObject({ height: 40, borderRadius: PILL });
+     if (on) {
+-      expect(style).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
++      expect(style).toMatchObject({ backgroundColor: palette.leafPale, borderWidth: 2, borderColor: palette.text });
+     } else {
+       expect(style).toMatchObject({ backgroundColor: palette.card, borderWidth: 2, borderColor: palette.text });
+     }
+@@ -3442,7 +3442,7 @@ describe('the phrase sets screen', () => {
+     expect(chip.props.accessibilityState).toMatchObject({ checked: on });
+     expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: PILL, paddingHorizontal: 16 });
+     if (on) {
+-      expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
++      expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.leafPale, borderWidth: 2, borderColor: palette.text });
+       expect(chipText(chip, tag)).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+     } else {
+       expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.text });
+@@ -5380,7 +5380,7 @@ describe('first-words mode in the settings', () => {
+     await act(async () => {});
+     expect(checkedJudge()).toEqual(['judge-first']);
+     expect(await storedFirstWords(db)).toEqual(['1']);
+-    expect(styleOf(screen.getByTestId('judge-first')).backgroundColor).toBe(palette.accent);
++    expect(styleOf(screen.getByTestId('judge-first')).backgroundColor).toBe(palette.leafPale);
+     expectEveryTextThemed();
+ 
+     await fireEvent.press(screen.getByTestId('back-button'));
+@@ -6495,8 +6495,8 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+   };
+ 
+   test('a new palette colour for what is only shown, a little darker than the ground', () => {
+-    expect(palette.flat).toBe('#E6E9F0');
+-    expect(Object.keys(palette)).toHaveLength(20);
++    expect(palette.flat).toBe('#EFEAE0');
++    expect(Object.keys(palette)).toHaveLength(22);
+     expect(brightness(palette.flat)).toBeLessThan(brightness(palette.ground));
+     expect(palette.flat).not.toBe(palette.leafPale);
+     expect(palette.flat).not.toBe(palette.leafOff);
+@@ -6768,7 +6768,7 @@ describe('home is simpler', () => {
+     expect(textsIn('practise-button')).toEqual(['練習する']);
+     expect(screen.queryByText(/^\d+問$/)).toBeNull();
+     for (const text of ['練習する']) {
+-      expect(styleOf(screen.getByText(text))).toMatchObject({ ...fonts.heavy, fontSize: 18, color: palette.text });
++      expect(styleOf(screen.getByText(text))).toMatchObject({ ...fonts.heavy, fontSize: 18, color: palette.onAccent });
+     }
+     spy.mockRestore();
+   });
+@@ -9838,7 +9838,7 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
+     expect(chips).toEqual(['#scene-all', '#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
+     expect(textsIn('scene-all')).toEqual(['すべて', String(CHUNK_SET.chunks.length)]);
+     expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: true });
+-    expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.accent);
++    expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.leafPale);
+     for (const s of SCENES) {
+       expect(screen.getByTestId(`scene-${s.id}`).props.accessibilityState).toEqual({ selected: false });
+       expect(styleOf(screen.getByTestId(`scene-${s.id}`)).backgroundColor).toBe(palette.card);
+@@ -9980,9 +9980,9 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at
+   test('on 型をえらぶ, the count of the chosen chip is in the text colour, at least 4.5:1 on its fill; the others stay soft (spec 144)', async () => {
+     const { spy } = await openHomeFull();
+     await openPick();
+-    // すべて is chosen when the screen opens: its count was textSoft, 3.43:1 on the accent (#600).
++    // すべて is chosen when the screen opens: its count was textSoft, 3.43:1 on the accent (#600). Its fill is the pale green since spec 148.
+     expect(styleOf(countOf('all')).color).toBe(palette.text);
+-    expect(contrast(palette.text, palette.accent)).toBeGreaterThanOrEqual(4.5);
++    expect(contrast(palette.text, palette.leafPale)).toBeGreaterThanOrEqual(4.5);
+     // #607: a chosen scene chip is filled with the colour of its scene, so the text colour must be readable on each.
+     for (const s of SCENES) expect([s.id, contrast(palette.text, SCENE_COLOURS[s.id]) >= 4.5]).toEqual([s.id, true]);
+     for (const s of SCENES) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
+@@ -10204,3 +10204,43 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     again.spy.mockRestore();
+   });
+ });
++
++// ---- Spec 148 (#608): the colours ----
++
++describe('the colours of #608 on home: 練習する in deep green with a white label, and a small gold mark once today\'s amount is done (spec 148)', () => {
++  // Every phrase on is tried this morning, so today's amount (R-33) is done (as in spec 146).
++  const allTriedToday = (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) =>
++    db.runAsync("INSERT INTO attempts (id, phraseId, result, at) SELECT 'done-' || id, id, 'ok', ? FROM phrases", [localIso(7, 1, 9)]);
++  const openHome = async (before?: (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) => Promise<unknown>) => {
++    stubAppState();
++    const made = await bothSetsDatabase();
++    if (before) await before(made.db);
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    return made;
++  };
++
++  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, a small gold mark sits under 「できた！」, drawn and not read (spec 148)', async () => {
++    const first = await openHome();
++    const button = screen.getByRole('button', { name: '練習する' });
++    expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
++    expect(styleOf(within(button).getByText('練習する')).color).toBe(palette.onAccent);
++    expect(screen.queryByTestId('today-done-mark')).toBeNull();
++    await screen.unmount();
++    first.spy.mockRestore();
++
++    const again = await openHome(allTriedToday);
++    const mark = within(todayCard()).getByTestId('today-done-mark');
++    expect(styleOf(mark)).toEqual({ width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold });
++    expect(mark.props.accessible).toBeUndefined();
++    expect(mark.props.accessibilityLabel).toBeUndefined();
++    // Right under 「できた！」, over the title and the date.
++    const order = treeOrder();
++    expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-done-mark'));
++    expect(order.indexOf('#today-done-mark')).toBeLessThan(order.indexOf('#today-date'));
++    expect(textsIn('today-card').slice(0, 2)).toEqual(['できた！', '今日のひとこと目']);
++    expectEveryTextThemed();
++    again.spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index bd507f4..37d0e9f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1265,7 +1265,7 @@ function PatternPick({
+                   accessibilityState={{ selected: on }}
+                   onPress={() => setScene(id)}
+                   hitSlop={CHIP_SLOP}
+-                  style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.accent : SCENE_COLOURS[id]) : palette.card }]}
++                  style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.leafPale : SCENE_COLOURS[id]) : palette.card }]}
+                 >
+                   <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.sceneName}>{s.name}</Text>
+                   <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[dash.sceneCount, on ? { color: palette.text } : null]}>
+@@ -1336,9 +1336,13 @@ function Dashboard({
+       {card ? (
+         <View testID="today-card" style={dash.todayCard}>
+           {done ? (
+-            <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
+-              できた！
+-            </Text>
++            <View style={dash.todayDoneHead}>
++              <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
++                できた！
++              </Text>
++              {/* Spec 148 (#608): the restrained gold, kept for what is done; only drawn, not read. */}
++              <View testID="today-done-mark" style={dash.todayDoneMark} />
++            </View>
+           ) : null}
+           <View style={dash.todayHead}>
+             <View style={dash.todayText}>
+@@ -1753,6 +1757,8 @@ const dash = StyleSheet.create({
+   todayTitle: { ...type.heavy, fontSize: 16 },
+   // Spec 146: 「できた！」 at the top of the card once today's amount is done.
+   todayDone: { ...type.heavy, fontSize: 28, lineHeight: 34 },
++  todayDoneHead: { gap: 6 },
++  todayDoneMark: { width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold },
+   // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
+   plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+   planSize: { ...type.heavy, fontSize: 16 },
+diff --git a/src/Leaf.test.tsx b/src/Leaf.test.tsx
+index 9cb6f82..02fca29 100644
+--- a/src/Leaf.test.tsx
++++ b/src/Leaf.test.tsx
+@@ -217,7 +217,7 @@ test('the masked leaf', async () => {
+   const mark = screen.getByTestId('leaf-mark', { includeHiddenElements: true });
+   expect(mark.props.accessibilityLabel).toBeUndefined();
+   expect(screen.queryByTestId('leaf-mark')).toBeNull();
+-  expect(palette.leafOff).toBe('#D6D6E0');
++  expect(palette.leafOff).toBe('#D9D3C7');
+   expect(body().props.fill).toBe(palette.leafOff);
+   const inFace = under('leaf-face');
+   const mask = inFace.find((e) => e.props.testID === 'leaf-mask');
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index ab641d8..c12dd7f 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
+   // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
+   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
+   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+-  chipOn: { ...TAPPABLE, backgroundColor: palette.accent },
++  chipOn: { ...TAPPABLE, backgroundColor: palette.leafPale },
+   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
+   chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
+   chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: 15 },
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 04ab2cc..8de73f9 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -491,20 +491,20 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('残り 2', 'text', 'body');
+   expectText('おはよう', 'text', 'heavy');
+   expectText('やめる', 'textSoft', 'body');
+-  expectText('答えを見る', 'text', 'heavy');
++  expectText('答えを見る', 'onAccent', 'heavy');
+   // After the answer.
+   await reveal();
+   expectEveryTextThemed();
+   expectText('おはよう', 'text', 'heavy');
+   expectText('Good morning', 'text', 'heavy');
+   expectText('言えなかった', 'text', 'heavy');
+-  expectText('言えた', 'text', 'heavy');
++  expectText('言えた', 'onAccent', 'heavy');
+   // After a failed save.
+   await fireEvent.press(screen.getByText('言えた'));
+   await settle(() => saves[0].reject(new Error('disk full')));
+   expectEveryTextThemed();
+   expectText('記録できませんでした', 'textSoft', 'body');
+-  expectText('もう一度', 'text', 'heavy');
++  expectText('もう一度', 'onAccent', 'heavy');
+   expectText('次へ', 'text', 'heavy');
+   // The end screen.
+   await fireEvent.press(screen.getByText('もう一度'));
+@@ -515,7 +515,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('練習したフレーズ', 'text', 'heavy');
+   expectText('Good morning', 'text', 'heavy');
+   expectText('おはよう', 'textSoft', 'body');
+-  expectText('ホームに戻る', 'text', 'heavy');
++  expectText('ホームに戻る', 'onAccent', 'heavy');
+ });
+ 
+ test('every text on the end screen with no leaf', async () => {
+@@ -525,7 +525,7 @@ test('every text on the end screen with no leaf', async () => {
+   expect(screen.getByText('1フレーズ、口に出した！')).toBeTruthy();
+   expectEveryTextThemed();
+   expectText('1フレーズ、口に出した！', 'text', 'heavy');
+-  expectText('ホームに戻る', 'text', 'heavy');
++  expectText('ホームに戻る', 'onAccent', 'heavy');
+ });
+ 
+ // Spec 014: the answer appears a word at a time.
+@@ -1621,7 +1621,7 @@ test('every text of pattern practice has a palette colour and the typeface', asy
+   expectText('日程がわかったら知らせます', 'text', 'heavy');
+   await reveal();
+   expectEveryTextThemed();
+-  expectText('言えた', 'text', 'heavy');
++  expectText('言えた', 'onAccent', 'heavy');
+ });
+ 
+ test('ordinary practice has no group', async () => {
+diff --git a/src/Settings.tsx b/src/Settings.tsx
+index 7d5a112..f836a8a 100644
+--- a/src/Settings.tsx
++++ b/src/Settings.tsx
+@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
+   panel: { flexDirection: 'row', gap: 8, backgroundColor: palette.card, borderRadius: RADIUS, padding: 16 },
+   // Spec 142 (#586): at least 48 and taller when the label wraps (a narrow screen at a large text size); the label stops at MAX_FONT_SCALE.
+   choice: { ...TAPPABLE, flex: 1, minHeight: 48, paddingVertical: 4, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+-  chosen: { backgroundColor: palette.accent },
++  chosen: { backgroundColor: palette.leafPale },
+   other: { backgroundColor: palette.card },
+   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
+   version: { ...type.soft, textAlign: 'center' },
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index be0102f..415fbcf 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -1,6 +1,5 @@
+ import { existsSync, readFileSync } from 'fs';
+ import { join } from 'path';
+-import { palette } from './theme';
+ 
+ const root = join(__dirname, '..');
+ const { expo } = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8'));
+@@ -22,7 +21,7 @@ describe('app.json', () => {
+       'expo-splash-screen',
+       { backgroundColor: '#F3F5F9', image: './assets/splash-icon.png', imageWidth: 160 },
+     ]);
+-    expect(splash[1].backgroundColor).toBe(palette.ground);
++    // Spec 148 changed the palette, not the launch screen: it keeps the ground of look A until the icon and the launch screen are redone.
+   });
+ 
+   it('the app is called Hitokotome', () => {
+@@ -128,7 +127,7 @@ describe('app.json', () => {
+     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
+     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
+     expect(adaptive.backgroundColor).toBe('#FFD84D');
+-    expect(adaptive.backgroundColor).toBe(palette.sticker1);
++    // Spec 148 changed the palette, not the icon: it keeps the yellow of look A until the icon is redone.
+     for (const path of [
+       expo.icon,
+       adaptive.foregroundImage,
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index 132d2a8..00ca404 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -11,7 +11,7 @@ export const styleOf = (element: { props: { style?: unknown } }): Style =>
+ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+ 
+ const KINDS: Record<ButtonKind, { background: keyof Palette; label: keyof Palette; minHeight: number }> = {
+-  primary: { background: 'accent', label: 'text', minHeight: 56 },
++  primary: { background: 'accent', label: 'onAccent', minHeight: 56 },
+   secondary: { background: 'raised', label: 'text', minHeight: 56 },
+   outline: { background: 'card', label: 'textSoft', minHeight: 44 },
+ };
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 7dcfc7a..7c8f4b9 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -1,29 +1,33 @@
++import { readdirSync, readFileSync } from 'fs';
++import { join } from 'path';
+ import { fonts, palette, palettes } from './theme';
+ 
+ test('the all-season palette', () => {
+   expect(palettes.allSeason).toEqual({
+-    ground: '#F3F5F9',
++    ground: '#FAF7F0',
+     card: '#FFFFFF',
+     raised: '#FFFFFF',
+-    raisedEdge: '#1D1B2E',
+-    line: '#1D1B2E',
+-    text: '#1D1B2E',
+-    textSoft: '#4A4860',
+-    accent: '#FF7A59',
+-    accentEdge: '#1D1B2E',
+-    leafPale: '#E4E2F7',
+-    leafTurning: '#7BD88F',
+-    leafTurned: '#1FA85A',
+-    leafOff: '#D6D6E0',
+-    sticker1: '#FFD84D',
+-    sticker2: '#9BE3C3',
+-    sticker3: '#FFB8C6',
+-    sticker4: '#A9D4FF',
+-    sticker5: '#C9B8FF',
+-    pattern: '#4B22B0',
+-    flat: '#E6E9F0',
++    raisedEdge: '#23211C',
++    line: '#23211C',
++    text: '#23211C',
++    textSoft: '#5C574E',
++    accent: '#1F5A44',
++    accentEdge: '#23211C',
++    onAccent: '#FFFFFF',
++    leafPale: '#D4EAD6',
++    leafTurning: '#A8D5AE',
++    leafTurned: '#5FAE7A',
++    leafOff: '#D9D3C7',
++    sticker1: '#F7DC86',
++    sticker2: '#BFE3C9',
++    sticker3: '#F6C7B8',
++    sticker4: '#BFDBEA',
++    sticker5: '#D9CEEC',
++    pattern: '#245F73',
++    gold: '#B8892B',
++    flat: '#EFEAE0',
+   });
+-  expect(Object.keys(palettes.allSeason)).toHaveLength(20);
++  expect(Object.keys(palettes.allSeason)).toHaveLength(22);
+   expect(palette).toBe(palettes.allSeason);
+ });
+ 
+@@ -36,3 +40,80 @@ test('the system typeface in two weights, with no font file', () => {
+   expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
+   expect(JSON.stringify(fonts)).not.toContain('fontFamily');
+ });
++
++// ---- Spec 148 (#608): warm off-white, deep green, pale green and a restrained gold ----
++
++describe('the colours of #608: a warm off-white ground, deep green to start, pale green for soft fills, a restrained gold (spec 148)', () => {
++  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
++  // WCAG relative luminance and contrast of two colours #rrggbb.
++  const luminance = (hex: string) => {
++    const [r, g, b] = channels(hex).map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
++    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
++  };
++  const contrast = (a: string, b: string) => {
++    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
++    return (hi + 0.05) / (lo + 0.05);
++  };
++  const round = (n: number) => Math.round(n * 100) / 100;
++
++  test('the ground is a warm off-white, the accent a deep green, the pale fill a pale green and the gold a muted gold (spec 148)', () => {
++    const [gr, gg, gb] = channels(palette.ground);
++    expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
++    const [ar, ag, ab] = channels(palette.accent);
++    expect(ag > ar && ag > ab && luminance(palette.accent) < 0.1).toBe(true);
++    const [pr, pg, pb] = channels(palette.leafPale);
++    expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
++    const [or, og, ob] = channels(palette.gold);
++    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.4).toBe(true);
++    // The flat face is a warm grey-beige, a little darker than the ground; the card is white.
++    const [fr, fg, fb] = channels(palette.flat);
++    expect(fr >= fg && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
++    expect(palette.card).toBe('#FFFFFF');
++  });
++
++  test('every text colour reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148)', () => {
++    const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
++    // [text, fill]: the roles each text colour is drawn on somewhere in the app.
++    const pairs: [keyof typeof palette, keyof typeof palette][] = [
++      ...(['ground', 'card', 'flat', 'leafPale', 'leafTurning', 'leafTurned', ...stickers] as const).map((f) => ['text', f] as [keyof typeof palette, keyof typeof palette]),
++      ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['textSoft', f] as [keyof typeof palette, keyof typeof palette]),
++      ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['pattern', f] as [keyof typeof palette, keyof typeof palette]),
++      ['onAccent', 'accent'],
++      // The chosen day of the calendar: its number in the card colour on a disc of the line colour.
++      ['card', 'line'],
++    ];
++    const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
++    expect(low).toEqual([]);
++    // The ratios the spec lists.
++    expect(round(contrast(palette.onAccent, palette.accent))).toBe(8.06);
++    expect(round(contrast(palette.textSoft, palette.flat))).toBe(5.98);
++    expect(round(contrast(palette.text, palette.leafTurned))).toBe(5.99);
++  });
++
++  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark of 3:1 or more, and no style in src draws text in it (spec 148)', () => {
++    expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
++    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(3);
++    const dir = __dirname;
++    // Every source file under src, subfolders included.
++    const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
++    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(/color: palette\.gold\b/g) ?? []).map(() => f));
++    expect(uses).toEqual([]);
++    expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
++  });
++
++  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148)', () => {
++    const levels = [palette.card, palette.leafPale, palette.leafTurning, palette.leafTurned];
++    for (let i = 1; i < levels.length; i++) {
++      expect(luminance(levels[i])).toBeLessThan(luminance(levels[i - 1]));
++      expect(contrast(levels[i], levels[i - 1])).toBeGreaterThanOrEqual(1.25);
++    }
++    const stickers = [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
++    expect(new Set(stickers).size).toBe(5);
++    // Apart, not only in the hex: any two stickers differ by 16 or more in at least one channel.
++    for (let i = 0; i < stickers.length; i++)
++      for (let j = i + 1; j < stickers.length; j++) {
++        const [a, b] = [channels(stickers[i]), channels(stickers[j])];
++        expect(Math.max(...a.map((c, k) => Math.abs(c - b[k])))).toBeGreaterThanOrEqual(16);
++      }
++  });
++});
+diff --git a/src/theme.ts b/src/theme.ts
+index c6d9a03..679dbce 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -1,27 +1,33 @@
+ // A seasonal palette is one more entry here; nothing chooses between palettes yet.
+ export const palettes = {
+   allSeason: {
+-    ground: '#F3F5F9',
++    // Spec 148 (#608): a warm off-white ground, deep green for what starts practice, pale green for soft fills, and a
++    // restrained gold kept for what is done or reached. Every text colour reads at 4.5:1 or more on every fill it sits on.
++    ground: '#FAF7F0',
+     card: '#FFFFFF',
+     raised: '#FFFFFF',
+-    raisedEdge: '#1D1B2E',
+-    line: '#1D1B2E',
+-    text: '#1D1B2E',
+-    textSoft: '#4A4860',
+-    accent: '#FF7A59',
+-    accentEdge: '#1D1B2E',
+-    leafPale: '#E4E2F7',
+-    leafTurning: '#7BD88F',
+-    leafTurned: '#1FA85A',
+-    leafOff: '#D6D6E0',
+-    sticker1: '#FFD84D',
+-    sticker2: '#9BE3C3',
+-    sticker3: '#FFB8C6',
+-    sticker4: '#A9D4FF',
+-    sticker5: '#C9B8FF',
+-    pattern: '#4B22B0',
++    raisedEdge: '#23211C',
++    line: '#23211C',
++    text: '#23211C',
++    textSoft: '#5C574E',
++    accent: '#1F5A44',
++    accentEdge: '#23211C',
++    // The label and icon on the accent (a primary button).
++    onAccent: '#FFFFFF',
++    leafPale: '#D4EAD6',
++    leafTurning: '#A8D5AE',
++    leafTurned: '#5FAE7A',
++    leafOff: '#D9D3C7',
++    sticker1: '#F7DC86',
++    sticker2: '#BFE3C9',
++    sticker3: '#F6C7B8',
++    sticker4: '#BFDBEA',
++    sticker5: '#D9CEEC',
++    pattern: '#245F73',
++    // Never a text colour (3.16:1 on the card): a small mark only.
++    gold: '#B8892B',
+     // What is only shown, not pressed: a little darker than the ground.
+-    flat: '#E6E9F0',
++    flat: '#EFEAE0',
+   },
+ };
+ 
+diff --git a/src/ui.test.tsx b/src/ui.test.tsx
+index bf9423e..ed72b2c 100644
+--- a/src/ui.test.tsx
++++ b/src/ui.test.tsx
+@@ -56,7 +56,7 @@ test('a button with an icon', async () => {
+   const icon = screen.getByTestId('icon-play', { includeHiddenElements: true });
+   expect(icon.props.width).toBe(20);
+   expect(icon.props.height).toBe(20);
+-  expect(iconColour('icon-play')).toBe(palette.text);
++  expect(iconColour('icon-play')).toBe(palette.onAccent);
+   const row = icon.parent as NonNullable<typeof icon.parent>;
+   expect(styleOf(row).flexDirection).toBe('row');
+   expect(styleOf(row).gap).toBe(6);
+@@ -111,7 +111,7 @@ describe('a lead before the label', () => {
+     expect(children.indexOf(lead)).toBeLessThan(children.indexOf(label));
+     expect(styleOf(lead)).toEqual(styleOf(label));
+     expect(styleOf(lead).fontSize).toBe(18);
+-    expect(styleOf(lead).color).toBe(palette.text);
++    expect(styleOf(lead).color).toBe(palette.onAccent);
+     expect(screen.getByRole('button', { name: '10問 練習する' })).toBeTruthy();
+   });
+ 
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 92a6939..9dbde46 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
+ });
+ 
+ const labels = StyleSheet.create({
+-  primary: { ...fonts.heavy, color: palette.text },
++  primary: { ...fonts.heavy, color: palette.onAccent },
+   secondary: { ...fonts.heavy, color: palette.text },
+   outline: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+ }) as Record<ButtonKind, TextStyle>;
