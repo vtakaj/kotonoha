@@ -1,8 +1,0 @@
-app.json
-assets/android-icon-background.png
-assets/android-icon-foreground.png
-assets/android-icon-monochrome.png
-assets/icon.png
-assets/splash-icon.png
-src/appConfig.test.ts
---- stat of protected paths:
