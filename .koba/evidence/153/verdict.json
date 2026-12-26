@@ -1,0 +1,10 @@
+{
+  "spec": "153",
+  "verdict": "pass",
+  "head": "3f2675340cb8d776af0fbc55e47211d1c0fdf0ee",
+  "at": "2026-12-26T13:55:00Z",
+  "follow_ups": [
+    "`src/Hint.tsx`: the style of the 閉じる button (`TAPPABLE`, `PILL`, `palette.card`, soft text 14) and the absence of a border on the flat lines are not asserted in any unit test. Only the background colours of the boxes are checked in `src/Practice.test.tsx` and `src/App.test.tsx`.",
+    "The spec 153 tile note (`tile-hint`) in `src/App.test.tsx` has no check that it is accessible: it does not look up 閉じる by role and name there. Only the practice lines and the bubble are checked with `getByRole('button', { name: '閉じる' })` in `src/Practice.test.tsx`."
+  ]
+}
