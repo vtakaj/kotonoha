@@ -1,0 +1,130 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index d574fa9..e61e29e 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -13,7 +13,7 @@ import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+ import { SWAP_CARDS, swapCardsOf } from './swapCards';
+ import { fonts, palette, PILL, RADIUS, stickerAt } from './theme';
+ import { PRACTICE_SIZE } from './practiceSelection';
+-import { type } from './textStyles';
++import { MAX_FONT_SCALE, type } from './textStyles';
+ import * as speech from './speech';
+ 
+ // A stand-in that shows which style the app asks for.
+@@ -8738,7 +8738,14 @@ describe('study time (R-31)', () => {
+       const { spy } = await openWith(seedWeek);
+       const bars = screen.getByTestId('week-bars', hidden);
+       expect(screen.queryAllByTestId(/^week-bar-\d$/, hidden)).toHaveLength(7);
+-      expect(styleOf(bars)).toMatchObject({ flexDirection: 'row', alignItems: 'flex-end', height: 28 });
++      expect(styleOf(bars)).toMatchObject({ flexDirection: 'row', alignItems: 'flex-end', height: 28, gap: 6 });
++      // Each bar stands in a slot of its own, right under the row, and the slots share the width equally (spec 154).
++      const slots = [0, 1, 2, 3, 4, 5, 6].map((i) => screen.getByTestId(`week-bar-${i}`, hidden).parent!);
++      expect(new Set(slots).size).toBe(7);
++      for (const slot of slots) {
++        expect(slot.parent).toBe(bars);
++        expect(styleOf(slot)).toMatchObject({ flex: 1 });
++      }
+       // 27 June has the most (60 + 60, the second cut at 60): the full 28; the others by their share, at least 4.
+       expect([0, 1, 2, 3, 4, 5, 6].map((i) => bar(i).height)).toEqual([7, 2, 28, 4, 14, 2, 7]);
+       const days = [palette.leafTurned, palette.leafOff, palette.leafTurned, palette.leafTurned, palette.leafTurned, palette.leafOff, palette.leafTurned];
+@@ -8771,7 +8778,7 @@ describe('study time (R-31)', () => {
+       // Monday 29 June and today; Sunday 28 June is last week.
+       expect(textsIn('week-head')).toEqual(['この7日間', '今週2日']);
+       expect(styleOf(screen.getByTestId('week-head'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' });
+-      expect(styleOf(screen.getByTestId('week-days'))).toMatchObject({ ...type.soft, fontSize: 13 });
++      expect(styleOf(screen.getByTestId('week-days'))).toMatchObject({ ...type.soft, fontSize: 13, lineHeight: 20 });
+       expect(styleOf(screen.getByTestId('week-days')).color).not.toBe(palette.accent);
+       expect(screen.queryByText(/途切れ|リセット/)).toBeNull();
+       expectEveryTextThemed();
+@@ -8795,8 +8802,8 @@ describe('study time (R-31)', () => {
+         await addTimedRow(db, ids[0], localIso(6, 30), 60_000);
+         await addTimedRow(db, ids[0], localIso(7, 1, 9), 60_000);
+       });
+-      expect(screen.getByTestId('week-days').props.maxFontSizeMultiplier).toBe(1.4);
+-      expect(screen.getByText('この7日間').props.maxFontSizeMultiplier).toBe(1.4);
++      expect(screen.getByTestId('week-days').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++      expect(screen.getByText('この7日間').props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+       expect(textsIn('week-head')).toEqual(['この7日間', '今週3日']);
+       await openCalendar();
+       expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日']);
+@@ -10321,6 +10328,10 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+     expect(styleOf(mark)).toEqual({ width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold });
+     expect(mark.props.accessible).toBeUndefined();
+     expect(mark.props.accessibilityLabel).toBeUndefined();
++    // 「できた！」 and the mark share one view, 6 apart (spec 154).
++    const head = screen.getByTestId('today-done').parent!;
++    expect(mark.parent).toBe(head);
++    expect(styleOf(head)).toMatchObject({ gap: 6 });
+     // Right under 「できた！」, over the title and the date.
+     const order = treeOrder();
+     expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-done-mark'));
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index eda8bbc..bd2441e 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2957,6 +2957,22 @@ describe('haptics and the end of a milestone (spec 149)', () => {
+       expect(done).not.toHaveBeenCalled();
+       await screen.unmount();
+     }
++    // b is in the practice and in today's amount, but its save fails and 次へ leaves it unmarked: some is left (spec 154).
++    done.mockClear();
++    {
++      const { onMark, saves } = controlledSaves();
++      await render(<Practice phrases={phrases} todayLeft={['a', 'b']} attempts={longAgo} onMark={onMark} onClose={jest.fn()} />);
++      await markAndSave(saves, '言えた');
++      await reveal();
++      await fireEvent.press(screen.getByText('言えた'));
++      await settle(() => saves[1].reject(new Error('disk full')));
++      await fireEvent.press(screen.getByText('次へ'));
++      await screen.findByText('ホームに戻る');
++      expect(onMark.mock.calls.map((c) => c[0])).toEqual(['a', 'b']);
++      expect(screen.queryByTestId('end-today')).toBeNull();
++      expect(done).not.toHaveBeenCalled();
++      await screen.unmount();
++    }
+     // The last save pending, then done.
+     done.mockClear();
+     tap.mockClear();
+@@ -2981,7 +2997,8 @@ describe('haptics and the end of a milestone (spec 149)', () => {
+     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+     expect(styleOf(screen.getByTestId('end-milestone-line'))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
+     const mark = screen.getByTestId('end-milestone-mark');
+-    expect(styleOf(mark)).toMatchObject({ width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 });
++    // The restrained gold of spec 148, as under 「できた！」 on home (spec 154).
++    expect(styleOf(mark)).toMatchObject({ width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.gold });
+     expect(mark.props.accessible).toBe(false);
+     expect(mark.props.importantForAccessibility).toBe('no');
+     expect(textsIn(block as unknown as { children: unknown[] })).toEqual(['はじめて、今日の分が終わった']);
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index f57b552..260ddcc 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -611,8 +611,8 @@ const styles = StyleSheet.create({
+   endCounts: { ...type.soft, fontSize: 16 },
+   endToday: { ...type.heavy, fontSize: 18 },
+   milestone: { gap: 8, alignItems: 'flex-start' },
+-  // Spec 149: spec 148 (not merged when this was written) adds palette.gold for such a mark; until then, the yellow.
+-  milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 },
++  // Spec 149, gold since spec 154: the restrained gold of spec 148, as the mark under 「できた！」 on home.
++  milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.gold },
+   milestoneLine: { ...type.heavy, fontSize: 18 },
+   section: { gap: 16 },
+   endHeading: { ...type.heavy, fontSize: 20 },
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 7c8f4b9..92a51f4 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -96,7 +96,12 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     const dir = __dirname;
+     // Every source file under src, subfolders included.
+     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
+-    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(/color: palette\.gold\b/g) ?? []).map(() => f));
++    // A key named color, quoted or not, with any spaces or line breaks around the colon; backgroundColor and the like do not
++    // count, as the key must start there (spec 154).
++    const textGold = /(?<![\w$])['"]?color['"]?\s*:\s*palette\.gold\b/gi;
++    expect(['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'].every((s) => s.match(textGold)?.length === 1)).toBe(true);
++    expect(['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'].some((s) => s.match(textGold))).toBe(false);
++    const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(textGold) ?? []).map(() => f));
+     expect(uses).toEqual([]);
+     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
+   });
