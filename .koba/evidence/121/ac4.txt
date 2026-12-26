@@ -1,4 +1,0 @@
-  ● the registration screen
-  ● the registration screen offers pasting
-  ● the registration screen has the new look
-Tests:       3 failed, 277 skipped, 2 passed, 282 total

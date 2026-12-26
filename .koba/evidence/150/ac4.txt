@@ -1,7 +1,0 @@
-src/Challenge.tsx
-src/ContinueIt.tsx
-src/EncouragementLine.tsx
-src/Practice.tsx
-src/SceneSay.tsx
-src/useEncouragement.test.tsx
-src/useEncouragement.ts

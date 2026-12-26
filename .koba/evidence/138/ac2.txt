@@ -1,2 +1,0 @@
-npx jest src/App.test.tsx src/phraseSets/chunkSwaps.test.ts
-Tests:       322 passed, 322 total

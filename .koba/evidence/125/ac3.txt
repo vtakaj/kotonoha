@@ -1,4 +1,0 @@
-npx jest src/App.test.tsx -t "練習する shows 今日 N / M at the top"
-Tests:       288 skipped, 1 passed, 289 total
-npx jest src/Practice.test.tsx -t "todayCount"
-Tests:       139 skipped, 1 passed, 140 total
