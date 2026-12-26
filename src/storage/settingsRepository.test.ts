@@ -127,3 +127,46 @@ test('a saved notification time is read back; one off the half hours is refused 
   for (const bad of [-30, 1440, 485, Number.NaN, 7.5]) await expect(repo.setNoticeMinutes(bad)).rejects.toThrow();
   expect(await stored(db)).toEqual([{ key: 'noticeMinutes', value: '1290' }]);
 });
+
+describe('first-run notes (spec 153)', () => {
+  test('whether this install gets the notes is undecided with no row and for any value but 1 or 0, and is stored as 1 or 0 (spec 153)', async () => {
+    const db = await createTestDatabase();
+    const repo = settingsRepository(db);
+    expect(await repo.onboarding()).toBeNull();
+    for (const value of ['', 'true', 'on', '2']) {
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['onboarding', value]);
+      expect(await repo.onboarding()).toBeNull();
+    }
+    await repo.setOnboarding(true);
+    expect(await repo.onboarding()).toBe(true);
+    expect(await stored(db)).toEqual([{ key: 'onboarding', value: '1' }]);
+    await repo.setOnboarding(false);
+    expect(await repo.onboarding()).toBe(false);
+    expect(await stored(db)).toEqual([{ key: 'onboarding', value: '0' }]);
+  });
+
+  test('a note seen is kept in a row of its own, once however often it is saved; only the six notes are read back, and an unknown one is refused (spec 153)', async () => {
+    const db = await createTestDatabase();
+    const repo = settingsRepository(db);
+    expect(await repo.hintsSeen()).toEqual([]);
+    await repo.setHintSeen('said-bubble');
+    await repo.setHintSeen('tile-say');
+    await repo.setHintSeen('said-bubble');
+    expect(await repo.hintsSeen()).toEqual(['said-bubble', 'tile-say']);
+    expect(await stored(db)).toEqual(
+      expect.arrayContaining([
+        { key: 'hintSeen.said-bubble', value: '1' },
+        { key: 'hintSeen.tile-say', value: '1' },
+      ]),
+    );
+    expect(await stored(db)).toHaveLength(2);
+    // A row that is not one of the six, or not 1, is not read as seen.
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['hintSeen.tour', '1']);
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['hintSeen.practice-lines', '0']);
+    expect(await repo.hintsSeen()).toEqual(['said-bubble', 'tile-say']);
+    await expect(repo.setHintSeen('tour' as never)).rejects.toThrow();
+    expect(await stored(db)).toHaveLength(4);
+    for (const name of ['practice-lines', 'tile-patterns', 'tile-continue', 'tile-challenge'] as const) await repo.setHintSeen(name);
+    expect(await repo.hintsSeen()).toEqual(['practice-lines', 'said-bubble', 'tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge']);
+  });
+});

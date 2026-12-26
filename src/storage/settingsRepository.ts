@@ -9,6 +9,12 @@ export const NOTICE_STEP_MINUTES = 30;
 export const DEFAULT_NOTICE_MINUTES = 8 * 60;
 const NOTICE_KEY = 'dailyNotice';
 const NOTICE_TIME_KEY = 'noticeMinutes';
+// Spec 153 (#631): the first-run notes. `onboarding` is 1 for an install that had no try when it was first decided, 0
+// otherwise (an update); each note shown or answered once has a row of its own, so two saves never overwrite each other.
+const ONBOARDING_KEY = 'onboarding';
+const HINT_PREFIX = 'hintSeen.';
+export const HINTS = ['practice-lines', 'said-bubble', 'tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge'] as const;
+export type HintName = (typeof HINTS)[number];
 const isNoticeMinutes = (m: number) => Number.isInteger(m) && m >= 0 && m < 24 * 60 && m % NOTICE_STEP_MINUTES === 0;
 
 export function settingsRepository(db: Database) {
@@ -44,6 +50,24 @@ export function settingsRepository(db: Database) {
     async setNoticeMinutes(minutes: number): Promise<void> {
       if (!isNoticeMinutes(minutes)) throw new Error(`unknown notice time: ${String(minutes)}`);
       await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [NOTICE_TIME_KEY, String(minutes)]);
+    },
+    // null until it is decided.
+    async onboarding(): Promise<boolean | null> {
+      const rows = await db.getAllAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [ONBOARDING_KEY]);
+      const value = rows[0]?.value;
+      return value === '1' ? true : value === '0' ? false : null;
+    },
+    async setOnboarding(on: boolean): Promise<void> {
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [ONBOARDING_KEY, on ? '1' : '0']);
+    },
+    async hintsSeen(): Promise<HintName[]> {
+      const rows = await db.getAllAsync<{ key: string }>("SELECT key FROM settings WHERE key LIKE 'hintSeen.%' AND value = '1'", []);
+      const keys = new Set(rows.map((r) => r.key));
+      return HINTS.filter((name) => keys.has(HINT_PREFIX + name));
+    },
+    async setHintSeen(name: HintName): Promise<void> {
+      if (!HINTS.includes(name)) throw new Error(`unknown hint: ${String(name)}`);
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [HINT_PREFIX + name, '1']);
     },
   };
 }
