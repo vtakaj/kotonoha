@@ -1,7 +1,7 @@
 ---
 id: 160
 title: The follow-ups of spec 159 — a practice of 型をえらぶ that finishes today's amount gets its milestone and success tap under test, and the test of spec 159 waits for each mark to be saved and read back
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/160-follow-ups-159.md
 irreversible: []
 issues: [673]
