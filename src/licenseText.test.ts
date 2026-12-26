@@ -71,6 +71,13 @@ test('in every license text of the list, only spaces and line breaks change, and
   }
 });
 
+test('at least one license text of the list comes out with fewer lines: joining is shown on real data (spec 152)', () => {
+  // The same split on both sides, so that reading \r\n as \n does not count as joining.
+  const lines = (t: string) => t.split(/\r\n?|\n/).length;
+  const shortened = licenses.texts.filter((text) => lines(reflow(text)) < lines(text));
+  expect(shortened.length).toBeGreaterThan(0);
+});
+
 test('a package without a license file says so; one with a file shows it joined', () => {
   const bare = licenses.packages.find((p) => p.text === null);
   const filed = licenses.packages.find((p) => p.text !== null);

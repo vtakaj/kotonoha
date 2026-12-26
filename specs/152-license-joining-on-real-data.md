@@ -1,7 +1,7 @@
 ---
 id: 152
 title: Tests only — joining of the license lines is shown on real data
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/152-license-joining-on-real-data.md
 irreversible: []
 issues: [498]
