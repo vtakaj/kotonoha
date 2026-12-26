@@ -1,0 +1,79 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index fa0be7e..04cccb3 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10570,7 +10570,7 @@ describe('疑問形 and the question patterns (spec 157)', () => {
+ describe('the end of the first practice of a new install (spec 159)', () => {
+   test('a new install that finishes today\'s amount in its first 練習する ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 159)', async () => {
+     stubAppState();
+-    const { spy } = await bothSetsDatabase();
++    const { db, spy } = await bothSetsDatabase();
+     setNow(WEDNESDAY);
+     const done = jest.spyOn(haptics, 'doneTap');
+     await render(<App />);
+@@ -10578,7 +10578,8 @@ describe('the end of the first practice of a new install (spec 159)', () => {
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     // Today's amount of a new install fits in one practice: the two sentences of today's pattern and the new ones.
+-    const total = Number(/今日 \d+ \/ (\d+)/.exec(String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children))![1]);
++    const countNow = () => String(within(screen.getByTestId('today-count')).getByText(/今日/).props.children);
++    const total = Number(/今日 \d+ \/ (\d+)/.exec(countNow())![1]);
+     expect(total).toBeGreaterThan(0);
+     expect(total).toBeLessThanOrEqual(PRACTICE_SIZE);
+     await passCard();
+@@ -10587,7 +10588,12 @@ describe('the end of the first practice of a new install (spec 159)', () => {
+       await passSwaps();
+       await fireEvent.press(screen.getByText('言えた'));
+       // Each mark is saved and read back, as on a device: what is left of today's amount empties as it goes.
+-      for (let j = 0; j < 3; j++) await act(async () => {});
++      // Spec 160: it waits until the mark is saved and read back, so it cannot go on before what is left has emptied: the
++      // sentences of today's amount come first, and 「今日 N / M」 counts them from what the App read back; the last mark
++      // ends the practice.
++      if (i < PRACTICE_SIZE - 1) expect(await within(screen.getByTestId('today-count')).findByText(`今日 ${Math.min(i + 1, total)} / ${total}`)).toBeTruthy();
++      else expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
++      expect(await attemptCount(db)).toBe(i + 1);
+     }
+     expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+     expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
+@@ -10599,3 +10605,41 @@ describe('the end of the first practice of a new install (spec 159)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 160 (#673): the practice of 型をえらぶ also takes today's amount when it begins ----
++
++describe('the end of a practice of 型をえらぶ that finishes today\'s amount (spec 160)', () => {
++  test('a practice started from 型をえらぶ that finishes today\'s amount ends with 今日の分は終わり, the mark and line of はじめて、今日の分が終わった, and one success tap (spec 160)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    // Only the first three patterns stay on the device, so today's amount is their six sentences, all of them in the
++    // practice of 型をえらぶ (すべて), and nothing has been said before: the milestone is the first one.
++    await db.runAsync('DELETE FROM phrases WHERE chunkId IS NULL', []);
++    await onlyFirstChunks(db, 3);
++    setNow(WEDNESDAY);
++    const done = jest.spyOn(haptics, 'doneTap');
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await startPatternPractice();
++    const total = 6;
++    expect(await screen.findByText(`残り ${total}`)).toBeTruthy();
++    for (let n = 1; n <= total; n++) {
++      if (n % 2 === 1) {
++        await screen.findByText(PATTERN_CARD_TEXT);
++        await passCard();
++      }
++      await reveal();
++      await fireEvent.press(screen.getByText('言えた'));
++      // Each mark is saved before the test goes on: the practice of 型をえらぶ shows nothing the App reads back, so the
++      // test waits for it to move on (it does once the mark is saved) and counts the marks in the database.
++      expect(await screen.findByText(n < total ? `残り ${total - n}` : `${total}フレーズ、口に出した！`)).toBeTruthy();
++      expect(await attemptCount(db)).toBe(n);
++    }
++    expect(screen.getByTestId('end-today').props.children).toBe('今日の分は終わり');
++    expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
++    expect(screen.getByTestId('end-milestone-mark')).toBeTruthy();
++    expect(done).toHaveBeenCalledTimes(1);
++    done.mockRestore();
++    spy.mockRestore();
++  });
++});
