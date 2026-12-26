@@ -220,9 +220,9 @@ const idOf = (c: number, k = 0) => `${CHUNKS[c].id}-${k}`;
 test('the patterns of a practice', () => {
   expect(PATTERN_PRACTICE_SIZE).toBe(5);
 
-  // A new database: 64 entries, no attempts, one shared createdAt.
+  // A new database: 74 entries, no attempts, one shared createdAt.
   const all = entriesOf(CHUNKS.map((_, i) => i));
-  expect(all).toHaveLength(64);
+  expect(all).toHaveLength(74);
   const fresh = selectPatterns(all, []);
   expect(chunkIds(fresh)).toEqual(CHUNKS.slice(0, 5).map((c) => c.id));
   fresh.forEach((p, i) => {
@@ -335,7 +335,7 @@ test('pattern practice of a scene', () => {
   const progress = SCENES.find((s) => s.id === 'progress')!;
 
   const inChat = selectPatterns(all, [], chat.chunkIds);
-  expect(chunkIds(inChat)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like']);
+  expect(chunkIds(inChat)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was']);
   expect(inChat.every((p) => p.phrases.length === 2)).toBe(true);
 
   const inProgress = selectPatterns(all, [], progress.chunkIds);
@@ -347,7 +347,7 @@ test('pattern practice of a scene', () => {
   // The order inside a scene follows the usual ranking: a pattern with every phrase turned goes last.
   const at = CHUNKS.findIndex((c) => c.id === 'came-across');
   const turned = [0, 1].flatMap((k) => [attempt(idOf(at, k), 'ok', day(1)), attempt(idOf(at, k), 'ok', day(2))]);
-  expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'came-across']);
+  expect(chunkIds(selectPatterns(all, turned, chat.chunkIds))).toEqual(['recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was', 'came-across']);
 });
 
 // ---- Spec 099: the questions of 続きを言う ----

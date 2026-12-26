@@ -17,6 +17,7 @@ export const SWAP_LABELS: Record<SwapKind, string> = {
   number: '数',
   person: '相手',
   part: '〜の部分',
+  question: '疑問形',
 };
 
 // `base` (spec 131): the English of the chunk's sentence the swap is built on (its `base`), the one said just before

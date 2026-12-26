@@ -24,6 +24,7 @@ test('SWAP_CARDS is 3; swapCardsOf gives the first swaps of a chunk as phrases n
     number: '数',
     person: '相手',
     part: '〜の部分',
+    question: '疑問形',
   });
 });
 
@@ -52,4 +53,17 @@ test('each swap card carries the sentence it is built on; it is not the answer, 
   // item 8): its 〜 part swap keeps the subject of the sentence it is built on.
   expect(beyondChip).toEqual(['turned-out-to-be:part']);
   expect(swapCardsOf('not-a-chunk')).toEqual([]);
+});
+
+test('a 疑問形 card is labelled 疑問形 and comes second of the three; SWAP_CARDS stays 3, so SWAP_CARDS 2 still shows it (spec 157)', () => {
+  expect(SWAP_CARDS).toBe(3);
+  const cards = swapCardsOf('looking-forward-to');
+  expect(cards.map((c) => c.kind)).toEqual(['time', 'question', 'part']);
+  expect(SWAP_LABELS[cards[1].kind]).toBe('疑問形');
+  expect(cards[1].phrase.id).toBe('swap:looking-forward-to:question');
+  expect(cards[1].phrase.target).toBe('Are you looking forward to the weekend?');
+  expect(cards[1].base).toBe("I'm looking forward to the weekend.");
+  expect(swapCardsOf('looking-forward-to', 2).map((c) => c.kind)).toEqual(['time', 'question']);
+  // A pattern with no 疑問形 keeps its three swaps of spec 137.
+  expect(swapCardsOf('about-to').map((c) => c.kind)).toEqual(['verb', 'object', 'part']);
 });
