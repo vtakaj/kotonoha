@@ -27,12 +27,13 @@ Status: the decisions were approved by the owner through the merges of the pull 
 | 10 | 096 | the 10 phrases of one more set (体調が悪いとき), with its tag and off | get them too, off |
 | 11 | 107 | the column `durationMs` of `attempts` (study time) | older attempts have no time |
 | 12 | 145 | the 70 phrases of seven more sets, each with its tags and off | get them too, off |
+| 13 | 157 | the 10 phrases of five more patterns of the chunk set | get them if the chunk set is in |
 
 The default set and the chunk set treat existing devices differently: pattern practice (spec 035) has no other source of patterns than the chunk set.
 
 ## Accepted
 
-- If the app stops after the version step and before a set is fully added, that set is not added later (specs 032, 034, 045, 094, 096 and 145)
+- If the app stops after the version step and before a set is fully added, that set is not added later (specs 032, 034, 045, 094, 096, 145 and 157)
 - Removing cannot be undone. Keeping the results of a removed phrase was turned down: it leaves data that is shown nowhere (spec 018)
 - Clearing the results on a correction was turned down: it would make the user start over for fixing a typing mistake (spec 018)
 

@@ -121,7 +121,7 @@ On the decisions of 2026-12-22 (issues #385, #389, #390, #391, #294). The owner 
 | R-24 | My learning progress is kept in the cloud | 2.0 (proposal) | Not started |
 | R-25 | Phrases that are shared or sold go through a compliance check | 2.0 (proposal) | Not started |
 | R-26 | A phrase said comes again at longer intervals (3 → 7 → 14 → 30 days), and a phrase missed comes again sooner. This record only orders the practice and is not shown as a state (#345, #385) | 1.0 (proposal) | Specified ([spec 083](../specs/083-spaced-said.md)); implementation in PR #353 |
-| R-27 | Slot substitution: say a chunk with one slot changed at a time (subject, object, tense and so on), as part of the main practice (#350) | After 1.0 (proposal) | Not started |
+| R-27 | Slot substitution: say a chunk with one slot changed at a time (subject, object, tense, 疑問形 (a question) and so on), as part of the main practice (#350, #657) | After 1.0 (proposal) | Not started. Changed on 2026-12-27 (#657, [spec 157](../specs/157-question-forms.md)) |
 | R-28 | The Japanese prompt fades out: practice answering a conversation and describing a situation in English only (#349) | After 1.0 (proposal) | Not started |
 | R-29 | Keep the research summary as a reference the requirements can point to (#351) | — | Done: [docs/research](research/2026-12-20-speaking-automatization.md) (PR #352) |
 | R-30 | The states 「言えた／もうちょい／まだ」 and the colours of the leaf are not shown; the leaf stays only as the logo. 「言えた／言えなかった」 during practice stays, as the judgement of the moment. There is no 「復習する」 entry (#385) | 1.0 | Not started |
