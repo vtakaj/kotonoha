@@ -59,7 +59,7 @@ ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
-kotonoha@0.0.0 /Users/takahashi/projects/kotonoha.koba/149
+kotonoha@0.0.0 <worktree>
 `-- expo-haptics@58.0.8
 
 npm ls exit=0
