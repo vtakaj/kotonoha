@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T03:20:27.778Z",
-  "duration_ms": 27417,
+  "started_at": "2026-12-26T03:22:25.635Z",
+  "duration_ms": 27457,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/150-encouragement-after-missed",
-  "head": "87a3c0b5b62382c1c56891107eb30ccb6a5120b3",
+  "head": "a304924b0e42ebf37d3d698766fa10075dadae68",
   "uncommitted": [],
   "changed_files": [
     "src/Challenge.tsx",

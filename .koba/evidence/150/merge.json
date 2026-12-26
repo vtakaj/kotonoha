@@ -1,0 +1,21 @@
+{
+  "spec": "150",
+  "branch": "koba/150-encouragement-after-missed",
+  "at": "2026-12-26T03:22:53.302Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", for example iPhone 14) with the chunk set on, (1) in 練習する, presses 言えなかった and sees the next card at once with one small calm line above it, and no red cross, sound or score; the line stays until the next mark, and 言えた takes it away; (2) presses 言えなかった several times and never sees the same line twice in a row; (3) does the same in 3秒チャレンジ, 続きを言う and 質問に答える; (4) with ひと言目 mode on, sees the answer for the same 1.5 seconds as before, then the next card with the line; (5) with VoiceOver on a device or the simulator, hears the line after 言えなかった; (6) says whether what Decisions for a human leaves to the owner is acceptable (the line 大丈夫、また出てくるからね where the card does not come back, the line on the end screen, the small move of the card when the line appears)"
+  ],
+  "via": "pull request"
+}
