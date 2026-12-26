@@ -1,0 +1,668 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index d574fa9..c8413c5 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -59,6 +59,9 @@ let mockBeforeSetDelay: ((ms: number) => Promise<void>) | null = null;
+ let mockSetDelayCalls: number[] = [];
+ let mockBeforeReadFirstWords: (() => Promise<void>) | null = null;
+ let mockBeforeSetFirstWords: ((on: boolean) => Promise<void>) | null = null;
++// Spec 153: every App of these tests starts on an empty database, which is a new install; the first-run notes stay off
++// (as an update) unless a test turns this on and the real decision is read.
++let mockOnboarding = false;
+ jest.mock('./storage/settingsRepository', () => {
+   const actual = jest.requireActual('./storage/settingsRepository');
+   return {
+@@ -67,6 +70,7 @@ jest.mock('./storage/settingsRepository', () => {
+       const repo = actual.settingsRepository(db);
+       return {
+         ...repo,
++        onboarding: async () => (mockOnboarding ? repo.onboarding() : false),
+         firstWordsOnly: async () => {
+           if (mockBeforeReadFirstWords) await mockBeforeReadFirstWords();
+           return repo.firstWordsOnly();
+@@ -251,6 +255,7 @@ afterEach(() => {
+   mockSetDelayCalls = [];
+   mockBeforeReadFirstWords = null;
+   mockBeforeSetFirstWords = null;
++  mockOnboarding = false;
+   jest.useRealTimers();
+   fakeTimers = false;
+ });
+@@ -10330,3 +10335,157 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+     again.spy.mockRestore();
+   });
+ });
++
++describe('first-run onboarding: one practised question with two lines, one bubble, and a line at the first tap of a tile (spec 153)', () => {
++  type Db = Awaited<ReturnType<typeof bothSetsDatabase>>['db'];
++  const rowsOf = async (db: Db) =>
++    ((await db.getAllAsync("SELECT key, value FROM settings WHERE key = 'onboarding' OR key LIKE 'hintSeen.%' ORDER BY key", [])) as { key: string; value: string }[]).map(
++      (r) => `${r.key}=${r.value}`,
++    );
++  // The decision is read with the other settings at the start; a few turns of the promises let it land.
++  const settleStart = async () => {
++    for (let i = 0; i < 5; i++) await act(async () => {});
++  };
++  // One database for every start of the App in a test, with the chunk set and the default set, and the clock on WEDNESDAY.
++  async function install(before?: (db: Db) => Promise<unknown>) {
++    stubAppState();
++    mockOnboarding = true;
++    const { db, spy } = await bothSetsDatabase();
++    spy.mockImplementation(async () => db);
++    if (before) await before(db);
++    setNow(WEDNESDAY);
++    return { db, spy };
++  }
++  async function start() {
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await settleStart();
++  }
++  const LINES = ['日本語を見て、英語を声に出そう', '間違えても大丈夫'];
++  const BUBBLE = '噛んでも小さな声でも、言えたら「言えた」でOK';
++
++  test('a new install starts from the hero as before (10問・約3分), gets the two lines over its first sentence and the bubble over its first marks, and neither again, after a restart included (spec 153)', async () => {
++    const { db, spy } = await install();
++    await start();
++    // No screen of its own: home is home, with the hero's own words.
++    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(await rowsOf(db)).toEqual(['onboarding=1']);
++
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    // The first question is the first of ordinary practice: its pattern card, then its first sentence.
++    expect(screen.getByText(PATTERN_CARD_TEXT)).toBeTruthy();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await passCard();
++    expect(screen.getAllByTestId('first-lines-line').map((l) => l.props.children)).toEqual(LINES);
++    await settleStart();
++    expect(await rowsOf(db)).toEqual(['hintSeen.practice-lines=1', 'onboarding=1']);
++    await reveal();
++    expect(within(screen.getByTestId('said-bubble')).getByText(BUBBLE)).toBeTruthy();
++    await fireEvent.press(screen.getByText('言えた'));
++    await settleStart();
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(await rowsOf(db)).toEqual(['hintSeen.practice-lines=1', 'hintSeen.said-bubble=1', 'onboarding=1']);
++    await reveal();
++    expect(screen.getByText('言えた')).toBeTruthy();
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++
++    // The next practice, and a new start of the App: neither comes back.
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    await passCard();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await reveal();
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    await screen.unmount();
++    await start();
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    await passCard();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await reveal();
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    expect(await rowsOf(db)).toEqual(['hintSeen.practice-lines=1', 'hintSeen.said-bubble=1', 'onboarding=1']);
++    spy.mockRestore();
++  });
++
++  test('the first tap on each tile opens its screen with its one line over it, once; 閉じる takes the line away, and the second tap shows none, after the first practice too (spec 153)', async () => {
++    const { db, spy } = await install();
++    await start();
++    expect(await rowsOf(db)).toEqual(['onboarding=1']);
++    // Decided once: a try saved since (the first practice) does not turn the notes off at the next start.
++    await addAttemptRow(db, (await phraseOfSet(db, 'chunks-1')).id, 'ok', localIso(7, 1, 9));
++    await screen.unmount();
++    await start();
++    const tiles = [
++      { id: 'scene-patterns', name: 'tile-patterns', line: '場面で型をしぼって、その型を練習します', screen: 'pattern-list' },
++      { id: 'say-entry', name: 'tile-say', line: '場面の質問に、自分の言葉で答えます', screen: 'say-scene-label' },
++      { id: 'continue-entry', name: 'tile-continue', line: '文の出だしに続けて、自分の言葉で言います', screen: 'continue-opening' },
++      { id: 'challenge-entry', name: 'tile-challenge', line: '日本語を見て、3秒で出だしを言います', screen: null },
++    ];
++    const close = async (id: string) => {
++      if (id === 'scene-patterns') await fireEvent.press(screen.getByTestId('back-button'));
++      else await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
++      await screen.findByTestId('dashboard');
++    };
++    const seen: string[] = [];
++    for (const [i, t] of tiles.entries()) {
++      await fireEvent.press(screen.getByTestId(t.id));
++      if (t.screen) expect(await screen.findByTestId(t.screen)).toBeTruthy();
++      else expect(await screen.findByText('3秒で、出だしを言ってみよう')).toBeTruthy();
++      expect(screen.getByTestId('tile-hint-line').props.children).toBe(t.line);
++      expect(screen.getAllByTestId('tile-hint-line')).toHaveLength(1);
++      expect(styleOf(screen.getByTestId('tile-hint-box')).backgroundColor).toBe(palette.flat);
++      // At the top of the screen: under the back row on 型をえらぶ, above the row of やめる on the other three.
++      const order = treeOrder();
++      if (t.id === 'scene-patterns') expect(order.indexOf('#tile-hint')).toBeGreaterThan(order.indexOf('#back-button'));
++      else expect(order.indexOf('#tile-hint')).toBeLessThan(order.indexOf('やめる'));
++      if (t.screen) expect(order.indexOf('#tile-hint')).toBeLessThan(order.indexOf(`#${t.screen}`));
++      seen.push(`hintSeen.${t.name}=1`);
++      await settleStart();
++      expect(await rowsOf(db)).toEqual(expect.arrayContaining([...seen, 'onboarding=1']));
++      // Every other line closes with 閉じる; the screen stays.
++      if (i % 2 === 0) {
++        await fireEvent.press(screen.getByTestId('tile-hint-close'));
++        expect(screen.queryByTestId('tile-hint')).toBeNull();
++        if (t.screen) expect(screen.getByTestId(t.screen)).toBeTruthy();
++      }
++      await close(t.id);
++      await fireEvent.press(screen.getByTestId(t.id));
++      if (t.screen) await screen.findByTestId(t.screen);
++      else await screen.findByText('3秒で、出だしを言ってみよう');
++      expect(screen.queryByTestId('tile-hint')).toBeNull();
++      await close(t.id);
++    }
++    expect(await rowsOf(db)).toHaveLength(5);
++    spy.mockRestore();
++  });
++
++  test('an install with tries saved before the notes came (an update) is decided once to get none: no lines, no bubble, no line on a tile (spec 153)', async () => {
++    const { db, spy } = await install(async (d) => addAttemptRow(d, (await phraseOfSet(d, 'chunks-1')).id, 'ok', localIso(6, 30, 9)));
++    await start();
++    expect(await rowsOf(db)).toEqual(['onboarding=0']);
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    await passCard();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    await reveal();
++    expect(screen.queryByTestId('said-bubble')).toBeNull();
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    await fireEvent.press(screen.getByTestId('challenge-entry'));
++    await screen.findByText('3秒で、出だしを言ってみよう');
++    expect(screen.queryByTestId('tile-hint')).toBeNull();
++    // Kept as decided, even with every try gone.
++    await screen.unmount();
++    await db.runAsync('DELETE FROM attempts', []);
++    await start();
++    await fireEvent.press(screen.getByTestId('practise-button'));
++    await passCard();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(await rowsOf(db)).toEqual(['onboarding=0']);
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 9348f5e..b7c0c47 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -6,10 +6,12 @@ import ContinueIt from './ContinueIt';
+ import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
+ import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
+ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
++import Hint from './Hint';
+ import Icon, { type IconName } from './Icon';
+ import Leaf from './Leaf';
+ import { lastSaid } from './lastSaid';
+ import { planNotices } from './noticePlan';
++import { TILE_LINES, type TileHint } from './onboarding';
+ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+@@ -22,7 +24,7 @@ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
+ import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type Phrase, type PhraseSetInfo } from './storage';
++import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { speak, stopSpeaking } from './speech';
+ import { SWAP_CARDS } from './swapCards';
+@@ -257,6 +259,45 @@ export default function App() {
+   // The question before a set is deleted.
+   const [askingDelete, setAskingDelete] = useState(false);
+   const [deleteFailed, setDeleteFailed] = useState(false);
++  // Spec 153 (#631): the first-run notes. Whether this install gets them is decided once, on the first start that reads
++  // it: yes when no try is saved yet, no for an update with tries. Until it is read, none shows.
++  const [hints, setHints] = useState<{ on: boolean; seen: HintName[] }>({ on: false, seen: [] });
++  // The tile whose one line is shown over the screen it opened (shown once, at the first tap).
++  const [tileHint, setTileHint] = useState<TileHint | null>(null);
++
++  useEffect(() => {
++    getGateway()
++      .then(async (g) => {
++        const [stored, seen, tried] = await Promise.all([g.settings.onboarding(), g.settings.hintsSeen(), g.attempts.list()]);
++        const on = stored ?? tried.length === 0;
++        if (stored === null) await g.settings.setOnboarding(on);
++        setHints({ on, seen });
++      })
++      .catch(() => {});
++    // getGateway only reads a ref.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, []);
++
++  const hintDue = (name: HintName) => hints.on && !hints.seen.includes(name);
++  // Shown or answered once is enough: it is kept at once, and a failed save only means it may show once more.
++  const seeHint = useCallback((name: HintName) => {
++    setHints((h) => (h.seen.includes(name) ? h : { ...h, seen: [...h.seen, name] }));
++    getGateway()
++      .then((g) => g.settings.setHintSeen(name))
++      .catch(() => {});
++    // getGateway only reads a ref.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, []);
++  // A tile opens its screen as before; the first time, its one line comes over that screen.
++  const withTileHint = (name: TileHint, open: () => void) => () => {
++    const due = hintDue(name);
++    setTileHint(due ? name : null);
++    if (due) seeHint(name);
++    open();
++  };
++  const tileHintLine = (name: TileHint) =>
++    tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} onClose={() => setTileHint(null)} /> : null;
++
+   const deleteBusy = useRef(false);
+ 
+   const reloadId = useRef(0);
+@@ -1080,6 +1121,7 @@ export default function App() {
+     return (
+       <View style={styles.container}>
+         <BackTop title="型をえらぶ" onBack={() => setChoosing(false)} />
++        {tileHintLine('tile-patterns')}
+         <PatternPick total={onChunkIds.size} scenes={sceneChips} patternsOf={patternsOf} onStart={startPatternPractice} />
+         <StatusBar style="dark" />
+       </View>
+@@ -1134,6 +1176,7 @@ export default function App() {
+           </Pressable>
+         </View>
+       )}
++      {challenge ? tileHintLine('tile-challenge') : continuing ? tileHintLine('tile-continue') : saying ? tileHintLine('tile-say') : null}
+       {challenge ? (
+         <Challenge items={challenge} onClose={() => setChallenge(null)} />
+       ) : continuing ? (
+@@ -1147,7 +1190,7 @@ export default function App() {
+           onMore={ladder ? startMore : undefined}
+           swapCards={ladder ? SWAP_CARDS : undefined}
+           talkSteps={ladder}
+-          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} onMark={mark} onClose={() => void closePractice()} />
++          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={amount.left.map((p) => p.id)} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
+       ) : tab === 'calendar' ? (
+         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
+       ) : (
+@@ -1158,14 +1201,14 @@ export default function App() {
+               weekDays={eachOfLastSevenDays(attempts, now)}
+               daysThisWeek={daysThisWeek(attempts, now)}
+               done={amountDone}
+-              onPatternPractice={showPatterns ? () => setChoosing(true) : undefined}
++              onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
+               today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
+               example={today && CHUNK_EXAMPLES[today.chunkId]}
+               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
+               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
+-              onChallenge={challengeItems.length > 0 ? startChallenge : undefined}
+-              onContinue={hasContinue ? startContinue : undefined}
+-              onSay={hasSay ? startSay : undefined}
++              onChallenge={challengeItems.length > 0 ? withTileHint('tile-challenge', startChallenge) : undefined}
++              onContinue={hasContinue ? withTileHint('tile-continue', startContinue) : undefined}
++              onSay={hasSay ? withTileHint('tile-say', startSay) : undefined}
+             />
+           ) : (
+             <View style={styles.list} />
+diff --git a/src/Hint.tsx b/src/Hint.tsx
+new file mode 100644
+index 0000000..aa19c6d
+--- /dev/null
++++ b/src/Hint.tsx
+@@ -0,0 +1,40 @@
++import { Pressable, StyleSheet, Text, View } from 'react-native';
++import { palette, PILL, RADIUS, TAPPABLE } from './theme';
++import { MAX_FONT_SCALE, type } from './textStyles';
++
++// The lines are only shown (flat); a bubble is the soft yellow with a tail pointing down at the buttons under it.
++// 閉じる takes it away.
++export default function Hint({ testID, lines, bubble = false, onClose }: { testID: string; lines: readonly string[]; bubble?: boolean; onClose: () => void }) {
++  return (
++    <View testID={testID} style={styles.place}>
++      <View testID={`${testID}-box`} style={[styles.box, bubble ? styles.bubble : styles.flat]}>
++        <View style={styles.lines}>
++          {lines.map((line) => (
++            <Text key={line} testID={`${testID}-line`} style={styles.line}>
++              {line}
++            </Text>
++          ))}
++        </View>
++        <Pressable testID={`${testID}-close`} accessibilityRole="button" accessibilityLabel="閉じる" hitSlop={8} onPress={onClose} style={styles.close}>
++          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.closeText}>
++            閉じる
++          </Text>
++        </Pressable>
++      </View>
++      {bubble ? <View testID={`${testID}-tail`} accessible={false} importantForAccessibility="no" style={styles.tail} /> : null}
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  place: { alignItems: 'center' },
++  box: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: RADIUS, paddingVertical: 10, paddingHorizontal: 16 },
++  flat: { backgroundColor: palette.flat },
++  bubble: { backgroundColor: palette.sticker1 },
++  lines: { flex: 1, gap: 2 },
++  line: { ...type.body },
++  close: { ...TAPPABLE, minHeight: 36, justifyContent: 'center', borderRadius: PILL, paddingHorizontal: 12, backgroundColor: palette.card },
++  closeText: { ...type.soft, fontSize: 14 },
++  // A square turned by 45 degrees, half under the box: the point of the bubble.
++  tail: { width: 14, height: 14, marginTop: -7, backgroundColor: palette.sticker1, transform: [{ rotate: '45deg' }] },
++});
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index eda8bbc..5292456 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3010,3 +3010,105 @@ describe('haptics and the end of a milestone (spec 149)', () => {
+     expect(screen.queryByText('はじめて、今日の分が終わった')).toBeNull();
+   });
+ });
++
++describe('the first practice: two lines over the first sentence and one bubble over the marks (spec 153)', () => {
++  const lineTexts = () => screen.getAllByTestId('first-lines-line').map((l) => l.props.children);
++  const order = () => textOrder();
++
++  test('the two lines sit over the first sentence after its pattern card, are told once as shown, and go at the first mark; 閉じる takes them away at once (spec 153)', async () => {
++    const onHint = jest.fn();
++    const { onMark, saves } = controlledSaves();
++    await render(<Practice patterns={[twoPatterns[0]]} hints={{ lines: true, bubble: false }} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
++    // Not over the pattern card.
++    expect(onCard()).toBe(true);
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(onHint).not.toHaveBeenCalled();
++    await advance(3000);
++    expect(nativeNow()).toBe(know1.native);
++    expect(lineTexts()).toEqual(['日本語を見て、英語を声に出そう', '間違えても大丈夫']);
++    // Above the sentence, in the middle of the screen; only shown (flat), with the body text.
++    const texts = order();
++    expect(texts.indexOf('間違えても大丈夫')).toBeLessThan(texts.indexOf(know1.native));
++    expect(within(screen.getByTestId('practice-middle')).getByTestId('first-lines')).toBeTruthy();
++    expect(styleOf(screen.getByTestId('first-lines-box')).backgroundColor).toBe(palette.flat);
++    for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
++    expect(screen.getByRole('button', { name: '閉じる' })).toBeTruthy();
++    expect(onHint.mock.calls).toEqual([['practice-lines']]);
++    // Nothing waits for them: the answer comes as before, and the first mark takes them away.
++    await markAndSave(saves, '言えた');
++    expect(nativeNow()).toBe(know2.native);
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(onHint.mock.calls).toEqual([['practice-lines']]);
++    await screen.unmount();
++
++    // 閉じる: gone at once, the timer of the answer untouched.
++    const second = jest.fn();
++    await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={second} onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(lineTexts()).toHaveLength(2);
++    await fireEvent.press(screen.getByTestId('first-lines-close'));
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++    expect(second.mock.calls).toEqual([['practice-lines']]);
++    await reveal();
++    expect(screen.getByText('言えた')).toBeTruthy();
++    expect(screen.queryByTestId('first-lines')).toBeNull();
++  });
++
++  test('the bubble sits over 言えた and 言えなかった once the answer shows; 言えた, 言えなかった or 閉じる answers it once and it does not come back (spec 153)', async () => {
++    for (const answer of ['言えた', '言えなかった', '閉じる'] as const) {
++      const onHint = jest.fn();
++      const { onMark, saves } = controlledSaves();
++      await render(<Practice phrases={phrases} hints={{ lines: false, bubble: true }} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
++      // Not before the answer: 答えを見る has no bubble.
++      expect(screen.queryByTestId('said-bubble')).toBeNull();
++      await reveal();
++      const bubble = screen.getByTestId('said-bubble');
++      expect(within(bubble).getByText('噛んでも小さな声でも、言えたら「言えた」でOK')).toBeTruthy();
++      expect(styleOf(screen.getByTestId('said-bubble-box')).backgroundColor).toBe(palette.sticker1);
++      expect(styleOf(screen.getByTestId('said-bubble-tail')).backgroundColor).toBe(palette.sticker1);
++      // The point is drawn, not read.
++      expect(screen.getByTestId('said-bubble-tail').props.accessible).toBe(false);
++      expect(screen.getByTestId('said-bubble-tail').props.importantForAccessibility).toBe('no');
++      // Over the two marks, under the middle of the screen.
++      const texts = order();
++      expect(texts.indexOf('噛んでも小さな声でも、言えたら「言えた」でOK')).toBeLessThan(texts.indexOf('言えなかった'));
++      expect(within(screen.getByTestId('practice-middle')).queryByTestId('said-bubble')).toBeNull();
++      expect(onHint).not.toHaveBeenCalled();
++      if (answer === '閉じる') {
++        await fireEvent.press(within(bubble).getByRole('button', { name: '閉じる' }));
++        expect(screen.queryByTestId('said-bubble')).toBeNull();
++        expect(onMark).not.toHaveBeenCalled();
++        await fireEvent.press(screen.getByText('言えた'));
++      } else {
++        await fireEvent.press(screen.getByText(answer));
++        // The press is also the mark, as without the bubble.
++        expect(onMark).toHaveBeenCalledWith('a', answer === '言えた' ? 'ok' : 'ng', expect.any(Number));
++      }
++      await settle(() => saves[0].resolve());
++      expect(onHint.mock.calls).toEqual([['said-bubble']]);
++      expect(screen.queryByTestId('said-bubble')).toBeNull();
++      // The next sentence: no bubble.
++      await reveal();
++      expect(screen.getByText('言えた')).toBeTruthy();
++      expect(screen.queryByTestId('said-bubble')).toBeNull();
++      expect(onHint.mock.calls).toEqual([['said-bubble']]);
++      await screen.unmount();
++    }
++  });
++
++  test('with no notes given, or both seen, practice shows neither the lines nor the bubble and calls nothing (spec 153)', async () => {
++    for (const hints of [undefined, { lines: false, bubble: false }]) {
++      const onHint = jest.fn();
++      const { onMark, saves } = controlledSaves();
++      await render(<Practice phrases={phrases} hints={hints} onHint={onHint} onMark={onMark} onClose={jest.fn()} />);
++      expect(screen.queryByTestId('first-lines')).toBeNull();
++      await reveal();
++      expect(screen.queryByTestId('said-bubble')).toBeNull();
++      expect(screen.queryByText('閉じる')).toBeNull();
++      await fireEvent.press(screen.getByText('言えた'));
++      await settle(() => saves[0].resolve());
++      expect(nativeNow()).toBe('ありがとう');
++      expect(onHint).not.toHaveBeenCalled();
++      await screen.unmount();
++    }
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index f57b552..362ebba 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -5,7 +5,9 @@ import { answerDelayFor } from './answerDelay';
+ import EncouragementLine from './EncouragementLine';
+ import { firstWordCount } from './firstWords';
+ import { doneTap, saidTap } from './haptics';
++import Hint from './Hint';
+ import { MILESTONE_LINES, milestoneOf } from './milestones';
++import { PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
+ import { patternWords } from './patternWords';
+ import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
+ import { SCENE_LOOKS } from './sceneQuestions';
+@@ -89,15 +91,24 @@ type Props = {
+   // R-33: the ids of the phrases of today's amount not tried yet when practice began. Given, the end screen says when
+   // the saved results of this practice leave none of them.
+   todayLeft?: string[];
++  // Spec 153 (#631): the first-run notes this practice may show, taken once: the two lines over the first sentence, and
++  // the bubble over 言えた and 言えなかった. `onHint` is called when the lines are first shown, and when the bubble is
++  // answered (言えた, 言えなかった or 閉じる).
++  hints?: { lines: boolean; bubble: boolean };
++  onHint?: (name: 'practice-lines' | 'said-bubble') => void;
+   // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
+   onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
+   onClose: () => void;
+ };
+ 
+-export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, onMark, onClose }: Props) {
++export default function Practice({ phrases: given = [], patterns, noCard = false, todayCount, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose }: Props) {
+   // Taken once: a value that changes during a practice does not reach it.
+   const [settingMs] = useState(answerDelayMs);
+   const [firstOnly] = useState(firstWordsOnly);
++  // Spec 153: the lines stay until the first mark or 閉じる; the bubble until it is answered.
++  const [linesOn, setLinesOn] = useState(hints?.lines ?? false);
++  const [bubbleOn, setBubbleOn] = useState(hints?.bubble ?? false);
++  const linesTold = useRef(false);
+   // The result of the mark just saved, while the whole answer shows before the next phrase (first-words mode). Spec 133:
+   // 言えなかった goes on as 言えた does, so it has the same 1500 ms of the whole answer.
+   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
+@@ -158,6 +169,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const delayMs = answerDelayFor(settingMs, saidCount);
+   const waiting = step === 0;
+   const answered = step >= answeredAt;
++  // Spec 153: the lines are over a sentence (not the pattern card or a step of 続きを言う or 質問に答える).
++  const linesShown = linesOn && !finished && !carding && !talking;
++  useEffect(() => {
++    if (!linesShown || linesTold.current) return;
++    linesTold.current = true;
++    onHint?.('practice-lines');
++  }, [linesShown, onHint]);
++  const closeBubble = () => {
++    if (!bubbleOn) return;
++    setBubbleOn(false);
++    onHint?.('said-bubble');
++  };
+ 
+   const close = () => {
+     stopSpeaking();
+@@ -350,6 +373,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   };
+   const mark = (r: AttemptResult) => {
+     if (busy.current) return;
++    setLinesOn(false);
++    closeBubble();
+     if (r === 'ok') saidTap();
+     markedMs.current = Math.max(0, Date.now() - shownAt.current);
+     if (swap) {
+@@ -473,6 +498,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+     <View style={styles.container}>
+       {top}
+       <PracticeMiddle>
++        {linesShown ? <Hint testID="first-lines" lines={PRACTICE_LINES} onClose={() => setLinesOn(false)} /> : null}
+         <EncouragementLine line={cheer.line} />
+         {pattern ? (
+           <View testID="pattern-chip" style={styles.chip}>
+@@ -548,6 +574,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+         {save === 'none' && !answered ? (
+           <Button kind="primary" label="答えを見る" accessibilityLabel="答えを見る" testID="reveal-now" onPress={revealNow} />
+         ) : null}
++        {save === 'none' && answered && bubbleOn ? <Hint testID="said-bubble" lines={[SAID_BUBBLE]} bubble onClose={closeBubble} /> : null}
+         {save === 'none' && answered ? (
+           <View style={styles.row}>
+             <Button kind="secondary" label="言えなかった" onPress={() => mark('ng')} style={styles.mark} />
+diff --git a/src/onboarding.ts b/src/onboarding.ts
+new file mode 100644
+index 0000000..45433ab
+--- /dev/null
++++ b/src/onboarding.ts
+@@ -0,0 +1,13 @@
++import type { HintName } from './storage';
++
++// Spec 153 (#631): what a first use is told, one line at a time, over the thing it is about. There is no screen of its
++// own and no tour: practice goes on whether it is read or not.
++export const PRACTICE_LINES = ['日本語を見て、英語を声に出そう', '間違えても大丈夫'] as const;
++export const SAID_BUBBLE = '噛んでも小さな声でも、言えたら「言えた」でOK';
++export type TileHint = Extract<HintName, `tile-${string}`>;
++export const TILE_LINES: Record<TileHint, string> = {
++  'tile-patterns': '場面で型をしぼって、その型を練習します',
++  'tile-say': '場面の質問に、自分の言葉で答えます',
++  'tile-continue': '文の出だしに続けて、自分の言葉で言います',
++  'tile-challenge': '日本語を見て、3秒で出だしを言います',
++};
+diff --git a/src/storage/index.ts b/src/storage/index.ts
+index 9e09f50..885f934 100644
+--- a/src/storage/index.ts
++++ b/src/storage/index.ts
+@@ -7,7 +7,7 @@ import { settingsRepository } from './settingsRepository';
+ 
+ export type { Attempt, AttemptResult, Phrase } from './types';
+ export { NameTakenError, type PhraseSetInfo } from './phraseSetRepository';
+-export { DEFAULT_NOTICE_MINUTES, DELAY_CHOICES, DEFAULT_DELAY_MS, NOTICE_STEP_MINUTES } from './settingsRepository';
++export { DEFAULT_NOTICE_MINUTES, DELAY_CHOICES, DEFAULT_DELAY_MS, HINTS, NOTICE_STEP_MINUTES, type HintName } from './settingsRepository';
+ 
+ // The only entry point the screens use for saving and reading.
+ export async function openGateway() {
+diff --git a/src/storage/settingsRepository.test.ts b/src/storage/settingsRepository.test.ts
+index a6f20b5..cdefbcb 100644
+--- a/src/storage/settingsRepository.test.ts
++++ b/src/storage/settingsRepository.test.ts
+@@ -127,3 +127,46 @@ test('a saved notification time is read back; one off the half hours is refused
+   for (const bad of [-30, 1440, 485, Number.NaN, 7.5]) await expect(repo.setNoticeMinutes(bad)).rejects.toThrow();
+   expect(await stored(db)).toEqual([{ key: 'noticeMinutes', value: '1290' }]);
+ });
++
++describe('first-run notes (spec 153)', () => {
++  test('whether this install gets the notes is undecided with no row and for any value but 1 or 0, and is stored as 1 or 0 (spec 153)', async () => {
++    const db = await createTestDatabase();
++    const repo = settingsRepository(db);
++    expect(await repo.onboarding()).toBeNull();
++    for (const value of ['', 'true', 'on', '2']) {
++      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['onboarding', value]);
++      expect(await repo.onboarding()).toBeNull();
++    }
++    await repo.setOnboarding(true);
++    expect(await repo.onboarding()).toBe(true);
++    expect(await stored(db)).toEqual([{ key: 'onboarding', value: '1' }]);
++    await repo.setOnboarding(false);
++    expect(await repo.onboarding()).toBe(false);
++    expect(await stored(db)).toEqual([{ key: 'onboarding', value: '0' }]);
++  });
++
++  test('a note seen is kept in a row of its own, once however often it is saved; only the six notes are read back, and an unknown one is refused (spec 153)', async () => {
++    const db = await createTestDatabase();
++    const repo = settingsRepository(db);
++    expect(await repo.hintsSeen()).toEqual([]);
++    await repo.setHintSeen('said-bubble');
++    await repo.setHintSeen('tile-say');
++    await repo.setHintSeen('said-bubble');
++    expect(await repo.hintsSeen()).toEqual(['said-bubble', 'tile-say']);
++    expect(await stored(db)).toEqual(
++      expect.arrayContaining([
++        { key: 'hintSeen.said-bubble', value: '1' },
++        { key: 'hintSeen.tile-say', value: '1' },
++      ]),
++    );
++    expect(await stored(db)).toHaveLength(2);
++    // A row that is not one of the six, or not 1, is not read as seen.
++    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['hintSeen.tour', '1']);
++    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['hintSeen.practice-lines', '0']);
++    expect(await repo.hintsSeen()).toEqual(['said-bubble', 'tile-say']);
++    await expect(repo.setHintSeen('tour' as never)).rejects.toThrow();
++    expect(await stored(db)).toHaveLength(4);
++    for (const name of ['practice-lines', 'tile-patterns', 'tile-continue', 'tile-challenge'] as const) await repo.setHintSeen(name);
++    expect(await repo.hintsSeen()).toEqual(['practice-lines', 'said-bubble', 'tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge']);
++  });
++});
+diff --git a/src/storage/settingsRepository.ts b/src/storage/settingsRepository.ts
+index fa1e655..6074130 100644
+--- a/src/storage/settingsRepository.ts
++++ b/src/storage/settingsRepository.ts
+@@ -9,6 +9,12 @@ export const NOTICE_STEP_MINUTES = 30;
+ export const DEFAULT_NOTICE_MINUTES = 8 * 60;
+ const NOTICE_KEY = 'dailyNotice';
+ const NOTICE_TIME_KEY = 'noticeMinutes';
++// Spec 153 (#631): the first-run notes. `onboarding` is 1 for an install that had no try when it was first decided, 0
++// otherwise (an update); each note shown or answered once has a row of its own, so two saves never overwrite each other.
++const ONBOARDING_KEY = 'onboarding';
++const HINT_PREFIX = 'hintSeen.';
++export const HINTS = ['practice-lines', 'said-bubble', 'tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge'] as const;
++export type HintName = (typeof HINTS)[number];
+ const isNoticeMinutes = (m: number) => Number.isInteger(m) && m >= 0 && m < 24 * 60 && m % NOTICE_STEP_MINUTES === 0;
+ 
+ export function settingsRepository(db: Database) {
+@@ -45,5 +51,23 @@ export function settingsRepository(db: Database) {
+       if (!isNoticeMinutes(minutes)) throw new Error(`unknown notice time: ${String(minutes)}`);
+       await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [NOTICE_TIME_KEY, String(minutes)]);
+     },
++    // null until it is decided.
++    async onboarding(): Promise<boolean | null> {
++      const rows = await db.getAllAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [ONBOARDING_KEY]);
++      const value = rows[0]?.value;
++      return value === '1' ? true : value === '0' ? false : null;
++    },
++    async setOnboarding(on: boolean): Promise<void> {
++      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [ONBOARDING_KEY, on ? '1' : '0']);
++    },
++    async hintsSeen(): Promise<HintName[]> {
++      const rows = await db.getAllAsync<{ key: string }>("SELECT key FROM settings WHERE key LIKE 'hintSeen.%' AND value = '1'", []);
++      const keys = new Set(rows.map((r) => r.key));
++      return HINTS.filter((name) => keys.has(HINT_PREFIX + name));
++    },
++    async setHintSeen(name: HintName): Promise<void> {
++      if (!HINTS.includes(name)) throw new Error(`unknown hint: ${String(name)}`);
++      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [HINT_PREFIX + name, '1']);
++    },
+   };
+ }
