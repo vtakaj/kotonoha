@@ -1,0 +1,8 @@
+  ● haptics and the end of a milestone (spec 149) › 言えた gives one light tap on a sentence, a card of 替えて言う and a step of 続きを言う or 質問に答える; 答えを見る and 言えなかった give none (spec 149)
+  ● haptics and the end of a milestone (spec 149) › a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)
+  ● haptics and the end of a milestone (spec 149) › a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)
+  ● haptics and the end of a milestone (spec 149) › 言えた gives one light tap on a sentence, a card of 替えて言う and a step of 続きを言う or 質問に答える; 答えを見る and 言えなかった give none (spec 149)
+  ● haptics and the end of a milestone (spec 149) › a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)
+  ● haptics and the end of a milestone (spec 149) › a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)
+Tests:       3 failed, 904 skipped, 6 passed, 913 total
+c0c0e46ffd1c3b14306b286ab74ea836c3d77c20 0000000000000000000000000000000000000000
