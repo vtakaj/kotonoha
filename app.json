@@ -3,7 +3,7 @@
     "name": "Hitokotome",
     "slug": "kotonoha",
     "scheme": "kotonoha",
-    "version": "0.16.0",
+    "version": "0.17.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -39,14 +39,14 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.vtakaj.kotonoha",
-      "buildNumber": "14",
+      "buildNumber": "15",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.vtakaj.kotonoha",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "backgroundColor": "#FFD84D",
         "foregroundImage": "./assets/android-icon-foreground.png",
