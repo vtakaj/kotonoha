@@ -442,7 +442,8 @@ export default function App() {
     setNoCard(!card);
     setSelection(rest);
     setPracticeLeft(amount.left.map((p) => p.id));
-    // Spec 125: a ladder shows 「今日 N / M」 and ends with 「もう少し練習する」; a new Practice is mounted for each one.
+    // Spec 125: a ladder ends with 「もう少し練習する」; a new Practice is mounted for each one. Spec 161 (#669): its top
+    // counts its sentences (「N / T」), as home counts PRACTICE_SIZE; today's amount stays behind practiceLeft.
     setLadder(true);
     setClimbed((c) => (lead ? [...c, lead.chunkId] : c));
     setPracticeKey((k) => k + 1);
@@ -1191,7 +1192,7 @@ export default function App() {
       ) : practising ? (
         <Practice
           key={practiceKey}
-          todayCount={ladder ? { done: amount.phrases.length - amount.left.length, total: amount.phrases.length } : undefined}
+          countSentences={ladder}
           onMore={ladder ? startMore : undefined}
           swapCards={ladder ? SWAP_CARDS : undefined}
           talkSteps={ladder}
