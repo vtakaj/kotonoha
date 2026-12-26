@@ -1,7 +1,7 @@
 ---
 id: 162
 title: While a first-run note shows, the timer under it waits — the answer of the first sentence flows in once the two lines go (閉じる), 答えを見る still shows it at once, and the three seconds of 3秒チャレンジ start once the tile's line goes; without a note nothing changes
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/162-first-note-holds-timer.md
 irreversible: []
 issues: [667]
