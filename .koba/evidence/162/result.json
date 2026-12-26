@@ -1,0 +1,27 @@
+{
+  "spec": "162",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T23:50:10.919Z",
+  "duration_ms": 33549,
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "branch": "koba/162-first-note-holds-timer",
+  "head": "92813438179ee69fa2712dbc39679ab35a663064",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/firstRunWait.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
