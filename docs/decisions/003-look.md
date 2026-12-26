@@ -8,7 +8,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 
 - A light ground. Phrases are bright stickers with a white edge; text and outlines are drawn in dark ink (spec 030)
 - The typeface is the system one of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK). No font file is bundled. Two weights, Regular (400) and Bold (700); levels are made by weight, size and colour (spec 102, #393)
-- The icon and the launch screen take the same colours (spec 031). Since spec 148 they keep the colours of look A (`#F3F5F9`, `#FFD84D`) until a later spec redoes them with the images, so for now they differ from the app
+- The icon and the launch screen take the same colours (spec 031). Since spec 156 (#652) they are an off-white leaf with a small gold mark on a deep green (`#1F5A44`) ground, in the colours of the app again. The ground of the launch screen is that deep green, not the off-white of home
 - Colours come only from the palette `allSeason` in `src/theme.ts`. Screens do not write colours themselves
 
 ## How it came about
@@ -18,6 +18,7 @@ Status: the decisions were approved by the owner through the merges of the pull 
 3. Spec 031 gave the icon and the launch screen, still indigo, the colours of look A
 4. In #393 the owner judged that the rounded typeface makes English and numbers a little soft and reads as childish for an app used at work. Spec 102 changed the typeface to the system one and removed M PLUS Rounded 1c and its settings; the typeface in requirement R-18 was changed in the same pull request as this record
 5. In #608 the owner chose a warm off-white, deep green, pale green and a restrained gold. Spec 148 set those values in the palette; the icon and the launch screen were left for a later spec
+6. In #652 the owner chose a warm off-white leaf with a small gold mark under it on deep green for the icon, and the same colours for the launch screen. Spec 156 redid the images and the two colours in `app.json`
 
 ## Smaller decisions (spec 030)
 
