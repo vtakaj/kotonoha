@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T13:48:36.507Z",
-  "duration_ms": 29059,
+  "started_at": "2026-12-26T13:51:14.521Z",
+  "duration_ms": 28280,
   "koba": {
     "version": "0.17.1",
     "rev": "v0.11.0-17-gd542921"
   },
   "branch": "koba/153-first-run-onboarding",
-  "head": "3f2675340cb8d776af0fbc55e47211d1c0fdf0ee",
+  "head": "54a91d1f784f034b043f038a77c95e26441b4909",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
