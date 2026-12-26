@@ -1,7 +1,7 @@
 ---
 id: 148
 title: The colours of #608 — a warm off-white ground, 練習する and every primary button in deep green with a white label, pale green for what is chosen and the soft levels, and a restrained gold only as a small mark under 「できた！」; every text reads at 4.5:1 or more on its fill
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/148-warm-colours.md
 irreversible: []
 issues: [608]
