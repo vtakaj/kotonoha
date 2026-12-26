@@ -1,7 +1,7 @@
 ---
 id: 158
 title: The follow-ups of spec 157 — the 疑問形 card checks its English answer, and the five patterns that ask check their examples against table B
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/158-follow-ups-157.md
 irreversible: []
 issues: [662]
