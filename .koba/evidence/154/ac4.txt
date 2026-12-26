@@ -1,0 +1,42 @@
+merge-base: 837e3e3f2913e96c8c1571a5540e10d679ce2973
+== Step 2: five breaks
+-- diff of the breaks
+ src/App.tsx      | 6 +++---
+ src/Practice.tsx | 2 +-
+ src/Settings.tsx | 2 +-
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+### new tests
+  ● the colours of #608: a warm off-white ground, deep green to start, pale green for soft fills, a restrained gold (spec 148) › the gold is never a colour of text: under 4.5:1 on the card, it is a mark of 3:1 or more, and no style in src draws text in it (spec 148)
+  ● study time (R-31) › この7日間 grows: a bar a day and a quiet 今週○日 (spec 147) › この7日間 shows 7 bars between its title and its figures, the oldest left and today right, as high as the study time of each day; a day with no try is a thin line (spec 147)
+  ● study time (R-31) › この7日間 grows: a bar a day and a quiet 今週○日 (spec 147) › 今週○日 sits beside the title of この7日間, small and soft, counts the days with a try from Monday to today, and is not shown at 0 (spec 147)
+  ● the colours of #608 on home: 練習する in deep green with a white label, and a small gold mark once today's amount is done (spec 148) › 練習する is the deep green with a white label and keeps its 2-point border; once today's amount is done, a small gold mark sits under 「できた！」, drawn and not read (spec 148)
+  ● haptics and the end of a milestone (spec 149) › a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)
+Tests:       5 failed, 507 skipped, 512 total
+### old tests
+Tests:       507 skipped, 5 passed, 512 total
+== Step 2: break 6
+ src/App.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+### new test
+  ● study time (R-31) › この7日間 grows: a bar a day and a quiet 今週○日 (spec 147) › この7日間 shows 7 bars between its title and its figures, the oldest left and today right, as high as the study time of each day; a day with no try is a thin line (spec 147)
+Tests:       1 failed, 347 skipped, 348 total
+### old test
+Tests:       347 skipped, 1 passed, 348 total
+== Step 3: milestone mark
+### new test
+  ● haptics and the end of a milestone (spec 149) › a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)
+Tests:       1 failed, 156 skipped, 157 total
+### old test
+Tests:       156 skipped, 1 passed, 157 total
+== Step 4: MAX_FONT_SCALE
+ src/textStyles.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+### new test
+Tests:       347 skipped, 1 passed, 348 total
+### old test
+  ● study time (R-31) › この7日間 grows: a bar a day and a quiet 今週○日 (spec 147) › 今週○日 stops at MAX_FONT_SCALE as the title of この7日間 does, and the calendar keeps 続けて ○日 (spec 147)
+Tests:       1 failed, 347 skipped, 348 total
+== Step 5
+patch id:
+142ee55b6fbb77ed162982bbabc3673e04b34fc4 0000000000000000000000000000000000000000
+status:
