@@ -4,6 +4,8 @@ import { splitWords } from './chunks';
 import { answerDelayFor } from './answerDelay';
 import EncouragementLine from './EncouragementLine';
 import { firstWordCount } from './firstWords';
+import { doneTap, saidTap } from './haptics';
+import { MILESTONE_LINES, milestoneOf } from './milestones';
 import { patternWords } from './patternWords';
 import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
 import { SCENE_LOOKS } from './sceneQuestions';
@@ -107,6 +109,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const [before] = useState(attempts);
   // Results of this practice whose save succeeded.
   const [saved, setSaved] = useState<{ phraseId: string; result: AttemptResult }[]>([]);
+  // When the last of them was saved (spec 149): the day and the week of the milestones are those of that moment.
+  const [savedAt, setSavedAt] = useState(0);
   const [queue, setQueue] = useState<Entry[]>(() => [
     ...(patterns ?? []).flatMap((pattern) => [
       ...pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard })),
@@ -180,6 +184,16 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     showNext();
   };
 
+  // Spec 149 (#608): a practice that finishes today's amount (not one after it was already done) or reaches a milestone
+  // ends with one success tap and, for a milestone, a larger end.
+  const savedIds = [...new Set(saved.map((s) => s.phraseId))];
+  const todayDone = todayLeft !== undefined && todayLeft.length > 0 && todayLeft.every((id) => savedIds.includes(id));
+  const milestone = finished ? milestoneOf({ before, said: savedIds, todayDone, now: new Date(savedAt) }) : null;
+  const celebrate = finished && (todayDone || milestone !== null);
+  useEffect(() => {
+    if (celebrate) doneTap();
+  }, [celebrate]);
+
   useEffect(() => () => stopSpeaking(), []);
 
   // A card is shown when it is in front and its pattern card is over; a phrase that comes back is a new card.
@@ -249,6 +263,14 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
                   今日の分は終わり
                 </Text>
               ) : null}
+              {milestone ? (
+                <View testID="end-milestone" style={styles.milestone}>
+                  <View testID="end-milestone-mark" accessible={false} importantForAccessibility="no" style={styles.milestoneMark} />
+                  <Text testID="end-milestone-line" style={styles.milestoneLine}>
+                    {MILESTONE_LINES[milestone]}
+                  </Text>
+                </View>
+              ) : null}
             </>
           ) : (
             <>
@@ -315,6 +337,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       .then(
         () => {
           setSaved((s) => [...s, { phraseId: phrase.id, result: r }]);
+          setSavedAt(Date.now());
           // Spec 133 (#549): 言えなかった goes on at once, as 言えた does; the missed phrase comes back at the end.
           if (firstOnly) setRevealing(r);
           else advance(r);
@@ -327,6 +350,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   };
   const mark = (r: AttemptResult) => {
     if (busy.current) return;
+    if (r === 'ok') saidTap();
     markedMs.current = Math.max(0, Date.now() - shownAt.current);
     if (swap) {
       // Spec 128: a card of 替えて言う is not recorded; it goes on as a saved mark does.
@@ -388,6 +412,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     const talkOn = (missed: boolean) => {
       if (handled.current === showKey) return;
       handled.current = showKey;
+      if (!missed) saidTap();
       advance('ok');
       // Spec 150: 'ok' only takes the step out of the queue; the line depends on the button pressed.
       cheer.goOn(missed);
@@ -585,6 +610,10 @@ const styles = StyleSheet.create({
   endTitle: { ...type.heavy, fontSize: 26 },
   endCounts: { ...type.soft, fontSize: 16 },
   endToday: { ...type.heavy, fontSize: 18 },
+  milestone: { gap: 8, alignItems: 'flex-start' },
+  // Spec 149: spec 148 (not merged when this was written) adds palette.gold for such a mark; until then, the yellow.
+  milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 },
+  milestoneLine: { ...type.heavy, fontSize: 18 },
   section: { gap: 16 },
   endHeading: { ...type.heavy, fontSize: 20 },
   practisedTarget: { ...type.heavy, fontSize: 17 },

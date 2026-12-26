@@ -5,6 +5,7 @@ import { type TreeNode, expectButton, expectEveryTextThemed, expectText, placeIn
 import Practice from './Practice';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
+import { doneTap, saidTap } from './haptics';
 import { speak, stopSpeaking } from './speech';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
@@ -12,6 +13,7 @@ import type { AttemptResult, Phrase } from './storage/types';
 import { OUTLINE_BUTTON_HEIGHT } from './ui';
 
 jest.mock('./speech');
+jest.mock('./haptics');
 
 const phrases: Phrase[] = [
   { id: 'a', native: 'おはよう', target: 'Good morning', nativeLang: 'ja', targetLang: 'en', createdAt: '2026-12-09T00:00:00.000Z' },
@@ -2877,5 +2879,134 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () => 
     await passTo(1);
     expect(screen.getByTestId('end-practised')).toBeTruthy();
     expect(screen.queryByTestId('practice-middle')).toBeNull();
+  });
+});
+
+// ---- Spec 149: haptics and the larger end of a milestone ----
+
+describe('haptics and the end of a milestone (spec 149)', () => {
+  const tap = saidTap as jest.Mock;
+  const done = doneTap as jest.Mock;
+  // Saturday 26 December 2026, 20:00 local; the week began on Monday the 21st.
+  const today = new Date(2026, 11, 26, 20, 0);
+  const tried = (phraseId: string, day: number) => ({ id: `${phraseId}-${day}`, phraseId, result: 'ok' as const, at: new Date(2026, 11, day, 9, 0).toISOString() });
+  // A try last week, of another phrase: no milestone is near.
+  const longAgo = [tried('z', 14)];
+
+  beforeEach(() => {
+    jest.setSystemTime(today);
+  });
+
+  async function finish(props: Partial<ComponentProps<typeof Practice>>, marks: ('言えた' | '言えなかった')[] = ['言えた', '言えた']) {
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} {...props} />);
+    for (const mark of marks) await markAndSave(saves, mark);
+    await screen.findByText('ホームに戻る');
+  }
+
+  test('言えた gives one light tap on a sentence, a card of 替えて言う and a step of 続きを言う or 質問に答える; 答えを見る and 言えなかった give none (spec 149)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={1} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await fireEvent.press(screen.getByText('答えを見る'));
+    expect(tap).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+    expect(tap).toHaveBeenCalledTimes(1);
+    // The second sentence is missed: no tap; it comes back at the end.
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await act(async () => {});
+    expect(tap).toHaveBeenCalledTimes(1);
+    // A card of 替えて言う.
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    await passTo(1);
+    expect(tap).toHaveBeenCalledTimes(2);
+    // 続きを言う missed, 質問に答える said.
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えなかった'));
+    expect(tap).toHaveBeenCalledTimes(2);
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(tap).toHaveBeenCalledTimes(3);
+    // A double press is one mark and one tap.
+    expect(nativeNow()).toBe('おはよう');
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await pressTwice(screen.getByText('言えた'));
+    await act(async () => {});
+    expect(tap).toHaveBeenCalledTimes(4);
+    expect(nativeNow()).toBe(know2.native);
+    await passTo(1);
+    expect(tap).toHaveBeenCalledTimes(5);
+    expect(tap.mock.calls.every((c) => c.length === 0)).toBe(true);
+    // No amount was given and no milestone is reached (the first day with no amount done): no success.
+    expect(screen.getByText('ホームに戻る')).toBeTruthy();
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  test('a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)', async () => {
+    await finish({ todayLeft: ['a', 'b'], attempts: longAgo }, ['言えなかった', '言えた', '言えた']);
+    // A miss counts as tried, as for 今日の分は終わり.
+    expect(screen.getByTestId('end-today')).toBeTruthy();
+    expect(done).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('end-milestone')).toBeNull();
+    await advance(5000);
+    expect(done).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    for (const todayLeft of [[], ['a', 'c'], undefined]) {
+      done.mockClear();
+      await finish({ todayLeft, attempts: longAgo });
+      expect(done).not.toHaveBeenCalled();
+      await screen.unmount();
+    }
+    // The last save pending, then done.
+    done.mockClear();
+    tap.mockClear();
+    const { onMark, saves } = controlledSaves();
+    await render(<Practice phrases={[phrases[0]]} todayLeft={['a']} attempts={longAgo} onMark={onMark} onClose={jest.fn()} />);
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    // The light tap answers the press, before the save is done; the success tap waits for the end.
+    expect(tap).toHaveBeenCalledTimes(1);
+    expect(done).not.toHaveBeenCalled();
+    await settle(() => saves[0].resolve());
+    await screen.findByText('ホームに戻る');
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  test('a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)', async () => {
+    // The first day: the first completion.
+    await finish({ todayLeft: ['a', 'b'] });
+    expect(done).toHaveBeenCalledTimes(1);
+    const block = screen.getByTestId('end-milestone');
+    expect(styleOf(block)).toMatchObject({ gap: 8, alignItems: 'flex-start' });
+    expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+    expect(styleOf(screen.getByTestId('end-milestone-line'))).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
+    const mark = screen.getByTestId('end-milestone-mark');
+    expect(styleOf(mark)).toMatchObject({ width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.sticker1 });
+    expect(mark.props.accessible).toBe(false);
+    expect(mark.props.importantForAccessibility).toBe('no');
+    expect(textsIn(block as unknown as { children: unknown[] })).toEqual(['はじめて、今日の分が終わった']);
+    const json = JSON.stringify(screen.toJSON());
+    expect(json.indexOf('"end-today"')).toBeLessThan(json.indexOf('"end-milestone"'));
+    expect(json.indexOf('"end-milestone-mark"')).toBeLessThan(json.indexOf('"end-milestone-line"'));
+    expect(json.indexOf('"end-milestone"')).toBeLessThan(json.indexOf('練習したフレーズ'));
+    expectEveryTextThemed();
+    await screen.unmount();
+    // 今週5日 without the amount done: the mark and the line, and the success tap.
+    done.mockClear();
+    await finish({ attempts: [21, 22, 23, 24].map((day) => tried('z', day)) });
+    expect(screen.getByTestId('end-milestone-line').props.children).toBe('今週5日目');
+    expect(screen.queryByTestId('end-today')).toBeNull();
+    expect(done).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    // 100 phrases.
+    await finish({ attempts: Array.from({ length: 99 }, (_, i) => tried(`p${i}`, 14)) }, ['言えなかった', '言えた', '言えた']);
+    expect(screen.getByTestId('end-milestone-line').props.children).toBe('口に出したフレーズが100になった');
+    await screen.unmount();
+    // Today's amount done on a later day, no milestone: no mark, no line.
+    await finish({ todayLeft: ['a', 'b'], attempts: longAgo });
+    expect(screen.getByTestId('end-today')).toBeTruthy();
+    expect(screen.queryByTestId('end-milestone')).toBeNull();
+    expect(screen.queryByTestId('end-milestone-mark')).toBeNull();
+    expect(screen.queryByText('はじめて、今日の分が終わった')).toBeNull();
   });
 });

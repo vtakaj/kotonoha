@@ -418,17 +418,132 @@ ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
 ERROR: failed to copy trust settings of system certificate-25291
-(node:66561) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:41972) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:66562) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:41971) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:66563) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:41969) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:66559) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL src/Practice.test.tsx
+  ● haptics and the end of a milestone (spec 149) › 言えた gives one light tap on a sentence, a card of 替えて言う and a step of 続きを言う or 質問に答える; 答えを見る and 言えなかった give none (spec 149)
 
-Test Suites: 50 skipped, 2 passed, 2 of 52 total
-Tests:       899 skipped, 5 passed, 904 total
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2911 |     await fireEvent.press(screen.getByText('言えた'));
+      2912 |     await act(async () => {});
+    > 2913 |     expect(tap).toHaveBeenCalledTimes(1);
+           |                 ^
+      2914 |     // The second sentence is missed: no tap; it comes back at the end.
+      2915 |     await fireEvent.press(screen.getByText('答えを見る'));
+      2916 |     await fireEvent.press(screen.getByText('言えなかった'));
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2913:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● haptics and the end of a milestone (spec 149) › a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2947 |     // A miss counts as tried, as for 今日の分は終わり.
+      2948 |     expect(screen.getByTestId('end-today')).toBeTruthy();
+    > 2949 |     expect(done).toHaveBeenCalledTimes(1);
+           |                  ^
+      2950 |     expect(screen.queryByTestId('end-milestone')).toBeNull();
+      2951 |     await advance(5000);
+      2952 |     expect(done).toHaveBeenCalledTimes(1);
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2949:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● haptics and the end of a milestone (spec 149) › a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2976 |     // The first day: the first completion.
+      2977 |     await finish({ todayLeft: ['a', 'b'] });
+    > 2978 |     expect(done).toHaveBeenCalledTimes(1);
+           |                  ^
+      2979 |     const block = screen.getByTestId('end-milestone');
+      2980 |     expect(styleOf(block)).toMatchObject({ gap: 8, alignItems: 'flex-start' });
+      2981 |     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2978:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Summary of all failing tests
+FAIL src/Practice.test.tsx
+  ● haptics and the end of a milestone (spec 149) › 言えた gives one light tap on a sentence, a card of 替えて言う and a step of 続きを言う or 質問に答える; 答えを見る and 言えなかった give none (spec 149)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2911 |     await fireEvent.press(screen.getByText('言えた'));
+      2912 |     await act(async () => {});
+    > 2913 |     expect(tap).toHaveBeenCalledTimes(1);
+           |                 ^
+      2914 |     // The second sentence is missed: no tap; it comes back at the end.
+      2915 |     await fireEvent.press(screen.getByText('答えを見る'));
+      2916 |     await fireEvent.press(screen.getByText('言えなかった'));
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2913:17)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● haptics and the end of a milestone (spec 149) › a practice that finishes today’s amount ends with one success tap; one after it was done, one that leaves some of it, or one with no amount gives none (spec 149)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2947 |     // A miss counts as tried, as for 今日の分は終わり.
+      2948 |     expect(screen.getByTestId('end-today')).toBeTruthy();
+    > 2949 |     expect(done).toHaveBeenCalledTimes(1);
+           |                  ^
+      2950 |     expect(screen.queryByTestId('end-milestone')).toBeNull();
+      2951 |     await advance(5000);
+      2952 |     expect(done).toHaveBeenCalledTimes(1);
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2949:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● haptics and the end of a milestone (spec 149) › a milestone makes the end bigger: under 今日の分は終わり a short mark, drawn and not read, and one line; with no milestone neither (spec 149)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      2976 |     // The first day: the first completion.
+      2977 |     await finish({ todayLeft: ['a', 'b'] });
+    > 2978 |     expect(done).toHaveBeenCalledTimes(1);
+           |                  ^
+      2979 |     const block = screen.getByTestId('end-milestone');
+      2980 |     expect(styleOf(block)).toMatchObject({ gap: 8, alignItems: 'flex-start' });
+      2981 |     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+
+      at Object.toHaveBeenCalledTimes (src/Practice.test.tsx:2978:18)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 51 skipped, 2 passed, 3 of 54 total
+Tests:       3 failed, 904 skipped, 6 passed, 913 total
 Snapshots:   0 total
-Time:        5.109 s
-Ran all test suites with tests matching "spec 148".
+Time:        5.078 s, estimated 29 s
+Ran all test suites with tests matching "spec 149".

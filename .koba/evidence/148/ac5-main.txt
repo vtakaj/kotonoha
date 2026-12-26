@@ -1,2 +1,0 @@
-Test Suites: 52 passed, 52 total
-Tests:       899 passed, 899 total
