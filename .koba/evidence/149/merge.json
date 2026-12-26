@@ -1,16 +1,14 @@
 {
   "spec": "149",
   "branch": "koba/149-haptics-and-milestones",
-  "at": "2026-12-26T13:14:34.589Z",
+  "at": "2026-12-26T13:15:36.386Z",
   "koba": {
     "version": "0.17.1",
     "rev": "v0.11.0-17-gd542921"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the local home path is in: .koba/evidence/149/ac-checks.txt"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": true,

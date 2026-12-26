@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T13:14:05.585Z",
-  "duration_ms": 28699,
+  "started_at": "2026-12-26T13:15:07.784Z",
+  "duration_ms": 28342,
   "koba": {
     "version": "0.17.1",
     "rev": "v0.11.0-17-gd542921"
   },
   "branch": "koba/149-haptics-and-milestones",
-  "head": "aed25b94b1cd3a1859c1d56526d2c1ce07938c37",
+  "head": "721b500c7c1416162321c6460f4466b439c30624",
   "uncommitted": [],
   "changed_files": [
     "package-lock.json",
