@@ -1,0 +1,12 @@
+== new test file, reflow returns its input
+  ● at least one license text of the list comes out with fewer lines: joining is shown on real data (spec 152)
+  ● centred titles and list items stay on their own lines; the rest of an item joins it
+  ● the lines of a paragraph are joined, and the blank lines between paragraphs stay
+Tests:       3 failed, 2 passed, 5 total
+== old test file, reflow returns its input
+  ● centred titles and list items stay on their own lines; the rest of an item joins it
+  ● the lines of a paragraph are joined, and the blank lines between paragraphs stay
+Tests:       2 failed, 2 passed, 4 total
+== after restore
+a44ef2d64a9853b9ccd100f4bac4c760458658a5 0000000000000000000000000000000000000000
+git status (excluding .koba):
