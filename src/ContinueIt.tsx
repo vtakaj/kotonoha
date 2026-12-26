@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import EncouragementLine from './EncouragementLine';
 import Leaf from './Leaf';
 import type { ContinueItem } from './practiceSelection';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
+import { useEncouragement } from './useEncouragement';
 
 // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
 // Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
@@ -14,6 +16,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
   const [index, setIndex] = useState(0);
   const [said, setSaid] = useState(0);
   const [shown, setShown] = useState(false);
+  const cheer = useEncouragement();
 
   if (index >= list.length) {
     return (
@@ -27,6 +30,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
           <Text testID="continue-score" style={styles.score}>
             {`${said} / ${list.length} 言えた`}
           </Text>
+          <EncouragementLine line={cheer.line} />
         </View>
         <Button kind="primary" label="ホームへ" onPress={onClose} />
       </View>
@@ -36,6 +40,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
   const { opening, examples } = list[index];
   const mark = (ok: boolean) => {
     if (ok) setSaid((n) => n + 1);
+    cheer.goOn(!ok);
     setShown(false);
     setIndex((i) => i + 1);
   };
@@ -49,6 +54,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
         <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={onClose} style={styles.quit} />
       </View>
       <PracticeMiddle>
+        <EncouragementLine line={cheer.line} />
         <Text style={styles.heading}>自分の言葉で続けよう</Text>
         <View testID="continue-card" style={styles.card}>
           <Text testID="continue-opening" style={styles.opening}>

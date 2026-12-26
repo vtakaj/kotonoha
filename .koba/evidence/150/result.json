@@ -1,0 +1,28 @@
+{
+  "spec": "150",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T03:22:25.635Z",
+  "duration_ms": 27457,
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "branch": "koba/150-encouragement-after-missed",
+  "head": "a304924b0e42ebf37d3d698766fa10075dadae68",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Challenge.tsx",
+    "src/ContinueIt.tsx",
+    "src/EncouragementLine.tsx",
+    "src/Practice.tsx",
+    "src/SceneSay.tsx",
+    "src/useEncouragement.test.tsx",
+    "src/useEncouragement.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

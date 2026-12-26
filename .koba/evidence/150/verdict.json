@@ -1,0 +1,1 @@
+{ "spec": "150", "verdict": "pass", "head": "87a3c0b5b62382c1c56891107eb30ccb6a5120b3", "at": "2026-12-26T03:21:56Z", "follow_ups": ["`src/useEncouragement.test.tsx`: add a test that after a failed save of 言えなかった, a successful もう一度 shows the line (item 4 of spec 150). Today only the 次へ path is tested."] }

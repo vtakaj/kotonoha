@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
 import { answerDelayFor } from './answerDelay';
+import EncouragementLine from './EncouragementLine';
 import { firstWordCount } from './firstWords';
 import { patternWords } from './patternWords';
 import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
@@ -14,6 +15,7 @@ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from 
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+import { useEncouragement } from './useEncouragement';
 
 const MAX_SHOWINGS = 3;
 
@@ -99,6 +101,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const [revealing, setRevealing] = useState<AttemptResult | null>(null);
   // Spec 129: 例を見る was pressed on a step of 続きを言う or 場面で言う.
   const [examples, setExamples] = useState(false);
+  const cheer = useEncouragement();
   const [phrases] = useState(() => [...(patterns ?? []).flatMap((p) => p.phrases), ...given]);
   // The saved results as they were when practice began.
   const [before] = useState(attempts);
@@ -173,6 +176,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       const [head, ...rest] = q;
       return r === 'ng' && head.shown < MAX_SHOWINGS ? [...rest, { ...head, shown: head.shown + 1 }] : rest;
     });
+    cheer.goOn(r === 'ng');
     showNext();
   };
 
@@ -252,6 +256,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
               <Text testID="end-counts" style={styles.endCounts}>記録できませんでした</Text>
             </>
           )}
+          <EncouragementLine line={cheer.line} />
           {practised.length > 0 ? (
             <View testID="end-practised" style={styles.section}>
               <Text style={styles.endHeading}>練習したフレーズ</Text>
@@ -358,6 +363,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
       <View style={styles.container}>
         {top}
         <PracticeMiddle>
+          <EncouragementLine line={cheer.line} />
           <Text style={styles.sayHeading}>この型を1回、声に出そう</Text>
           <View testID="pattern-card" style={styles.patternCard}>
             <Text style={styles.patternBig}>{pattern.pattern}</Text>
@@ -379,15 +385,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   if (talk) {
     // Spec 129: as on the screens of 続きを言う and 場面で言う, the marks can be pressed at once and save nothing. Spec 133
     // (#549): 言えなかった goes on at once, as 言えた does, and the step does not come back (spec 131).
-    const talkOn = () => {
+    const talkOn = (missed: boolean) => {
       if (handled.current === showKey) return;
       handled.current = showKey;
       advance('ok');
+      // Spec 150: 'ok' only takes the step out of the queue; the line depends on the button pressed.
+      cheer.goOn(missed);
     };
     return (
       <View style={styles.container}>
         {top}
         <PracticeMiddle>
+          <EncouragementLine line={cheer.line} />
           <View testID="talk-label" style={styles.swapLabel}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
           </View>
@@ -413,8 +422,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         </PracticeMiddle>
         <View style={styles.bottom}>
           <View style={styles.row}>
-            <Button kind="secondary" label="言えなかった" onPress={talkOn} style={styles.mark} />
-            <Button kind="primary" label="言えた" onPress={talkOn} style={styles.mark} />
+            <Button kind="secondary" label="言えなかった" onPress={() => talkOn(true)} style={styles.mark} />
+            <Button kind="primary" label="言えた" onPress={() => talkOn(false)} style={styles.mark} />
           </View>
         </View>
       </View>
@@ -439,6 +448,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     <View style={styles.container}>
       {top}
       <PracticeMiddle>
+        <EncouragementLine line={cheer.line} />
         {pattern ? (
           <View testID="pattern-chip" style={styles.chip}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipLabel}>型</Text>

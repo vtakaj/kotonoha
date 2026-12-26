@@ -1,7 +1,7 @@
 ---
 id: 150
 title: 言えなかった is followed by one short line of encouragement, taken at random from twelve, on the screen that comes next, with no press and no wait added
-status: approved              # draft / approved / done (only a human can set approved)
+status: done                  # draft / approved / done (only a human can set approved)
 work_item: work-items/150-encouragement-after-missed.md
 irreversible: []
 issues: [610]
