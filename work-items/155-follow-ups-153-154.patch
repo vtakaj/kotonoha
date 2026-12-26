@@ -1,0 +1,79 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 2a46c20..cce6aed 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10458,9 +10458,10 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
+       seen.push(`hintSeen.${t.name}=1`);
+       await settleStart();
+       expect(await rowsOf(db)).toEqual(expect.arrayContaining([...seen, 'onboarding=1']));
+-      // Every other line closes with 閉じる; the screen stays.
++      // 閉じる is a button by its role and name inside the line (spec 155). Every other line closes with it; the screen stays.
++      const closeButton = within(screen.getByTestId('tile-hint')).getByRole('button', { name: '閉じる' });
+       if (i % 2 === 0) {
+-        await fireEvent.press(screen.getByTestId('tile-hint-close'));
++        await fireEvent.press(closeButton);
+         expect(screen.queryByTestId('tile-hint')).toBeNull();
+         if (t.screen) expect(screen.getByTestId(t.screen)).toBeTruthy();
+       }
+diff --git a/src/Hint.test.tsx b/src/Hint.test.tsx
+new file mode 100644
+index 0000000..1e4f80c
+--- /dev/null
++++ b/src/Hint.test.tsx
+@@ -0,0 +1,37 @@
++import { fireEvent, render, screen, within } from '@testing-library/react-native';
++import Hint from './Hint';
++import { expectTappable, styleOf } from './lookHelpers.testutil';
++import { fonts, palette, PILL } from './theme';
++
++// The look of a hint itself, apart from the screens that show one (spec 155).
++describe('Hint', () => {
++  test('閉じる is a pill on the card with the 2-point border, its label soft at 14, on the flat lines and on the bubble (spec 155)', async () => {
++    for (const bubble of [false, true]) {
++      const onClose = jest.fn();
++      await render(<Hint testID="hint" lines={['一行目', '二行目']} bubble={bubble} onClose={onClose} />);
++      const close = within(screen.getByTestId('hint-box')).getByRole('button', { name: '閉じる' });
++      const style = styleOf(close);
++      expectTappable(style);
++      expect(style.borderRadius).toBe(PILL);
++      expect(style.backgroundColor).toBe(palette.card);
++      expect(styleOf(within(close).getByText('閉じる'))).toEqual({ ...fonts.body, color: palette.textSoft, fontSize: 14 });
++      await fireEvent.press(close);
++      expect(onClose).toHaveBeenCalledTimes(1);
++      await screen.unmount();
++    }
++  });
++
++  test('the flat lines have no border, only the flat ground; the bubble has none either (spec 155)', async () => {
++    for (const [bubble, ground] of [
++      [false, palette.flat],
++      [true, palette.sticker1],
++    ] as const) {
++      await render(<Hint testID="hint" lines={['一行目']} bubble={bubble} onClose={jest.fn()} />);
++      const box = styleOf(screen.getByTestId('hint-box'));
++      expect(box.backgroundColor).toBe(ground);
++      // Every border key but the radius: none is set, on any side.
++      expect(Object.keys(box).filter((key) => key.startsWith('border') && !key.endsWith('Radius'))).toEqual([]);
++      await screen.unmount();
++    }
++  });
++});
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 92a51f4..7e373ed 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -99,8 +99,12 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     // A key named color, quoted or not, with any spaces or line breaks around the colon; backgroundColor and the like do not
+     // count, as the key must start there (spec 154).
+     const textGold = /(?<![\w$])['"]?color['"]?\s*:\s*palette\.gold\b/gi;
+-    expect(['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'].every((s) => s.match(textGold)?.length === 1)).toBe(true);
+-    expect(['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'].some((s) => s.match(textGold))).toBe(false);
++    // Each sample beside its count, so a failure names the sample that broke (spec 155).
++    const count = (s: string) => s.match(textGold)?.length ?? 0;
++    const hits = ['color: palette.gold', 'color:palette.gold', 'color :\n  palette.gold', "'color': palette.gold", 'Color: palette.gold'];
++    expect(hits.map((s) => [s, count(s)])).toEqual(hits.map((s) => [s, 1]));
++    const misses = ['backgroundColor: palette.gold', 'borderColor:palette.gold', 'color: palette.goldish'];
++    expect(misses.map((s) => [s, count(s)])).toEqual(misses.map((s) => [s, 0]));
+     const uses = sources.flatMap((f) => (readFileSync(join(dir, f), 'utf8').match(textGold) ?? []).map(() => f));
+     expect(uses).toEqual([]);
+     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
