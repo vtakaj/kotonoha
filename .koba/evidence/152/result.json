@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T05:30:14.864Z",
-  "duration_ms": 28094,
+  "started_at": "2026-12-26T05:31:39.130Z",
+  "duration_ms": 28944,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/152-license-joining-on-real-data",
-  "head": "49a75a95c6721a94da647009ab5586afabccc117",
+  "head": "5b56f17ced44d1f68c329e195b67a955caca5d05",
   "uncommitted": [],
   "changed_files": [
     "src/licenseText.test.ts"
