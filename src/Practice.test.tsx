@@ -3096,14 +3096,16 @@ describe('the first practice: two lines over the first sentence and one bubble o
     for (const line of ['日本語を見て、英語を声に出そう', '間違えても大丈夫']) expectText(line, 'text', 'body');
     expect(screen.getByRole('button', { name: '案内を閉じる' })).toBeTruthy();
     expect(onHint.mock.calls).toEqual([['practice-lines']]);
-    // Nothing waits for them: the answer comes as before, and the first mark takes them away.
-    await markAndSave(saves, '言えた');
+    // Spec 162 (#667): the answer waits while they show; 答えを見る shows it at once, and the first mark takes them away.
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle(() => saves[saves.length - 1].resolve());
     expect(nativeNow()).toBe(know2.native);
     expect(screen.queryByTestId('first-lines')).toBeNull();
     expect(onHint.mock.calls).toEqual([['practice-lines']]);
     await screen.unmount();
 
-    // 閉じる: gone at once, the timer of the answer untouched.
+    // 閉じる: gone at once, and the answer flows in from then (spec 162).
     const second = jest.fn();
     await render(<Practice phrases={phrases} hints={{ lines: true, bubble: false }} onHint={second} onMark={jest.fn()} onClose={jest.fn()} />);
     expect(lineTexts()).toHaveLength(2);
@@ -3181,7 +3183,8 @@ describe('the two notes of the first practice are told apart (spec 159)', () => 
   test('with the two lines and the bubble both on the screen, their buttons are 案内を閉じる and 吹き出しを閉じる, each reading 閉じる, and each closes its own (spec 159)', async () => {
     const onHint = jest.fn();
     await render(<Practice phrases={phrases} hints={{ lines: true, bubble: true }} onHint={onHint} onMark={jest.fn()} onClose={jest.fn()} />);
-    await reveal();
+    // The answer waits while the lines show (spec 162); 答えを見る shows it.
+    await fireEvent.press(screen.getByText('答えを見る'));
     // Both notes show once the answer is in, before the first mark: two buttons that read 閉じる.
     expect(screen.getAllByText('閉じる')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();

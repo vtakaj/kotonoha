@@ -1184,7 +1184,7 @@ export default function App() {
       )}
       {challenge ? tileHintLine('tile-challenge') : continuing ? tileHintLine('tile-continue') : saying ? tileHintLine('tile-say') : null}
       {challenge ? (
-        <Challenge items={challenge} onClose={() => setChallenge(null)} />
+        <Challenge items={challenge} held={tileHint === 'tile-challenge'} onClose={() => setChallenge(null)} />
       ) : continuing ? (
         <ContinueIt items={continuing} onClose={() => setContinuing(null)} />
       ) : saying ? (
