@@ -1,0 +1,25 @@
+{
+  "spec": "147",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-26T12:33:41.048Z",
+  "duration_ms": 32334,
+  "koba": {
+    "version": "0.16.0",
+    "rev": "v0.11.0-11-g958ce9d"
+  },
+  "branch": "koba/147-week-grows",
+  "head": "768eb0ac5b579f586667d8bcb8c9a707786b4a87",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/studyTime.test.ts",
+    "src/studyTime.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
