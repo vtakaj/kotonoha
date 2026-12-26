@@ -1,0 +1,21 @@
+{
+  "spec": "146",
+  "branch": "koba/146-home-hero",
+  "at": "2026-12-26T03:28:51.085Z",
+  "koba": {
+    "version": "0.11.0",
+    "rev": "v0.11.0"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator (an iPhone of 6.1\", 390 x 844, for example iPhone 14) with the chunk set on, the owner (1) at the standard text size opens home and sees one card holding 今日のひとこと目 and the date, the first words, the meaning, the example with 聞く, the line 「10問・約3分」 with 「10問で終わります」 beside it, and 練習する under it; the four tiles under the card with pale grey discs and soft names, and この7日間, all above the tab bar; (2) practises until today's amount is done (the end screen says 今日の分は終わり), goes home and sees 「できた！」 at the top of the same card, today's first words, meaning and example still there, no 「10問・約3分」, and a white outlined 「もう少し練習する」 in place of the orange 練習する; presses 聞く and hears the example; presses 「もう少し練習する」 and sees the card of the next pattern; (3) at accessibility-extra-extra-extra-large, scrolls home and sees 「10問・約3分」 and 「10問で終わります」 whole (the second may move to its own line) and no larger than the title 今日のひとこと目; then sets the text size back to large; (4) says whether what Decisions for a human leaves to the owner is acceptable (the words of the end condition, when the card counts as done, how the tiles step back)"
+  ],
+  "via": "pull request"
+}

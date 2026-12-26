@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-26T03:26:35.022Z",
-  "duration_ms": 27016,
+  "started_at": "2026-12-26T03:28:23.946Z",
+  "duration_ms": 26923,
   "koba": {
     "version": "0.11.0",
     "rev": "v0.11.0"
   },
   "branch": "koba/146-home-hero",
-  "head": "60ae8413676b6ab38d3b1b34a31aaf19892bcf87",
+  "head": "49954fd071ab98e4e7519de1de16818c55572715",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
