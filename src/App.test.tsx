@@ -5608,8 +5608,8 @@ describe('the footer and the calendar', () => {
     for (const id of ['dash-today', 'dash-streak', 'dash-month', 'day-list', 'dash-gain', 'dash-gain-row', 'dash-patterns', 'dash-day', 'sets-button', 'calendar']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
-    // 今週 +N is not under 言えた, nor anywhere on home.
-    expect(screen.queryByText(/今週/)).toBeNull();
+    // 今週 +N is not under 言えた, nor anywhere on home; 今週○日 of この7日間 (spec 147) is a count of days, not a gain.
+    expect(screen.queryByText(/今週 ?\+/)).toBeNull();
     expect(screen.queryByText(/の型が言えた/)).toBeNull();
     spy.mockRestore();
   });
@@ -8593,7 +8593,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[2], new Date(2026, 5, 24, 23, 59).toISOString(), 50_000);
     });
     // 30 + 60 (150 cut at 60) + 45 seconds = 2分 15秒; uncut it would be 3分 45秒. Two phrases.
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(screen.queryByTestId('week-untimed')).toBeNull();
     // After the scenes, where the leaves panel was (spec 104), with its padding.
     expect(dashboardChildren().slice(-2)).toEqual(['home-tiles', 'dash-week']);
@@ -8610,7 +8610,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[0], localIso(6, 30), null);
       await addTimedRow(db, ids[1], localIso(7, 1, 9), null);
     });
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '今週2日', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(screen.queryByTestId('week-untimed')).toBeNull();
     expect(screen.queryByText(NOTE, { exact: false })).toBeNull();
     expectEveryTextThemed();
@@ -8623,7 +8623,7 @@ describe('study time (R-31)', () => {
       await addTimedRow(db, ids[0], localIso(7, 1, 9), 125_000);
       await addTimedRow(db, ids[1], localIso(7, 1, 9), 70_000);
     });
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '今週2日', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
     spy.mockRestore();
   });
 
@@ -8647,7 +8647,7 @@ describe('study time (R-31)', () => {
     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11500 }]);
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByTestId('dashboard');
-    expect(textsIn('dash-week')).toEqual(['この7日間', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ']);
     spy.mockRestore();
   });
 
@@ -8716,6 +8716,92 @@ describe('study time (R-31)', () => {
     expect(screen.queryByTestId('study-untimed')).toBeNull();
     expect(textsIn('dash-study').slice(1, 3)).toEqual(['7月1日', '記録なし・1フレーズ']);
     spy.mockRestore();
+  });
+
+  describe('この7日間 grows: a bar a day and a quiet 今週○日 (spec 147)', () => {
+    const hidden = { includeHiddenElements: true };
+    const bar = (i: number) => styleOf(screen.getByTestId(`week-bar-${i}`, hidden));
+    // Wednesday 1 July: the last 7 days are 25 June to 1 July; this week is Monday 29 June to today.
+    const seedWeek = async (db: TestDb, ids: string[]) => {
+      await addTimedRow(db, ids[0], new Date(2026, 5, 25, 0, 0).toISOString(), 30_000);
+      await addTimedRow(db, ids[0], localIso(6, 27, 9), 60_000);
+      await addTimedRow(db, ids[1], localIso(6, 27, 10), 90_000);
+      // Sunday 28 June: a try with no time, in the last 7 days but not in this week.
+      await addTimedRow(db, ids[2], localIso(6, 28), null);
+      await addTimedRow(db, ids[1], localIso(6, 29), 60_000);
+      await addTimedRow(db, ids[0], localIso(7, 1, 9), 30_000);
+      // 24 June is outside the 7 days.
+      await addTimedRow(db, ids[3], localIso(6, 24), 60_000);
+    };
+
+    test('この7日間 shows 7 bars between its title and its figures, the oldest left and today right, as high as the study time of each day; a day with no try is a thin line (spec 147)', async () => {
+      const { spy } = await openWith(seedWeek);
+      const bars = screen.getByTestId('week-bars', hidden);
+      expect(screen.queryAllByTestId(/^week-bar-\d$/, hidden)).toHaveLength(7);
+      expect(styleOf(bars)).toMatchObject({ flexDirection: 'row', alignItems: 'flex-end', height: 28 });
+      // 27 June has the most (60 + 60, the second cut at 60): the full 28; the others by their share, at least 4.
+      expect([0, 1, 2, 3, 4, 5, 6].map((i) => bar(i).height)).toEqual([7, 2, 28, 4, 14, 2, 7]);
+      const days = [palette.leafTurned, palette.leafOff, palette.leafTurned, palette.leafTurned, palette.leafTurned, palette.leafOff, palette.leafTurned];
+      expect([0, 1, 2, 3, 4, 5, 6].map((i) => bar(i).backgroundColor)).toEqual(days);
+      for (let i = 0; i < 7; i++) expect(bar(i).borderRadius).toBe(PILL);
+      // The order of the panel: the title, the bars, then the figures, which stay as they were.
+      const order = orderUnder(screen.getByTestId('dash-week') as unknown as Instance);
+      expect(order.indexOf('この7日間')).toBeLessThan(order.indexOf('#week-bars'));
+      expect(order.indexOf('#week-bars')).toBeLessThan(order.indexOf('#week-time'));
+      expect(textsIn('week-time')).toEqual(['勉強時間', '4分']);
+      expect(textsIn('week-phrases')).toEqual(['口に出した', 'フレーズ', '3', 'フレーズ']);
+      expect(within(screen.getByTestId('dash-week')).queryAllByRole('button')).toHaveLength(0);
+      spy.mockRestore();
+    });
+
+    test('the bars are hidden from VoiceOver; the figures keep their labels, and 今週○日 is read as it is written (spec 147)', async () => {
+      const { spy } = await openWith(seedWeek);
+      const bars = screen.getByTestId('week-bars', hidden);
+      expect(bars.props.accessibilityElementsHidden).toBe(true);
+      expect(bars.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(screen.queryByTestId('week-bars')).toBeNull();
+      expect(screen.getByLabelText('この7日間、勉強時間 4分')).toBe(screen.getByTestId('week-time'));
+      expect(screen.getByLabelText('この7日間、口に出したフレーズ 3フレーズ')).toBe(screen.getByTestId('week-phrases'));
+      expect(screen.getByText('今週2日')).toBe(screen.getByTestId('week-days'));
+      spy.mockRestore();
+    });
+
+    test('今週○日 sits beside the title of この7日間, small and soft, counts the days with a try from Monday to today, and is not shown at 0 (spec 147)', async () => {
+      const first = await openWith(seedWeek);
+      // Monday 29 June and today; Sunday 28 June is last week.
+      expect(textsIn('week-head')).toEqual(['この7日間', '今週2日']);
+      expect(styleOf(screen.getByTestId('week-head'))).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' });
+      expect(styleOf(screen.getByTestId('week-days'))).toMatchObject({ ...type.soft, fontSize: 13 });
+      expect(styleOf(screen.getByTestId('week-days')).color).not.toBe(palette.accent);
+      expect(screen.queryByText(/途切れ|リセット/)).toBeNull();
+      expectEveryTextThemed();
+      await screen.unmount();
+      first.spy.mockRestore();
+
+      // Nothing this week (the last try is on Sunday): no 今週0日, only the title; the bars still show the last 7 days.
+      const second = await openWith(async (db, ids) => {
+        await addTimedRow(db, ids[0], localIso(6, 28), 60_000);
+      });
+      expect(screen.queryByTestId('week-days')).toBeNull();
+      expect(screen.queryByText(/今週/)).toBeNull();
+      expect(textsIn('week-head')).toEqual(['この7日間']);
+      expect(bar(3).height).toBe(28);
+      second.spy.mockRestore();
+    });
+
+    test('今週○日 stops at MAX_FONT_SCALE as the title of この7日間 does, and the calendar keeps 続けて ○日 (spec 147)', async () => {
+      const { spy } = await openWith(async (db, ids) => {
+        await addTimedRow(db, ids[0], localIso(6, 29), 60_000);
+        await addTimedRow(db, ids[0], localIso(6, 30), 60_000);
+        await addTimedRow(db, ids[0], localIso(7, 1, 9), 60_000);
+      });
+      expect(screen.getByTestId('week-days').props.maxFontSizeMultiplier).toBe(1.4);
+      expect(screen.getByText('この7日間').props.maxFontSizeMultiplier).toBe(1.4);
+      expect(textsIn('week-head')).toEqual(['この7日間', '今週3日']);
+      await openCalendar();
+      expect(textsIn('dash-streak')).toEqual(['続けて', '3', '日']);
+      spy.mockRestore();
+    });
   });
 });
 
@@ -9571,7 +9657,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capOf(screen.getByTestId('today-first'))).toBe(CAP);
     // この7日間: each figure and its label in half the panel.
     allCapped('dash-week');
-    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
+    expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '今週2日', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
     // #508: 練習する ran off both sides of its button.
     allCapped('practise-button');
     allCapped('home-tiles');

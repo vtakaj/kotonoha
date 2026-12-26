@@ -1,6 +1,8 @@
 import {
   CARD_CAP_MS,
   cardMs,
+  daysThisWeek,
+  eachOfLastSevenDays,
   lastSevenDays,
   minutesText,
   studyOf,
@@ -59,6 +61,47 @@ describe('study time (R-31)', () => {
     // A day on: 1 July drops out.
     expect(lastSevenDays(attempts, new Date(2026, 6, 8, 0, 0)).phrases).toBe(3);
     expect(lastSevenDays(attempts, new Date(2026, 6, 8, 0, 0)).ms).toBe(30_000 + 40_000 + 50_000);
+  });
+
+  test('the bars of home: the study of each of the last 7 days, the oldest first and today last (spec 147)', () => {
+    const now = new Date(2026, 6, 7, 9);
+    const attempts = [
+      tried('old', at(6, 30, 23, 59), 10_000),
+      tried('a', at(7, 1, 0, 0), 20_000),
+      tried('a', at(7, 1, 18), 90_000),
+      tried('b', at(7, 4)),
+      tried('c', at(7, 7, 23, 0), 40_000),
+      tried('tomorrow', at(7, 8, 0, 0), 50_000),
+    ];
+    const days = eachOfLastSevenDays(attempts, now);
+    expect(days).toHaveLength(7);
+    expect(days.map((d) => d.ms)).toEqual([80_000, 0, 0, 0, 0, 0, 40_000]);
+    expect(days.map((d) => d.tries)).toEqual([2, 0, 0, 1, 0, 0, 1]);
+    // The days add up to the last 7 days of home.
+    const week = lastSevenDays(attempts, now);
+    expect(days.reduce((sum, d) => sum + d.ms, 0)).toBe(week.ms);
+    expect(days.reduce((sum, d) => sum + d.tries, 0)).toBe(week.tries);
+  });
+
+  test('今週○日 counts the local days with a try from Monday to today, each once (spec 147)', () => {
+    // Tuesday 7 July 2026: the week began on Monday 6 July.
+    const now = new Date(2026, 6, 7, 9);
+    const attempts = [
+      // Sunday 5 July 23:59: last week.
+      tried('a', at(7, 5, 23, 59)),
+      tried('a', at(7, 6, 0, 0)),
+      tried('b', at(7, 6, 22)),
+      tried('c', at(7, 7, 23, 0), 1000),
+      // Tomorrow does not count yet.
+      tried('d', at(7, 8, 0, 0)),
+    ];
+    expect(daysThisWeek(attempts, now)).toBe(2);
+    // On Monday only Monday counts; on Sunday the week still began on Monday 6 July.
+    expect(daysThisWeek(attempts, new Date(2026, 6, 6, 8))).toBe(1);
+    expect(daysThisWeek(attempts, new Date(2026, 6, 12, 23))).toBe(3);
+    // The next Monday starts again from 0.
+    expect(daysThisWeek(attempts, new Date(2026, 6, 13, 0, 0))).toBe(0);
+    expect(daysThisWeek([], now)).toBe(0);
   });
 
   test('the calendar sums by day, month and year', () => {
