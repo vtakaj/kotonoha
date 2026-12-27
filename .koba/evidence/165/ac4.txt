@@ -1,0 +1,12 @@
+ src/practiceSelection.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx -t the count of the ten sentences in 練習する \(spec 161\) 練習する shows 「1 / 10」 on the pattern card
+  ● the count of the ten sentences in 練習する (spec 161) › 練習する shows 「1 / 10」 on the pattern card and, at each sentence, which of the ten it is, the same 10 as 「10問・約3分」 of home; the swaps keep the number and nothing shows 今日 N / M (spec 161)
+    Expected: < 10
+    Received:   10
+Tests:       1 failed, 360 skipped, 361 total
+ src/App.test.tsx | 1 -
+ 1 file changed, 1 deletion(-)
+== src/App.test.tsx -t the count of the ten sentences in 練習する \(spec 161\) 練習する shows 「1 / 10」 on the pattern card
+Tests:       360 skipped, 1 passed, 361 total
+db2fcc9ce99938bc8d5dcbd0f9d019a655844096 0000000000000000000000000000000000000000
