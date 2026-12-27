@@ -221,3 +221,13 @@ test('the clock of the tile 3秒で言える？ is a circle with its hands, in t
   expect(parts.filter((p) => p.d !== undefined).map((p) => p.d)).toEqual(['M12 9v4l2.5 2M9 2h6']);
   expect(parts.filter((p) => p.stroke !== undefined)).toEqual([expect.objectContaining({ stroke: palette.accent, fill: 'none', strokeWidth: 2 })]);
 });
+
+test('the speech bubble of the tile 質問に答える is one line path, in the colour given (spec 163)', async () => {
+  await render(<Icon name="bubble" color="#123456" />);
+  expectSvg('bubble', 20);
+  const parts = drawing('bubble');
+  expect(parts.filter((p) => p.d !== undefined).map((p) => p.d)).toEqual(['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z']);
+  const groups = parts.filter((p) => p.d === undefined);
+  expect(groups).toHaveLength(1);
+  expect(groups[0]).toMatchObject({ stroke: '#123456', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' });
+});

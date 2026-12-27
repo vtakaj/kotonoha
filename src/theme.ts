@@ -50,6 +50,10 @@ const STICKERS = [palette.sticker1, palette.sticker2, palette.sticker3, palette.
 // The n-th card of a list (from 0) takes the sticker colours in turn.
 export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
 
+// Spec 163 (#604): the colour of 続きを言う and 質問に答える, the sticker colours their tiles had until spec 146 made the tiles
+// step back; the pills of their steps in a ladder take it, so a step is told apart from 替えて言う (sticker1).
+export const PRACTICE_COLOURS = { continue: palette.sticker2, say: palette.sticker3 } as const;
+
 // The system typeface of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK).
 // No font file is bundled and no fontFamily is set; the two faces differ only in weight.
 export const fonts = {

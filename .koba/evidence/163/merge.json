@@ -1,0 +1,43 @@
+{
+  "spec": "163",
+  "branch": "koba/163-pick-a-pattern",
+  "at": "2026-12-27T00:18:28.997Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [
+    "on the iOS simulator or an iPhone with a development or Release build and the chunk set on",
+    "the owner (1) opens 型をえらぶ and sees each pattern as a card with a border and a ＞ that looks pressable",
+    "with the note 「次の5つの型（10問）を練習します」; (2) chooses 雑談で",
+    "presses its third pattern",
+    "and sees the practice start on the card of that pattern with 「残り 10」",
+    "then the other four patterns in the order of the list; (3) presses やめる and is back on 型をえらぶ with 雑談で still chosen; presses 戻る and is home; opens 型をえらぶ again and sees 雑談で chosen; quits the app completely (from the app switcher)",
+    "starts it again",
+    "and sees 雑談で chosen on 型をえらぶ; (4) on Android (if at hand) uses the system back during a practice of 型をえらぶ and is back on 型をえらぶ; (5) says the practice of 型をえらぶ to the end and sees ホームに戻る go home; (6) sees on home the tag icon on 型をえらぶ and the speech bubble on 質問に答える",
+    "readable at 20 points and not mistaken for フレーズ集 of the footer; (7) in 練習する sees the pill of 続きを言う green and the pill of 質問に答える pink",
+    "while 替えて言う stays yellow; (8) with VoiceOver on",
+    "hears a pattern read as 「<pattern>、<meaning>。この型から練習する」 as a button; (9) at the largest accessibility text size",
+    "sees a pattern card grow with its text and the ＞ stay at its right; (10) says whether the wording",
+    "the icons",
+    "the colours and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}

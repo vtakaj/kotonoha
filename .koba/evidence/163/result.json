@@ -1,0 +1,40 @@
+{
+  "spec": "163",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T00:17:56.722Z",
+  "duration_ms": 32024,
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "branch": "koba/163-pick-a-pattern",
+  "head": "18d9ca0579b61b024c04a45c380f845169d22be1",
+  "uncommitted": [],
+  "changed_files": [
+    "design/kit.js",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Icon.test.tsx",
+    "src/Icon.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/storage/settingsRepository.test.ts",
+    "src/storage/settingsRepository.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  }
+}

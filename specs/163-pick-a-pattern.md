@@ -1,7 +1,7 @@
 ---
 id: 163
 title: 型をえらぶ chooses a pattern (a pattern pressed starts the practice from it), its note counts patterns and sentences (「5つの型（10問）」), やめる goes back to it and the scene last chosen is kept; 型をえらぶ and 質問に答える get icons of their own, and the pills of the steps take the colours of their practices
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/163-pick-a-pattern.md
 irreversible: [a new row of the settings table, key `patternScene` (the id of the scene last chosen on 型をえらぶ, or empty for すべて); no change of the schema and no migration]
 issues: [604]

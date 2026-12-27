@@ -1,7 +1,7 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { palette } from './theme';
 
-export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book' | 'home' | 'calendar' | 'clock';
+export type IconName = 'pencil' | 'plus' | 'play' | 'refresh' | 'speaker' | 'door' | 'gear' | 'back' | 'chevron' | 'trash' | 'tag' | 'book' | 'home' | 'calendar' | 'clock' | 'bubble';
 
 // The paths are those of design/kit.js, on a 24 x 24 view box.
 export default function Icon({ name, size = 20, color = palette.text }: { name: IconName; size?: number; color?: string }) {
@@ -98,6 +98,12 @@ export default function Icon({ name, size = 20, color = palette.text }: { name: 
         <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <Circle cx={12} cy={13} r={8} />
           <Path d="M12 9v4l2.5 2M9 2h6" />
+        </G>
+      ) : null}
+      {/* Spec 163 (#604): a speech bubble, for 質問に答える (answering in one's own words). */}
+      {name === 'bubble' ? (
+        <G stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
         </G>
       ) : null}
       {name === 'play' ? (

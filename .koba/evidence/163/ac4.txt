@@ -1,0 +1,39 @@
+ src/App.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › a pattern pressed on 型をえらぶ starts the practice from that pattern, and the others shown follow it in their order; the note counts the patterns and the sentences practice starts with (spec 163)
+Tests:       1 failed, 543 skipped, 6 passed, 550 total
+ src/App.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › やめる on a practice of 型をえらぶ, and the system back, go back to 型をえらぶ with the scene still chosen; やめる of 練習する still goes home (spec 163)
+Tests:       1 failed, 543 skipped, 6 passed, 550 total
+ src/App.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › the scene last chosen is chosen again when 型をえらぶ opens, from home and after the app starts again; すべて is kept too, and a kept id that is no scene shows すべて (spec 163)
+Tests:       1 failed, 543 skipped, 6 passed, 550 total
+ src/App.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › a pattern pressed on 型をえらぶ starts the practice from that pattern, and the others shown follow it in their order; the note counts the patterns and the sentences practice starts with (spec 163)
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › the scene last chosen is chosen again when 型をえらぶ opens, from home and after the app starts again; すべて is kept too, and a kept id that is no scene shows すべて (spec 163)
+Tests:       2 failed, 543 skipped, 5 passed, 550 total
+ src/App.tsx | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+== src/App.test.tsx -t on home, the entries are cards|the look of the button: the look of 復習する
+  ● what can be tapped is raised, what is only shown is flat › on home, the entries are cards that can be tapped: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark
+  ● 場面で言う › the look of the button: the look of 復習する on the heading line, a place to press of 44, and one flat look
+Tests:       2 failed, 358 skipped, 360 total
+ src/Practice.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● onQuit and the colours of the steps of a ladder (spec 163) › the pill of a step takes the colour of its practice: 続きを言う sticker2, 質問に答える sticker3; 替えて言う keeps sticker1 (spec 163)
+Tests:       1 failed, 543 skipped, 6 passed, 550 total
+ src/Practice.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== src/App.test.tsx src/Practice.test.tsx src/Icon.test.tsx src/storage/settingsRepository.test.ts -t spec 163
+  ● onQuit and the colours of the steps of a ladder (spec 163) › given onQuit, やめる calls it and not onClose; ホームに戻る of the end screen still calls onClose; without it やめる calls onClose (spec 163)
+  ● 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) › やめる on a practice of 型をえらぶ, and the system back, go back to 型をえらぶ with the scene still chosen; やめる of 練習する still goes home (spec 163)
+Tests:       2 failed, 543 skipped, 5 passed, 550 total
+f2b403e3cf865d91d4ee93ae4bff191298676731 0000000000000000000000000000000000000000

@@ -78,6 +78,11 @@ export default function App() {
   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   // Spec 143: the screen of 型をえらぶ is open.
   const [choosing, setChoosing] = useState(false);
+  // Spec 163 (#604): the practice was started on 型をえらぶ, so やめる goes back there; and the scene last chosen there
+  // (null: すべて), kept in the settings so that it is chosen again when the screen opens.
+  const [fromPick, setFromPick] = useState(false);
+  const [pickScene, setPickScene] = useState<string | null>(null);
+  const pickSceneChosen = useRef(false);
   const [loaded, setLoaded] = useState(false);
   // The phrases of the 3-second challenge, fixed when it opens; null while it is closed.
   const [challenge, setChallenge] = useState<ChallengeItem[] | null>(null);
@@ -163,6 +168,26 @@ export default function App() {
     // getGateway only reads a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    getGateway()
+      .then((g) => g.settings.patternScene())
+      .then((id) => {
+        // A scene chosen before the read finished is newer than what was read.
+        if (!pickSceneChosen.current) setPickScene(id);
+      })
+      .catch(() => {});
+    // getGateway only reads a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Spec 163: a failed save only means the scene is not chosen again after the app restarts.
+  const choosePickScene = (id: string | null) => {
+    pickSceneChosen.current = true;
+    setPickScene(id);
+    getGateway()
+      .then((g) => g.settings.setPatternScene(id))
+      .catch(() => {});
+  };
 
   const chooseFirstWords = async (on: boolean) => {
     firstWordsChosen.current = true;
@@ -463,11 +488,14 @@ export default function App() {
   // The patterns of pattern practice, all of them or those of one scene (spec 064), in the order practice takes them.
   const patternsOf = (sceneId: string | null) =>
     selectPatterns(onChunkEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
-  // Spec 143: practice starts from the screen of 型をえらぶ, with the patterns its scene filter shows.
-  const startPatternPractice = (sceneId: string | null) => {
+  // Spec 143: practice starts from the screen of 型をえらぶ, with the patterns its scene filter shows. Spec 163 (#604): a
+  // pattern pressed there (`first`) is taken first, and the others shown follow it in their order.
+  const startPatternPractice = (sceneId: string | null, first?: string) => {
+    const shown = patternsOf(sceneId);
     setChoosing(false);
+    setFromPick(true);
     setSelection([]);
-    setPatterns(patternsOf(sceneId));
+    setPatterns(first === undefined ? shown : [...shown.filter((p) => p.chunkId === first), ...shown.filter((p) => p.chunkId !== first)]);
     setPracticeLeft(amount.left.map((p) => p.id));
     setPractising(true);
   };
@@ -503,8 +531,12 @@ export default function App() {
   const hasSay = selectSceneSay(onChunkEntries, () => 0).length > 0;
   const startSay = () => setSaying(selectSceneSay(onChunkEntries));
 
-  const closePractice = async () => {
+  // Spec 163 (#604): `quit` is やめる (or the system back); after a practice of 型をえらぶ it goes back to that screen.
+  // ホームに戻る of the end screen goes home.
+  const closePractice = async (quit = false) => {
     await reload();
+    if (quit && fromPick) setChoosing(true);
+    setFromPick(false);
     setPractising(false);
     setPatterns(null);
     setSelection([]);
@@ -813,7 +845,7 @@ export default function App() {
       }
       if (practising) {
         stopSpeaking();
-        void closePractice();
+        void closePractice(true);
         return true;
       }
       if (challenge) {
@@ -838,7 +870,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, challenge, continuing, saying, tab]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, tab]);
 
   const countLines = (
     <>
@@ -1128,7 +1160,14 @@ export default function App() {
       <View style={styles.container}>
         <BackTop title="型をえらぶ" onBack={() => setChoosing(false)} />
         {tileHintLine('tile-patterns')}
-        <PatternPick total={onChunkIds.size} scenes={sceneChips} patternsOf={patternsOf} onStart={startPatternPractice} />
+        <PatternPick
+          total={onChunkIds.size}
+          scenes={sceneChips}
+          scene={pickScene !== null && sceneChips.some((s) => s.id === pickScene) ? pickScene : null}
+          onScene={choosePickScene}
+          patternsOf={patternsOf}
+          onStart={startPatternPractice}
+        />
         <StatusBar style="dark" />
       </View>
     );
@@ -1196,7 +1235,7 @@ export default function App() {
           onMore={ladder ? startMore : undefined}
           swapCards={ladder ? SWAP_CARDS : undefined}
           talkSteps={ladder}
-          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} />
+          answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} onQuit={() => void closePractice(true)} />
       ) : tab === 'calendar' ? (
         loaded ? <Calendar figures={figures} attempts={attempts} phrases={phrases} now={now} /> : <View style={styles.list} />
       ) : (
@@ -1281,20 +1320,26 @@ function Tile({ testID, label, name, icon, onPress }: { testID: string; label: s
 
 // 型をえらぶ (spec 143): the scenes of spec 064, which were chips on home, narrow the patterns; すべて (every pattern on,
 // `total`) is chosen when the screen opens. The patterns listed are those practice takes next (up to
-// PATTERN_PRACTICE_SIZE, in its order), and 練習する starts it.
+// PATTERN_PRACTICE_SIZE, in its order), and 練習する starts it. Spec 163 (#604): the scene last chosen (`scene`, kept by
+// the app) is chosen when the screen opens, and a pattern pressed starts the practice from that pattern.
 function PatternPick({
   total,
   scenes,
+  scene,
+  onScene,
   patternsOf,
   onStart,
 }: {
   total: number;
   scenes: { id: string; name: string; count: number }[];
+  scene: string | null;
+  onScene: (sceneId: string | null) => void;
   patternsOf: (sceneId: string | null) => PracticePattern[];
-  onStart: (sceneId: string | null) => void;
+  onStart: (sceneId: string | null, first?: string) => void;
 }) {
-  const [scene, setScene] = useState<string | null>(null);
   const shown = patternsOf(scene);
+  // Spec 163 (#604): the note counts the patterns and the sentences, as practice counts sentences (残り N).
+  const sentences = shown.reduce((n, p) => n + p.phrases.length, 0);
   const chips = [{ id: 'all', name: 'すべて', count: total }, ...scenes];
   return (
     <>
@@ -1314,7 +1359,7 @@ function PatternPick({
                   accessibilityRole="button"
                   accessibilityLabel={`${s.name}、${s.count}個の型`}
                   accessibilityState={{ selected: on }}
-                  onPress={() => setScene(id)}
+                  onPress={() => onScene(id)}
                   hitSlop={CHIP_SLOP}
                   style={[dash.sceneChip, { backgroundColor: on ? (id === null ? palette.leafPale : SCENE_COLOURS[id]) : palette.card }]}
                 >
@@ -1329,12 +1374,22 @@ function PatternPick({
         </View>
       ) : null}
       <ScrollView testID="pattern-list" style={styles.list} contentContainerStyle={dash.content}>
-        <Text testID="pattern-note" maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.soft}>{`次の${shown.length}つの型を練習します`}</Text>
+        <Text testID="pattern-note" maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.soft}>{`次の${shown.length}つの型（${sentences}問）を練習します`}</Text>
         {shown.map((p) => (
-          <View key={p.chunkId} testID={`pattern-${p.chunkId}`} style={dash.panel}>
-            <Text style={dash.patternName}>{p.pattern}</Text>
-            <Text style={dash.patternGloss}>{p.gloss}</Text>
-          </View>
+          <Pressable
+            key={p.chunkId}
+            testID={`pattern-${p.chunkId}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${p.pattern}、${p.gloss}。この型から練習する`}
+            onPress={() => onStart(scene, p.chunkId)}
+            style={dash.patternRow}
+          >
+            <View style={dash.patternText}>
+              <Text style={dash.patternName}>{p.pattern}</Text>
+              <Text style={dash.patternGloss}>{p.gloss}</Text>
+            </View>
+            <Icon name="chevron" size={22} color={palette.textSoft} />
+          </Pressable>
         ))}
       </ScrollView>
       <View style={styles.footer}>
@@ -1380,8 +1435,8 @@ function Dashboard({
   const exampleWords = card && example ? example.target.trim().split(/\s+/) : [];
   const patternAt = new Set(card && example ? (patternWords(card.pattern, example.target) ?? []) : []);
   const tiles = [
-    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'book' as const, onPress: onPatternPractice },
-    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'refresh' as const, onPress: onSay },
+    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'tag' as const, onPress: onPatternPractice },
+    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'bubble' as const, onPress: onSay },
     onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, onPress: onContinue },
     onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, onPress: onChallenge },
   ].filter((t) => !!t);
@@ -1836,6 +1891,9 @@ const dash = StyleSheet.create({
   sceneChip: { ...SMALL, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14 },
   sceneName: { ...type.heavy, fontSize: 15 },
   sceneCount: { ...type.soft, fontSize: 13 },
+  // Spec 163 (#604): a pattern is pressed to start from it, so it is a card with the border of what is tapped and a ＞.
+  patternRow: { ...CARD, backgroundColor: palette.card, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16 },
+  patternText: { flex: 1 },
   patternName: { ...type.heavy, fontSize: 18, color: palette.pattern },
   patternGloss: { ...type.soft, fontSize: 14 },
   // Spec 130: the card of 今日のひとこと目 is shown, not tapped (spec 093): white, with no line; what is tapped is inside it.

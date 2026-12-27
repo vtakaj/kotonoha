@@ -170,3 +170,25 @@ describe('first-run notes (spec 153)', () => {
     expect(await repo.hintsSeen()).toEqual(['practice-lines', 'said-bubble', 'tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge']);
   });
 });
+
+describe('the scene last chosen on 型をえらぶ (spec 163)', () => {
+  test('is すべて (null) with no row, for an empty value and for a value that is not an id; a chosen scene is kept in one row and read back, and すべて is kept as an empty value (spec 163)', async () => {
+    const db = await createTestDatabase();
+    const repo = settingsRepository(db);
+    expect(await repo.patternScene()).toBeNull();
+    for (const value of ['', 'Chat', '1', 'chat!', ' chat']) {
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['patternScene', value]);
+      expect(await repo.patternScene()).toBeNull();
+    }
+    await repo.setPatternScene('chat');
+    expect(await repo.patternScene()).toBe('chat');
+    await repo.setPatternScene('meeting');
+    expect(await repo.patternScene()).toBe('meeting');
+    expect(await stored(db)).toEqual([{ key: 'patternScene', value: 'meeting' }]);
+    await repo.setPatternScene(null);
+    expect(await repo.patternScene()).toBeNull();
+    expect(await stored(db)).toEqual([{ key: 'patternScene', value: '' }]);
+    await expect(repo.setPatternScene('Chat!')).rejects.toThrow();
+    expect(await stored(db)).toEqual([{ key: 'patternScene', value: '' }]);
+  });
+});
