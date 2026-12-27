@@ -10433,22 +10433,24 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
   });
 
-  test('once today\'s amount is done, the same card has a 🎉 at its top right in place of 「できた！」 (spec 167), keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
+  test('once today\'s amount is done, the same card has a mark at its top right in place of 「できた！」 (spec 167), keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
     const { spy } = await openHome(allTriedToday);
     const card = within(todayCard());
-    // Spec 167 (#698): 「できた！」 read as the meaning of the pattern under it; a 🎉 beside the title and the date says it.
+    // Spec 167 (#698): 「できた！」 read as the meaning of the pattern under it; a mark beside the title and the date says it.
     expect(card.queryByTestId('today-done')).toBeNull();
     expect(screen.queryByText('できた！')).toBeNull();
     const done = card.getByTestId('today-done-icon');
-    expect(done.props.children).toBe('🎉');
-    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.text });
+    // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji, in the 34 points of its line.
+    expect(styleOf(done)).toMatchObject({ width: 34, height: 34 });
+    const drawn = within(done).getByTestId('praise-mark', { includeHiddenElements: true });
+    expect([drawn.props.width, drawn.props.height]).toEqual([34, 34]);
     // In the row of the title and the date, after them: the top right of the card.
     expect(done.parent).toBe(card.getByTestId('today-date').parent!.parent);
     expect(styleOf(done.parent!)).toMatchObject({ flexDirection: 'row' });
     const order = treeOrder();
     expect(order.indexOf('#today-date')).toBeLessThan(order.indexOf('#today-done-icon'));
     expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-first'));
-    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', '🎉']);
+    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', "I'm looking forward to..."]);
     // Today's pattern stays, and its example is heard again with 聞く.
     expect(todayFirst()).toBe("I'm looking forward to...");
     expect(card.getByTestId('today-gloss').props.children).toBe(lookingForward().gloss);
@@ -10519,7 +10521,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
   });
 
-  test('「10問・約3分」, 「10問で終わります」 and the 🎉 that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
+  test('「10問・約3分」, 「10問で終わります」 and the mark that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
     const { spy } = await openHome();
     for (const t of within(screen.getByTestId('today-plan')).getAllByText(/./)) expect(t.props.maxFontSizeMultiplier).toBe(CAP);
     expect(within(todayCard()).getByText('今日のひとこと目').props.maxFontSizeMultiplier).toBe(CAP);
@@ -10527,7 +10529,9 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
 
     const again = await openHome(allTriedToday);
-    expect(screen.getByTestId('today-done-icon').props.maxFontSizeMultiplier).toBe(CAP);
+    // Spec 169 (#709): the mark is a drawing of a fixed size, so it never grows: with jest's font scale of 2, past the cap,
+    // it is still 34 points, under the 34 x CAP the 🎉 stopped at.
+    expect(styleOf(screen.getByTestId('today-done-icon'))).toMatchObject({ width: 34, height: 34 });
     again.spy.mockRestore();
   });
 });
@@ -10548,7 +10552,7 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     return made;
   };
 
-  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the 🎉 only (spec 148)', async () => {
+  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
     const first = await openHome();
     const button = screen.getByRole('button', { name: '練習する' });
     expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
@@ -10558,7 +10562,8 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     first.spy.mockRestore();
 
     const again = await openHome(allTriedToday);
-    // Spec 167 (#698): the mark sat under 「できた！」 and went with it; no gold is left on the card.
+    // Spec 167 (#698): the mark sat under 「できた！」 and went with it; no view of the card is filled gold. (The sparkles of
+    // the drawn mark of spec 169 are gold, drawn in the mark: checked in src/PraiseMark.test.tsx.)
     expect(screen.queryByTestId('today-done-mark')).toBeNull();
     expect(propsUnder('today-card').filter((q) => styleOf({ props: q }).backgroundColor === palette.gold)).toHaveLength(0);
     expect(within(todayCard()).getByTestId('today-done-icon')).toBeTruthy();
@@ -10570,8 +10575,8 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
 
 // ---- Spec 167 (#698): home quiet, the end of a practice loud ----
 
-describe('the end of today\'s amount: the praise on the end screen, a still 🎉 on home (spec 167)', () => {
-  test('a 練習する that finishes today\'s amount ends with the 🎉 and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still 🎉 at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)', async () => {
+describe('the end of today\'s amount: the praise on the end screen, a still mark on home (spec 167)', () => {
+  test('a 練習する that finishes today\'s amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)', async () => {
     const hidden = { includeHiddenElements: true };
     stubAppState();
     const { spy } = await bothSetsDatabase();
@@ -10593,8 +10598,9 @@ describe('the end of today\'s amount: the praise on the end screen, a still 🎉
     // A new install: the first completion, a milestone, so the largest praise (spec 149's line is under it as before).
     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
     const icon = screen.getByTestId('end-celebration-icon', hidden);
-    expect(icon.props.children).toBe('🎉');
-    expect(styleOf(icon).fontSize).toBe(72);
+    // Spec 169 (#709): the drawn mark, no longer the 🎉 emoji.
+    expect(within(icon).getByTestId('praise-mark', hidden)).toBeTruthy();
+    expect(styleOf(icon).width).toBe(72);
     expect(screen.getByTestId('end-celebration', hidden).props.pointerEvents).toBe('none');
     await act(async () => {
       jest.advanceTimersByTime(100);
@@ -10607,12 +10613,12 @@ describe('the end of today\'s amount: the praise on the end screen, a still 🎉
     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
     expect(screen.queryByText('できた！')).toBeNull();
     const done = card.getByTestId('today-done-icon');
-    expect(done.props.children).toBe('🎉');
+    expect(within(done).getByTestId('praise-mark', hidden)).toBeTruthy();
     expect(done.props.accessible).toBe(true);
     expect(done.props.accessibilityRole).toBe('image');
     expect(done.props.accessibilityLabel).toBe('今日の分は終わり');
     expect(card.getByRole('image', { name: '今日の分は終わり' })).toBe(done);
-    // Home is quiet: the 🎉 does not move.
+    // Home is quiet: the mark does not move.
     expect(styleOf(done).transform).toBeUndefined();
     expect(styleOf(done).opacity).toBeUndefined();
     expect(card.getByRole('button', { name: 'もう少し練習する' })).toBeTruthy();

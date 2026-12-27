@@ -9,6 +9,7 @@ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import Hint from './Hint';
 import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
+import PraiseMark from './PraiseMark';
 import { lastSaid } from './lastSaid';
 import { planNotices } from './noticePlan';
 import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
@@ -914,7 +915,7 @@ export default function App() {
 
   // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
   // 今日のひとこと目 when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's
-  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the 🎉 of spec 167 it says today is done.
+  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the mark of spec 167 (drawn since spec 169) it says today is done.
   const practiseButton = (
     <Button
       kind={amountDone && today ? 'outline' : 'primary'}
@@ -1300,6 +1301,9 @@ const TILE_NAME_MIN_SCALE = 0.6;
 // number of sentences before practice starts.
 const SESSION_MINUTES = 3;
 
+// Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
+const TODAY_DONE_MARK = 34;
+
 // One entrance tile of home (spec 130): a disc with an icon, and the name under it; the same place and the same screen as
 // the entrance it replaces. Spec 146 (#608): the tiles step back behind the hero: the disc is the colour of the ground,
 // not a sticker colour, and the icon and the name are soft, the name in the regular weight.
@@ -1403,8 +1407,8 @@ function PatternPick({
 // practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
 // progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
 // Spec 146 (#608): the card is the one hero of home. Before today's amount is done it shows how long a press is
-// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a 🎉 at its top right (spec
-// 167; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
+// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a mark at its top right (spec
+// 167, drawn since spec 169; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
 function Dashboard({
   week,
   weekDays,
@@ -1452,19 +1456,19 @@ function Dashboard({
                 {card.date}
               </Text>
             </View>
-            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still 🎉 at the top
-                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. */}
+            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still mark at the top
+                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. Spec 169
+                (#709): the mark is drawn (the leaf of the icon with gold sparkles), no longer the 🎉 emoji. */}
             {done ? (
-              <Text
+              <View
                 testID="today-done-icon"
                 accessible
                 accessibilityRole="image"
                 accessibilityLabel="今日の分は終わり"
-                maxFontSizeMultiplier={MAX_FONT_SCALE}
                 style={dash.todayDoneIcon}
               >
-                🎉
-              </Text>
+                <PraiseMark size={TODAY_DONE_MARK} />
+              </View>
             ) : null}
           </View>
           {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
@@ -1907,8 +1911,9 @@ const dash = StyleSheet.create({
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayText: { flex: 1, gap: 2 },
   todayTitle: { ...type.heavy, fontSize: 16 },
-  // Spec 167: the 🎉 at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
-  todayDoneIcon: { ...type.heavy, fontSize: 28, lineHeight: 34 },
+  // Spec 167: the mark at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
+  // Spec 169: a drawing of the line height the 🎉 had (34); it does not follow the text size.
+  todayDoneIcon: { width: TODAY_DONE_MARK, height: TODAY_DONE_MARK },
   // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
   plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
   planSize: { ...type.heavy, fontSize: 16 },

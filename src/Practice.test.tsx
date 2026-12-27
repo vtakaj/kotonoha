@@ -1970,8 +1970,12 @@ describe('the end screen lists what was practised', () => {
     const { onMark, saves } = controlledSaves();
     await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
     await markAll(saves, [OK, NG, NG, NG]);
-    // The 🎉 of spec 167 comes first.
-    expect(textOrder().slice(0, 3)).toEqual(['🎉', '2フレーズ、口に出した！', '言えた 1・言えなかった 1']);
+    // The praise of spec 167 comes first: the drawn mark of spec 169, then the words.
+    const title = screen.getByText('2フレーズ、口に出した！');
+    const column = title.parent as unknown as TreeNode;
+    expect(placeIn(column, screen.getByTestId('end-celebration', { includeHiddenElements: true }))).toBe(0);
+    expect(placeIn(column, title)).toBe(1);
+    expect(textOrder().slice(0, 2)).toEqual(['2フレーズ、口に出した！', '言えた 1・言えなかった 1']);
     expect(screen.queryByText('今日、言えた')).toBeNull();
     expect(screen.queryByTestId('end-turned')).toBeNull();
     expect(practised()).toEqual(['練習したフレーズ', 'Good morning', 'おはよう', '言えた', 'Thank you', 'ありがとう', '言えなかった']);
@@ -3286,6 +3290,14 @@ describe('the praise at the end of a practice (spec 167)', () => {
   const hidden = { includeHiddenElements: true };
   const icon = () => screen.getByTestId('end-celebration-icon', hidden);
   const sparks = () => screen.queryAllByTestId('end-celebration-spark', hidden).length;
+  // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji; no text is left in the praise.
+  const drawn = () => within(icon()).getByTestId('praise-mark', hidden);
+  // The praise is the first thing of the end, above the title.
+  const praiseFirst = (title: string) => {
+    const column = screen.getByText(title).parent as unknown as TreeNode;
+    expect(placeIn(column, screen.getByTestId('end-celebration', hidden))).toBe(0);
+    expect(placeIn(column, screen.getByText(title))).toBe(1);
+  };
   const scaleOf = (node: ReturnType<typeof icon>) => (styleOf(node).transform as { scale: number }[] | undefined)?.find((t) => 'scale' in t)?.scale;
   // Lets the reading of Reduce Motion land.
   const settleMotion = () => act(async () => {});
@@ -3302,7 +3314,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
     await settleMotion();
   }
 
-  test('every end with a saved mark is praised: a light 🎉 for a plain end, fireworks when today’s amount is finished, a larger 🎉 and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
+  test('every end with a saved mark is praised: a light mark for a plain end, fireworks when today’s amount is finished, a larger mark and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
     const cases = [
       { props: { attempts: longAgo }, size: 44, dots: 0, taps: 0 },
       { props: { todayLeft: [], attempts: longAgo }, size: 44, dots: 0, taps: 0 },
@@ -3313,13 +3325,16 @@ describe('the praise at the end of a practice (spec 167)', () => {
     for (const c of cases) {
       done.mockClear();
       await finish(c.props);
-      expect(styleOf(icon())).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: c.size });
-      expect(icon().props.children).toBe('🎉');
-      expect(icon().props.maxFontSizeMultiplier).toBe(1.4);
+      // A drawing of a fixed size: it does not follow the text size (jest's window has a font scale of 2, past the cap of
+      // 1.4 the 🎉 had).
+      expect(styleOf(icon())).toMatchObject({ width: c.size, height: c.size });
+      expect(drawn().props.width).toBe(c.size);
+      expect(drawn().props.height).toBe(c.size);
       expect(sparks()).toBe(c.dots);
       expect(done).toHaveBeenCalledTimes(c.taps);
       // Above the title, so the words of the end stay where they were.
-      expect(textOrder().slice(0, 2)).toEqual(['🎉', '2フレーズ、口に出した！']);
+      praiseFirst('2フレーズ、口に出した！');
+      expect(textOrder()[0]).toBe('2フレーズ、口に出した！');
       expectEveryTextThemed();
       await screen.unmount();
     }
@@ -3334,10 +3349,10 @@ describe('the praise at the end of a practice (spec 167)', () => {
     await settleMotion();
     expect(screen.getByText('記録できませんでした')).toBeTruthy();
     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
-    expect(screen.queryByText('🎉', hidden)).toBeNull();
+    expect(screen.queryByTestId('praise-mark', hidden)).toBeNull();
   });
 
-  test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the dots go, the 🎉 stays still and no timer is left (spec 167)', async () => {
+  test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)', async () => {
     const { celebrationMs } = jest.requireActual('./celebrationSizes') as typeof import('./celebrationSizes');
     const onMore = jest.fn();
     const onClose = jest.fn();
@@ -3347,7 +3362,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
     expect(stage.props.accessibilityElementsHidden).toBe(true);
     expect(stage.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(icon().props.accessible).toBe(false);
-    expect(screen.queryByText('🎉')).toBeNull();
+    expect(screen.queryByTestId('praise-mark')).toBeNull();
     // While it plays (a milestone: the first completion).
     await advance(100);
     expect(sparks()).toBe(32);
@@ -3362,18 +3377,18 @@ describe('the praise at the end of a practice (spec 167)', () => {
     await advance(celebrationMs('milestone') - 100);
     expect(sparks()).toBe(0);
     expect(scaleOf(icon())).toBe(1);
-    expect(icon().props.children).toBe('🎉');
+    expect(drawn()).toBeTruthy();
     await screen.unmount();
     expectNoTimerLeft();
   });
 
-  test('with Reduce Motion on, the 🎉 is still from the start and no dot flies; turned on while it plays, the dots go at once (spec 167)', async () => {
+  test('with Reduce Motion on, the mark is still from the start and no piece flies; turned on while it plays, the pieces go at once (spec 167)', async () => {
     const reduce = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     await finish({ todayLeft: ['a', 'b'], attempts: longAgo });
     expect(reduce).toHaveBeenCalled();
     expect(sparks()).toBe(0);
     expect(scaleOf(icon())).toBe(1);
-    expect(styleOf(icon()).fontSize).toBe(56);
+    expect(styleOf(icon()).width).toBe(56);
     await screen.unmount();
     expectNoTimerLeft();
 

@@ -10,7 +10,11 @@ const FILL: Record<Face, string> = {
   turned: palette.leafTurned,
 };
 
-const BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z';
+// The outline of the leaf and the happy face of the logo (closed eyes, open smile). Spec 169 draws the mark of a finished
+// day from the same leaf, so both read from here.
+export const LEAF_BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z';
+export const LEAF_HAPPY_EYES = 'M14 25q3-5 6 0M28 25q3-5 6 0';
+export const LEAF_HAPPY_MOUTH = 'M19 30h10a5 5 0 0 1-10 0z';
 
 const line = { stroke: palette.text, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
 
@@ -26,8 +30,8 @@ function FaceOf({ state }: { state: Face }) {
   }
   return (
     <G testID="leaf-face">
-      <Path d="M14 25q3-5 6 0M28 25q3-5 6 0" {...line} />
-      <Path d="M19 30h10a5 5 0 0 1-10 0z" fill={palette.text} />
+      <Path d={LEAF_HAPPY_EYES} {...line} />
+      <Path d={LEAF_HAPPY_MOUTH} fill={palette.text} />
     </G>
   );
 }
@@ -69,7 +73,7 @@ export default function Leaf({ state, size = 48, masked = false }: { state: Face
     <>
       <G transform="rotate(28 24 26)">
         <Path d="M24 43V47.5" stroke={palette.text} strokeWidth={2.4} strokeLinecap="round" fill="none" />
-        <Path testID="leaf-body" d={BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
+        <Path testID="leaf-body" d={LEAF_BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
         <Path d="M24 6V11" stroke={palette.text} strokeWidth={1.6} strokeLinecap="round" opacity={0.45} fill="none" />
       </G>
       <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
