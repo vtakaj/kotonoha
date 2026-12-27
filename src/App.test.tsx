@@ -10433,18 +10433,22 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
   });
 
-  test('once today\'s amount is done, the same card says 「できた！」 at its top, keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
+  test('once today\'s amount is done, the same card has a 🎉 at its top right in place of 「できた！」 (spec 167), keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
     const { spy } = await openHome(allTriedToday);
     const card = within(todayCard());
-    const done = card.getByTestId('today-done');
-    expect(done.props.children).toBe('できた！');
-    expect(done.props.accessibilityRole).toBe('header');
+    // Spec 167 (#698): 「できた！」 read as the meaning of the pattern under it; a 🎉 beside the title and the date says it.
+    expect(card.queryByTestId('today-done')).toBeNull();
+    expect(screen.queryByText('できた！')).toBeNull();
+    const done = card.getByTestId('today-done-icon');
+    expect(done.props.children).toBe('🎉');
     expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.text });
-    // The first thing of the card, over the title and the date.
+    // In the row of the title and the date, after them: the top right of the card.
+    expect(done.parent).toBe(card.getByTestId('today-date').parent!.parent);
+    expect(styleOf(done.parent!)).toMatchObject({ flexDirection: 'row' });
     const order = treeOrder();
-    expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#today-done'));
-    expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-date'));
-    expect(textsIn('today-card').slice(0, 3)).toEqual(['できた！', '今日のひとこと目', '7月1日']);
+    expect(order.indexOf('#today-date')).toBeLessThan(order.indexOf('#today-done-icon'));
+    expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-first'));
+    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', '🎉']);
     // Today's pattern stays, and its example is heard again with 聞く.
     expect(todayFirst()).toBe("I'm looking forward to...");
     expect(card.getByTestId('today-gloss').props.children).toBe(lookingForward().gloss);
@@ -10515,7 +10519,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
   });
 
-  test('「10問・約3分」, 「10問で終わります」 and 「できた！」 stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
+  test('「10問・約3分」, 「10問で終わります」 and the 🎉 that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
     const { spy } = await openHome();
     for (const t of within(screen.getByTestId('today-plan')).getAllByText(/./)) expect(t.props.maxFontSizeMultiplier).toBe(CAP);
     expect(within(todayCard()).getByText('今日のひとこと目').props.maxFontSizeMultiplier).toBe(CAP);
@@ -10523,7 +10527,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     spy.mockRestore();
 
     const again = await openHome(allTriedToday);
-    expect(screen.getByTestId('today-done').props.maxFontSizeMultiplier).toBe(CAP);
+    expect(screen.getByTestId('today-done-icon').props.maxFontSizeMultiplier).toBe(CAP);
     again.spy.mockRestore();
   });
 });
@@ -10544,7 +10548,7 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     return made;
   };
 
-  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, a small gold mark sits under 「できた！」, drawn and not read (spec 148)', async () => {
+  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the 🎉 only (spec 148)', async () => {
     const first = await openHome();
     const button = screen.getByRole('button', { name: '練習する' });
     expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
@@ -10554,21 +10558,65 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     first.spy.mockRestore();
 
     const again = await openHome(allTriedToday);
-    const mark = within(todayCard()).getByTestId('today-done-mark');
-    expect(styleOf(mark)).toEqual({ width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold });
-    expect(mark.props.accessible).toBeUndefined();
-    expect(mark.props.accessibilityLabel).toBeUndefined();
-    // 「できた！」 and the mark share one view, 6 apart (spec 154).
-    const head = screen.getByTestId('today-done').parent!;
-    expect(mark.parent).toBe(head);
-    expect(styleOf(head)).toMatchObject({ gap: 6 });
-    // Right under 「できた！」, over the title and the date.
-    const order = treeOrder();
-    expect(order.indexOf('#today-done')).toBeLessThan(order.indexOf('#today-done-mark'));
-    expect(order.indexOf('#today-done-mark')).toBeLessThan(order.indexOf('#today-date'));
-    expect(textsIn('today-card').slice(0, 2)).toEqual(['できた！', '今日のひとこと目']);
+    // Spec 167 (#698): the mark sat under 「できた！」 and went with it; no gold is left on the card.
+    expect(screen.queryByTestId('today-done-mark')).toBeNull();
+    expect(propsUnder('today-card').filter((q) => styleOf({ props: q }).backgroundColor === palette.gold)).toHaveLength(0);
+    expect(within(todayCard()).getByTestId('today-done-icon')).toBeTruthy();
+    expect(textsIn('today-card').slice(0, 2)).toEqual(['今日のひとこと目', '7月1日']);
     expectEveryTextThemed();
     again.spy.mockRestore();
+  });
+});
+
+// ---- Spec 167 (#698): home quiet, the end of a practice loud ----
+
+describe('the end of today\'s amount: the praise on the end screen, a still 🎉 on home (spec 167)', () => {
+  test('a 練習する that finishes today\'s amount ends with the 🎉 and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still 🎉 at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)', async () => {
+    const hidden = { includeHiddenElements: true };
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(screen.queryByTestId('today-done-icon')).toBeNull();
+    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+    for (let i = 0; i < PRACTICE_SIZE; i++) {
+      await reveal();
+      await passSwaps();
+      await fireEvent.press(screen.getByText('言えた'));
+      if (i < PRACTICE_SIZE - 1) expect(await screen.findByText('答えを見る')).toBeTruthy();
+    }
+    expect(await screen.findByText(`${PRACTICE_SIZE}フレーズ、口に出した！`)).toBeTruthy();
+    await act(async () => {});
+    // A new install: the first completion, a milestone, so the largest praise (spec 149's line is under it as before).
+    expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+    const icon = screen.getByTestId('end-celebration-icon', hidden);
+    expect(icon.props.children).toBe('🎉');
+    expect(styleOf(icon).fontSize).toBe(72);
+    expect(screen.getByTestId('end-celebration', hidden).props.pointerEvents).toBe('none');
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(screen.queryAllByTestId('end-celebration-spark', hidden).length).toBeGreaterThan(0);
+    // While the fireworks play.
+    await fireEvent.press(screen.getByText('ホームに戻る'));
+    const card = within(await screen.findByTestId('today-card'));
+    expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
+    expect(screen.queryByText('できた！')).toBeNull();
+    const done = card.getByTestId('today-done-icon');
+    expect(done.props.children).toBe('🎉');
+    expect(done.props.accessible).toBe(true);
+    expect(done.props.accessibilityRole).toBe('image');
+    expect(done.props.accessibilityLabel).toBe('今日の分は終わり');
+    expect(card.getByRole('image', { name: '今日の分は終わり' })).toBe(done);
+    // Home is quiet: the 🎉 does not move.
+    expect(styleOf(done).transform).toBeUndefined();
+    expect(styleOf(done).opacity).toBeUndefined();
+    expect(card.getByRole('button', { name: 'もう少し練習する' })).toBeTruthy();
+    expectButton('もう少し練習する', 'outline');
+    spy.mockRestore();
   });
 });
 

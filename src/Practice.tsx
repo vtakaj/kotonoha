@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
 import { answerDelayFor } from './answerDelay';
+import Celebration from './Celebration';
+import { celebrationOf } from './celebrationSizes';
 import EncouragementLine from './EncouragementLine';
 import { firstWordCount } from './firstWords';
 import { doneTap, saidTap } from './haptics';
@@ -286,9 +288,12 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     });
     const okCount = practised.filter((r) => r.result === 'ok').length;
     const amountDone = todayLeft !== undefined && practised.length > 0 && todayLeft.every((id) => saved.some((s) => s.phraseId === id));
+    // Spec 167 (#698): every end with a saved mark is praised; finishing today's amount adds fireworks, a milestone more.
+    const praise = celebrationOf({ practised: practised.length, todayDone, milestone: milestone !== null });
     return (
       <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.summary}>
+          {praise ? <Celebration size={praise} /> : null}
           {practised.length > 0 ? (
             <>
               <Text style={styles.endTitle}>{`${practised.length}フレーズ、口に出した！`}</Text>
@@ -670,7 +675,7 @@ const styles = StyleSheet.create({
   endCounts: { ...type.soft, fontSize: 16 },
   endToday: { ...type.heavy, fontSize: 18 },
   milestone: { gap: 8, alignItems: 'flex-start' },
-  // Spec 149, gold since spec 154: the restrained gold of spec 148, as the mark under 「できた！」 on home.
+  // Spec 149, gold since spec 154: the restrained gold of spec 148 (the mark under 「できた！」 on home until spec 167).
   milestoneMark: { width: 64, height: 8, borderRadius: PILL, backgroundColor: palette.gold },
   milestoneLine: { ...type.heavy, fontSize: 18 },
   section: { gap: 16 },
