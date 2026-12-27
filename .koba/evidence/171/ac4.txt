@@ -40,4 +40,4 @@ Tests:       2 failed, 522 skipped, 12 passed, 536 total
   ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
   ● the praise at the end of a practice (spec 167) › the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)
 Tests:       2 failed, 522 skipped, 12 passed, 536 total
-c4de3bea82e2714acb9538bc03eab767c8908611 0000000000000000000000000000000000000000
+a1bb2ea1bb7b096bce458b95662db2c303e3d2ae 0000000000000000000000000000000000000000
