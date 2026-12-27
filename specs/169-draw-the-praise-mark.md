@@ -1,7 +1,7 @@
 ---
 id: 169
 title: The praise is drawn, not an emoji — the 🎉 of spec 167 becomes the leaf of the app icon on a deep green disc with gold sparkles, still on home and popping in at the end, and the round dots of the fireworks become small leaves and gold sparkles; only the palette's deep green, pale green, gold and off-white; sizes, lengths, Reduce Motion and VoiceOver as in spec 167
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/169-draw-the-praise-mark.md
 irreversible: []
 issues: [709]

@@ -1,0 +1,39 @@
+{
+  "spec": "169",
+  "branch": "koba/169-draw-the-praise-mark",
+  "at": "2026-12-27T04:52:04.632Z",
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on an iPhone with a development or Release build and the chunk set on (the iOS simulator is enough for (1) to (6); (7) is on Android)",
+    "the owner (1) finishes today's amount and sees on home",
+    "at the top right of the card beside 今日のひとこと目 and the date",
+    "the leaf of the app icon (off-white, with its happy face) on a small deep green disc with gold sparkles",
+    "still",
+    "where the 🎉 was",
+    "and says whether it reads at 34 points and does not look like a second logo under the header; (2) ends a practice of もう少し練習する and sees the mark pop in above 「Nフレーズ、口に出した！」 and settle",
+    "with nothing flying; (3) ends a practice that finishes today's amount (a day after the first) and sees a larger mark with one burst of small leaves (deep green and pale green) and gold sparkles",
+    "the leaves turning as they fly",
+    "over in about 1.3 seconds",
+    "and presses ホームに戻る while it plays and is home at once; (4) on a new install",
+    "finishes today's amount in the first practice and sees the largest mark with two bursts",
+    "above 「今日の分は終わり」 and the gold bar and line of spec 149",
+    "over in under two seconds; (5) with Reduce Motion on",
+    "sees in (2) to (4) the mark in its size from the start and nothing flying; (6) with VoiceOver on",
+    "hears the mark of home as 「今日の分は終わり」 (an image) and nothing for the mark or the pieces of the end screen; at the largest accessibility text size",
+    "sees the mark of home stay 34 points beside the larger title; (7) on Android (if at hand)",
+    "sees the same mark as on the iPhone",
+    "with Remove animations on and off; (8) says whether the design (the icon's leaf on a disc with sparkles, the confetti of leaves and sparkles) and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}
