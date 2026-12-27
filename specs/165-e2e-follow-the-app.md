@@ -1,7 +1,7 @@
 ---
 id: 165
 title: The ten Maestro flows of e2e/ follow the app as it is (練習する found by its id, 案内を閉じる over the first sentence of a new install, the count 「T問中N問目」 at the top), and the test of spec 161 checks that today's amount of its new install is below the ten
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/165-e2e-follow-the-app.md
 irreversible: []
 issues: [684, 680]
