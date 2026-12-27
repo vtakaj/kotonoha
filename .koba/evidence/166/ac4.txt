@@ -1,0 +1,10 @@
+1	1	src/SceneSay.tsx
+== next scene, with the new check
+  ● 質問に答える names a scene as 型をえらぶ does, and says what to do (spec 164) › each question of 質問に答える is under the name of its scene as a chip of 型をえらぶ shows it, in a ring of the colour that chip takes when chosen, with 英語で答えよう above the question and no English name of a scene (spec 164)
+    Expected: "考えを伝える"
+    Received: "雑談で"
+Tests:       1 failed, 360 skipped, 361 total
+0	4	src/App.test.tsx
+== next scene, without the new check
+Tests:       360 skipped, 1 passed, 361 total
+c508432b3e3ba78c33eadeb27cf237a1bedd0d52 0000000000000000000000000000000000000000
