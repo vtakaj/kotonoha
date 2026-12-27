@@ -1,0 +1,22 @@
+{
+  "spec": "170",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T07:06:34.124Z",
+  "duration_ms": 34560,
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "branch": "koba/170-harden-the-praise-mark-tests",
+  "head": "178e2ac63768a0630cd51cc42aca9a64c265dffe",
+  "uncommitted": [],
+  "changed_files": [
+    "src/PraiseMark.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
