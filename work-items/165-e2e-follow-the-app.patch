@@ -1,0 +1,174 @@
+diff --git a/e2e/attempts.yaml b/e2e/attempts.yaml
+index 4b436c5..f7c59e3 100644
+--- a/e2e/attempts.yaml
++++ b/e2e/attempts.yaml
+@@ -22,8 +22,15 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- tapOn: '[0-9]+問.*練習する'
+-# The answer appears by itself; the flow waits for 聞く, which comes with the whole answer.
++# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
++- tapOn:
++    id: 'practise-button'
++# Spec 161: the top counts the sentences of this practice (1), read as T問中N問目.
++- assertVisible: '1問中1問目'
++# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
++# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
++- tapOn: '案内を閉じる'
++# The answer then appears by itself; the flow waits for 聞く, which comes with the whole answer.
+ - extendedWaitUntil:
+     visible: '聞く'
+     timeout: 15000
+diff --git a/e2e/default-set.yaml b/e2e/default-set.yaml
+index 9bedb58..acb731b 100644
+--- a/e2e/default-set.yaml
++++ b/e2e/default-set.yaml
+@@ -3,7 +3,11 @@ appId: com.vtakaj.kotonoha
+ ---
+ - launchApp:
+     clearState: true
+-- assertVisible: '[0-9]+問.*練習する'
++# Decision 011, item 7: the main button reads 練習する with no count; the count is the plan above it (spec 146).
++- assertVisible:
++    id: 'practise-button'
++    text: '練習する'
++- assertVisible: '10問・約3分。10問で終わります'
+ - tapOn: 'フレーズ集'
+ - tapOn: '会議のひとことを開く'
+ - assertVisible: '聞き取れませんでした。もう一度言ってもらえますか'
+diff --git a/e2e/hint.yaml b/e2e/hint.yaml
+index f58bd57..c22111a 100644
+--- a/e2e/hint.yaml
++++ b/e2e/hint.yaml
+@@ -22,7 +22,14 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- tapOn: '[0-9]+問.*練習する'
++# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
++- tapOn:
++    id: 'practise-button'
++# Spec 161: the top counts the sentences of this practice (1), read as T問中N問目.
++- assertVisible: '1問中1問目'
++# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
++# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
++- tapOn: '案内を閉じる'
+ - extendedWaitUntil:
+     visible: '聞く'
+     timeout: 30000
+diff --git a/e2e/listen.yaml b/e2e/listen.yaml
+index e80ce63..e0b75ab 100644
+--- a/e2e/listen.yaml
++++ b/e2e/listen.yaml
+@@ -24,7 +24,14 @@ appId: com.vtakaj.kotonoha
+ - assertVisible: '.*Hello-en.*'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- tapOn: '[0-9]+問.*練習する'
++# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
++- tapOn:
++    id: 'practise-button'
++# Spec 161: the top counts the sentences of this practice (1), read as T問中N問目.
++- assertVisible: '1問中1問目'
++# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
++# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
++- tapOn: '案内を閉じる'
+ - extendedWaitUntil:
+     visible: '聞く'
+     timeout: 20000
+diff --git a/e2e/look.yaml b/e2e/look.yaml
+index 2d99a63..8e964f2 100644
+--- a/e2e/look.yaml
++++ b/e2e/look.yaml
+@@ -23,11 +23,19 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '3組を登録'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- assertVisible: '[0-9]+問.*練習する'
++- assertVisible:
++    id: 'practise-button'
+ # The first phrase is registered first, so practice starts with it.
+-- tapOn: '[0-9]+問.*練習する'
+-# Taken at once: the answer appears by itself after the default delay of 2 seconds. If it is already there, this shows the answer.
++# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
++- tapOn:
++    id: 'practise-button'
++# Spec 161: the top counts the sentences of this practice (3), read as T問中N問目.
++- assertVisible: '3問中1問目'
++# Taken while the two lines of the first run (spec 153) are shown: the answer waits under them (spec 162).
+ - takeScreenshot: 013-ask
++# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
++# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
++- tapOn: '案内を閉じる'
+ - extendedWaitUntil:
+     visible: '聞く'
+     timeout: 15000
+@@ -41,8 +49,10 @@ appId: com.vtakaj.kotonoha
+ - takeScreenshot: 013-set
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-# All three phrases are practised again.
+-- tapOn: '[0-9]+問.*練習する'
++# All three phrases are practised again. The lines are shown once, so this practice has none.
++- tapOn:
++    id: 'practise-button'
++- assertVisible: '3問中1問目'
+ - extendedWaitUntil:
+     visible: '聞く'
+     timeout: 15000
+diff --git a/e2e/paste.yaml b/e2e/paste.yaml
+index f2e81cd..dcfd674 100644
+--- a/e2e/paste.yaml
++++ b/e2e/paste.yaml
+@@ -31,7 +31,8 @@ appId: com.vtakaj.kotonoha
+ - takeScreenshot: 012-set
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- assertVisible: '[0-9]+問.*練習する'
++- assertVisible:
++    id: 'practise-button'
+ - stopApp
+ - launchApp
+ - tapOn: 'フレーズ集'
+diff --git a/e2e/practice.yaml b/e2e/practice.yaml
+index e4163cd..7603c69 100644
+--- a/e2e/practice.yaml
++++ b/e2e/practice.yaml
+@@ -23,8 +23,15 @@ appId: com.vtakaj.kotonoha
+ - tapOn: '戻る'
+ - tapOn: '戻る'
+ - tapOn: 'ホーム'
+-- tapOn: '[0-9]+問.*練習する'
++# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
++- tapOn:
++    id: 'practise-button'
++# Spec 161: the top counts the sentences of this practice (1), read as T問中N問目.
++- assertVisible: '1問中1問目'
+ - assertVisible: 'Hello-ja'
++# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
++# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
++- tapOn: '案内を閉じる'
+ - extendedWaitUntil:
+     visible: 'Hello-en'
+     timeout: 10000
+@@ -33,4 +40,6 @@ appId: com.vtakaj.kotonoha
+     timeout: 10000
+ - takeScreenshot: 004-revealed
+ - tapOn: 'やめる'
+-- assertVisible: '1問.*練習する'
++- assertVisible:
++    id: 'practise-button'
++    text: '練習する'
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 3e786b3..baa1125 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -8214,6 +8214,7 @@ describe('the count of the ten sentences in 練習する (spec 161)', () => {
+     await render(<App />);
+     await screen.findByTestId('today-card');
+     expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
++    expect(require('./practiceSelection').todayAmount(await jest.requireActual('./storage/phraseRepository').phraseRepository(db).list(), [], WEDNESDAY, require('./todayPattern').todayPattern({ entries: await require('./storage/chunkSets').chunkPhrases(db), attempts: [], now: WEDNESDAY }).phrases.map((p: { id: string }) => p.id)).phrases.length).toBeLessThan(PRACTICE_SIZE);
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     const count = () => screen.getByTestId('sentence-count');
