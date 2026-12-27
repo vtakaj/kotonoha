@@ -1,7 +1,7 @@
 ---
 id: 166
 title: The test of spec 164 checks that the scene name over each question of 質問に答える is the name of that question's own scene
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/166-say-scene-of-its-question.md
 irreversible: []
 issues: [692]
