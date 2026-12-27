@@ -1,0 +1,25 @@
+1	1
+== scale 1, new tests
+  ● the leaf character at the end of a practice (spec 171) › the pieces start 1.5 times larger at a milestone than when today’s amount is finished, and float 36 points down as they fade (spec 172)
+Tests:       1 failed, 3 passed, 4 total
+== scale 1, old tests
+Tests:       3 passed, 3 total
+1	1
+== scale 1.5 always, new tests
+  ● the leaf character at the end of a practice (spec 171) › the pieces start 1.5 times larger at a milestone than when today’s amount is finished, and float 36 points down as they fade (spec 172)
+Tests:       1 failed, 3 passed, 4 total
+== scale 1.5 always, old tests
+Tests:       3 passed, 3 total
+1	1
+== no float, new tests
+  ● the leaf character at the end of a practice (spec 171) › the pieces start 1.5 times larger at a milestone than when today’s amount is finished, and float 36 points down as they fade (spec 172)
+Tests:       1 failed, 3 passed, 4 total
+== no float, old tests
+Tests:       3 passed, 3 total
+2	2
+== first pieces, new tests
+  ● the leaf character at the end of a practice (spec 171) › with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)
+Tests:       1 failed, 3 passed, 4 total
+== first pieces, old tests
+Tests:       3 passed, 3 total
+1e3054a2f77c55d5d5a0be7f53bf26297d4e2d21 0000000000000000000000000000000000000000

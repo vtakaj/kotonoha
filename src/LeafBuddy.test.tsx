@@ -54,14 +54,23 @@ const crossings = (series: number[], line: number) => series.filter((v, i) => i 
 
 const STEP = 20;
 
+// The pieces on the screen now, in their order: how opaque, how far down from the centre, and how large.
+function pieces() {
+  return screen.queryAllByTestId('end-celebration-spark', hidden).map((e) => {
+    const style = StyleSheet.flatten(e.props.style) as { opacity: number; transform: Record<string, number>[] };
+    const read = (key: string) => style.transform.find((t) => key in t)![key];
+    return { opacity: style.opacity, y: read('translateY'), scale: read('scale') };
+  });
+}
+
 // Plays the praise of one size to its end and a second past it, and keeps the pose of each part every STEP ms.
 async function watch(size: CelebrationSize) {
   await render(<Celebration size={size} />);
   // Lets the reading of Reduce Motion land.
   await act(async () => {});
-  const frames: { at: number; body: ReturnType<typeof pose>; arm: ReturnType<typeof pose>; eyes: ReturnType<typeof pose> }[] = [];
+  const frames: { at: number; body: ReturnType<typeof pose>; arm: ReturnType<typeof pose>; eyes: ReturnType<typeof pose>; sparks: number }[] = [];
   for (let at = 0; at <= celebrationMs(size) + 1000; at += STEP) {
-    frames.push({ at, body: pose('praise-buddy-body'), arm: pose('praise-buddy-arm'), eyes: pose('praise-buddy-eyes') });
+    frames.push({ at, body: pose('praise-buddy-body'), arm: pose('praise-buddy-arm'), eyes: pose('praise-buddy-eyes'), sparks: pieces().length });
     await act(async () => {
       jest.advanceTimersByTime(STEP);
     });
@@ -154,6 +163,50 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
   // default, so it has its own limit. The checks are the same.
   }, 30000);
 
+  test('the pieces start 1.5 times larger at a milestone than when today’s amount is finished, and float 36 points down as they fade (spec 172)', async () => {
+    jest.useFakeTimers();
+    try {
+      for (const [size, grow] of [
+        ['today', 1],
+        ['milestone', 1.5],
+      ] as const) {
+        await render(<Celebration size={size} />);
+        // Lets the reading of Reduce Motion land.
+        await act(async () => {});
+        const { sparks, waves } = CELEBRATIONS[size];
+        const first = pieces();
+        expect(first).toHaveLength(sparks * waves);
+        for (const p of first) expect(p.scale).toBe(grow);
+        // Each piece from its first frame to the last one before it goes.
+        const seen = first.map((p) => [p]);
+        for (let at = STEP; at < celebrationMs(size); at += STEP) {
+          await act(async () => {
+            jest.advanceTimersByTime(STEP);
+          });
+          pieces().forEach((p, i) => seen[i].push(p));
+        }
+        // The pieces of a burst fly all around, so their heights add up to nothing: where they end on average is how far
+        // they floated down.
+        for (let w = 0; w < waves; w++) {
+          const ends = seen.slice(w * sparks, (w + 1) * sparks).map((s) => s[s.length - 1].y);
+          expect(ends.reduce((a, b) => a + b, 0) / sparks).toBeCloseTo(36, 1);
+        }
+        // And each goes down while it fades, to nothing.
+        for (const series of seen) {
+          const fading = series.slice(series.findIndex((p) => p.opacity === 1)).filter((p) => p.opacity < 1);
+          expect(fading.length).toBeGreaterThan(2);
+          fading.slice(1).forEach((p, i) => expect(p.y).toBeGreaterThanOrEqual(fading[i].y));
+          expect(fading[fading.length - 1].y).toBeGreaterThan(fading[0].y + 10);
+          expect(fading[fading.length - 1].opacity).toBeCloseTo(0, 2);
+        }
+        await screen.unmount();
+      }
+    } finally {
+      jest.useRealTimers();
+    }
+  // Like the hop test above, it steps through frames of two sizes; it has the same own limit for a busy CI runner.
+  }, 30000);
+
   test('with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)', async () => {
     jest.useFakeTimers();
     const reduce = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
@@ -162,6 +215,8 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
       expect(reduce).toHaveBeenCalled();
       expect(width).toBe(148);
       for (const f of frames) expect([f.body.moving, f.arm.moving, f.eyes.moving]).toEqual([false, false, false]);
+      // No piece from the first frame on (spec 172), nor after the run.
+      expect(frames.map((f) => f.sparks).filter((n) => n > 0)).toEqual([]);
       expect(screen.queryAllByTestId('end-celebration-spark', hidden)).toHaveLength(0);
       await screen.unmount();
     } finally {
