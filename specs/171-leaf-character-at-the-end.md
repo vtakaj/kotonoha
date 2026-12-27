@@ -1,7 +1,7 @@
 ---
 id: 171
 title: The end of a practice is greeted by a leaf character — the leaf of the logo stands up with a face (eyes that blink, gold cheeks, the logo's smile) and two leaf hands, pops in, hops with squash and stretch and waves, larger and livelier for today's amount and a milestone, while the leaves and sparkles of spec 169 fly out and float down; drawn in code, only the palette, under two seconds, still with Reduce Motion, not read by VoiceOver; home keeps the still mark of spec 169
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/171-leaf-character-at-the-end.md
 irreversible: []
 issues: [717]
