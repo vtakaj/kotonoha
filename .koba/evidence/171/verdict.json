@@ -1,0 +1,10 @@
+{
+  "spec": "171",
+  "verdict": "pass",
+  "head": "46f454dff56c19ae0727e956a1619df6d9d2c142",
+  "at": "2026-12-27T09:58:58Z",
+  "follow_ups": [
+    "`src/LeafBuddy.test.tsx` (spec 171): add a check that at a milestone the pieces start 1.5 times larger and float 36 points down as they fade; no test covers this now.",
+    "`src/LeafBuddy.test.tsx` (spec 171), Reduce Motion test: also check that no `end-celebration-spark` is shown at the first frame, not only after the run."
+  ]
+}
