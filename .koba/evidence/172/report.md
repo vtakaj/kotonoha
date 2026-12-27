@@ -1,26 +1,26 @@
 # Evidence: spec 172 test the pieces of the praise
 
 - Verification: passed (exit code 0 of koba-verify)
-- Verifier's verdict: pass
+- Verifier's verdict: reject
 - Human approval: not required (risk in result.json: `human_review: false`, no reasons)
 - koba version: v0.11.0-23-gdf5c8a6
-- Date and time: 2026-12-27T11:00:58Z
+- Date and time: 2026-12-27T11:20:00Z
 
 ## Cross-check of acceptance criteria
 
 | ID | Criterion | What was checked | Verdict | Basis |
 |---|---|---|---|---|
-| AC-1 | The change is the patch | `git apply --check -R work-items/172-test-the-pieces-of-the-praise.patch` and the patch-id comparison | met | The reverse check succeeds on the branch. `git diff origin/main...HEAD -- src \| git patch-id --stable` and `git patch-id --stable < work-items/172-...patch` both print `f7378c64fa254a417adf5e6096c2a816a803bb2e`, the id the spec names. `ac4.txt` step 6 records the same id. |
-| AC-2 | The tests of the leaf character pass | `.koba/evidence/172/ac2.txt` and a re-run of the tests | met | `ac2.txt` holds `Tests: 4 passed, 4 total` and has no `●` lines and no `failed`. The verifier's own re-run of `npx jest src/LeafBuddy.test.tsx` also gives 4 passed. |
-| AC-3 | Only the test file changes outside the files of the spec | `git diff --name-only origin/main...HEAD` | met | It prints only `src/LeafBuddy.test.tsx`. The merge base is origin/main `47ecb02`, which already holds the spec and work-item files. The evidence folder is untracked. |
-| AC-4 | Breaks of the app make a test fail; none did before | `.koba/evidence/172/ac4.txt` | met | `st` printed `1 1` in steps 2 to 4 and `2 2` in step 5. Steps 2 to 4 with the new tests: 1 failed, 3 passed, and the failure is the new spec 172 test. Step 5 with the new tests: 1 failed, 3 passed, and the failure is the Reduce Motion test. Every step with the old tests: 3 passed, 3 total. Step 6 gives the AC-1 patch id. `git status --short` shows only `.koba/evidence/172/`, and there is no `.bak/` left. |
-| AC-5 | The checks pass, and the tests are 1 more | `.koba/evidence/172/verify.log` and `.koba/evidence/172/baseline.txt` | met | `baseline.txt` was written by koba-run on the untouched branch at `47ecb02` and exited 0 with `Tests: 970 passed`. `verify.log` shows lint, type check and unit tests passing with `Tests: 971 passed, 971 total`, which is 1 more. `result.json` reports ok, exit_code 0, and `src/LeafBuddy.test.tsx` as the only changed file. |
+| AC-1 | The change is the patch | Ran `git apply --check -R` on the patch and compared the patch ids | met | The reverse check succeeds. `git diff origin/main...HEAD -- src \| git patch-id --stable` gives `1e3054a2f77c55d5d5a0be7f53bf26297d4e2d21`. The patch gives the same id, and so does the spec. The last line of `ac4.txt` (step 6) has the same id. |
+| AC-2 | The tests of the leaf character pass | `ac2.txt` and a re-run of `npx jest src/LeafBuddy.test.tsx` | met | `ac2.txt` holds `Tests:       4 passed, 4 total`, with no `●` lines and no `failed`. The verifier's re-run also shows 4 passed. |
+| AC-3 | Only the test file changes outside the files of the spec | `git diff --name-only origin/main...HEAD` | not met | Besides `src/LeafBuddy.test.tsx` and the files under `.koba/evidence/172/`, the output lists `.koba/evidence/171/ac2-names.txt`, `.koba/evidence/171/ac2.txt` and `.koba/evidence/171/ac4.txt`. Commit 79b385e "Prune the evidence of merged specs" deletes them. The criterion says the command prints "only" the listed files. |
+| AC-4 | Breaks of the app make a test fail; none did before | `ac4.txt` against the expected results of steps 2 to 6 | met | `st` prints `1 1` in steps 2 to 4 and `2 2` in step 5. With the new tests, each step has 1 failed and 3 passed. The failing test is the new spec-172 test in steps 2 to 4 and the Reduce Motion test in step 5. With the old tests, each step has 3 passed. The step 6 patch id equals AC-1's. The `git status` from step 6 is not saved to the file, but the verifier ran `git status --short -- . ':!.koba'` and it prints nothing. `.bak/` is gone. The `sed` patterns match the current lines of `src/Celebration.tsx` (lines 51, 100, 109, 154). |
+| AC-5 | The checks pass, and the tests are 1 more | `verify.log` and `baseline.txt` | met | `verify.log` has lint, type check and unit tests passing with `Tests: 971 passed, 971 total`. `baseline.txt` has `Tests: 970 passed`, exit code 0, taken at main 47ecb02. Between 47ecb02 and the merge base 5d50c41, only the spec and the patch file changed (no tests), so 970 is a valid baseline. 970 + 1 = 971. |
 
 ## Files touched
 
-- `src/LeafBuddy.test.tsx` (changed)
-- Changes not in the spec: no. The only committed change to code is `src/LeafBuddy.test.tsx`, and it is exactly the patch (the patch ids match).
-- Changes to tests or verification settings: yes, the test file the spec names: one test added (spec 172), the Reduce Motion test now checks every frame. Nothing changed in `.koba/verify.sh`, `.koba/config.json`, the lint settings or `package.json`; no test was removed or renamed.
+- `src/LeafBuddy.test.tsx` (changed; `changed_files` in result.json)
+- Changes not in the spec: yes. Commit 79b385e deletes `.koba/evidence/171/ac2-names.txt`, `ac2.txt` and `ac4.txt`. It looks like koba's routine pruning of the evidence of merged specs (earlier commits with the same message, such as c0f8987 for spec 170, reached main the same way through a spec branch). The app and the tests are not affected.
+- Changes to tests or verification settings: yes, the test file the spec names, exactly as the patch (one test added, the Reduce Motion test checks every frame, a 30000 ms limit on the new test from #727). `.koba/verify.sh`, `.koba/config.json`, `package.json` and the lint settings are unchanged.
 
 ## Screenshots
 
@@ -28,17 +28,18 @@ None (the spec asks for none; E2E is off the gate).
 
 ## Verifier's findings
 
-- Weak tests: none that block the merge. The new test compares against the literal values the criterion names (scale 1 and 1.5, an average end of 36, opacity going to about 0), not values read from the implementation. The step 2 to 4 breaks in `ac4.txt` show that it catches a wrong scale and a missing float. It does not use skip or run only under a condition.
-- Points that could not be checked from the evidence: none. `git fetch origin` could not run in the sandbox; the local `origin/main` ref (`47ecb02`) was used.
+- Weak tests: none that block the merge. The new test compares exact expected values: the number of pieces `sparks * waves`, the starting scale 1 or 1.5, an average end of about 36 per burst, and for each piece a fall that never goes up and ends near opacity 0. The Reduce Motion test checks that no frame has a piece, with `toEqual([])` over every kept frame. The values 1.5 and 36 come from #720 and match `grow` and `FALL` in `src/Celebration.tsx`.
+- Points that could not be checked from the evidence: the output of the pre-check of "Before this spec" is not in the evidence. `git fetch` could not reach the remote; the local `origin/main` ref was used.
 - Conditional instructions in the spec:
-  - "If `grep -c` does not print `1`, stop": spec 171 is merged (`62f75e6` is in the history), so the go-ahead branch applies.
-  - "If `git apply --check` fails, stop and write a record": the patch went in unchanged, which the AC-1 patch-id match shows, so the success branch was taken and no record was required.
-- Conflicts with the project's testing rules: none. Time-dependent behaviour is tested with Jest fake timers, no E2E or screenshot is asked for, and `render` is awaited.
+  - "If `grep -c` does not print `1`, stop": `grep -c 'testID="praise-buddy"' src/LeafBuddy.tsx` prints `1`, so the run did not need to stop.
+  - "If `git apply --check` fails, stop and write a record": the change is exactly the patch (AC-1), so the no-record branch was taken.
+- Conflicts with the project's testing rules: none.
 
 ## Things for a human to check
 
-- None. The spec's `human_check` is empty (tests only). The values in the criteria agree with the app: 1.5 and 1 match `grow` at `src/Celebration.tsx:109`, 36 matches `FALL` at `src/Celebration.tsx:154`, and the test counts 970 → 971 match `baseline.txt` and `verify.log`.
+- **AC-3:** decide whether koba's routine deletion of `.koba/evidence/171/*` (commit 79b385e "Prune the evidence of merged specs") may ride on this branch. If it may, this run is otherwise a pass. If not, move commit 79b385e off the branch or onto main separately, then run AC-3 again.
 
 ## Follow-ups
 
-- None
+- koba / spec template: an AC-3-style criterion ("only these files change") breaks whenever the "Prune the evidence of merged specs" commit lands on a spec branch. Either let the criterion allow deletions under `.koba/evidence/<other id>/`, or make the prune its own commit on main.
+- `specs/172-test-the-pieces-of-the-praise.md`, AC-4 step 6: the `git status --short` result is not written to `ac4.txt`, so the "nothing left changed" check leaves no evidence. Pipe it with `tee -a` like the patch id.
