@@ -1,5 +1,5 @@
 diff --git a/src/LeafBuddy.test.tsx b/src/LeafBuddy.test.tsx
-index 4fcb26d..e6a6530 100644
+index 4fcb26d..6bf68a7 100644
 --- a/src/LeafBuddy.test.tsx
 +++ b/src/LeafBuddy.test.tsx
 @@ -54,14 +54,23 @@ const crossings = (series: number[], line: number) => series.filter((v, i) => i
@@ -28,7 +28,7 @@ index 4fcb26d..e6a6530 100644
      await act(async () => {
        jest.advanceTimersByTime(STEP);
      });
-@@ -154,6 +163,49 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
+@@ -154,6 +163,50 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
    // default, so it has its own limit. The checks are the same.
    }, 30000);
  
@@ -73,12 +73,13 @@ index 4fcb26d..e6a6530 100644
 +    } finally {
 +      jest.useRealTimers();
 +    }
-+  });
++  // Like the hop test above, it steps through frames of two sizes; it has the same own limit for a busy CI runner.
++  }, 30000);
 +
    test('with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)', async () => {
      jest.useFakeTimers();
      const reduce = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-@@ -162,6 +214,8 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
+@@ -162,6 +215,8 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
        expect(reduce).toHaveBeenCalled();
        expect(width).toBe(148);
        for (const f of frames) expect([f.body.moving, f.arm.moving, f.eyes.moving]).toEqual([false, false, false]);
