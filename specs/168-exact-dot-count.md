@@ -1,7 +1,7 @@
 ---
 id: 168
 title: The test of spec 167 counts the dots of the fireworks exactly — 32 for the first completion, not "more than none"
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/168-exact-dot-count.md
 irreversible: []
 issues: [704]
