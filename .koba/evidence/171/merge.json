@@ -1,14 +1,16 @@
 {
   "spec": "171",
   "branch": "koba/171-leaf-character-at-the-end",
-  "at": "2026-12-27T10:00:09.026Z",
+  "at": "2026-12-27T10:30:19.454Z",
   "koba": {
     "version": "0.20.0",
     "rev": "v0.11.0-23-gdf5c8a6"
   },
-  "decision": "waiting",
-  "waiting_for": "the spec leaves a point for a human to look at",
-  "eligible": true,
+  "decision": "blocked",
+  "blockers": [
+    "changes after the verifier's check: src/LeafBuddy.test.tsx"
+  ],
+  "eligible": false,
   "would_auto": false,
   "risk": {
     "human_review": false,
