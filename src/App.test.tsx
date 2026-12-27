@@ -10598,9 +10598,9 @@ describe('the end of today\'s amount: the praise on the end screen, a still mark
     // A new install: the first completion, a milestone, so the largest praise (spec 149's line is under it as before).
     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
     const icon = screen.getByTestId('end-celebration-icon', hidden);
-    // Spec 169 (#709): the drawn mark, no longer the 🎉 emoji.
-    expect(within(icon).getByTestId('praise-mark', hidden)).toBeTruthy();
-    expect(styleOf(icon).width).toBe(72);
+    // Spec 169 (#709): drawn, no longer the 🎉 emoji; spec 171 (#717): the leaf character, 148 points at a milestone.
+    expect(within(icon).getByTestId('praise-buddy', hidden)).toBeTruthy();
+    expect(styleOf(icon).width).toBe(148);
     expect(screen.getByTestId('end-celebration', hidden).props.pointerEvents).toBe('none');
     await act(async () => {
       jest.advanceTimersByTime(100);

@@ -3291,7 +3291,8 @@ describe('the praise at the end of a practice (spec 167)', () => {
   const icon = () => screen.getByTestId('end-celebration-icon', hidden);
   const sparks = () => screen.queryAllByTestId('end-celebration-spark', hidden).length;
   // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji; no text is left in the praise.
-  const drawn = () => within(icon()).getByTestId('praise-mark', hidden);
+  // Spec 171 (#717): the end shows the leaf character (`LeafBuddy`) in place of the mark; home keeps the mark.
+  const drawn = () => within(icon()).getByTestId('praise-buddy', hidden);
   // The praise is the first thing of the end, above the title.
   const praiseFirst = (title: string) => {
     const column = screen.getByText(title).parent as unknown as TreeNode;
@@ -3316,11 +3317,11 @@ describe('the praise at the end of a practice (spec 167)', () => {
 
   test('every end with a saved mark is praised: a light mark for a plain end, fireworks when today’s amount is finished, a larger mark and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
     const cases = [
-      { props: { attempts: longAgo }, size: 44, dots: 0, taps: 0 },
-      { props: { todayLeft: [], attempts: longAgo }, size: 44, dots: 0, taps: 0 },
-      { props: { todayLeft: ['a', 'b'], attempts: longAgo }, size: 56, dots: 12, taps: 1 },
+      { props: { attempts: longAgo }, size: 72, dots: 0, taps: 0 },
+      { props: { todayLeft: [], attempts: longAgo }, size: 72, dots: 0, taps: 0 },
+      { props: { todayLeft: ['a', 'b'], attempts: longAgo }, size: 104, dots: 12, taps: 1 },
       // The first day: the first completion, a milestone.
-      { props: { todayLeft: ['a', 'b'] }, size: 72, dots: 32, taps: 1 },
+      { props: { todayLeft: ['a', 'b'] }, size: 148, dots: 32, taps: 1 },
     ];
     for (const c of cases) {
       done.mockClear();
@@ -3328,8 +3329,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
       // A drawing of a fixed size: it does not follow the text size (jest's window has a font scale of 2, past the cap of
       // 1.4 the 🎉 had).
       expect(styleOf(icon())).toMatchObject({ width: c.size, height: c.size });
-      expect(drawn().props.width).toBe(c.size);
-      expect(drawn().props.height).toBe(c.size);
+      expect(styleOf(drawn())).toMatchObject({ width: c.size, height: c.size });
       expect(sparks()).toBe(c.dots);
       expect(done).toHaveBeenCalledTimes(c.taps);
       // Above the title, so the words of the end stay where they were.
@@ -3349,7 +3349,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
     await settleMotion();
     expect(screen.getByText('記録できませんでした')).toBeTruthy();
     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
-    expect(screen.queryByTestId('praise-mark', hidden)).toBeNull();
+    expect(screen.queryByTestId('praise-buddy', hidden)).toBeNull();
   });
 
   test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)', async () => {
@@ -3362,7 +3362,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
     expect(stage.props.accessibilityElementsHidden).toBe(true);
     expect(stage.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(icon().props.accessible).toBe(false);
-    expect(screen.queryByTestId('praise-mark')).toBeNull();
+    expect(screen.queryByTestId('praise-buddy')).toBeNull();
     // While it plays (a milestone: the first completion).
     await advance(100);
     expect(sparks()).toBe(32);
@@ -3388,7 +3388,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
     expect(reduce).toHaveBeenCalled();
     expect(sparks()).toBe(0);
     expect(scaleOf(icon())).toBe(1);
-    expect(styleOf(icon()).width).toBe(56);
+    expect(styleOf(icon()).width).toBe(104);
     await screen.unmount();
     expectNoTimerLeft();
 
