@@ -7488,9 +7488,10 @@ describe('続きを言う', () => {
 // ---- Spec 101: 場面で言う ----
 
 describe('場面で言う', () => {
-  const { SCENE_QUESTIONS, SCENE_LOOKS } = require('./sceneQuestions') as typeof import('./sceneQuestions');
+  const { SCENE_QUESTIONS, SCENE_LOOKS, SAY_HEADING } = require('./sceneQuestions') as typeof import('./sceneQuestions');
   const JAPANESE = /[぀-ヿ㐀-鿿]/;
-  const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
+  // Spec 164: 英語で答えよう and the Japanese names of the scenes are fixed labels too.
+  const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ', SAY_HEADING, ...Object.values(SCENE_LOOKS).map((l) => l.label)];
   const japaneseOutsideFixed = () =>
     treeOrder().filter((t) => !t.startsWith('#') && JAPANESE.test(t) && !FIXED.includes(t) && !/^残り \d+$/.test(t) && !/^\d+ \/ \d+ 言えた$/.test(t));
   const sayEntry = () => screen.getByTestId('say-entry');
@@ -10221,6 +10222,47 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
     expect(chosenScene()).toEqual(['scene-all']);
     // It is kept as it was until another chip is pressed.
     expect(await storedScene(db)).toEqual(['nowhere']);
+    spy.mockRestore();
+  });
+});
+
+describe('質問に答える names a scene as 型をえらぶ does, and says what to do (spec 164)', () => {
+  test('each question of 質問に答える is under the name of its scene as a chip of 型をえらぶ shows it, in a ring of the colour that chip takes when chosen, with 英語で答えよう above the question and no English name of a scene (spec 164)', async () => {
+    const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
+    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    // The name and the colour of each scene as 型をえらぶ shows them (a chip takes its colour when chosen).
+    await openPatterns();
+    const chips = new Map<string, unknown>();
+    for (const scene of SCENES) {
+      const chip = screen.getByTestId(`scene-${scene.id}`);
+      expect(within(chip).getByText(scene.name)).toBeTruthy();
+      await fireEvent.press(chip);
+      chips.set(scene.name, styleOf(screen.getByTestId(`scene-${scene.id}`)).backgroundColor);
+    }
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('today-card');
+    await fireEvent.press(screen.getByTestId('say-entry'));
+    expect(await screen.findByText('残り 10')).toBeTruthy();
+    const seen = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      const name = String(screen.getByTestId('say-scene-label').props.children);
+      expect(chips.has(name)).toBe(true);
+      expect(styleOf(screen.getByTestId('say-scene-mark')).borderColor).toBe(chips.get(name));
+      expect(screen.getByTestId('say-heading').props.children).toBe('英語で答えよう');
+      const order = treeOrder();
+      expect(order.indexOf(name)).toBeLessThan(order.indexOf('英語で答えよう'));
+      expect(order.indexOf('英語で答えよう')).toBeLessThan(order.indexOf(String(screen.getByTestId('say-question').props.children)));
+      for (const e of english) expect(screen.queryByText(e)).toBeNull();
+      seen.add(name);
+      await fireEvent.press(screen.getByRole('button', { name: '言えた' }));
+    }
+    expect(seen.size).toBeGreaterThan(1);
+    expect(screen.getByTestId('say-score')).toBeTruthy();
     spy.mockRestore();
   });
 });

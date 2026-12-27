@@ -4,7 +4,7 @@ import EncouragementLine from './EncouragementLine';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { SceneSayItem } from './practiceSelection';
-import { SCENE_LOOKS } from './sceneQuestions';
+import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
 import { SCENE_COLOURS } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
@@ -66,6 +66,10 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
         <Text testID="say-scene-label" style={styles.label}>
           {look.label}
         </Text>
+        {/* Spec 164 (#603): what to do, as 「自分の言葉で続けよう」 on 続きを言う; read and not capped, as that heading. */}
+        <Text testID="say-heading" style={styles.heading}>
+          {SAY_HEADING}
+        </Text>
         <View testID="say-card" style={styles.card}>
           <Text testID="say-question" style={styles.question}>
             {question}
@@ -102,6 +106,7 @@ const styles = StyleSheet.create({
   disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: PILL, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 24, height: 24, borderRadius: PILL },
   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
+  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
   question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },

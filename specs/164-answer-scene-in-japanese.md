@@ -1,7 +1,7 @@
 ---
 id: 164
 title: 質問に答える names its scene in Japanese with the name and the colour of the scene on 型をえらぶ, and says what to do with 「英語で答えよう」, on its screen and on its step of a ladder
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/164-answer-scene-in-japanese.md
 irreversible: []
 issues: [603]

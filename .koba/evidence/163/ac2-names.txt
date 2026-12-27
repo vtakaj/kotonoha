@@ -1,7 +1,0 @@
-passed | the scene last chosen on 型をえらぶ (spec 163) is すべて (null) with no row, for an empty value and for a value that is not an id; a chosen scene is kept in one row and read back, and すべて is kept as an empty value (spec 163)
-passed | the speech bubble of the tile 質問に答える is one line path, in the colour given (spec 163)
-passed | onQuit and the colours of the steps of a ladder (spec 163) given onQuit, やめる calls it and not onClose; ホームに戻る of the end screen still calls onClose; without it やめる calls onClose (spec 163)
-passed | onQuit and the colours of the steps of a ladder (spec 163) the pill of a step takes the colour of its practice: 続きを言う sticker2, 質問に答える sticker3; 替えて言う keeps sticker1 (spec 163)
-passed | 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) a pattern pressed on 型をえらぶ starts the practice from that pattern, and the others shown follow it in their order; the note counts the patterns and the sentences practice starts with (spec 163)
-passed | 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) やめる on a practice of 型をえらぶ, and the system back, go back to 型をえらぶ with the scene still chosen; やめる of 練習する still goes home (spec 163)
-passed | 型をえらぶ: a pattern pressed, the count of the sentences, the way back and the scene kept (spec 163) the scene last chosen is chosen again when 型をえらぶ opens, from home and after the app starts again; すべて is kept too, and a kept id that is no scene shows すべて (spec 163)

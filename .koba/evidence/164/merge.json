@@ -1,0 +1,38 @@
+{
+  "spec": "164",
+  "branch": "koba/164-answer-scene-in-japanese",
+  "at": "2026-12-27T00:34:53.428Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on the iOS simulator or an iPhone with a development or Release build and the chunk set on",
+    "the owner (1) opens 質問に答える from home and sees",
+    "for each question",
+    "the white disc with its ring in the colour of the scene",
+    "under it the Japanese name of the scene (会議で, 進み具合を伝える, 考えを伝える, 雑談で or 旅行で) and no English name (Traveling, Giving an update and so on)",
+    "then 「英語で答えよう」",
+    "then the English question; (2) opens 型をえらぶ",
+    "chooses the same scene and sees its chip in the same colour as the ring of (1) and with the same name; (3) presses 練習する on home and",
+    "on the step 質問に答える of the ladder",
+    "sees the pink pill 質問に答える",
+    "under it a small dot in the colour of the scene with its Japanese name",
+    "then 「英語で答えよう」 and the question; on the step 続きを言う sees no scene and 「自分の言葉で続けよう」 as before; (4) on the step of the scene 進み具合を伝える sees that its dot is the same pink as the pill 質問に答える",
+    "and says whether that is acceptable (Decisions for a human); (5) with VoiceOver on",
+    "hears the name of the scene and 「英語で答えよう」 read as text before the question; (6) at the largest accessibility text size",
+    "sees the name of the scene and 「英語で答えよう」 grow with the text and the question still reachable by scrolling",
+    "with やめる and the marks in place; (7) says whether the wording",
+    "the place of the line",
+    "the dot of the ladder and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}
