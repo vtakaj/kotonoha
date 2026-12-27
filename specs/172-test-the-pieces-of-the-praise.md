@@ -1,7 +1,7 @@
 ---
 id: 172
 title: The tests of the leaf character check that the pieces start 1.5 times larger at a milestone and float 36 points down as they fade, and that Reduce Motion shows no piece from the first frame
-status: done                      # draft / approved / done (only a human can set approved)
+status: approved                  # draft / approved / done (only a human can set approved)
 work_item: work-items/172-test-the-pieces-of-the-praise.md
 irreversible: []
 issues: [720]
