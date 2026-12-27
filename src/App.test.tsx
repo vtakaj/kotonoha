@@ -10599,7 +10599,8 @@ describe('the end of today\'s amount: the praise on the end screen, a still 🎉
     await act(async () => {
       jest.advanceTimersByTime(100);
     });
-    expect(screen.queryAllByTestId('end-celebration-spark', hidden).length).toBeGreaterThan(0);
+    // A milestone: two bursts of 16 dots.
+    expect(screen.queryAllByTestId('end-celebration-spark', hidden)).toHaveLength(32);
     // While the fireworks play.
     await fireEvent.press(screen.getByText('ホームに戻る'));
     const card = within(await screen.findByTestId('today-card'));
