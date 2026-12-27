@@ -23,11 +23,19 @@ appId: com.vtakaj.kotonoha
 - tapOn: '3組を登録'
 - tapOn: '戻る'
 - tapOn: 'ホーム'
-- assertVisible: '[0-9]+問.*練習する'
+- assertVisible:
+    id: 'practise-button'
 # The first phrase is registered first, so practice starts with it.
-- tapOn: '[0-9]+問.*練習する'
-# Taken at once: the answer appears by itself after the default delay of 2 seconds. If it is already there, this shows the answer.
+# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
+- tapOn:
+    id: 'practise-button'
+# Spec 161: the top counts the sentences of this practice (3), read as T問中N問目.
+- assertVisible: '3問中1問目'
+# Taken while the two lines of the first run (spec 153) are shown: the answer waits under them (spec 162).
 - takeScreenshot: 013-ask
+# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
+# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
+- tapOn: '案内を閉じる'
 - extendedWaitUntil:
     visible: '聞く'
     timeout: 15000
@@ -41,8 +49,10 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 013-set
 - tapOn: '戻る'
 - tapOn: 'ホーム'
-# All three phrases are practised again.
-- tapOn: '[0-9]+問.*練習する'
+# All three phrases are practised again. The lines are shown once, so this practice has none.
+- tapOn:
+    id: 'practise-button'
+- assertVisible: '3問中1問目'
 - extendedWaitUntil:
     visible: '聞く'
     timeout: 15000

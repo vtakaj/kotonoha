@@ -31,7 +31,8 @@ appId: com.vtakaj.kotonoha
 - takeScreenshot: 012-set
 - tapOn: '戻る'
 - tapOn: 'ホーム'
-- assertVisible: '[0-9]+問.*練習する'
+- assertVisible:
+    id: 'practise-button'
 - stopApp
 - launchApp
 - tapOn: 'フレーズ集'

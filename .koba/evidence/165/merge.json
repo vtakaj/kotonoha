@@ -1,0 +1,26 @@
+{
+  "spec": "165",
+  "branch": "koba/165-e2e-follow-the-app",
+  "at": "2026-12-27T01:18:37.674Z",
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on a Mac with Xcode and Maestro",
+    "with a Release build of the branch for the simulator installed on an iPhone simulator (the commands of \"Running the flows by hand\" below)",
+    "the owner (1) runs each of the ten flows of e2e/ with `maestro --device <the simulator> test e2e/<name>.yaml` and sees each end without a FAILED step",
+    "as listed under \"Seen when this spec was written\"; (2) says whether the e2e flows may stay off the gate of CI as they are now (.koba/verify.sh, .github/workflows/koba.yml)",
+    "or when they should be run",
+    "and whether what Decisions for a human leaves to the owner is acceptable"
+  ],
+  "via": "pull request"
+}

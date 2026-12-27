@@ -1,0 +1,1 @@
+{ "spec": "165", "verdict": "pass", "head": "46ec8aa5f2e6b969f42be3fb7338b5d9500cbf42", "at": "2026-12-27T01:17:32Z", "follow_ups": ["Spec 165 says `.koba/evidence/165/e2e.txt` holds the Maestro step lines of the flow runs, but the file is missing from the evidence folder. Either add the file or stop referring to it in later specs."] }
