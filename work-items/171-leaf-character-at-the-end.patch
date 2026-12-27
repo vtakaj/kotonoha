@@ -1,0 +1,601 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 0a65e80..2e147a1 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10598,9 +10598,9 @@ describe('the end of today\'s amount: the praise on the end screen, a still mark
+     // A new install: the first completion, a milestone, so the largest praise (spec 149's line is under it as before).
+     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+     const icon = screen.getByTestId('end-celebration-icon', hidden);
+-    // Spec 169 (#709): the drawn mark, no longer the 🎉 emoji.
+-    expect(within(icon).getByTestId('praise-mark', hidden)).toBeTruthy();
+-    expect(styleOf(icon).width).toBe(72);
++    // Spec 169 (#709): drawn, no longer the 🎉 emoji; spec 171 (#717): the leaf character, 148 points at a milestone.
++    expect(within(icon).getByTestId('praise-buddy', hidden)).toBeTruthy();
++    expect(styleOf(icon).width).toBe(148);
+     expect(screen.getByTestId('end-celebration', hidden).props.pointerEvents).toBe('none');
+     await act(async () => {
+       jest.advanceTimersByTime(100);
+diff --git a/src/Celebration.tsx b/src/Celebration.tsx
+index 1a66586..a31f6ff 100644
+--- a/src/Celebration.tsx
++++ b/src/Celebration.tsx
+@@ -1,7 +1,19 @@
+ import { useEffect, useState } from 'react';
+ import { Animated, Easing, StyleSheet, View } from 'react-native';
+-import { CELEBRATIONS, POP_MS, SPARK_MS, SPARK_START_MS, WAVE_GAP_MS, type CelebrationSize } from './celebrationSizes';
+-import PraiseMark, { PraisePiece, type PieceKind } from './PraiseMark';
++import {
++  BLINK_AT_MS,
++  BLINK_MS,
++  CELEBRATIONS,
++  HAND_MS,
++  HOP_MS,
++  POP_MS,
++  SPARK_MS,
++  SPARK_START_MS,
++  WAVE_GAP_MS,
++  type CelebrationSize,
++} from './celebrationSizes';
++import LeafBuddy from './LeafBuddy';
++import { PraisePiece, type PieceKind } from './PraiseMark';
+ import { useReduceMotion } from './reduceMotion';
+ import { palette } from './theme';
+ 
+@@ -17,13 +29,19 @@ const PIECES: { kind: PieceKind; colour: string }[] = [
+ // Spec 167 (#698): the praise at the end of a practice, sized by `celebrationOf`. It never takes a touch (the buttons
+ // under and beside it stay pressable while it plays) and is not read by VoiceOver: the words of the end screen say it.
+ // Spec 169 (#709): the 🎉 emoji became the drawn mark of `PraiseMark`, and the round dots small leaves and sparkles.
++// Spec 171 (#717): the mark became the leaf character of `LeafBuddy`, which pops in, hops (squashing and stretching),
++// waves and blinks, more at each size; the pieces float down as they fade. It uses the width above the words of the end.
+ 
+ export default function Celebration({ size }: { size: CelebrationSize }) {
+   const look = CELEBRATIONS[size];
+   const reduce = useReduceMotion();
+   const [pop] = useState(() => new Animated.Value(0));
+   const [bursts] = useState(() => Array.from({ length: look.waves }, () => new Animated.Value(0)));
+-  // Once the animation is over the pieces go and the mark stays still; with Reduce Motion on it is still from the start.
++  const [hop] = useState(() => new Animated.Value(0));
++  const [hand] = useState(() => new Animated.Value(0));
++  const [blink] = useState(() => new Animated.Value(0));
++  // Once the animation is over the pieces go and the character stands still; with Reduce Motion on it is still from the
++  // start. Nothing loops: the blink is once, inside the time of the praise.
+   const [over, setOver] = useState(false);
+   const still = reduce === true || over;
+ 
+@@ -39,6 +57,23 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+         Animated.timing(pop, { toValue: 1.2, duration: POP_MS * 0.6, easing: Easing.out(Easing.quad), useNativeDriver: false }),
+         Animated.timing(pop, { toValue: 1, duration: POP_MS * 0.4, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+       ]),
++      Animated.sequence([
++        Animated.delay(POP_MS),
++        Animated.timing(hop, { toValue: look.hops, duration: look.hops * HOP_MS, easing: Easing.linear, useNativeDriver: false }),
++      ]),
++      ...(look.hands > 0
++        ? [
++            Animated.sequence([
++              Animated.delay(POP_MS),
++              Animated.timing(hand, { toValue: look.hands, duration: look.hands * HAND_MS, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
++            ]),
++          ]
++        : []),
++      Animated.sequence([
++        Animated.delay(BLINK_AT_MS),
++        Animated.timing(blink, { toValue: 1, duration: BLINK_MS / 2, easing: Easing.linear, useNativeDriver: false }),
++        Animated.timing(blink, { toValue: 0, duration: BLINK_MS / 2, easing: Easing.linear, useNativeDriver: false }),
++      ]),
+       ...bursts.map((b, w) =>
+         Animated.sequence([
+           Animated.delay(SPARK_START_MS + w * WAVE_GAP_MS),
+@@ -50,16 +85,17 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+       if (finished) setOver(true);
+     });
+     return () => animation.stop();
+-  }, [reduce, pop, bursts]);
++  }, [reduce, pop, bursts, hop, hand, blink, look]);
+ 
+-  const stage = look.icon * 1.5;
++  // As wide as the end screen, above its words; the pieces fly wider than high and may pass over the words (no touch).
++  const stage = look.icon * 1.35;
+   return (
+     <View
+       testID="end-celebration"
+       pointerEvents="none"
+       accessibilityElementsHidden
+       importantForAccessibility="no-hide-descendants"
+-      style={[styles.stage, { width: stage, height: stage }]}
++      style={[styles.stage, { height: stage }]}
+     >
+       {still
+         ? null
+@@ -67,6 +103,10 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+             Array.from({ length: look.sparks }, (_, i) => {
+               const angle = ((i + w / 2) / look.sparks) * 2 * Math.PI;
+               const reach = look.reach * (w === 0 ? 1 : 0.7);
++              const x = Math.cos(angle) * reach * 1.3;
++              const y = Math.sin(angle) * reach * 0.8;
++              // A milestone throws larger pieces.
++              const grow = look.waves > 1 ? 1.5 : 1;
+               const piece = PIECES[i % PIECES.length];
+               // A leaf turns a third of a circle as it flies, every other one the other way; a sparkle does not turn.
+               const turn = piece.kind === 'leaf' ? (i % 4 === 1 ? 120 : -120) : 0;
+@@ -79,10 +119,11 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+                     {
+                       opacity: b.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+                       transform: [
+-                        { translateX: b.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * reach] }) },
+-                        { translateY: b.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * reach] }) },
++                        { translateX: b.interpolate({ inputRange: [0, 1], outputRange: [0, x] }) },
++                        // Out, then floating down as it fades.
++                        { translateY: b.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, y, y + FALL] }) },
+                         { rotate: b.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${turn}deg`] }) },
+-                        { scale: b.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }) },
++                        { scale: b.interpolate({ inputRange: [0, 1], outputRange: [grow, 0.4] }) },
+                       ],
+                     },
+                   ]}
+@@ -100,13 +141,19 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+           { opacity: pop.interpolate({ inputRange: [0, 0.6, 1.2], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: pop }] },
+         ]}
+       >
+-        <PraiseMark size={look.icon} />
++        <LeafBuddy
++          size={look.icon}
++          motion={still ? undefined : { hop, hops: look.hops, lift: look.lift, hand, hands: look.hands, blink }}
++        />
+       </Animated.View>
+     </View>
+   );
+ }
+ 
++// How far a piece floats down after it has flown out, in points.
++const FALL = 36;
++
+ const styles = StyleSheet.create({
+-  stage: { alignItems: 'center', justifyContent: 'center' },
++  stage: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+   spark: { position: 'absolute', width: 12, height: 12 },
+ });
+diff --git a/src/LeafBuddy.test.tsx b/src/LeafBuddy.test.tsx
+new file mode 100644
+index 0000000..b726973
+--- /dev/null
++++ b/src/LeafBuddy.test.tsx
+@@ -0,0 +1,170 @@
++import { act, render, screen } from '@testing-library/react-native';
++import { AccessibilityInfo, StyleSheet } from 'react-native';
++import Celebration from './Celebration';
++import { CELEBRATIONS, celebrationMs, type CelebrationSize } from './celebrationSizes';
++import { LEAF_BODY, LEAF_HAPPY_MOUTH } from './Leaf';
++import LeafBuddy from './LeafBuddy';
++import { palette } from './theme';
++
++// react-native-svg turns colours into numbers and drops some props under Jest; plain views keep the props as written.
++jest.mock('react-native-svg', () => {
++  const { View } = require('react-native');
++  const make = (name: string) => {
++    const Part = (props: object) => <View {...props} />;
++    Part.displayName = name;
++    return Part;
++  };
++  return { __esModule: true, default: make('Svg'), Path: make('Path'), Circle: make('Circle'), G: make('G'), Rect: make('Rect') };
++});
++
++type Json = { type: string; props: Record<string, unknown>; children?: (Json | string)[] | null };
++const hidden = { includeHiddenElements: true };
++
++function under(node: unknown): Json[] {
++  const out: Json[] = [];
++  const walk = (n: Json | string | null | undefined) => {
++    if (!n || typeof n === 'string') return;
++    out.push(n);
++    n.children?.forEach(walk);
++  };
++  walk(node as Json);
++  return out;
++}
++
++const paints = (node: unknown) =>
++  under(node)
++    .flatMap((e) => [e.props.fill, e.props.stroke])
++    .filter((c): c is string => typeof c === 'string' && c !== 'none');
++
++// #717: the palette of spec 148 only (deep green, pale green, gold, off-white); the pink of the cheeks is not used.
++const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
++
++// The transform of a moving part as numbers (degrees for a turn); a part with no transform is at rest.
++function pose(testID: string) {
++  const transform = (StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style).transform ?? []) as Record<string, unknown>[];
++  const read = (key: string, rest: number) => {
++    const t = transform.find((x) => key in x);
++    return t === undefined ? rest : parseFloat(String(t[key]));
++  };
++  return { y: read('translateY', 0), sx: read('scaleX', 1), sy: read('scaleY', 1), deg: read('rotate', 0), moving: transform.length > 0 };
++}
++
++// How many times a series goes past a line (from above it to below it).
++const crossings = (series: number[], line: number) => series.filter((v, i) => i > 0 && v < line && series[i - 1] >= line).length;
++
++const STEP = 20;
++
++// Plays the praise of one size to its end and a second past it, and keeps the pose of each part every STEP ms.
++async function watch(size: CelebrationSize) {
++  await render(<Celebration size={size} />);
++  // Lets the reading of Reduce Motion land.
++  await act(async () => {});
++  const frames: { at: number; body: ReturnType<typeof pose>; arm: ReturnType<typeof pose>; eyes: ReturnType<typeof pose> }[] = [];
++  for (let at = 0; at <= celebrationMs(size) + 1000; at += STEP) {
++    frames.push({ at, body: pose('praise-buddy-body'), arm: pose('praise-buddy-arm'), eyes: pose('praise-buddy-eyes') });
++    await act(async () => {
++      jest.advanceTimersByTime(STEP);
++    });
++  }
++  const width = StyleSheet.flatten(screen.getByTestId('praise-buddy', hidden).props.style).width as number;
++  const stage = StyleSheet.flatten(screen.getByTestId('end-celebration', hidden).props.style);
++  return { frames, width, stage };
++}
++
++describe('the leaf character at the end of a practice (spec 171)', () => {
++  test('the character is the leaf of the logo standing up, pale green with a deep green line, with eyes, a smile, gold cheeks (no pink) and two leaf hands; only palette colours, no text, and hidden from VoiceOver (spec 171)', async () => {
++    await render(<LeafBuddy size={100} />);
++    const buddy = screen.getByTestId('praise-buddy', hidden);
++    expect(StyleSheet.flatten(buddy.props.style)).toMatchObject({ width: 100, height: 100 });
++    expect(buddy.props.accessible).toBe(false);
++    expect(buddy.props.accessibilityElementsHidden).toBe(true);
++    expect(buddy.props.importantForAccessibility).toBe('no-hide-descendants');
++    const leaf = screen.getByTestId('praise-buddy-leaf', hidden);
++    expect([leaf.props.d, leaf.props.fill, leaf.props.stroke]).toEqual([LEAF_BODY, palette.leafTurning, palette.accent]);
++    const mouth = screen.getByTestId('praise-buddy-mouth', hidden);
++    expect([mouth.props.d, mouth.props.fill]).toEqual([LEAF_HAPPY_MOUTH, palette.accent]);
++    const eyes = screen.getAllByTestId('praise-buddy-eye', hidden);
++    expect(eyes.map((e) => e.props.fill)).toEqual([palette.accent, palette.accent]);
++    const cheeks = screen.getAllByTestId('praise-buddy-cheek', hidden);
++    expect(cheeks).toHaveLength(2);
++    for (const c of cheeks) {
++      expect(c.props.fill).toBe(palette.gold);
++      expect(c.props.opacity).toBeLessThan(1);
++    }
++    const hands = screen.getAllByTestId('praise-buddy-hand', hidden);
++    expect(hands.map((h) => [h.props.d, h.props.fill])).toEqual([
++      [LEAF_BODY, palette.accent],
++      [LEAF_BODY, palette.accent],
++    ]);
++    const used = paints(screen.toJSON());
++    expect(used.length).toBeGreaterThan(8);
++    for (const c of used) expect(ALLOWED).toContain(c);
++    expect(used).not.toContain(palette.sticker3);
++    expect(screen.queryAllByText(/./, hidden)).toHaveLength(0);
++    // Given no motion, it is still.
++    for (const part of ['praise-buddy-body', 'praise-buddy-arm', 'praise-buddy-eyes']) expect(pose(part).moving).toBe(false);
++  });
++
++  test('a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)', async () => {
++    jest.useFakeTimers();
++    try {
++      const seen: Record<string, { hops: number; waves: number; lift: number; width: number }> = {};
++      for (const size of ['light', 'today', 'milestone'] as const) {
++        const { frames, width, stage } = await watch(size);
++        const look = CELEBRATIONS[size];
++        const ys = frames.map((f) => f.body.y);
++        const sys = frames.map((f) => f.body.sy);
++        // A hop: the body goes higher than 8% of its size; the arm waves when it goes past -20°.
++        const hops = crossings(ys, -0.08 * look.icon);
++        const waves = crossings(
++          frames.map((f) => f.arm.deg),
++          -20,
++        );
++        seen[size] = { hops, waves, lift: -Math.min(...ys), width };
++        // Squashed (wider and lower) before and after a hop, stretched (thinner and taller) in the air.
++        expect(Math.min(...sys)).toBeLessThan(0.9);
++        expect(Math.max(...sys)).toBeGreaterThan(1.05);
++        expect(Math.max(...frames.map((f) => f.body.sx))).toBeGreaterThan(1.1);
++        // One blink: the eyes narrow to under half, then open.
++        expect(Math.min(...frames.map((f) => f.eyes.sy))).toBeLessThan(0.5);
++        expect(crossings(frames.map((f) => f.eyes.sy), 0.5)).toBe(1);
++        // Over within two seconds: the last frame that moves is before celebrationMs, and after it nothing moves and no
++        // timer is left (no loop, so nothing makes the user wait).
++        const last = Math.max(...frames.filter((f) => f.body.moving || f.arm.moving || f.eyes.moving).map((f) => f.at));
++        expect(last).toBeLessThan(celebrationMs(size));
++        expect(celebrationMs(size)).toBeLessThanOrEqual(2000);
++        const after = frames.filter((f) => f.at >= celebrationMs(size) + STEP);
++        expect(after.length).toBeGreaterThan(40);
++        for (const f of after) expect([f.body.moving, f.arm.moving, f.eyes.moving]).toEqual([false, false, false]);
++        jest.advanceTimersByTime(1);
++        expect(jest.getTimerCount()).toBe(0);
++        // Above the words of the end, as wide as the screen, higher for a larger size.
++        expect(stage).toMatchObject({ alignSelf: 'stretch', height: look.icon * 1.35 });
++        await screen.unmount();
++      }
++      expect([seen.light.hops, seen.today.hops, seen.milestone.hops]).toEqual([1, 2, 3]);
++      expect([seen.light.waves, seen.today.waves, seen.milestone.waves]).toEqual([0, 2, 3]);
++      expect([seen.light.width, seen.today.width, seen.milestone.width]).toEqual([72, 104, 148]);
++      expect(seen.light.lift).toBeLessThan(seen.today.lift);
++      expect(seen.today.lift).toBeLessThan(seen.milestone.lift);
++    } finally {
++      jest.useRealTimers();
++    }
++  });
++
++  test('with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)', async () => {
++    jest.useFakeTimers();
++    const reduce = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
++    try {
++      const { frames, width } = await watch('milestone');
++      expect(reduce).toHaveBeenCalled();
++      expect(width).toBe(148);
++      for (const f of frames) expect([f.body.moving, f.arm.moving, f.eyes.moving]).toEqual([false, false, false]);
++      expect(screen.queryAllByTestId('end-celebration-spark', hidden)).toHaveLength(0);
++      await screen.unmount();
++    } finally {
++      reduce.mockRestore();
++      jest.useRealTimers();
++    }
++  });
++});
+diff --git a/src/LeafBuddy.tsx b/src/LeafBuddy.tsx
+new file mode 100644
+index 0000000..43069d7
+--- /dev/null
++++ b/src/LeafBuddy.tsx
+@@ -0,0 +1,112 @@
++import { Animated, StyleSheet, View } from 'react-native';
++import Svg, { Circle, G, Path } from 'react-native-svg';
++import { LEAF_BODY, LEAF_HAPPY_MOUTH } from './Leaf';
++import { palette } from './theme';
++
++// Spec 171 (#717): the leaf character of the end screen. The leaf of the logo (`src/Leaf.tsx`) stands up as a body, with
++// open eyes that blink, cheeks, the logo's open smile and two small leaves for hands; the right one waves. It is drawn in
++// layers of the same 64 x 64 box, so each moving part is a view React Native's `Animated` can turn or squeeze. Only the
++// palette's deep green, pale green, gold and off-white (no pink: the cheeks are a thin gold). Only drawn: the end screen
++// hides it from VoiceOver.
++// Its test IDs start with `praise-`, as the mark's do: `leaf-` is for the leaf of a phrase, which the end screen never
++// shows (R-30), and the character shows no state of a phrase.
++
++// Where the eyes and the right shoulder are in the 64 x 64 box: the layers that move turn around these points.
++const EYE_Y = 36.3;
++const EYE_X = [26.6, 37.4];
++const SHOULDER = { x: 47, y: 41 };
++// The feet (the stem) end this far below the centre, as a share of the size; a squash keeps them on the ground.
++const FEET = 0.4;
++
++// The keyframes of one hop: crouch (wide and low), up in the air (thin and tall), land (wide and low), rest.
++const HOP = [
++  { t: 0, sx: 1, sy: 1, up: 0 },
++  { t: 0.18, sx: 1.16, sy: 0.82, up: 0 },
++  { t: 0.5, sx: 0.92, sy: 1.1, up: 1 },
++  { t: 0.82, sx: 1.14, sy: 0.84, up: 0 },
++];
++// The keyframes of one wave of the hand, in degrees: up and back, then out, then rest.
++const WAVE = [
++  { t: 0, deg: 0 },
++  { t: 0.25, deg: -32 },
++  { t: 0.75, deg: 24 },
++];
++
++// `hop` runs from 0 to `hops`, `hand` from 0 to `hands`, `blink` from 0 to 1 and back; without them the character is still.
++export type BuddyMotion = { hop?: Animated.Value; hops: number; lift: number; hand?: Animated.Value; hands: number; blink?: Animated.Value };
++
++export default function LeafBuddy({ size, motion }: { size: number; motion?: BuddyMotion }) {
++  const box = { width: size, height: size };
++  const at = (x: number, y: number) => ({ left: ((x - 32) / 64) * size, top: ((y - 32) / 64) * size });
++
++  let body: object[] | undefined;
++  if (motion?.hop && motion.hops > 0) {
++    const frames = Array.from({ length: motion.hops }, (_, k) => HOP.map((f) => ({ ...f, t: k + f.t })))
++      .flat()
++      .concat({ t: motion.hops, sx: 1, sy: 1, up: 0 });
++    const inputRange = frames.map((f) => f.t);
++    const lift = motion.lift * size;
++    body = [
++      { translateY: motion.hop.interpolate({ inputRange, outputRange: frames.map((f) => -f.up * lift + FEET * size * (1 - f.sy)) }) },
++      { scaleX: motion.hop.interpolate({ inputRange, outputRange: frames.map((f) => f.sx) }) },
++      { scaleY: motion.hop.interpolate({ inputRange, outputRange: frames.map((f) => f.sy) }) },
++    ];
++  }
++  let arm: object[] | undefined;
++  if (motion?.hand && motion.hands > 0) {
++    const frames = Array.from({ length: motion.hands }, (_, k) => WAVE.map((f) => ({ ...f, t: k + f.t })))
++      .flat()
++      .concat({ t: motion.hands, deg: 0 });
++    arm = [{ rotate: motion.hand.interpolate({ inputRange: frames.map((f) => f.t), outputRange: frames.map((f) => `${f.deg}deg`) }) }];
++  }
++  const eyes = motion?.blink ? [{ scaleY: motion.blink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.1] }) }] : undefined;
++
++  return (
++    <View testID="praise-buddy" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={box}>
++      <Animated.View testID="praise-buddy-body" style={[StyleSheet.absoluteFill, body ? { transform: body } : null]}>
++        <Svg testID="praise-buddy-drawing" width={size} height={size} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
++          {/* The feet: the stem of the leaf. */}
++          <Path d="M32 52V58" stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
++          {/* The left hand, a small leaf hanging down and out. */}
++          <G transform="translate(17 41) rotate(-140) scale(0.3) translate(-24 -43)">
++            <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
++          </G>
++          {/* The body: the leaf of the logo standing up, pale green with a deep green line, its vein at the tip. */}
++          <G transform="translate(32 33) scale(0.95) translate(-24 -23)">
++            <Path testID="praise-buddy-leaf" d={LEAF_BODY} fill={palette.leafTurning} stroke={palette.accent} strokeWidth={2.4} strokeLinejoin="round" />
++            <Path d="M24 6V11" stroke={palette.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} fill="none" />
++            <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
++              <Path testID="praise-buddy-mouth" d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
++            </G>
++          </G>
++          {/* The cheeks: a thin gold, not pink (pink is not in the palette of spec 148). */}
++          <Circle testID="praise-buddy-cheek" cx={21.5} cy={41.5} r={3} fill={palette.gold} opacity={0.4} />
++          <Circle testID="praise-buddy-cheek" cx={42.5} cy={41.5} r={3} fill={palette.gold} opacity={0.4} />
++        </Svg>
++        {/* The eyes, a layer centred on their line, so a blink narrows them where they are. */}
++        <Animated.View testID="praise-buddy-eyes" style={[styles.layer, box, at(32, EYE_Y), eyes ? { transform: eyes } : null]}>
++          <Svg width={size} height={size} viewBox="0 0 64 64">
++            {EYE_X.map((x) => (
++              <G key={x}>
++                <Path testID="praise-buddy-eye" d={`M${x - 2.4} 32a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0Z`} fill={palette.accent} />
++                <Circle cx={x + 0.8} cy={30.9} r={0.9} fill={palette.ground} />
++              </G>
++            ))}
++          </Svg>
++        </Animated.View>
++        {/* The right hand, a layer centred on the shoulder, so a wave turns the hand around it. */}
++        <Animated.View testID="praise-buddy-arm" style={[styles.layer, box, at(SHOULDER.x, SHOULDER.y), arm ? { transform: arm } : null]}>
++          <Svg width={size} height={size} viewBox="0 0 64 64">
++            <G transform="translate(32 32) rotate(40) scale(0.3) translate(-24 -43)">
++              <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
++            </G>
++          </Svg>
++        </Animated.View>
++      </Animated.View>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  layer: { position: 'absolute' },
++});
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index b871099..5989085 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3291,7 +3291,8 @@ describe('the praise at the end of a practice (spec 167)', () => {
+   const icon = () => screen.getByTestId('end-celebration-icon', hidden);
+   const sparks = () => screen.queryAllByTestId('end-celebration-spark', hidden).length;
+   // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji; no text is left in the praise.
+-  const drawn = () => within(icon()).getByTestId('praise-mark', hidden);
++  // Spec 171 (#717): the end shows the leaf character (`LeafBuddy`) in place of the mark; home keeps the mark.
++  const drawn = () => within(icon()).getByTestId('praise-buddy', hidden);
+   // The praise is the first thing of the end, above the title.
+   const praiseFirst = (title: string) => {
+     const column = screen.getByText(title).parent as unknown as TreeNode;
+@@ -3316,11 +3317,11 @@ describe('the praise at the end of a practice (spec 167)', () => {
+ 
+   test('every end with a saved mark is praised: a light mark for a plain end, fireworks when today’s amount is finished, a larger mark and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
+     const cases = [
+-      { props: { attempts: longAgo }, size: 44, dots: 0, taps: 0 },
+-      { props: { todayLeft: [], attempts: longAgo }, size: 44, dots: 0, taps: 0 },
+-      { props: { todayLeft: ['a', 'b'], attempts: longAgo }, size: 56, dots: 12, taps: 1 },
++      { props: { attempts: longAgo }, size: 72, dots: 0, taps: 0 },
++      { props: { todayLeft: [], attempts: longAgo }, size: 72, dots: 0, taps: 0 },
++      { props: { todayLeft: ['a', 'b'], attempts: longAgo }, size: 104, dots: 12, taps: 1 },
+       // The first day: the first completion, a milestone.
+-      { props: { todayLeft: ['a', 'b'] }, size: 72, dots: 32, taps: 1 },
++      { props: { todayLeft: ['a', 'b'] }, size: 148, dots: 32, taps: 1 },
+     ];
+     for (const c of cases) {
+       done.mockClear();
+@@ -3328,8 +3329,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+       // A drawing of a fixed size: it does not follow the text size (jest's window has a font scale of 2, past the cap of
+       // 1.4 the 🎉 had).
+       expect(styleOf(icon())).toMatchObject({ width: c.size, height: c.size });
+-      expect(drawn().props.width).toBe(c.size);
+-      expect(drawn().props.height).toBe(c.size);
++      expect(styleOf(drawn())).toMatchObject({ width: c.size, height: c.size });
+       expect(sparks()).toBe(c.dots);
+       expect(done).toHaveBeenCalledTimes(c.taps);
+       // Above the title, so the words of the end stay where they were.
+@@ -3349,7 +3349,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     await settleMotion();
+     expect(screen.getByText('記録できませんでした')).toBeTruthy();
+     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
+-    expect(screen.queryByTestId('praise-mark', hidden)).toBeNull();
++    expect(screen.queryByTestId('praise-buddy', hidden)).toBeNull();
+   });
+ 
+   test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)', async () => {
+@@ -3362,7 +3362,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     expect(stage.props.accessibilityElementsHidden).toBe(true);
+     expect(stage.props.importantForAccessibility).toBe('no-hide-descendants');
+     expect(icon().props.accessible).toBe(false);
+-    expect(screen.queryByTestId('praise-mark')).toBeNull();
++    expect(screen.queryByTestId('praise-buddy')).toBeNull();
+     // While it plays (a milestone: the first completion).
+     await advance(100);
+     expect(sparks()).toBe(32);
+@@ -3388,7 +3388,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     expect(reduce).toHaveBeenCalled();
+     expect(sparks()).toBe(0);
+     expect(scaleOf(icon())).toBe(1);
+-    expect(styleOf(icon()).width).toBe(56);
++    expect(styleOf(icon()).width).toBe(104);
+     await screen.unmount();
+     expectNoTimerLeft();
+ 
+diff --git a/src/PraiseMark.test.tsx b/src/PraiseMark.test.tsx
+index 951380f..651eeb7 100644
+--- a/src/PraiseMark.test.tsx
++++ b/src/PraiseMark.test.tsx
+@@ -77,7 +77,9 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () =>
+       await act(async () => {
+         jest.advanceTimersByTime(100);
+       });
+-      expect(within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-mark', hidden).props.width).toBe(72);
++      // Spec 171 (#717): the end shows the leaf character in place of the mark, 148 points at a milestone.
++      const buddy = within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-buddy', hidden);
++      expect(StyleSheet.flatten(buddy.props.style).width).toBe(148);
+       const pieces = screen.getAllByTestId('end-celebration-spark', hidden);
+       expect(pieces).toHaveLength(32);
+       const kinds = { leaf: [] as string[], sparkle: [] as string[] };
+diff --git a/src/celebrationSizes.test.ts b/src/celebrationSizes.test.ts
+index 11232be..fedbe6d 100644
+--- a/src/celebrationSizes.test.ts
++++ b/src/celebrationSizes.test.ts
+@@ -13,6 +13,6 @@ describe('the sizes of the praise at the end of a practice (spec 167)', () => {
+     expect(today.icon).toBeLessThan(milestone.icon);
+     expect(today.sparks * today.waves).toBeLessThan(milestone.sparks * milestone.waves);
+     expect(today.reach).toBeLessThan(milestone.reach);
+-    expect([celebrationMs('light'), celebrationMs('today'), celebrationMs('milestone')]).toEqual([500, 1300, 1750]);
++    expect([celebrationMs('light'), celebrationMs('today'), celebrationMs('milestone')]).toEqual([780, 1300, 1750]);
+   });
+ });
+diff --git a/src/celebrationSizes.ts b/src/celebrationSizes.ts
+index 3b4d9d9..fd36848 100644
+--- a/src/celebrationSizes.ts
++++ b/src/celebrationSizes.ts
+@@ -1,24 +1,41 @@
+ // Spec 167 (#698): how large the praise at the end of a practice is. Every end with a saved mark gets at least the light
+ // one (a mark that pops in); finishing today's amount adds a burst of fireworks; a milestone of spec 149 a larger mark
+ // and two bursts. Spec 169 (#709): the mark is drawn (`PraiseMark`), no longer the 🎉 emoji; the sizes stay.
++// Spec 171 (#717): the end screen shows the leaf character (`LeafBuddy`) in place of the mark; it hops, waves and blinks,
++// more at each size. Home keeps the still mark of spec 169.
+ export type CelebrationSize = 'light' | 'today' | 'milestone';
+ 
+-// `icon` the size of the mark (a square, in points), `sparks` the pieces of one burst, `waves` the bursts, `reach` how far a dot flies.
+-export const CELEBRATIONS: Record<CelebrationSize, { icon: number; sparks: number; waves: number; reach: number }> = {
+-  light: { icon: 44, sparks: 0, waves: 0, reach: 0 },
+-  today: { icon: 56, sparks: 12, waves: 1, reach: 80 },
+-  milestone: { icon: 72, sparks: 16, waves: 2, reach: 110 },
++// `icon` the size of the character (a square, in points), `sparks` the pieces of one burst, `waves` the bursts, `reach`
++// how far a piece flies, `hops` how many times the character hops, `lift` how high (a share of `icon`), `hands` how many
++// times it waves its hand.
++export const CELEBRATIONS: Record<
++  CelebrationSize,
++  { icon: number; sparks: number; waves: number; reach: number; hops: number; lift: number; hands: number }
++> = {
++  light: { icon: 72, sparks: 0, waves: 0, reach: 0, hops: 1, lift: 0.12, hands: 0 },
++  today: { icon: 104, sparks: 12, waves: 1, reach: 100, hops: 2, lift: 0.16, hands: 2 },
++  milestone: { icon: 148, sparks: 16, waves: 2, reach: 150, hops: 3, lift: 0.22, hands: 3 },
+ };
+ 
+-// The mark grows past its size and settles (POP_MS); the first burst starts SPARK_START_MS in, a second one WAVE_GAP_MS
+-// later, and each lasts SPARK_MS. The longest, a milestone, is over in 1.75 seconds.
+-export const POP_MS = 500;
++// The character grows past its size and settles (POP_MS), then hops (HOP_MS a hop) and waves (HAND_MS a wave), and blinks
++// once BLINK_AT_MS in (BLINK_MS long). The first burst starts SPARK_START_MS in, a second one WAVE_GAP_MS later, and each
++// lasts SPARK_MS. The longest, a milestone, is over in 1.75 seconds; nothing moves after that.
++export const POP_MS = 400;
++export const HOP_MS = 380;
++export const HAND_MS = 320;
++export const BLINK_AT_MS = 520;
++export const BLINK_MS = 140;
+ export const SPARK_START_MS = 200;
+ export const WAVE_GAP_MS = 450;
+ export const SPARK_MS = 1100;
+ export const celebrationMs = (size: CelebrationSize) => {
+-  const { waves } = CELEBRATIONS[size];
+-  return waves === 0 ? POP_MS : Math.max(POP_MS, SPARK_START_MS + (waves - 1) * WAVE_GAP_MS + SPARK_MS);
++  const { waves, hops, hands } = CELEBRATIONS[size];
++  return Math.max(
++    POP_MS + hops * HOP_MS,
++    POP_MS + hands * HAND_MS,
++    BLINK_AT_MS + BLINK_MS,
++    waves === 0 ? 0 : SPARK_START_MS + (waves - 1) * WAVE_GAP_MS + SPARK_MS,
++  );
+ };
+ 
+ // What a practice ends with: nothing with no saved mark, a milestone first, then today's amount finished, else light.
