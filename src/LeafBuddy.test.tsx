@@ -150,7 +150,9 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
     } finally {
       jest.useRealTimers();
     }
-  });
+  // It steps through the three sizes frame by frame (about 2 s here); on a busy CI runner that went past jest's 5 s
+  // default, so it has its own limit. The checks are the same.
+  }, 30000);
 
   test('with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)', async () => {
     jest.useFakeTimers();
