@@ -1,17 +1,15 @@
 {
   "spec": "172",
   "branch": "koba/172-test-the-pieces-of-the-praise",
-  "at": "2026-12-27T11:15:09.483Z",
+  "at": "2026-12-27T11:21:51.226Z",
   "koba": {
     "version": "0.20.0",
     "rev": "v0.11.0-23-gdf5c8a6"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the verifier rejected it"
-  ],
-  "eligible": false,
-  "would_auto": false,
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
   "risk": {
     "human_review": false,
     "reasons": []
