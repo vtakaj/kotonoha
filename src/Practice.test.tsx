@@ -2601,7 +2601,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     await fireEvent.press(screen.getByText('言えた'));
     // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
-    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+    expect(screen.getByTestId('talk-heading').props.children).toBe('英語で答えよう');
     expect(prompt()).toBe('When will it be ready?');
     expect(screen.queryByTestId('talk-examples')).toBeNull();
     await fireEvent.press(screen.getByText('例を見る'));
@@ -2638,7 +2638,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     // #594: named by what is done, as the tile 質問に答える; the old name is gone.
     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     expect(screen.queryByText('場面で言う', { includeHiddenElements: true })).toBeNull();
-    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
+    expect(screen.getByTestId('talk-heading').props.children).toBe('英語で答えよう');
     expect(prompt()).toBe('When will it be ready?');
     await fireEvent.press(screen.getByText('例を見る'));
     expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
@@ -3235,5 +3235,44 @@ describe('onQuit and the colours of the steps of a ladder (spec 163)', () => {
     await fireEvent.press(screen.getByText('言えた'));
     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     expect(styleOf(screen.getByTestId('talk-label')).backgroundColor).toBe(palette.sticker3);
+  });
+});
+
+// ---- Spec 164: a step of 質問に答える names its scene as 型をえらぶ does, and says what to do (#603) ----
+
+describe('the scene and the heading of a step of 質問に答える (spec 164)', () => {
+  test('a step of 質問に答える shows under its pill the Japanese name of its scene on 型をえらぶ with a dot in the colour of its chip, then 英語で答えよう over the question, neither capped; a step of 続きを言う has no scene and keeps 自分の言葉で続けよう (spec 164)', async () => {
+    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
+    const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
+    await render(<Practice patterns={[twoPatterns[0], turned]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    expect(screen.queryByTestId('talk-scene')).toBeNull();
+    expect(screen.getByTestId('talk-heading').props.children).toBe('自分の言葉で続けよう');
+    await fireEvent.press(screen.getByText('言えた'));
+    const sceneAt = [
+      { name: '進み具合を伝える', colour: palette.sticker3, question: 'When will it be ready?' },
+      { name: '考えを伝える', colour: palette.sticker5, question: "How's it going so far?" },
+    ];
+    for (const [i, want] of sceneAt.entries()) {
+      if (i === 1) await passTo(1);
+      expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+      const name = screen.getByTestId('talk-scene-name');
+      expect(name.props.children).toBe(want.name);
+      expect(styleOf(name)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
+      expect(name.props.maxFontSizeMultiplier).toBeUndefined();
+      expect(styleOf(screen.getByTestId('talk-scene-dot'))).toMatchObject({ width: 12, height: 12, borderRadius: PILL, backgroundColor: want.colour });
+      const heading = screen.getByTestId('talk-heading');
+      expect(heading.props.children).toBe('英語で答えよう');
+      expect(heading.props.maxFontSizeMultiplier).toBeUndefined();
+      expect(String(screen.getByTestId('talk-prompt').props.children)).toBe(want.question);
+      const column = within(screen.getByTestId('practice-middle')).getByTestId('talk-label').parent as unknown as TreeNode;
+      const at = (id: string) => placeIn(column, screen.getByTestId(id));
+      expect(at('talk-label')).toBeLessThan(at('talk-scene'));
+      expect(at('talk-scene')).toBeLessThan(at('talk-heading'));
+      expect(at('talk-heading')).toBeLessThan(at('talk-card'));
+      for (const e of english) expect(screen.queryByText(e)).toBeNull();
+      await fireEvent.press(screen.getByText('言えた'));
+    }
   });
 });

@@ -1,14 +1,21 @@
 import type { IconName } from './Icon';
+import { SCENES } from './scenes';
 
-// The look of a scene on the question screen of 場面で言う (spec 101): an English label and, where an icon of Icon.tsx
-// fits, the icon. A scene without one shows a dot in the scene's colour.
+// The look of a scene on the question screen of 場面で言う (spec 101): its label and, where an icon of Icon.tsx fits, the
+// icon. A scene without one shows a dot in the scene's colour. Spec 164 (#603): the label is the Japanese name of the scene
+// on 型をえらぶ (`SCENES`), so the two screens give a scene one name (and, with `SCENE_COLOURS`, one colour).
+const nameOf = (id: string) => SCENES.find((s) => s.id === id)?.name ?? '';
+
 export const SCENE_LOOKS: Record<string, { label: string; icon?: IconName }> = {
-  meeting: { label: 'At a meeting', icon: 'calendar' },
-  progress: { label: 'Giving an update', icon: 'refresh' },
-  thoughts: { label: 'Sharing your thoughts' },
-  chat: { label: 'Small talk' },
-  travel: { label: 'Traveling' },
+  meeting: { label: nameOf('meeting'), icon: 'calendar' },
+  progress: { label: nameOf('progress'), icon: 'refresh' },
+  thoughts: { label: nameOf('thoughts') },
+  chat: { label: nameOf('chat') },
+  travel: { label: nameOf('travel') },
 };
+
+// Spec 164 (#603): what a question asks for, shown above it as 続きを言う shows 「自分の言葉で続けよう」.
+export const SAY_HEADING = '英語で答えよう';
 
 export type SceneQuestion = { sceneId: string; question: string; chunkIds: string[] };
 

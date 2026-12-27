@@ -4,7 +4,7 @@ import { type TreeNode, expectButton, expectEveryTextThemed, expectOneFlatLook, 
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import type { SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
-import { SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
+import { SAY_HEADING, SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
 import { SCENE_COLOURS, SCENES } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
 
@@ -23,7 +23,8 @@ const items = (count = 10): SceneSayItem[] =>
 const questionOf = (item: SceneSayItem) => SCENE_QUESTIONS.find((q) => q.question === item.question)!;
 
 const JAPANESE = /[぀-ヿ㐀-鿿]/;
-const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
+// Spec 164: the heading 英語で答えよう and the Japanese names of the scenes are fixed labels too.
+const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ', SAY_HEADING, ...SCENES.map((s) => s.name)];
 const isFixed = (text: string) => FIXED.includes(text) || /^残り \d+$/.test(text) || /^\d+ \/ \d+ 言えた$/.test(text);
 
 // Every string of every Text on the screen, in tree order.
@@ -96,7 +97,7 @@ test('the scene and the English question only: no Japanese but the fixed labels,
     for (const p of chunk.phrases) expect(screen.queryByText(p.native)).toBeNull();
     expect(screen.queryByText(chunk.gloss)).toBeNull();
   }
-  expect(screen.queryByText(SCENES.find((s) => s.id === list[0].sceneId)!.name)).toBeNull();
+  expect(screen.getByText(SCENES.find((s) => s.id === list[0].sceneId)!.name)).toBeTruthy();
   expect(screen.getByRole('button', { name: '例を見る' })).toBeTruthy();
   expect(japaneseOutsideFixed()).toEqual([]);
   expect(enabled('言えた')).toBe(true);
@@ -291,4 +292,30 @@ test('the card and the examples scroll; 残り and やめる stay above them and
   await fireEvent.press(screen.getByText('言えた'));
   expect(screen.getByTestId('say-score')).toBeTruthy();
   expect(screen.queryByTestId('practice-middle')).toBeNull();
+});
+
+// ---- Spec 164: the scene in Japanese, as on 型をえらぶ, and 英語で答えよう (#603) ----
+
+describe('the scene named as on 型をえらぶ, and what to do (spec 164)', () => {
+  test('each scene is named by its Japanese name on 型をえらぶ under a mark in the colour of its chip, with no English name; 英語で答えよう stands between the name and the question, uncapped and in the style of 自分の言葉で続けよう (spec 164)', async () => {
+    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
+    for (const scene of SCENES) {
+      const q = SCENE_QUESTIONS.find((x) => x.sceneId === scene.id)!;
+      const view = await render(<SceneSay items={[{ sceneId: scene.id, question: q.question, examples: examplesOf(q.chunkIds) }]} onClose={jest.fn()} />);
+      const label = screen.getByTestId('say-scene-label');
+      expect(label.props.children).toBe(scene.name);
+      expect(styleOf(screen.getByTestId('say-scene-mark')).borderColor).toBe(SCENE_COLOURS[scene.id]);
+      const heading = screen.getByTestId('say-heading');
+      expect(heading.props.children).toBe('英語で答えよう');
+      expect(styleOf(heading)).toMatchObject({ ...fonts.heavy, fontSize: 24, color: palette.text, textAlign: 'center' });
+      expect(heading.props.maxFontSizeMultiplier).toBeUndefined();
+      expect(label.props.maxFontSizeMultiplier).toBeUndefined();
+      const order = texts();
+      expect(order.indexOf(scene.name)).toBeLessThan(order.indexOf('英語で答えよう'));
+      expect(order.indexOf('英語で答えよう')).toBeLessThan(order.indexOf(q.question));
+      for (const name of english) expect(screen.queryByText(name)).toBeNull();
+      expect(within(screen.getByTestId('practice-middle')).getByTestId('say-heading')).toBe(heading);
+      await view.unmount();
+    }
+  });
 });

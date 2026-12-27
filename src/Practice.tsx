@@ -10,7 +10,8 @@ import { MILESTONE_LINES, milestoneOf } from './milestones';
 import { CLOSE_LABELS, PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
 import { patternWords } from './patternWords';
 import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
-import { SCENE_LOOKS } from './sceneQuestions';
+import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
+import { SCENE_COLOURS } from './scenes';
 import { speak, stopSpeaking } from './speech';
 import type { SwapKind } from './phraseSets/chunkSwaps';
 import { SWAP_LABELS, swapCardsOf } from './swapCards';
@@ -468,8 +469,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           <View testID="talk-label" style={[styles.swapLabel, { backgroundColor: talk.kind === 'continue' ? PRACTICE_COLOURS.continue : PRACTICE_COLOURS.say }]}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
           </View>
+          {/* Spec 164 (#603): a question names its scene as 型をえらぶ does (the Japanese name and a dot in the colour of its
+              chip), and the heading says what to do, as 「自分の言葉で続けよう」 does for 続きを言う. */}
+          {talk.kind === 'scene' ? (
+            <View testID="talk-scene" style={styles.talkScene}>
+              <View testID="talk-scene-dot" style={[styles.talkSceneDot, { backgroundColor: SCENE_COLOURS[talk.item.sceneId] }]} />
+              <Text testID="talk-scene-name" style={styles.talkSceneName}>
+                {SCENE_LOOKS[talk.item.sceneId].label}
+              </Text>
+            </View>
+          ) : null}
           <Text testID="talk-heading" style={styles.sayHeading}>
-            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
+            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SAY_HEADING}
           </Text>
           <View testID="talk-card" style={styles.answerCard}>
             <Text testID="talk-prompt" style={talk.kind === 'continue' ? styles.talkOpening : styles.talkQuestion}>
@@ -644,6 +655,9 @@ const styles = StyleSheet.create({
   swapHintText: { ...fonts.heavy, color: palette.text, fontSize: 18 },
   // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
   talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
+  talkScene: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8 },
+  talkSceneDot: { width: 12, height: 12, borderRadius: PILL },
+  talkSceneName: { ...type.heavy, fontSize: 18 },
   talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
   talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
   talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
