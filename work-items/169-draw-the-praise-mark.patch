@@ -1,0 +1,645 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index ce53842..0a65e80 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10433,22 +10433,24 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     spy.mockRestore();
+   });
+ 
+-  test('once today\'s amount is done, the same card has a 🎉 at its top right in place of 「できた！」 (spec 167), keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
++  test('once today\'s amount is done, the same card has a mark at its top right in place of 「できた！」 (spec 167), keeps today\'s first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)', async () => {
+     const { spy } = await openHome(allTriedToday);
+     const card = within(todayCard());
+-    // Spec 167 (#698): 「できた！」 read as the meaning of the pattern under it; a 🎉 beside the title and the date says it.
++    // Spec 167 (#698): 「できた！」 read as the meaning of the pattern under it; a mark beside the title and the date says it.
+     expect(card.queryByTestId('today-done')).toBeNull();
+     expect(screen.queryByText('できた！')).toBeNull();
+     const done = card.getByTestId('today-done-icon');
+-    expect(done.props.children).toBe('🎉');
+-    expect(styleOf(done)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.text });
++    // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji, in the 34 points of its line.
++    expect(styleOf(done)).toMatchObject({ width: 34, height: 34 });
++    const drawn = within(done).getByTestId('praise-mark', { includeHiddenElements: true });
++    expect([drawn.props.width, drawn.props.height]).toEqual([34, 34]);
+     // In the row of the title and the date, after them: the top right of the card.
+     expect(done.parent).toBe(card.getByTestId('today-date').parent!.parent);
+     expect(styleOf(done.parent!)).toMatchObject({ flexDirection: 'row' });
+     const order = treeOrder();
+     expect(order.indexOf('#today-date')).toBeLessThan(order.indexOf('#today-done-icon'));
+     expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-first'));
+-    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', '🎉']);
++    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', "I'm looking forward to..."]);
+     // Today's pattern stays, and its example is heard again with 聞く.
+     expect(todayFirst()).toBe("I'm looking forward to...");
+     expect(card.getByTestId('today-gloss').props.children).toBe(lookingForward().gloss);
+@@ -10519,7 +10521,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     spy.mockRestore();
+   });
+ 
+-  test('「10問・約3分」, 「10問で終わります」 and the 🎉 that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
++  test('「10問・約3分」, 「10問で終わります」 and the mark that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
+     const { spy } = await openHome();
+     for (const t of within(screen.getByTestId('today-plan')).getAllByText(/./)) expect(t.props.maxFontSizeMultiplier).toBe(CAP);
+     expect(within(todayCard()).getByText('今日のひとこと目').props.maxFontSizeMultiplier).toBe(CAP);
+@@ -10527,7 +10529,9 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     spy.mockRestore();
+ 
+     const again = await openHome(allTriedToday);
+-    expect(screen.getByTestId('today-done-icon').props.maxFontSizeMultiplier).toBe(CAP);
++    // Spec 169 (#709): the mark is a drawing of a fixed size, so it never grows: with jest's font scale of 2, past the cap,
++    // it is still 34 points, under the 34 x CAP the 🎉 stopped at.
++    expect(styleOf(screen.getByTestId('today-done-icon'))).toMatchObject({ width: 34, height: 34 });
+     again.spy.mockRestore();
+   });
+ });
+@@ -10548,7 +10552,7 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+     return made;
+   };
+ 
+-  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the 🎉 only (spec 148)', async () => {
++  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
+     const first = await openHome();
+     const button = screen.getByRole('button', { name: '練習する' });
+     expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
+@@ -10558,7 +10562,8 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+     first.spy.mockRestore();
+ 
+     const again = await openHome(allTriedToday);
+-    // Spec 167 (#698): the mark sat under 「できた！」 and went with it; no gold is left on the card.
++    // Spec 167 (#698): the mark sat under 「できた！」 and went with it; no view of the card is filled gold. (The sparkles of
++    // the drawn mark of spec 169 are gold, drawn in the mark: checked in src/PraiseMark.test.tsx.)
+     expect(screen.queryByTestId('today-done-mark')).toBeNull();
+     expect(propsUnder('today-card').filter((q) => styleOf({ props: q }).backgroundColor === palette.gold)).toHaveLength(0);
+     expect(within(todayCard()).getByTestId('today-done-icon')).toBeTruthy();
+@@ -10570,8 +10575,8 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+ 
+ // ---- Spec 167 (#698): home quiet, the end of a practice loud ----
+ 
+-describe('the end of today\'s amount: the praise on the end screen, a still 🎉 on home (spec 167)', () => {
+-  test('a 練習する that finishes today\'s amount ends with the 🎉 and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still 🎉 at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)', async () => {
++describe('the end of today\'s amount: the praise on the end screen, a still mark on home (spec 167)', () => {
++  test('a 練習する that finishes today\'s amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)', async () => {
+     const hidden = { includeHiddenElements: true };
+     stubAppState();
+     const { spy } = await bothSetsDatabase();
+@@ -10593,8 +10598,9 @@ describe('the end of today\'s amount: the praise on the end screen, a still 🎉
+     // A new install: the first completion, a milestone, so the largest praise (spec 149's line is under it as before).
+     expect(screen.getByTestId('end-milestone-line').props.children).toBe('はじめて、今日の分が終わった');
+     const icon = screen.getByTestId('end-celebration-icon', hidden);
+-    expect(icon.props.children).toBe('🎉');
+-    expect(styleOf(icon).fontSize).toBe(72);
++    // Spec 169 (#709): the drawn mark, no longer the 🎉 emoji.
++    expect(within(icon).getByTestId('praise-mark', hidden)).toBeTruthy();
++    expect(styleOf(icon).width).toBe(72);
+     expect(screen.getByTestId('end-celebration', hidden).props.pointerEvents).toBe('none');
+     await act(async () => {
+       jest.advanceTimersByTime(100);
+@@ -10607,12 +10613,12 @@ describe('the end of today\'s amount: the praise on the end screen, a still 🎉
+     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
+     expect(screen.queryByText('できた！')).toBeNull();
+     const done = card.getByTestId('today-done-icon');
+-    expect(done.props.children).toBe('🎉');
++    expect(within(done).getByTestId('praise-mark', hidden)).toBeTruthy();
+     expect(done.props.accessible).toBe(true);
+     expect(done.props.accessibilityRole).toBe('image');
+     expect(done.props.accessibilityLabel).toBe('今日の分は終わり');
+     expect(card.getByRole('image', { name: '今日の分は終わり' })).toBe(done);
+-    // Home is quiet: the 🎉 does not move.
++    // Home is quiet: the mark does not move.
+     expect(styleOf(done).transform).toBeUndefined();
+     expect(styleOf(done).opacity).toBeUndefined();
+     expect(card.getByRole('button', { name: 'もう少し練習する' })).toBeTruthy();
+diff --git a/src/App.tsx b/src/App.tsx
+index a098f83..f90446a 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -9,6 +9,7 @@ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+ import Hint from './Hint';
+ import Icon, { type IconName } from './Icon';
+ import Leaf from './Leaf';
++import PraiseMark from './PraiseMark';
+ import { lastSaid } from './lastSaid';
+ import { planNotices } from './noticePlan';
+ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+@@ -914,7 +915,7 @@ export default function App() {
+ 
+   // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
+   // 今日のひとこと目 when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's
+-  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the 🎉 of spec 167 it says today is done.
++  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the mark of spec 167 (drawn since spec 169) it says today is done.
+   const practiseButton = (
+     <Button
+       kind={amountDone && today ? 'outline' : 'primary'}
+@@ -1300,6 +1301,9 @@ const TILE_NAME_MIN_SCALE = 0.6;
+ // number of sentences before practice starts.
+ const SESSION_MINUTES = 3;
+ 
++// Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
++const TODAY_DONE_MARK = 34;
++
+ // One entrance tile of home (spec 130): a disc with an icon, and the name under it; the same place and the same screen as
+ // the entrance it replaces. Spec 146 (#608): the tiles step back behind the hero: the disc is the colour of the ground,
+ // not a sticker colour, and the icon and the name are soft, the name in the regular weight.
+@@ -1403,8 +1407,8 @@ function PatternPick({
+ // practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
+ // progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
+ // Spec 146 (#608): the card is the one hero of home. Before today's amount is done it shows how long a press is
+-// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a 🎉 at its top right (spec
+-// 167; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
++// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a mark at its top right (spec
++// 167, drawn since spec 169; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
+ function Dashboard({
+   week,
+   weekDays,
+@@ -1452,19 +1456,19 @@ function Dashboard({
+                 {card.date}
+               </Text>
+             </View>
+-            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still 🎉 at the top
+-                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. */}
++            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still mark at the top
++                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. Spec 169
++                (#709): the mark is drawn (the leaf of the icon with gold sparkles), no longer the 🎉 emoji. */}
+             {done ? (
+-              <Text
++              <View
+                 testID="today-done-icon"
+                 accessible
+                 accessibilityRole="image"
+                 accessibilityLabel="今日の分は終わり"
+-                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                 style={dash.todayDoneIcon}
+               >
+-                🎉
+-              </Text>
++                <PraiseMark size={TODAY_DONE_MARK} />
++              </View>
+             ) : null}
+           </View>
+           {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
+@@ -1907,8 +1911,9 @@ const dash = StyleSheet.create({
+   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+   todayText: { flex: 1, gap: 2 },
+   todayTitle: { ...type.heavy, fontSize: 16 },
+-  // Spec 167: the 🎉 at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
+-  todayDoneIcon: { ...type.heavy, fontSize: 28, lineHeight: 34 },
++  // Spec 167: the mark at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
++  // Spec 169: a drawing of the line height the 🎉 had (34); it does not follow the text size.
++  todayDoneIcon: { width: TODAY_DONE_MARK, height: TODAY_DONE_MARK },
+   // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
+   plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+   planSize: { ...type.heavy, fontSize: 16 },
+diff --git a/src/Celebration.tsx b/src/Celebration.tsx
+index a310b54..1a66586 100644
+--- a/src/Celebration.tsx
++++ b/src/Celebration.tsx
+@@ -1,21 +1,29 @@
+ import { useEffect, useState } from 'react';
+ import { Animated, Easing, StyleSheet, View } from 'react-native';
+ import { CELEBRATIONS, POP_MS, SPARK_MS, SPARK_START_MS, WAVE_GAP_MS, type CelebrationSize } from './celebrationSizes';
++import PraiseMark, { PraisePiece, type PieceKind } from './PraiseMark';
+ import { useReduceMotion } from './reduceMotion';
+-import { palette, PILL } from './theme';
+-import { MAX_FONT_SCALE, type } from './textStyles';
++import { palette } from './theme';
+ 
+-const SPARK_COLOURS = [palette.gold, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker1, palette.sticker5];
++// Spec 169 (#709): the pieces of a burst take these in turn: a gold sparkle, a deep green leaf, a gold sparkle, a pale
++// green leaf. 12 and 16 pieces are whole rounds, so a burst is half sparkles and half leaves.
++const PIECES: { kind: PieceKind; colour: string }[] = [
++  { kind: 'sparkle', colour: palette.gold },
++  { kind: 'leaf', colour: palette.accent },
++  { kind: 'sparkle', colour: palette.gold },
++  { kind: 'leaf', colour: palette.leafTurning },
++];
+ 
+ // Spec 167 (#698): the praise at the end of a practice, sized by `celebrationOf`. It never takes a touch (the buttons
+ // under and beside it stay pressable while it plays) and is not read by VoiceOver: the words of the end screen say it.
++// Spec 169 (#709): the 🎉 emoji became the drawn mark of `PraiseMark`, and the round dots small leaves and sparkles.
+ 
+ export default function Celebration({ size }: { size: CelebrationSize }) {
+   const look = CELEBRATIONS[size];
+   const reduce = useReduceMotion();
+   const [pop] = useState(() => new Animated.Value(0));
+   const [bursts] = useState(() => Array.from({ length: look.waves }, () => new Animated.Value(0)));
+-  // Once the animation is over the dots go and the 🎉 stays still; with Reduce Motion on it is still from the start.
++  // Once the animation is over the pieces go and the mark stays still; with Reduce Motion on it is still from the start.
+   const [over, setOver] = useState(false);
+   const still = reduce === true || over;
+ 
+@@ -59,6 +67,9 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+             Array.from({ length: look.sparks }, (_, i) => {
+               const angle = ((i + w / 2) / look.sparks) * 2 * Math.PI;
+               const reach = look.reach * (w === 0 ? 1 : 0.7);
++              const piece = PIECES[i % PIECES.length];
++              // A leaf turns a third of a circle as it flies, every other one the other way; a sparkle does not turn.
++              const turn = piece.kind === 'leaf' ? (i % 4 === 1 ? 120 : -120) : 0;
+               return (
+                 <Animated.View
+                   key={`${w}-${i}`}
+@@ -66,37 +77,36 @@ export default function Celebration({ size }: { size: CelebrationSize }) {
+                   style={[
+                     styles.spark,
+                     {
+-                      backgroundColor: SPARK_COLOURS[i % SPARK_COLOURS.length],
+                       opacity: b.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+                       transform: [
+                         { translateX: b.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * reach] }) },
+                         { translateY: b.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * reach] }) },
++                        { rotate: b.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${turn}deg`] }) },
+                         { scale: b.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }) },
+                       ],
+                     },
+                   ]}
+-                />
++                >
++                  <PraisePiece kind={piece.kind} colour={piece.colour} />
++                </Animated.View>
+               );
+             }),
+           )}
+-      <Animated.Text
++      <Animated.View
+         testID="end-celebration-icon"
+         accessible={false}
+-        maxFontSizeMultiplier={MAX_FONT_SCALE}
+         style={[
+-          styles.icon,
+-          { fontSize: look.icon, lineHeight: Math.round(look.icon * 1.25) },
++          { width: look.icon, height: look.icon },
+           { opacity: pop.interpolate({ inputRange: [0, 0.6, 1.2], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: pop }] },
+         ]}
+       >
+-        🎉
+-      </Animated.Text>
++        <PraiseMark size={look.icon} />
++      </Animated.View>
+     </View>
+   );
+ }
+ 
+ const styles = StyleSheet.create({
+   stage: { alignItems: 'center', justifyContent: 'center' },
+-  spark: { position: 'absolute', width: 10, height: 10, borderRadius: PILL },
+-  icon: { ...type.heavy },
++  spark: { position: 'absolute', width: 12, height: 12 },
+ });
+diff --git a/src/Leaf.tsx b/src/Leaf.tsx
+index b30ba1a..068c7d6 100644
+--- a/src/Leaf.tsx
++++ b/src/Leaf.tsx
+@@ -10,7 +10,11 @@ const FILL: Record<Face, string> = {
+   turned: palette.leafTurned,
+ };
+ 
+-const BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z';
++// The outline of the leaf and the happy face of the logo (closed eyes, open smile). Spec 169 draws the mark of a finished
++// day from the same leaf, so both read from here.
++export const LEAF_BODY = 'M24 2C35 10 42 20 41 30C40 38 33 43 24 43C15 43 8 38 7 30C6 20 13 10 24 2Z';
++export const LEAF_HAPPY_EYES = 'M14 25q3-5 6 0M28 25q3-5 6 0';
++export const LEAF_HAPPY_MOUTH = 'M19 30h10a5 5 0 0 1-10 0z';
+ 
+ const line = { stroke: palette.text, strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } as const;
+ 
+@@ -26,8 +30,8 @@ function FaceOf({ state }: { state: Face }) {
+   }
+   return (
+     <G testID="leaf-face">
+-      <Path d="M14 25q3-5 6 0M28 25q3-5 6 0" {...line} />
+-      <Path d="M19 30h10a5 5 0 0 1-10 0z" fill={palette.text} />
++      <Path d={LEAF_HAPPY_EYES} {...line} />
++      <Path d={LEAF_HAPPY_MOUTH} fill={palette.text} />
+     </G>
+   );
+ }
+@@ -69,7 +73,7 @@ export default function Leaf({ state, size = 48, masked = false }: { state: Face
+     <>
+       <G transform="rotate(28 24 26)">
+         <Path d="M24 43V47.5" stroke={palette.text} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+-        <Path testID="leaf-body" d={BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
++        <Path testID="leaf-body" d={LEAF_BODY} fill={fill} stroke={palette.text} strokeWidth={2.4} strokeLinejoin="round" />
+         <Path d="M24 6V11" stroke={palette.text} strokeWidth={1.6} strokeLinecap="round" opacity={0.45} fill="none" />
+       </G>
+       <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index a9323c4..b871099 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -1970,8 +1970,12 @@ describe('the end screen lists what was practised', () => {
+     const { onMark, saves } = controlledSaves();
+     await render(<Practice phrases={phrases} onMark={onMark} onClose={jest.fn()} />);
+     await markAll(saves, [OK, NG, NG, NG]);
+-    // The 🎉 of spec 167 comes first.
+-    expect(textOrder().slice(0, 3)).toEqual(['🎉', '2フレーズ、口に出した！', '言えた 1・言えなかった 1']);
++    // The praise of spec 167 comes first: the drawn mark of spec 169, then the words.
++    const title = screen.getByText('2フレーズ、口に出した！');
++    const column = title.parent as unknown as TreeNode;
++    expect(placeIn(column, screen.getByTestId('end-celebration', { includeHiddenElements: true }))).toBe(0);
++    expect(placeIn(column, title)).toBe(1);
++    expect(textOrder().slice(0, 2)).toEqual(['2フレーズ、口に出した！', '言えた 1・言えなかった 1']);
+     expect(screen.queryByText('今日、言えた')).toBeNull();
+     expect(screen.queryByTestId('end-turned')).toBeNull();
+     expect(practised()).toEqual(['練習したフレーズ', 'Good morning', 'おはよう', '言えた', 'Thank you', 'ありがとう', '言えなかった']);
+@@ -3286,6 +3290,14 @@ describe('the praise at the end of a practice (spec 167)', () => {
+   const hidden = { includeHiddenElements: true };
+   const icon = () => screen.getByTestId('end-celebration-icon', hidden);
+   const sparks = () => screen.queryAllByTestId('end-celebration-spark', hidden).length;
++  // Spec 169 (#709): the mark is drawn (the leaf of the icon), no longer the 🎉 emoji; no text is left in the praise.
++  const drawn = () => within(icon()).getByTestId('praise-mark', hidden);
++  // The praise is the first thing of the end, above the title.
++  const praiseFirst = (title: string) => {
++    const column = screen.getByText(title).parent as unknown as TreeNode;
++    expect(placeIn(column, screen.getByTestId('end-celebration', hidden))).toBe(0);
++    expect(placeIn(column, screen.getByText(title))).toBe(1);
++  };
+   const scaleOf = (node: ReturnType<typeof icon>) => (styleOf(node).transform as { scale: number }[] | undefined)?.find((t) => 'scale' in t)?.scale;
+   // Lets the reading of Reduce Motion land.
+   const settleMotion = () => act(async () => {});
+@@ -3302,7 +3314,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     await settleMotion();
+   }
+ 
+-  test('every end with a saved mark is praised: a light 🎉 for a plain end, fireworks when today’s amount is finished, a larger 🎉 and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
++  test('every end with a saved mark is praised: a light mark for a plain end, fireworks when today’s amount is finished, a larger mark and two bursts for a milestone, and nothing with no mark saved; the success tap of spec 149 is unchanged (spec 167)', async () => {
+     const cases = [
+       { props: { attempts: longAgo }, size: 44, dots: 0, taps: 0 },
+       { props: { todayLeft: [], attempts: longAgo }, size: 44, dots: 0, taps: 0 },
+@@ -3313,13 +3325,16 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     for (const c of cases) {
+       done.mockClear();
+       await finish(c.props);
+-      expect(styleOf(icon())).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: c.size });
+-      expect(icon().props.children).toBe('🎉');
+-      expect(icon().props.maxFontSizeMultiplier).toBe(1.4);
++      // A drawing of a fixed size: it does not follow the text size (jest's window has a font scale of 2, past the cap of
++      // 1.4 the 🎉 had).
++      expect(styleOf(icon())).toMatchObject({ width: c.size, height: c.size });
++      expect(drawn().props.width).toBe(c.size);
++      expect(drawn().props.height).toBe(c.size);
+       expect(sparks()).toBe(c.dots);
+       expect(done).toHaveBeenCalledTimes(c.taps);
+       // Above the title, so the words of the end stay where they were.
+-      expect(textOrder().slice(0, 2)).toEqual(['🎉', '2フレーズ、口に出した！']);
++      praiseFirst('2フレーズ、口に出した！');
++      expect(textOrder()[0]).toBe('2フレーズ、口に出した！');
+       expectEveryTextThemed();
+       await screen.unmount();
+     }
+@@ -3334,10 +3349,10 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     await settleMotion();
+     expect(screen.getByText('記録できませんでした')).toBeTruthy();
+     expect(screen.queryByTestId('end-celebration', hidden)).toBeNull();
+-    expect(screen.queryByText('🎉', hidden)).toBeNull();
++    expect(screen.queryByTestId('praise-mark', hidden)).toBeNull();
+   });
+ 
+-  test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the dots go, the 🎉 stays still and no timer is left (spec 167)', async () => {
++  test('the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)', async () => {
+     const { celebrationMs } = jest.requireActual('./celebrationSizes') as typeof import('./celebrationSizes');
+     const onMore = jest.fn();
+     const onClose = jest.fn();
+@@ -3347,7 +3362,7 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     expect(stage.props.accessibilityElementsHidden).toBe(true);
+     expect(stage.props.importantForAccessibility).toBe('no-hide-descendants');
+     expect(icon().props.accessible).toBe(false);
+-    expect(screen.queryByText('🎉')).toBeNull();
++    expect(screen.queryByTestId('praise-mark')).toBeNull();
+     // While it plays (a milestone: the first completion).
+     await advance(100);
+     expect(sparks()).toBe(32);
+@@ -3362,18 +3377,18 @@ describe('the praise at the end of a practice (spec 167)', () => {
+     await advance(celebrationMs('milestone') - 100);
+     expect(sparks()).toBe(0);
+     expect(scaleOf(icon())).toBe(1);
+-    expect(icon().props.children).toBe('🎉');
++    expect(drawn()).toBeTruthy();
+     await screen.unmount();
+     expectNoTimerLeft();
+   });
+ 
+-  test('with Reduce Motion on, the 🎉 is still from the start and no dot flies; turned on while it plays, the dots go at once (spec 167)', async () => {
++  test('with Reduce Motion on, the mark is still from the start and no piece flies; turned on while it plays, the pieces go at once (spec 167)', async () => {
+     const reduce = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+     await finish({ todayLeft: ['a', 'b'], attempts: longAgo });
+     expect(reduce).toHaveBeenCalled();
+     expect(sparks()).toBe(0);
+     expect(scaleOf(icon())).toBe(1);
+-    expect(styleOf(icon()).fontSize).toBe(56);
++    expect(styleOf(icon()).width).toBe(56);
+     await screen.unmount();
+     expectNoTimerLeft();
+ 
+diff --git a/src/PraiseMark.test.tsx b/src/PraiseMark.test.tsx
+new file mode 100644
+index 0000000..28082da
+--- /dev/null
++++ b/src/PraiseMark.test.tsx
+@@ -0,0 +1,115 @@
++import { act, render, screen, within } from '@testing-library/react-native';
++import { StyleSheet } from 'react-native';
++import Celebration from './Celebration';
++import { LEAF_BODY, LEAF_HAPPY_EYES, LEAF_HAPPY_MOUTH } from './Leaf';
++import PraiseMark from './PraiseMark';
++import { palette } from './theme';
++
++// react-native-svg turns colours into numbers and drops some props under Jest; plain views keep the props as written.
++jest.mock('react-native-svg', () => {
++  const { View } = require('react-native');
++  const make = (name: string) => {
++    const Part = (props: object) => <View {...props} />;
++    Part.displayName = name;
++    return Part;
++  };
++  return { __esModule: true, default: make('Svg'), Path: make('Path'), Circle: make('Circle'), G: make('G'), Rect: make('Rect') };
++});
++
++type Json = { type: string; props: Record<string, unknown>; children?: (Json | string)[] | null };
++const hidden = { includeHiddenElements: true };
++
++// Every element under (and including) the one given.
++function under(node: unknown): Json[] {
++  const out: Json[] = [];
++  const walk = (n: Json | string | null | undefined) => {
++    if (!n || typeof n === 'string') return;
++    out.push(n);
++    n.children?.forEach(walk);
++  };
++  walk(node as Json);
++  return out;
++}
++
++// The colours a drawing is painted with, 'none' left out.
++const paints = (node: unknown) =>
++  under(node)
++    .flatMap((e) => [e.props.fill, e.props.stroke])
++    .filter((c): c is string => typeof c === 'string' && c !== 'none');
++
++// #709: deep green, pale green, gold and the warm off-white, as the owner asked; the ink and the sticker colours are not used.
++const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
++
++describe('the drawn mark of a finished day and its fireworks (spec 169)', () => {
++  test('the mark is the leaf of the app icon, off-white with its happy face, on a deep green disc with three gold sparkles; only palette colours, no emoji, and hidden from VoiceOver (spec 169)', async () => {
++    await render(<PraiseMark size={34} />);
++    const mark = screen.getByTestId('praise-mark', hidden);
++    expect([mark.props.width, mark.props.height, mark.props.viewBox]).toEqual([34, 34, '0 0 48 48']);
++    expect(mark.props.accessibilityElementsHidden).toBe(true);
++    expect(mark.props.importantForAccessibility).toBe('no-hide-descendants');
++    // The same outline and face as the logo (src/Leaf.tsx), in the colours of the icon: an off-white leaf on deep green.
++    const leaf = screen.getByTestId('praise-leaf', hidden);
++    expect(leaf.props.d).toBe(LEAF_BODY);
++    expect(leaf.props.fill).toBe(palette.ground);
++    expect(screen.getByTestId('praise-disc', hidden).props.fill).toBe(palette.accent);
++    const all = under(screen.toJSON());
++    expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.accent);
++    expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.accent);
++    const sparkles = screen.getAllByTestId('praise-sparkle', hidden);
++    expect(sparkles).toHaveLength(3);
++    for (const s of sparkles) expect(s.props.fill).toBe(palette.gold);
++    const used = paints(screen.toJSON());
++    expect(used.length).toBeGreaterThan(5);
++    for (const c of used) expect(ALLOWED).toContain(c);
++    expect(JSON.stringify(screen.toJSON())).not.toContain('🎉');
++  });
++
++  test('the fireworks are small leaves of the same outline and gold sparkles in turn, the leaves deep green and pale green and turning as they fly; every piece is from the palette (spec 169)', async () => {
++    jest.useFakeTimers();
++    await render(<Celebration size="milestone" />);
++    // Lets the reading of Reduce Motion land, then the first burst start.
++    await act(async () => {});
++    await act(async () => {
++      jest.advanceTimersByTime(100);
++    });
++    expect(within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-mark', hidden).props.width).toBe(72);
++    const pieces = screen.getAllByTestId('end-celebration-spark', hidden);
++    expect(pieces).toHaveLength(32);
++    const kinds = { leaf: [] as string[], sparkle: [] as string[] };
++    for (const p of pieces) {
++      const leaf = within(p).queryByTestId('praise-piece-leaf', hidden);
++      const sparkle = within(p).queryByTestId('praise-piece-sparkle', hidden);
++      // One drawing a piece, and no round dot of spec 167 under it.
++      expect([leaf, sparkle].filter((x) => x !== null)).toHaveLength(1);
++      const box = StyleSheet.flatten(p.props.style);
++      expect([box.borderRadius, box.backgroundColor]).toEqual([undefined, undefined]);
++      const drawing = leaf ?? sparkle!;
++      const colours = paints(drawing);
++      expect(colours).toHaveLength(1);
++      if (leaf) {
++        expect(under(leaf).some((e) => e.props.d === LEAF_BODY)).toBe(true);
++        kinds.leaf.push(colours[0]);
++      } else kinds.sparkle.push(colours[0]);
++    }
++    expect(kinds.sparkle).toEqual(Array(16).fill(palette.gold));
++    expect(kinds.leaf.filter((c) => c === palette.accent)).toHaveLength(8);
++    expect(kinds.leaf.filter((c) => c === palette.leafTurning)).toHaveLength(8);
++    // 800 ms in, both bursts fly: a leaf has turned, half of them one way and half the other; a sparkle has not.
++    await act(async () => {
++      jest.advanceTimersByTime(700);
++    });
++    const turns = { leaf: [] as number[], sparkle: [] as number[] };
++    for (const p of screen.getAllByTestId('end-celebration-spark', hidden)) {
++      const transform = (StyleSheet.flatten(p.props.style).transform ?? []) as Record<string, unknown>[];
++      const degrees = parseFloat(String(transform.find((t) => 'rotate' in t)?.rotate));
++      turns[within(p).queryByTestId('praise-piece-leaf', hidden) ? 'leaf' : 'sparkle'].push(degrees);
++    }
++    expect(turns.leaf).toHaveLength(16);
++    expect(turns.leaf.filter((d) => d > 10)).toHaveLength(8);
++    expect(turns.leaf.filter((d) => d < -10)).toHaveLength(8);
++    expect(turns.sparkle).toEqual(Array(16).fill(0));
++    for (const c of paints(screen.toJSON())) expect(ALLOWED).toContain(c);
++    await screen.unmount();
++    jest.useRealTimers();
++  });
++});
+diff --git a/src/PraiseMark.tsx b/src/PraiseMark.tsx
+new file mode 100644
+index 0000000..721b89f
+--- /dev/null
++++ b/src/PraiseMark.tsx
+@@ -0,0 +1,62 @@
++import Svg, { Circle, G, Path } from 'react-native-svg';
++import { LEAF_BODY, LEAF_HAPPY_EYES, LEAF_HAPPY_MOUTH } from './Leaf';
++import { palette } from './theme';
++
++// Spec 169 (#709): the mark of a finished day, drawn in place of the 🎉 emoji of spec 167, which looked different on
++// iPhone and Android and outside the palette of spec 148. It is the app icon made small: the off-white leaf with the
++// happy face on a deep green disc, and three gold sparkles around it. Only drawn: whoever shows it names it (home) or
++// hides it (the end screen).
++
++// A four-pointed sparkle around (x, y), r from the centre to a point; the sides curve in.
++const sparklePath = (x: number, y: number, r: number) => {
++  const k = r * 0.16;
++  return `M${x} ${y - r}Q${x + k} ${y - k} ${x + r} ${y}Q${x + k} ${y + k} ${x} ${y + r}Q${x - k} ${y + k} ${x - r} ${y}Q${x - k} ${y - k} ${x} ${y - r}Z`;
++};
++
++export default function PraiseMark({ size }: { size: number }) {
++  return (
++    <Svg
++      testID="praise-mark"
++      width={size}
++      height={size}
++      viewBox="0 0 48 48"
++      accessible={false}
++      accessibilityElementsHidden
++      importantForAccessibility="no-hide-descendants"
++    >
++      <Circle testID="praise-disc" cx={24} cy={26} r={17} fill={palette.accent} />
++      {/* The leaf of the logo, a little over half its size, so it sits inside the disc as it sits on the icon. */}
++      <G transform="translate(24 26) scale(0.6) translate(-24 -25)">
++        <G transform="rotate(28 24 26)">
++          <Path d="M24 43V47.5" stroke={palette.ground} strokeWidth={2.4} strokeLinecap="round" fill="none" />
++          <Path testID="praise-leaf" d={LEAF_BODY} fill={palette.ground} />
++          <Path d="M24 6V11" stroke={palette.leafTurning} strokeWidth={2} strokeLinecap="round" fill="none" />
++        </G>
++        <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
++          <Path d={LEAF_HAPPY_EYES} stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
++          <Path d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
++        </G>
++      </G>
++      <Path testID="praise-sparkle" d={sparklePath(40.5, 8.5, 6.5)} fill={palette.gold} />
++      <Path testID="praise-sparkle" d={sparklePath(8, 12, 3.5)} fill={palette.gold} />
++      <Path testID="praise-sparkle" d={sparklePath(43.5, 36, 3)} fill={palette.gold} />
++    </Svg>
++  );
++}
++
++export type PieceKind = 'leaf' | 'sparkle';
++
++// A piece of the fireworks of the end screen: a small leaf of the same outline, or a gold sparkle. 12 x 12 points.
++export function PraisePiece({ kind, colour }: { kind: PieceKind; colour: string }) {
++  return (
++    <Svg testID={`praise-piece-${kind}`} width={12} height={12} viewBox="0 0 12 12" accessible={false}>
++      {kind === 'leaf' ? (
++        <G transform="translate(6 6) scale(0.24) translate(-24 -23)">
++          <Path d={LEAF_BODY} fill={colour} />
++        </G>
++      ) : (
++        <Path d={sparklePath(6, 6, 6)} fill={colour} />
++      )}
++    </Svg>
++  );
++}
+diff --git a/src/celebrationSizes.ts b/src/celebrationSizes.ts
+index 6a30812..3b4d9d9 100644
+--- a/src/celebrationSizes.ts
++++ b/src/celebrationSizes.ts
+@@ -1,16 +1,16 @@
+ // Spec 167 (#698): how large the praise at the end of a practice is. Every end with a saved mark gets at least the light
+-// one (a 🎉 that pops in); finishing today's amount adds a burst of fireworks; a milestone of spec 149 a larger 🎉 and
+-// two bursts.
++// one (a mark that pops in); finishing today's amount adds a burst of fireworks; a milestone of spec 149 a larger mark
++// and two bursts. Spec 169 (#709): the mark is drawn (`PraiseMark`), no longer the 🎉 emoji; the sizes stay.
+ export type CelebrationSize = 'light' | 'today' | 'milestone';
+ 
+-// `icon` the size of the 🎉, `sparks` the dots of one burst, `waves` the bursts, `reach` how far a dot flies.
++// `icon` the size of the mark (a square, in points), `sparks` the pieces of one burst, `waves` the bursts, `reach` how far a dot flies.
+ export const CELEBRATIONS: Record<CelebrationSize, { icon: number; sparks: number; waves: number; reach: number }> = {
+   light: { icon: 44, sparks: 0, waves: 0, reach: 0 },
+   today: { icon: 56, sparks: 12, waves: 1, reach: 80 },
+   milestone: { icon: 72, sparks: 16, waves: 2, reach: 110 },
+ };
+ 
+-// The 🎉 grows past its size and settles (POP_MS); the first burst starts SPARK_START_MS in, a second one WAVE_GAP_MS
++// The mark grows past its size and settles (POP_MS); the first burst starts SPARK_START_MS in, a second one WAVE_GAP_MS
+ // later, and each lasts SPARK_MS. The longest, a milestone, is over in 1.75 seconds.
+ export const POP_MS = 500;
+ export const SPARK_START_MS = 200;
