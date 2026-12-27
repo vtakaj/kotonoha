@@ -1,7 +1,7 @@
 ---
 id: 167
 title: Home is quiet and the end is loud — 「できた！」 leaves the card of home for a still 🎉 at its top right, and the end of a practice praises with a 🎉 that pops in, fireworks when today's amount is finished and more for a milestone; over in under two seconds, never holding a button, still with Reduce Motion
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/167-celebrate-the-end.md
 irreversible: []
 issues: [698]
