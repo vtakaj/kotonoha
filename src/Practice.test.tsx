@@ -3200,3 +3200,40 @@ describe('the two notes of the first practice are told apart (spec 159)', () => 
     expect(onHint.mock.calls).toEqual([['practice-lines'], ['said-bubble']]);
   });
 });
+
+// ---- Spec 163: the way back after やめる, and the colours of the steps ----
+
+describe('onQuit and the colours of the steps of a ladder (spec 163)', () => {
+  test('given onQuit, やめる calls it and not onClose; ホームに戻る of the end screen still calls onClose; without it やめる calls onClose (spec 163)', async () => {
+    const onClose = jest.fn();
+    const onQuit = jest.fn();
+    await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={onClose} onQuit={onQuit} />);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    expect(onQuit).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(stopSpeaking).toHaveBeenCalled();
+    await passTo(1);
+    await fireEvent.press(await screen.findByText('ホームに戻る'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onQuit).toHaveBeenCalledTimes(1);
+    await screen.unmount();
+    const onCloseAlone = jest.fn();
+    await render(<Practice phrases={[phrases[0]]} onMark={jest.fn()} onClose={onCloseAlone} />);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    expect(onCloseAlone).toHaveBeenCalledTimes(1);
+  });
+
+  test('the pill of a step takes the colour of its practice: 続きを言う sticker2, 質問に答える sticker3; 替えて言う keeps sticker1 (spec 163)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard swapCards={1} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(styleOf(screen.getByTestId('swap-label')).backgroundColor).toBe(palette.sticker1);
+    await passTo(1);
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    const pill = styleOf(screen.getByTestId('talk-label'));
+    expect(pill).toMatchObject({ backgroundColor: palette.sticker2, borderRadius: PILL });
+    expect(pill.borderWidth).toBeUndefined();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+    expect(styleOf(screen.getByTestId('talk-label')).backgroundColor).toBe(palette.sticker3);
+  });
+});

@@ -16,7 +16,7 @@ import type { SwapKind } from './phraseSets/chunkSwaps';
 import { SWAP_LABELS, swapCardsOf } from './swapCards';
 import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
-import { fonts, palette, PILL, RADIUS } from './theme';
+import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
@@ -101,9 +101,12 @@ type Props = {
   // `durationMs`: from the card being shown to the mark (R-31), the same for a retried save.
   onMark: (phraseId: string, result: AttemptResult, durationMs: number) => void | Promise<void>;
   onClose: () => void;
+  // Spec 163 (#604): given, やめる calls it in place of onClose (a practice of 型をえらぶ goes back to that screen);
+  // ホームに戻る of the end screen still calls onClose.
+  onQuit?: () => void;
 };
 
-export default function Practice({ phrases: given = [], patterns, noCard = false, countSentences = false, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose }: Props) {
+export default function Practice({ phrases: given = [], patterns, noCard = false, countSentences = false, onMore, swapCards = 0, talkSteps = false, attempts = [], answerDelayMs = DEFAULT_DELAY_MS, firstWordsOnly = false, todayLeft, hints, onHint, onMark, onClose, onQuit }: Props) {
   // Taken once: a value that changes during a practice does not reach it.
   const [settingMs] = useState(answerDelayMs);
   const [firstOnly] = useState(firstWordsOnly);
@@ -190,6 +193,10 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const close = () => {
     stopSpeaking();
     onClose();
+  };
+  const quit = () => {
+    stopSpeaking();
+    (onQuit ?? onClose)();
   };
 
   const showNext = () => {
@@ -414,7 +421,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`残り ${queue.length}`}</Text>
         </View>
       )}
-      <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={close} style={styles.quit} />
+      <Button kind="outline" label="やめる" accessibilityLabel="やめる" icon="door" onPress={quit} style={styles.quit} />
     </View>
   );
   if (carding && pattern) {
@@ -457,7 +464,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         {top}
         <PracticeMiddle>
           <EncouragementLine line={cheer.line} />
-          <View testID="talk-label" style={styles.swapLabel}>
+          {/* Spec 163 (#604): the pill takes the colour of its practice, not the yellow of 替えて言う. */}
+          <View testID="talk-label" style={[styles.swapLabel, { backgroundColor: talk.kind === 'continue' ? PRACTICE_COLOURS.continue : PRACTICE_COLOURS.say }]}>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
           </View>
           <Text testID="talk-heading" style={styles.sayHeading}>
