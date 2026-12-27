@@ -1,0 +1,22 @@
+{
+  "spec": "166",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T02:44:51.123Z",
+  "duration_ms": 32373,
+  "koba": {
+    "version": "0.19.0",
+    "rev": "v0.11.0-21-ge9d8deb"
+  },
+  "branch": "koba/166-say-scene-of-its-question",
+  "head": "c6c9cf10e27bdc9009b6634d9040ea48a0a60158",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
