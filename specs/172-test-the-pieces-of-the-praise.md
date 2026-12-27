@@ -48,7 +48,7 @@ The change is exactly what `work-items/172-test-the-pieces-of-the-praise.patch` 
 
 | ID | Criterion | How to verify |
 |---|---|---|
-| AC-1 | The change is the patch | `git apply --check -R work-items/172-test-the-pieces-of-the-praise.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src` piped to `git patch-id --stable` prints the same id as `git patch-id --stable < work-items/172-test-the-pieces-of-the-praise.patch` (`f7378c64fa254a417adf5e6096c2a816a803bb2e` when this spec was written) |
+| AC-1 | The change is the patch | `git apply --check -R work-items/172-test-the-pieces-of-the-praise.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src` piped to `git patch-id --stable` prints the same id as `git patch-id --stable < work-items/172-test-the-pieces-of-the-praise.patch` (`1e3054a2f77c55d5d5a0be7f53bf26297d4e2d21` when this spec was written) |
 | AC-2 | The tests of the leaf character pass | The commands of "The tests (AC-2)": `ac2.txt` counts `4 passed` and no `failed` |
 | AC-3 | Only the test file changes outside the files of the spec | `git diff --name-only origin/main...HEAD` prints only `src/LeafBuddy.test.tsx`, `specs/172-test-the-pieces-of-the-praise.md`, `work-items/172-test-the-pieces-of-the-praise.md`, `work-items/172-test-the-pieces-of-the-praise.patch` and files under `.koba/evidence/172/` |
 | AC-4 | Pieces of another starting size, pieces that do not float down, and pieces shown with Reduce Motion only at first make a test fail; none of this did in this file before | The steps of "Breaking the app (AC-4)" |
