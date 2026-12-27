@@ -1,0 +1,22 @@
+{
+  "spec": "172",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T11:00:58.953Z",
+  "duration_ms": 33845,
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "branch": "koba/172-test-the-pieces-of-the-praise",
+  "head": "bd600b113e88798b1c62b7bb1cbd42f2d400c07c",
+  "uncommitted": [],
+  "changed_files": [
+    "src/LeafBuddy.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
