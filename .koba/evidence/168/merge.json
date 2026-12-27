@@ -1,0 +1,19 @@
+{
+  "spec": "168",
+  "branch": "koba/168-exact-dot-count",
+  "at": "2026-12-27T03:34:00.113Z",
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

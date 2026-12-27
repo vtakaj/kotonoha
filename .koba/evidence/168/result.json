@@ -1,0 +1,22 @@
+{
+  "spec": "168",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T03:33:27.138Z",
+  "duration_ms": 32731,
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "branch": "koba/168-exact-dot-count",
+  "head": "1252fb22b3bf7373cbede1839114d78378eb42ed",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
