@@ -24,7 +24,14 @@ appId: com.vtakaj.kotonoha
 - assertVisible: '.*Hello-en.*'
 - tapOn: '戻る'
 - tapOn: 'ホーム'
-- tapOn: '[0-9]+問.*練習する'
+# Decision 011, item 7: the main button of home reads 練習する with no count, so it is found by its id.
+- tapOn:
+    id: 'practise-button'
+# Spec 161: the top counts the sentences of this practice (1), read as T問中N問目.
+- assertVisible: '1問中1問目'
+# Spec 162: on a new install the two lines of spec 153 stand over the first sentence and hold its answer until
+# their 閉じる takes them away (案内を閉じる is its name for VoiceOver, spec 159).
+- tapOn: '案内を閉じる'
 - extendedWaitUntil:
     visible: '聞く'
     timeout: 20000

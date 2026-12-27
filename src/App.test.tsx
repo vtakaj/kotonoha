@@ -8214,6 +8214,7 @@ describe('the count of the ten sentences in 練習する (spec 161)', () => {
     await render(<App />);
     await screen.findByTestId('today-card');
     expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    expect(require('./practiceSelection').todayAmount(await jest.requireActual('./storage/phraseRepository').phraseRepository(db).list(), [], WEDNESDAY, require('./todayPattern').todayPattern({ entries: await require('./storage/chunkSets').chunkPhrases(db), attempts: [], now: WEDNESDAY }).phrases.map((p: { id: string }) => p.id)).phrases.length).toBeLessThan(PRACTICE_SIZE);
     await fireEvent.press(screen.getByText('練習する'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const count = () => screen.getByTestId('sentence-count');
