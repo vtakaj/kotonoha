@@ -1,8 +1,0 @@
-src/App.test.tsx
-src/App.tsx
-src/Celebration.tsx
-src/Practice.test.tsx
-src/Practice.tsx
-src/celebrationSizes.test.ts
-src/celebrationSizes.ts
-src/reduceMotion.ts
