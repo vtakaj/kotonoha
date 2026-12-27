@@ -157,10 +157,10 @@ index 1a66586..a31f6ff 100644
  });
 diff --git a/src/LeafBuddy.test.tsx b/src/LeafBuddy.test.tsx
 new file mode 100644
-index 0000000..b726973
+index 0000000..4fcb26d
 --- /dev/null
 +++ b/src/LeafBuddy.test.tsx
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,172 @@
 +import { act, render, screen } from '@testing-library/react-native';
 +import { AccessibilityInfo, StyleSheet } from 'react-native';
 +import Celebration from './Celebration';
@@ -313,7 +313,9 @@ index 0000000..b726973
 +    } finally {
 +      jest.useRealTimers();
 +    }
-+  });
++  // It steps through the three sizes frame by frame (about 2 s here); on a busy CI runner that went past jest's 5 s
++  // default, so it has its own limit. The checks are the same.
++  }, 30000);
 +
 +  test('with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)', async () => {
 +    jest.useFakeTimers();
