@@ -1,0 +1,116 @@
+diff --git a/src/PraiseMark.test.tsx b/src/PraiseMark.test.tsx
+index 28082da..951380f 100644
+--- a/src/PraiseMark.test.tsx
++++ b/src/PraiseMark.test.tsx
+@@ -51,8 +51,12 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () =>
+     const leaf = screen.getByTestId('praise-leaf', hidden);
+     expect(leaf.props.d).toBe(LEAF_BODY);
+     expect(leaf.props.fill).toBe(palette.ground);
+-    expect(screen.getByTestId('praise-disc', hidden).props.fill).toBe(palette.accent);
++    const disc = screen.getByTestId('praise-disc', hidden);
++    expect([disc.props.r, disc.props.fill]).toEqual([17, palette.accent]);
+     const all = under(screen.toJSON());
++    // The stem at the foot of the leaf and the vein at its tip: each in its own colour, though both are allowed ones.
++    expect(all.find((e) => e.props.d === 'M24 43V47.5')?.props.stroke).toBe(palette.ground);
++    expect(all.find((e) => e.props.d === 'M24 6V11')?.props.stroke).toBe(palette.leafTurning);
+     expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.accent);
+     expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.accent);
+     const sparkles = screen.getAllByTestId('praise-sparkle', hidden);
+@@ -66,50 +70,53 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () =>
+ 
+   test('the fireworks are small leaves of the same outline and gold sparkles in turn, the leaves deep green and pale green and turning as they fly; every piece is from the palette (spec 169)', async () => {
+     jest.useFakeTimers();
+-    await render(<Celebration size="milestone" />);
+-    // Lets the reading of Reduce Motion land, then the first burst start.
+-    await act(async () => {});
+-    await act(async () => {
+-      jest.advanceTimersByTime(100);
+-    });
+-    expect(within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-mark', hidden).props.width).toBe(72);
+-    const pieces = screen.getAllByTestId('end-celebration-spark', hidden);
+-    expect(pieces).toHaveLength(32);
+-    const kinds = { leaf: [] as string[], sparkle: [] as string[] };
+-    for (const p of pieces) {
+-      const leaf = within(p).queryByTestId('praise-piece-leaf', hidden);
+-      const sparkle = within(p).queryByTestId('praise-piece-sparkle', hidden);
+-      // One drawing a piece, and no round dot of spec 167 under it.
+-      expect([leaf, sparkle].filter((x) => x !== null)).toHaveLength(1);
+-      const box = StyleSheet.flatten(p.props.style);
+-      expect([box.borderRadius, box.backgroundColor]).toEqual([undefined, undefined]);
+-      const drawing = leaf ?? sparkle!;
+-      const colours = paints(drawing);
+-      expect(colours).toHaveLength(1);
+-      if (leaf) {
+-        expect(under(leaf).some((e) => e.props.d === LEAF_BODY)).toBe(true);
+-        kinds.leaf.push(colours[0]);
+-      } else kinds.sparkle.push(colours[0]);
++    try {
++      await render(<Celebration size="milestone" />);
++      // Lets the reading of Reduce Motion land, then the first burst start.
++      await act(async () => {});
++      await act(async () => {
++        jest.advanceTimersByTime(100);
++      });
++      expect(within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-mark', hidden).props.width).toBe(72);
++      const pieces = screen.getAllByTestId('end-celebration-spark', hidden);
++      expect(pieces).toHaveLength(32);
++      const kinds = { leaf: [] as string[], sparkle: [] as string[] };
++      for (const p of pieces) {
++        const leaf = within(p).queryByTestId('praise-piece-leaf', hidden);
++        const sparkle = within(p).queryByTestId('praise-piece-sparkle', hidden);
++        // One drawing a piece, and no round dot of spec 167 under it.
++        expect([leaf, sparkle].filter((x) => x !== null)).toHaveLength(1);
++        const box = StyleSheet.flatten(p.props.style);
++        expect([box.borderRadius, box.backgroundColor]).toEqual([undefined, undefined]);
++        const drawing = leaf ?? sparkle!;
++        const colours = paints(drawing);
++        expect(colours).toHaveLength(1);
++        if (leaf) {
++          expect(under(leaf).some((e) => e.props.d === LEAF_BODY)).toBe(true);
++          kinds.leaf.push(colours[0]);
++        } else kinds.sparkle.push(colours[0]);
++      }
++      expect(kinds.sparkle).toEqual(Array(16).fill(palette.gold));
++      expect(kinds.leaf.filter((c) => c === palette.accent)).toHaveLength(8);
++      expect(kinds.leaf.filter((c) => c === palette.leafTurning)).toHaveLength(8);
++      // 800 ms in, both bursts fly: a leaf has turned, half of them one way and half the other; a sparkle has not.
++      await act(async () => {
++        jest.advanceTimersByTime(700);
++      });
++      const turns = { leaf: [] as number[], sparkle: [] as number[] };
++      for (const p of screen.getAllByTestId('end-celebration-spark', hidden)) {
++        const transform = (StyleSheet.flatten(p.props.style).transform ?? []) as Record<string, unknown>[];
++        const degrees = parseFloat(String(transform.find((t) => 'rotate' in t)?.rotate));
++        turns[within(p).queryByTestId('praise-piece-leaf', hidden) ? 'leaf' : 'sparkle'].push(degrees);
++      }
++      expect(turns.leaf).toHaveLength(16);
++      expect(turns.leaf.filter((d) => d > 10)).toHaveLength(8);
++      expect(turns.leaf.filter((d) => d < -10)).toHaveLength(8);
++      expect(turns.sparkle).toEqual(Array(16).fill(0));
++      for (const c of paints(screen.toJSON())) expect(ALLOWED).toContain(c);
++      await screen.unmount();
++    } finally {
++      jest.useRealTimers();
+     }
+-    expect(kinds.sparkle).toEqual(Array(16).fill(palette.gold));
+-    expect(kinds.leaf.filter((c) => c === palette.accent)).toHaveLength(8);
+-    expect(kinds.leaf.filter((c) => c === palette.leafTurning)).toHaveLength(8);
+-    // 800 ms in, both bursts fly: a leaf has turned, half of them one way and half the other; a sparkle has not.
+-    await act(async () => {
+-      jest.advanceTimersByTime(700);
+-    });
+-    const turns = { leaf: [] as number[], sparkle: [] as number[] };
+-    for (const p of screen.getAllByTestId('end-celebration-spark', hidden)) {
+-      const transform = (StyleSheet.flatten(p.props.style).transform ?? []) as Record<string, unknown>[];
+-      const degrees = parseFloat(String(transform.find((t) => 'rotate' in t)?.rotate));
+-      turns[within(p).queryByTestId('praise-piece-leaf', hidden) ? 'leaf' : 'sparkle'].push(degrees);
+-    }
+-    expect(turns.leaf).toHaveLength(16);
+-    expect(turns.leaf.filter((d) => d > 10)).toHaveLength(8);
+-    expect(turns.leaf.filter((d) => d < -10)).toHaveLength(8);
+-    expect(turns.sparkle).toEqual(Array(16).fill(0));
+-    for (const c of paints(screen.toJSON())) expect(ALLOWED).toContain(c);
+-    await screen.unmount();
+-    jest.useRealTimers();
+   });
+ });
