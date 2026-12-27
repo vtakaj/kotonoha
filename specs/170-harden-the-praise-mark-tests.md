@@ -1,7 +1,7 @@
 ---
 id: 170
 title: The tests of spec 169 check the colours of the vein and the stem and the radius of the disc, and give the real timers back when they fail
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/170-harden-the-praise-mark-tests.md
 irreversible: []
 issues: [712]
