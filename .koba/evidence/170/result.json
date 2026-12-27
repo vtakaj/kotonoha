@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-27T07:06:34.124Z",
-  "duration_ms": 34560,
+  "started_at": "2026-12-27T07:08:15.761Z",
+  "duration_ms": 34515,
   "koba": {
     "version": "0.20.0",
     "rev": "v0.11.0-23-gdf5c8a6"
   },
   "branch": "koba/170-harden-the-praise-mark-tests",
-  "head": "178e2ac63768a0630cd51cc42aca9a64c265dffe",
+  "head": "3a0a28c6b5bda25e25273b55f475e45791a5fe8c",
   "uncommitted": [],
   "changed_files": [
     "src/PraiseMark.test.tsx"

@@ -1,0 +1,19 @@
+{
+  "spec": "170",
+  "branch": "koba/170-harden-the-praise-mark-tests",
+  "at": "2026-12-27T07:08:50.539Z",
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}
