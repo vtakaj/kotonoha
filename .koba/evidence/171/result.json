@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-27T10:35:58.296Z",
-  "duration_ms": 35348,
+  "started_at": "2026-12-27T10:39:52.066Z",
+  "duration_ms": 34800,
   "koba": {
     "version": "0.20.0",
     "rev": "v0.11.0-23-gdf5c8a6"
   },
   "branch": "koba/171-leaf-character-at-the-end",
-  "head": "b3b924d0d24d1a7241030a3c2b5393996be8b6c7",
+  "head": "600f2a9538f16c91fda7148a8d33ab5efd4869c3",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
