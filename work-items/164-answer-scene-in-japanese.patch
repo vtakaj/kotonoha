@@ -1,0 +1,355 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index a13134a..3e786b3 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -7488,9 +7488,10 @@ describe('続きを言う', () => {
+ // ---- Spec 101: 場面で言う ----
+ 
+ describe('場面で言う', () => {
+-  const { SCENE_QUESTIONS, SCENE_LOOKS } = require('./sceneQuestions') as typeof import('./sceneQuestions');
++  const { SCENE_QUESTIONS, SCENE_LOOKS, SAY_HEADING } = require('./sceneQuestions') as typeof import('./sceneQuestions');
+   const JAPANESE = /[぀-ヿ㐀-鿿]/;
+-  const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
++  // Spec 164: 英語で答えよう and the Japanese names of the scenes are fixed labels too.
++  const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ', SAY_HEADING, ...Object.values(SCENE_LOOKS).map((l) => l.label)];
+   const japaneseOutsideFixed = () =>
+     treeOrder().filter((t) => !t.startsWith('#') && JAPANESE.test(t) && !FIXED.includes(t) && !/^残り \d+$/.test(t) && !/^\d+ \/ \d+ 言えた$/.test(t));
+   const sayEntry = () => screen.getByTestId('say-entry');
+@@ -10225,6 +10226,47 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
+   });
+ });
+ 
++describe('質問に答える names a scene as 型をえらぶ does, and says what to do (spec 164)', () => {
++  test('each question of 質問に答える is under the name of its scene as a chip of 型をえらぶ shows it, in a ring of the colour that chip takes when chosen, with 英語で答えよう above the question and no English name of a scene (spec 164)', async () => {
++    const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
++    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
++    stubAppState();
++    const { spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    // The name and the colour of each scene as 型をえらぶ shows them (a chip takes its colour when chosen).
++    await openPatterns();
++    const chips = new Map<string, unknown>();
++    for (const scene of SCENES) {
++      const chip = screen.getByTestId(`scene-${scene.id}`);
++      expect(within(chip).getByText(scene.name)).toBeTruthy();
++      await fireEvent.press(chip);
++      chips.set(scene.name, styleOf(screen.getByTestId(`scene-${scene.id}`)).backgroundColor);
++    }
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('today-card');
++    await fireEvent.press(screen.getByTestId('say-entry'));
++    expect(await screen.findByText('残り 10')).toBeTruthy();
++    const seen = new Set<string>();
++    for (let i = 0; i < 10; i++) {
++      const name = String(screen.getByTestId('say-scene-label').props.children);
++      expect(chips.has(name)).toBe(true);
++      expect(styleOf(screen.getByTestId('say-scene-mark')).borderColor).toBe(chips.get(name));
++      expect(screen.getByTestId('say-heading').props.children).toBe('英語で答えよう');
++      const order = treeOrder();
++      expect(order.indexOf(name)).toBeLessThan(order.indexOf('英語で答えよう'));
++      expect(order.indexOf('英語で答えよう')).toBeLessThan(order.indexOf(String(screen.getByTestId('say-question').props.children)));
++      for (const e of english) expect(screen.queryByText(e)).toBeNull();
++      seen.add(name);
++      await fireEvent.press(screen.getByRole('button', { name: '言えた' }));
++    }
++    expect(seen.size).toBeGreaterThan(1);
++    expect(screen.getByTestId('say-score')).toBeTruthy();
++    spy.mockRestore();
++  });
++});
++
+ describe('型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144)', () => {
+   // MAX_FONT_SCALE of src/textStyles.ts, written out so that a missing cap is not read as undefined = undefined.
+   const CAP = 1.4;
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 7bfd281..d603b5d 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -2601,7 +2601,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
+     await fireEvent.press(screen.getByText('言えた'));
+     // 場面で言う: the scene's label and its English question; 例を見る starts closed again.
+     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+-    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
++    expect(screen.getByTestId('talk-heading').props.children).toBe('英語で答えよう');
+     expect(prompt()).toBe('When will it be ready?');
+     expect(screen.queryByTestId('talk-examples')).toBeNull();
+     await fireEvent.press(screen.getByText('例を見る'));
+@@ -2638,7 +2638,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
+     // #594: named by what is done, as the tile 質問に答える; the old name is gone.
+     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+     expect(screen.queryByText('場面で言う', { includeHiddenElements: true })).toBeNull();
+-    expect(screen.getByTestId('talk-heading').props.children).toBe('Giving an update');
++    expect(screen.getByTestId('talk-heading').props.children).toBe('英語で答えよう');
+     expect(prompt()).toBe('When will it be ready?');
+     await fireEvent.press(screen.getByText('例を見る'));
+     expect(screen.getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(knowExamples);
+@@ -3237,3 +3237,42 @@ describe('onQuit and the colours of the steps of a ladder (spec 163)', () => {
+     expect(styleOf(screen.getByTestId('talk-label')).backgroundColor).toBe(palette.sticker3);
+   });
+ });
++
++// ---- Spec 164: a step of 質問に答える names its scene as 型をえらぶ does, and says what to do (#603) ----
++
++describe('the scene and the heading of a step of 質問に答える (spec 164)', () => {
++  test('a step of 質問に答える shows under its pill the Japanese name of its scene on 型をえらぶ with a dot in the colour of its chip, then 英語で答えよう over the question, neither capped; a step of 続きを言う has no scene and keeps 自分の言葉で続けよう (spec 164)', async () => {
++    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
++    const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
++    await render(<Practice patterns={[twoPatterns[0], turned]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    await passTo(2);
++    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
++    expect(screen.queryByTestId('talk-scene')).toBeNull();
++    expect(screen.getByTestId('talk-heading').props.children).toBe('自分の言葉で続けよう');
++    await fireEvent.press(screen.getByText('言えた'));
++    const sceneAt = [
++      { name: '進み具合を伝える', colour: palette.sticker3, question: 'When will it be ready?' },
++      { name: '考えを伝える', colour: palette.sticker5, question: "How's it going so far?" },
++    ];
++    for (const [i, want] of sceneAt.entries()) {
++      if (i === 1) await passTo(1);
++      expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
++      const name = screen.getByTestId('talk-scene-name');
++      expect(name.props.children).toBe(want.name);
++      expect(styleOf(name)).toMatchObject({ ...fonts.heavy, color: palette.text, fontSize: 18 });
++      expect(name.props.maxFontSizeMultiplier).toBeUndefined();
++      expect(styleOf(screen.getByTestId('talk-scene-dot'))).toMatchObject({ width: 12, height: 12, borderRadius: PILL, backgroundColor: want.colour });
++      const heading = screen.getByTestId('talk-heading');
++      expect(heading.props.children).toBe('英語で答えよう');
++      expect(heading.props.maxFontSizeMultiplier).toBeUndefined();
++      expect(String(screen.getByTestId('talk-prompt').props.children)).toBe(want.question);
++      const column = within(screen.getByTestId('practice-middle')).getByTestId('talk-label').parent as unknown as TreeNode;
++      const at = (id: string) => placeIn(column, screen.getByTestId(id));
++      expect(at('talk-label')).toBeLessThan(at('talk-scene'));
++      expect(at('talk-scene')).toBeLessThan(at('talk-heading'));
++      expect(at('talk-heading')).toBeLessThan(at('talk-card'));
++      for (const e of english) expect(screen.queryByText(e)).toBeNull();
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index c0fe734..8f605ae 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -10,7 +10,8 @@ import { MILESTONE_LINES, milestoneOf } from './milestones';
+ import { CLOSE_LABELS, PRACTICE_LINES, SAID_BUBBLE } from './onboarding';
+ import { patternWords } from './patternWords';
+ import type { ContinueItem, PracticePattern, SceneSayItem } from './practiceSelection';
+-import { SCENE_LOOKS } from './sceneQuestions';
++import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
++import { SCENE_COLOURS } from './scenes';
+ import { speak, stopSpeaking } from './speech';
+ import type { SwapKind } from './phraseSets/chunkSwaps';
+ import { SWAP_LABELS, swapCardsOf } from './swapCards';
+@@ -468,8 +469,18 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+           <View testID="talk-label" style={[styles.swapLabel, { backgroundColor: talk.kind === 'continue' ? PRACTICE_COLOURS.continue : PRACTICE_COLOURS.say }]}>
+             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.swapLabelText}>{talk.kind === 'continue' ? '続きを言う' : '質問に答える'}</Text>
+           </View>
++          {/* Spec 164 (#603): a question names its scene as 型をえらぶ does (the Japanese name and a dot in the colour of its
++              chip), and the heading says what to do, as 「自分の言葉で続けよう」 does for 続きを言う. */}
++          {talk.kind === 'scene' ? (
++            <View testID="talk-scene" style={styles.talkScene}>
++              <View testID="talk-scene-dot" style={[styles.talkSceneDot, { backgroundColor: SCENE_COLOURS[talk.item.sceneId] }]} />
++              <Text testID="talk-scene-name" style={styles.talkSceneName}>
++                {SCENE_LOOKS[talk.item.sceneId].label}
++              </Text>
++            </View>
++          ) : null}
+           <Text testID="talk-heading" style={styles.sayHeading}>
+-            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SCENE_LOOKS[talk.item.sceneId].label}
++            {talk.kind === 'continue' ? '自分の言葉で続けよう' : SAY_HEADING}
+           </Text>
+           <View testID="talk-card" style={styles.answerCard}>
+             <Text testID="talk-prompt" style={talk.kind === 'continue' ? styles.talkOpening : styles.talkQuestion}>
+@@ -644,6 +655,9 @@ const styles = StyleSheet.create({
+   swapHintText: { ...fonts.heavy, color: palette.text, fontSize: 18 },
+   // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
+   talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
++  talkScene: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8 },
++  talkSceneDot: { width: 12, height: 12, borderRadius: PILL },
++  talkSceneName: { ...type.heavy, fontSize: 18 },
+   talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+   talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+   talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index 8151b1a..6b91974 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -4,7 +4,7 @@ import { type TreeNode, expectButton, expectEveryTextThemed, expectOneFlatLook,
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import type { SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+-import { SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
++import { SAY_HEADING, SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
+ import { SCENE_COLOURS, SCENES } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ 
+@@ -23,7 +23,8 @@ const items = (count = 10): SceneSayItem[] =>
+ const questionOf = (item: SceneSayItem) => SCENE_QUESTIONS.find((q) => q.question === item.question)!;
+ 
+ const JAPANESE = /[぀-ヿ㐀-鿿]/;
+-const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ'];
++// Spec 164: the heading 英語で答えよう and the Japanese names of the scenes are fixed labels too.
++const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ', SAY_HEADING, ...SCENES.map((s) => s.name)];
+ const isFixed = (text: string) => FIXED.includes(text) || /^残り \d+$/.test(text) || /^\d+ \/ \d+ 言えた$/.test(text);
+ 
+ // Every string of every Text on the screen, in tree order.
+@@ -96,7 +97,7 @@ test('the scene and the English question only: no Japanese but the fixed labels,
+     for (const p of chunk.phrases) expect(screen.queryByText(p.native)).toBeNull();
+     expect(screen.queryByText(chunk.gloss)).toBeNull();
+   }
+-  expect(screen.queryByText(SCENES.find((s) => s.id === list[0].sceneId)!.name)).toBeNull();
++  expect(screen.getByText(SCENES.find((s) => s.id === list[0].sceneId)!.name)).toBeTruthy();
+   expect(screen.getByRole('button', { name: '例を見る' })).toBeTruthy();
+   expect(japaneseOutsideFixed()).toEqual([]);
+   expect(enabled('言えた')).toBe(true);
+@@ -292,3 +293,29 @@ test('the card and the examples scroll; 残り and やめる stay above them and
+   expect(screen.getByTestId('say-score')).toBeTruthy();
+   expect(screen.queryByTestId('practice-middle')).toBeNull();
+ });
++
++// ---- Spec 164: the scene in Japanese, as on 型をえらぶ, and 英語で答えよう (#603) ----
++
++describe('the scene named as on 型をえらぶ, and what to do (spec 164)', () => {
++  test('each scene is named by its Japanese name on 型をえらぶ under a mark in the colour of its chip, with no English name; 英語で答えよう stands between the name and the question, uncapped and in the style of 自分の言葉で続けよう (spec 164)', async () => {
++    const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
++    for (const scene of SCENES) {
++      const q = SCENE_QUESTIONS.find((x) => x.sceneId === scene.id)!;
++      const view = await render(<SceneSay items={[{ sceneId: scene.id, question: q.question, examples: examplesOf(q.chunkIds) }]} onClose={jest.fn()} />);
++      const label = screen.getByTestId('say-scene-label');
++      expect(label.props.children).toBe(scene.name);
++      expect(styleOf(screen.getByTestId('say-scene-mark')).borderColor).toBe(SCENE_COLOURS[scene.id]);
++      const heading = screen.getByTestId('say-heading');
++      expect(heading.props.children).toBe('英語で答えよう');
++      expect(styleOf(heading)).toMatchObject({ ...fonts.heavy, fontSize: 24, color: palette.text, textAlign: 'center' });
++      expect(heading.props.maxFontSizeMultiplier).toBeUndefined();
++      expect(label.props.maxFontSizeMultiplier).toBeUndefined();
++      const order = texts();
++      expect(order.indexOf(scene.name)).toBeLessThan(order.indexOf('英語で答えよう'));
++      expect(order.indexOf('英語で答えよう')).toBeLessThan(order.indexOf(q.question));
++      for (const name of english) expect(screen.queryByText(name)).toBeNull();
++      expect(within(screen.getByTestId('practice-middle')).getByTestId('say-heading')).toBe(heading);
++      await view.unmount();
++    }
++  });
++});
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index f16f9fc..7486afd 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -4,7 +4,7 @@ import EncouragementLine from './EncouragementLine';
+ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { SceneSayItem } from './practiceSelection';
+-import { SCENE_LOOKS } from './sceneQuestions';
++import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
+ import { SCENE_COLOURS } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+@@ -66,6 +66,10 @@ export default function SceneSay({ items, onClose }: { items: SceneSayItem[]; on
+         <Text testID="say-scene-label" style={styles.label}>
+           {look.label}
+         </Text>
++        {/* Spec 164 (#603): what to do, as 「自分の言葉で続けよう」 on 続きを言う; read and not capped, as that heading. */}
++        <Text testID="say-heading" style={styles.heading}>
++          {SAY_HEADING}
++        </Text>
+         <View testID="say-card" style={styles.card}>
+           <Text testID="say-question" style={styles.question}>
+             {question}
+@@ -102,6 +106,7 @@ const styles = StyleSheet.create({
+   disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: PILL, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+   dot: { width: 24, height: 24, borderRadius: PILL },
+   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
++  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
+   question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+diff --git a/src/sceneQuestions.test.ts b/src/sceneQuestions.test.ts
+index e7e9b58..276e6e8 100644
+--- a/src/sceneQuestions.test.ts
++++ b/src/sceneQuestions.test.ts
+@@ -1,10 +1,10 @@
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
++import { SAY_HEADING, SCENE_LOOKS, SCENE_QUESTIONS } from './sceneQuestions';
+ import { SCENES } from './scenes';
+ 
+ const JAPANESE = /[぀-ヿ㐀-鿿]/;
+ 
+-test('every scene has three to five English questions, an English label and a look', () => {
++test('every scene has three to five English questions, a label and a look', () => {
+   expect(SCENE_QUESTIONS).toHaveLength(22);
+   for (const scene of SCENES) {
+     const own = SCENE_QUESTIONS.filter((q) => q.sceneId === scene.id);
+@@ -13,14 +13,11 @@ test('every scene has three to five English questions, an English label and a lo
+     const look = SCENE_LOOKS[scene.id];
+     expect(look).toBeDefined();
+     expect(look.label.length).toBeGreaterThan(0);
+-    expect(JAPANESE.test(look.label)).toBe(false);
+   }
+   expect(Object.keys(SCENE_LOOKS).sort()).toEqual(SCENES.map((s) => s.id).sort());
+-  expect(SCENE_LOOKS.meeting).toEqual({ label: 'At a meeting', icon: 'calendar' });
+-  expect(SCENE_LOOKS.progress).toEqual({ label: 'Giving an update', icon: 'refresh' });
+-  expect(SCENE_LOOKS.thoughts).toEqual({ label: 'Sharing your thoughts' });
+-  expect(SCENE_LOOKS.chat).toEqual({ label: 'Small talk' });
+-  expect(SCENE_LOOKS.travel).toEqual({ label: 'Traveling' });
++  expect(SCENE_LOOKS.meeting.icon).toBe('calendar');
++  expect(SCENE_LOOKS.progress.icon).toBe('refresh');
++  for (const id of ['thoughts', 'chat', 'travel']) expect(SCENE_LOOKS[id].icon).toBeUndefined();
+   for (const q of SCENE_QUESTIONS) {
+     expect(JAPANESE.test(q.question)).toBe(false);
+     expect(q.question.endsWith('?')).toBe(true);
+@@ -43,3 +40,17 @@ test("the chunks of a question exist, belong to the question's scene, and each h
+     }
+   }
+ });
++
++test('the label of each scene is its Japanese name on 型をえらぶ, every question has one, and the heading of a question is 英語で答えよう (spec 164)', () => {
++  expect(SCENE_LOOKS.meeting).toEqual({ label: '会議で', icon: 'calendar' });
++  expect(SCENE_LOOKS.progress).toEqual({ label: '進み具合を伝える', icon: 'refresh' });
++  expect(SCENE_LOOKS.thoughts).toEqual({ label: '考えを伝える' });
++  expect(SCENE_LOOKS.chat).toEqual({ label: '雑談で' });
++  expect(SCENE_LOOKS.travel).toEqual({ label: '旅行で' });
++  for (const scene of SCENES) {
++    expect(SCENE_LOOKS[scene.id].label).toBe(scene.name);
++    expect(JAPANESE.test(SCENE_LOOKS[scene.id].label)).toBe(true);
++  }
++  for (const q of SCENE_QUESTIONS) expect(SCENES.map((s) => s.name)).toContain(SCENE_LOOKS[q.sceneId].label);
++  expect(SAY_HEADING).toBe('英語で答えよう');
++});
+diff --git a/src/sceneQuestions.ts b/src/sceneQuestions.ts
+index cee0ec9..3a62ac0 100644
+--- a/src/sceneQuestions.ts
++++ b/src/sceneQuestions.ts
+@@ -1,15 +1,22 @@
+ import type { IconName } from './Icon';
++import { SCENES } from './scenes';
++
++// The look of a scene on the question screen of 場面で言う (spec 101): its label and, where an icon of Icon.tsx fits, the
++// icon. A scene without one shows a dot in the scene's colour. Spec 164 (#603): the label is the Japanese name of the scene
++// on 型をえらぶ (`SCENES`), so the two screens give a scene one name (and, with `SCENE_COLOURS`, one colour).
++const nameOf = (id: string) => SCENES.find((s) => s.id === id)?.name ?? '';
+ 
+-// The look of a scene on the question screen of 場面で言う (spec 101): an English label and, where an icon of Icon.tsx
+-// fits, the icon. A scene without one shows a dot in the scene's colour.
+ export const SCENE_LOOKS: Record<string, { label: string; icon?: IconName }> = {
+-  meeting: { label: 'At a meeting', icon: 'calendar' },
+-  progress: { label: 'Giving an update', icon: 'refresh' },
+-  thoughts: { label: 'Sharing your thoughts' },
+-  chat: { label: 'Small talk' },
+-  travel: { label: 'Traveling' },
++  meeting: { label: nameOf('meeting'), icon: 'calendar' },
++  progress: { label: nameOf('progress'), icon: 'refresh' },
++  thoughts: { label: nameOf('thoughts') },
++  chat: { label: nameOf('chat') },
++  travel: { label: nameOf('travel') },
+ };
+ 
++// Spec 164 (#603): what a question asks for, shown above it as 続きを言う shows 「自分の言葉で続けよう」.
++export const SAY_HEADING = '英語で答えよう';
++
+ export type SceneQuestion = { sceneId: string; question: string; chunkIds: string[] };
+ 
+ // The chunks of a question are chunks of its own scene whose sentences answer it, best first.
