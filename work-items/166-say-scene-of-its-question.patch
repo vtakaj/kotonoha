@@ -1,0 +1,22 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index baa1125..fcc4c12 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10230,6 +10230,7 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
+ describe('質問に答える names a scene as 型をえらぶ does, and says what to do (spec 164)', () => {
+   test('each question of 質問に答える is under the name of its scene as a chip of 型をえらぶ shows it, in a ring of the colour that chip takes when chosen, with 英語で答えよう above the question and no English name of a scene (spec 164)', async () => {
+     const { SCENES } = jest.requireActual('./scenes') as typeof import('./scenes');
++    const { SCENE_QUESTIONS } = require('./sceneQuestions') as typeof import('./sceneQuestions');
+     const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
+     stubAppState();
+     const { spy } = await bothSetsDatabase();
+@@ -10253,6 +10254,9 @@ describe('質問に答える names a scene as 型をえらぶ does, and says wha
+     for (let i = 0; i < 10; i++) {
+       const name = String(screen.getByTestId('say-scene-label').props.children);
+       expect(chips.has(name)).toBe(true);
++      // The name is that of the question's own scene, not only of some chip (#692).
++      const own = SCENE_QUESTIONS.find((q) => q.question === screen.getByTestId('say-question').props.children)!;
++      expect(name).toBe(SCENES.find((s) => s.id === own.sceneId)!.name);
+       expect(styleOf(screen.getByTestId('say-scene-mark')).borderColor).toBe(chips.get(name));
+       expect(screen.getByTestId('say-heading').props.children).toBe('英語で答えよう');
+       const order = treeOrder();
