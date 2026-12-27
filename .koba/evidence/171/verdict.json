@@ -1,0 +1,10 @@
+{
+  "spec": "171",
+  "verdict": "pass",
+  "head": "b3b924d0d24d1a7241030a3c2b5393996be8b6c7",
+  "at": "2026-12-27T10:39:09Z",
+  "follow_ups": [
+    "In `src/LeafBuddy.test.tsx`, test 2 (\"a plain end hops once and blinks; …\"), check the squash before and after and the stretch for each hop, not only the minimum and maximum over the whole run.",
+    "In `src/LeafBuddy.test.tsx`, test 2, also check the stretch width (`scaleX` under 1, about 0.92), not only the squash width."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "spec": "171",
+  "branch": "koba/171-leaf-character-at-the-end",
+  "at": "2026-12-27T10:40:27.201Z",
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on an iPhone with a development or Release build and the chunk set on (the iOS simulator is enough for (1) to (6); (7) is on Android)",
+    "the owner (1) ends a practice of もう少し練習する and sees",
+    "above 「Nフレーズ、口に出した！」",
+    "a small leaf character (72 points) pop in",
+    "hop once (squashing before and after, stretching in the air) and blink once",
+    "with nothing flying",
+    "over in under a second; (2) ends a practice that finishes today's amount (a day after the first) and sees a larger character (104 points) hop twice and wave its right hand twice while one burst of small leaves and gold sparkles flies out and floats down",
+    "over in about 1.3 seconds",
+    "and presses ホームに戻る while it plays and is home at once; (3) on a new install",
+    "finishes today's amount in the first practice and sees the largest character (148 points) hop three times",
+    "higher",
+    "and wave three times",
+    "with two bursts of larger pieces across the width of the screen",
+    "above 「今日の分は終わり」 and the gold bar and line of spec 149",
+    "over in under two seconds",
+    "with the buttons never covered; (4) with Reduce Motion on",
+    "sees in (1) to (3) the character standing still in its size from the start and nothing flying; (5) with VoiceOver on",
+    "hears nothing for the character or the pieces",
+    "and on home still hears the mark as 「今日の分は終わり」",
+    "which is the 34-point mark of spec 169",
+    "unchanged and still; (6) says whether the end screen",
+    "now taller above its words (up to 200 points at a milestone)",
+    "still reads well when scrolled; (7) on Android (if at hand)",
+    "sees the same",
+    "with Remove animations on and off; (8) says whether the character (pale green body with a deep green line, open eyes, gold cheeks in place of pink, leaf hands)",
+    "the sizes and what Decisions for a human leaves to the owner are acceptable"
+  ],
+  "via": "pull request"
+}

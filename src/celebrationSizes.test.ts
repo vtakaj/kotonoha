@@ -13,6 +13,6 @@ describe('the sizes of the praise at the end of a practice (spec 167)', () => {
     expect(today.icon).toBeLessThan(milestone.icon);
     expect(today.sparks * today.waves).toBeLessThan(milestone.sparks * milestone.waves);
     expect(today.reach).toBeLessThan(milestone.reach);
-    expect([celebrationMs('light'), celebrationMs('today'), celebrationMs('milestone')]).toEqual([500, 1300, 1750]);
+    expect([celebrationMs('light'), celebrationMs('today'), celebrationMs('milestone')]).toEqual([780, 1300, 1750]);
   });
 });

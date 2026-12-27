@@ -1,0 +1,43 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 2
+  ● the drawn mark of a finished day and its fireworks (spec 169) › the fireworks are small leaves of the same outline and gold sparkles in turn, the leaves deep green and pale green and turning as they fly; every piece is from the palette (spec 169)
+  ● the leaf character at the end of a practice (spec 171) › the character is the leaf of the logo standing up, pale green with a deep green line, with eyes, a smile, gold cheeks (no pink) and two leaf hands; only palette colours, no text, and hidden from VoiceOver (spec 171)
+Tests:       2 failed, 522 skipped, 12 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 3
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+Tests:       1 failed, 522 skipped, 13 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 4
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+Tests:       1 failed, 522 skipped, 13 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 5
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+Tests:       1 failed, 522 skipped, 13 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 6
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+Tests:       1 failed, 522 skipped, 13 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 7
+  ● the sizes of the praise at the end of a practice (spec 167) › a plain end is light, finishing today’s amount adds fireworks and a milestone more; nothing with no mark saved; each is over within two seconds (spec 167)
+  ● the praise at the end of a practice (spec 167) › the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+Tests:       3 failed, 522 skipped, 11 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 8
+  ● the leaf character at the end of a practice (spec 171) › a plain end hops once and blinks; finishing today’s amount is larger, hops twice and waves twice; a milestone is the largest, hops three times higher and waves three times; every hop squashes and stretches, and all of it is over within two seconds with nothing left moving (spec 171)
+  ● the praise at the end of a practice (spec 167) › the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)
+Tests:       2 failed, 522 skipped, 12 passed, 536 total
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+== 9
+  ● the praise at the end of a practice (spec 167) › with Reduce Motion on, the mark is still from the start and no piece flies; turned on while it plays, the pieces go at once (spec 167)
+  ● the leaf character at the end of a practice (spec 171) › with Reduce Motion on, the character of a milestone is still from the start: it does not hop, wave or blink, and nothing flies (spec 171)
+Tests:       2 failed, 522 skipped, 12 passed, 536 total
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== 10
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+  ● the praise at the end of a practice (spec 167) › the praise is over within two seconds and never holds a button: it takes no touch and is not read, ホームに戻る and もう少し練習する work while it plays, then the pieces go, the mark stays still and no timer is left (spec 167)
+Tests:       2 failed, 522 skipped, 12 passed, 536 total
+a1bb2ea1bb7b096bce458b95662db2c303e3d2ae 0000000000000000000000000000000000000000

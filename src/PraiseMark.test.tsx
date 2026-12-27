@@ -77,7 +77,9 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () => 
       await act(async () => {
         jest.advanceTimersByTime(100);
       });
-      expect(within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-mark', hidden).props.width).toBe(72);
+      // Spec 171 (#717): the end shows the leaf character in place of the mark, 148 points at a milestone.
+      const buddy = within(screen.getByTestId('end-celebration-icon', hidden)).getByTestId('praise-buddy', hidden);
+      expect(StyleSheet.flatten(buddy.props.style).width).toBe(148);
       const pieces = screen.getAllByTestId('end-celebration-spark', hidden);
       expect(pieces).toHaveLength(32);
       const kinds = { leaf: [] as string[], sparkle: [] as string[] };
