@@ -3,24 +3,15 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-27T09:55:52.897Z",
-  "duration_ms": 36174,
+  "started_at": "2026-12-27T09:59:34.107Z",
+  "duration_ms": 34672,
   "koba": {
     "version": "0.20.0",
     "rev": "v0.11.0-23-gdf5c8a6"
   },
   "branch": "koba/171-leaf-character-at-the-end",
-  "head": "115fe82ab87e28b939b6ead491c1d2fe83ba6014",
-  "uncommitted": [
-    "src/App.test.tsx",
-    "src/Celebration.tsx",
-    "src/LeafBuddy.test.tsx",
-    "src/LeafBuddy.tsx",
-    "src/Practice.test.tsx",
-    "src/PraiseMark.test.tsx",
-    "src/celebrationSizes.test.ts",
-    "src/celebrationSizes.ts"
-  ],
+  "head": "62580081a51c777e116388e256324a42773feb5d",
+  "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
     "src/Celebration.tsx",
