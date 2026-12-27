@@ -1,0 +1,1 @@
+{ "spec": "167", "verdict": "pass", "head": "6b9be9305d1a28ae3c85c065c0c89e64c6429590", "at": "2026-12-27T03:06:00Z", "follow_ups": ["`src/App.test.tsx`, test \"a 練習する that finishes today's amount ends with the 🎉 and its fireworks…\" (spec 167): assert the exact dot count (32 for the first completion) instead of `toBeGreaterThan(0)`."] }

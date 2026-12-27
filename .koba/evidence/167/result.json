@@ -1,0 +1,29 @@
+{
+  "spec": "167",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-27T03:05:16.871Z",
+  "duration_ms": 34189,
+  "koba": {
+    "version": "0.20.0",
+    "rev": "v0.11.0-23-gdf5c8a6"
+  },
+  "branch": "koba/167-celebrate-the-end",
+  "head": "f2dc35ed5123199293ff2896b9616ead53bc3f4e",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Celebration.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/celebrationSizes.test.ts",
+    "src/celebrationSizes.ts",
+    "src/reduceMotion.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

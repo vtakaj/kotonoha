@@ -914,7 +914,7 @@ export default function App() {
 
   // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
   // 今日のひとこと目 when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's
-  // amount is done, it is the quiet 「もう少し練習する」 (outline) under 「できた！」.
+  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the 🎉 of spec 167 it says today is done.
   const practiseButton = (
     <Button
       kind={amountDone && today ? 'outline' : 'primary'}
@@ -1403,8 +1403,8 @@ function PatternPick({
 // practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
 // progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
 // Spec 146 (#608): the card is the one hero of home. Before today's amount is done it shows how long a press is
-// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card says 「できた！」, keeps today's
-// pattern and its example with 聞く, and the way to more practice is a quiet button.
+// (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a 🎉 at its top right (spec
+// 167; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
 function Dashboard({
   week,
   weekDays,
@@ -1445,15 +1445,6 @@ function Dashboard({
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
       {card ? (
         <View testID="today-card" style={dash.todayCard}>
-          {done ? (
-            <View style={dash.todayDoneHead}>
-              <Text testID="today-done" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDone}>
-                できた！
-              </Text>
-              {/* Spec 148 (#608): the restrained gold, kept for what is done; only drawn, not read. */}
-              <View testID="today-done-mark" style={dash.todayDoneMark} />
-            </View>
-          ) : null}
           <View style={dash.todayHead}>
             <View style={dash.todayText}>
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>今日のひとこと目</Text>
@@ -1461,6 +1452,20 @@ function Dashboard({
                 {card.date}
               </Text>
             </View>
+            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still 🎉 at the top
+                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. */}
+            {done ? (
+              <Text
+                testID="today-done-icon"
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel="今日の分は終わり"
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={dash.todayDoneIcon}
+              >
+                🎉
+              </Text>
+            ) : null}
           </View>
           {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
               text size. */}
@@ -1902,10 +1907,8 @@ const dash = StyleSheet.create({
   todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   todayText: { flex: 1, gap: 2 },
   todayTitle: { ...type.heavy, fontSize: 16 },
-  // Spec 146: 「できた！」 at the top of the card once today's amount is done.
-  todayDone: { ...type.heavy, fontSize: 28, lineHeight: 34 },
-  todayDoneHead: { gap: 6 },
-  todayDoneMark: { width: 40, height: 4, borderRadius: PILL, backgroundColor: palette.gold },
+  // Spec 167: the 🎉 at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
+  todayDoneIcon: { ...type.heavy, fontSize: 28, lineHeight: 34 },
   // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
   plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
   planSize: { ...type.heavy, fontSize: 16 },
