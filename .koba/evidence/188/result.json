@@ -1,0 +1,27 @@
+{
+  "spec": "188",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T12:29:54.122Z",
+  "duration_ms": 44816,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/188-colour-tokens",
+  "head": "84c6763bad22b693df8d02991319b43d706d7d7f",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/appConfig.test.ts",
+    "src/design-system/tokens/colors.test.ts",
+    "src/design-system/tokens/colors.ts",
+    "src/theme.test.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

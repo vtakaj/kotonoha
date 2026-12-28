@@ -1,0 +1,19 @@
+== name-only
+src/App.test.tsx
+src/appConfig.test.ts
+src/design-system/tokens/colors.test.ts
+src/design-system/tokens/colors.ts
+src/theme.test.ts
+src/theme.ts
+== removed test names
+3
+== added test names
+8
+== removed lines src/theme.ts
+15
+== removed lines src/theme.test.ts
+18
+== removed lines src/appConfig.test.ts
+4
+== removed lines src/App.test.tsx
+1
