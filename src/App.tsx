@@ -31,7 +31,8 @@ import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
 import { sceneProgress, todayStep } from './stepProgress';
-import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+import { daysThisWeek, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+import { weekCircles, weekCirclesText, type WeekCircle } from './weekCircles';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { speak, stopSpeaking } from './speech';
@@ -1375,7 +1376,7 @@ export default function App() {
             <Dashboard
               hero={heroMessage(attempts, now).text}
               week={lastSevenDays(attempts, now)}
-              weekDays={eachOfLastSevenDays(attempts, now)}
+              weekDays={weekCircles(attempts, now)}
               daysThisWeek={daysThisWeek(attempts, now)}
               scenesUsed={scenesUsedText(scenesUsedInLastSevenDays({ entries: onChunkEntries, attempts, now }))}
               done={amountDone}
@@ -1547,7 +1548,7 @@ function Dashboard({
 }: {
   hero?: string;
   week: Study;
-  weekDays: Study[];
+  weekDays: WeekCircle[];
   daysThisWeek: number;
   scenesUsed?: string;
   done?: boolean;
@@ -1691,17 +1692,21 @@ function Dashboard({
       <View testID="dash-week" style={[dash.panel, dash.week]}>
         {/* Spec 147 (#608): 今週○日 is quiet, beside the title: soft, small, and not shown at 0 (no streak that breaks). */}
         <View testID="week-head" style={dash.weekHead}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekTitle}>この7日間</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekTitle}>この7日間の成長</Text>
           {practisedDays > 0 ? (
             <Text testID="week-days" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekDays}>{`今週${practisedDays}日`}</Text>
           ) : null}
         </View>
-        {/* Spec 147 (#608): one bar a day, the oldest left and today right, as high as the day's study time. They only
-            show what grows: VoiceOver skips them and reads the figures under them. */}
-        <View testID="week-bars" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={dash.weekBars}>
+        {/* Spec 183 (#730): a circle a day in place of the bars of spec 147, the oldest left and today right: filled for a
+            day practised, an open ring for a day not (never a mark of a miss), today ringed in the accent. VoiceOver
+            reads the row as one sentence. */}
+        <View testID="week-circles" accessible accessibilityLabel={weekCirclesText(weekDays)} style={dash.weekCircles}>
           {weekDays.map((d, i) => (
-            <View key={i} style={dash.weekBarPlace}>
-              <View testID={`week-bar-${i}`} style={[dash.weekBar, weekBarLook(d, weekDays)]} />
+            <View key={i} testID={`week-day-${i}`} style={dash.weekCirclePlace}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={d.today ? dash.weekdayToday : dash.weekdayName}>
+                {d.weekday}
+              </Text>
+              <View testID={`week-circle-${i}`} style={[dash.weekCircle, weekCircleLook(d)]} />
             </View>
           ))}
         </View>
@@ -1735,18 +1740,11 @@ function Dashboard({
 }
 
 
-// Spec 147 (#608): the bars of この7日間 are at most WEEK_BAR_MAX high; the day with the most study time is the full height.
-const WEEK_BAR_MAX = 28;
-const WEEK_BAR_LOW = 4;
-const WEEK_BAR_NONE = 2;
-
-// A day with study time is as high as its share of the most, and at least WEEK_BAR_LOW; a day with tries but no time
-// (saved before R-31) is WEEK_BAR_LOW; a day with no try is a thin line of the colour of what is off.
-function weekBarLook(day: Study, days: Study[]) {
-  const most = Math.max(...days.map((d) => d.ms));
-  if (day.tries === 0) return { height: WEEK_BAR_NONE, backgroundColor: palette.leafOff };
-  const height = day.ms > 0 && most > 0 ? Math.max(WEEK_BAR_LOW, Math.round((WEEK_BAR_MAX * day.ms) / most)) : WEEK_BAR_LOW;
-  return { height, backgroundColor: palette.leafTurned };
+// Spec 183 (#730): the fill and ring of the circle of a day. A day not practised is an open ring of the colour of what
+// is off, as calm as the ground: no red, no cross.
+function weekCircleLook(day: WeekCircle) {
+  const ring = day.today ? palette.accent : day.practised ? palette.leafTurned : palette.leafOff;
+  return { backgroundColor: day.practised ? palette.leafTurned : 'transparent', borderColor: ring };
 }
 
 // One row of the study panel of the calendar: a period, its time and its phrases.
@@ -1988,6 +1986,8 @@ const SMALL = { ...TAPPABLE, borderRadius: PILL };
 const CHIP_SLOP = { top: 3, bottom: 3 };
 // The side padding of a screen (styles.container). Spec 144 (#602): the chips of the scenes scroll to the screen edges.
 const SCREEN_SIDE = 24;
+// Spec 183: the circle of a day of この7日間の成長.
+const WEEK_CIRCLE = 20;
 
 const dash = StyleSheet.create({
   content: { gap: 8 },
@@ -2025,9 +2025,11 @@ const dash = StyleSheet.create({
   weekTitle: { ...type.heavy, fontSize: 15, lineHeight: 20 },
   weekHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
   weekDays: { ...type.soft, fontSize: 13, lineHeight: 20 },
-  weekBars: { flexDirection: 'row', alignItems: 'flex-end', height: WEEK_BAR_MAX, gap: 6 },
-  weekBarPlace: { flex: 1, height: WEEK_BAR_MAX, justifyContent: 'flex-end' },
-  weekBar: { borderRadius: PILL },
+  weekCircles: { flexDirection: 'row', gap: 6 },
+  weekCirclePlace: { flex: 1, alignItems: 'center', gap: 2 },
+  weekdayName: { ...type.soft, fontSize: 11, lineHeight: 14 },
+  weekdayToday: { ...type.heavy, fontSize: 11, lineHeight: 14 },
+  weekCircle: { width: WEEK_CIRCLE, height: WEEK_CIRCLE, borderRadius: PILL, borderWidth: 2 },
   // R-33: one line of text, flat, at the top of home.
   weekRow: { flexDirection: 'row', gap: 12 },
   weekItem: { flex: 1 },
