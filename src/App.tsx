@@ -19,12 +19,13 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
 import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { currentScene, entriesOfScene, PATH_SCENES } from './paths';
+import { currentScene, entriesOfScene, PATH_SCENES, PRACTICE_MODES, type PracticeMode } from './paths';
 import { patternWords } from './patternWords';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
 import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
+import SceneSteps, { type SceneEntry } from './SceneSteps';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
@@ -89,6 +90,10 @@ export default function App() {
   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   // Spec 143: the screen of 型をえらぶ is open.
   const [choosing, setChoosing] = useState(false);
+  // Spec 181 (#730): the id of the scene whose screen (its four steps) is open; null on home.
+  const [openScene, setOpenScene] = useState<string | null>(null);
+  // Spec 181: the practice is 表現を広げる (替えて言う), started from its step: its patterns are followed by their swaps.
+  const [swapping, setSwapping] = useState(false);
   // Spec 163 (#604): the practice was started on 型をえらぶ, so やめる goes back there; and the scene last chosen there
   // (null: すべて), kept in the settings so that it is chosen again when the screen opens.
   const [fromPick, setFromPick] = useState(false);
@@ -482,7 +487,9 @@ export default function App() {
     const progress = sceneProgress(s.id, stepRecords);
     return { id: s.id, name: s.name, icon: s.icon, photo: s.photo, line: `${progress.practised} / ${progress.total} ステップ`, chosen: s.id === scene.id };
   });
+  // Spec 181 (#730): a press on a card also opens the screen of its scene.
   const chooseScene = async (sceneId: string) => {
+    setOpenScene(sceneId);
     setSavedScene(sceneId);
     try {
       const g = await getGateway();
@@ -540,9 +547,14 @@ export default function App() {
     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
   };
 
+  // Spec 181 (#730): a practice started from a step of the scene screen takes the patterns of that scene (with none of
+  // them on, every pattern on, as 今日の練習 does, spec 178); started from a tile of home, every pattern on, as before.
+  const openPath = PATH_SCENES.find((s) => s.id === openScene);
+  const stepEntries = openPath ? entriesOfScene(openPath, onChunkEntries) : onChunkEntries;
   // The patterns of pattern practice, all of them or those of one scene (spec 064), in the order practice takes them.
+  // Spec 181: on 型をえらぶ opened from 基本のひとこと, すべて is the patterns of the scene, and the chips its parts.
   const patternsOf = (sceneId: string | null) =>
-    selectPatterns(onChunkEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
+    selectPatterns(stepEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
   // Spec 143: practice starts from the screen of 型をえらぶ, with the patterns its scene filter shows. Spec 163 (#604): a
   // pattern pressed there (`first`) is taken first, and the others shown follow it in their order.
   const startPatternPractice = (sceneId: string | null, first?: string) => {
@@ -554,7 +566,7 @@ export default function App() {
     setPracticeLeft(amount.left.map((p) => p.id));
     setPractising(true);
   };
-  const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
+  const onChunkIds = new Set(stepEntries.map((e) => e.chunkId));
   const sceneChips = SCENES.map((s) => ({ id: s.id, name: s.name, count: s.chunkIds.filter((c) => onChunkIds.has(c)).length })).filter(
     (s) => s.count > 0,
   );
@@ -577,13 +589,36 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noticeKey, noticeRead, loaded]);
 
-  const challengeItems = selectChallenge(onChunkEntries, attempts);
-  const startChallenge = () => setChallenge(challengeItems);
+  // Spec 181: a practice started from a step goes home when it closes, as from a tile, so the scene screen is left when
+  // it starts (or, for a practice of Practice, when it closes: see closePractice).
+  const challengeItems = selectChallenge(stepEntries, attempts);
+  const startChallenge = () => {
+    setOpenScene(null);
+    setChallenge(challengeItems);
+  };
   // The order is random, so the card only asks whether there is a question (any fixed order gives the same answer).
-  const hasContinue = selectContinue(onChunkEntries, () => 0).length > 0;
-  const startContinue = () => setContinuing(selectContinue(onChunkEntries));
-  const hasSay = selectSceneSay(onChunkEntries, () => 0).length > 0;
-  const startSay = () => setSaying(selectSceneSay(onChunkEntries));
+  const hasContinue = selectContinue(stepEntries, () => 0).length > 0;
+  const startContinue = () => {
+    setOpenScene(null);
+    setContinuing(selectContinue(stepEntries));
+  };
+  const hasSay = selectSceneSay(stepEntries, () => 0).length > 0;
+  const startSay = () => {
+    setOpenScene(null);
+    setSaying(selectSceneSay(stepEntries));
+  };
+  // Spec 181: 表現を広げる practises the first SWAP_STEP_PATTERNS patterns of the scene in the order of pattern practice,
+  // each with its card, its sentences and then its cards of 替えて言う (spec 128): about as many cards as 練習する.
+  const swapPatterns = selectPatterns(stepEntries, attempts).slice(0, SWAP_STEP_PATTERNS);
+  const startSwap = () => {
+    setSwapping(true);
+    setPatterns(swapPatterns);
+    setSelection([]);
+    setNoCard(false);
+    setPracticeLeft(amount.left.map((p) => p.id));
+    setPracticeKey((k) => k + 1);
+    setPractising(true);
+  };
 
   // Spec 163 (#604): `quit` is やめる (or the system back); after a practice of 型をえらぶ it goes back to that screen.
   // ホームに戻る of the end screen goes home.
@@ -591,7 +626,10 @@ export default function App() {
     await endTodayRun();
     await reload();
     if (quit && fromPick) setChoosing(true);
+    // Spec 181: only やめる of a practice of 型をえらぶ goes back (to 型をえらぶ, then to the scene); the rest goes home.
+    else setOpenScene(null);
     setFromPick(false);
+    setSwapping(false);
     setPractising(false);
     setPatterns(null);
     setSelection([]);
@@ -915,6 +953,10 @@ export default function App() {
         setSaying(null);
         return true;
       }
+      if (openScene !== null) {
+        setOpenScene(null);
+        return true;
+      }
       if (tab === 'calendar') {
         setTab('home');
         return true;
@@ -925,7 +967,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, tab]);
+  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
 
   const countLines = (
     <>
@@ -1229,6 +1271,35 @@ export default function App() {
     );
   }
 
+  // Spec 181 (#730): the screen of a scene, over home until back. Its steps are those of STEPS, each with a button for
+  // each practice it is made of; a practice with nothing to ask in the scene has no button, as its tile has none.
+  if (openPath && !practising && !challenge && !continuing && !saying) {
+    const entryOf: Record<PracticeMode, SceneEntry | null> = {
+      pattern: showPatterns ? { testID: 'step-pattern', label: '型をえらぶ', onPress: withTileHint('tile-patterns', () => setChoosing(true)) } : null,
+      swap: swapPatterns.length > 0 ? { testID: 'step-swap', label: PRACTICE_MODES.swap, onPress: startSwap } : null,
+      continue: hasContinue ? { testID: 'step-continue', label: PRACTICE_MODES.continue, onPress: withTileHint('tile-continue', startContinue) } : null,
+      say: hasSay ? { testID: 'step-say', label: PRACTICE_MODES.say, onPress: withTileHint('tile-say', startSay) } : null,
+      challenge: challengeItems.length > 0 ? { testID: 'step-challenge', label: PRACTICE_MODES.challenge, onPress: withTileHint('tile-challenge', startChallenge) } : null,
+    };
+    const progress = sceneProgress(openPath.id, stepRecords);
+    return (
+      <View style={styles.container}>
+        <BackTop title={openPath.name} onBack={() => setOpenScene(null)} />
+        <SceneSteps
+          icon={openPath.icon}
+          line={`${progress.practised} / ${progress.total} ステップを練習しました`}
+          steps={progress.steps.map((p) => ({
+            id: p.step.id,
+            name: p.step.name,
+            count: p.count,
+            entries: p.step.modes.map((m) => entryOf[m]).filter((e) => e !== null),
+          }))}
+        />
+        <StatusBar style="dark" />
+      </View>
+    );
+  }
+
   if (settingsOpen) {
     return (
       <View style={styles.container}>
@@ -1289,7 +1360,7 @@ export default function App() {
           key={practiceKey}
           countSentences={ladder}
           onMore={ladder ? startMore : undefined}
-          swapCards={ladder ? SWAP_CARDS : undefined}
+          swapCards={ladder || swapping ? SWAP_CARDS : undefined}
           talkSteps={ladder}
           answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} onQuit={() => void closePractice(true)} />
       ) : tab === 'calendar' ? (
@@ -1361,6 +1432,10 @@ const TILE_NAME_MIN_SCALE = 0.6;
 // Spec 146 (#608): about how many minutes one press takes when it runs PRACTICE_SIZE sentences. Spec 179: the card
 // shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
 const SESSION_MINUTES = 3;
+
+// Spec 181 (#730): the patterns 表現を広げる practises at a time: with their sentences and three cards of 替えて言う each,
+// about PRACTICE_SIZE cards.
+const SWAP_STEP_PATTERNS = 2;
 
 // Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
 const TODAY_DONE_MARK = 34;
