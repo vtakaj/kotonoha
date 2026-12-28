@@ -4,8 +4,10 @@ import { openDatabase } from './openDatabase';
 import { phraseRepository } from './phraseRepository';
 import { phraseSetRepository } from './phraseSetRepository';
 import { settingsRepository } from './settingsRepository';
+import { stepProgressRepository } from './stepProgressRepository';
 
 export type { Attempt, AttemptResult, Phrase } from './types';
+export type { StepRecord } from './stepProgressRepository';
 export { NameTakenError, type PhraseSetInfo } from './phraseSetRepository';
 export { DEFAULT_NOTICE_MINUTES, DELAY_CHOICES, DEFAULT_DELAY_MS, HINTS, NOTICE_STEP_MINUTES, type HintName } from './settingsRepository';
 
@@ -17,6 +19,7 @@ export async function openGateway() {
     attempts: attemptRepository(db),
     settings: settingsRepository(db),
     phraseSets: phraseSetRepository(db),
+    stepProgress: stepProgressRepository(db),
     chunkPhrases: () => chunkPhrases(db),
   };
 }

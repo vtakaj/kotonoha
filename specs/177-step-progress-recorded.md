@@ -1,7 +1,7 @@
 ---
 id: 177
 title: Step progress is recorded — per scene and step of src/paths.ts, how many practices of it ended with at least one mark and when the last one did, in a new table through the gateway, with a pure helper for the progress of a scene (steps practised out of 4) — never locking a step, and with no change on any screen; the practices are hooked up when steps are started (specs 178 and 181)
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/177-step-progress-recorded.md
 irreversible:
   - "Database schema version 14 adds the table step_progress (sceneId, stepId, count, lastAt; key sceneId and stepId). Once shipped, every device has it: dropping or reshaping it needs another version step, and its rows name the ids of PATH_SCENES (work, daily) and STEPS (basic, widen, talk, use), so renaming one needs a mapping or the progress of that step reads as not practised"

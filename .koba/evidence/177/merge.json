@@ -1,0 +1,40 @@
+{
+  "spec": "177",
+  "branch": "koba/177-step-progress-recorded",
+  "at": "2026-12-28T01:07:59.459Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/database.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/database.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/index.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/stepProgressRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/stepProgressRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}
