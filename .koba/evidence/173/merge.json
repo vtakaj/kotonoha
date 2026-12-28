@@ -1,0 +1,29 @@
+{
+  "spec": "173",
+  "branch": "koba/173-line-of-the-day",
+  "at": "2026-12-28T00:12:24.969Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "on an iPhone with a development or Release build and the chunk set on (the iOS simulator is enough)",
+    "the owner (1) opens home and sees",
+    "between the header (Hitokotome and the gear) and the card of 今日のひとこと目",
+    "a calm area of about a sixth of the screen in the flat colour with two large pale leaves at its right and one line in large dark text",
+    "as in the mock of #730 but with no photo; (2) says whether the lines of heroMessage.ts read as a quiet word and not as a push",
+    "and whether any should change; (3) on a 375 x 812 screen sees 練習する of the card without scrolling; (4) with VoiceOver on",
+    "hears the line once and nothing for the leaves; (5) at the largest text size",
+    "sees the line wrap inside the area",
+    "which grows with it"
+  ],
+  "via": "pull request"
+}

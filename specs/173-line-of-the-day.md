@@ -1,7 +1,7 @@
 ---
 id: 173
 title: Home opens with a large calm area holding a quiet line of the day that follows yesterday — 「おかえりなさい」 after a break, encouragement after a day of 言えなかった, small praise with the days of a run — drawn with no photo (the flat ground and two pale leaves of the logo), with a place for the owner's photos later; the card of today and 練習する stay under it
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/173-line-of-the-day.md
 irreversible: []
 issues: [730]

@@ -1,0 +1,27 @@
+{
+  "spec": "173",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T00:11:45.735Z",
+  "duration_ms": 38899,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/173-line-of-the-day",
+  "head": "7cd403d597f74aebeb08121bda8e2a8612bbd806",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/HomeHero.test.tsx",
+    "src/HomeHero.tsx",
+    "src/heroMessage.test.ts",
+    "src/heroMessage.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

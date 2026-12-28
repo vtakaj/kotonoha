@@ -4502,11 +4502,12 @@ test("home opens with today's first words", async () => {
   expect(card.queryByTestId('today-cheer')).toBeNull();
   expect(card.queryByText('はじめまして。出だしだけで十分だよ')).toBeNull();
   expect(card.getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
-  // It is the first thing in the dashboard.
+  // It is the first thing in the dashboard after the line of the day (spec 173, #730).
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = (dashboard.children[0] as Instance).children as Instance[];
   const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
-  expect(indexOf('today-card')).toBe(0);
+  expect(indexOf('home-hero')).toBe(0);
+  expect(indexOf('today-card')).toBe(1);
   const order = treeOrder();
   expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#home-bottom'));
   spy.mockRestore();
@@ -4734,7 +4735,9 @@ test("the row sits under today's card", async () => {
   expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#home-bottom'));
   const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
   const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
-  expect(contents2.indexOf('last-said')).toBe(0);
+  // The line of the day stays on top (spec 173, #730); the row comes right after it.
+  expect(contents2.indexOf('home-hero')).toBe(0);
+  expect(contents2.indexOf('last-said')).toBe(1);
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -9319,7 +9322,8 @@ describe('the shape of home (spec 130)', () => {
     expect(tileIds()).toEqual(TILE_IDS);
     expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
     const children = dashboardChildren();
-    expect(children.slice(0, 2)).toEqual(['today-card', 'home-tiles']);
+    // Spec 173 (#730): the line of the day is above the card.
+    expect(children.slice(0, 3)).toEqual(['home-hero', 'today-card', 'home-tiles']);
     // 型をえらぶ: pattern practice.
     await startPatternPractice();
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
@@ -10993,5 +10997,43 @@ describe('the end of a practice of 型をえらぶ that finishes today\'s amount
     expect(done).toHaveBeenCalledTimes(1);
     done.mockRestore();
     spy.mockRestore();
+  });
+});
+
+// ---- Spec 173 (#730): the line of the day at the top of home ----
+
+describe('the line of the day at the top of home (spec 173)', () => {
+  const lineOnHome = () => String(screen.getByTestId('home-hero-message').props.children);
+
+  test('home opens with the line of the day above the card: おかえり after a break, encouragement after a missed day; the card and 練習する stay, and the calendar has no line (spec 173)', async () => {
+    stubAppState();
+    const { HERO_LINES } = require('./heroMessage') as typeof import('./heroMessage');
+    const lines = (kind: keyof typeof HERO_LINES) => HERO_LINES[kind].map((l) => l(0));
+    // Practised on 29 June, not on 30 June (yesterday): back after a break.
+    const { db, spy } = await bothSetsDatabase();
+    await addAttemptRow(db, (await phraseOfSet(db, 'chunks-1')).id, 'ok', localIso(6, 29));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(dashboardChildren().slice(0, 2)).toEqual(['home-hero', 'today-card']);
+    expect(lines('back')).toContain(lineOnHome());
+    expect(screen.getByTestId('home-hero').props.accessibilityLabel).toBe(lineOnHome());
+    expect(within(todayCard()).getByTestId('practise-button')).toBeTruthy();
+    const order = treeOrder();
+    expect(order.indexOf('#settings-button')).toBeLessThan(order.indexOf('#home-hero'));
+    expect(order.indexOf('#home-hero')).toBeLessThan(order.indexOf('#today-card'));
+    expectEveryTextThemed();
+    await openCalendar();
+    expect(screen.queryByTestId('home-hero', { includeHiddenElements: true })).toBeNull();
+    await screen.unmount();
+    spy.mockRestore();
+
+    // Yesterday was all 言えなかった: a word of encouragement.
+    const second = await bothSetsDatabase();
+    await addAttemptRow(second.db, (await phraseOfSet(second.db, 'chunks-1')).id, 'ng', localIso(6, 30), 3);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(lines('missed')).toContain(lineOnHome());
+    second.spy.mockRestore();
   });
 });
