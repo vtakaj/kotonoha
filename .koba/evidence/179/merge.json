@@ -1,0 +1,22 @@
+{
+  "spec": "179",
+  "branch": "koba/179-today-practice-card",
+  "at": "2026-12-28T06:04:26.552Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the card of 今日の練習 on an iPhone (375 x 812): the head (TODAY'S PRACTICE, 今日の10問, 約3分で練習できます, 今週は N日 続いています with its thin line), the scene and step pills beside the drawn picture, and 練習を始める with its chevron; and whether home still fits on one screen (spec 136)",
+    "The words 練習を始める, 今週は N日 続いています and TODAY'S PRACTICE (see Decisions)"
+  ],
+  "via": "pull request"
+}
