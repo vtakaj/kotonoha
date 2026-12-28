@@ -11245,8 +11245,8 @@ describe('the card of 今日の練習 (spec 179)', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    expect(screen.getByTestId('today-title').props.children).toBe(`今日の${on}問`);
-    expect(screen.getByTestId('today-minutes').props.children).toBe(`約${Math.max(1, Math.round((on * 3) / PRACTICE_SIZE))}分で練習できます`);
+    expect(screen.getByTestId('today-title').props.children).toBe('今日の4問');
+    expect(screen.getByTestId('today-minutes').props.children).toBe('約1分で練習できます');
     await fireEvent.press(within(todayCard()).getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     expect(screen.getByTestId('sentence-count')).toHaveTextContent(`1 / ${on}`);
@@ -11566,6 +11566,135 @@ describe('the scene screen (spec 181)', () => {
     await fireEvent.press(screen.getByTestId('step-continue'));
     await screen.findByTestId('continue-opening');
     expect(screen.queryByTestId('tile-hint')).toBeNull();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 185: what the verifier noted on specs 178, 179 and 180 ----
+
+describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const stepRows = (db: TestDb) => db.getAllAsync('SELECT sceneId, stepId, count FROM step_progress ORDER BY sceneId, stepId', []);
+  const flush = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+  const markOk = async () => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await flush();
+  };
+  const startToday = async () => {
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+  };
+
+  test('a step that cannot be saved shows nothing: the practice closes to home and its mark stays saved (spec 185)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    const run = db.runAsync.bind(db);
+    let refused = 0;
+    const write = jest.spyOn(db, 'runAsync').mockImplementation(async (...args: unknown[]) => {
+      if (!String(args[0]).includes('step_progress')) return run(...args);
+      refused++;
+      throw new Error('disk full');
+    });
+    await startToday();
+    await markOk();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await flush();
+    expect(refused).toBe(1);
+    expect(screen.getByTestId('today-card')).toBeTruthy();
+    expect(screen.queryByText(/できません|失敗/)).toBeNull();
+    expect(screen.getByTestId('today-step-name').props.children).toBe('基本のひとこと');
+    expect(await attemptCount(db)).toBe(1);
+    expect(await stepRows(db)).toEqual([]);
+    write.mockRestore();
+    spy.mockRestore();
+  });
+
+  test('練習する followed by もう少し練習する counts one practice of one step, when the sitting ends (spec 185)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    await startToday();
+    // 言えた on every card of the ladder, to its end screen.
+    while (screen.queryByText('もう少し練習する') === null) {
+      if (screen.queryByTestId('talk-label') !== null) {
+        await fireEvent.press(screen.getByText('言えた'));
+        await flush();
+      } else await markOk();
+    }
+    await fireEvent.press(screen.getByText('もう少し練習する'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await flush();
+    expect(await stepRows(db)).toEqual([]);
+    await passCard();
+    await markOk();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('today-card');
+    expect(await stepRows(db)).toEqual([{ sceneId: 'work', stepId: 'basic', count: 1 }]);
+    spy.mockRestore();
+  });
+
+  test('the daily notifications follow the scene saved, here 日常生活, as the card does (spec 185)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await jest.requireActual('./storage/settingsRepository').settingsRepository(db).setPathScene('daily');
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['dailyNotice', '1']);
+    mockNotices.granted = true;
+    // 6 a.m. on WEDNESDAY: today's 8:00 is still ahead.
+    setNow(new Date(2026, 6, 1, 6));
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    for (let i = 0; i < 5; i++) await act(async () => {});
+    expect(mockNotices.scheduled).toHaveLength(7);
+    const chunk = CHUNK_SET.chunks.find((c) => c.id === 'first-time')!;
+    expect(todayFirst()).toBe('This is our first time...');
+    expect(mockNotices.scheduled[0].content).toEqual({ title: '今日のひとこと目', body: chunk.pattern, data: { chunkId: 'first-time' } });
+    const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
+    for (const n of mockNotices.scheduled) expect(daily.chunkIds).toContain(n.content.data.chunkId);
+    spy.mockRestore();
+  });
+
+  test.each([
+    [5, '約2分で練習できます'],
+    [2, '約1分で練習できます'],
+  ])('with %i sentences to practise, the card says %s (spec 185)', async (count, minutes) => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['default']);
+    await onlyFirstChunks(db, 3);
+    await db.runAsync("DELETE FROM phrases WHERE id IN (SELECT id FROM phrases WHERE setId = 'chunks-1' ORDER BY rowid DESC LIMIT ?)", [6 - count]);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(screen.getByTestId('today-title').props.children).toBe(`今日の${count}問`);
+    expect(screen.getByTestId('today-minutes').props.children).toBe(minutes);
+    spy.mockRestore();
+  });
+
+  test('練習する場面 has a heavy 15 / 20 heading read as a header, and each card a chevron, with its name and line on one line each and held at large text sizes (spec 185)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    expect(screen.getByRole('header', { name: '練習する場面' })).toBeTruthy();
+    expect(styleOf(screen.getByTestId('home-scenes-title'))).toMatchObject({ ...fonts.heavy, fontSize: 15, lineHeight: 20 });
+    for (const s of PATH_SCENES) {
+      const card = within(screen.getByTestId(`home-scene-${s.id}`));
+      expect(card.getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+      for (const part of ['name', 'line']) {
+        const { numberOfLines, maxFontSizeMultiplier } = screen.getByTestId(`home-scene-${s.id}-${part}`).props;
+        expect([part, numberOfLines, maxFontSizeMultiplier]).toEqual([part, 1, MAX_FONT_SCALE]);
+      }
+    }
     spy.mockRestore();
   });
 });
