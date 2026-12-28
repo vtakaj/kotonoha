@@ -1,0 +1,146 @@
+{
+  "spec": "180",
+  "exit_code": 0,
+  "wall_ms": 673688,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "duration_api_ms": 171127,
+  "stop_reason": "end_turn",
+  "session_id": "c9598c44-6e45-4eaf-a7b9-09df2d6aaa96",
+  "total_cost_usd": 1.3108914,
+  "usage": {
+    "input_tokens": 34,
+    "cache_creation_input_tokens": 48569,
+    "cache_read_input_tokens": 923790,
+    "output_tokens": 9008,
+    "output_tokens_details": {
+      "thinking_tokens": 402
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 48569,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 60,
+      "outputTokens": 15354,
+      "cacheReadInputTokens": 1295788,
+      "cacheCreationInputTokens": 88259,
+      "webSearchRequests": 0,
+      "costUSD": 1.1534796000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1626,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 1630,
+      "cacheReadInputTokens": 178268,
+      "cacheCreationInputTokens": 49306,
+      "webSearchRequests": 0,
+      "costUSD": 0.15741180000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 190,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_015hLh5H3JoPQsjEg6AFHB9k",
+      "tool_input": {
+        "command": "zsh -c '\nmkdir -p .bak/s180 .koba/evidence/180\n: > .koba/evidence/180/ac4.txt\nF=\"App.tsx HomeScenes.tsx\"\nfor f in ${=F}; do command cp -f \"src/$f\" \".bak/s180/$f.orig\"; done\nput_back() { for f in ${=F}; do command cp -f \".bak/s180/$f.orig\" \"src/$f\"; done; }\nrun() { echo \"== $1\" >> .koba/evidence/180/ac4.txt; npx jest src/App.test.tsx src/HomeScenes.test.tsx 2>&1 | grep -e \"  ● \" -e \"Tests:\" | grep -v \"● Console\" | tee -a .koba/evidence/180/ac4.txt; }\nst() { git diff --no-index --numstat \".bak/s180/$1.orig\" \"src/$1\" | cut -f1,2 | tee -a .koba/evidence/180/ac4.txt; }\nsed -i \"\" \"s/      await g.settings.setPathScene(sceneId);/      await Promise.resolve();/\" src/App.tsx\nst App.tsx; run 2; put_back\nsed -i \"\" \"s/^    setSavedScene(sceneId);\\$/    void 0;/\" src/App.tsx\nst App.tsx; run 3; put_back\nperl -0pi -e \"s/\\\\} catch \\\\{\\\\n      void reload\\\\(\\\\);/} catch {\\\\n      return;/\" src/App.tsx\nst App.tsx; run 4; put_back\nsed -i \"\" \"s/chosen: s.id === scene.id }/chosen: s.id === savedScene }/\" src/App.tsx\nst App.tsx; run 5; put_back\nsed -i \"\" \"s/line: \\`\\${progress.practised} \\\\/ \\${progress.total} ステップ\\`/line: \\`0 \\\\/ \\${progress.total} ステップ\\`/\" src/App.tsx\nst App.tsx; run 6; put_back\nsed -i \"\" \"s/              scenes={today ? homeScenes : undefined}/              scenes={homeScenes}/\" src/App.tsx\nst App.tsx; run 7; put_back\nsed -i \"\" \"s/scene.chosen ? palette.leafPale : palette.card/scene.chosen ? palette.card : palette.card/\" src/HomeScenes.tsx\nst HomeScenes.tsx; run 8; put_back\nsed -i \"\" \"s/<Icon name={scene.icon ?? '\"'\"'bubble'\"'\"'} size={20}/<Icon name=\\\"bubble\\\" size={20}/\" src/HomeScenes.tsx\nst HomeScenes.tsx; run 9; put_back\nsed -i \"\" \"s/minHeight: SCENE_CARD_HEIGHT,/minHeight: 44,/\" src/HomeScenes.tsx\nst HomeScenes.tsx; run 10; put_back\nsed -i \"\" \"s/{row.length === 1 ? <View testID=\\\"home-scenes-gap\\\" style={styles.gap} \\\\/> : null}/{null}/\" src/HomeScenes.tsx\nst HomeScenes.tsx; run 11; put_back\nsed -i \"\" \"s/style={\\\\[styles.body, scene.photo ? styles.onPhoto : null\\\\]}/style={[styles.body, null]}/\" src/HomeScenes.tsx\nst HomeScenes.tsx; run 12; put_back\ngit diff origin/main...HEAD -- src | git patch-id --stable | tee -a .koba/evidence/180/ac4.txt\ncommand rm .bak/s180/*.orig && rmdir .bak/s180 .bak\ngit status --short -- . \":!.koba\"\necho STATUS-DONE\n'",
+        "timeout": 600000,
+        "description": "Run AC-4 break steps writing ac4.txt"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2577,
+  "type": "result",
+  "duration_ms": 670844,
+  "uuid": "564acbfb-76e9-479b-8b18-8fff5cfce428",
+  "ttft_stream_ms": 1917,
+  "time_to_request_ms": 58,
+  "time_to_request_phases_ms": {
+    "other": 10,
+    "system_prompt": 7,
+    "resume_other": 1,
+    "process_user_input": 1,
+    "input_command": 15,
+    "input_hooks": 0,
+    "transcript_persist": 7,
+    "tool_pool_refresh": 1,
+    "init_message": 1,
+    "engine_pickup": 1,
+    "message_prep": 0,
+    "model_config_wait": 2,
+    "autocompact": 0,
+    "query_setup": 0,
+    "model_gates": 1,
+    "tool_schema_build": 6,
+    "message_normalization": 1,
+    "client_creation": 1,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 7,
+  "time_to_request_cpu_ms": 81,
+  "time_to_request_major_faults": 208,
+  "first_content_frame_ms": 1917,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
