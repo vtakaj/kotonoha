@@ -1,0 +1,41 @@
+1	1
+== 2
+  ● the scenes the patterns said are used in (spec 182) › a pattern said counts for every scene it sits in (spec 182)
+Tests:       1 failed, 391 passed, 392 total
+1	1
+== 3
+  ● the scenes the patterns said are used in (spec 182) › a pattern counts once one of its sentences has a 言えた; a miss alone, or a second 言えた, does not count again (spec 182)
+  ● the scenes the patterns said are used in (spec 182) › この7日間 counts the scenes with a pattern said today or in the six days before; at 0 it shows nothing (spec 182)
+  ● progress as the scenes the patterns said were used in (spec 182) › the scene screen says how many of the patterns of the scene were said, 「この場面で使えた型 N / M」, in the soft words of its line; a miss alone does not count (spec 182)
+  ● progress as the scenes the patterns said were used in (spec 182) › with no pattern said in the last 7 days, この7日間 has no line of the scenes (spec 182)
+Tests:       4 failed, 388 passed, 392 total
+1	1
+== 4
+  ● the scenes the patterns said are used in (spec 182) › only the patterns with a sentence on count, and a scene with none on has no line (spec 182)
+Tests:       1 failed, 391 passed, 392 total
+1	1
+== 5
+  ● the scenes the patterns said are used in (spec 182) › この7日間 counts the scenes with a pattern said today or in the six days before; at 0 it shows nothing (spec 182)
+  ● progress as the scenes the patterns said were used in (spec 182) › この7日間 on home says in how many scenes a pattern was said in the last 7 days, read with この7日間, and says nothing at 0 (spec 182)
+  ● progress as the scenes the patterns said were used in (spec 182) › with no pattern said in the last 7 days, この7日間 has no line of the scenes (spec 182)
+Tests:       3 failed, 389 passed, 392 total
+1	1
+== 6
+  ● the scenes the patterns said are used in (spec 182) › この7日間 counts the scenes with a pattern said today or in the six days before; at 0 it shows nothing (spec 182)
+  ● study time (R-31) › home shows the last 7 days in the place of the old leaves panel: the time, cut at 60 seconds a card, and the phrases, each once
+  ● study time (R-31) › home shows 記録なし, not 0分, when no try in the 7 days has a time, with no note on it (#462)
+  ● study time (R-31) › home counts the time of the tries that have one, with no note for a try without time
+  ● study time (R-31) › home with nothing in the last 7 days shows 0分 and 0, with no note
+  ● text that keeps its place at large text sizes (spec 139) › on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, この7日間 and the tab names stop at MAX_FONT_SCALE, and so do the heading and the chips of the scenes on 型をえらぶ (spec 139; spec 186: no tiles)
+  ● progress as the scenes the patterns said were used in (spec 182) › with no pattern said in the last 7 days, この7日間 has no line of the scenes (spec 182)
+Tests:       7 failed, 385 passed, 392 total
+1	1
+== 7
+  ● progress as the scenes the patterns said were used in (spec 182) › the scene screen says how many of the patterns of the scene were said, 「この場面で使えた型 N / M」, in the soft words of its line; a miss alone does not count (spec 182)
+Tests:       1 failed, 391 passed, 392 total
+1	1
+== 8
+  ● the daily notification (R-35, #294) › turned on and allowed: it is on, stored, and the next 7 days are scheduled with the English chunk at 8:00
+  ● the follow-ups of specs 178, 179 and 180 (spec 185) › the daily notifications follow the scene saved, here 日常生活, as the card does (spec 185)
+Tests:       2 failed, 390 passed, 392 total
+c427249c40224190966b87f6aaba8025b7d3b856 0000000000000000000000000000000000000000

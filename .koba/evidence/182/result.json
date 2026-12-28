@@ -1,0 +1,26 @@
+{
+  "spec": "182",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T08:31:52.172Z",
+  "duration_ms": 38646,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/182-scenes-used",
+  "head": "a7dda65a1f3dd3d207160a7a677146b5cf8e4466",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/SceneSteps.tsx",
+    "src/sceneUse.test.ts",
+    "src/sceneUse.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
