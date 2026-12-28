@@ -1,9 +1,9 @@
-import { PATH_SCENES, PRACTICE_MODES, STEPS, exampleOf, type PracticeMode } from './paths';
+import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
 import { patternWords } from './patternWords';
 import { CHUNK_EXAMPLES } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { selectChallenge, selectContinue, selectPatterns, selectSceneSay } from './practiceSelection';
-import type { Phrase } from './storage/types';
+import type { Attempt, Phrase } from './storage/types';
 import { swapCardsOf } from './swapCards';
 
 // The entries the app builds when the chunk set is on (one per sentence), for the patterns given.
@@ -73,5 +73,57 @@ describe('scenes × steps (spec 175)', () => {
       expect(patternWords(chunk.pattern, example!.target)).toBeDefined();
     }
     expect(PATH_SCENES.map((s) => exampleOf(s)?.target)).toEqual(["I'll walk you through the plan.", "I'm looking forward to the holidays."]);
+  });
+});
+
+// Spec 176: the scene of 今日の練習. All the sentences of every pattern, as the app builds them with the chunk set on.
+const ALL = entriesOf(CHUNK_SET.chunks.map((c) => c.id));
+const WORK = PATH_SCENES[0].chunkIds;
+// One saved try for the first sentence of each pattern given.
+const tries = (chunkIds: string[], result: Attempt['result'] = 'ok'): Attempt[] =>
+  chunkIds.map((id, i) => ({ id: `t${i}`, phraseId: `${id}-0`, result, at: '2026-12-01T09:00:00.000Z' }));
+
+describe('the chosen scene, and the example of a scene (spec 176)', () => {
+  test('a pattern counts as said once one of its sentences has a saved 言えた; a miss, or a try of a phrase of no pattern, does not count', () => {
+    const [a, b, c] = WORK;
+    const attempts = [
+      ...tries([a]),
+      ...tries([b], 'ng'),
+      { id: 'x', phraseId: `${c}-1`, result: 'ng', at: '2026-12-01T09:00:00.000Z' },
+      { id: 'y', phraseId: `${c}-1`, result: 'ok', at: '2026-12-02T09:00:00.000Z' },
+      { id: 'z', phraseId: 'my-own-phrase', result: 'ok', at: '2026-12-02T09:00:00.000Z' },
+    ] satisfies Attempt[];
+    expect([...saidPatterns({ entries: ALL, attempts })].sort()).toEqual([a, c].sort());
+    expect(saidPatterns({ entries: ALL, attempts: [] }).size).toBe(0);
+  });
+
+  test('the recommended scene has the most patterns not yet said; at equal counts it is the first scene', () => {
+    const recommended = (attempts: Attempt[]) => recommendedScene({ entries: ALL, attempts }).id;
+    // 27 against 10 left.
+    expect(recommended([])).toBe('work');
+    // 10 against 10: the first.
+    expect(recommended(tries(WORK.slice(0, 17)))).toBe('work');
+    // 9 against 10.
+    expect(recommended(tries(WORK.slice(0, 18)))).toBe('daily');
+    // Misses leave a pattern not yet said.
+    expect(recommended(tries(WORK.slice(0, 18), 'ng'))).toBe('work');
+    // With the chunk set off there are no sentences, so nothing is said.
+    expect(recommendedScene({ entries: [], attempts: tries(WORK) }).id).toBe('work');
+  });
+
+  test('the current scene is the saved one when it is a scene; with nothing saved or an id that is not a scene, the recommended one', () => {
+    const said = { entries: ALL, attempts: tries(WORK.slice(0, 18)) };
+    expect(currentScene('work', said).id).toBe('work');
+    expect(currentScene('daily', { entries: ALL, attempts: [] }).id).toBe('daily');
+    expect(currentScene(null, said).id).toBe('daily');
+    expect(currentScene('travel', said).id).toBe('daily');
+    expect(currentScene(null, { entries: ALL, attempts: [] }).id).toBe('work');
+  });
+
+  test('the example of a scene is none of the sentences practised of its pattern (#736)', () => {
+    for (const scene of PATH_SCENES) {
+      const chunk = CHUNK_SET.chunks.find((c) => c.id === scene.example)!;
+      expect(chunk.phrases.map((p) => p.target)).not.toContain(exampleOf(scene)!.target);
+    }
   });
 });

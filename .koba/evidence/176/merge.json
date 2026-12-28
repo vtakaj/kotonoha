@@ -1,0 +1,28 @@
+{
+  "spec": "176",
+  "branch": "koba/176-chosen-scene-kept",
+  "at": "2026-12-28T00:46:24.432Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "src/storage/settingsRepository.test.ts",
+        "rule": "src/storage/**"
+      },
+      {
+        "path": "src/storage/settingsRepository.ts",
+        "rule": "src/storage/**"
+      }
+    ]
+  },
+  "human_check": [],
+  "via": "pull request"
+}

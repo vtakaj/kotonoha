@@ -18,6 +18,9 @@ export type HintName = (typeof HINTS)[number];
 // Spec 163 (#604): the scene last chosen on 型をえらぶ, as its id; no row or an empty value is すべて. Whether the id is still
 // a scene with patterns on is for the screen to decide.
 const PATTERN_SCENE_KEY = 'patternScene';
+// Spec 176 (#730): the scene of 今日の練習 the learner chose, as an id of PATH_SCENES (src/paths.ts). Like patternScene, only
+// the shape of the id is checked here; currentScene falls back to the recommended scene for an id that is not a scene.
+const PATH_SCENE_KEY = 'pathScene';
 const isSceneId = (id: string) => /^[a-z][a-z-]*$/.test(id);
 const isNoticeMinutes = (m: number) => Number.isInteger(m) && m >= 0 && m < 24 * 60 && m % NOTICE_STEP_MINUTES === 0;
 
@@ -72,6 +75,15 @@ export function settingsRepository(db: Database) {
     async setPatternScene(id: string | null): Promise<void> {
       if (id !== null && !isSceneId(id)) throw new Error(`unknown scene: ${id}`);
       await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [PATTERN_SCENE_KEY, id ?? '']);
+    },
+    async pathScene(): Promise<string | null> {
+      const rows = await db.getAllAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [PATH_SCENE_KEY]);
+      const value = rows[0]?.value ?? '';
+      return isSceneId(value) ? value : null;
+    },
+    async setPathScene(id: string): Promise<void> {
+      if (!isSceneId(id)) throw new Error(`unknown scene: ${id}`);
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [PATH_SCENE_KEY, id]);
     },
     async hintsSeen(): Promise<HintName[]> {
       const rows = await db.getAllAsync<{ key: string }>("SELECT key FROM settings WHERE key LIKE 'hintSeen.%' AND value = '1'", []);

@@ -192,3 +192,31 @@ describe('the scene last chosen on 型をえらぶ (spec 163)', () => {
     expect(await stored(db)).toEqual([{ key: 'patternScene', value: '' }]);
   });
 });
+
+describe('the scene of 今日の練習 (spec 176)', () => {
+  test('is null with no row, for an empty value and for a value that is not an id; a chosen scene is kept in one row of its own, beside the scene of 型をえらぶ, and a value that is not an id is refused (spec 176)', async () => {
+    const db = await createTestDatabase();
+    const repo = settingsRepository(db);
+    expect(await repo.pathScene()).toBeNull();
+    for (const value of ['', 'Work', '1', 'work!', ' daily']) {
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['pathScene', value]);
+      expect(await repo.pathScene()).toBeNull();
+    }
+    await repo.setPathScene('daily');
+    expect(await repo.pathScene()).toBe('daily');
+    await repo.setPatternScene('chat');
+    await repo.setPathScene('work');
+    expect(await repo.pathScene()).toBe('work');
+    expect(await repo.patternScene()).toBe('chat');
+    expect(await stored(db)).toEqual(
+      expect.arrayContaining([
+        { key: 'pathScene', value: 'work' },
+        { key: 'patternScene', value: 'chat' },
+      ]),
+    );
+    expect(await stored(db)).toHaveLength(2);
+    for (const bad of ['', 'Work', 'work!']) await expect(repo.setPathScene(bad)).rejects.toThrow();
+    expect(await repo.pathScene()).toBe('work');
+    expect(await stored(db)).toHaveLength(2);
+  });
+});
