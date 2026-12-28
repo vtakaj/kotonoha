@@ -1,7 +1,7 @@
 ---
 id: 182
 title: Progress as the scenes the patterns said were used in — 「この場面で使えた型 N / M」 on the scene screen and 「N場面で使えました」 in この7日間 on home; no points
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/182-scenes-used.md
 irreversible: []
 issues: [755]

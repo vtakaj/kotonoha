@@ -26,6 +26,7 @@ import Practice from './Practice';
 import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
 import SceneSteps, { type SceneEntry } from './SceneSteps';
+import { sceneUse, sceneUseText, scenesUsedInLastSevenDays, scenesUsedText } from './sceneUse';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
@@ -1290,6 +1291,7 @@ export default function App() {
         <SceneSteps
           icon={openPath.icon}
           line={`${progress.practised} / ${progress.total} ステップを練習しました`}
+          used={sceneUseText(sceneUse({ entries: onChunkEntries, attempts }, [openPath])[0])}
           steps={progress.steps.map((p) => ({
             id: p.step.id,
             name: p.step.name,
@@ -1375,6 +1377,7 @@ export default function App() {
               week={lastSevenDays(attempts, now)}
               weekDays={eachOfLastSevenDays(attempts, now)}
               daysThisWeek={daysThisWeek(attempts, now)}
+              scenesUsed={scenesUsedText(scenesUsedInLastSevenDays({ entries: onChunkEntries, attempts, now }))}
               done={amountDone}
               size={todaySize}
               minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
@@ -1530,6 +1533,7 @@ function Dashboard({
   week,
   weekDays,
   daysThisWeek: practisedDays,
+  scenesUsed,
   done,
   size,
   minutes,
@@ -1545,6 +1549,7 @@ function Dashboard({
   week: Study;
   weekDays: Study[];
   daysThisWeek: number;
+  scenesUsed?: string;
   done?: boolean;
   size: number;
   minutes: number;
@@ -1718,6 +1723,12 @@ function Dashboard({
             </View>
           </View>
         </View>
+        {/* Spec 182 (#730): where the patterns said this week were used, in place of points; not shown at 0. */}
+        {scenesUsed ? (
+          <Text testID="week-scenes" accessibilityLabel={`この7日間、${scenesUsed}`} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekDays}>
+            {scenesUsed}
+          </Text>
+        ) : null}
       </View>
     </ScrollView>
   );

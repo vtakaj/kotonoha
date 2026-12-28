@@ -1,0 +1,21 @@
+{
+  "spec": "182",
+  "branch": "koba/182-scenes-used",
+  "at": "2026-12-28T08:35:16.880Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The words 「この場面で使えた型 N / M」 under the line of the scene screen and 「N場面で使えました」 at the end of この7日間 (plan of #730, point 4 the owner decides)"
+  ],
+  "via": "pull request"
+}
