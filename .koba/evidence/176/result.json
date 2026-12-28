@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T00:43:47.448Z",
-  "duration_ms": 33456,
+  "started_at": "2026-12-28T00:45:50.025Z",
+  "duration_ms": 34173,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/176-chosen-scene-kept",
-  "head": "66ccda3971749c2a639156ec7f0ccde6ff6def90",
+  "head": "ff22daae77b9dfe40da8b2667c52347d3324ff17",
   "uncommitted": [],
   "changed_files": [
     "src/paths.test.ts",
