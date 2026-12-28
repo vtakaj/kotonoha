@@ -11,7 +11,7 @@ Status: proposed. The owner decided on issue #769 (2026-12-28) that the design s
 3. **The recommendations A, C, C are followed**, as the owner decided in a comment on #769 (2026-12-28): taste A (warm and friendly), photos C (large on home, restrained on practice screens), deliverable C (down to implementation code that can be brought into Expo). This settles the mismatch between the page's selections (1-A, 2-A, 3-B) and its recommendations
 4. **Colours and spacing come from tokens.** Components take them from the tokens and do not write them themselves, as decision 003 already asked of colours. The layout of `src/design-system/` in the source is a proposal; the implementation specs fix the files
 5. **What the source does not define is decided in the implementation specs**: state colours, the pressed state, dark mode, and the values of sizes, spacing, corner radii and shadows
-6. **Decided by the owner in comments on #769** (2026-12-28, 12:43 and 12:46): Noto Sans JP and Inter as in the issue, with a new dependency allowed; AI-generated images (仕事, 日常, 雑談, 旅行; photo-like, natural light, low saturation) in `assets/`, not licensed photos; the current tab bar with its text labels, not icons only; the line of the day as the heading of home. **Still open**: the colour of Secondary Text, which the owner decides after seeing samples
+6. **Decided by the owner in comments on #769** (2026-12-28, 12:43, 12:46 and 12:50): Noto Sans JP and Inter as in the issue, with a new dependency allowed; AI-generated images (仕事, 日常, 雑談, 旅行; photo-like, natural light, low saturation) in `assets/`, not licensed photos; the current tab bar with its text labels, not icons only; the line of the day as the heading of home. Secondary Text `#7D887F` on Background `#F8F7F2`, as in the issue (12:50): the contrast is about 3.4:1, below the 4.5:1 of WCAG AA for body text, and the owner accepted it after seeing a sample
 
 ## What does not change
 
@@ -21,7 +21,7 @@ Status: proposed. The owner decided on issue #769 (2026-12-28) that the design s
 
 ## Order (specs)
 
-1. The tokens: the 8 colours replace the values of `allSeason`, and the 2 pt black border goes. The colour of Secondary Text (about 3.4:1 on Background) follows the owner's decision
+1. The tokens: the 8 colours replace the values of `allSeason`, and the 2 pt black border goes. The colour of Secondary Text is `#7D887F` (about 3.4:1 on Background), as the owner decided
 2. The components: Primary Button, Secondary Button, Phrase Card, Progress, Scene Card
 3. Home after the image of the design system (with AI-generated images)
 4. The other screens
