@@ -1,0 +1,24 @@
+{
+  "spec": "179",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T06:00:34.917Z",
+  "duration_ms": 40832,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/179-today-practice-card",
+  "head": "a3ed62b52552df286aad9c10293229a32a4b4045",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/ui.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
