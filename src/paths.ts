@@ -1,0 +1,45 @@
+import type { IconName } from './Icon';
+import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+import { SCENES } from './scenes';
+
+// Spec 175 (#730): the scenes × steps of the home for adults. Nothing in the app reads this yet; the next specs of #730
+// keep the chosen scene, record the steps and start them from here.
+
+// The practices that exist, by the name the app gives them today. Each step is made of these, so a step starts one of
+// them over the patterns of its scene: `pattern` with selectPatterns, `swap` with swapCardsOf, `continue` with
+// selectContinue (continueStepOf for one pattern), `say` with selectSceneSay (sceneStepOf), `challenge` with
+// selectChallenge.
+export const PRACTICE_MODES = {
+  pattern: '型で言う',
+  swap: '替えて言う',
+  continue: '続きを言う',
+  say: '質問に答える',
+  challenge: '3秒で言える？',
+} as const;
+
+export type PracticeMode = keyof typeof PRACTICE_MODES;
+
+export type StepId = 'basic' | 'widen' | 'talk' | 'use';
+
+export type Step = { id: StepId; name: string; modes: PracticeMode[] };
+
+// The four steps of every scene, in their order. None is locked by another.
+export const STEPS: Step[] = [
+  { id: 'basic', name: '基本のひとこと', modes: ['pattern'] },
+  { id: 'widen', name: '表現を広げる', modes: ['swap'] },
+  { id: 'talk', name: '会話で使う', modes: ['continue', 'say'] },
+  { id: 'use', name: '実践', modes: ['challenge'] },
+];
+
+// `chunkIds` are patterns of CHUNK_SET; a pattern may sit in more than one scene. `example` is the chunk whose sentence of
+// CHUNK_EXAMPLES the card of 今日の練習 shows (none of the sentences practised, as on the card of spec 130).
+export type PathScene = { id: string; name: string; icon?: IconName; chunkIds: string[]; example: string };
+
+const chunksOf = (...sceneIds: string[]) => sceneIds.flatMap((id) => SCENES.find((s) => s.id === id)?.chunkIds ?? []);
+
+export const PATH_SCENES: PathScene[] = [
+  { id: 'work', name: '仕事', icon: 'calendar', chunkIds: chunksOf('meeting', 'progress', 'thoughts'), example: 'walk-you-through' },
+  { id: 'daily', name: '日常生活', icon: 'bubble', chunkIds: chunksOf('chat', 'travel'), example: 'looking-forward-to' },
+];
+
+export const exampleOf = (scene: PathScene): ChunkExample | undefined => CHUNK_EXAMPLES[scene.example];
