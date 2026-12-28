@@ -1,7 +1,7 @@
 ---
 id: 180
 title: 練習する場面 on home — the scenes of PATH_SCENES as cards two to a row under today's card, each with its drawn icon, its name and the steps practised; a press chooses the scene and the card of 今日の練習 follows it
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/180-home-scene-cards.md
 irreversible: []
 issues: []
