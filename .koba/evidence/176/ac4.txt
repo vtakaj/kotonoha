@@ -1,0 +1,27 @@
+1	1
+== 2
+  ● the chosen scene, and the example of a scene (spec 176) › a pattern counts as said once one of its sentences has a saved 言えた; a miss, or a try of a phrase of no pattern, does not count
+  ● the chosen scene, and the example of a scene (spec 176) › the recommended scene has the most patterns not yet said; at equal counts it is the first scene
+Tests:       2 failed, 21 passed, 23 total
+1	1
+== 3
+  ● the chosen scene, and the example of a scene (spec 176) › the recommended scene has the most patterns not yet said; at equal counts it is the first scene
+Tests:       1 failed, 22 passed, 23 total
+1	1
+== 4
+  ● the chosen scene, and the example of a scene (spec 176) › the current scene is the saved one when it is a scene; with nothing saved or an id that is not a scene, the recommended one
+Tests:       1 failed, 22 passed, 23 total
+1	1
+== 5
+  ● the chosen scene, and the example of a scene (spec 176) › the current scene is the saved one when it is a scene; with nothing saved or an id that is not a scene, the recommended one
+Tests:       1 failed, 22 passed, 23 total
+1	1
+== 6
+  ● the scene of 今日の練習 (spec 176) › is null with no row, for an empty value and for a value that is not an id; a chosen scene is kept in one row of its own, beside the scene of 型をえらぶ, and a value that is not an id is refused (spec 176)
+Tests:       1 failed, 22 passed, 23 total
+1	1
+== 7
+  ● scenes × steps (spec 175) › the example of a scene is the sentence of CHUNK_EXAMPLES of one of its own patterns
+  ● the chosen scene, and the example of a scene (spec 176) › the example of a scene is none of the sentences practised of its pattern (#736)
+Tests:       2 failed, 21 passed, 23 total
+a3fc10ed548eba5e5a73933842677da53b2553ff 0000000000000000000000000000000000000000
