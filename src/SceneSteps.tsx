@@ -7,6 +7,7 @@ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
 // of spec 175), in their order and all open: nothing is locked, whatever was practised. Each step shows how often it
 // was practised (spec 177) and has one button for each practice it is made of (PRACTICE_MODES: what the tiles of home
 // open, and 替えて言う); a button starts that practice over the patterns of the scene. The name is the title of the screen.
+// Spec 182: `used`, under the line, says how many of the patterns of the scene were said (「この場面で使えた型 N / M」).
 export type SceneEntry = { testID: string; label: string; onPress: () => void };
 export type SceneStep = { id: string; name: string; count: number; entries: SceneEntry[] };
 
@@ -16,10 +17,12 @@ export const ENTRY_HEIGHT = 48;
 export default function SceneSteps({
   icon,
   line,
+  used,
   steps,
 }: {
   icon?: IconName;
   line: string;
+  used?: string;
   steps: SceneStep[];
 }) {
   return (
@@ -28,9 +31,16 @@ export default function SceneSteps({
         <View testID="scene-screen-picture" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.disc}>
           <Icon name={icon ?? 'bubble'} size={24} color={palette.accent} />
         </View>
-        <Text testID="scene-screen-line" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
-          {line}
-        </Text>
+        <View style={styles.headWords}>
+          <Text testID="scene-screen-line" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
+            {line}
+          </Text>
+          {used ? (
+            <Text testID="scene-screen-used" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
+              {used}
+            </Text>
+          ) : null}
+        </View>
       </View>
       {steps.map((s, i) => (
         <View key={s.id} testID={`scene-step-${s.id}`} style={styles.step}>
@@ -66,7 +76,8 @@ const styles = StyleSheet.create({
   content: { gap: 10, paddingBottom: 16 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   disc: { width: 44, height: 44, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.flat },
-  headLine: { ...type.soft, flex: 1, fontSize: 14, lineHeight: 20 },
+  headWords: { flex: 1 },
+  headLine: { ...type.soft, fontSize: 14, lineHeight: 20 },
   // A step is only shown: flat, no border (spec 093). Its buttons have the face and the border of what is tapped.
   step: { borderRadius: RADIUS, backgroundColor: palette.flat, padding: 12, gap: 8 },
   stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },

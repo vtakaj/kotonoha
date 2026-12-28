@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
+import { Alert, BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
 import App from './App';
 import { PRIVACY_URL, SUPPORT_URL } from './About';
 import { reflow } from './licenseText';
@@ -8560,7 +8560,7 @@ describe('study time (R-31)', () => {
     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11500 }]);
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByTestId('dashboard');
-    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ']);
+    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ', '1場面で使えました']);
     spy.mockRestore();
   });
 
@@ -11409,6 +11409,7 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
   test('a step that cannot be saved shows nothing: the practice closes to home and its mark stays saved (spec 185)', async () => {
     stubAppState();
     const { db, spy } = await bothSetsDatabase();
+    const alert = jest.spyOn(Alert, 'alert');
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
@@ -11426,9 +11427,14 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
     expect(refused).toBe(1);
     expect(screen.getByTestId('today-card')).toBeTruthy();
     expect(screen.queryByText(/できません|失敗/)).toBeNull();
+    // Spec 182 (#755): no error or alert element at all, and no system alert.
+    expect(screen.queryAllByRole('alert', { includeHiddenElements: true })).toHaveLength(0);
+    expect(screen.queryAllByTestId(/error|fail/i, { includeHiddenElements: true })).toHaveLength(0);
+    expect(alert).not.toHaveBeenCalled();
     expect(screen.getByTestId('today-step-name').props.children).toBe('基本のひとこと');
     expect(await attemptCount(db)).toBe(1);
     expect(await stepRows(db)).toEqual([]);
+    alert.mockRestore();
     write.mockRestore();
     spy.mockRestore();
   });
@@ -11474,6 +11480,9 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
     const chunk = CHUNK_SET.chunks.find((c) => c.id === 'first-time')!;
     expect(todayFirst()).toBe('This is our first time...');
     expect(mockNotices.scheduled[0].content).toEqual({ title: '今日のひとこと目', body: chunk.pattern, data: { chunkId: 'first-time' } });
+    // Spec 182 (#755): the chunk of the first notification is the chunk the card shows (found by its gloss).
+    const onCard = CHUNK_SET.chunks.filter((c) => c.gloss === screen.getByTestId('today-gloss').props.children);
+    expect(onCard.map((c) => c.id)).toEqual([mockNotices.scheduled[0].content.data.chunkId]);
     const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
     for (const n of mockNotices.scheduled) expect(daily.chunkIds).toContain(n.content.data.chunkId);
     spy.mockRestore();
@@ -11609,6 +11618,87 @@ describe('the steps of the scene screen are the way into the practices of the ti
       await fireEvent.press(screen.getByLabelText('やめる'));
       await screen.findByTestId('dashboard');
     }
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 182 (#730): progress as the scenes the patterns said were used in ----
+
+describe('progress as the scenes the patterns said were used in (spec 182)', () => {
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const work = PATH_SCENES.find((s) => s.id === 'work')!;
+  const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+  // One saved try of the first sentence of each pattern given, at `at`.
+  const said = async (db: TestDb, chunkIds: string[], at: string, result: 'ok' | 'ng' = 'ok') => {
+    const { chunkPhrases } = require('./storage/chunkSets');
+    const entries: { chunkId: string; phrase: { id: string } }[] = await chunkPhrases(db);
+    for (const id of chunkIds) {
+      const e = entries.find((x) => x.chunkId === id)!;
+      await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`used-${id}-${at}`, e.phrase.id, result, at]);
+    }
+  };
+  const openScene = async (sceneId: string) => {
+    await screen.findByTestId('home-scenes');
+    await fireEvent.press(screen.getByTestId(`home-scene-${sceneId}`));
+    await settle();
+    await screen.findByTestId('scene-screen');
+  };
+
+  test('the scene screen says how many of the patterns of the scene were said, 「この場面で使えた型 N / M」, in the soft words of its line; a miss alone does not count (spec 182)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await said(db, daily.chunkIds.slice(0, 2), localIso(3, 1));
+    await said(db, [daily.chunkIds[2]], localIso(6, 30), 'ng');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await openScene('daily');
+    const used = screen.getByTestId('scene-screen-used');
+    expect(used.props.children).toBe(`この場面で使えた型 2 / ${daily.chunkIds.length}`);
+    expect(used.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+    expect(styleOf(used)).toMatchObject({ color: palette.textSoft, fontSize: 14, lineHeight: 20 });
+    expect(styleOf(screen.getByTestId('scene-screen-line'))).toMatchObject({ color: palette.textSoft, fontSize: 14, lineHeight: 20 });
+    expect(within(screen.getByTestId('scene-screen-head')).queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByText(/ポイント|XP|レベル|連続/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await openScene('work');
+    expect(screen.getByTestId('scene-screen-used').props.children).toBe(`この場面で使えた型 0 / ${work.chunkIds.length}`);
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('この7日間 on home says in how many scenes a pattern was said in the last 7 days, read with この7日間, and says nothing at 0 (spec 182)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    // 8 days before WEDNESDAY: not in the last 7 days.
+    await said(db, [daily.chunkIds[0]], localIso(6, 23));
+    await said(db, [work.chunkIds[0], work.chunkIds[1]], localIso(6, 25));
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dash-week');
+    const line = screen.getByTestId('week-scenes');
+    expect(line.props.children).toBe('1場面で使えました');
+    expect(screen.getByLabelText('この7日間、1場面で使えました')).toBe(line);
+    expect(line.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
+    // Quiet, as 今週○日 beside the title (spec 147): soft words, 13 / 20.
+    expect(styleOf(line)).toMatchObject({ color: palette.textSoft, fontSize: 13, lineHeight: 20 });
+    expect(textsIn('dash-week').slice(-1)).toEqual(['1場面で使えました']);
+    expect(screen.queryByText(/ポイント|XP|レベル/)).toBeNull();
+    spy.mockRestore();
+  });
+
+  test('with no pattern said in the last 7 days, この7日間 has no line of the scenes (spec 182)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await said(db, [daily.chunkIds[0]], localIso(6, 24));
+    await said(db, [work.chunkIds[0]], localIso(6, 30), 'ng');
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('dash-week');
+    expect(screen.queryByTestId('week-scenes')).toBeNull();
+    expect(screen.queryByText(/場面で使えました/)).toBeNull();
     spy.mockRestore();
   });
 });
