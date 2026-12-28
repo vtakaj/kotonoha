@@ -1,0 +1,23 @@
+{
+  "spec": "186",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T08:04:19.896Z",
+  "duration_ms": 38452,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/186-tiles-leave-home",
+  "head": "91cf57449ef27fe4197d6fcaa2977f7b5b5b9edd",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
