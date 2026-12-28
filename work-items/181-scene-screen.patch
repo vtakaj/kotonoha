@@ -1,0 +1,498 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 0193c08..faf4f1b 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -11340,6 +11340,8 @@ describe('練習する場面 on home (spec 180)', () => {
+     expect(todayFirst()).not.toBe('This is our first time...');
+     await fireEvent.press(card('daily'));
+     await settle();
++    // Spec 181: the press also opens the screen of the scene; back shows home.
++    await fireEvent.press(screen.getByTestId('back-button'));
+     expect(chosen()).toEqual(['daily']);
+     expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
+     expect(todayFirst()).toBe('This is our first time...');
+@@ -11365,6 +11367,7 @@ describe('練習する場面 on home (spec 180)', () => {
+     await fireEvent.press(card('daily'));
+     await settle();
+     write.mockRestore();
++    await fireEvent.press(screen.getByTestId('back-button'));
+     expect(await savedScene(db)).toEqual([]);
+     expect(chosen()).toEqual(['work']);
+     expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
+@@ -11384,3 +11387,185 @@ describe('練習する場面 on home (spec 180)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 181 (#730): the scene screen ----
++
++describe('the scene screen (spec 181)', () => {
++  const { PATH_SCENES, STEPS } = require('./paths') as typeof import('./paths');
++  const { selectContinue, selectSceneSay } = require('./practiceSelection') as typeof import('./practiceSelection');
++  const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
++  const dailyNatives = CHUNK_SET.chunks.filter((c) => daily.chunkIds.includes(c.id)).flatMap((c) => c.phrases.map((p) => p.native));
++  // What the selections read of an entry is its chunk; the phrase is not looked at.
++  const entriesOf = (chunkIds: string[]) => chunkIds.map((chunkId) => ({ chunkId, phrase: {} as never }));
++  const allChunkIds = CHUNK_SET.chunks.map((c) => c.id);
++  const settle = async () => {
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++  const openDaily = async () => {
++    await screen.findByTestId('home-scenes');
++    await fireEvent.press(screen.getByTestId('home-scene-daily'));
++    await settle();
++    await screen.findByTestId('scene-screen');
++  };
++  const buttonsOf = (stepId: string) => within(screen.getByTestId(`scene-step-${stepId}`)).getAllByRole('button');
++  const start = async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    return { db, spy };
++  };
++
++  test('a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)', async () => {
++    const { db, spy } = await start();
++    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['daily', 'talk', 3, localIso(6, 30)]);
++    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['work', 'basic', 1, localIso(6, 30)]);
++    await render(<App />);
++    await openDaily();
++    expect(screen.queryByTestId('dashboard')).toBeNull();
++    expect(screen.queryByTestId('tab-home')).toBeNull();
++    expect(screen.getByRole('header', { name: '日常生活' })).toBeTruthy();
++    const picture = screen.getByTestId('scene-screen-picture', { includeHiddenElements: true });
++    expect(within(picture).getByTestId(`icon-${daily.icon}`, { includeHiddenElements: true })).toBeTruthy();
++    expect(screen.getByTestId('scene-screen-line').props.children).toBe('1 / 4 ステップを練習しました');
++    // The steps in the order of STEPS; only the step of this scene counts.
++    expect(screen.getAllByTestId(/^scene-step-[a-z]+$/).map((s) => s.props.testID)).toEqual(STEPS.map((s) => `scene-step-${s.id}`));
++    expect(STEPS.map((s) => screen.getByTestId(`scene-step-${s.id}-name`).props.children)).toEqual(['基本のひとこと', '表現を広げる', '会話で使う', '実践']);
++    expect(STEPS.map((s) => screen.getByTestId(`scene-step-${s.id}-line`).props.children)).toEqual([
++      'まだ練習していません',
++      'まだ練習していません',
++      '3回 練習しました',
++      'まだ練習していません',
++    ]);
++    expect(STEPS.map((s) => styleOf(screen.getByTestId(`scene-step-${s.id}-number`)).backgroundColor)).toEqual([palette.card, palette.card, palette.leafPale, palette.card]);
++    // One button for each practice of a step, none locked or turned off.
++    expect(STEPS.map((s) => buttonsOf(s.id).map((b) => b.props.accessibilityLabel))).toEqual([['型をえらぶ'], ['替えて言う'], ['続きを言う', '質問に答える'], ['3秒で言える？']]);
++    for (const s of STEPS) {
++      // A step is only shown: flat. Its buttons are tapped: a face and the 2-point border, 48 high (spec 136).
++      expect(styleOf(screen.getByTestId(`scene-step-${s.id}`))).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
++      expect(styleOf(screen.getByTestId(`scene-step-${s.id}`)).borderWidth).toBeUndefined();
++      for (const b of buttonsOf(s.id)) {
++        expect(b.props.accessibilityState?.disabled).toBeFalsy();
++        expect(styleOf(b)).toMatchObject({ minHeight: 48, borderWidth: 2, borderColor: palette.text, backgroundColor: palette.card, borderRadius: RADIUS });
++      }
++    }
++    expect(screen.queryByText(/ロック/)).toBeNull();
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    expectEveryTextThemed();
++    spy.mockRestore();
++  });
++
++  test('back and the system back on the scene screen go home, where the scene pressed is the one 今日の練習 follows (spec 181)', async () => {
++    let handlers: (() => boolean | null | undefined)[] = [];
++    const back = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
++      handlers.push(h);
++      return { remove: () => (handlers = handlers.filter((x) => x !== h)) };
++    }) as never);
++    const { spy } = await start();
++    await render(<App />);
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('dashboard');
++    expect(screen.queryByTestId('scene-screen')).toBeNull();
++    expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
++    await openDaily();
++    let handled = false;
++    await act(async () => {
++      handled = [...handlers].reverse().some((h) => h());
++    });
++    expect(handled).toBe(true);
++    await screen.findByTestId('dashboard');
++    expect(screen.queryByTestId('scene-screen')).toBeNull();
++    back.mockRestore();
++    spy.mockRestore();
++  });
++
++  test('型をえらぶ of 基本のひとこと has the patterns of the scene and its parts as chips; back goes to the scene, then home (spec 181)', async () => {
++    const { spy } = await start();
++    await render(<App />);
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-pattern'));
++    await screen.findByTestId('pattern-list');
++    const chips = within(screen.getByTestId('scene-row')).getAllByRole('button').map((b) => b.props.testID);
++    expect(chips).toEqual(['scene-all', 'scene-chat', 'scene-travel']);
++    const shown = screen.getAllByTestId(/^pattern-/).map((p) => String(p.props.testID).slice('pattern-'.length)).filter((id) => allChunkIds.includes(id));
++    expect(shown.length).toBeGreaterThan(0);
++    expect(shown.every((id) => daily.chunkIds.includes(id))).toBe(true);
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('scene-screen');
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await screen.findByTestId('dashboard');
++    spy.mockRestore();
++  });
++
++  test('替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)', async () => {
++    const { db, spy } = await start();
++    await render(<App />);
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-swap'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
++    expect(daily.chunkIds).toContain(chunk.id);
++    await passCard();
++    for (let i = 0; i < chunk.phrases.length; i++) {
++      await reveal();
++      expect(screen.queryByTestId('swap-label')).toBeNull();
++      await fireEvent.press(screen.getByText('言えた'));
++      await settle();
++    }
++    await reveal();
++    expect(screen.getByTestId('swap-label')).toBeTruthy();
++    expect(String(screen.getByTestId('native-sentence').props.children)).toBe(CHUNK_SWAPS[chunk.id][0].native);
++    expect(await attemptCount(db)).toBe(chunk.phrases.length);
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    spy.mockRestore();
++  });
++
++  test('続きを言う, 質問に答える and 3秒で言える？ ask of the scene only, and each goes home when it closes (spec 181)', async () => {
++    const { spy } = await start();
++    await render(<App />);
++    const firstOpening = selectContinue(entriesOf(daily.chunkIds), () => 0)[0].opening;
++    const firstQuestion = selectSceneSay(entriesOf(daily.chunkIds), () => 0)[0].question;
++    // Of every pattern, the first would be another one: the scene is what makes these the first.
++    expect(selectContinue(entriesOf(allChunkIds), () => 0)[0].opening).not.toBe(firstOpening);
++    expect(selectSceneSay(entriesOf(allChunkIds), () => 0)[0].question).not.toBe(firstQuestion);
++    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-continue'));
++    expect((await screen.findByTestId('continue-opening')).props.children).toBe(firstOpening);
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-say'));
++    expect((await screen.findByTestId('say-question')).props.children).toBe(firstQuestion);
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    random.mockRestore();
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-challenge'));
++    await screen.findByText('3秒で、出だしを言ってみよう');
++    expect(dailyNatives).toContain(within(screen.getByTestId('challenge-card')).getAllByText(/./)[0].props.children);
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    spy.mockRestore();
++  });
++
++  test('the first press on a step opens its practice with the line of its tile over it (spec 153), once (spec 181)', async () => {
++    mockOnboarding = true;
++    const { spy } = await start();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    for (let i = 0; i < 5; i++) await act(async () => {});
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-continue'));
++    await screen.findByTestId('continue-opening');
++    expect(screen.getByTestId('tile-hint-line').props.children).toBe('文の出だしに続けて、自分の言葉で言います');
++    await fireEvent.press(screen.getByLabelText('やめる'));
++    await screen.findByTestId('dashboard');
++    await openDaily();
++    await fireEvent.press(screen.getByTestId('step-continue'));
++    await screen.findByTestId('continue-opening');
++    expect(screen.queryByTestId('tile-hint')).toBeNull();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 1573d60..e71576c 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -19,12 +19,13 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { currentScene, entriesOfScene, PATH_SCENES } from './paths';
++import { currentScene, entriesOfScene, PATH_SCENES, PRACTICE_MODES, type PracticeMode } from './paths';
+ import { patternWords } from './patternWords';
+ import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
+ import Practice from './Practice';
+ import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
++import SceneSteps, { type SceneEntry } from './SceneSteps';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
+@@ -89,6 +90,10 @@ export default function App() {
+   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
+   // Spec 143: the screen of 型をえらぶ is open.
+   const [choosing, setChoosing] = useState(false);
++  // Spec 181 (#730): the id of the scene whose screen (its four steps) is open; null on home.
++  const [openScene, setOpenScene] = useState<string | null>(null);
++  // Spec 181: the practice is 表現を広げる (替えて言う), started from its step: its patterns are followed by their swaps.
++  const [swapping, setSwapping] = useState(false);
+   // Spec 163 (#604): the practice was started on 型をえらぶ, so やめる goes back there; and the scene last chosen there
+   // (null: すべて), kept in the settings so that it is chosen again when the screen opens.
+   const [fromPick, setFromPick] = useState(false);
+@@ -482,7 +487,9 @@ export default function App() {
+     const progress = sceneProgress(s.id, stepRecords);
+     return { id: s.id, name: s.name, icon: s.icon, photo: s.photo, line: `${progress.practised} / ${progress.total} ステップ`, chosen: s.id === scene.id };
+   });
++  // Spec 181 (#730): a press on a card also opens the screen of its scene.
+   const chooseScene = async (sceneId: string) => {
++    setOpenScene(sceneId);
+     setSavedScene(sceneId);
+     try {
+       const g = await getGateway();
+@@ -540,9 +547,14 @@ export default function App() {
+     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
+   };
+ 
++  // Spec 181 (#730): a practice started from a step of the scene screen takes the patterns of that scene (with none of
++  // them on, every pattern on, as 今日の練習 does, spec 178); started from a tile of home, every pattern on, as before.
++  const openPath = PATH_SCENES.find((s) => s.id === openScene);
++  const stepEntries = openPath ? entriesOfScene(openPath, onChunkEntries) : onChunkEntries;
+   // The patterns of pattern practice, all of them or those of one scene (spec 064), in the order practice takes them.
++  // Spec 181: on 型をえらぶ opened from 基本のひとこと, すべて is the patterns of the scene, and the chips its parts.
+   const patternsOf = (sceneId: string | null) =>
+-    selectPatterns(onChunkEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
++    selectPatterns(stepEntries, attempts, sceneId === null ? undefined : SCENES.find((s) => s.id === sceneId)?.chunkIds);
+   // Spec 143: practice starts from the screen of 型をえらぶ, with the patterns its scene filter shows. Spec 163 (#604): a
+   // pattern pressed there (`first`) is taken first, and the others shown follow it in their order.
+   const startPatternPractice = (sceneId: string | null, first?: string) => {
+@@ -554,7 +566,7 @@ export default function App() {
+     setPracticeLeft(amount.left.map((p) => p.id));
+     setPractising(true);
+   };
+-  const onChunkIds = new Set(onChunkEntries.map((e) => e.chunkId));
++  const onChunkIds = new Set(stepEntries.map((e) => e.chunkId));
+   const sceneChips = SCENES.map((s) => ({ id: s.id, name: s.name, count: s.chunkIds.filter((c) => onChunkIds.has(c)).length })).filter(
+     (s) => s.count > 0,
+   );
+@@ -577,13 +589,36 @@ export default function App() {
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [noticeKey, noticeRead, loaded]);
+ 
+-  const challengeItems = selectChallenge(onChunkEntries, attempts);
+-  const startChallenge = () => setChallenge(challengeItems);
++  // Spec 181: a practice started from a step goes home when it closes, as from a tile, so the scene screen is left when
++  // it starts (or, for a practice of Practice, when it closes: see closePractice).
++  const challengeItems = selectChallenge(stepEntries, attempts);
++  const startChallenge = () => {
++    setOpenScene(null);
++    setChallenge(challengeItems);
++  };
+   // The order is random, so the card only asks whether there is a question (any fixed order gives the same answer).
+-  const hasContinue = selectContinue(onChunkEntries, () => 0).length > 0;
+-  const startContinue = () => setContinuing(selectContinue(onChunkEntries));
+-  const hasSay = selectSceneSay(onChunkEntries, () => 0).length > 0;
+-  const startSay = () => setSaying(selectSceneSay(onChunkEntries));
++  const hasContinue = selectContinue(stepEntries, () => 0).length > 0;
++  const startContinue = () => {
++    setOpenScene(null);
++    setContinuing(selectContinue(stepEntries));
++  };
++  const hasSay = selectSceneSay(stepEntries, () => 0).length > 0;
++  const startSay = () => {
++    setOpenScene(null);
++    setSaying(selectSceneSay(stepEntries));
++  };
++  // Spec 181: 表現を広げる practises the first SWAP_STEP_PATTERNS patterns of the scene in the order of pattern practice,
++  // each with its card, its sentences and then its cards of 替えて言う (spec 128): about as many cards as 練習する.
++  const swapPatterns = selectPatterns(stepEntries, attempts).slice(0, SWAP_STEP_PATTERNS);
++  const startSwap = () => {
++    setSwapping(true);
++    setPatterns(swapPatterns);
++    setSelection([]);
++    setNoCard(false);
++    setPracticeLeft(amount.left.map((p) => p.id));
++    setPracticeKey((k) => k + 1);
++    setPractising(true);
++  };
+ 
+   // Spec 163 (#604): `quit` is やめる (or the system back); after a practice of 型をえらぶ it goes back to that screen.
+   // ホームに戻る of the end screen goes home.
+@@ -591,7 +626,10 @@ export default function App() {
+     await endTodayRun();
+     await reload();
+     if (quit && fromPick) setChoosing(true);
++    // Spec 181: only やめる of a practice of 型をえらぶ goes back (to 型をえらぶ, then to the scene); the rest goes home.
++    else setOpenScene(null);
+     setFromPick(false);
++    setSwapping(false);
+     setPractising(false);
+     setPatterns(null);
+     setSelection([]);
+@@ -915,6 +953,10 @@ export default function App() {
+         setSaying(null);
+         return true;
+       }
++      if (openScene !== null) {
++        setOpenScene(null);
++        return true;
++      }
+       if (tab === 'calendar') {
+         setTab('home');
+         return true;
+@@ -925,7 +967,7 @@ export default function App() {
+     return () => subscription.remove();
+     // closePractice only reads reload, which is stable.
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, tab]);
++  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
+ 
+   const countLines = (
+     <>
+@@ -1229,6 +1271,35 @@ export default function App() {
+     );
+   }
+ 
++  // Spec 181 (#730): the screen of a scene, over home until back. Its steps are those of STEPS, each with a button for
++  // each practice it is made of; a practice with nothing to ask in the scene has no button, as its tile has none.
++  if (openPath && !practising && !challenge && !continuing && !saying) {
++    const entryOf: Record<PracticeMode, SceneEntry | null> = {
++      pattern: showPatterns ? { testID: 'step-pattern', label: '型をえらぶ', onPress: withTileHint('tile-patterns', () => setChoosing(true)) } : null,
++      swap: swapPatterns.length > 0 ? { testID: 'step-swap', label: PRACTICE_MODES.swap, onPress: startSwap } : null,
++      continue: hasContinue ? { testID: 'step-continue', label: PRACTICE_MODES.continue, onPress: withTileHint('tile-continue', startContinue) } : null,
++      say: hasSay ? { testID: 'step-say', label: PRACTICE_MODES.say, onPress: withTileHint('tile-say', startSay) } : null,
++      challenge: challengeItems.length > 0 ? { testID: 'step-challenge', label: PRACTICE_MODES.challenge, onPress: withTileHint('tile-challenge', startChallenge) } : null,
++    };
++    const progress = sceneProgress(openPath.id, stepRecords);
++    return (
++      <View style={styles.container}>
++        <BackTop title={openPath.name} onBack={() => setOpenScene(null)} />
++        <SceneSteps
++          icon={openPath.icon}
++          line={`${progress.practised} / ${progress.total} ステップを練習しました`}
++          steps={progress.steps.map((p) => ({
++            id: p.step.id,
++            name: p.step.name,
++            count: p.count,
++            entries: p.step.modes.map((m) => entryOf[m]).filter((e) => e !== null),
++          }))}
++        />
++        <StatusBar style="dark" />
++      </View>
++    );
++  }
++
+   if (settingsOpen) {
+     return (
+       <View style={styles.container}>
+@@ -1289,7 +1360,7 @@ export default function App() {
+           key={practiceKey}
+           countSentences={ladder}
+           onMore={ladder ? startMore : undefined}
+-          swapCards={ladder ? SWAP_CARDS : undefined}
++          swapCards={ladder || swapping ? SWAP_CARDS : undefined}
+           talkSteps={ladder}
+           answerDelayMs={answerDelayMs} firstWordsOnly={firstWordsOnly} phrases={selection} patterns={patterns ?? undefined} noCard={noCard} attempts={attempts} todayLeft={practiceLeft} hints={{ lines: hintDue('practice-lines'), bubble: hintDue('said-bubble') }} onHint={seeHint} onMark={mark} onClose={() => void closePractice()} onQuit={() => void closePractice(true)} />
+       ) : tab === 'calendar' ? (
+@@ -1362,6 +1433,10 @@ const TILE_NAME_MIN_SCALE = 0.6;
+ // shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
+ const SESSION_MINUTES = 3;
+ 
++// Spec 181 (#730): the patterns 表現を広げる practises at a time: with their sentences and three cards of 替えて言う each,
++// about PRACTICE_SIZE cards.
++const SWAP_STEP_PATTERNS = 2;
++
+ // Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
+ const TODAY_DONE_MARK = 34;
+ 
+diff --git a/src/SceneSteps.tsx b/src/SceneSteps.tsx
+new file mode 100644
+index 0000000..226f6e7
+--- /dev/null
++++ b/src/SceneSteps.tsx
+@@ -0,0 +1,90 @@
++import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
++import Icon, { type IconName } from './Icon';
++import { MAX_FONT_SCALE, type } from './textStyles';
++import { palette, PILL, RADIUS, TAPPABLE } from './theme';
++
++// Spec 181 (#730): the screen of a scene, opened from its card of 練習する場面. It shows the scene and its four steps (STEPS
++// of spec 175), in their order and all open: nothing is locked, whatever was practised. Each step shows how often it
++// was practised (spec 177) and has one button for each practice it is made of (PRACTICE_MODES: what the tiles of home
++// open, and 替えて言う); a button starts that practice over the patterns of the scene. The name is the title of the screen.
++export type SceneEntry = { testID: string; label: string; onPress: () => void };
++export type SceneStep = { id: string; name: string; count: number; entries: SceneEntry[] };
++
++// Spec 136: the place to press of a button on a screen (Settings has the same).
++export const ENTRY_HEIGHT = 48;
++
++export default function SceneSteps({
++  icon,
++  line,
++  steps,
++}: {
++  icon?: IconName;
++  line: string;
++  steps: SceneStep[];
++}) {
++  return (
++    <ScrollView testID="scene-screen" style={styles.list} contentContainerStyle={styles.content}>
++      <View testID="scene-screen-head" style={styles.head}>
++        <View testID="scene-screen-picture" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.disc}>
++          <Icon name={icon ?? 'bubble'} size={24} color={palette.accent} />
++        </View>
++        <Text testID="scene-screen-line" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
++          {line}
++        </Text>
++      </View>
++      {steps.map((s, i) => (
++        <View key={s.id} testID={`scene-step-${s.id}`} style={styles.step}>
++          <View style={styles.stepHead}>
++            <View testID={`scene-step-${s.id}-number`} style={[styles.number, { backgroundColor: s.count > 0 ? palette.leafPale : palette.card }]}>
++              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.numberText}>{String(i + 1)}</Text>
++            </View>
++            <View style={styles.words}>
++              <Text testID={`scene-step-${s.id}-name`} accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.name}>
++                {s.name}
++              </Text>
++              <Text testID={`scene-step-${s.id}-line`} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.line}>
++                {s.count > 0 ? `${s.count}回 練習しました` : 'まだ練習していません'}
++              </Text>
++            </View>
++          </View>
++          {s.entries.map((e) => (
++            <Pressable key={e.testID} testID={e.testID} accessibilityRole="button" accessibilityLabel={e.label} onPress={e.onPress} style={styles.entry}>
++              <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.entryText}>
++                {e.label}
++              </Text>
++              <Icon name="chevron" size={18} color={palette.textSoft} />
++            </Pressable>
++          ))}
++        </View>
++      ))}
++    </ScrollView>
++  );
++}
++
++const styles = StyleSheet.create({
++  list: { flex: 1 },
++  content: { gap: 10, paddingBottom: 16 },
++  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
++  disc: { width: 44, height: 44, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.flat },
++  headLine: { ...type.soft, flex: 1, fontSize: 14, lineHeight: 20 },
++  // A step is only shown: flat, no border (spec 093). Its buttons have the face and the border of what is tapped.
++  step: { borderRadius: RADIUS, backgroundColor: palette.flat, padding: 12, gap: 8 },
++  stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
++  number: { width: 32, height: 32, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
++  numberText: { ...type.heavy, fontSize: 14, lineHeight: 18 },
++  words: { flex: 1 },
++  name: { ...type.heavy, fontSize: 16, lineHeight: 22 },
++  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
++  entry: {
++    ...TAPPABLE,
++    minHeight: ENTRY_HEIGHT,
++    borderRadius: RADIUS,
++    backgroundColor: palette.card,
++    flexDirection: 'row',
++    alignItems: 'center',
++    justifyContent: 'space-between',
++    paddingHorizontal: 14,
++    gap: 8,
++  },
++  entryText: { ...type.body, flex: 1, fontSize: 15, lineHeight: 20 },
++});
