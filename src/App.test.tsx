@@ -11340,6 +11340,8 @@ describe('練習する場面 on home (spec 180)', () => {
     expect(todayFirst()).not.toBe('This is our first time...');
     await fireEvent.press(card('daily'));
     await settle();
+    // Spec 181: the press also opens the screen of the scene; back shows home.
+    await fireEvent.press(screen.getByTestId('back-button'));
     expect(chosen()).toEqual(['daily']);
     expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
     expect(todayFirst()).toBe('This is our first time...');
@@ -11365,6 +11367,7 @@ describe('練習する場面 on home (spec 180)', () => {
     await fireEvent.press(card('daily'));
     await settle();
     write.mockRestore();
+    await fireEvent.press(screen.getByTestId('back-button'));
     expect(await savedScene(db)).toEqual([]);
     expect(chosen()).toEqual(['work']);
     expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
@@ -11381,6 +11384,188 @@ describe('練習する場面 on home (spec 180)', () => {
     expect(screen.queryByTestId('today-card')).toBeNull();
     expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByText('練習する場面')).toBeNull();
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 181 (#730): the scene screen ----
+
+describe('the scene screen (spec 181)', () => {
+  const { PATH_SCENES, STEPS } = require('./paths') as typeof import('./paths');
+  const { selectContinue, selectSceneSay } = require('./practiceSelection') as typeof import('./practiceSelection');
+  const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
+  const dailyNatives = CHUNK_SET.chunks.filter((c) => daily.chunkIds.includes(c.id)).flatMap((c) => c.phrases.map((p) => p.native));
+  // What the selections read of an entry is its chunk; the phrase is not looked at.
+  const entriesOf = (chunkIds: string[]) => chunkIds.map((chunkId) => ({ chunkId, phrase: {} as never }));
+  const allChunkIds = CHUNK_SET.chunks.map((c) => c.id);
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+  const openDaily = async () => {
+    await screen.findByTestId('home-scenes');
+    await fireEvent.press(screen.getByTestId('home-scene-daily'));
+    await settle();
+    await screen.findByTestId('scene-screen');
+  };
+  const buttonsOf = (stepId: string) => within(screen.getByTestId(`scene-step-${stepId}`)).getAllByRole('button');
+  const start = async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    return { db, spy };
+  };
+
+  test('a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)', async () => {
+    const { db, spy } = await start();
+    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['daily', 'talk', 3, localIso(6, 30)]);
+    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['work', 'basic', 1, localIso(6, 30)]);
+    await render(<App />);
+    await openDaily();
+    expect(screen.queryByTestId('dashboard')).toBeNull();
+    expect(screen.queryByTestId('tab-home')).toBeNull();
+    expect(screen.getByRole('header', { name: '日常生活' })).toBeTruthy();
+    const picture = screen.getByTestId('scene-screen-picture', { includeHiddenElements: true });
+    expect(within(picture).getByTestId(`icon-${daily.icon}`, { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('scene-screen-line').props.children).toBe('1 / 4 ステップを練習しました');
+    // The steps in the order of STEPS; only the step of this scene counts.
+    expect(screen.getAllByTestId(/^scene-step-[a-z]+$/).map((s) => s.props.testID)).toEqual(STEPS.map((s) => `scene-step-${s.id}`));
+    expect(STEPS.map((s) => screen.getByTestId(`scene-step-${s.id}-name`).props.children)).toEqual(['基本のひとこと', '表現を広げる', '会話で使う', '実践']);
+    expect(STEPS.map((s) => screen.getByTestId(`scene-step-${s.id}-line`).props.children)).toEqual([
+      'まだ練習していません',
+      'まだ練習していません',
+      '3回 練習しました',
+      'まだ練習していません',
+    ]);
+    expect(STEPS.map((s) => styleOf(screen.getByTestId(`scene-step-${s.id}-number`)).backgroundColor)).toEqual([palette.card, palette.card, palette.leafPale, palette.card]);
+    // One button for each practice of a step, none locked or turned off.
+    expect(STEPS.map((s) => buttonsOf(s.id).map((b) => b.props.accessibilityLabel))).toEqual([['型をえらぶ'], ['替えて言う'], ['続きを言う', '質問に答える'], ['3秒で言える？']]);
+    for (const s of STEPS) {
+      // A step is only shown: flat. Its buttons are tapped: a face and the 2-point border, 48 high (spec 136).
+      expect(styleOf(screen.getByTestId(`scene-step-${s.id}`))).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
+      expect(styleOf(screen.getByTestId(`scene-step-${s.id}`)).borderWidth).toBeUndefined();
+      for (const b of buttonsOf(s.id)) {
+        expect(b.props.accessibilityState?.disabled).toBeFalsy();
+        expect(styleOf(b)).toMatchObject({ minHeight: 48, borderWidth: 2, borderColor: palette.text, backgroundColor: palette.card, borderRadius: RADIUS });
+      }
+    }
+    expect(screen.queryByText(/ロック/)).toBeNull();
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('back and the system back on the scene screen go home, where the scene pressed is the one 今日の練習 follows (spec 181)', async () => {
+    let handlers: (() => boolean | null | undefined)[] = [];
+    const back = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
+      handlers.push(h);
+      return { remove: () => (handlers = handlers.filter((x) => x !== h)) };
+    }) as never);
+    const { spy } = await start();
+    await render(<App />);
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('scene-screen')).toBeNull();
+    expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
+    await openDaily();
+    let handled = false;
+    await act(async () => {
+      handled = [...handlers].reverse().some((h) => h());
+    });
+    expect(handled).toBe(true);
+    await screen.findByTestId('dashboard');
+    expect(screen.queryByTestId('scene-screen')).toBeNull();
+    back.mockRestore();
+    spy.mockRestore();
+  });
+
+  test('型をえらぶ of 基本のひとこと has the patterns of the scene and its parts as chips; back goes to the scene, then home (spec 181)', async () => {
+    const { spy } = await start();
+    await render(<App />);
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-pattern'));
+    await screen.findByTestId('pattern-list');
+    const chips = within(screen.getByTestId('scene-row')).getAllByRole('button').map((b) => b.props.testID);
+    expect(chips).toEqual(['scene-all', 'scene-chat', 'scene-travel']);
+    const shown = screen.getAllByTestId(/^pattern-/).map((p) => String(p.props.testID).slice('pattern-'.length)).filter((id) => allChunkIds.includes(id));
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((id) => daily.chunkIds.includes(id))).toBe(true);
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('scene-screen');
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('dashboard');
+    spy.mockRestore();
+  });
+
+  test('替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)', async () => {
+    const { db, spy } = await start();
+    await render(<App />);
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-swap'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+    expect(daily.chunkIds).toContain(chunk.id);
+    await passCard();
+    for (let i = 0; i < chunk.phrases.length; i++) {
+      await reveal();
+      expect(screen.queryByTestId('swap-label')).toBeNull();
+      await fireEvent.press(screen.getByText('言えた'));
+      await settle();
+    }
+    await reveal();
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    expect(String(screen.getByTestId('native-sentence').props.children)).toBe(CHUNK_SWAPS[chunk.id][0].native);
+    expect(await attemptCount(db)).toBe(chunk.phrases.length);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    spy.mockRestore();
+  });
+
+  test('続きを言う, 質問に答える and 3秒で言える？ ask of the scene only, and each goes home when it closes (spec 181)', async () => {
+    const { spy } = await start();
+    await render(<App />);
+    const firstOpening = selectContinue(entriesOf(daily.chunkIds), () => 0)[0].opening;
+    const firstQuestion = selectSceneSay(entriesOf(daily.chunkIds), () => 0)[0].question;
+    // Of every pattern, the first would be another one: the scene is what makes these the first.
+    expect(selectContinue(entriesOf(allChunkIds), () => 0)[0].opening).not.toBe(firstOpening);
+    expect(selectSceneSay(entriesOf(allChunkIds), () => 0)[0].question).not.toBe(firstQuestion);
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-continue'));
+    expect((await screen.findByTestId('continue-opening')).props.children).toBe(firstOpening);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-say'));
+    expect((await screen.findByTestId('say-question')).props.children).toBe(firstQuestion);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    random.mockRestore();
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-challenge'));
+    await screen.findByText('3秒で、出だしを言ってみよう');
+    expect(dailyNatives).toContain(within(screen.getByTestId('challenge-card')).getAllByText(/./)[0].props.children);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    spy.mockRestore();
+  });
+
+  test('the first press on a step opens its practice with the line of its tile over it (spec 153), once (spec 181)', async () => {
+    mockOnboarding = true;
+    const { spy } = await start();
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    for (let i = 0; i < 5; i++) await act(async () => {});
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-continue'));
+    await screen.findByTestId('continue-opening');
+    expect(screen.getByTestId('tile-hint-line').props.children).toBe('文の出だしに続けて、自分の言葉で言います');
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    await openDaily();
+    await fireEvent.press(screen.getByTestId('step-continue'));
+    await screen.findByTestId('continue-opening');
+    expect(screen.queryByTestId('tile-hint')).toBeNull();
     spy.mockRestore();
   });
 });

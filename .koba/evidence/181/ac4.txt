@@ -1,0 +1,66 @@
+1	1
+== 2
+  ● 練習する場面 on home (spec 180) › a press on a scene card keeps it, and today's card follows it at once and after a restart (spec 180)
+  ● 練習する場面 on home (spec 180) › a failed save of the scene leaves the scene that is kept (spec 180)
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+  ● the scene screen (spec 181) › back and the system back on the scene screen go home, where the scene pressed is the one 今日の練習 follows (spec 181)
+  ● the scene screen (spec 181) › 型をえらぶ of 基本のひとこと has the patterns of the scene and its parts as chips; back goes to the scene, then home (spec 181)
+  ● the scene screen (spec 181) › 替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)
+  ● the scene screen (spec 181) › 続きを言う, 質問に答える and 3秒で言える？ ask of the scene only, and each goes home when it closes (spec 181)
+  ● the scene screen (spec 181) › the first press on a step opens its practice with the line of its tile over it (spec 153), once (spec 181)
+Tests:       8 failed, 373 passed, 381 total
+1	1
+== 3
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 4
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 5
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+  ● the scene screen (spec 181) › 続きを言う, 質問に答える and 3秒で言える？ ask of the scene only, and each goes home when it closes (spec 181)
+Tests:       2 failed, 379 passed, 381 total
+1	1
+== 6
+  ● the scene screen (spec 181) › 型をえらぶ of 基本のひとこと has the patterns of the scene and its parts as chips; back goes to the scene, then home (spec 181)
+  ● the scene screen (spec 181) › 替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)
+  ● the scene screen (spec 181) › 続きを言う, 質問に答える and 3秒で言える？ ask of the scene only, and each goes home when it closes (spec 181)
+Tests:       3 failed, 378 passed, 381 total
+1	1
+== 7
+  ● 練習する場面 on home (spec 180) › a press on a scene card keeps it, and today's card follows it at once and after a restart (spec 180)
+  ● 練習する場面 on home (spec 180) › a failed save of the scene leaves the scene that is kept (spec 180)
+  ● the scene screen (spec 181) › back and the system back on the scene screen go home, where the scene pressed is the one 今日の練習 follows (spec 181)
+  ● the scene screen (spec 181) › 型をえらぶ of 基本のひとこと has the patterns of the scene and its parts as chips; back goes to the scene, then home (spec 181)
+Tests:       4 failed, 377 passed, 381 total
+0	4
+== 8
+  ● the scene screen (spec 181) › back and the system back on the scene screen go home, where the scene pressed is the one 今日の練習 follows (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 9
+  ● the scene screen (spec 181) › 替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 10
+  ● the scene screen (spec 181) › 替えて言う of 表現を広げる practises a pattern of the scene, its sentences and then its swaps; やめる goes home (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 11
+  ● the scene screen (spec 181) › the first press on a step opens its practice with the line of its tile over it (spec 153), once (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 12
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 13
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+1	1
+== 14
+  ● the scene screen (spec 181) › a press on a scene card opens its screen: its name as the title, its drawn icon, the steps practised, and the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices (spec 181)
+Tests:       1 failed, 380 passed, 381 total
+a9f232a5f7f91708a3944dd101688b199e40b337 0000000000000000000000000000000000000000

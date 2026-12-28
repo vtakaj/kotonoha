@@ -1,0 +1,24 @@
+{
+  "spec": "181",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T07:07:59.352Z",
+  "duration_ms": 35863,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/181-scene-screen",
+  "head": "dd69ac9520b9d4a7381caa5ca555be8825823c95",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/SceneSteps.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

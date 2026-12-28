@@ -1,0 +1,13 @@
+{
+  "spec": "181",
+  "verdict": "pass",
+  "head": "5707943e270dbf291234fb7b83b40e84d6367df3",
+  "at": "2026-12-28T07:10:00Z",
+  "follow_ups": [
+    "`src/App.test.tsx`, \"替えて言う of 表現を広げる …\": also check that the second card set is the scene's second pattern in pattern-practice order, so that \"the first 2 patterns of the scene\" is tested.",
+    "`src/App.test.tsx`, \"型をえらぶ of 基本のひとこと …\": compare the patterns shown under すべて with the full list of the scene's patterns, check the chip labels (雑談, 旅行), and check the 仕事 chips (会議で, 進み具合, 考え).",
+    "`src/App.test.tsx`, spec 181 group: test that the first press on 型をえらぶ, 質問に答える and 3秒で言える？ shows its tile's line, and that a line seen from a tile is not shown again from the step (and the other way round).",
+    "`src/App.test.tsx`, spec 181 group: test that with none of the scene's patterns on, the step practices take every pattern on.",
+    "`src/App.test.tsx`, spec 181 group: test that やめる of a practice opened from 型をえらぶ, reached from the scene screen, goes back to 型をえらぶ."
+  ]
+}
