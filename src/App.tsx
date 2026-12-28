@@ -9,6 +9,7 @@ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import { heroMessage } from './heroMessage';
 import Hint from './Hint';
 import HomeHero from './HomeHero';
+import HomeScenes, { type HomeScene } from './HomeScenes';
 import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
 import PraiseMark from './PraiseMark';
@@ -18,7 +19,7 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
 import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
-import { currentScene, entriesOfScene } from './paths';
+import { currentScene, entriesOfScene, PATH_SCENES } from './paths';
 import { patternWords } from './patternWords';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
@@ -27,7 +28,7 @@ import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
-import { todayStep } from './stepProgress';
+import { sceneProgress, todayStep } from './stepProgress';
 import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
 import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
@@ -475,6 +476,21 @@ export default function App() {
   // the scene, and how many sentences 練習を始める runs as startLadder takes them (the T of 「N / T」, spec 161).
   const todayOfScene = !!today && scene.chunkIds.includes(today.chunkId);
   const stepOfToday = todayStep(scene.id, stepRecords);
+  // Spec 180 (#730): the cards of 練習する場面, each with how many of its steps are practised (spec 177). A press keeps the
+  // scene (spec 176) and home shows it at once; a failed save reads back what is kept.
+  const homeScenes: HomeScene[] = PATH_SCENES.map((s) => {
+    const progress = sceneProgress(s.id, stepRecords);
+    return { id: s.id, name: s.name, icon: s.icon, photo: s.photo, line: `${progress.practised} / ${progress.total} ステップ`, chosen: s.id === scene.id };
+  });
+  const chooseScene = async (sceneId: string) => {
+    setSavedScene(sceneId);
+    try {
+      const g = await getGateway();
+      await g.settings.setPathScene(sceneId);
+    } catch {
+      void reload();
+    }
+  };
   const todayLeadIds = new Set((today?.phrases ?? []).map((p) => p.id));
   const todaySize = todayLeadIds.size + Math.min(PRACTICE_SIZE - todayLeadIds.size, onPhrases.filter((p) => !todayLeadIds.has(p.id)).length);
   // Spec 178: the practice of 今日の練習, with the もう少し練習する that follow it, counts once as a practice of its step
@@ -1291,6 +1307,8 @@ export default function App() {
               minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
               scene={todayOfScene ? { name: scene.name, icon: scene.icon, step: stepOfToday.name } : undefined}
               onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
+              scenes={today ? homeScenes : undefined}
+              onScene={(id) => void chooseScene(id)}
               today={today}
               example={today && CHUNK_EXAMPLES[today.chunkId]}
               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
@@ -1465,6 +1483,8 @@ function Dashboard({
   minutes,
   scene,
   onPatternPractice,
+  scenes,
+  onScene,
   today: card,
   example,
   practise,
@@ -1482,6 +1502,8 @@ function Dashboard({
   minutes: number;
   scene?: { name: string; icon?: IconName; step: string };
   onPatternPractice?: () => void;
+  scenes?: HomeScene[];
+  onScene: (sceneId: string) => void;
   today?: TodayPattern;
   example?: ChunkExample;
   practise?: ReactNode;
@@ -1621,6 +1643,7 @@ function Dashboard({
           </View>
         </View>
       ) : null}
+      {scenes ? <HomeScenes scenes={scenes} onChoose={onScene} /> : null}
       {tiles.length > 0 ? (
         <View testID="home-tiles" style={dash.tiles}>
           {tiles.map((t) => (

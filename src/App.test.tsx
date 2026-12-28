@@ -4718,7 +4718,9 @@ test("the row sits under today's card", async () => {
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
-  expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('last-said') + 1);
+  // Spec 180 (#730): 練習する場面 comes between the row and the tiles.
+  expect(contents.indexOf('home-scenes')).toBe(contents.indexOf('last-said') + 1);
+  expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('home-scenes') + 1);
   expect(tileIds()).toEqual(TILE_IDS);
   expect(contents.indexOf('dash-week')).toBe(contents.indexOf('home-tiles') + 1);
   expect(contents.slice(-2)).toEqual(['home-tiles', 'dash-week']);
@@ -4833,7 +4835,9 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#today-card'));
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
   let children = dashboardChildren();
-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('today-card') + 1);
+  // Spec 180 (#730): 練習する場面 comes between today's card and the tiles.
+  expect(children.indexOf('home-scenes')).toBe(children.indexOf('today-card') + 1);
+  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
   expect(tileIds()).toEqual(TILE_IDS);
   expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
   expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
@@ -4857,7 +4861,8 @@ test('home has the 3-second challenge', async () => {
   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#last-said'));
   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
   children = dashboardChildren();
-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('last-said') + 1);
+  expect(children.indexOf('home-scenes')).toBe(children.indexOf('last-said') + 1);
+  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
   expect(tileIds()).toEqual(TILE_IDS);
   expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
   expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
@@ -9327,7 +9332,7 @@ describe('the shape of home (spec 130)', () => {
     expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
     const children = dashboardChildren();
     // Spec 173 (#730): the line of the day is above the card.
-    expect(children.slice(0, 3)).toEqual(['home-hero', 'today-card', 'home-tiles']);
+    expect(children.slice(0, 4)).toEqual(['home-hero', 'today-card', 'home-scenes', 'home-tiles']);
     // 型をえらぶ: pattern practice.
     await startPatternPractice();
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
@@ -11273,6 +11278,109 @@ describe('the card of 今日の練習 (spec 179)', () => {
     await screen.findByTestId('today-card');
     expect(await attemptCount(db)).toBe(1);
     expect(await stepRows(db)).toEqual([]);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 180 (#730): 練習する場面 on home ----
+
+describe('練習する場面 on home (spec 180)', () => {
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const card = (id: string) => screen.getByTestId(`home-scene-${id}`);
+  const chosen = () => PATH_SCENES.filter((s) => card(s.id).props.accessibilityState?.selected).map((s) => s.id);
+  const savedScene = async (db: TestDb) =>
+    ((await db.getAllAsync("SELECT value FROM settings WHERE key = 'pathScene'", [])) as { value: string }[]).map((r) => r.value);
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+
+  test('練習する場面 comes after today\'s card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['daily', 'basic', 2, localIso(6, 30)]);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    const children = dashboardChildren();
+    expect(children.indexOf('home-scenes')).toBe(children.indexOf('today-card') + 1);
+    expect(screen.getByTestId('home-scenes-title').props.children).toBe('練習する場面');
+    expect(screen.queryByText('すべて見る')).toBeNull();
+    // Two scenes: one row of two halves, nothing to fill.
+    const rows = screen.getAllByTestId('home-scenes-row');
+    expect(rows).toHaveLength(1);
+    expect(styleOf(rows[0])).toMatchObject({ flexDirection: 'row', gap: 8 });
+    expect(screen.queryByTestId('home-scenes-gap')).toBeNull();
+    expect(PATH_SCENES.map((s) => [screen.getByTestId(`home-scene-${s.id}-name`).props.children, screen.getByTestId(`home-scene-${s.id}-line`).props.children])).toEqual([
+      ['仕事', '0 / 4 ステップ'],
+      ['日常生活', '1 / 4 ステップ'],
+    ]);
+    for (const s of PATH_SCENES) {
+      const picture = screen.getByTestId(`home-scene-${s.id}-picture`, { includeHiddenElements: true });
+      expect(within(picture).getByTestId(`icon-${s.icon}`, { includeHiddenElements: true })).toBeTruthy();
+      expect(card(s.id).props.accessibilityLabel).toBe(`${s.name}、${screen.getByTestId(`home-scene-${s.id}-line`).props.children}`);
+      // As easy to press as a tile (spec 136), and tapped: a face and the 2-point border, no shadow (spec 093).
+      expect(styleOf(card(s.id))).toMatchObject({ flex: 1, minHeight: 76, borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
+    }
+    // Nothing saved: the recommended scene (spec 176), the one on today's card, has the pale green face.
+    expect(chosen()).toEqual(['work']);
+    expect(styleOf(card('work')).backgroundColor).toBe(palette.leafPale);
+    expect(styleOf(card('daily')).backgroundColor).toBe(palette.card);
+    expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('a press on a scene card keeps it, and today\'s card follows it at once and after a restart (spec 180)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    expect(todayFirst()).not.toBe('This is our first time...');
+    await fireEvent.press(card('daily'));
+    await settle();
+    expect(chosen()).toEqual(['daily']);
+    expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
+    expect(todayFirst()).toBe('This is our first time...');
+    expect(await savedScene(db)).toEqual(['daily']);
+    await screen.unmount();
+    spy.mockRestore();
+
+    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    expect(chosen()).toEqual(['daily']);
+    expect(todayFirst()).toBe('This is our first time...');
+    again.mockRestore();
+  });
+
+  test('a failed save of the scene leaves the scene that is kept (spec 180)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    const write = jest.spyOn(db, 'runAsync').mockRejectedValueOnce(new Error('disk full'));
+    await fireEvent.press(card('daily'));
+    await settle();
+    write.mockRestore();
+    expect(await savedScene(db)).toEqual([]);
+    expect(chosen()).toEqual(['work']);
+    expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
+    spy.mockRestore();
+  });
+
+  test('with no pattern on there is no card of today and no 練習する場面 (spec 180)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByText('練習を始める');
+    expect(screen.queryByTestId('today-card')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
+    expect(screen.queryByText('練習する場面')).toBeNull();
     spy.mockRestore();
   });
 });
