@@ -1,0 +1,6 @@
+{ "spec": "178", "verdict": "pass", "head": "c816d2eca79b84ce09fe43ca3053ff770eb71d87", "at": "2026-12-28T02:20:00Z", "follow_ups": [
+  "src/App.test.tsx: no App-level test checks that a practice from the card records nothing when the scene has no pattern on (the `scene.chunkIds.includes(today.chunkId)` guard in `startPractice`). Only step 2 of AC-4 touches it, indirectly.",
+  "src/App.test.tsx: no test checks that a failed `stepProgress.record` shows nothing and leaves the marks saved (the `try/catch` in `endTodayRun`).",
+  "src/App.test.tsx: no test checks that a 練習する practice followed by もう少し練習する records exactly one step when the sitting ends.",
+  "src/App.test.tsx: the notification test for spec 178 checks only the default scene. No test checks that the notifications follow a saved scene such as 日常生活."
+] }

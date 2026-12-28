@@ -18,6 +18,7 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
 import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
+import { currentScene, entriesOfScene } from './paths';
 import { patternWords } from './patternWords';
 import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
 import Practice from './Practice';
@@ -26,8 +27,9 @@ import SceneSay from './SceneSay';
 import { SCENES, SCENE_COLOURS } from './scenes';
 import Settings from './Settings';
 import SetContents from './SetContents';
+import { todayStep } from './stepProgress';
 import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo } from './storage';
+import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { speak, stopSpeaking } from './speech';
 import { SWAP_CARDS } from './swapCards';
@@ -77,6 +79,11 @@ export default function App() {
   const [practiceLeft, setPracticeLeft] = useState<string[]>([]);
   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
+  // Spec 178 (#730): the scene of 今日の練習 as saved (spec 176) and the steps practised (spec 177), read with the rest.
+  const [savedScene, setSavedScene] = useState<string | null>(null);
+  const [stepRecords, setStepRecords] = useState<StepRecord[]>([]);
+  // The scene and step of the practice started from 今日の練習, and how many marks it has taken; null for any other.
+  const todayRun = useRef<{ sceneId: string; stepId: string; marks: number } | null>(null);
   // Set while the practice is a pattern practice.
   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
   // Spec 143: the screen of 型をえらぶ is open.
@@ -338,7 +345,7 @@ export default function App() {
     const id = ++reloadId.current;
     const g = await getGateway();
     const open = contentsRef.current;
-    const [p, a, c, s, off, m, ids, own] = await Promise.all([
+    const [p, a, c, s, off, m, ids, own, scene, steps] = await Promise.all([
       g.phrases.list(),
       g.attempts.list(),
       g.chunkPhrases(),
@@ -347,6 +354,8 @@ export default function App() {
       g.phraseSets.mine(),
       open === null ? Promise.resolve(null) : g.phraseSets.phraseIds(open),
       g.phraseSets.own(),
+      g.settings.pathScene(),
+      g.stepProgress.list(),
     ]);
     if (id !== reloadId.current) return;
     setSets(s);
@@ -357,6 +366,8 @@ export default function App() {
     setPhrases(p);
     setAttempts(a);
     setChunkEntries(c);
+    setSavedScene(scene);
+    setStepRecords(steps);
     setNow(new Date());
     setLoaded(true);
   }, []);
@@ -438,6 +449,7 @@ export default function App() {
   };
 
   const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
+    if (todayRun.current) todayRun.current.marks++;
     const g = await getGateway();
     await g.attempts.add(phraseId, result, durationMs);
     // The save may finish after practice has ended and the list is already shown.
@@ -450,11 +462,28 @@ export default function App() {
   const onPhrases = phrases.filter((p) => !offIds.has(p.id) && p.native !== '');
   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
 
+  // Spec 178 (#730): today's pattern is one of the current scene (spec 176), while any of its patterns is on; with none
+  // on, it is one of all the patterns on, as before, and the practice is not of the scene.
+  const scene = currentScene(savedScene, { entries: onChunkEntries, attempts });
+  const todayEntries = entriesOfScene(scene, onChunkEntries);
   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
   // Spec 125: the sentences of today's pattern are counted inside it (decision 011, item 3).
-  const today = todayPattern({ entries: onChunkEntries, attempts, now });
+  const today = todayPattern({ entries: todayEntries, attempts, now });
   const amount = todayAmount(onPhrases, attempts, now, (today?.phrases ?? []).map((p) => p.id));
   const amountDone = amount.left.length === 0;
+  // Spec 178: the practice of 今日の練習, with the もう少し練習する that follow it, counts once as a practice of its step
+  // (spec 177) when it ends (ホームに戻る or やめる) with at least one mark. A failed save only leaves the step not practised.
+  const endTodayRun = async () => {
+    const run = todayRun.current;
+    todayRun.current = null;
+    if (!run || run.marks === 0) return;
+    try {
+      const g = await getGateway();
+      await g.stepProgress.record(run.sceneId, run.stepId);
+    } catch {
+      // Nothing to show: the practice itself is saved.
+    }
+  };
   // Spec 124: 練習する climbs a pattern first, its card and its sentences, then goes on to today's share; together they
   // are PRACTICE_SIZE sentences. The phrases of today's amount not yet tried come first among the rest; the rest of the
   // round is as spec 083 has it. Without a pattern (no chunk on) it is the round of spec 083 alone.
@@ -484,6 +513,7 @@ export default function App() {
     startLadder(next, true);
   };
   const startPractice = () => {
+    todayRun.current = today && scene.chunkIds.includes(today.chunkId) ? { sceneId: scene.id, stepId: todayStep(scene.id, stepRecords).id, marks: 0 } : null;
     setClimbed([]);
     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
   };
@@ -510,14 +540,13 @@ export default function App() {
   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
 
   // The schedule of the daily notification is replaced whenever its plan changes: on start, after practice, at
-  // midnight, when a set is switched, and when the setting changes. Turned off, the plan is empty and clears it.
-  const noticePlan = useMemo(
-    () =>
-      noticeOn && loaded
-        ? planNotices({ entries: chunkEntries.filter((e) => !offIds.has(e.phrase.id)), attempts, now, minutes: noticeMinutes })
-        : [],
-    [noticeOn, loaded, chunkEntries, offIds, attempts, now, noticeMinutes],
-  );
+  // midnight, when a set is switched, and when the setting changes. Spec 178: its patterns are those of the current
+  // scene, as on the card. Turned off, the plan is empty and clears it.
+  const noticePlan = useMemo(() => {
+    if (!noticeOn || !loaded) return [];
+    const on = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
+    return planNotices({ entries: entriesOfScene(currentScene(savedScene, { entries: on, attempts }), on), attempts, now, minutes: noticeMinutes });
+  }, [noticeOn, loaded, chunkEntries, offIds, attempts, now, noticeMinutes, savedScene]);
   const noticeKey = JSON.stringify(noticePlan);
   useEffect(() => {
     if (!noticeRead || !loaded) return;
@@ -537,6 +566,7 @@ export default function App() {
   // Spec 163 (#604): `quit` is やめる (or the system back); after a practice of 型をえらぶ it goes back to that screen.
   // ホームに戻る of the end screen goes home.
   const closePractice = async (quit = false) => {
+    await endTodayRun();
     await reload();
     if (quit && fromPick) setChoosing(true);
     setFromPick(false);

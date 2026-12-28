@@ -1,7 +1,7 @@
 ---
 id: 178
 title: 今日の練習 follows the chosen scene — today's pattern (on the card, in 練習する and in the daily notifications) is one of the current scene of spec 176 while any of its patterns is on, and the practice started on the card counts, when it ends with at least one mark, for the first step of the scene not yet practised among 基本のひとこと, 表現を広げる and 会話で使う (spec 177) — with no visible change on home
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/178-today-follows-the-scene.md
 irreversible: []
 issues: [730]

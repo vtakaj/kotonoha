@@ -1,0 +1,27 @@
+{
+  "spec": "178",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T02:18:59.417Z",
+  "duration_ms": 33871,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/178-today-follows-the-scene",
+  "head": "75e45c650353276c9f34e2ccd06f409720688ed9",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/paths.test.ts",
+    "src/paths.ts",
+    "src/stepProgress.test.ts",
+    "src/stepProgress.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
