@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T09:38:18.342Z",
-  "duration_ms": 38445,
+  "started_at": "2026-12-28T09:41:32.853Z",
+  "duration_ms": 45846,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/183-week-circles",
-  "head": "ef8e1cfac825e578d60cb7f432e416e9c6f5df4b",
+  "head": "cad5369ebc1cc2a8032a49b4d34694cdf7f2d080",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
