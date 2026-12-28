@@ -7,7 +7,7 @@ export interface Database {
 }
 
 export const DATABASE_NAME = 'kotonoha.db';
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 const SCHEMA_V1 = `
 CREATE TABLE phrases (
@@ -98,6 +98,20 @@ const SCHEMA_V13 = `
 PRAGMA user_version = 13;
 `;
 
+// Version 14: the steps of a scene practised (spec 177, #730): per scene and step, how many practices of it ended with a
+// mark and when the last one did. A row is added by the first such practice; nothing is locked by it. IF NOT EXISTS, as
+// version 11 checks its column, so the step can run again.
+const SCHEMA_V14 = `
+CREATE TABLE IF NOT EXISTS step_progress (
+  sceneId TEXT NOT NULL,
+  stepId TEXT NOT NULL,
+  count INTEGER NOT NULL,
+  lastAt TEXT NOT NULL,
+  PRIMARY KEY (sceneId, stepId)
+);
+PRAGMA user_version = 14;
+`;
+
 // `created` is true only when the database was empty (version 0) before the call.
 export async function migrate(db: Database): Promise<{ created: boolean }> {
   const rows = await db.getAllAsync<{ user_version: number }>('PRAGMA user_version', []);
@@ -141,6 +155,9 @@ export async function migrate(db: Database): Promise<{ created: boolean }> {
   }
   if (current < 13) {
     await db.execAsync(SCHEMA_V13);
+  }
+  if (current < 14) {
+    await db.execAsync(SCHEMA_V14);
   }
   return { created: current < 1 };
 }
