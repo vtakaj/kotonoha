@@ -6442,7 +6442,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
   };
 
   test('a new palette colour for what is only shown, a little darker than the ground', () => {
-    expect(palette.flat).toBe('#EFEAE0');
+    expect(palette.flat).toBe('#E5EFE8');
     expect(Object.keys(palette)).toHaveLength(22);
     expect(brightness(palette.flat)).toBeLessThan(brightness(palette.ground));
     expect(palette.flat).not.toBe(palette.leafPale);

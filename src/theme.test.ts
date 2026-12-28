@@ -2,17 +2,17 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { fonts, palette, palettes } from './theme';
 
-test('the all-season palette', () => {
+test('the all-season palette, from the colour tokens where one fits (spec 188)', () => {
   expect(palettes.allSeason).toEqual({
-    ground: '#FAF7F0',
+    ground: '#F8F7F2',
     card: '#FFFFFF',
     raised: '#FFFFFF',
-    raisedEdge: '#23211C',
-    line: '#23211C',
-    text: '#23211C',
+    raisedEdge: '#26342D',
+    line: '#26342D',
+    text: '#26342D',
     textSoft: '#5C574E',
-    accent: '#1F5A44',
-    accentEdge: '#23211C',
+    accent: '#245B43',
+    accentEdge: '#26342D',
     onAccent: '#FFFFFF',
     leafPale: '#D4EAD6',
     leafTurning: '#A8D5AE',
@@ -24,8 +24,8 @@ test('the all-season palette', () => {
     sticker4: '#BFDBEA',
     sticker5: '#D9CEEC',
     pattern: '#245F73',
-    gold: '#B8892B',
-    flat: '#EFEAE0',
+    gold: '#D9AD62',
+    flat: '#E5EFE8',
   });
   expect(Object.keys(palettes.allSeason)).toHaveLength(22);
   expect(palette).toBe(palettes.allSeason);
@@ -56,7 +56,7 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
   };
   const round = (n: number) => Math.round(n * 100) / 100;
 
-  test('the ground is a warm off-white, the accent a deep green, the pale fill a pale green and the gold a muted gold (spec 148)', () => {
+  test('the ground is a warm off-white, the accent a deep green, the soft fills pale greens and the gold a soft gold (spec 148; spec 188)', () => {
     const [gr, gg, gb] = channels(palette.ground);
     expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
     const [ar, ag, ab] = channels(palette.accent);
@@ -64,10 +64,10 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     const [pr, pg, pb] = channels(palette.leafPale);
     expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
     const [or, og, ob] = channels(palette.gold);
-    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.4).toBe(true);
-    // The flat face is a warm grey-beige, a little darker than the ground; the card is white.
+    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.5).toBe(true);
+    // Spec 188: the flat face is the pale green of the design system, a little darker than the ground; the card is white.
     const [fr, fg, fb] = channels(palette.flat);
-    expect(fr >= fg && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
+    expect(fg > fr && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
     expect(palette.card).toBe('#FFFFFF');
   });
 
@@ -85,14 +85,15 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
     expect(low).toEqual([]);
     // The ratios the spec lists.
-    expect(round(contrast(palette.onAccent, palette.accent))).toBe(8.06);
-    expect(round(contrast(palette.textSoft, palette.flat))).toBe(5.98);
-    expect(round(contrast(palette.text, palette.leafTurned))).toBe(5.99);
+    expect(round(contrast(palette.onAccent, palette.accent))).toBe(7.92);
+    expect(round(contrast(palette.textSoft, palette.flat))).toBe(6.09);
+    expect(round(contrast(palette.text, palette.leafTurned))).toBe(4.85);
   });
 
-  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark of 3:1 or more, and no style in src draws text in it (spec 148)', () => {
+  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188)', () => {
     expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
-    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(3);
+    // Spec 188: the accent of the design system, 2.08:1 on the card; spec 148 kept it at 3:1 or more.
+    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(2);
     const dir = __dirname;
     // Every source file under src, subfolders included.
     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
