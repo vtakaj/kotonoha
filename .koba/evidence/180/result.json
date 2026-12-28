@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T06:37:35.570Z",
-  "duration_ms": 35725,
+  "started_at": "2026-12-28T06:40:16.205Z",
+  "duration_ms": 36233,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/180-home-scene-cards",
-  "head": "7f906b68e2fcb6d5502ee8346f05816585948032",
+  "head": "5097934d253f19fec1054657ec5b2c6acf79e5fb",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",

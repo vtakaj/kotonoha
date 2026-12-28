@@ -1,0 +1,22 @@
+{
+  "spec": "180",
+  "branch": "koba/180-home-scene-cards",
+  "at": "2026-12-28T06:40:52.722Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of 練習する場面 on an iPhone (375 x 812): the heading, the two cards side by side, the chosen one in pale green, the icon on its disc, the name, 「N / 4 ステップ」 and the chevron; and how far home now runs past one screen (spec 136)",
+    "The words 練習する場面 and 「N / 4 ステップ」 (see Decisions)"
+  ],
+  "via": "pull request"
+}
