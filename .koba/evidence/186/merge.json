@@ -1,0 +1,21 @@
+{
+  "spec": "186",
+  "branch": "koba/186-tiles-leave-home",
+  "at": "2026-12-28T08:09:37.469Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of home on an iPhone (375 x 812) without the four tiles: 練習する場面 followed by この7日間 (home may scroll: the owner, #730, 2026-12-28)"
+  ],
+  "via": "pull request"
+}
