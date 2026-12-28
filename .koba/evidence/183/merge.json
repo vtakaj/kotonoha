@@ -1,0 +1,22 @@
+{
+  "spec": "183",
+  "branch": "koba/183-week-circles",
+  "at": "2026-12-28T09:56:32.163Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of この7日間の成長 on an iPhone (375 x 812): the seven circles under their weekdays between the title and the figures, a day not practised an open ring, today ringed in the accent (home may scroll: the owner, #730, 2026-12-28)",
+    "The words 「この7日間の成長」 and what VoiceOver reads, 「この7日間は木曜、土曜、今日の3日練習しました」 / 「この7日間の練習はこれからです」"
+  ],
+  "via": "pull request"
+}

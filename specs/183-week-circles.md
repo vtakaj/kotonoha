@@ -1,7 +1,7 @@
 ---
 id: 183
 title: この7日間の成長 — a circle for each of the last 7 days in place of the bars of この7日間, filled for a day practised, today ringed, read by VoiceOver as one sentence
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/183-week-circles.md
 irreversible: []
 issues: []
