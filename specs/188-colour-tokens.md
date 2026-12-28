@@ -1,7 +1,7 @@
 ---
 id: 188
 title: The colour tokens of the design system — src/design-system/tokens/colors.ts holds the eight colours of #769, and the palette of src/theme.ts takes each role a token covers from it; the 2-point border of what is tapped stays, in the Text token
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/188-colour-tokens.md
 irreversible: []
 issues: []
