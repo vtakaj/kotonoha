@@ -1,16 +1,14 @@
 {
   "spec": "183",
   "branch": "koba/183-week-circles",
-  "at": "2026-12-28T09:42:18.974Z",
+  "at": "2026-12-28T09:56:32.163Z",
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
-  "decision": "blocked",
-  "blockers": [
-    "the verifier rejected it"
-  ],
-  "eligible": false,
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
   "would_auto": false,
   "risk": {
     "human_review": false,
