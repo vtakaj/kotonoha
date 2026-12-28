@@ -1,7 +1,7 @@
 ---
 id: 176
 title: The chosen scene is kept — the scene of 今日の練習 saved as an id of PATH_SCENES through the gateway, with the recommended scene (the one with the most patterns not yet said) when nothing or an unknown id is saved — with no change on any screen; and the example of a scene is checked to be none of the sentences practised (#736)
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/176-chosen-scene-kept.md
 irreversible:
   - "A new settings key, pathScene, holding an id of PATH_SCENES (work, daily): once saved on a device, renaming a scene id needs a mapping or the choice falls back to the recommended scene"
