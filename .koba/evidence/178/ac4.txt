@@ -1,0 +1,53 @@
+1	1
+== 2
+  ● home opens with today's first words
+  ● the card practises today's pattern
+  ● the look of today's card
+  ● the daily notification (R-35, #294) › turned on and allowed: it is on, stored, and the next 7 days are scheduled with the English chunk at 8:00
+  ● 続きを言う and 場面で言う after 替えて言う (spec 129) › 練習する shows the opening of 続きを言う and the question of 場面で言う of today's pattern after its swaps; they are not saved, do not move N / T, and are not among the ten (spec 129)
+  ● the shape of home (spec 130) › the card of 今日のひとこと目 shows the first words, the meaning, an example with the pattern words in the colour of the pattern, and 練習する with no count (spec 130)
+  ● the shape of home (spec 130) › 聞く reads the example in English and starts no practice (spec 130)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once today's amount is done, the same card has a mark at its top right in place of 「できた！」 (spec 167), keeps today's first words, meaning and example with 聞く, and drops 「10問・約3分」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● 疑問形 and the question patterns (spec 157) › 練習する shows the 疑問形 card of today's pattern second among its swaps, labelled 替えて言う・疑問形 with the 型 chip, and saves nothing (spec 157)
+  ● 今日の練習 follows the chosen scene (spec 178) › today's pattern is one of the scene saved, here 日常生活, and 練習する climbs it (spec 178)
+  ● 今日の練習 follows the chosen scene (spec 178) › a practice of 練習する that ends with a mark counts for the first step of the scene not yet practised; one with no mark counts for nothing (spec 178)
+Tests:       12 failed, 368 passed, 380 total
+1	1
+== 3
+  ● Console
+  ● the daily notification (R-35, #294) › turned on and allowed: it is on, stored, and the next 7 days are scheduled with the English chunk at 8:00
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 4
+  ● 今日の練習 follows the chosen scene (spec 178) › today's pattern is one of the scene saved, here 日常生活, and 練習する climbs it (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 5
+  ● 今日の練習 follows the chosen scene (spec 178) › a practice of 練習する that ends with a mark counts for the first step of the scene not yet practised; one with no mark counts for nothing (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 6
+  ● 今日の練習 follows the chosen scene (spec 178) › a practice of 練習する that ends with a mark counts for the first step of the scene not yet practised; one with no mark counts for nothing (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 7
+  ● 今日の練習 follows the chosen scene (spec 178) › a practice of 練習する that ends with a mark counts for the first step of the scene not yet practised; one with no mark counts for nothing (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 8
+  ● 今日の練習 follows the chosen scene (spec 178) › a practice started anywhere else than 今日の練習 counts for no step (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 9
+  ● today's step (spec 178) › once the three are practised, today's step is the one practised longest ago, the first in STEPS at the same time (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 10
+  ● today's step (spec 178) › once the three are practised, today's step is the one practised longest ago, the first in STEPS at the same time (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+1	1
+== 11
+  ● the patterns of 今日の練習 (spec 178) › the patterns of today are those of the scene while any of them is on; with none on, every pattern on (spec 178)
+Tests:       1 failed, 379 passed, 380 total
+725a0bb3f95e5897482ad3e8bbd00f658bef2fa5 0000000000000000000000000000000000000000
