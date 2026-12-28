@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T01:04:59.664Z",
-  "duration_ms": 34324,
+  "started_at": "2026-12-28T01:07:24.177Z",
+  "duration_ms": 35056,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/177-step-progress-recorded",
-  "head": "e38ea5d35cc7487c83fb1874a1384581acd53f05",
+  "head": "faf6d2e903c6a52d542679642d563ee3c377c004",
   "uncommitted": [],
   "changed_files": [
     "src/stepProgress.test.ts",
