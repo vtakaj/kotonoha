@@ -1,0 +1,21 @@
+{
+  "spec": "188",
+  "branch": "koba/188-colour-tokens",
+  "at": "2026-12-28T12:33:16.999Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of home, the scene screen, practice and the calendar on an iPhone (375 x 812) in the new colours: the ground a little greyer (#F8F7F2), the panels and tracks that are only shown a pale green (#E5EFE8) in place of the warm grey-beige, ink, text and the 2-point border a dark green-black (#26342D), 練習する and the other primary buttons in the primary green (#245B43), the sparkles and the bar under 「できた！」 a softer gold (#D9AD62)"
+  ],
+  "via": "pull request"
+}

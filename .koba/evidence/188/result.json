@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T12:29:54.122Z",
-  "duration_ms": 44816,
+  "started_at": "2026-12-28T12:32:35.767Z",
+  "duration_ms": 40924,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/188-colour-tokens",
-  "head": "84c6763bad22b693df8d02991319b43d706d7d7f",
+  "head": "e75128e0bb1bca6487fec60b61065f165c3121b1",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
