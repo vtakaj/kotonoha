@@ -1,0 +1,364 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index ea4284e..1de1781 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1,7 +1,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+-import { BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
++import { Alert, BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
+ import App from './App';
+ import { PRIVACY_URL, SUPPORT_URL } from './About';
+ import { reflow } from './licenseText';
+@@ -8560,7 +8560,7 @@ describe('study time (R-31)', () => {
+     expect(await db.getAllAsync('SELECT durationMs FROM attempts', [])).toEqual([{ durationMs: 11500 }]);
+     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
+     await screen.findByTestId('dashboard');
+-    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ']);
++    expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '1分未満', '口に出した', 'フレーズ', '1', 'フレーズ', '1場面で使えました']);
+     spy.mockRestore();
+   });
+ 
+@@ -11409,6 +11409,7 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
+   test('a step that cannot be saved shows nothing: the practice closes to home and its mark stays saved (spec 185)', async () => {
+     stubAppState();
+     const { db, spy } = await bothSetsDatabase();
++    const alert = jest.spyOn(Alert, 'alert');
+     setNow(WEDNESDAY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+@@ -11426,9 +11427,14 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
+     expect(refused).toBe(1);
+     expect(screen.getByTestId('today-card')).toBeTruthy();
+     expect(screen.queryByText(/できません|失敗/)).toBeNull();
++    // Spec 182 (#755): no error or alert element at all, and no system alert.
++    expect(screen.queryAllByRole('alert', { includeHiddenElements: true })).toHaveLength(0);
++    expect(screen.queryAllByTestId(/error|fail/i, { includeHiddenElements: true })).toHaveLength(0);
++    expect(alert).not.toHaveBeenCalled();
+     expect(screen.getByTestId('today-step-name').props.children).toBe('基本のひとこと');
+     expect(await attemptCount(db)).toBe(1);
+     expect(await stepRows(db)).toEqual([]);
++    alert.mockRestore();
+     write.mockRestore();
+     spy.mockRestore();
+   });
+@@ -11474,6 +11480,9 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
+     const chunk = CHUNK_SET.chunks.find((c) => c.id === 'first-time')!;
+     expect(todayFirst()).toBe('This is our first time...');
+     expect(mockNotices.scheduled[0].content).toEqual({ title: '今日のひとこと目', body: chunk.pattern, data: { chunkId: 'first-time' } });
++    // Spec 182 (#755): the chunk of the first notification is the chunk the card shows (found by its gloss).
++    const onCard = CHUNK_SET.chunks.filter((c) => c.gloss === screen.getByTestId('today-gloss').props.children);
++    expect(onCard.map((c) => c.id)).toEqual([mockNotices.scheduled[0].content.data.chunkId]);
+     const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
+     for (const n of mockNotices.scheduled) expect(daily.chunkIds).toContain(n.content.data.chunkId);
+     spy.mockRestore();
+@@ -11612,3 +11621,84 @@ describe('the steps of the scene screen are the way into the practices of the ti
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 182 (#730): progress as the scenes the patterns said were used in ----
++
++describe('progress as the scenes the patterns said were used in (spec 182)', () => {
++  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
++  const work = PATH_SCENES.find((s) => s.id === 'work')!;
++  const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
++  const settle = async () => {
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++  // One saved try of the first sentence of each pattern given, at `at`.
++  const said = async (db: TestDb, chunkIds: string[], at: string, result: 'ok' | 'ng' = 'ok') => {
++    const { chunkPhrases } = require('./storage/chunkSets');
++    const entries: { chunkId: string; phrase: { id: string } }[] = await chunkPhrases(db);
++    for (const id of chunkIds) {
++      const e = entries.find((x) => x.chunkId === id)!;
++      await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', [`used-${id}-${at}`, e.phrase.id, result, at]);
++    }
++  };
++  const openScene = async (sceneId: string) => {
++    await screen.findByTestId('home-scenes');
++    await fireEvent.press(screen.getByTestId(`home-scene-${sceneId}`));
++    await settle();
++    await screen.findByTestId('scene-screen');
++  };
++
++  test('the scene screen says how many of the patterns of the scene were said, 「この場面で使えた型 N / M」, in the soft words of its line; a miss alone does not count (spec 182)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await said(db, daily.chunkIds.slice(0, 2), localIso(3, 1));
++    await said(db, [daily.chunkIds[2]], localIso(6, 30), 'ng');
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await openScene('daily');
++    const used = screen.getByTestId('scene-screen-used');
++    expect(used.props.children).toBe(`この場面で使えた型 2 / ${daily.chunkIds.length}`);
++    expect(used.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++    expect(styleOf(used)).toMatchObject({ color: palette.textSoft, fontSize: 14, lineHeight: 20 });
++    expect(styleOf(screen.getByTestId('scene-screen-line'))).toMatchObject({ color: palette.textSoft, fontSize: 14, lineHeight: 20 });
++    expect(within(screen.getByTestId('scene-screen-head')).queryAllByRole('button')).toHaveLength(0);
++    expect(screen.queryByText(/ポイント|XP|レベル|連続/)).toBeNull();
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await openScene('work');
++    expect(screen.getByTestId('scene-screen-used').props.children).toBe(`この場面で使えた型 0 / ${work.chunkIds.length}`);
++    expectEveryTextThemed();
++    spy.mockRestore();
++  });
++
++  test('この7日間 on home says in how many scenes a pattern was said in the last 7 days, read with この7日間, and says nothing at 0 (spec 182)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    // 8 days before WEDNESDAY: not in the last 7 days.
++    await said(db, [daily.chunkIds[0]], localIso(6, 23));
++    await said(db, [work.chunkIds[0], work.chunkIds[1]], localIso(6, 25));
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dash-week');
++    const line = screen.getByTestId('week-scenes');
++    expect(line.props.children).toBe('1場面で使えました');
++    expect(screen.getByLabelText('この7日間、1場面で使えました')).toBe(line);
++    expect(line.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
++    // Quiet, as 今週○日 beside the title (spec 147): soft words, 13 / 20.
++    expect(styleOf(line)).toMatchObject({ color: palette.textSoft, fontSize: 13, lineHeight: 20 });
++    expect(textsIn('dash-week').slice(-1)).toEqual(['1場面で使えました']);
++    expect(screen.queryByText(/ポイント|XP|レベル/)).toBeNull();
++    spy.mockRestore();
++  });
++
++  test('with no pattern said in the last 7 days, この7日間 has no line of the scenes (spec 182)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await said(db, [daily.chunkIds[0]], localIso(6, 24));
++    await said(db, [work.chunkIds[0]], localIso(6, 30), 'ng');
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('dash-week');
++    expect(screen.queryByTestId('week-scenes')).toBeNull();
++    expect(screen.queryByText(/場面で使えました/)).toBeNull();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 1ab2362..ae2db4c 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -26,6 +26,7 @@ import Practice from './Practice';
+ import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+ import SceneSteps, { type SceneEntry } from './SceneSteps';
++import { sceneUse, sceneUseText, scenesUsedInLastSevenDays, scenesUsedText } from './sceneUse';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
+@@ -1290,6 +1291,7 @@ export default function App() {
+         <SceneSteps
+           icon={openPath.icon}
+           line={`${progress.practised} / ${progress.total} ステップを練習しました`}
++          used={sceneUseText(sceneUse({ entries: onChunkEntries, attempts }, [openPath])[0])}
+           steps={progress.steps.map((p) => ({
+             id: p.step.id,
+             name: p.step.name,
+@@ -1375,6 +1377,7 @@ export default function App() {
+               week={lastSevenDays(attempts, now)}
+               weekDays={eachOfLastSevenDays(attempts, now)}
+               daysThisWeek={daysThisWeek(attempts, now)}
++              scenesUsed={scenesUsedText(scenesUsedInLastSevenDays({ entries: onChunkEntries, attempts, now }))}
+               done={amountDone}
+               size={todaySize}
+               minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
+@@ -1530,6 +1533,7 @@ function Dashboard({
+   week,
+   weekDays,
+   daysThisWeek: practisedDays,
++  scenesUsed,
+   done,
+   size,
+   minutes,
+@@ -1545,6 +1549,7 @@ function Dashboard({
+   week: Study;
+   weekDays: Study[];
+   daysThisWeek: number;
++  scenesUsed?: string;
+   done?: boolean;
+   size: number;
+   minutes: number;
+@@ -1718,6 +1723,12 @@ function Dashboard({
+             </View>
+           </View>
+         </View>
++        {/* Spec 182 (#730): where the patterns said this week were used, in place of points; not shown at 0. */}
++        {scenesUsed ? (
++          <Text testID="week-scenes" accessibilityLabel={`この7日間、${scenesUsed}`} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.weekDays}>
++            {scenesUsed}
++          </Text>
++        ) : null}
+       </View>
+     </ScrollView>
+   );
+diff --git a/src/SceneSteps.tsx b/src/SceneSteps.tsx
+index 226f6e7..c20447a 100644
+--- a/src/SceneSteps.tsx
++++ b/src/SceneSteps.tsx
+@@ -7,6 +7,7 @@ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
+ // of spec 175), in their order and all open: nothing is locked, whatever was practised. Each step shows how often it
+ // was practised (spec 177) and has one button for each practice it is made of (PRACTICE_MODES: what the tiles of home
+ // open, and 替えて言う); a button starts that practice over the patterns of the scene. The name is the title of the screen.
++// Spec 182: `used`, under the line, says how many of the patterns of the scene were said (「この場面で使えた型 N / M」).
+ export type SceneEntry = { testID: string; label: string; onPress: () => void };
+ export type SceneStep = { id: string; name: string; count: number; entries: SceneEntry[] };
+ 
+@@ -16,10 +17,12 @@ export const ENTRY_HEIGHT = 48;
+ export default function SceneSteps({
+   icon,
+   line,
++  used,
+   steps,
+ }: {
+   icon?: IconName;
+   line: string;
++  used?: string;
+   steps: SceneStep[];
+ }) {
+   return (
+@@ -28,9 +31,16 @@ export default function SceneSteps({
+         <View testID="scene-screen-picture" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.disc}>
+           <Icon name={icon ?? 'bubble'} size={24} color={palette.accent} />
+         </View>
+-        <Text testID="scene-screen-line" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
+-          {line}
+-        </Text>
++        <View style={styles.headWords}>
++          <Text testID="scene-screen-line" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
++            {line}
++          </Text>
++          {used ? (
++            <Text testID="scene-screen-used" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.headLine}>
++              {used}
++            </Text>
++          ) : null}
++        </View>
+       </View>
+       {steps.map((s, i) => (
+         <View key={s.id} testID={`scene-step-${s.id}`} style={styles.step}>
+@@ -66,7 +76,8 @@ const styles = StyleSheet.create({
+   content: { gap: 10, paddingBottom: 16 },
+   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+   disc: { width: 44, height: 44, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.flat },
+-  headLine: { ...type.soft, flex: 1, fontSize: 14, lineHeight: 20 },
++  headWords: { flex: 1 },
++  headLine: { ...type.soft, fontSize: 14, lineHeight: 20 },
+   // A step is only shown: flat, no border (spec 093). Its buttons have the face and the border of what is tapped.
+   step: { borderRadius: RADIUS, backgroundColor: palette.flat, padding: 12, gap: 8 },
+   stepHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+diff --git a/src/sceneUse.test.ts b/src/sceneUse.test.ts
+new file mode 100644
+index 0000000..d781d65
+--- /dev/null
++++ b/src/sceneUse.test.ts
+@@ -0,0 +1,63 @@
++import { PATH_SCENES, type PathScene } from './paths';
++import { sceneUse, sceneUseText, scenesUsedInLastSevenDays, scenesUsedText } from './sceneUse';
++
++// Two sentences a pattern; what the functions read of an entry is its chunk and the id of its phrase.
++const entriesOf = (chunkIds: string[]) => chunkIds.flatMap((chunkId) => [0, 1].map((i) => ({ chunkId, phrase: { id: `${chunkId}-${i}` } })));
++const work = PATH_SCENES.find((s) => s.id === 'work')!;
++const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
++const allIds = [...work.chunkIds, ...daily.chunkIds];
++// WEDNESDAY 2026-07-01 at noon, local time; `daysAgo` keeps the hour.
++const NOW = new Date(2026, 6, 1, 12);
++const at = (daysAgo: number) => new Date(2026, 6, 1 - daysAgo, 12).toISOString();
++const ok = (phraseId: string, daysAgo = 0) => ({ phraseId, result: 'ok' as const, at: at(daysAgo) });
++const miss = (phraseId: string, daysAgo = 0) => ({ phraseId, result: 'ng' as const, at: at(daysAgo) });
++
++describe('the scenes the patterns said are used in (spec 182)', () => {
++  test('with nothing said each scene counts 0 of its patterns on, and its line says so (spec 182)', () => {
++    const uses = sceneUse({ entries: entriesOf(allIds), attempts: [] });
++    expect(uses).toEqual([
++      { sceneId: 'work', used: 0, total: work.chunkIds.length },
++      { sceneId: 'daily', used: 0, total: daily.chunkIds.length },
++    ]);
++    expect(uses.map(sceneUseText)).toEqual([`この場面で使えた型 0 / ${work.chunkIds.length}`, `この場面で使えた型 0 / ${daily.chunkIds.length}`]);
++  });
++
++  test('a pattern counts once one of its sentences has a 言えた; a miss alone, or a second 言えた, does not count again (spec 182)', () => {
++    const [a, b] = work.chunkIds;
++    const attempts = [ok(`${a}-0`), ok(`${a}-1`), miss(`${b}-0`), ok(`${daily.chunkIds[0]}-1`)];
++    expect(sceneUse({ entries: entriesOf(allIds), attempts }).map((u) => [u.sceneId, u.used])).toEqual([
++      ['work', 1],
++      ['daily', 1],
++    ]);
++  });
++
++  test('a pattern said counts for every scene it sits in (spec 182)', () => {
++    const shared = work.chunkIds[0];
++    const scenes: PathScene[] = [work, { ...daily, chunkIds: [...daily.chunkIds, shared] }];
++    const uses = sceneUse({ entries: entriesOf(allIds), attempts: [ok(`${shared}-0`)] }, scenes);
++    expect(uses.map((u) => [u.sceneId, u.used, u.total])).toEqual([
++      ['work', 1, work.chunkIds.length],
++      ['daily', 1, daily.chunkIds.length + 1],
++    ]);
++  });
++
++  test('only the patterns with a sentence on count, and a scene with none on has no line (spec 182)', () => {
++    const on = work.chunkIds.slice(0, 3);
++    const uses = sceneUse({ entries: entriesOf(on), attempts: [ok(`${on[0]}-0`), ok(`${daily.chunkIds[0]}-0`)] });
++    expect(uses).toEqual([
++      { sceneId: 'work', used: 1, total: 3 },
++      { sceneId: 'daily', used: 0, total: 0 },
++    ]);
++    expect(uses.map(sceneUseText)).toEqual(['この場面で使えた型 1 / 3', undefined]);
++  });
++
++  test('この7日間 counts the scenes with a pattern said today or in the six days before; at 0 it shows nothing (spec 182)', () => {
++    const entries = entriesOf(allIds);
++    const count = (attempts: (ReturnType<typeof ok> | ReturnType<typeof miss>)[]) => scenesUsedInLastSevenDays({ entries, attempts, now: NOW });
++    expect(count([])).toBe(0);
++    expect(count([ok(`${work.chunkIds[0]}-0`, 7), ok(`${daily.chunkIds[0]}-0`, 30)])).toBe(0);
++    expect(count([ok(`${work.chunkIds[0]}-0`, 6), miss(`${daily.chunkIds[0]}-0`)])).toBe(1);
++    expect(count([ok(`${work.chunkIds[0]}-0`, 6), ok(`${work.chunkIds[1]}-0`), ok(`${daily.chunkIds[0]}-0`, 3)])).toBe(2);
++    expect([0, 1, 2].map(scenesUsedText)).toEqual([undefined, '1場面で使えました', '2場面で使えました']);
++  });
++});
+diff --git a/src/sceneUse.ts b/src/sceneUse.ts
+new file mode 100644
+index 0000000..c9e8317
+--- /dev/null
++++ b/src/sceneUse.ts
+@@ -0,0 +1,37 @@
++import { dayNumber } from './dashboard';
++import { PATH_SCENES, saidPatterns, type PathScene } from './paths';
++import type { AttemptResult } from './storage/types';
++
++// Spec 182 (#730): progress told as where the patterns said can be used, not as points. A pattern counts as said as in
++// spec 176 (a saved 言えた of one of its sentences), and it counts for every scene it sits in (spec 175).
++type Entries = { chunkId: string; phrase: { id: string } }[];
++type Results = { phraseId: string; result: AttemptResult; at: string }[];
++
++// `total` is the patterns of the scene that have a sentence on; `used` is those of them said.
++export type SceneUse = { sceneId: string; used: number; total: number };
++
++export function sceneUse({ entries, attempts }: { entries: Entries; attempts: Results }, scenes: PathScene[] = PATH_SCENES): SceneUse[] {
++  const said = saidPatterns({ entries, attempts });
++  const on = new Set(entries.map((e) => e.chunkId));
++  return scenes.map((scene) => {
++    const mine = scene.chunkIds.filter((id) => on.has(id));
++    return { sceneId: scene.id, used: mine.filter((id) => said.has(id)).length, total: mine.length };
++  });
++}
++
++// The scene screen: 「この場面で使えた型 N / M」. With no pattern of the scene on there is nothing to count, and no line.
++export const sceneUseText = (use: SceneUse): string | undefined => (use.total > 0 ? `この場面で使えた型 ${use.used} / ${use.total}` : undefined);
++
++// この7日間 on home: the scenes in which a pattern was said in the last 7 days (today and the six local days before, as
++// lastSevenDays of R-31).
++export function scenesUsedInLastSevenDays({ entries, attempts, now }: { entries: Entries; attempts: Results; now: Date }): number {
++  const today = dayNumber(now);
++  const recent = attempts.filter((a) => {
++    const n = dayNumber(new Date(a.at));
++    return n > today - 7 && n <= today;
++  });
++  return sceneUse({ entries, attempts: recent }).filter((u) => u.used > 0).length;
++}
++
++// Not shown at 0, as 今週○日 (spec 147): nothing that reads as a loss.
++export const scenesUsedText = (count: number): string | undefined => (count > 0 ? `${count}場面で使えました` : undefined);
