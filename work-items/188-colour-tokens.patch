@@ -1,0 +1,300 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index e75224f..b1a89b0 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -6442,7 +6442,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+   };
+ 
+   test('a new palette colour for what is only shown, a little darker than the ground', () => {
+-    expect(palette.flat).toBe('#EFEAE0');
++    expect(palette.flat).toBe('#E5EFE8');
+     expect(Object.keys(palette)).toHaveLength(22);
+     expect(brightness(palette.flat)).toBeLessThan(brightness(palette.ground));
+     expect(palette.flat).not.toBe(palette.leafPale);
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index 47a03ad..cf6bc75 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -13,6 +13,12 @@ const SHARE_PLUGIN = [
+   },
+ ];
+ 
++// Spec 188: no channel of the green is more than 8 away from the accent of the palette (the primary of the design system).
++const nearPrimary = (hex: string) =>
++  [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(palette.accent.slice(i, i + 2), 16)) <= 8);
++const splashGreen = () =>
++  expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].backgroundColor;
++
+ describe('app.json', () => {
+   it('the launch screen is the leaf on the deep green of the icon', () => {
+     const splash = expo.plugins.find(
+@@ -22,8 +28,9 @@ describe('app.json', () => {
+       'expo-splash-screen',
+       { backgroundColor: '#1F5A44', image: './assets/splash-icon.png', imageWidth: 160 },
+     ]);
+-    // Spec 156: the launch screen stands on the deep green of the icon, the accent of the palette (decision 003).
+-    expect(splash[1].backgroundColor).toBe(palette.accent);
++    // Spec 156: the launch screen stands on the deep green of the icon (decision 003). Spec 188: the accent of the palette
++    // is now the primary of the design system, a hair apart; the icon images and app.json keep the green of spec 156.
++    expect(nearPrimary(splash[1].backgroundColor)).toBe(true);
+   });
+ 
+   it('the app is called Hitokotome', () => {
+@@ -130,8 +137,9 @@ describe('app.json', () => {
+     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
+     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
+     expect(adaptive.backgroundColor).toBe('#1F5A44');
+-    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen.
+-    expect(adaptive.backgroundColor).toBe(palette.accent);
++    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen (spec 188: near the accent).
++    expect(adaptive.backgroundColor).toBe(splashGreen());
++    expect(nearPrimary(adaptive.backgroundColor)).toBe(true);
+     for (const path of [
+       expo.icon,
+       adaptive.foregroundImage,
+diff --git a/src/design-system/tokens/colors.test.ts b/src/design-system/tokens/colors.test.ts
+new file mode 100644
+index 0000000..c69c562
+--- /dev/null
++++ b/src/design-system/tokens/colors.test.ts
+@@ -0,0 +1,80 @@
++import { readdirSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { palette } from '../../theme';
++import { colors } from './colors';
++
++// ---- Spec 188 (#769): the colour tokens of the design system, and the palette drawn from them ----
++
++const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
++// WCAG relative luminance and contrast of two colours #rrggbb.
++const luminance = (hex: string) => {
++  const [r, g, b] = channels(hex).map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
++  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
++};
++const contrast = (a: string, b: string) => {
++  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
++  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
++};
++
++describe('the colour tokens of the design system, and the palette drawn from them (spec 188)', () => {
++  test('the eight colour tokens of #769 (spec 188)', () => {
++    expect(colors).toEqual({
++      primary: '#245B43',
++      primaryLight: '#E5EFE8',
++      background: '#F8F7F2',
++      surface: '#FFFFFF',
++      accent: '#D9AD62',
++      text: '#26342D',
++      secondaryText: '#7D887F',
++      border: '#E8E9E2',
++    });
++  });
++
++  test('each role of the palette a token covers takes that token; secondary text and border are not taken yet (spec 188)', () => {
++    const taken = {
++      ground: colors.background,
++      card: colors.surface,
++      raised: colors.surface,
++      onAccent: colors.surface,
++      text: colors.text,
++      line: colors.text,
++      raisedEdge: colors.text,
++      accentEdge: colors.text,
++      accent: colors.primary,
++      flat: colors.primaryLight,
++      gold: colors.accent,
++    };
++    expect(Object.fromEntries(Object.keys(taken).map((role) => [role, palette[role as keyof typeof palette]]))).toEqual(taken);
++    // The other roles keep a value of their own, none of them a token.
++    const kept = Object.keys(palette).filter((role) => !(role in taken));
++    expect(kept.sort()).toEqual(
++      ['leafOff', 'leafPale', 'leafTurned', 'leafTurning', 'pattern', 'sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5', 'textSoft'].sort(),
++    );
++    const values = Object.values(colors);
++    expect(kept.filter((role) => values.includes(palette[role as keyof typeof palette]))).toEqual([]);
++  });
++
++  test('text reads at 12.15:1 on the background and 13.03:1 on the surface, white at 7.92:1 on the primary; secondary text at 3.43:1 and 3.68:1, for large text only (spec 188)', () => {
++    expect(contrast(colors.text, colors.background)).toBe(12.15);
++    expect(contrast(colors.text, colors.surface)).toBe(13.03);
++    expect(contrast(colors.surface, colors.primary)).toBe(7.92);
++    expect(contrast(colors.secondaryText, colors.background)).toBe(3.43);
++    expect(contrast(colors.secondaryText, colors.surface)).toBe(3.68);
++    // Under 4.5:1 (AA for small text) and 3:1 or more (AA for large text, icons and marks).
++    for (const fill of [colors.background, colors.surface]) {
++      expect(contrast(colors.secondaryText, fill)).toBeLessThan(4.5);
++      expect(contrast(colors.secondaryText, fill)).toBeGreaterThanOrEqual(3);
++    }
++  });
++
++  test('no file of src writes the colour of a token itself: only colors.ts has them (spec 188)', () => {
++    const dir = join(__dirname, '..', '..');
++    const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
++    const hexes = Object.values(colors).map((h) => h.toLowerCase());
++    const uses = sources.filter((f) => {
++      const text = readFileSync(join(dir, f), 'utf8').toLowerCase();
++      return hexes.some((h) => text.includes(`'${h}'`) || text.includes(`"${h}"`));
++    });
++    expect(uses).toEqual([join('design-system', 'tokens', 'colors.ts')]);
++  });
++});
+diff --git a/src/design-system/tokens/colors.ts b/src/design-system/tokens/colors.ts
+new file mode 100644
+index 0000000..1064762
+--- /dev/null
++++ b/src/design-system/tokens/colors.ts
+@@ -0,0 +1,16 @@
++// The eight colour tokens of the design system (#769, Hitokotome Design System v1.0). The palette of src/theme.ts takes
++// its colours from here; a role the tokens do not cover keeps its own value there.
++export const colors = {
++  primary: '#245B43',
++  primaryLight: '#E5EFE8',
++  background: '#F8F7F2',
++  surface: '#FFFFFF',
++  accent: '#D9AD62',
++  text: '#26342D',
++  // 3.43:1 on background and 3.68:1 on surface: under 4.5:1, so only for large text (24 or more, or 19 or more in bold)
++  // and for icons and marks, never for small text (spec 188).
++  secondaryText: '#7D887F',
++  border: '#E8E9E2',
++};
++
++export type ColorToken = keyof typeof colors;
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 7e373ed..92f5da3 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -2,17 +2,17 @@ import { readdirSync, readFileSync } from 'fs';
+ import { join } from 'path';
+ import { fonts, palette, palettes } from './theme';
+ 
+-test('the all-season palette', () => {
++test('the all-season palette, from the colour tokens where one fits (spec 188)', () => {
+   expect(palettes.allSeason).toEqual({
+-    ground: '#FAF7F0',
++    ground: '#F8F7F2',
+     card: '#FFFFFF',
+     raised: '#FFFFFF',
+-    raisedEdge: '#23211C',
+-    line: '#23211C',
+-    text: '#23211C',
++    raisedEdge: '#26342D',
++    line: '#26342D',
++    text: '#26342D',
+     textSoft: '#5C574E',
+-    accent: '#1F5A44',
+-    accentEdge: '#23211C',
++    accent: '#245B43',
++    accentEdge: '#26342D',
+     onAccent: '#FFFFFF',
+     leafPale: '#D4EAD6',
+     leafTurning: '#A8D5AE',
+@@ -24,8 +24,8 @@ test('the all-season palette', () => {
+     sticker4: '#BFDBEA',
+     sticker5: '#D9CEEC',
+     pattern: '#245F73',
+-    gold: '#B8892B',
+-    flat: '#EFEAE0',
++    gold: '#D9AD62',
++    flat: '#E5EFE8',
+   });
+   expect(Object.keys(palettes.allSeason)).toHaveLength(22);
+   expect(palette).toBe(palettes.allSeason);
+@@ -56,7 +56,7 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+   };
+   const round = (n: number) => Math.round(n * 100) / 100;
+ 
+-  test('the ground is a warm off-white, the accent a deep green, the pale fill a pale green and the gold a muted gold (spec 148)', () => {
++  test('the ground is a warm off-white, the accent a deep green, the soft fills pale greens and the gold a soft gold (spec 148; spec 188)', () => {
+     const [gr, gg, gb] = channels(palette.ground);
+     expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
+     const [ar, ag, ab] = channels(palette.accent);
+@@ -64,10 +64,10 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     const [pr, pg, pb] = channels(palette.leafPale);
+     expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
+     const [or, og, ob] = channels(palette.gold);
+-    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.4).toBe(true);
+-    // The flat face is a warm grey-beige, a little darker than the ground; the card is white.
++    expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.5).toBe(true);
++    // Spec 188: the flat face is the pale green of the design system, a little darker than the ground; the card is white.
+     const [fr, fg, fb] = channels(palette.flat);
+-    expect(fr >= fg && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
++    expect(fg > fr && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
+     expect(palette.card).toBe('#FFFFFF');
+   });
+ 
+@@ -85,14 +85,15 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
+     expect(low).toEqual([]);
+     // The ratios the spec lists.
+-    expect(round(contrast(palette.onAccent, palette.accent))).toBe(8.06);
+-    expect(round(contrast(palette.textSoft, palette.flat))).toBe(5.98);
+-    expect(round(contrast(palette.text, palette.leafTurned))).toBe(5.99);
++    expect(round(contrast(palette.onAccent, palette.accent))).toBe(7.92);
++    expect(round(contrast(palette.textSoft, palette.flat))).toBe(6.09);
++    expect(round(contrast(palette.text, palette.leafTurned))).toBe(4.85);
+   });
+ 
+-  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark of 3:1 or more, and no style in src draws text in it (spec 148)', () => {
++  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188)', () => {
+     expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
+-    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(3);
++    // Spec 188: the accent of the design system, 2.08:1 on the card; spec 148 kept it at 3:1 or more.
++    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(2);
+     const dir = __dirname;
+     // Every source file under src, subfolders included.
+     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
+diff --git a/src/theme.ts b/src/theme.ts
+index eadd55d..ca4aeaa 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -1,19 +1,23 @@
++import { colors } from './design-system/tokens/colors';
++
+ // A seasonal palette is one more entry here; nothing chooses between palettes yet.
+ export const palettes = {
+   allSeason: {
+-    // Spec 148 (#608): a warm off-white ground, deep green for what starts practice, pale green for soft fills, and a
+-    // restrained gold kept for what is done or reached. Every text colour reads at 4.5:1 or more on every fill it sits on.
+-    ground: '#FAF7F0',
+-    card: '#FFFFFF',
+-    raised: '#FFFFFF',
+-    raisedEdge: '#23211C',
+-    line: '#23211C',
+-    text: '#23211C',
++    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the eight tokens do
++    // not cover (the leaf states and calendar levels, the stickers, the pattern words, the soft text) keep the values of
++    // spec 148. Every text colour reads at 4.5:1 or more on every fill it sits on.
++    ground: colors.background,
++    card: colors.surface,
++    raised: colors.surface,
++    raisedEdge: colors.text,
++    line: colors.text,
++    text: colors.text,
++    // Not secondaryText: that token reads under 4.5:1 on the ground, and this colour is used for small text.
+     textSoft: '#5C574E',
+-    accent: '#1F5A44',
+-    accentEdge: '#23211C',
++    accent: colors.primary,
++    accentEdge: colors.text,
+     // The label and icon on the accent (a primary button).
+-    onAccent: '#FFFFFF',
++    onAccent: colors.surface,
+     leafPale: '#D4EAD6',
+     leafTurning: '#A8D5AE',
+     leafTurned: '#5FAE7A',
+@@ -24,10 +28,10 @@ export const palettes = {
+     sticker4: '#BFDBEA',
+     sticker5: '#D9CEEC',
+     pattern: '#245F73',
+-    // Never a text colour (3.16:1 on the card): a small mark only.
+-    gold: '#B8892B',
+-    // What is only shown, not pressed: a little darker than the ground.
+-    flat: '#EFEAE0',
++    // Never a text colour (2.08:1 on the card): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
++    gold: colors.accent,
++    // What is only shown, not pressed: a pale green, a little darker than the ground.
++    flat: colors.primaryLight,
+   },
+ };
+ 
