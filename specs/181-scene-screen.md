@@ -1,7 +1,7 @@
 ---
 id: 181
 title: The scene screen — a press on a card of 練習する場面 opens the screen of its scene, with the four steps of STEPS in their order, all open, each with how often it was practised and a button for each of its practices, which starts that practice over the patterns of the scene
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/181-scene-screen.md
 irreversible: []
 issues: []
