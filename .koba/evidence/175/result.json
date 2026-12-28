@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T00:24:10.070Z",
-  "duration_ms": 35464,
+  "started_at": "2026-12-28T00:26:16.147Z",
+  "duration_ms": 34372,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/175-scene-step-data",
-  "head": "7b4ea2044071b52171a51f0e29f6862f09ebf572",
+  "head": "0f805eb0a11486c8965c89042f307ea5a62ee508",
   "uncommitted": [],
   "changed_files": [
     "src/paths.test.ts",
