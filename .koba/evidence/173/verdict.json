@@ -1,0 +1,1 @@
+{ "spec": "173", "verdict": "pass", "head": "09b29937b5510bb17d5464932d4664c136a9e191", "at": "2026-12-28T00:12:00Z", "follow_ups": ["The comment above `HERO_HEIGHT` in `src/HomeHero.tsx` says \"練習を始める\". The button on home is 練習する, and `src/App.tsx` has no \"練習を始める\", so the comment should say 練習する."] }
