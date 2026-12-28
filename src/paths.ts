@@ -66,3 +66,10 @@ export function recommendedScene(said: { entries: Entries; attempts: Results }):
 export function currentScene(saved: string | null, said: { entries: Entries; attempts: Results }): PathScene {
   return PATH_SCENES.find((s) => s.id === saved) ?? recommendedScene(said);
 }
+
+// Spec 178 (#730): the patterns 今日の練習 takes its pattern from: those of the scene, while any of them is on; with none
+// on, every pattern on, as before spec 178.
+export function entriesOfScene<E extends { chunkId: string }>(scene: PathScene, entries: E[]): E[] {
+  const mine = entries.filter((e) => scene.chunkIds.includes(e.chunkId));
+  return mine.length > 0 ? mine : entries;
+}

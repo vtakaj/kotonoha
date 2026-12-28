@@ -1,4 +1,4 @@
-import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
+import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, entriesOfScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
 import { patternWords } from './patternWords';
 import { CHUNK_EXAMPLES } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
@@ -125,5 +125,17 @@ describe('the chosen scene, and the example of a scene (spec 176)', () => {
       const chunk = CHUNK_SET.chunks.find((c) => c.id === scene.example)!;
       expect(chunk.phrases.map((p) => p.target)).not.toContain(exampleOf(scene)!.target);
     }
+  });
+});
+
+describe('the patterns of 今日の練習 (spec 178)', () => {
+  test('the patterns of today are those of the scene while any of them is on; with none on, every pattern on (spec 178)', () => {
+    const [work, daily] = PATH_SCENES;
+    const on = entriesOf(['about-to', 'came-across', 'walk-you-through']);
+    expect(entriesOfScene(work, on).map((e) => e.chunkId)).toEqual(['about-to', 'about-to', 'walk-you-through', 'walk-you-through']);
+    expect(entriesOfScene(daily, on).map((e) => e.phrase.id)).toEqual(['came-across-0', 'came-across-1']);
+    const workOnly = entriesOf(['about-to']);
+    expect(entriesOfScene(daily, workOnly)).toEqual(workOnly);
+    expect(entriesOfScene(work, [])).toEqual([]);
   });
 });
