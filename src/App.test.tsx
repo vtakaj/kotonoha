@@ -376,7 +376,7 @@ test('a new install shows the default set', async () => {
     await openSet('default');
     expect(await screen.findByText(DEFAULT_SET.phrases[0].native)).toBeTruthy();
     await goHome();
-    expect(screen.getByText('練習する')).toBeTruthy();
+    expect(screen.getByText('練習を始める')).toBeTruthy();
     expect(screen.queryByText('最初の1枚から。')).toBeNull();
   } finally {
     spy.mockRestore();
@@ -426,20 +426,21 @@ test('フレーズを足す is always on the top screen', async () => {
 test('練習する in the middle, フレーズを足す as a + button', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
-  expectButton('練習する', 'primary');
-  const practise = screen.getByRole('button', { name: '練習する' });
+  expectButton('練習を始める', 'primary');
+  const practise = screen.getByRole('button', { name: '練習を始める' });
   expect(styleOf(practise).flex).toBe(1);
   expect(styleOf(practise).width).toBeUndefined();
-  expect(within(practise).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+  expect(within(practise).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+  expect(within(practise).queryByTestId('icon-play', { includeHiddenElements: true })).toBeNull();
   const row = screen.getByTestId('home-bottom');
   expect(styleOf(row).justifyContent).toBe('center');
-  expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
+  expect(within(row).getByRole('button', { name: '練習を始める' })).toBeTruthy();
   const order = orderUnder(row as unknown as Instance);
-  expect(order.indexOf('練習する')).toBeGreaterThanOrEqual(0);
+  expect(order.indexOf('練習を始める')).toBeGreaterThanOrEqual(0);
   expect(order.indexOf('#tab-sets')).toBe(-1);
   expectBookButton();
   await fireEvent.press(screen.getByTestId('tab-sets'));
@@ -449,7 +450,7 @@ test('練習する in the middle, フレーズを足す as a + button', async ()
 test('the + button with no phrase', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   expect(screen.getByTestId('tab-sets')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('tab-sets'));
   expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
@@ -495,7 +496,7 @@ test('the registration screen', async () => {
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
   expect(screen.queryByTestId('tab-sets')).toBeNull();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   expectButton('登録', 'primary');
 });
@@ -574,7 +575,7 @@ test('nothing is registered when a field is empty', async () => {
   expect(screen.getByText('最初の1枚から。')).toBeTruthy();
   expect(screen.queryByTestId('phrase-native')).toBeNull();
   await goHome();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
 });
 
 test('the registration screen starts clean', async () => {
@@ -626,7 +627,7 @@ test('a registered phrase is listed with both sentences and the fields are empti
   expect(screen.getByText('おはよう')).toBeTruthy();
   expect(screen.queryByText('最初の1枚から。')).toBeNull();
   await goHome();
-  expect(screen.getByText('練習する')).toBeTruthy();
+  expect(screen.getByText('練習を始める')).toBeTruthy();
 });
 
 async function startPractice() {
@@ -638,7 +639,7 @@ async function startPractice() {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
 }
 
@@ -647,7 +648,7 @@ test('the title is hidden during practice', async () => {
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
   await fireEvent.press(screen.getByLabelText('やめる'));
-  expect(await screen.findByText('練習する')).toBeTruthy();
+  expect(await screen.findByText('練習を始める')).toBeTruthy();
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
 });
@@ -671,12 +672,12 @@ test('the list shows no leaf, and the count of 言えた after practice', async 
   expect(screen.queryByTestId('said-count')).toBeNull();
   // Oldest new phrase first: おはよう is said, so its card counts one 言えた and the other none.
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await reveal();
   await fireEvent.press(screen.getByLabelText('やめる'));
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await openMine();
   const count = await screen.findByTestId('said-count');
   expect(count.props.children).toBe('1回');
@@ -698,7 +699,7 @@ async function startPracticeOfTwo() {
   await addPhrase('ありがとう', 'Thank you');
   await screen.findByText('Thank you');
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
 }
 
 // R-30: the end screen has one list, 練習したフレーズ, and no 今日、言えた.
@@ -739,7 +740,7 @@ test('practice starts with ten phrases, the oldest new one first', async () => {
   }
   await screen.findByText('English 11');
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   // Spec 161 (#669): the top counts the ten sentences of the practice in place of 残り, the first one in front.
   expect(await screen.findByText(`1 / ${PRACTICE_SIZE}`)).toBeTruthy();
   expect(screen.getByText('日本語0')).toBeTruthy();
@@ -762,7 +763,7 @@ test('what was missed comes first next time', async () => {
   await screen.findByText('Thank you');
   setClock(2);
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   // おはよう (oldest new) is said; ありがとう is missed until the limit of 3 showings.
   await reveal();
   expect(screen.getByText('おはよう')).toBeTruthy();
@@ -851,7 +852,7 @@ test('the list shows a result whose save finished after practice ended', async (
   await startPractice();
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(screen.getByLabelText('やめる'));
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await openMine();
   expect(screen.queryByTestId('said-count')).toBeNull();
   await act(async () => {
@@ -1012,7 +1013,7 @@ test('the pairs are registered in pasted order', async () => {
   expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
   expect(screen.getAllByTestId('phrase-card')).toHaveLength(3);
   await goHome();
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   expect(screen.queryByText('足しました')).toBeNull();
 });
@@ -1110,7 +1111,7 @@ test('a failed save leaves no count of 言えた', async () => {
   await fireEvent.press(screen.getByText('言えた'));
   expect(await screen.findByText('記録できませんでした')).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('やめる'));
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await act(async () => {});
   await openMine();
   expect(await screen.findByText('Good morning')).toBeTruthy();
@@ -1232,7 +1233,7 @@ test('buttons of the top, registration and paste screens', async () => {
   await screen.findByText('Good morning');
   await goHome();
   expectBookButton();
-  expectButton('練習する', 'primary');
+  expectButton('練習を始める', 'primary');
 
   await openMine();
   await fireEvent.press(screen.getByTestId('set-add-phrase'));
@@ -1274,7 +1275,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('おはよう', 'text', 'body');
   expectText('Good morning', 'textSoft', 'body');
   await goHome();
-  expectText('練習する', 'onAccent', 'heavy');
+  expectText('練習を始める', 'onAccent', 'heavy');
 
   // The registration screen with each of its two messages.
   await openMine();
@@ -1605,7 +1606,7 @@ test('the count follows a practice', async () => {
   // Before any practice: no count yet.
   expect(screen.queryByTestId('said-count')).toBeNull();
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await fireEvent.press(await screen.findByText('ホームに戻る'));
@@ -1636,14 +1637,14 @@ test('直す opens the phrase', async () => {
   expect(styleOf(screen.getByRole('button', { name: 'このフレーズを消す' })).marginTop).toBe(60);
   expect(order.indexOf('保存')).toBeLessThan(order.indexOf('このフレーズを消す'));
   expect(screen.queryByTestId('phrase-card')).toBeNull();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
 });
 
 test('a corrected phrase keeps its place and its count', async () => {
   await twoPhrases();
   // おはよう, the older one, is said once, so its card counts one 言えた.
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   await reveal();
@@ -1732,7 +1733,7 @@ test('a removed phrase leaves the list', async () => {
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   await fireEvent.press(screen.getByText('消す'));
   await goHome();
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await openMine();
   expect(mockRemoveCalls).toEqual([[mockAddedIds[0]]]);
   expect(nativesOnTop()).toEqual(['ありがとう']);
@@ -1746,7 +1747,7 @@ test('removing the last phrase', async () => {
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   await fireEvent.press(screen.getByText('消す'));
   expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   expect(screen.queryByTestId('phrase-card')).toBeNull();
 });
 
@@ -1849,7 +1850,7 @@ async function addPhraseAndPractice() {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await screen.findByText('答えを見る');
 }
 
@@ -1970,7 +1971,7 @@ describe('the system back on Android', () => {
     // The next phrase is shown, so the first result has been saved.
     await screen.findByText('答えを見る');
     expect(await pressBack()).toBe(true);
-    expect(await screen.findByText('練習する')).toBeTruthy();
+    expect(await screen.findByText('練習を始める')).toBeTruthy();
     expectHome();
     await openMine();
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
@@ -2057,11 +2058,11 @@ test('pattern practice starts from the home screen', async () => {
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   expect(within(screen.getByTestId('scene-patterns')).getByText('型をえらぶ')).toBeTruthy();
   const order = treeOrder();
   expect(order.indexOf('型をえらぶ')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('型をえらぶ')).toBeGreaterThan(order.indexOf('練習する'));
+  expect(order.indexOf('型をえらぶ')).toBeGreaterThan(order.indexOf('練習を始める'));
 
   await startPatternPractice();
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
@@ -2073,7 +2074,7 @@ test('pattern practice starts from the home screen', async () => {
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByTestId('pattern-list');
   await fireEvent.press(screen.getByTestId('back-button'));
-  expect(await screen.findByText('練習する')).toBeTruthy();
+  expect(await screen.findByText('練習を始める')).toBeTruthy();
   expect(screen.getByText('型をえらぶ')).toBeTruthy();
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   spy.mockRestore();
@@ -2086,11 +2087,11 @@ test('no pattern practice without the chunk set', async () => {
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
-  expect(screen.getByText('練習する')).toBeTruthy();
+  expect(screen.getByText('練習を始める')).toBeTruthy();
   expect(screen.queryByText('型をえらぶ')).toBeNull();
   jest.useFakeTimers();
   fakeTimers = true;
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   expect(screen.getByText('言えた')).toBeTruthy();
   expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
@@ -2102,7 +2103,7 @@ test('pattern practice ends with the end screen', async () => {
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await startPatternPractice();
   for (let pattern = 0; pattern < 5; pattern++) {
     await screen.findByText(PATTERN_CARD_TEXT);
@@ -2120,7 +2121,7 @@ test('pattern practice ends with the end screen', async () => {
   for (const p of first) expect(screen.getByText(p.target)).toBeTruthy();
 
   await fireEvent.press(screen.getByText('ホームに戻る'));
-  await screen.findByText('練習する');
+  await screen.findByText('練習を始める');
   await openSet(CHUNK_SET.id);
   const cards = screen.getAllByTestId('phrase-card');
   for (const p of first) {
@@ -2196,7 +2197,7 @@ test('the gear opens the settings', async () => {
   // Practising.
   jest.useFakeTimers();
   fakeTimers = true;
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   expect(screen.getByTestId('native-sentence')).toBeTruthy();
   expect(screen.queryByTestId('settings-button')).toBeNull();
 });
@@ -2241,7 +2242,7 @@ test('the settings screen', async () => {
   expect(styleOf(hint)).toMatchObject(type.soft);
 
   expect(screen.queryByTestId('phrase-card')).toBeNull();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   expect(screen.queryByText('Hitokotome')).toBeNull();
   expect(screen.queryByTestId('settings-button')).toBeNull();
   expect(screen.queryByText('保存できませんでした')).toBeNull();
@@ -2363,7 +2364,7 @@ test('back from the settings', async () => {
     expect(screen.queryByTestId('back-button')).toBeNull();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
-    expect(screen.getByText('練習する')).toBeTruthy();
+    expect(screen.getByText('練習を始める')).toBeTruthy();
 
     await openSettings();
     expect(await pressBack()).toBe(true);
@@ -2402,7 +2403,7 @@ test('the chosen delay is used and kept', async () => {
   expect(await db.getAllAsync('SELECT key, value FROM settings', [])).toEqual([{ key: 'answerDelayMs', value: '9000' }]);
 
   await fireEvent.press(screen.getByTestId('back-button'));
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   expect(screen.getByTestId('native-sentence')).toBeTruthy();
   await act(async () => {
     jest.advanceTimersByTime(8999);
@@ -2438,7 +2439,7 @@ test('a practice started before the stored delay is read uses 7000', async () =>
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
-  await fireEvent.press(await screen.findByText('練習する'));
+  await fireEvent.press(await screen.findByText('練習を始める'));
   await act(async () => {
     jest.advanceTimersByTime(6999);
   });
@@ -3012,9 +3013,9 @@ describe('the phrase sets screen', () => {
       jest.useFakeTimers();
       fakeTimers = true;
       await render(<App />);
-      await screen.findByText('練習する');
+      await screen.findByText('練習を始める');
       expect(screen.queryByText('型をえらぶ')).toBeNull();
-      await fireEvent.press(screen.getByText('練習する'));
+      await fireEvent.press(screen.getByText('練習を始める'));
       await reveal();
       expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
       await fireEvent.press(screen.getByText('言えた'));
@@ -3030,7 +3031,7 @@ describe('the phrase sets screen', () => {
       jest.useFakeTimers();
       fakeTimers = true;
       await render(<App />);
-      await screen.findByText('練習する');
+      await screen.findByText('練習を始める');
       expect(screen.getByText('型をえらぶ')).toBeTruthy();
       spy.mockRestore();
     });
@@ -3040,7 +3041,7 @@ describe('the phrase sets screen', () => {
       await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
       await render(<App />);
       await screen.findByTestId('dashboard');
-      expect(screen.queryByText('練習する')).toBeNull();
+      expect(screen.queryByText('練習を始める')).toBeNull();
       expect(screen.queryByText('型をえらぶ')).toBeNull();
       // The phrases are still in the contents.
       await openSet('default');
@@ -3055,7 +3056,7 @@ describe('the phrase sets screen', () => {
       await fireEvent.press(screen.getByTestId('set-switch-default'));
       await act(async () => {});
       await fireEvent.press(screen.getByTestId('tab-home'));
-      expect(screen.getByText('練習する')).toBeTruthy();
+      expect(screen.getByText('練習を始める')).toBeTruthy();
       expect(screen.queryByText('型をえらぶ')).toBeNull();
       spy.mockRestore();
     });
@@ -3069,7 +3070,7 @@ describe('the phrase sets screen', () => {
       );
       await render(<App />);
       await screen.findByTestId('dashboard');
-      expect(screen.getByText('練習する')).toBeTruthy();
+      expect(screen.getByText('練習を始める')).toBeTruthy();
       expect(screen.queryByText('型をえらぶ')).toBeNull();
       spy.mockRestore();
     });
@@ -3326,14 +3327,14 @@ describe('the phrase sets screen', () => {
     jest.useFakeTimers();
     fakeTimers = true;
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('tab-home'));
     // No phrase to practise; the phrase is still in the contents.
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     await openMine();
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
     await goHome();
@@ -3346,7 +3347,7 @@ describe('the phrase sets screen', () => {
     await openMine();
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
     await goHome();
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
     spy.mockRestore();
@@ -3363,13 +3364,13 @@ describe('the phrase sets screen', () => {
     jest.useFakeTimers();
     fakeTimers = true;
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     await openSets();
     await fireEvent.press(screen.getByTestId('set-switch-mine'));
     await act(async () => {});
     expect(await db.getAllAsync('SELECT setId FROM set_off', [])).toEqual([{ setId: 'mine' }]);
     await fireEvent.press(screen.getByTestId('tab-home'));
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     for (let i = 0; i < PRACTICE_SIZE; i++) {
       await reveal();
       expect(screen.getByTestId('native-sentence').props.children).not.toBe('おはよう');
@@ -3676,7 +3677,7 @@ describe('the phrase sets screen', () => {
     jest.useFakeTimers();
     fakeTimers = true;
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     await openSets();
     expect(within(screen.getByTestId(`set-${id}`)).getByText('2フレーズ')).toBeTruthy();
     await fireEvent.press(screen.getByTestId(`set-switch-${id}`));
@@ -3700,7 +3701,7 @@ describe('the phrase sets screen', () => {
     await openSet(id);
     expect(screen.getAllByTestId('phrase-card')).toHaveLength(2);
     await goHome();
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await reveal();
     expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
     await fireEvent.press(screen.getByText('言えた'));
@@ -4021,7 +4022,7 @@ test('no screen shows kotonoha', async () => {
   await goHome();
   jest.useFakeTimers();
   fakeTimers = true;
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   noOldName();
 });
@@ -4253,7 +4254,7 @@ test('the look of the dashboard with nothing in it', async () => {
   await screen.findByTestId('dashboard');
   // No phrase: no 練習する, and no bar of leaves.
   expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
-  expect(screen.queryByText('練習する')).toBeNull();
+  expect(screen.queryByText('練習を始める')).toBeNull();
   // The pattern set is on but has no phrase: no panel, and no chip.
   expect(screen.queryByTestId('scene-patterns')).toBeNull();
   await openCalendar();
@@ -4472,7 +4473,6 @@ test('the midnight timer and the AppState listener are removed on unmount', asyn
 // chunks before spec 157, 「I feel like ~」).
 const walkYouThrough = () => CHUNK_SET.chunks.find((c) => c.id === 'walk-you-through')!;
 const feelLike = () => CHUNK_SET.chunks.find((c) => c.id === 'feel-like')!;
-const monthDay = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
 // The AppState listener the tests of spec 057 caught is not given back by their restore, so these tests bring their own.
 const stubAppState = () =>
   jest.spyOn(require('react-native').AppState, 'addEventListener').mockImplementation((() => ({ remove: () => {} })) as never);
@@ -4494,8 +4494,8 @@ test("home opens with today's first words", async () => {
   await screen.findByTestId('today-card');
   const chunk = walkYouThrough();
   const card = within(todayCard());
-  expect(card.getByText('今日のひとこと目')).toBeTruthy();
-  expect(card.getByTestId('today-date').props.children).toBe('7月1日');
+  expect(card.getByText('今日の10問')).toBeTruthy();
+  expect(card.queryByTestId('today-date')).toBeNull();
   expect(chunk.pattern).toBe("I'll walk you through ~");
   expect(todayFirst()).toBe("I'll walk you through...");
   expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
@@ -4503,7 +4503,7 @@ test("home opens with today's first words", async () => {
   expect(card.queryByText(chunk.phrases[0].native)).toBeNull();
   expect(card.queryByTestId('today-cheer')).toBeNull();
   expect(card.queryByText('はじめまして。出だしだけで十分だよ')).toBeNull();
-  expect(card.getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+  expect(card.getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
   // It is the first thing in the dashboard after the line of the day (spec 173, #730).
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = (dashboard.children[0] as Instance).children as Instance[];
@@ -4526,7 +4526,7 @@ test("the card practises today's pattern", async () => {
   const first = "I'll walk you through...";
   // Spec 130: the card is not a button; its buttons are 練習する (decision 011, items 1 and 7) and 聞く of the example.
   expect(todayCard().props.accessibilityRole).toBeUndefined();
-  const button = within(todayCard()).getByRole('button', { name: '練習する' });
+  const button = within(todayCard()).getByRole('button', { name: '練習を始める' });
   expect(button.props.testID).toBe('practise-button');
   const buttonsInside = within(todayCard()).queryAllByRole('button', { includeHiddenElements: true }).filter((b) => b !== button);
   expect(buttonsInside.map((b) => b.props.testID)).toEqual(['today-example-listen']);
@@ -4584,18 +4584,16 @@ test('the card moves to the next day at midnight', async () => {
   const { db, spy } = await bothSetsDatabase();
   await onlyFirstChunks(db, 3);
   const before = new Date(2026, 6, 1, 23, 59);
-  const after = new Date(2026, 6, 2, 0, 0);
   setNow(before);
   await render(<App />);
   await screen.findByTestId('today-card');
-  expect(screen.getByTestId('today-date').props.children).toBe('7月1日');
   expect(todayFirst()).toBe("I'm still working on...");
   const firstDay = todayFirst();
 
   await act(async () => {
+    // Past midnight, into 2 July.
     jest.advanceTimersByTime(61 * 1000);
   });
-  expect(screen.getByTestId('today-date').props.children).toBe(monthDay(after));
   expect(todayFirst()).toBe("I'm figuring out how to...");
   expect(todayFirst()).not.toBe(firstDay);
   spy.mockRestore();
@@ -4610,9 +4608,10 @@ test("the look of today's card", async () => {
   // Spec 130: the card is only shown (white, no line); the first words take the colour of the pattern, the meaning is soft.
   expect(styleOf(todayCard())).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
   expect(styleOf(todayCard()).borderWidth).toBeUndefined();
-  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.pattern });
-  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.textSoft });
-  expect(styleOf(screen.getByTestId('today-date'))).toMatchObject({ ...fonts.body, color: palette.textSoft });
+  // Spec 179: the first words beside the picture of the scene are 28 pt (were 36), the meaning 16 (was 18); no date.
+  expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern });
+  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
+  expect(screen.queryByTestId('today-date')).toBeNull();
   // The head holds no leaf.
   expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
   // Every text of the card takes a palette colour and the typeface.
@@ -4625,10 +4624,11 @@ test("the look of today's card", async () => {
     n.children?.forEach((c) => walk(c, now));
   };
   walk(screen.toJSON() as unknown as Json, false);
-  // The title, the date, the first words and the meaning first (#462: no cheer); spec 130 adds the example and 練習する after them.
+  // The label, the title and the minutes, the scene and the step (spec 179), then the first words and the meaning (#462:
+  // no cheer); spec 130 adds the example and the button after them.
   const words = (t: Json) => (t.children ?? []).map((c) => (typeof c === 'string' ? c : '')).join('');
-  expect(texts.slice(0, 4).map(words)).toEqual(['今日のひとこと目', '7月1日', "I'll walk you through...", walkYouThrough().gloss]);
-  expect(texts.length).toBeGreaterThan(4);
+  expect(texts.slice(0, 7).map(words)).toEqual(["TODAY'S PRACTICE", '今日の10問', '約3分で練習できます', '仕事', '基本のひとこと', "I'll walk you through...", walkYouThrough().gloss]);
+  expect(texts.length).toBeGreaterThan(7);
   for (const t of texts) {
     expect(Object.values(palette)).toContain(styleOf(t).color);
     expect([fonts.body.fontWeight, fonts.heavy.fontWeight]).toContain(styleOf(t).fontWeight);
@@ -4658,7 +4658,7 @@ test('home shows the phrase said last', async () => {
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('last-said')).toBeNull();
 
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   await reveal();
   await fireEvent.press(screen.getByText('言えた'));
   expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
@@ -5399,7 +5399,7 @@ describe('first-words mode in the settings', () => {
     expectEveryTextThemed();
 
     await fireEvent.press(screen.getByTestId('back-button'));
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     expect(screen.getByTestId('native-sentence')).toBeTruthy();
     await act(async () => {
       jest.advanceTimersByTime(7720);
@@ -5478,7 +5478,7 @@ test('練習する puts a turned phrase not due yet after one that is due', asyn
   setNow(new Date(2026, 5, 9, 12));
   await render(<App />);
   await screen.findByTestId('dashboard');
-  await fireEvent.press(screen.getByText('練習する'));
+  await fireEvent.press(screen.getByText('練習を始める'));
   // Spec 161 (#669): the top counts the sentences of the practice, いま first (あとで is not due).
   expect(await screen.findByText('1 / 2')).toBeTruthy();
   expect(screen.getByTestId('native-sentence').props.children).toBe('いま');
@@ -5562,7 +5562,7 @@ describe('the footer and the calendar', () => {
     await addPhraseRow(db, 'p1');
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     const bar = screen.getByTestId('tabbar');
     expect(bar.props.accessibilityRole).toBe('tabbar');
     expect(styleOf(bar)).toMatchObject({
@@ -5592,7 +5592,7 @@ describe('the footer and the calendar', () => {
     expectTabShown('tab-home');
     // At the foot of home, under 練習する.
     const order = treeOrder();
-    expect(order.indexOf('練習する')).toBeLessThan(order.indexOf('#tabbar'));
+    expect(order.indexOf('練習を始める')).toBeLessThan(order.indexOf('#tabbar'));
     expect(order.indexOf('#tabbar')).toBeLessThan(order.indexOf('#tab-home'));
     expect(order.indexOf('#tab-home')).toBeLessThan(order.indexOf('#tab-calendar'));
     expect(order.indexOf('#tab-calendar')).toBeLessThan(order.indexOf('#tab-sets'));
@@ -5613,7 +5613,7 @@ describe('the footer and the calendar', () => {
     }
     // Spec 143: the scenes moved to 型をえらぶ.
     expect(screen.queryByTestId('scene-row')).toBeNull();
-    expect(screen.getByText('練習する')).toBeTruthy();
+    expect(screen.getByText('練習を始める')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
     // R-30: no leaf states, no 復習する.
     for (const id of ['dash-leaves', 'dash-said', 'dash-almost', 'dash-not-yet', 'dash-leaves-bar', 'almost-review', 'leaf-rules-button']) {
@@ -5635,13 +5635,13 @@ describe('the footer and the calendar', () => {
     await addPhraseRow(db, 'p1');
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
-    const practise = screen.getByRole('button', { name: '練習する' });
+    await screen.findByText('練習を始める');
+    const practise = screen.getByRole('button', { name: '練習を始める' });
     expect(styleOf(practise).flex).toBe(1);
     expect(styleOf(practise).width).toBeUndefined();
     const row = screen.getByTestId('home-bottom');
     expect((row as unknown as Instance).children).toHaveLength(1);
-    expect(within(row).getByRole('button', { name: '練習する' })).toBe(practise);
+    expect(within(row).getByRole('button', { name: '練習を始める' })).toBe(practise);
     expect(styleOf(row).marginBottom ?? 0).toBe(0);
     expect(screen.queryByTestId('sets-button')).toBeNull();
     await screen.unmount();
@@ -5650,7 +5650,7 @@ describe('the footer and the calendar', () => {
     // With no phrase on, the row stays 56 points high and holds nothing.
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     const empty = screen.getByTestId('home-bottom');
     expect(Number(styleOf(empty).minHeight)).toBe(56);
     expect(styleOf(empty).marginBottom ?? 0).toBe(0);
@@ -5669,7 +5669,7 @@ describe('the footer and the calendar', () => {
     await openCalendar();
     expect(screen.queryByTestId('dashboard')).toBeNull();
     expect(screen.queryByTestId('today-card')).toBeNull();
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     // The title: a header, heavy 22, centred in a row of 44 points.
     const title = screen.getByRole('header', { name: 'カレンダー' });
     expect(styleOf(title)).toMatchObject({ ...fonts.heavy, fontSize: 22, color: palette.text, textAlign: 'center' });
@@ -5839,7 +5839,7 @@ describe('the footer and the calendar', () => {
     expect(screen.getByTestId('tabbar')).toBeTruthy();
 
     // Practice.
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByLabelText('やめる');
     expect(screen.queryByTestId('tabbar')).toBeNull();
     await fireEvent.press(screen.getByLabelText('やめる'));
@@ -6417,7 +6417,7 @@ describe('no leaf criteria and no rules sheet', () => {
     none();
     expect(await pressBack()).toBe(true);
     // Spec 124: 練習する starts with today's pattern, its card first.
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     none();
     await passCard();
@@ -6448,8 +6448,8 @@ describe('what 練習する practises', () => {
     for (const day of [15, 16, 17, 18, 19]) await addAttemptRow(db, 'f-notdue', 'ok', localIso(6, day));
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
-    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText('練習を始める');
+    await fireEvent.press(screen.getByText('練習を始める'));
     const shown: string[] = [];
     for (let i = 0; i < 6; i++) {
       await screen.findByText('答えを見る');
@@ -6617,13 +6617,13 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(root as never)).toMatchObject({ gap: 8 });
     expect(styleOf({ props: { style: screen.getByTestId('dashboard').props.contentContainerStyle } })).toMatchObject({ gap: 8 });
 
-    // 今日のひとこと目 (spec 130: the sizes of the ladder mock; spec 136: padding 16 and gap 10, no stairs): the title and
-    // the date, the first words, the meaning, the example and 練習する.
+    // 今日のひとこと目 (spec 130: the sizes of the ladder mock; spec 136: padding 16 and gap 10, no stairs): the head (spec
+    // 179: the title with 今週 at its right), the first words, the meaning, the example and the button.
     expect(styleOf(todayCard())).toMatchObject({ padding: 16, gap: 10 });
-    const title = screen.getByText('今日のひとこと目');
-    expect(styleOf(title.parent?.parent as never)).toMatchObject({ flexDirection: 'row', gap: 8 });
+    const title = screen.getByText('今日の10問');
+    expect(styleOf(title.parent?.parent as never)).toMatchObject({ flexDirection: 'row', gap: 12 });
     const first = screen.getByTestId('today-first');
-    expect(styleOf(first)).toMatchObject({ fontSize: 36, lineHeight: 42 });
+    expect(styleOf(first)).toMatchObject({ fontSize: 28, lineHeight: 34 });
     expect(styleOf(screen.getByTestId('today-example'))).toMatchObject({ paddingVertical: 12, paddingLeft: 16, paddingRight: 12, gap: 10, flexDirection: 'row' });
 
     // The last-said row: the label and the phrase on one line.
@@ -6673,7 +6673,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const order = treeOrder();
     // Spec 130: 練習する is on the card of 今日のひとこと目, and the entrances are the tiles, in the order of the mock.
     const parts = [
-      '#settings-button', '#today-card', '練習する', '#last-said',
+      '#settings-button', '#today-card', '練習を始める', '#last-said',
       '#scene-patterns', '#say-entry', '#continue-entry', '#challenge-entry', '3秒で言える？',
       '#tabbar',
     ];
@@ -6733,18 +6733,18 @@ describe('home is simpler', () => {
     expect(marks[0].above).not.toContain('dashboard');
     expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
     expect(within(lastSaidRow()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
-    expect(within(todayCard()).getByText('今日のひとこと目')).toBeTruthy();
-    expect(screen.getByTestId('today-date')).toBeTruthy();
+    expect(within(todayCard()).getByText('今日の10問')).toBeTruthy();
+    expect(screen.getByTestId('today-first')).toBeTruthy();
     expect(screen.getByTestId('last-said-label').props.children).toBe('今日言えた');
     expect(screen.getByTestId('last-said-target')).toBeTruthy();
     spy.mockRestore();
   });
 
-  test("today's phrase is heavy 36 with line height 42, and the last-said phrase heavy 20 with line height 26 on one line", async () => {
+  test("today's phrase is heavy 28 with line height 34, and the last-said phrase heavy 20 with line height 26 on one line", async () => {
     const { spy } = await openHome();
     const first = screen.getByTestId('today-first');
-    // Spec 130: in the colour of the pattern, as the mock has it.
-    expect(styleOf(first)).toMatchObject({ ...fonts.heavy, fontSize: 36, lineHeight: 42, color: palette.pattern });
+    // Spec 130: in the colour of the pattern, as the mock has it. Spec 179: 28 beside the picture of the scene (was 36).
+    expect(styleOf(first)).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern });
     expect(first.props.numberOfLines).toBeUndefined();
     const target = screen.getByTestId('last-said-target');
     expect(styleOf(target)).toMatchObject({ ...fonts.heavy, fontSize: 20, lineHeight: 26, color: palette.text });
@@ -6775,15 +6775,16 @@ describe('home is simpler', () => {
     expect(kids[at - 1].props.testID).toBe('dashboard');
     // The button.
     expect(PRACTICE_SIZE).toBe(10);
-    expectButton('練習する', 'primary');
+    expectButton('練習を始める', 'primary');
     const order = treeOrder();
     const from = order.indexOf('#practise-button');
-    expect(order.indexOf('#icon-play', from)).toBeGreaterThanOrEqual(0);
-    expect(order.indexOf('#icon-play', from)).toBeLessThan(order.indexOf('練習する', from));
-    // Decision 011, item 7: 「練習する」 with no count.
-    expect(textsIn('practise-button')).toEqual(['練習する']);
+    // Spec 179: the chevron after the label, and no other icon.
+    expect(order.indexOf('#icon-chevron', from)).toBeGreaterThan(order.indexOf('練習を始める', from));
+    expect(within(screen.getByTestId('practise-button')).queryByTestId('icon-play', { includeHiddenElements: true })).toBeNull();
+    // Decision 011, item 7: the button with no count.
+    expect(textsIn('practise-button')).toEqual(['練習を始める']);
     expect(screen.queryByText(/^\d+問$/)).toBeNull();
-    for (const text of ['練習する']) {
+    for (const text of ['練習を始める']) {
       expect(styleOf(screen.getByText(text))).toMatchObject({ ...fonts.heavy, fontSize: 18, color: palette.onAccent });
     }
     spy.mockRestore();
@@ -6795,9 +6796,9 @@ describe('home is simpler', () => {
     for (const id of ['p1', 'p2', 'p3']) await addPhraseRow(db, id);
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     expect(screen.queryByText('3問')).toBeNull();
-    const button = screen.getByRole('button', { name: '練習する' });
+    const button = screen.getByRole('button', { name: '練習を始める' });
     expect(button).toBeEnabled();
     await fireEvent.press(button);
     const shown: unknown[] = [];
@@ -6818,19 +6819,19 @@ describe('home is simpler', () => {
     await db.runAsync('INSERT INTO set_off (setId) VALUES (?), (?)', ['default', 'chunks-1']);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     expect(screen.queryByText(/^\d+問$/)).toBeNull();
     expect((screen.getByTestId('home-bottom') as unknown as Instance).children).toHaveLength(0);
     await screen.unmount();
 
     await db.runAsync('DELETE FROM set_off', []);
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     // Spec 130: no count on home either (decision 011, item 7).
     expect(screen.queryByText('10問')).toBeNull();
     await openCalendar();
     expect(screen.queryByText('10問')).toBeNull();
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     spy.mockRestore();
   });
 
@@ -6889,7 +6890,7 @@ describe('one flat look on every screen', () => {
 
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     for (const id of ['today-example-listen', 'challenge-entry', 'scene-patterns']) expectTapped(id);
-    expectButton('練習する', 'primary');
+    expectButton('練習を始める', 'primary');
     // Spec 130: the card of 今日のひとこと目 is only shown; 練習する and 聞く inside it are what is tapped.
     for (const key of EDGES) expect(styleOf(screen.getByTestId('today-card'))[key]).toBeUndefined();
     expectFlat('last-said');
@@ -6979,7 +6980,7 @@ describe('one flat look on every screen', () => {
     await screen.findByTestId('today-card');
 
     // Practice, before and after the answer; spec 124: 練習する starts with the card of today's pattern.
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await passCard();
     await screen.findByText('答えを見る');
@@ -6994,7 +6995,7 @@ describe('one flat look on every screen', () => {
 
     // The pattern card, a phrase of the pattern before the answer, and the end of practice (spec 130: from 練習する on
     // the card, as the card has no ▶ of its own).
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     await passCard();
@@ -7030,7 +7031,8 @@ describe('one flat look on every screen', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    const bubble = styleOf(screen.getByTestId('today-first').parent as never);
+    // Spec 179: the first words sit in the scene row of the card, and the card holds them.
+    const bubble = styleOf(todayCard());
     expect(bubble.backgroundColor).toBe(palette.card);
     for (const key of EDGES) expect(bubble[key]).toBeUndefined();
 
@@ -7106,7 +7108,7 @@ describe('the sets of spec 094', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     // The two sets off and the eight off: nothing to practise.
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     await fireEvent.press(screen.getByTestId('tab-sets'));
     await screen.findByTestId('set-default');
 
@@ -7126,7 +7128,7 @@ describe('the sets of spec 094', () => {
     await act(async () => {});
     await fireEvent.press(screen.getByTestId('tab-home'));
     await screen.findByTestId('dashboard');
-    expect(screen.getByRole('button', { name: '練習する' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '練習を始める' })).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -7223,7 +7225,7 @@ describe('the sets of spec 096', () => {
     await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     await fireEvent.press(screen.getByTestId('tab-sets'));
     await screen.findByTestId('set-default');
     await fireEvent.press(screen.getByTestId('set-switch-feeling-unwell'));
@@ -7235,7 +7237,7 @@ describe('the sets of spec 096', () => {
     for (const s of MORE_SETS) expect(hasMask(screen.getByTestId(`set-${s.id}`))).toBe(true);
     await fireEvent.press(screen.getByTestId('tab-home'));
     await screen.findByTestId('dashboard');
-    expect(screen.getByRole('button', { name: '練習する' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '練習を始める' })).toBeTruthy();
     spy.mockRestore();
   });
 
@@ -7308,7 +7310,7 @@ describe('the id of the 練習する button (spec 097)', () => {
     const { spy } = await bothSetsDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
-    const button = screen.getByRole('button', { name: '練習する' });
+    const button = screen.getByRole('button', { name: '練習を始める' });
     expect(screen.getByTestId('practise-button')).toBe(button);
     spy.mockRestore();
   });
@@ -7873,7 +7875,7 @@ describe('the daily notification (R-35, #294)', () => {
     await settle();
     expect(scheduledTimes()[0]).toBe(at(1, 8));
     // Spec 130: 練習する on the card practises today's pattern first.
-    await fireEvent.press(within(todayCard()).getByText('練習する'));
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await passCard();
     await reveal();
@@ -8048,7 +8050,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const card = within(screen.getByTestId('pattern-card'));
     const chunk = CHUNK_SET.chunks.find((c) => card.queryByText(c.pattern) !== null)!;
@@ -8080,7 +8082,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     await render(<App />);
     // Spec 130: the card is not a button; its first words are those of the pattern 練習する on it climbs.
     const label = String((await screen.findByTestId('today-first')).props.children);
-    await fireEvent.press(within(todayCard()).getByText('練習する'));
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
     const { firstOf } = require('./todayPattern') as typeof import('./todayPattern');
@@ -8094,8 +8096,8 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     await addPhraseRow(db, 'a-own');
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
-    await fireEvent.press(screen.getByText('練習する'));
+    await screen.findByText('練習を始める');
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByTestId('native-sentence');
     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
     expect(screen.queryByTestId('pattern-chip')).toBeNull();
@@ -8110,7 +8112,7 @@ describe("練習する starts with today's pattern (spec 124)", () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await fireEvent.press(screen.getAllByLabelText('やめる')[0]);
     await screen.findByTestId('today-card');
@@ -8144,7 +8146,7 @@ describe('もう少し練習する (spec 125)', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const firstPattern = patternOnCard();
     await passCard();
@@ -8218,9 +8220,9 @@ describe('the count of the ten sentences in 練習する (spec 161)', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    expect([screen.getByTestId('today-title').props.children, screen.getByTestId('today-minutes').props.children]).toEqual([`今日の${PRACTICE_SIZE}問`, '約3分で練習できます']);
     expect(require('./practiceSelection').todayAmount(await jest.requireActual('./storage/phraseRepository').phraseRepository(db).list(), [], WEDNESDAY, require('./todayPattern').todayPattern({ entries: await require('./storage/chunkSets').chunkPhrases(db), attempts: [], now: WEDNESDAY }).phrases.map((p: { id: string }) => p.id)).phrases.length).toBeLessThan(PRACTICE_SIZE);
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const count = () => screen.getByTestId('sentence-count');
     const noToday = () => expect(screen.queryByText(/^今日 \d+ \/ \d+$/)).toBeNull();
@@ -8274,7 +8276,7 @@ describe('替えて言う after the sentences of the pattern (spec 128)', () => 
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const chunk = patternOnCard();
     const swaps = CHUNK_SWAPS[chunk.id].slice(0, SWAP_CARDS);
@@ -8376,7 +8378,7 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     // The pattern of WEDNESDAY.
     expect(patternOnCard().id).toBe('walk-you-through');
@@ -8460,7 +8462,7 @@ describe('a missed step of the ladder comes back with one hint (spec 131)', () =
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const chunk = patternOnCard();
     const first = swapCardsOf(chunk.id)[0];
@@ -8554,7 +8556,7 @@ describe('after a practice ends by itself (spec 132)', () => {
 
   test('a notice practice after 練習する has ended starts at its own first sentence with no pattern card, and is ten sentences (spec 132)', async () => {
     const { spy } = await openApp();
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await toTheEnd();
     // Today's amount is done here. The app break this is meant to catch (spec 138): the share of a notice practice cut
@@ -8574,7 +8576,7 @@ describe('after a practice ends by itself (spec 132)', () => {
 
   test('もう少し練習する shows the swaps of the next pattern after its two sentences (spec 132)', async () => {
     const { spy } = await openApp();
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await toTheEnd();
     await fireEvent.press(screen.getByText('もう少し練習する'));
@@ -8682,7 +8684,7 @@ describe('study time (R-31)', () => {
 
   test('a mark in practice saves the time from the card being shown to the mark, and home counts it', async () => {
     const { db, spy } = await openWith(async () => {});
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     // Spec 124: the card of today's pattern comes first; the time starts when the first sentence is shown.
     await screen.findByText(PATTERN_CARD_TEXT);
     await passCard();
@@ -8893,7 +8895,7 @@ describe("today's amount (R-33)", () => {
     expect(screen.queryByText(/今日の分/)).toBeNull();
     expect(dashboardChildren()).not.toContain('today-amount');
     expectEveryTextThemed();
-    expectButton('練習する', 'primary');
+    expectButton('練習を始める', 'primary');
     // Spec 130 (decision 011, item 7): no count of the round on the button.
     expect(screen.queryByText(/^\d+問$/)).toBeNull();
     spy.mockRestore();
@@ -8901,15 +8903,15 @@ describe("today's amount (R-33)", () => {
 
   test('練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it', async () => {
     const { spy } = await openAt(WEDNESDAY, (db) => seed(db, 12, 0));
-    expectButton('練習する', 'primary');
-    await fireEvent.press(screen.getByText('練習する'));
+    expectButton('練習を始める', 'primary');
+    await fireEvent.press(screen.getByText('練習を始める'));
     await sayAll(10);
     expect(screen.queryByTestId('end-today')).toBeNull();
     await fireEvent.press(screen.getByText('ホームに戻る'));
     await screen.findByTestId('dashboard');
     // The amount does not grow with the tries of today: 12, 10 of them done, 2 left.
-    expectButton('練習する', 'primary');
-    await fireEvent.press(screen.getByText('練習する'));
+    expectButton('練習を始める', 'primary');
+    await fireEvent.press(screen.getByText('練習を始める'));
     await reveal();
     expect(screen.getByText('n-p11')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
@@ -8938,11 +8940,11 @@ describe("today's amount (R-33)", () => {
     });
     expect(screen.queryByText(/今日の分/)).toBeNull();
     expect(screen.queryByText(/あと/)).toBeNull();
-    expect(screen.queryByText('練習する')).toBeNull();
+    expect(screen.queryByText('練習を始める')).toBeNull();
     expectButton('もう少し練習する', 'primary');
     const button = screen.getByRole('button', { name: 'もう少し練習する' });
     expect(button.props.testID).toBe('practise-button');
-    expect(within(button).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(button).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
     expectEveryTextThemed();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     // The missed phrase first, as spec 083 has it.
@@ -8982,7 +8984,7 @@ describe("today's amount (R-33)", () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     // With the chunk set on, its three missed phrases are left.
-    expectButton('練習する', 'primary');
+    expectButton('練習を始める', 'primary');
     again.mockRestore();
   });
 
@@ -8997,7 +8999,7 @@ describe("today's amount (R-33)", () => {
       jest.advanceTimersByTime(61 * 1000);
     });
     // Said on one day only, both are due again on 2 July.
-    expect(screen.getByRole('button', { name: '練習する' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '練習を始める' })).toBeTruthy();
     spy.mockRestore();
   });
 });
@@ -9247,8 +9249,8 @@ describe('a phrase from the share menu (R-34, #390)', () => {
     await fireEvent.press(screen.getByTestId('back-button'));
     await screen.findByTestId('dashboard');
     // Only おはよう counts: one question in the round and in today's amount.
-    expectButton('練習する', 'primary');
-    await fireEvent.press(screen.getByText('練習する'));
+    expectButton('練習を始める', 'primary');
+    await fireEvent.press(screen.getByText('練習を始める'));
     await reveal();
     expect(screen.getByText('おはよう')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
@@ -9295,7 +9297,7 @@ describe('the shape of home (spec 130)', () => {
       expect(card.queryByText(p.native)).toBeNull();
     }
     // 練習する is the last thing of the card, with no count (decision 011, item 7).
-    const button = card.getByRole('button', { name: '練習する' });
+    const button = card.getByRole('button', { name: '練習を始める' });
     expect(button.props.testID).toBe('practise-button');
     expect(screen.queryByText(/^\d+問$/)).toBeNull();
     expect((screen.getByTestId('home-bottom') as unknown as Instance).children).toHaveLength(0);
@@ -9374,7 +9376,7 @@ describe('the shape of home (spec 130)', () => {
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('today-card')).toBeNull();
     expect(screen.queryByTestId('home-tiles')).toBeNull();
-    const button = within(screen.getByTestId('home-bottom')).getByRole('button', { name: '練習する' });
+    const button = within(screen.getByTestId('home-bottom')).getByRole('button', { name: '練習を始める' });
     expect(button.props.testID).toBe('practise-button');
     expect(screen.queryByText('1問')).toBeNull();
     spy.mockRestore();
@@ -9405,7 +9407,7 @@ describe('言えなかった goes on at once (spec 133)', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const chunk = patternOnCard();
     const swaps = swapCardsOf(chunk.id);
@@ -9592,18 +9594,19 @@ describe('home fits on one screen (spec 136)', () => {
     const { spy } = await openHome();
     // #560: the stairs looked like progress and never changed; they are gone, with nothing in their place.
     expect(screen.queryByTestId('today-stairs', { includeHiddenElements: true })).toBeNull();
-    const title = within(todayCard()).getByText('今日のひとこと目');
+    // Spec 179: the head is TODAY'S PRACTICE, the title and the minutes (with nothing said this week, no 今週 beside them).
+    const title = within(todayCard()).getByText('今日の10問');
     const head = title.parent?.parent as unknown as Instance;
     expect(styleOf(head as never)).toMatchObject({ flexDirection: 'row' });
     expect(head.children).toHaveLength(1);
-    expect(textsIn('today-card').slice(0, 2)).toEqual(['今日のひとこと目', monthDay(WEDNESDAY)]);
+    expect(textsIn('today-card').slice(0, 3)).toEqual(["TODAY'S PRACTICE", '今日の10問', '約3分で練習できます']);
     // Still no names of the steps on home (#462).
     for (const name of ['声に出す', '文で言う', '替えて言う', '続きを言う', '質問に答える']) {
       expect(within(todayCard()).queryByText(name, { includeHiddenElements: true })).toBeNull();
     }
-    // The order of the card is unchanged: the title, the first words, the meaning, the example, 練習する.
+    // The order of the card is unchanged: the title, the first words, the meaning, the example, the button.
     const order = treeOrder();
-    expect(order.indexOf('今日のひとこと目')).toBeLessThan(order.indexOf('#today-first'));
+    expect(order.indexOf('今日の10問')).toBeLessThan(order.indexOf('#today-first'));
     expect(order.indexOf('#today-first')).toBeLessThan(order.indexOf('#today-example'));
     expect(order.indexOf('#today-example')).toBeLessThan(order.indexOf('#practise-button'));
     spy.mockRestore();
@@ -9621,8 +9624,8 @@ describe('home fits on one screen (spec 136)', () => {
     for (const id of TILE_IDS) {
       expect(styleOf(screen.getByTestId(id))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
     }
-    // What does not change: the sizes of the text, the button and この7日間.
-    expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontSize: 36, lineHeight: 42 });
+    // What does not change: the sizes of the text (the first words 28 since spec 179), the button and この7日間.
+    expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontSize: 28, lineHeight: 34 });
     expect(Number(styleOf(screen.getByTestId('practise-button')).minHeight)).toBe(56);
     expect(styleOf(screen.getByTestId('dash-week'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12, gap: 4 });
     await screen.unmount();
@@ -9633,11 +9636,11 @@ describe('home fits on one screen (spec 136)', () => {
     await addPhraseRow(plain.db, 'p1');
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByText('練習する');
+    await screen.findByText('練習を始める');
     expect(screen.queryByTestId('today-card')).toBeNull();
     const row = screen.getByTestId('home-bottom');
     expect(Number(styleOf(row).minHeight)).toBe(56);
-    expect(within(row).getByRole('button', { name: '練習する' })).toBeTruthy();
+    expect(within(row).getByRole('button', { name: '練習を始める' })).toBeTruthy();
     plain.spy.mockRestore();
   });
 
@@ -9706,9 +9709,9 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
   test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, この7日間 and the tab names stop at MAX_FONT_SCALE, and so do the heading and the chips of the scenes on 型をえらぶ (spec 139)', async () => {
     const { spy } = await openHomeSaid();
     expect(capOf(screen.getByRole('header', { name: 'Hitokotome' }))).toBe(CAP);
-    // #508: 今日のひとこと目 was a narrow column, its date beside it.
-    expect(capOf(within(todayCard()).getByText('今日のひとこと目'))).toBe(CAP);
-    expect(capOf(screen.getByTestId('today-date'))).toBe(CAP);
+    // #508: 今日のひとこと目 was a narrow column, its date beside it. Spec 179: the title and 今週 beside it.
+    expect(capOf(within(todayCard()).getByText('今日の10問'))).toBe(CAP);
+    allCapped('today-week');
     // The first words are 36 pt: uncapped, a word was cut in the middle at the largest size.
     expect(capOf(screen.getByTestId('today-first'))).toBe(CAP);
     // この7日間: each figure and its label in half the panel.
@@ -10418,21 +10421,20 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
   test('before today\'s amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)', async () => {
     const { spy } = await openHome();
     const card = within(todayCard());
-    const plan = card.getByTestId('today-plan');
-    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    // Spec 179: the size of the press is the title, 今日の10問, and how long it takes is under it; 「10問で終わります」 went.
+    const size = card.getByTestId('today-title');
+    const minutes = card.getByTestId('today-minutes');
+    expect([size.props.children, minutes.props.children]).toEqual(['今日の10問', '約3分で練習できます']);
     expect(PRACTICE_SIZE).toBe(10);
-    expect(plan.props.accessible).toBe(true);
-    expect(plan.props.accessibilityLabel).toBe('10問・約3分。10問で終わります');
-    expect(styleOf(plan)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
-    const [size, end] = within(plan).getAllByText(/./);
-    expect(styleOf(size)).toMatchObject({ ...fonts.heavy, fontSize: 16, color: palette.text });
-    expect(styleOf(end)).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
-    // Between the example and 練習する, the last thing of the card; 練習する stays the one primary button.
+    expect(screen.queryByText(/問で終わります/)).toBeNull();
+    expect(styleOf(size)).toMatchObject({ ...fonts.heavy, fontSize: 26, color: palette.text });
+    expect(styleOf(minutes)).toMatchObject({ ...fonts.body, fontSize: 14, color: palette.textSoft });
+    // At the top of the card, above the example; 練習を始める is the last thing of the card and the one primary button.
     const order = treeOrder();
-    expect(order.indexOf('#today-example')).toBeLessThan(order.indexOf('#today-plan'));
-    expect(order.indexOf('#today-plan')).toBeLessThan(order.indexOf('#practise-button'));
+    expect(order.indexOf('#today-minutes')).toBeLessThan(order.indexOf('#today-example'));
+    expect(order.indexOf('#today-example')).toBeLessThan(order.indexOf('#practise-button'));
     expect(card.getByTestId('practise-button')).toBeTruthy();
-    expectButton('練習する', 'primary');
+    expectButton('練習を始める', 'primary');
     expect(card.queryByTestId('today-done')).toBeNull();
     expect(screen.queryByText('できた！')).toBeNull();
     expectEveryTextThemed();
@@ -10450,13 +10452,15 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     expect(styleOf(done)).toMatchObject({ width: 34, height: 34 });
     const drawn = within(done).getByTestId('praise-mark', { includeHiddenElements: true });
     expect([drawn.props.width, drawn.props.height]).toEqual([34, 34]);
-    // In the row of the title and the date, after them: the top right of the card.
-    expect(done.parent).toBe(card.getByTestId('today-date').parent!.parent);
-    expect(styleOf(done.parent!)).toMatchObject({ flexDirection: 'row' });
+    // Spec 179: at the top of the column at the right of the title, over 今週は N日: the top right of the card.
+    expect(done.parent).toBe(card.getByTestId('today-side'));
+    expect(card.getByTestId('today-side').parent).toBe(card.getByTestId('today-title').parent!.parent);
+    expect(styleOf(card.getByTestId('today-side').parent!)).toMatchObject({ flexDirection: 'row' });
     const order = treeOrder();
-    expect(order.indexOf('#today-date')).toBeLessThan(order.indexOf('#today-done-icon'));
+    expect(order.indexOf('#today-title')).toBeLessThan(order.indexOf('#today-done-icon'));
+    expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-week'));
     expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-first'));
-    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', "I'll walk you through..."]);
+    expect(textsIn('today-card').slice(0, 2)).toEqual(["TODAY'S PRACTICE", '今日の10問']);
     // Today's pattern stays, and its example is heard again with 聞く.
     expect(todayFirst()).toBe("I'll walk you through...");
     expect(card.getByTestId('today-gloss').props.children).toBe(walkYouThrough().gloss);
@@ -10466,7 +10470,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['walk-you-through'].target, 'en');
     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
     speak.mockRestore();
-    expect(card.queryByTestId('today-plan')).toBeNull();
+    expect(card.queryByTestId('today-minutes')).toBeNull();
     expect(screen.queryByText(/約3分/)).toBeNull();
     expectEveryTextThemed();
     spy.mockRestore();
@@ -10477,8 +10481,8 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     const button = within(todayCard()).getByRole('button', { name: 'もう少し練習する' });
     expect(button.props.testID).toBe('practise-button');
     expectButton('もう少し練習する', 'outline');
-    expect(within(button).getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '練習する' })).toBeNull();
+    expect(within(button).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '練習を始める' })).toBeNull();
     // Nothing on home is primary any more.
     expect(screen.queryAllByRole('button').filter((b) => styleOf(b).backgroundColor === palette.accent)).toHaveLength(0);
     await fireEvent.press(button);
@@ -10491,8 +10495,8 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     const off = (db: Awaited<ReturnType<typeof bothSetsDatabase>>['db']) => db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     const { spy } = await openHome(off);
     expect(screen.queryByTestId('today-card')).toBeNull();
-    expectButton('練習する', 'primary');
-    expect(screen.queryByTestId('today-plan')).toBeNull();
+    expectButton('練習を始める', 'primary');
+    expect(screen.queryByTestId('today-minutes')).toBeNull();
     await screen.unmount();
     spy.mockRestore();
 
@@ -10529,8 +10533,8 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
 
   test('「10問・約3分」, 「10問で終わります」 and the mark that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
     const { spy } = await openHome();
-    for (const t of within(screen.getByTestId('today-plan')).getAllByText(/./)) expect(t.props.maxFontSizeMultiplier).toBe(CAP);
-    expect(within(todayCard()).getByText('今日のひとこと目').props.maxFontSizeMultiplier).toBe(CAP);
+    expect(screen.getByTestId('today-minutes').props.maxFontSizeMultiplier).toBe(CAP);
+    expect(within(todayCard()).getByText('今日の10問').props.maxFontSizeMultiplier).toBe(CAP);
     await screen.unmount();
     spy.mockRestore();
 
@@ -10560,9 +10564,9 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
 
   test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
     const first = await openHome();
-    const button = screen.getByRole('button', { name: '練習する' });
+    const button = screen.getByRole('button', { name: '練習を始める' });
     expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
-    expect(styleOf(within(button).getByText('練習する')).color).toBe(palette.onAccent);
+    expect(styleOf(within(button).getByText('練習を始める')).color).toBe(palette.onAccent);
     expect(screen.queryByTestId('today-done-mark')).toBeNull();
     await screen.unmount();
     first.spy.mockRestore();
@@ -10573,7 +10577,7 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     expect(screen.queryByTestId('today-done-mark')).toBeNull();
     expect(propsUnder('today-card').filter((q) => styleOf({ props: q }).backgroundColor === palette.gold)).toHaveLength(0);
     expect(within(todayCard()).getByTestId('today-done-icon')).toBeTruthy();
-    expect(textsIn('today-card').slice(0, 2)).toEqual(['今日のひとこと目', '7月1日']);
+    expect(textsIn('today-card').slice(0, 2)).toEqual(["TODAY'S PRACTICE", '今日の10問']);
     expectEveryTextThemed();
     again.spy.mockRestore();
   });
@@ -10590,7 +10594,7 @@ describe('the end of today\'s amount: the praise on the end screen, a still mark
     await render(<App />);
     await screen.findByTestId('today-card');
     expect(screen.queryByTestId('today-done-icon')).toBeNull();
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await passCard();
     for (let i = 0; i < PRACTICE_SIZE; i++) {
@@ -10665,7 +10669,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     const { db, spy } = await install();
     await start();
     // No screen of its own: home is home, with the hero's own words.
-    expect(textsIn('today-plan')).toEqual([`${PRACTICE_SIZE}問・約3分`, `${PRACTICE_SIZE}問で終わります`]);
+    expect([screen.getByTestId('today-title').props.children, screen.getByTestId('today-minutes').props.children]).toEqual([`今日の${PRACTICE_SIZE}問`, '約3分で練習できます']);
     expect(screen.queryByTestId('first-lines')).toBeNull();
     expect(await rowsOf(db)).toEqual(['onboarding=1']);
 
@@ -10878,7 +10882,7 @@ describe('疑問形 and the question patterns (spec 157)', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     const chunk = walkYouThrough();
     expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
@@ -10934,7 +10938,7 @@ describe('the end of the first practice of a new install (spec 159)', () => {
     const done = jest.spyOn(haptics, 'doneTap');
     await render(<App />);
     await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByText('練習する'));
+    await fireEvent.press(screen.getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     // Today's amount of a new install fits in one practice: the two sentences of today's pattern and the new ones.
     await passCard();
@@ -11050,7 +11054,7 @@ describe('今日の練習 follows the chosen scene (spec 178)', () => {
     for (let i = 0; i < 3; i++) await act(async () => {});
   };
   const startToday = async () => {
-    await fireEvent.press(within(todayCard()).getByText('練習する'));
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     await passCard();
   };
@@ -11065,7 +11069,7 @@ describe('今日の練習 follows the chosen scene (spec 178)', () => {
     await screen.findByTestId('today-card');
     const chunk = CHUNK_SET.chunks.find((c) => c.id === 'first-time')!;
     expect(todayFirst()).toBe('This is our first time...');
-    await fireEvent.press(within(todayCard()).getByText('練習する'));
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
     await screen.findByText(PATTERN_CARD_TEXT);
     expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
     spy.mockRestore();
@@ -11109,6 +11113,164 @@ describe('今日の練習 follows the chosen scene (spec 178)', () => {
     await markOne();
     await quit();
     await screen.findByTestId('pattern-list');
+    expect(await attemptCount(db)).toBe(1);
+    expect(await stepRows(db)).toEqual([]);
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 179 (#730): the card of 今日の練習 ----
+
+describe('the card of 今日の練習 (spec 179)', () => {
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const stepRows = (db: TestDb) => db.getAllAsync('SELECT sceneId, stepId FROM step_progress ORDER BY sceneId, stepId', []);
+  const stepOnCard = () => screen.getByTestId('today-step').props.accessibilityLabel as string;
+  const startMarkQuit = async () => {
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    await passCard();
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('today-card');
+  };
+
+  test("the card shows TODAY'S PRACTICE, 今日の10問 and 約3分で練習できます, the scene and today's step beside a drawn picture of the scene, and 練習を始める across the card with a chevron and no microphone (spec 179)", async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    const card = within(todayCard());
+    const label = card.getByText("TODAY'S PRACTICE");
+    expect(label.props.accessibilityLabel).toBe('今日の練習');
+    expect(styleOf(card.getByTestId('today-label'))).toMatchObject({ backgroundColor: palette.leafPale, borderRadius: PILL });
+    expect(card.getByTestId('today-title').props.children).toBe('今日の10問');
+    expect(card.getByTestId('today-minutes').props.children).toBe('約3分で練習できます');
+    // The scene of spec 176 (仕事, recommended with nothing said) and the step of spec 178, read as one element.
+    expect(stepOnCard()).toBe('仕事、基本のひとこと');
+    expect(card.getByTestId('today-step').props.accessible).toBe(true);
+    expect([card.getByTestId('today-step-scene').props.children, card.getByTestId('today-step-name').props.children]).toEqual(['仕事', '基本のひとこと']);
+    // No photo: the icon of the scene, drawn on the flat colour, hidden from VoiceOver.
+    const picture = card.getByTestId('today-scene-picture', { includeHiddenElements: true });
+    expect(picture.props.accessibilityElementsHidden).toBe(true);
+    expect(within(picture).getByTestId(`icon-${PATH_SCENES[0].icon}`, { includeHiddenElements: true })).toBeTruthy();
+    expect(styleOf(picture)).toMatchObject({ backgroundColor: palette.flat, borderRadius: RADIUS });
+    expect(card.queryByTestId('home-hero-photo')).toBeNull();
+    // The button runs across the card, in deep green, with the chevron at its end and no other icon.
+    const button = card.getByRole('button', { name: '練習を始める' });
+    expect(styleOf(button)).toMatchObject({ flex: 1, backgroundColor: palette.accent, borderRadius: PILL });
+    const trail = within(button).getByTestId('practise-button-trail', { includeHiddenElements: true });
+    expect(within(trail).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+    expect(styleOf(trail)).toMatchObject({ position: 'absolute', right: 18 });
+    const icons = propsUnder('practise-button').map((q) => q.testID).filter((id) => typeof id === 'string' && id.startsWith('icon-'));
+    expect(icons).toEqual(['icon-chevron']);
+    // Calm: no shadow anywhere on the card (spec 093), and every text in the palette.
+    for (const q of propsUnder('today-card')) {
+      const look = styleOf({ props: q });
+      for (const key of ['shadowColor', 'shadowOpacity', 'shadowRadius', 'elevation']) expect([key, look[key as keyof typeof look]]).toEqual([key, undefined]);
+    }
+    expectEveryTextThemed();
+    spy.mockRestore();
+  });
+
+  test('今週は N日 続いています sits at the right of the title, read as one element, and is not shown at 0; この7日間 keeps its 今週○日 (spec 179)', async () => {
+    stubAppState();
+    const first = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(screen.queryByTestId('today-week')).toBeNull();
+    expect(screen.queryByTestId('today-side')).toBeNull();
+    expect(screen.queryByText('続いています')).toBeNull();
+    await screen.unmount();
+    first.spy.mockRestore();
+
+    // Monday 29 June and today: two days this week; Sunday 28 June is last week.
+    const { db, spy } = await bothSetsDatabase();
+    const id = (await phraseOfSet(db, 'default')).id;
+    for (const day of [28, 29]) await addAttemptRow(db, id, 'ok', localIso(6, day));
+    await addAttemptRow(db, id, 'ok', localIso(7, 1, 9));
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    const week = within(todayCard()).getByTestId('today-week');
+    expect(week.props.accessible).toBe(true);
+    expect(week.props.accessibilityLabel).toBe('今週は2日続いています');
+    expect(textsIn('today-week')).toEqual(['今週は', '2', '日', '続いています']);
+    expect(styleOf(within(week).getByText('2'))).toMatchObject({ ...fonts.heavy, fontSize: 26 });
+    // At the right of the title, apart from it by a line of 1 point (not a border: what is only shown has none).
+    const side = within(todayCard()).getByTestId('today-side');
+    expect(side.parent).toBe(within(todayCard()).getByTestId('today-title').parent!.parent);
+    expect(styleOf(within(todayCard()).getByTestId('today-rule'))).toMatchObject({ width: 1, backgroundColor: palette.leafOff });
+    expect(screen.getByTestId('week-days').props.children).toBe('今週2日');
+    expect(expectOneFlatLook()).toBeGreaterThan(0);
+    spy.mockRestore();
+  });
+
+  test('the step on the card is the one 練習を始める counts for: 表現を広げる once 基本のひとこと is practised, and that of the scene saved, here 日常生活 (spec 179)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(stepOnCard()).toBe('仕事、基本のひとこと');
+    await startMarkQuit();
+    expect(await stepRows(db)).toEqual([{ sceneId: 'work', stepId: 'basic' }]);
+    expect(stepOnCard()).toBe('仕事、表現を広げる');
+    await screen.unmount();
+    spy.mockRestore();
+
+    await jest.requireActual('./storage/settingsRepository').settingsRepository(db).setPathScene('daily');
+    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(stepOnCard()).toBe('日常生活、基本のひとこと');
+    expect(within(screen.getByTestId('today-scene-picture', { includeHiddenElements: true })).getByTestId(`icon-${PATH_SCENES[1].icon}`, { includeHiddenElements: true })).toBeTruthy();
+    again.mockRestore();
+  });
+
+  test('with fewer phrases on than ten, the title counts the sentences 練習を始める runs, the T of its N / T, and the minutes follow (spec 179)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['default']);
+    await onlyFirstChunks(db, 2);
+    const on = ((await db.getAllAsync("SELECT COUNT(*) AS n FROM phrases WHERE setId = 'chunks-1'", [])) as { n: number }[])[0].n;
+    expect(on).toBeLessThan(PRACTICE_SIZE);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(screen.getByTestId('today-title').props.children).toBe(`今日の${on}問`);
+    expect(screen.getByTestId('today-minutes').props.children).toBe(`約${Math.max(1, Math.round((on * 3) / PRACTICE_SIZE))}分で練習できます`);
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    expect(screen.getByTestId('sentence-count')).toHaveTextContent(`1 / ${on}`);
+    spy.mockRestore();
+  });
+
+  test('with no pattern of the scene on, the card shows no scene and no step, and a practice from it counts for no step (spec 179)', async () => {
+    stubAppState();
+    const { db, spy } = await bothSetsDatabase();
+    const work = PATH_SCENES[0].chunkIds;
+    await db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${work.map(() => '?').join(',')})`, work);
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('today-card');
+    expect(screen.queryByTestId('today-step')).toBeNull();
+    expect(screen.queryByTestId('today-scene-picture', { includeHiddenElements: true })).toBeNull();
+    // Today's pattern is still there, from every pattern on (spec 178), and the head stays.
+    expect(screen.getByTestId('today-title').props.children).toBe('今日の10問');
+    await fireEvent.press(within(todayCard()).getByText('練習を始める'));
+    await screen.findByText(PATTERN_CARD_TEXT);
+    const climbed = CHUNK_SET.chunks.filter((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null);
+    expect(climbed).toHaveLength(1);
+    expect(work).not.toContain(climbed[0].id);
+    await passCard();
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    for (let i = 0; i < 3; i++) await act(async () => {});
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('today-card');
     expect(await attemptCount(db)).toBe(1);
     expect(await stepRows(db)).toEqual([]);
     spy.mockRestore();

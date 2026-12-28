@@ -471,6 +471,12 @@ export default function App() {
   const today = todayPattern({ entries: todayEntries, attempts, now });
   const amount = todayAmount(onPhrases, attempts, now, (today?.phrases ?? []).map((p) => p.id));
   const amountDone = amount.left.length === 0;
+  // Spec 179 (#730): the card shows the scene and the step a practice from it counts for, while today's pattern is of
+  // the scene, and how many sentences 練習を始める runs as startLadder takes them (the T of 「N / T」, spec 161).
+  const todayOfScene = !!today && scene.chunkIds.includes(today.chunkId);
+  const stepOfToday = todayStep(scene.id, stepRecords);
+  const todayLeadIds = new Set((today?.phrases ?? []).map((p) => p.id));
+  const todaySize = todayLeadIds.size + Math.min(PRACTICE_SIZE - todayLeadIds.size, onPhrases.filter((p) => !todayLeadIds.has(p.id)).length);
   // Spec 178: the practice of 今日の練習, with the もう少し練習する that follow it, counts once as a practice of its step
   // (spec 177) when it ends (ホームに戻る or やめる) with at least one mark. A failed save only leaves the step not practised.
   const endTodayRun = async () => {
@@ -513,7 +519,7 @@ export default function App() {
     startLadder(next, true);
   };
   const startPractice = () => {
-    todayRun.current = today && scene.chunkIds.includes(today.chunkId) ? { sceneId: scene.id, stepId: todayStep(scene.id, stepRecords).id, marks: 0 } : null;
+    todayRun.current = todayOfScene ? { sceneId: scene.id, stepId: stepOfToday.id, marks: 0 } : null;
     setClimbed([]);
     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
   };
@@ -945,14 +951,15 @@ export default function App() {
     );
   };
 
-  // Spec 130 (decision 011, items 7 and 8): the one main button of home, 「練習する」 with no count. It sits on the card of
-  // 今日のひとこと目 when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's
-  // amount is done, it is the quiet 「もう少し練習する」 (outline); with the mark of spec 167 (drawn since spec 169) it says today is done.
+  // Spec 130 (decision 011, items 7 and 8): the one main button of home, with no count. It sits on the card of 今日の練習
+  // when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's amount is done, it
+  // is the quiet 「もう少し練習する」 (outline); with the mark of spec 167 (drawn since spec 169) it says today is done.
+  // Spec 179 (#730): 「練習を始める」 with a chevron at its end and no microphone, as the app does not listen.
   const practiseButton = (
     <Button
       kind={amountDone && today ? 'outline' : 'primary'}
-      label={amountDone ? 'もう少し練習する' : '練習する'}
-      icon="play"
+      label={amountDone ? 'もう少し練習する' : '練習を始める'}
+      trail="chevron"
       onPress={startPractice}
       style={styles.practiseButton}
       testID="practise-button"
@@ -1280,8 +1287,11 @@ export default function App() {
               weekDays={eachOfLastSevenDays(attempts, now)}
               daysThisWeek={daysThisWeek(attempts, now)}
               done={amountDone}
+              size={todaySize}
+              minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
+              scene={todayOfScene ? { name: scene.name, icon: scene.icon, step: stepOfToday.name } : undefined}
               onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
-              today={today && { ...today, date: `${now.getMonth() + 1}月${now.getDate()}日` }}
+              today={today}
               example={today && CHUNK_EXAMPLES[today.chunkId]}
               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
@@ -1330,8 +1340,8 @@ const dayFill = (tries: number) =>
 // size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
 const TILE_NAME_MIN_SCALE = 0.6;
 
-// Spec 146 (#608): about how many minutes one press of 練習する takes (PRACTICE_SIZE sentences); the hero shows it with the
-// number of sentences before practice starts.
+// Spec 146 (#608): about how many minutes one press takes when it runs PRACTICE_SIZE sentences. Spec 179: the card
+// shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
 const SESSION_MINUTES = 3;
 
 // Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
@@ -1442,12 +1452,18 @@ function PatternPick({
 // Spec 146 (#608): the card is the one hero of home. Before today's amount is done it shows how long a press is
 // (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a mark at its top right (spec
 // 167, drawn since spec 169; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
+// Spec 179 (#730): the card of 今日の練習, as the owner's mock: TODAY'S PRACTICE, 今日のN問 and the minutes on the left and
+// 今週は N日 on the right; under them the scene and today's step (spec 178) beside a drawn picture of the scene, with
+// today's first words; the example; 練習を始める across the card.
 function Dashboard({
   hero,
   week,
   weekDays,
   daysThisWeek: practisedDays,
   done,
+  size,
+  minutes,
+  scene,
   onPatternPractice,
   today: card,
   example,
@@ -1462,8 +1478,11 @@ function Dashboard({
   weekDays: Study[];
   daysThisWeek: number;
   done?: boolean;
+  size: number;
+  minutes: number;
+  scene?: { name: string; icon?: IconName; step: string };
   onPatternPractice?: () => void;
-  today?: TodayPattern & { date: string };
+  today?: TodayPattern;
   example?: ChunkExample;
   practise?: ReactNode;
   said?: { label: string; target: string };
@@ -1487,34 +1506,80 @@ function Dashboard({
         <View testID="today-card" style={dash.todayCard}>
           <View style={dash.todayHead}>
             <View style={dash.todayText}>
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>今日のひとこと目</Text>
-              <Text testID="today-date" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayDate}>
-                {card.date}
-              </Text>
+              <View testID="today-label" style={dash.todayLabel}>
+                <Text accessibilityLabel="今日の練習" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayLabelText}>
+                  TODAY&apos;S PRACTICE
+                </Text>
+              </View>
+              <Text testID="today-title" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayTitle}>{`今日の${size}問`}</Text>
+              {/* Spec 146: how long a press takes goes once today's amount is done. */}
+              {practise && !done ? (
+                <Text testID="today-minutes" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayMinutes}>{`約${minutes}分で練習できます`}</Text>
+              ) : null}
             </View>
-            {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still mark at the top
-                right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. Spec 169
-                (#709): the mark is drawn (the leaf of the icon with gold sparkles), no longer the 🎉 emoji. */}
-            {done ? (
-              <View
-                testID="today-done-icon"
-                accessible
-                accessibilityRole="image"
-                accessibilityLabel="今日の分は終わり"
-                style={dash.todayDoneIcon}
-              >
-                <PraiseMark size={TODAY_DONE_MARK} />
+            {done || practisedDays > 0 ? <View testID="today-rule" style={dash.todayRule} /> : null}
+            {done || practisedDays > 0 ? (
+              <View testID="today-side" style={dash.todaySide}>
+                {/* Spec 167 (#698): 「できた！」 here was read as the meaning of the pattern under it, so a still mark at the top
+                    right says today is done; VoiceOver reads it as 今日の分は終わり, the words of the end screen. Spec 169
+                    (#709): the mark is drawn (the leaf of the icon with gold sparkles), no longer the 🎉 emoji. */}
+                {done ? (
+                  <View
+                    testID="today-done-icon"
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel="今日の分は終わり"
+                    style={dash.todayDoneIcon}
+                  >
+                    <PraiseMark size={TODAY_DONE_MARK} />
+                  </View>
+                ) : null}
+                {/* Spec 179: 今週○日 of R-31 (spec 147), not shown at 0, as beside この7日間. */}
+                {practisedDays > 0 ? (
+                  <View testID="today-week" accessible accessibilityLabel={`今週は${practisedDays}日続いています`} style={dash.todayWeek}>
+                    <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayWeekSoft}>今週は</Text>
+                    <View style={dash.numberRow}>
+                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayWeekNumber}>{String(practisedDays)}</Text>
+                      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayWeekUnit}>日</Text>
+                    </View>
+                    <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayWeekSoft}>続いています</Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </View>
-          {/* Spec 139 (#508): the first words are already 36 pt; uncapped, a word was cut in the middle at the largest
-              text size. */}
-          <Text testID="today-first" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayFirst}>
-            {card.first}
-          </Text>
-          <Text testID="today-gloss" style={dash.todayGloss}>
-            {card.gloss}
-          </Text>
+          <View testID="today-scene" style={dash.todayScene}>
+            {/* The place of a photo of the scene in the owner's mock; drawn until there are photos (#730). */}
+            {scene ? (
+              <View
+                testID="today-scene-picture"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={dash.scenePicture}
+              >
+                <Icon name={scene.icon ?? 'bubble'} size={28} color={palette.accent} />
+              </View>
+            ) : null}
+            <View style={dash.todayText}>
+              {scene ? (
+                <View testID="today-step" accessible accessibilityLabel={`${scene.name}、${scene.step}`} style={dash.stepPills}>
+                  <View style={dash.scenePill}>
+                    <Text testID="today-step-scene" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.stepPillText}>{scene.name}</Text>
+                  </View>
+                  <View style={dash.stepPill}>
+                    <Text testID="today-step-name" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.stepPillText}>{scene.step}</Text>
+                  </View>
+                </View>
+              ) : null}
+              {/* Spec 139 (#508): the first words are large; uncapped, a word was cut in the middle at the largest text size. */}
+              <Text testID="today-first" maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.todayFirst}>
+                {card.first}
+              </Text>
+              <Text testID="today-gloss" style={dash.todayGloss}>
+                {card.gloss}
+              </Text>
+            </View>
+          </View>
           {example ? (
             <View testID="today-example" style={dash.example}>
               <View style={dash.todayText}>
@@ -1539,17 +1604,6 @@ function Dashboard({
               >
                 <Icon name="speaker" size={20} color={palette.text} />
               </Pressable>
-            </View>
-          ) : null}
-          {practise && !done ? (
-            <View
-              testID="today-plan"
-              accessible
-              accessibilityLabel={`${PRACTICE_SIZE}問・約${SESSION_MINUTES}分。${PRACTICE_SIZE}問で終わります`}
-              style={dash.plan}
-            >
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.planSize}>{`${PRACTICE_SIZE}問・約${SESSION_MINUTES}分`}</Text>
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.planEnd}>{`${PRACTICE_SIZE}問で終わります`}</Text>
             </View>
           ) : null}
           {practise}
@@ -1944,19 +1998,32 @@ const dash = StyleSheet.create({
   // Spec 130: the card of 今日のひとこと目 is shown, not tapped (spec 093): white, with no line; what is tapped is inside it.
   // Spec 136 (#561): padding 16 and gap 10 (were 20 and 12), so home fits on one screen of an iPhone 6.1".
   todayCard: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 10 },
-  todayHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Spec 179: the head of the card, the size of the press on the left and 今週 at the right, apart by a thin line.
+  todayHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   todayText: { flex: 1, gap: 2 },
-  todayTitle: { ...type.heavy, fontSize: 16 },
+  todayLabel: { alignSelf: 'flex-start', backgroundColor: palette.leafPale, borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
+  todayLabelText: { ...type.heavy, fontSize: 11, lineHeight: 16, letterSpacing: 0.5 },
+  todayTitle: { ...type.heavy, fontSize: 26, lineHeight: 34 },
+  todayMinutes: { ...type.soft, fontSize: 14 },
+  // A line of 1 point, not a border: what is only shown has no border (spec 093).
+  todayRule: { width: 1, alignSelf: 'stretch', backgroundColor: palette.leafOff },
+  todaySide: { alignItems: 'center', gap: 4 },
+  todayWeek: { alignItems: 'center' },
+  todayWeekSoft: { ...type.soft, fontSize: 12, lineHeight: 16 },
+  todayWeekNumber: { ...type.heavy, fontSize: 26, lineHeight: 32 },
+  todayWeekUnit: { ...type.heavy, fontSize: 14 },
   // Spec 167: the mark at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
   // Spec 169: a drawing of the line height the 🎉 had (34); it does not follow the text size.
   todayDoneIcon: { width: TODAY_DONE_MARK, height: TODAY_DONE_MARK },
-  // Spec 146: the size of a press and when it ends, on one line that wraps, over 練習する.
-  plan: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
-  planSize: { ...type.heavy, fontSize: 16 },
-  planEnd: { ...type.soft, fontSize: 14 },
-  todayDate: { ...type.soft, fontSize: 14 },
-  todayFirst: { ...type.heavy, fontSize: 36, lineHeight: 42, color: palette.pattern },
-  todayGloss: { ...type.soft, fontSize: 18 },
+  // Spec 179: the scene and today's step, beside the place of a photo of the scene (a drawn icon for now).
+  todayScene: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  scenePicture: { width: 56, height: 56, borderRadius: RADIUS, backgroundColor: palette.flat, alignItems: 'center', justifyContent: 'center' },
+  stepPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 2 },
+  scenePill: { backgroundColor: palette.leafPale, borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
+  stepPill: { backgroundColor: palette.flat, borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
+  stepPillText: { ...type.heavy, fontSize: 13, lineHeight: 18 },
+  todayFirst: { ...type.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern },
+  todayGloss: { ...type.soft, fontSize: 16 },
   example: { backgroundColor: palette.ground, borderRadius: RADIUS, paddingVertical: 12, paddingLeft: 16, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   exampleLead: { ...type.soft, fontSize: 14 },
   exampleTarget: { ...type.body, fontSize: 18 },

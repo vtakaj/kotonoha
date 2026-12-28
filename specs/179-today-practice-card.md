@@ -1,7 +1,7 @@
 ---
 id: 179
 title: The card of 今日の練習 is redrawn as the owner's mock — TODAY'S PRACTICE, 今日のN問 (the sentences 練習を始める runs) and 約N分で練習できます, 今週は N日 続いています at its right, the scene and today's step as pills beside a drawn picture of the scene with today's first words, the example, and a full-width 練習を始める with a chevron and no microphone in place of 練習する
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/179-today-practice-card.md
 irreversible: []
 issues: []

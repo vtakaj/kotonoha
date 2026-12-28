@@ -16,6 +16,7 @@ export function Button({
   lead,
   icon,
   iconSize = 20,
+  trail,
   kind,
   onPress,
   accessibilityLabel,
@@ -29,6 +30,8 @@ export function Button({
   lead?: string;
   icon?: IconName;
   iconSize?: number;
+  // An icon at the far end of the pill, apart from the label, which stays in the middle (spec 179).
+  trail?: IconName;
   kind: ButtonKind;
   onPress: () => void;
   accessibilityLabel?: string;
@@ -43,7 +46,7 @@ export function Button({
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, styles[kind], style, disabled ? styles.disabled : null]}
+      style={[styles.button, styles[kind], trail ? styles.withTrail : null, style, disabled ? styles.disabled : null]}
     >
       {icon || lead !== undefined ? (
         <View style={styles.row}>
@@ -53,6 +56,11 @@ export function Button({
         </View>
       ) : label !== undefined ? (
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text>
+      ) : null}
+      {trail ? (
+        <View testID={testID ? `${testID}-trail` : undefined} pointerEvents="none" style={styles.trail}>
+          <Icon name={trail} size={iconSize} color={labels[kind].color as string} />
+        </View>
       ) : null}
     </Pressable>
   );
@@ -78,6 +86,8 @@ const styles = StyleSheet.create({
   outline: { ...TAPPABLE, backgroundColor: palette.card, minHeight: OUTLINE_BUTTON_HEIGHT },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   disabled: { opacity: 0.35 },
+  withTrail: { paddingHorizontal: 44 },
+  trail: { position: 'absolute', right: 18, top: 0, bottom: 0, justifyContent: 'center' },
   label: { fontSize: 18 },
 });
 
