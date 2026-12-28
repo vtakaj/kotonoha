@@ -6,7 +6,9 @@ import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+import { heroMessage } from './heroMessage';
 import Hint from './Hint';
+import HomeHero from './HomeHero';
 import Icon, { type IconName } from './Icon';
 import Leaf from './Leaf';
 import PraiseMark from './PraiseMark';
@@ -1243,6 +1245,7 @@ export default function App() {
         <>
           {loaded ? (
             <Dashboard
+              hero={heroMessage(attempts, now).text}
               week={lastSevenDays(attempts, now)}
               weekDays={eachOfLastSevenDays(attempts, now)}
               daysThisWeek={daysThisWeek(attempts, now)}
@@ -1410,6 +1413,7 @@ function PatternPick({
 // (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a mark at its top right (spec
 // 167, drawn since spec 169; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
 function Dashboard({
+  hero,
   week,
   weekDays,
   daysThisWeek: practisedDays,
@@ -1423,6 +1427,7 @@ function Dashboard({
   onContinue,
   onSay,
 }: {
+  hero?: string;
   week: Study;
   weekDays: Study[];
   daysThisWeek: number;
@@ -1447,6 +1452,7 @@ function Dashboard({
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
+      {hero ? <HomeHero message={hero} /> : null}
       {card ? (
         <View testID="today-card" style={dash.todayCard}>
           <View style={dash.todayHead}>
