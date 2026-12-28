@@ -1,0 +1,1 @@
+{ "spec": "175", "verdict": "pass", "head": "7b4ea2044071b52171a51f0e29f6862f09ebf572", "at": "2026-12-28T00:25:45Z", "follow_ups": ["`src/paths.test.ts`: add an assertion that the `example` sentence of each scene in `PATH_SCENES` is not among that pattern's practised sentences in `CHUNK_SET`. The spec 175 text claims this, but no test enforces it."] }

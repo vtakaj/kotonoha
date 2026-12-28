@@ -1,0 +1,5 @@
+== git diff --name-only origin/main...HEAD
+src/paths.test.ts
+src/paths.ts
+== git grep -l "from './paths'" -- src
+src/paths.test.ts

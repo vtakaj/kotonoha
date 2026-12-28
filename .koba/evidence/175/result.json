@@ -1,0 +1,23 @@
+{
+  "spec": "175",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T00:24:10.070Z",
+  "duration_ms": 35464,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/175-scene-step-data",
+  "head": "7b4ea2044071b52171a51f0e29f6862f09ebf572",
+  "uncommitted": [],
+  "changed_files": [
+    "src/paths.test.ts",
+    "src/paths.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
