@@ -1,0 +1,47 @@
+1	1
+== 2
+  ● 練習する場面 on home (spec 180) › a press on a scene card keeps it, and today's card follows it at once and after a restart (spec 180)
+  ● 練習する場面 on home (spec 180) › a failed save of the scene leaves the scene that is kept (spec 180)
+Tests:       2 failed, 375 passed, 377 total
+1	1
+== 3
+  ● 練習する場面 on home (spec 180) › a press on a scene card keeps it, and today's card follows it at once and after a restart (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 4
+  ● 練習する場面 on home (spec 180) › a failed save of the scene leaves the scene that is kept (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 5
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+  ● 練習する場面 on home (spec 180) › a failed save of the scene leaves the scene that is kept (spec 180)
+Tests:       2 failed, 375 passed, 377 total
+1	1
+== 6
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 7
+  ● 練習する場面 on home (spec 180) › with no pattern on there is no card of today and no 練習する場面 (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 8
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 9
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 10
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 11
+  ● the cards of 練習する場面 (spec 180) › a third scene starts a second row and keeps half the width, with an empty place beside it
+Tests:       1 failed, 376 passed, 377 total
+1	1
+== 12
+  ● the cards of 練習する場面 (spec 180) › with a photo, the picture fills the card, the drawn icon goes, and the name and line sit at the bottom on a band of the ground colour
+Tests:       1 failed, 376 passed, 377 total
+2ff287cf4c936c3c21d1d8c6a5295c3dd4472536 0000000000000000000000000000000000000000
