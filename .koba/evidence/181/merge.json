@@ -1,0 +1,22 @@
+{
+  "spec": "181",
+  "branch": "koba/181-scene-screen",
+  "at": "2026-12-28T07:08:35.497Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the scene screen on an iPhone (375 x 812): the back row with the scene's name, the icon on its disc and 「N / 4 ステップを練習しました」, the four steps as flat panels with their number, name and line, and their buttons with the border; whether all four steps fit on one screen",
+    "The words 「N / 4 ステップを練習しました」, 「N回 練習しました」, 「まだ練習していません」, and 型をえらぶ as the button of 基本のひとこと (see Decisions)"
+  ],
+  "via": "pull request"
+}
