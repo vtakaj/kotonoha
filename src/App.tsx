@@ -306,7 +306,9 @@ export default function App() {
   // Spec 153 (#631): the first-run notes. Whether this install gets them is decided once, on the first start that reads
   // it: yes when no try is saved yet, no for an update with tries. Until it is read, none shows.
   const [hints, setHints] = useState<{ on: boolean; seen: HintName[] }>({ on: false, seen: [] });
-  // The tile whose one line is shown over the screen it opened (shown once, at the first tap).
+  // The practice whose one line is shown over the screen it opened (shown once, at the first tap). Spec 186: the tiles
+  // left home and their practices are opened from the steps of the scene screen; the lines and their saved names
+  // (`tile-…`) stay as spec 153 made them, so a line already seen is not shown again.
   const [tileHint, setTileHint] = useState<TileHint | null>(null);
 
   useEffect(() => {
@@ -332,7 +334,7 @@ export default function App() {
     // getGateway only reads a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // A tile opens its screen as before; the first time, its one line comes over that screen.
+  // A step opens its practice; the first time, the line of that practice comes over the screen it opens.
   const withTileHint = (name: TileHint, open: () => void) => () => {
     const due = hintDue(name);
     setTileHint(due ? name : null);
@@ -548,7 +550,7 @@ export default function App() {
   };
 
   // Spec 181 (#730): a practice started from a step of the scene screen takes the patterns of that scene (with none of
-  // them on, every pattern on, as 今日の練習 does, spec 178); started from a tile of home, every pattern on, as before.
+  // them on, every pattern on, as 今日の練習 does, spec 178). Spec 186: the steps are the only way into these practices.
   const openPath = PATH_SCENES.find((s) => s.id === openScene);
   const stepEntries = openPath ? entriesOfScene(openPath, onChunkEntries) : onChunkEntries;
   // The patterns of pattern practice, all of them or those of one scene (spec 064), in the order practice takes them.
@@ -589,7 +591,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noticeKey, noticeRead, loaded]);
 
-  // Spec 181: a practice started from a step goes home when it closes, as from a tile, so the scene screen is left when
+  // Spec 181: a practice started from a step goes home when it closes, so the scene screen is left when
   // it starts (or, for a practice of Practice, when it closes: see closePractice).
   const challengeItems = selectChallenge(stepEntries, attempts);
   const startChallenge = () => {
@@ -1272,7 +1274,7 @@ export default function App() {
   }
 
   // Spec 181 (#730): the screen of a scene, over home until back. Its steps are those of STEPS, each with a button for
-  // each practice it is made of; a practice with nothing to ask in the scene has no button, as its tile has none.
+  // each practice it is made of; a practice with nothing to ask in the scene has no button.
   if (openPath && !practising && !challenge && !continuing && !saying) {
     const entryOf: Record<PracticeMode, SceneEntry | null> = {
       pattern: showPatterns ? { testID: 'step-pattern', label: '型をえらぶ', onPress: withTileHint('tile-patterns', () => setChoosing(true)) } : null,
@@ -1377,16 +1379,12 @@ export default function App() {
               size={todaySize}
               minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
               scene={todayOfScene ? { name: scene.name, icon: scene.icon, step: stepOfToday.name } : undefined}
-              onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
               scenes={today ? homeScenes : undefined}
               onScene={(id) => void chooseScene(id)}
               today={today}
               example={today && CHUNK_EXAMPLES[today.chunkId]}
               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
               said={lastSaidNow && { label: lastSaidNow.label, target: lastSaidNow.phrase.target }}
-              onChallenge={challengeItems.length > 0 ? withTileHint('tile-challenge', startChallenge) : undefined}
-              onContinue={hasContinue ? withTileHint('tile-continue', startContinue) : undefined}
-              onSay={hasSay ? withTileHint('tile-say', startSay) : undefined}
             />
           ) : (
             <View style={styles.list} />
@@ -1425,10 +1423,6 @@ const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 const dayFill = (tries: number) =>
   tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
 
-// Spec 135: how small the name of a tile may get to stay on one line (13 pt down to about 8 pt). At the standard text
-// size 3秒で言える？ needs about 0.85 of its size in a tile of an iPhone 6.1"; 0.6 leaves room for larger text sizes.
-const TILE_NAME_MIN_SCALE = 0.6;
-
 // Spec 146 (#608): about how many minutes one press takes when it runs PRACTICE_SIZE sentences. Spec 179: the card
 // shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
 const SESSION_MINUTES = 3;
@@ -1439,24 +1433,6 @@ const SWAP_STEP_PATTERNS = 2;
 
 // Spec 169 (#709): the side of the drawn mark at the top right of the card once today's amount is done, in points.
 const TODAY_DONE_MARK = 34;
-
-// One entrance tile of home (spec 130): a disc with an icon, and the name under it; the same place and the same screen as
-// the entrance it replaces. Spec 146 (#608): the tiles step back behind the hero: the disc is the colour of the ground,
-// not a sticker colour, and the icon and the name are soft, the name in the regular weight.
-function Tile({ testID, label, name, icon, onPress }: { testID: string; label: string; name: string; icon: IconName; onPress: () => void }) {
-  return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={dash.tile}>
-      <View testID={`${testID}-dot`} style={dash.tileDot}>
-        <Icon name={icon} size={20} color={palette.textSoft} />
-      </View>
-      {/* Spec 135 (#550): the name stays on one line and gets smaller when it does not fit, so 「る？」 of 3秒で言える？ is
-          not left alone on a second line; the words do not change. */}
-      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={TILE_NAME_MIN_SCALE} maxFontSizeMultiplier={MAX_FONT_SCALE} style={dash.tileName}>
-        {name}
-      </Text>
-    </Pressable>
-  );
-}
 
 // 型をえらぶ (spec 143): the scenes of spec 064, which were chips on home, narrow the patterns; すべて (every pattern on,
 // `total`) is chosen when the screen opens. The patterns listed are those practice takes next (up to
@@ -1539,6 +1515,7 @@ function PatternPick({
   );
 }
 
+// Spec 186 (#730): the tiles of the other practices left home; the steps of the scene screen open them.
 // Home (spec 051; reshaped by spec 130): the card of 今日のひとこと目 with an example and 練習する, the tiles of the other
 // practices, and the last seven days. No greeting (decision 011, item 8). No stairs (spec 136, #560): they looked like
 // progress and never changed. Spec 143 (#594): the scenes moved to 型をえらぶ.
@@ -1557,16 +1534,12 @@ function Dashboard({
   size,
   minutes,
   scene,
-  onPatternPractice,
   scenes,
   onScene,
   today: card,
   example,
   practise,
   said,
-  onChallenge,
-  onContinue,
-  onSay,
 }: {
   hero?: string;
   week: Study;
@@ -1576,25 +1549,15 @@ function Dashboard({
   size: number;
   minutes: number;
   scene?: { name: string; icon?: IconName; step: string };
-  onPatternPractice?: () => void;
   scenes?: HomeScene[];
   onScene: (sceneId: string) => void;
   today?: TodayPattern;
   example?: ChunkExample;
   practise?: ReactNode;
   said?: { label: string; target: string };
-  onChallenge?: () => void;
-  onContinue?: () => void;
-  onSay?: () => void;
 }) {
   const exampleWords = card && example ? example.target.trim().split(/\s+/) : [];
   const patternAt = new Set(card && example ? (patternWords(card.pattern, example.target) ?? []) : []);
-  const tiles = [
-    onPatternPractice && { testID: 'scene-patterns', label: '型をえらぶ', name: '型をえらぶ', icon: 'tag' as const, onPress: onPatternPractice },
-    onSay && { testID: 'say-entry', label: '質問に答える', name: '質問に答える', icon: 'bubble' as const, onPress: onSay },
-    onContinue && { testID: 'continue-entry', label: '続きを言う', name: '続きを言う', icon: 'play' as const, onPress: onContinue },
-    onChallenge && { testID: 'challenge-entry', label: '3秒で言える？', name: '3秒で言える？', icon: 'clock' as const, onPress: onChallenge },
-  ].filter((t) => !!t);
 
   return (
     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
@@ -1719,13 +1682,6 @@ function Dashboard({
         </View>
       ) : null}
       {scenes ? <HomeScenes scenes={scenes} onChoose={onScene} /> : null}
-      {tiles.length > 0 ? (
-        <View testID="home-tiles" style={dash.tiles}>
-          {tiles.map((t) => (
-            <Tile key={t.testID} {...t} />
-          ))}
-        </View>
-      ) : null}
       {/* Spec 139 (#508): a figure and its label share half the width; uncapped, they broke into lines of two characters. */}
       <View testID="dash-week" style={[dash.panel, dash.week]}>
         {/* Spec 147 (#608): 今週○日 is quiet, beside the title: soft, small, and not shown at 0 (no streak that breaks). */}
@@ -2128,12 +2084,6 @@ const dash = StyleSheet.create({
   examplePattern: { ...type.heavy, fontSize: 18, color: palette.pattern },
   exampleNative: { ...type.soft, fontSize: 14 },
   listen: { width: 44, height: 44, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center', ...TAPPABLE },
-  tiles: { flexDirection: 'row', gap: 8 },
-  // Spec 136: 76 high (was 84, #561), and the disc at the top of every tile, with the name under it (#562): the four
-  // discs stay in one line whatever the height of a name.
-  tile: { ...CARD, flex: 1, minHeight: 76, backgroundColor: palette.card, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
-  tileDot: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ground },
-  tileName: { ...type.soft, fontSize: 13, lineHeight: 16, textAlign: 'center' },
 });
 
 const styles = StyleSheet.create({

@@ -301,16 +301,26 @@ async function openCalendar() {
   await screen.findByTestId('calendar');
 }
 
-// Spec 143: 型をえらぶ opens its screen, with the scenes as a filter over the patterns.
-async function openPatterns() {
-  await fireEvent.press(await screen.findByTestId('scene-patterns'));
+// Spec 186 (#730): the tiles left home; a practice is opened by a button of a step (`step-pattern`, `step-swap`,
+// `step-continue`, `step-say`, `step-challenge`) on the screen of a scene, 仕事 unless another is given. The press on the
+// scene card also chooses it (spec 181); 仕事 is the scene chosen when none is saved and every pattern is on.
+async function openStep(step: string, pathScene = 'work') {
+  await fireEvent.press(await screen.findByTestId(`home-scene-${pathScene}`));
+  await screen.findByTestId('scene-screen');
+  await fireEvent.press(screen.getByTestId(step));
+}
+
+// Spec 143: 型をえらぶ opens its screen, with the scenes as a filter over the patterns. Spec 186: from 基本のひとこと of a
+// scene, so すべて is the patterns of that scene and the chips its parts.
+async function openPatterns(pathScene = 'work') {
+  await openStep('step-pattern', pathScene);
   await screen.findByTestId('pattern-list');
 }
 
 // Spec 143: 練習する on the screen of 型をえらぶ starts the practice of the patterns of the chosen scene (すべて unless one
-// is given).
+// is given). Spec 186: 型をえらぶ of the scene of #730 the chip is part of (雑談 and 旅行 are in 日常生活).
 async function startPatternPractice(scene?: string) {
-  await openPatterns();
+  await openPatterns(scene === 'chat' || scene === 'travel' ? 'daily' : 'work');
   if (scene) await fireEvent.press(screen.getByTestId(`scene-${scene}`));
   await fireEvent.press(screen.getByTestId('patterns-start'));
 }
@@ -1999,15 +2009,14 @@ describe('the system back on Android', () => {
     const { db, spy: dbSpy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('challenge-entry');
-    await fireEvent.press(challengeEntry());
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     const stop = jest.spyOn(speech, 'stopSpeaking');
     expect(await pressBack()).toBe(true);
     expect(screen.queryByTestId('challenge-card')).toBeNull();
     expect(stop).toHaveBeenCalled();
     expect(await attemptCount(db)).toBe(0);
-    expect(screen.getByTestId('challenge-entry')).toBeTruthy();
+    expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(await pressBack()).toBe(false);
     stop.mockRestore();
     dbSpy.mockRestore();
@@ -2059,10 +2068,10 @@ test('pattern practice starts from the home screen', async () => {
   fakeTimers = true;
   await render(<App />);
   await screen.findByText('練習を始める');
-  expect(within(screen.getByTestId('scene-patterns')).getByText('型をえらぶ')).toBeTruthy();
+  // Spec 186: 型をえらぶ is opened from the scene of 練習する場面, under 練習を始める; home has no 型をえらぶ of its own.
+  expect(screen.queryByText('型をえらぶ')).toBeNull();
   const order = treeOrder();
-  expect(order.indexOf('型をえらぶ')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('型をえらぶ')).toBeGreaterThan(order.indexOf('練習を始める'));
+  expect(order.indexOf('#home-scene-work')).toBeGreaterThan(order.indexOf('練習を始める'));
 
   await startPatternPractice();
   expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
@@ -2070,12 +2079,13 @@ test('pattern practice starts from the home screen', async () => {
   expect(screen.getByText('残り 10')).toBeTruthy();
   expect(screen.queryByText('Hitokotome')).toBeNull();
 
-  // Spec 163 (#604): やめる goes back to 型をえらぶ, and its back goes home.
+  // Spec 163 (#604): やめる goes back to 型をえらぶ; its back goes to the scene (spec 181), and the scene's back home.
   await fireEvent.press(screen.getByLabelText('やめる'));
   await screen.findByTestId('pattern-list');
   await fireEvent.press(screen.getByTestId('back-button'));
+  await screen.findByTestId('scene-screen');
+  await fireEvent.press(screen.getByTestId('back-button'));
   expect(await screen.findByText('練習を始める')).toBeTruthy();
-  expect(screen.getByText('型をえらぶ')).toBeTruthy();
   expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
   spy.mockRestore();
 });
@@ -2083,12 +2093,12 @@ test('pattern practice starts from the home screen', async () => {
 test('no pattern practice without the chunk set', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.queryByText('型をえらぶ')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   await addPhrase('おはよう', 'Good morning');
   await screen.findByText('Good morning');
   await goHome();
   expect(screen.getByText('練習を始める')).toBeTruthy();
-  expect(screen.queryByText('型をえらぶ')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   jest.useFakeTimers();
   fakeTimers = true;
   await fireEvent.press(screen.getByText('練習を始める'));
@@ -3014,7 +3024,7 @@ describe('the phrase sets screen', () => {
       fakeTimers = true;
       await render(<App />);
       await screen.findByText('練習を始める');
-      expect(screen.queryByText('型をえらぶ')).toBeNull();
+      expect(screen.queryByTestId('home-scenes')).toBeNull();
       await fireEvent.press(screen.getByText('練習を始める'));
       await reveal();
       expect(screen.getByTestId('native-sentence').props.children).toBe('おはよう');
@@ -3032,7 +3042,7 @@ describe('the phrase sets screen', () => {
       fakeTimers = true;
       await render(<App />);
       await screen.findByText('練習を始める');
-      expect(screen.getByText('型をえらぶ')).toBeTruthy();
+      expect(screen.getByTestId('home-scenes')).toBeTruthy();
       spy.mockRestore();
     });
 
@@ -3042,7 +3052,7 @@ describe('the phrase sets screen', () => {
       await render(<App />);
       await screen.findByTestId('dashboard');
       expect(screen.queryByText('練習を始める')).toBeNull();
-      expect(screen.queryByText('型をえらぶ')).toBeNull();
+      expect(screen.queryByTestId('home-scenes')).toBeNull();
       // The phrases are still in the contents.
       await openSet('default');
       expect(screen.getAllByTestId('phrase-card')).toHaveLength(30);
@@ -3057,7 +3067,7 @@ describe('the phrase sets screen', () => {
       await act(async () => {});
       await fireEvent.press(screen.getByTestId('tab-home'));
       expect(screen.getByText('練習を始める')).toBeTruthy();
-      expect(screen.queryByText('型をえらぶ')).toBeNull();
+      expect(screen.queryByTestId('home-scenes')).toBeNull();
       spy.mockRestore();
     });
 
@@ -3071,7 +3081,7 @@ describe('the phrase sets screen', () => {
       await render(<App />);
       await screen.findByTestId('dashboard');
       expect(screen.getByText('練習を始める')).toBeTruthy();
-      expect(screen.queryByText('型をえらぶ')).toBeNull();
+      expect(screen.queryByTestId('home-scenes')).toBeNull();
       spy.mockRestore();
     });
   });
@@ -4136,7 +4146,7 @@ test('the dashboard leaves out sets that are off', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   // The set that is off gives no 型の練習; the calendar counts every try, also those of the set that is off.
-  expect(screen.queryByText('型をえらぶ')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   await openCalendar();
   expect(screen.queryByTestId('dash-gain')).toBeNull();
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
@@ -4256,7 +4266,7 @@ test('the look of the dashboard with nothing in it', async () => {
   expect(screen.queryByTestId('dash-leaves-bar')).toBeNull();
   expect(screen.queryByText('練習を始める')).toBeNull();
   // The pattern set is on but has no phrase: no panel, and no chip.
-  expect(screen.queryByTestId('scene-patterns')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   await openCalendar();
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
   spy.mockRestore();
@@ -4299,16 +4309,15 @@ test('the dashboard reads aloud', async () => {
   spy.mockRestore();
 });
 
-test('型の練習 is the chip on home, and the calendar has no patterns panel', async () => {
+test('型の練習 is reached from a scene of home (spec 186), and the calendar has no patterns panel', async () => {
   const { spy } = await bothSetsDatabase();
   jest.useFakeTimers();
   fakeTimers = true;
   await render(<App />);
   await screen.findByTestId('dashboard');
-  const button = within(screen.getByTestId('scene-patterns')).getByText('型をえらぶ');
-  expect(button).toBeTruthy();
-  // The one place of that name is the chip; the patterns count is read on the calendar.
-  expect(screen.getAllByText('型をえらぶ')).toHaveLength(1);
+  // Spec 186: no 型をえらぶ on home; it is a step of the scene screen. The patterns count is read on the calendar.
+  expect(screen.queryByText('型をえらぶ')).toBeNull();
+  expect(screen.getByTestId('home-scene-work')).toBeTruthy();
   await openCalendar();
   expect(screen.queryByTestId('dash-patterns')).toBeNull();
   expect(screen.queryByText(/の型が言えた/)).toBeNull();
@@ -4574,7 +4583,7 @@ test('no card without the chunk set', async () => {
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('today-card')).toBeNull();
   expect(screen.getByTestId('dashboard')).toBeTruthy();
-  expect(screen.queryByText('型をえらぶ')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   spy.mockRestore();
   second.spy.mockRestore();
 });
@@ -4638,10 +4647,6 @@ test("the look of today's card", async () => {
 });
 
 // ---- Spec 060: home shows the phrase said last ----
-
-// Spec 130: the entrances of home are four tiles in one row, in the order of the mock.
-const TILE_IDS = ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry'];
-const tileIds = () => ((screen.getByTestId('home-tiles') as unknown as Instance).children as Instance[]).map((c) => c.props?.testID);
 
 const lastSaidRow = () => screen.getByTestId('last-said');
 const lastSaidIds = () => ['today-card', 'last-said', 'home-bottom'].map((id) => treeOrder().indexOf(`#${id}`));
@@ -4718,12 +4723,9 @@ test("the row sits under today's card", async () => {
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
-  // Spec 180 (#730): 練習する場面 comes between the row and the tiles.
-  expect(contents.indexOf('home-scenes')).toBe(contents.indexOf('last-said') + 1);
-  expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('home-scenes') + 1);
-  expect(tileIds()).toEqual(TILE_IDS);
-  expect(contents.indexOf('dash-week')).toBe(contents.indexOf('home-tiles') + 1);
-  expect(contents.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+  // Spec 180 (#730): 練習する場面 comes right after the row. Spec 186: the tiles left home, and この7日間 follows it.
+  expect(contents.filter((id) => id !== undefined)).toEqual(['home-hero', 'today-card', 'last-said', 'home-scenes', 'dash-week']);
+  expect(screen.queryByTestId('home-tiles')).toBeNull();
   await screen.unmount();
 
   // With the chunk set off there is no card, and the row is first.
@@ -4811,63 +4813,36 @@ test('the look of the row', async () => {
 
 // ---- Spec 061: the 3-second challenge on home ----
 
-const challengeEntry = () => screen.getByTestId('challenge-entry');
 const dashboardChildren = () => {
   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
   return ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
 };
 const attemptCount = async (db: TestDb) => ((await db.getAllAsync('SELECT COUNT(*) AS n FROM attempts', [])) as { n: number }[])[0].n;
 
-test('home has the 3-second challenge', async () => {
+test('3秒で言える？ is a step of the scene screen, not a tile of home, and opens the challenge (spec 186)', async () => {
   stubAppState();
   const { spy } = await bothSetsDatabase();
   setNow(WEDNESDAY);
   await render(<App />);
-  await screen.findByTestId('challenge-entry');
-  const entry = screen.getByRole('button', { name: '3秒で言える？' });
-  expect(entry.props.testID).toBe('challenge-entry');
+  await screen.findByTestId('home-scenes');
+  expect(screen.queryByTestId('challenge-entry')).toBeNull();
+  expect(screen.queryByText('3秒で言える？')).toBeNull();
+  await fireEvent.press(screen.getByTestId('home-scene-work'));
+  await screen.findByTestId('scene-screen');
+  const entry = within(screen.getByTestId('scene-step-use')).getByRole('button', { name: '3秒で言える？' });
+  expect(entry.props.testID).toBe('step-challenge');
   expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
   // #462: the title only, with no line under it.
   expect(within(entry).queryByText('日本語を見て、出だしをすぐ口に')).toBeNull();
-
-  // With nothing said, right after today's card: in the tree and among the dashboard's children.
-  let order = treeOrder();
-  expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#today-card'));
-  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
-  let children = dashboardChildren();
-  // Spec 180 (#730): 練習する場面 comes between today's card and the tiles.
-  expect(children.indexOf('home-scenes')).toBe(children.indexOf('today-card') + 1);
-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
-  expect(tileIds()).toEqual(TILE_IDS);
-  expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
-  expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
 
   await fireEvent.press(entry);
   expect(await screen.findByText('残り 5')).toBeTruthy();
   expect(screen.getByText('3秒で、出だしを言ってみよう')).toBeTruthy();
   expect(screen.queryByTestId('dashboard')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
-  await screen.findByTestId('challenge-entry');
+  await screen.findByTestId('dashboard');
   expect(screen.queryByText('残り 5')).toBeNull();
-  await screen.unmount();
-
-  // After a phrase was said, it comes right after the row of the phrase said last.
-  const second = await bothSetsDatabase();
-  await addAttemptRow(second.db, (await phraseOfSet(second.db, 'chunks-1')).id, 'ok', localIso(7, 1, 9));
-  await render(<App />);
-  await screen.findByTestId('challenge-entry');
-  order = treeOrder();
-  expect(order.indexOf('#last-said')).toBeGreaterThanOrEqual(0);
-  expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#last-said'));
-  expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
-  children = dashboardChildren();
-  expect(children.indexOf('home-scenes')).toBe(children.indexOf('last-said') + 1);
-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
-  expect(tileIds()).toEqual(TILE_IDS);
-  expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
-  expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
   spy.mockRestore();
-  second.spy.mockRestore();
 });
 
 test('no challenge without the chunk set', async () => {
@@ -4875,7 +4850,8 @@ test('no challenge without the chunk set', async () => {
   const { spy } = await sharedDatabase();
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.queryByTestId('challenge-entry')).toBeNull();
+  // Spec 186: no scene card, so no way to its steps.
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   expect(screen.queryByText('3秒で言える？')).toBeNull();
   await screen.unmount();
 
@@ -4883,7 +4859,7 @@ test('no challenge without the chunk set', async () => {
   await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
   await render(<App />);
   await screen.findByTestId('dashboard');
-  expect(screen.queryByTestId('challenge-entry')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   expect(screen.getByTestId('dashboard')).toBeTruthy();
   spy.mockRestore();
   second.spy.mockRestore();
@@ -4894,7 +4870,7 @@ test('the challenge saves nothing', async () => {
   const { db, spy } = await bothSetsDatabase();
   setNow(WEDNESDAY);
   await render(<App />);
-  await screen.findByTestId('challenge-entry');
+  await screen.findByTestId('home-scenes');
   // Today and the streak are on the calendar.
   const figures = async () => {
     await openCalendar();
@@ -4905,7 +4881,7 @@ test('the challenge saves nothing', async () => {
   const figuresBefore = await figures();
   expect(await attemptCount(db)).toBe(0);
 
-  await fireEvent.press(challengeEntry());
+  await openStep('step-challenge');
   await screen.findByText('残り 5');
   for (let i = 0; i < 5; i++) {
     await act(async () => {
@@ -4915,45 +4891,10 @@ test('the challenge saves nothing', async () => {
   }
   expect(screen.getByTestId('challenge-score').props.children).toBe('3 / 5 言えた');
   await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
-  await screen.findByTestId('challenge-entry');
+  await screen.findByTestId('dashboard');
   expect(await attemptCount(db)).toBe(0);
   expect(await figures()).toEqual(figuresBefore);
   expect(screen.queryByTestId('last-said')).toBeNull();
-  spy.mockRestore();
-});
-
-test('the look of the entry', async () => {
-  stubAppState();
-  const { spy } = await bothSetsDatabase();
-  setNow(WEDNESDAY);
-  await render(<App />);
-  await screen.findByTestId('challenge-entry');
-  // Spec 130: a tile of the mock: white with the border, its colour on the disc with the clock.
-  expect(styleOf(challengeEntry())).toMatchObject({ backgroundColor: palette.card, borderColor: palette.text });
-  expect(Number(styleOf(challengeEntry()).minHeight)).toBeGreaterThanOrEqual(44);
-  // Spec 146 (#608): the tile steps back behind the hero: a soft name in the regular weight, a disc of the ground colour.
-  expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, color: palette.textSoft });
-  expect(styleOf(screen.getByTestId('challenge-entry-dot')).backgroundColor).toBe(palette.ground);
-  expect(within(challengeEntry()).getByTestId('icon-clock', { includeHiddenElements: true })).toBeTruthy();
-  expect(within(challengeEntry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
-  expectEveryTextThemed();
-  spy.mockRestore();
-});
-
-test('the entry is a box of RADIUS with the border; its bar is round with no line, its ▶ round with the border (spec 127)', async () => {
-  stubAppState();
-  const { spy } = await bothSetsDatabase();
-  setNow(WEDNESDAY);
-  await render(<App />);
-  await screen.findByTestId('challenge-entry');
-  expect(styleOf(challengeEntry())).toMatchObject({ borderRadius: RADIUS, borderWidth: 2, borderColor: palette.text });
-  // Spec 130: the disc of the tile is only a picture inside what is pressed: round, with no line of its own (decision 011,
-  // item 8); the tile has no ▶ mark of its own.
-  const bar = styleOf(screen.getByTestId('challenge-entry-dot'));
-  expect(bar.borderRadius).toBe(PILL);
-  expect(bar.borderWidth).toBeUndefined();
-  expect(bar.borderColor).toBeUndefined();
-  expect(screen.queryByTestId('challenge-entry-mark')).toBeNull();
   spy.mockRestore();
 });
 
@@ -4972,12 +4913,19 @@ test('型をえらぶ has the scenes', async () => {
   const { spy } = await bothSetsDatabase();
   setNow(WEDNESDAY);
   await render(<App />);
-  await openPatterns();
+  // Spec 186: from the scene screen, the chips are the parts of that scene: 仕事, then 日常生活.
+  await openPatterns('work');
   expect(within(screen.getByTestId('scene-row')).getByText('場面でしぼる')).toBeTruthy();
-  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
-  const chips = ['meeting', 'progress', 'thoughts', 'chat', 'travel'].map(sceneChip);
-  expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える', '雑談で', '旅行で']);
-  expect(chips.map((c) => c.count)).toEqual(['10', '11', '6', '5', '5']);
+  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts']);
+  const chips = ['meeting', 'progress', 'thoughts'].map(sceneChip);
+  expect(chips.map((c) => c.name)).toEqual(['会議で', '進み具合を伝える', '考えを伝える']);
+  expect(chips.map((c) => c.count)).toEqual(['10', '11', '6']);
+  await goHome();
+  await openPatterns('daily');
+  expect(sceneChipIds()).toEqual(['#scene-chat', '#scene-travel']);
+  const daily = ['chat', 'travel'].map(sceneChip);
+  expect(daily.map((c) => c.name)).toEqual(['雑談で', '旅行で']);
+  expect(daily.map((c) => c.count)).toEqual(['5', '5']);
   spy.mockRestore();
 });
 
@@ -5031,8 +4979,13 @@ test('only scenes with phrases on', async () => {
   await second.db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${travel.map(() => '?').join(',')})`, travel);
   await render(<App />);
   await openPatterns();
-  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat']);
-  expect(['meeting', 'progress', 'thoughts', 'chat'].map((id) => sceneChip(id).count)).toEqual(['10', '11', '6', '5']);
+  expect(sceneChipIds()).toEqual(['#scene-meeting', '#scene-progress', '#scene-thoughts']);
+  expect(['meeting', 'progress', 'thoughts'].map((id) => sceneChip(id).count)).toEqual(['10', '11', '6']);
+  // Spec 186: 雑談 and 旅行 are parts of 日常生活.
+  await goHome();
+  await openPatterns('daily');
+  expect(sceneChipIds()).toEqual(['#scene-chat']);
+  expect(sceneChip('chat').count).toBe('5');
   expect(screen.queryByTestId('scene-travel')).toBeNull();
   await screen.unmount();
   second.spy.mockRestore();
@@ -5043,6 +4996,7 @@ test('only scenes with phrases on', async () => {
   await render(<App />);
   await screen.findByTestId('dashboard');
   expect(screen.queryByTestId('scene-row')).toBeNull();
+  expect(screen.queryByTestId('home-scenes')).toBeNull();
   third.spy.mockRestore();
 });
 
@@ -5052,7 +5006,7 @@ test('the look of the scenes', async () => {
   setNow(WEDNESDAY);
   await render(<App />);
   await openPatterns();
-  const row = screen.getByTestId('scene-row');
+  let row = screen.getByTestId('scene-row');
   // Walk up from a chip: a horizontal ScrollView sits between it and the row.
   let up = (screen.getByTestId('scene-meeting') as unknown as Instance).parent;
   while (up && up !== (row as unknown as Instance) && up.props.horizontal !== true) up = up.parent;
@@ -5069,6 +5023,12 @@ test('the look of the scenes', async () => {
     travel: palette.sticker4,
   };
   for (const [id, colour] of Object.entries(colours)) {
+    // Spec 186: 雑談 and 旅行 are chips of 型をえらぶ of 日常生活.
+    if (id === 'chat') {
+      await goHome();
+      await openPatterns('daily');
+      row = screen.getByTestId('scene-row');
+    }
     // Spec 143: a scene has its colour when it is chosen.
     await fireEvent.press(screen.getByTestId(`scene-${id}`));
     const chip = screen.getByTestId(`scene-${id}`);
@@ -5613,7 +5573,8 @@ describe('the footer and the calendar', () => {
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    for (const id of ['today-card', 'last-said', 'challenge-entry', 'continue-entry', 'scene-patterns', 'settings-button']) {
+    // Spec 186: the ways into the other practices are the scenes of 練習する場面.
+    for (const id of ['today-card', 'last-said', 'home-scenes', 'settings-button']) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
     // Spec 143: the scenes moved to 型をえらぶ.
@@ -5746,59 +5707,26 @@ describe('the footer and the calendar', () => {
     spy.mockRestore();
   });
 
-  test('the 型の練習 tile comes first in the tiles, and opens 型をえらぶ, where pattern practice starts', async () => {
-    stubAppState();
-    const { spy } = await bothSetsDatabase();
-    setNow(WEDNESDAY);
-    await render(<App />);
-    await screen.findByTestId('scene-patterns');
-    const chip = screen.getByTestId('scene-patterns');
-    // Spec 130: the first of the tiles (型をえらぶ in the mock). Spec 143: the scenes are no longer on home.
-    expect(tileIds()[0]).toBe('scene-patterns');
-    expect(screen.queryByTestId('scene-row')).toBeNull();
-    expect(textsIn('scene-patterns')).toEqual(['型をえらぶ']);
-    expect(chip.props.accessibilityRole).toBe('button');
-    expect(chip.props.accessibilityLabel).toBe('型をえらぶ');
-    expect(screen.getByRole('button', { name: '型をえらぶ' })).toBe(chip);
-    expect(styleOf(chip)).toMatchObject({
-      backgroundColor: palette.card,
-      borderColor: palette.text,
-      borderWidth: 2,
-      borderRadius: RADIUS,
-      minHeight: 76,
-    });
-    // Spec 146 (#608): the name of a tile is soft, in the regular weight.
-    expect(styleOf(within(chip).getByText('型をえらぶ'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    // The tile of the mock has its name only, with no count.
-    expect(within(chip).queryByText(/すべて/)).toBeNull();
-    expect(screen.getAllByText('型をえらぶ')).toHaveLength(1);
-    expect(screen.queryByTestId('dash-patterns')).toBeNull();
-
-    await startPatternPractice();
-    expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
-    expect(screen.getByTestId('pattern-card')).toBeTruthy();
-    spy.mockRestore();
-  });
-
   test('the 型の練習 chip counts the patterns on, and is not there without them', async () => {
     stubAppState();
     const first = await bothSetsDatabase();
     await onlyFirstChunks(first.db, 6);
     await render(<App />);
-    await screen.findByTestId('scene-patterns');
-    expect(textsIn('scene-patterns')).toEqual(['型をえらぶ']);
+    // Spec 186: 型をえらぶ is a button of 基本のひとこと on the scene screen.
+    await fireEvent.press(await screen.findByTestId('home-scene-work'));
+    expect(textsIn('step-pattern')).toEqual(['型をえらぶ']);
     await screen.unmount();
     first.spy.mockRestore();
 
-    // Chunk phrases on but no scene chip: the tile shows, and the row of scenes does not (spec 130).
+    // Chunk phrases on but no scene chip: 型をえらぶ shows, and the row of scenes does not (spec 130).
     const second = await bothSetsDatabase();
     await onlyFirstChunks(second.db, 6);
     mockNoScenes = true;
     try {
       await render(<App />);
-      await screen.findByTestId('scene-patterns');
-      expect(textsIn('scene-patterns')).toEqual(['型をえらぶ']);
-      expect(tileIds()).toContain('scene-patterns');
+      await fireEvent.press(await screen.findByTestId('home-scene-work'));
+      expect(textsIn('step-pattern')).toEqual(['型をえらぶ']);
+      await goHome();
       // Spec 143: nor does it on 型をえらぶ.
       await openPatterns();
       expect(screen.queryByTestId('scene-row')).toBeNull();
@@ -5813,7 +5741,7 @@ describe('the footer and the calendar', () => {
     await third.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('scene-patterns')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByTestId('scene-row')).toBeNull();
     await screen.unmount();
     third.spy.mockRestore();
@@ -5822,7 +5750,7 @@ describe('the footer and the calendar', () => {
     const { spy } = await sharedDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('scene-patterns')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByTestId('scene-row')).toBeNull();
     spy.mockRestore();
   });
@@ -5832,15 +5760,15 @@ describe('the footer and the calendar', () => {
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('challenge-entry');
+    await screen.findByTestId('home-scenes');
     expect(screen.getByTestId('tabbar')).toBeTruthy();
 
     // The 3-second challenge.
-    await fireEvent.press(challengeEntry());
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     expect(screen.queryByTestId('tabbar')).toBeNull();
     await fireEvent.press(screen.getByLabelText('やめる'));
-    await screen.findByTestId('challenge-entry');
+    await screen.findByTestId('dashboard');
     expect(screen.getByTestId('tabbar')).toBeTruthy();
 
     // Practice.
@@ -6412,12 +6340,12 @@ describe('no leaf criteria and no rules sheet', () => {
     await addPhraseRow(db, 'e1');
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('challenge-entry');
+    await screen.findByTestId('home-scenes');
     none();
     await openCalendar();
     none();
     await openHome();
-    await fireEvent.press(challengeEntry());
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     none();
     expect(await pressBack()).toBe(true);
@@ -6486,7 +6414,6 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(style.borderBottomColor).toBeUndefined();
     if (background) expect(style.backgroundColor).toBe(background);
   };
-  const strokesUnder = (id: string) => propsUnder(id).map((p) => p.stroke).filter((s) => s !== undefined);
   const hex = (colour: string) => parseInt(colour.slice(1), 16);
   const brightness = (colour: string) => (hex(colour) >> 16) + ((hex(colour) >> 8) & 255) + (hex(colour) & 255);
 
@@ -6522,7 +6449,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(palette.flat).not.toBe(palette.leafOff);
   });
 
-  test('on home, the entries are cards that can be tapped: 今日のひとこと目 with a big ▶ of 60, and 3秒で言える？ ending in a ▶ mark', async () => {
+  test('on home, the card of 今日のひとこと目 is only shown, and its 練習を始める and 聞く can be tapped; no tile (spec 186)', async () => {
     const { spy } = await openHomeWithEverything();
     // Spec 130: the card is only shown (white, no line), as the mock has it.
     const card = styleOf(todayCard());
@@ -6534,32 +6461,17 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(styleOf(listen).borderBottomWidth).toBeUndefined();
     expect(within(listen).getByTestId('icon-speaker', { includeHiddenElements: true }).props.width).toBe(20);
 
-    // The four tiles: white with the border, a disc with no line, no ＞. Spec 146 (#608): they step back behind the hero:
-    // every disc is the ground colour (no sticker colour) and its icon is soft. Spec 163 (#604): 型をえらぶ has the tag (the
-    // book is フレーズ集 of the footer) and 質問に答える the speech bubble (refresh read as again).
-    const tiles: [string, string][] = [
-      ['scene-patterns', 'tag'],
-      ['say-entry', 'bubble'],
-      ['continue-entry', 'play'],
-      ['challenge-entry', 'clock'],
-    ];
-    for (const [id, icon] of tiles) {
-      expectTapped(id, RADIUS, palette.card);
-      const dot = styleOf(screen.getByTestId(`${id}-dot`));
-      expect(dot).toMatchObject({ width: 36, height: 36, borderRadius: PILL, backgroundColor: palette.ground });
-      expect(dot.borderWidth).toBeUndefined();
-      expect(within(screen.getByTestId(id)).getByTestId(`icon-${icon}`, { includeHiddenElements: true }).props.width).toBe(20);
-      expect(within(screen.getByTestId(id)).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
-    }
-    expect(strokesUnder('challenge-entry')).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+    // Spec 186: the four tiles left home; the buttons of the steps of the scene screen are tapped (spec 181).
+    expect(screen.queryByTestId('home-tiles')).toBeNull();
     spy.mockRestore();
   });
 
   test('on 型をえらぶ, the small things that can be tapped have a 2-point border and no edge below: the chips', async () => {
     const { spy } = await openHomeWithEverything();
     // Spec 130: 型の練習 is a tile now; the chips are the scenes. Spec 143: they are on 型をえらぶ, after すべて.
+    // Spec 186: 型をえらぶ of 仕事, whose chips are its parts.
     await openPatterns();
-    const chips = ['scene-all', 'scene-meeting', 'scene-progress', 'scene-thoughts', 'scene-chat', 'scene-travel'];
+    const chips = ['scene-all', 'scene-meeting', 'scene-progress', 'scene-thoughts'];
     for (const id of chips) {
       expectTapped(id, PILL);
       expect(styleOf(screen.getByTestId(id)).minHeight).toBe(38);
@@ -6615,7 +6527,7 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     spy.mockRestore();
   });
 
-  test('home takes the sizes of the mock, so it fits on one screen of a 375 x 812 iPhone', async () => {
+  test('home takes the sizes of the mock (spec 186: with no tiles)', async () => {
     const { spy } = await openHomeWithEverything();
     // The screen and the list.
     const root = upTo(screen.getByTestId('dashboard'), (s) => s.paddingTop === 80);
@@ -6642,10 +6554,8 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     expect(target.props.numberOfLines).toBe(1);
     expect(target.props.ellipsizeMode).toBe('tail');
 
-    // The tiles (spec 130): four in one row, 76 high (spec 136).
-    expect(styleOf(screen.getByTestId('home-tiles'))).toMatchObject({ flexDirection: 'row', gap: 8 });
-    expect(styleOf(screen.getByTestId('challenge-entry'))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
-    expect(styleOf(screen.getByText('3秒で言える？'))).toMatchObject({ fontSize: 13, lineHeight: 16 });
+    // Spec 186: the tiles of spec 130 left home.
+    expect(screen.queryByTestId('home-tiles')).toBeNull();
 
     // No leaves panel (R-30).
     expect(screen.queryByTestId('dash-leaves')).toBeNull();
@@ -6666,22 +6576,19 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const { spy } = await seedHome();
     setNow(WEDNESDAY);
     await render(<App />);
-    await fireEvent.press(await screen.findByTestId('challenge-entry'));
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     const root = upTo(screen.getByTestId('challenge-card'), (s) => s.paddingTop === 80);
     expect(styleOf(root as never)).toMatchObject({ gap: 8 });
     spy.mockRestore();
   });
 
-  test('nothing on home is removed', async () => {
+  test('nothing on home is removed but the tiles, which left for the steps of the scene screen (spec 186)', async () => {
     const { spy } = await openHomeWithEverything();
     const order = treeOrder();
-    // Spec 130: 練習する is on the card of 今日のひとこと目, and the entrances are the tiles, in the order of the mock.
-    const parts = [
-      '#settings-button', '#today-card', '練習を始める', '#last-said',
-      '#scene-patterns', '#say-entry', '#continue-entry', '#challenge-entry', '3秒で言える？',
-      '#tabbar',
-    ];
+    // Spec 130: 練習する is on the card of 今日のひとこと目. Spec 186: the tiles left; 練習する場面 and この7日間 follow.
+    const parts = ['#settings-button', '#today-card', '練習を始める', '#last-said', '#home-scenes', '#dash-week', '#tabbar'];
+    expect(order.indexOf('#home-tiles')).toBe(-1);
     // Spec 143: the scenes moved to 型をえらぶ.
     expect(order.indexOf('#scene-row')).toBe(-1);
     const at = parts.map((p) => order.indexOf(p));
@@ -6894,7 +6801,8 @@ describe('one flat look on every screen', () => {
     await screen.findByTestId('last-said');
 
     expect(expectOneFlatLook()).toBeGreaterThan(0);
-    for (const id of ['today-example-listen', 'challenge-entry', 'scene-patterns']) expectTapped(id);
+    // Spec 186: no tiles; the buttons of the steps are checked on the scene screen (spec 181).
+    expectTapped('today-example-listen');
     expectButton('練習を始める', 'primary');
     // Spec 130: the card of 今日のひとこと目 is only shown; 練習する and 聞く inside it are what is tapped.
     for (const key of EDGES) expect(styleOf(screen.getByTestId('today-card'))[key]).toBeUndefined();
@@ -6911,8 +6819,7 @@ describe('one flat look on every screen', () => {
     const rows = screen.getAllByTestId(/^pattern-/).map((n) => String(n.props.testID)).filter((id) => id !== 'pattern-list' && id !== 'pattern-note');
     expect(rows.length).toBeGreaterThan(0);
     for (const id of rows) expectTapped(id);
-    await fireEvent.press(screen.getByTestId('back-button'));
-    await screen.findByTestId('dashboard');
+    await goHome();
 
     // The calendar.
     await openCalendar();
@@ -7014,10 +6921,10 @@ describe('one flat look on every screen', () => {
     expect(await screen.findByText('練習したフレーズ')).toBeTruthy();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     await fireEvent.press(screen.getByText('ホームに戻る'));
-    await screen.findByTestId('challenge-entry');
+    await screen.findByTestId('home-scenes');
 
     // The 3-second challenge, before and after the time.
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     expectOnePair();
@@ -7041,7 +6948,7 @@ describe('one flat look on every screen', () => {
     expect(bubble.backgroundColor).toBe(palette.card);
     for (const key of EDGES) expect(bubble[key]).toBeUndefined();
 
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     const track = upTo(screen.getByTestId('challenge-bar').parent, (s) => s.height === 24);
     expect(track).not.toBeNull();
@@ -7342,22 +7249,21 @@ describe('続きを言う', () => {
     return chunk!;
   };
   const shownExamples = () => screen.getAllByTestId('continue-example').map((n) => n.props.children);
-  const entry = () => screen.getByTestId('continue-entry');
 
-  test('home has one card 続きを言う, right under 3秒で言える？, that opens ten English openings', async () => {
+  test('続きを言う is a step of the scene screen, not a tile of home, and opens ten English openings (spec 186)', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('continue-entry');
-    expect(screen.getAllByTestId('continue-entry')).toHaveLength(1);
-    const button = screen.getByRole('button', { name: '続きを言う' });
-    expect(button).toBe(entry());
+    await screen.findByTestId('home-scenes');
+    expect(screen.queryByTestId('continue-entry')).toBeNull();
+    expect(screen.queryByText('続きを言う')).toBeNull();
+    await fireEvent.press(screen.getByTestId('home-scene-work'));
+    await screen.findByTestId('scene-screen');
+    const button = within(screen.getByTestId('scene-step-talk')).getByRole('button', { name: '続きを言う' });
+    expect(button.props.testID).toBe('step-continue');
     expect(within(button).getByText('続きを言う')).toBeTruthy();
     expect(within(button).queryByText('英語の出だしから、自分の言葉で')).toBeNull();
-    const children = dashboardChildren();
-    expect(tileIds()).toEqual(TILE_IDS);
-    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
 
     await fireEvent.press(button);
     expect(await screen.findByText('残り 10')).toBeTruthy();
@@ -7371,8 +7277,7 @@ describe('続きを言う', () => {
     expect(japaneseOutsideFixed()).toEqual([]);
 
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
-    await screen.findByTestId('continue-entry');
-    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    await screen.findByTestId('dashboard');
     expect(screen.getByTestId('tabbar')).toBeTruthy();
     expect(screen.queryByText('残り 10')).toBeNull();
     spy.mockRestore();
@@ -7383,7 +7288,7 @@ describe('続きを言う', () => {
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('continue-entry');
+    await screen.findByTestId('home-scenes');
     const figures = async () => {
       await openCalendar();
       const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak') };
@@ -7393,7 +7298,7 @@ describe('続きを言う', () => {
     const before = await figures();
     expect(await attemptCount(db)).toBe(0);
 
-    await fireEvent.press(entry());
+    await openStep('step-continue');
     await screen.findByText('残り 10');
     const chunks: string[] = [];
     for (let i = 0; i < 10; i++) {
@@ -7406,8 +7311,7 @@ describe('続きを言う', () => {
     expect(chunks).not.toContain('turned-out-to-be');
     expect(screen.getByTestId('continue-score').props.children).toBe('7 / 10 言えた');
     await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
-    await screen.findByTestId('continue-entry');
-    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    await screen.findByTestId('dashboard');
     expect(await attemptCount(db)).toBe(0);
     expect(await figures()).toEqual(before);
     expect(screen.queryByTestId('last-said')).toBeNull();
@@ -7424,8 +7328,7 @@ describe('続きを言う', () => {
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('continue-entry');
-    await fireEvent.press(entry());
+    await openStep('step-continue');
     await screen.findByTestId('continue-card');
     let handled = false;
     await act(async () => {
@@ -7438,7 +7341,6 @@ describe('続きを言う', () => {
     });
     expect(handled).toBe(true);
     expect(screen.queryByTestId('continue-card')).toBeNull();
-    expect(screen.getByTestId('continue-entry')).toBeTruthy();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(await attemptCount(db)).toBe(0);
     backSpy.mockRestore();
@@ -7453,7 +7355,7 @@ describe('続きを言う', () => {
     await addPhrase('おはよう', 'Good morning');
     await goHome();
     expect(screen.getByTestId('practise-button')).toBeTruthy();
-    expect(screen.queryByTestId('continue-entry')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByText('続きを言う')).toBeNull();
     await screen.unmount();
 
@@ -7461,36 +7363,23 @@ describe('続きを言う', () => {
     await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('continue-entry')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     spy.mockRestore();
     second.spy.mockRestore();
   });
 
-  test('the look of the card: the shape of 3秒で言える？ in its own colour, ending in a ▶ mark, and one flat look', async () => {
+
+  test('the screen of 続きを言う has one flat look; its tile and the look of the tile left home (spec 186)', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('continue-entry');
-    // Spec 130: the tile of 3秒で言える？ with its own colour on the disc (sticker2 in the mock) and a ▶ on it.
-    expect(styleOf(entry())).toEqual(styleOf(screen.getByTestId('challenge-entry')));
-    expect(styleOf(entry())).toMatchObject({ borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
-    expect(Number(styleOf(entry()).minHeight)).toBeGreaterThanOrEqual(44);
-    // Spec 146 (#608): soft and regular, on a disc of the ground colour, as the other tiles.
-    expect(styleOf(screen.getByText('続きを言う'))).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, color: palette.textSoft });
-
-    const node = entry() as unknown as Instance;
-    const first = node.children[0] as Instance;
-    expect(first.props.testID).toBe('continue-entry-dot');
-    expect(styleOf(first as never)).toEqual(styleOf(screen.getByTestId('challenge-entry-dot')));
-    expect(styleOf(first as never).backgroundColor).toBe(palette.ground);
-    expect(within(screen.getByTestId('continue-entry-dot')).getByTestId('icon-play', { includeHiddenElements: true }).props.width).toBe(20);
-    expect(within(entry()).queryByTestId('icon-chevron', { includeHiddenElements: true })).toBeNull();
+    await screen.findByTestId('home-scenes');
     expectEveryTextThemed();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
 
-    await fireEvent.press(entry());
+    await openStep('step-continue');
     await screen.findByTestId('continue-card');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     spy.mockRestore();
@@ -7506,7 +7395,6 @@ describe('場面で言う', () => {
   const FIXED = ['やめる', '例を見る', '言えなかった', '言えた', 'おつかれさま', 'ホームへ', SAY_HEADING, ...Object.values(SCENE_LOOKS).map((l) => l.label)];
   const japaneseOutsideFixed = () =>
     treeOrder().filter((t) => !t.startsWith('#') && JAPANESE.test(t) && !FIXED.includes(t) && !/^残り \d+$/.test(t) && !/^\d+ \/ \d+ 言えた$/.test(t));
-  const sayEntry = () => screen.getByTestId('say-entry');
   const questionNow = () => screen.getByTestId('say-question').props.children as string;
   const shownExamples = () => screen.getAllByTestId('say-example').map((n) => n.props.children as string);
   // Every example is a sentence of a chunk the question names.
@@ -7519,26 +7407,21 @@ describe('場面で言う', () => {
     expect(screen.getByTestId('say-scene-label').props.children).toBe(SCENE_LOOKS[q.sceneId].label);
   };
 
-  test('home has a small 場面で言う button at the end of the heading 場面からえらぶ, and no new card', async () => {
+  test('質問に答える is a step of the scene screen, not a tile of home, and opens ten questions (spec 186)', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('say-entry');
-    expect(screen.getAllByTestId('say-entry')).toHaveLength(1);
-    const button = screen.getByRole('button', { name: '質問に答える' });
-    expect(button).toBe(sayEntry());
-    // Spec 130: the second of the tiles (the mock), no longer on the heading of the scenes.
-    expect(within(screen.getByTestId('home-tiles')).getByTestId('say-entry')).toBe(button);
-    expect(within(button).getByText('質問に答える')).toBeTruthy();
-    const order = treeOrder();
-    expect(tileIds()[1]).toBe('say-entry');
+    await screen.findByTestId('home-scenes');
+    expect(screen.queryByTestId('say-entry')).toBeNull();
+    expect(screen.queryByText('質問に答える')).toBeNull();
     // Spec 143: the scenes are no longer on home.
-    expect(order).not.toContain('#scene-row');
-    const children = dashboardChildren();
-    expect(children).not.toContain('say-entry');
-    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
-    expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+    expect(treeOrder()).not.toContain('#scene-row');
+    await fireEvent.press(screen.getByTestId('home-scene-work'));
+    await screen.findByTestId('scene-screen');
+    const button = within(screen.getByTestId('scene-step-talk')).getByRole('button', { name: '質問に答える' });
+    expect(button.props.testID).toBe('step-say');
+    expect(within(button).getByText('質問に答える')).toBeTruthy();
 
     await fireEvent.press(button);
     expect(await screen.findByText('残り 10')).toBeTruthy();
@@ -7551,8 +7434,7 @@ describe('場面で言う', () => {
     expect(japaneseOutsideFixed()).toEqual([]);
 
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
-    await screen.findByTestId('say-entry');
-    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    await screen.findByTestId('dashboard');
     expect(screen.getByTestId('tabbar')).toBeTruthy();
     expect(screen.queryByText('残り 10')).toBeNull();
     spy.mockRestore();
@@ -7563,7 +7445,7 @@ describe('場面で言う', () => {
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('say-entry');
+    await screen.findByTestId('home-scenes');
     const figures = async () => {
       await openCalendar();
       const seen = { today: textsIn('dash-today'), streak: textsIn('dash-streak') };
@@ -7573,7 +7455,7 @@ describe('場面で言う', () => {
     const before = await figures();
     expect(await attemptCount(db)).toBe(0);
 
-    await fireEvent.press(sayEntry());
+    await openStep('step-say');
     await screen.findByText('残り 10');
     const questions: string[] = [];
     for (let i = 0; i < 10; i++) {
@@ -7587,8 +7469,7 @@ describe('場面で言う', () => {
     for (const q of questions) expect(SCENE_QUESTIONS.map((x) => x.question)).toContain(q);
     expect(screen.getByTestId('say-score').props.children).toBe('4 / 10 言えた');
     await fireEvent.press(screen.getByRole('button', { name: 'ホームへ' }));
-    await screen.findByTestId('say-entry');
-    expect(screen.getByTestId('dashboard')).toBeTruthy();
+    await screen.findByTestId('dashboard');
     expect(await attemptCount(db)).toBe(0);
     expect(await figures()).toEqual(before);
     expect(screen.queryByTestId('last-said')).toBeNull();
@@ -7605,8 +7486,7 @@ describe('場面で言う', () => {
     const { db, spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('say-entry');
-    await fireEvent.press(sayEntry());
+    await openStep('step-say');
     await screen.findByTestId('say-card');
     let handled = false;
     await act(async () => {
@@ -7619,7 +7499,6 @@ describe('場面で言う', () => {
     });
     expect(handled).toBe(true);
     expect(screen.queryByTestId('say-card')).toBeNull();
-    expect(screen.getByTestId('say-entry')).toBeTruthy();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     expect(await attemptCount(db)).toBe(0);
     backSpy.mockRestore();
@@ -7631,7 +7510,7 @@ describe('場面で言う', () => {
     const { spy } = await sharedDatabase();
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('say-entry')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByText('質問に答える')).toBeNull();
     await screen.unmount();
 
@@ -7639,43 +7518,25 @@ describe('場面で言う', () => {
     await second.db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
     await render(<App />);
     await screen.findByTestId('dashboard');
-    expect(screen.queryByTestId('say-entry')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     expect(screen.queryByText('質問に答える')).toBeNull();
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     spy.mockRestore();
     second.spy.mockRestore();
   });
 
-  test('the look of the button: the look of 復習する on the heading line, a place to press of 44, and one flat look', async () => {
+  test('the screen of 質問に答える has one flat look; its tile and the look of the tile left home (spec 186)', async () => {
     stubAppState();
     const { spy } = await bothSetsDatabase();
     setNow(WEDNESDAY);
     await render(<App />);
-    await screen.findByTestId('say-entry');
-    // Spec 130: the look of a tile, the same as the other three, with its colour on the disc (sticker3 in the mock).
-    const style = styleOf(sayEntry());
-    expect(style).toEqual(styleOf(screen.getByTestId('challenge-entry')));
-    expect(style).toMatchObject({
-      backgroundColor: palette.card,
-      borderWidth: 2,
-      borderColor: palette.text,
-      borderRadius: RADIUS,
-      minHeight: 76,
-      alignItems: 'center',
-    });
-    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
-    // Spec 146 (#608): soft and regular, on a disc of the ground colour, as the other tiles.
-    expect(styleOf(screen.getByText('質問に答える'))).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-    expect(styleOf(screen.getByTestId('say-entry-dot')).backgroundColor).toBe(palette.ground);
-    // Spec 163 (#604): the speech bubble, not refresh.
-    expect(within(sayEntry()).getByTestId('icon-bubble', { includeHiddenElements: true }).props.width).toBe(20);
-
+    await screen.findByTestId('home-scenes');
     // Spec 143: the heading of the scenes is not on home; the scenes are on 型をえらぶ.
     expect(screen.queryByTestId('scene-row')).toBeNull();
     expectEveryTextThemed();
     expect(expectOneFlatLook()).toBeGreaterThan(0);
 
-    await fireEvent.press(sayEntry());
+    await openStep('step-say');
     await screen.findByTestId('say-card');
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     spy.mockRestore();
@@ -7999,8 +7860,7 @@ describe('the daily notification (R-35, #294)', () => {
     const { spy } = await bothSetsDatabase();
     setNow(EARLY);
     await render(<App />);
-    await screen.findByTestId('challenge-entry');
-    await fireEvent.press(challengeEntry());
+    await openStep('step-challenge');
     await screen.findByTestId('challenge-card');
     await act(async () => mockTap(feelLike().id));
     await settle();
@@ -8550,10 +8410,11 @@ describe('after a practice ends by itself (spec 132)', () => {
       await goHome();
       await startPatternPractice(scene);
       await expectPatternPractice();
-      // Spec 163 (#604): やめる goes back to 型をえらぶ, and its back goes home.
+      // Spec 163 (#604): やめる goes back to 型をえらぶ; its back goes to the scene (spec 186), and the scene's back home.
       await fireEvent.press(screen.getByLabelText('やめる'));
       await screen.findByTestId('pattern-list');
       await fireEvent.press(screen.getByTestId('back-button'));
+      await fireEvent.press(await screen.findByTestId('back-button'));
       await screen.findByTestId('today-card');
     }
     spy.mockRestore();
@@ -8647,8 +8508,8 @@ describe('study time (R-31)', () => {
     // 30 + 60 (150 cut at 60) + 45 seconds = 2分 15秒; uncut it would be 3分 45秒. Two phrases.
     expect(textsIn('dash-week')).toEqual(['この7日間', '今週1日', '勉強時間', '2分', '口に出した', 'フレーズ', '2', 'フレーズ']);
     expect(screen.queryByTestId('week-untimed')).toBeNull();
-    // After the scenes, where the leaves panel was (spec 104), with its padding.
-    expect(dashboardChildren().slice(-2)).toEqual(['home-tiles', 'dash-week']);
+    // After the scenes, where the leaves panel was (spec 104), with its padding. Spec 186: after 練習する場面.
+    expect(dashboardChildren().slice(-2)).toEqual(['home-scenes', 'dash-week']);
     expectFlatPanel('dash-week');
     expect(styleOf(screen.getByTestId('dash-week'))).toMatchObject({ paddingVertical: 8, paddingHorizontal: 12 });
     expect(within(screen.getByTestId('dash-week')).queryAllByRole('button')).toHaveLength(0);
@@ -9326,36 +9187,33 @@ describe('the shape of home (spec 130)', () => {
     spy.mockRestore();
   });
 
-  test('four tiles in the order of the mock open the screens of the entrances they replace (spec 130)', async () => {
+  test('the steps of the scene screen open the screens the four tiles of spec 130 opened; home has no tile (spec 186)', async () => {
     const { spy } = await openHome();
-    expect(tileIds()).toEqual(TILE_IDS);
-    expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
-    const children = dashboardChildren();
-    // Spec 173 (#730): the line of the day is above the card.
-    expect(children.slice(0, 4)).toEqual(['home-hero', 'today-card', 'home-scenes', 'home-tiles']);
+    expect(screen.queryByTestId('home-tiles')).toBeNull();
+    // Spec 173 (#730): the line of the day is above the card. Spec 186: 練習する場面 and この7日間 follow it.
+    expect(dashboardChildren()).toEqual(['home-hero', 'today-card', 'home-scenes', 'dash-week']);
     // 型をえらぶ: pattern practice.
     await startPatternPractice();
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     expect(screen.getByText('残り 10')).toBeTruthy();
-    // Spec 163 (#604): やめる goes back to 型をえらぶ, and its back goes home.
+    // Spec 163 (#604): やめる goes back to 型をえらぶ, and its back to the scene (spec 181).
     await fireEvent.press(screen.getByLabelText('やめる'));
     await screen.findByTestId('pattern-list');
     await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('scene-screen');
     // 場面で言う: the questions of the scenes.
-    await fireEvent.press(await screen.findByTestId('say-entry'));
+    await fireEvent.press(screen.getByTestId('step-say'));
     expect(await screen.findByRole('button', { name: '例を見る' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     // 続きを言う: the openings.
-    await fireEvent.press(await screen.findByTestId('continue-entry'));
+    await openStep('step-continue');
     expect(await screen.findByTestId('continue-card')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     // 3秒で言える？: the challenge.
-    await fireEvent.press(await screen.findByTestId('challenge-entry'));
+    await openStep('step-challenge');
     expect(await screen.findByText('3秒で、出だしを言ってみよう')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
-    await screen.findByTestId('home-tiles');
-    // The scenes keep their chips under the tiles (nothing is taken away, decision 011, item 7).
-    expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
+    await screen.findByTestId('dashboard');
     spy.mockRestore();
   });
 
@@ -9380,7 +9238,7 @@ describe('the shape of home (spec 130)', () => {
     await render(<App />);
     await screen.findByTestId('dashboard');
     expect(screen.queryByTestId('today-card')).toBeNull();
-    expect(screen.queryByTestId('home-tiles')).toBeNull();
+    expect(screen.queryByTestId('home-scenes')).toBeNull();
     const button = within(screen.getByTestId('home-bottom')).getByRole('button', { name: '練習を始める' });
     expect(button.props.testID).toBe('practise-button');
     expect(screen.queryByText('1問')).toBeNull();
@@ -9466,17 +9324,20 @@ describe('names and places to press (spec 134)', () => {
   }
   const slopOf = (node: { props: { hitSlop?: unknown } }) => node.props.hitSlop as { top: number; bottom: number };
 
-  test('3秒で言える？ is read and pressed by the words it shows; the tiles name what they show (spec 134)', async () => {
+  test('3秒で言える？ is read and pressed by the words it shows; the buttons of the steps name what they show (spec 134, spec 186)', async () => {
     const { spy } = await openHomeSaid();
-    const entry = screen.getByTestId('challenge-entry');
+    // Spec 186: on the scene screen, where the tiles went.
+    await fireEvent.press(screen.getByTestId('home-scene-work'));
+    await screen.findByTestId('scene-screen');
+    const entry = screen.getByTestId('step-challenge');
     expect(entry.props.accessibilityLabel).toBe('3秒で言える？');
     expect(within(entry).getByText('3秒で言える？')).toBeTruthy();
     expect(screen.getByRole('button', { name: '3秒で言える？' })).toBe(entry);
     expect(screen.queryByRole('button', { name: '3秒チャレンジ' })).toBeNull();
     for (const [id, name] of [
-      ['say-entry', '質問に答える'],
-      ['continue-entry', '続きを言う'],
-      ['challenge-entry', '3秒で言える？'],
+      ['step-say', '質問に答える'],
+      ['step-continue', '続きを言う'],
+      ['step-challenge', '3秒で言える？'],
     ]) {
       const tile = screen.getByTestId(id);
       expect(String(tile.props.accessibilityLabel).startsWith(name)).toBe(true);
@@ -9517,17 +9378,14 @@ describe('names and places to press (spec 134)', () => {
     spy.mockRestore();
   });
 
-  test('on home, the tiles are at least 44 high, and on 型をえらぶ each scene chip is pressed over 44 inside a row as high as its slop (spec 134)', async () => {
+  test('on 型をえらぶ each scene chip is pressed over 44 inside a row as high as its slop (spec 134; spec 186: the tiles left home)', async () => {
     const { spy } = await openHomeSaid();
-    for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
-      expect(Number(styleOf(screen.getByTestId(id)).minHeight)).toBeGreaterThanOrEqual(44);
-    }
-    // Spec 143: the chips are on 型をえらぶ, after すべて.
+    // Spec 143: the chips are on 型をえらぶ, after すべて. Spec 186: of 仕事, its three parts.
     await openPatterns();
     const row = screen.getByTestId('home-scene-chips');
     const inner = (row.props.contentContainerStyle ?? {}) as { paddingVertical?: number };
     const chips = screen.getAllByTestId(/^scene-(all|meeting|progress|thoughts|chat|travel)$/);
-    expect(chips).toHaveLength(6);
+    expect(chips).toHaveLength(4);
     for (const chip of chips) {
       const slop = slopOf(chip);
       expect(Number(styleOf(chip).minHeight) + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
@@ -9554,31 +9412,6 @@ describe('names and places to press (spec 134)', () => {
       expect(Number(row.paddingVertical)).toBeGreaterThanOrEqual(Math.max(slop.top, slop.bottom));
     }
     expect(row.marginVertical).toBe(-Number(row.paddingVertical));
-    spy.mockRestore();
-  });
-});
-
-describe('no lone last character (spec 135)', () => {
-  test('on home, the name of each tile stays on one line and gets smaller to fit, with the same words and look (spec 135)', async () => {
-    stubAppState();
-    const { spy } = await bothSetsDatabase();
-    setNow(WEDNESDAY);
-    await render(<App />);
-    await screen.findByTestId('challenge-entry');
-    for (const [id, name] of [
-      ['scene-patterns', '型をえらぶ'],
-      ['say-entry', '質問に答える'],
-      ['continue-entry', '続きを言う'],
-      ['challenge-entry', '3秒で言える？'],
-    ]) {
-      // #550: the words stay as they are (a shorter name is the owner's decision); the text fits the tile instead.
-      const text = within(screen.getByTestId(id)).getByText(name);
-      expect(text.props.numberOfLines).toBe(1);
-      expect(text.props.adjustsFontSizeToFit).toBe(true);
-      expect(text.props.minimumFontScale).toBe(0.6);
-      // Spec 146 (#608): the name is in the regular weight now; the size and the one line stay.
-      expect(styleOf(text)).toMatchObject({ ...fonts.body, fontSize: 13, lineHeight: 16, textAlign: 'center' });
-    }
     spy.mockRestore();
   });
 });
@@ -9617,7 +9450,7 @@ describe('home fits on one screen (spec 136)', () => {
     spy.mockRestore();
   });
 
-  test('with 今日のひとこと目, the empty row under home takes no height, and the card and the tiles are lower, so home fits on one screen (spec 136)', async () => {
+  test('with 今日のひとこと目, the empty row under home takes no height, and the card is lower (spec 136; spec 186: no tiles)', async () => {
     const { spy } = await openHome();
     // #561: 練習する is on the card, so the row at the bottom is empty and has no height of its own.
     const bottom = screen.getByTestId('home-bottom');
@@ -9625,10 +9458,7 @@ describe('home fits on one screen (spec 136)', () => {
     expect(Number(styleOf(bottom).minHeight ?? 0)).toBe(0);
     // The card: padding 16 and gap 10.
     expect(styleOf(todayCard())).toMatchObject({ padding: 16, gap: 10 });
-    // The tiles: 76 high, with the same padding.
-    for (const id of TILE_IDS) {
-      expect(styleOf(screen.getByTestId(id))).toMatchObject({ minHeight: 76, paddingVertical: 8, paddingHorizontal: 4, flex: 1 });
-    }
+    expect(screen.queryByTestId('home-tiles')).toBeNull();
     // What does not change: the sizes of the text (the first words 28 since spec 179), the button and この7日間.
     expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ fontSize: 28, lineHeight: 34 });
     expect(Number(styleOf(screen.getByTestId('practise-button')).minHeight)).toBe(56);
@@ -9649,23 +9479,6 @@ describe('home fits on one screen (spec 136)', () => {
     plain.spy.mockRestore();
   });
 
-  test('the disc of every tile sits at the top, with the name under it, whatever the lines of the name (spec 136)', async () => {
-    const { spy } = await openHome();
-    // #562: the disc is pinned to the top of the tile, not centred with the name, so the four discs stay in one line.
-    const looks = TILE_IDS.map((id) => styleOf(screen.getByTestId(id)));
-    for (const look of looks) {
-      // A column (no flexDirection of its own), its children centred across and stacked from the top.
-      expect(look.flexDirection).toBeUndefined();
-      expect(look).toMatchObject({ alignItems: 'center', justifyContent: 'flex-start', paddingVertical: 8, gap: 6 });
-      expect(look).toEqual(looks[0]);
-    }
-    for (const id of TILE_IDS) {
-      const kids = (screen.getByTestId(id) as unknown as Instance).children as Instance[];
-      expect(kids[0].props.testID).toBe(`${id}-dot`);
-      expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36 });
-    }
-    spy.mockRestore();
-  });
 });
 
 // ---- Spec 139: the text of what has a fixed size stops growing at MAX_FONT_SCALE (#508) ----
@@ -9711,7 +9524,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     return made;
   }
 
-  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, the names of the tiles, この7日間 and the tab names stop at MAX_FONT_SCALE, and so do the heading and the chips of the scenes on 型をえらぶ (spec 139)', async () => {
+  test('on home, the app name, the title, date and first words of 今日のひとこと目, 練習する, この7日間 and the tab names stop at MAX_FONT_SCALE, and so do the heading and the chips of the scenes on 型をえらぶ (spec 139; spec 186: no tiles)', async () => {
     const { spy } = await openHomeSaid();
     expect(capOf(screen.getByRole('header', { name: 'Hitokotome' }))).toBe(CAP);
     // #508: 今日のひとこと目 was a narrow column, its date beside it. Spec 179: the title and 今週 beside it.
@@ -9724,7 +9537,6 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capsIn('dash-week').map((t) => t.words)).toEqual(['この7日間', '今週2日', '勉強時間', '記録なし', '口に出した', 'フレーズ', '2', 'フレーズ']);
     // #508: 練習する ran off both sides of its button.
     allCapped('practise-button');
-    allCapped('home-tiles');
     // #508: the tab names wrapped into two lines.
     allCapped('tabbar');
     expect(capsIn('tabbar').map((t) => t.words)).toEqual(['ホーム', 'カレンダー', 'フレーズ集']);
@@ -9732,7 +9544,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     await openPatterns();
     expect(capOf(screen.getByText('場面でしぼる'))).toBe(CAP);
     const chips = screen.getAllByTestId(/^scene-(all|meeting|progress|thoughts|chat|travel)$/);
-    expect(chips).toHaveLength(6);
+    expect(chips).toHaveLength(4);
     for (const chip of chips) allCapped(chip.props.testID);
     spy.mockRestore();
   });
@@ -9938,30 +9750,36 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     orderUnder(screen.getByTestId('pattern-list') as unknown as Instance)
       .filter((x) => x.startsWith('#pattern-') && x !== '#pattern-list' && x !== '#pattern-note')
       .map((x) => x.slice('#pattern-'.length));
-  // Every pattern of a scene (or all of them), in the order of CHUNK_SET.
-  const patternsIn = (sceneId?: string) =>
-    CHUNK_SET.chunks.filter((c) => sceneId === undefined || SCENES.find((s) => s.id === sceneId)!.chunkIds.includes(c.id));
+  // Every pattern of a scene (or all of them), in the order of CHUNK_SET. Spec 186: すべて on 型をえらぶ is every pattern
+  // of the scene of #730 it was opened from, 仕事 unless another is given.
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const patternsIn = (sceneId?: string, pathScene = 'work') =>
+    CHUNK_SET.chunks.filter((c) =>
+      sceneId === undefined ? PATH_SCENES.find((p) => p.id === pathScene)!.chunkIds.includes(c.id) : SCENES.find((s) => s.id === sceneId)!.chunkIds.includes(c.id),
+    );
   // Nothing is said yet, so practice takes the first five of them (selectPatterns, PATTERN_PRACTICE_SIZE).
-  const patternsOf = (sceneId?: string) => patternsIn(sceneId).slice(0, 5);
+  const patternsOf = (sceneId?: string, pathScene = 'work') => patternsIn(sceneId, pathScene).slice(0, 5);
 
-  test('home has 練習する and the four tiles 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？ only: no scenes, no 場面からえらぶ (spec 143)', async () => {
+  test('home has 練習する and 練習する場面, and no tile: no scene chips, no 場面からえらぶ (spec 143; spec 186)', async () => {
     const { spy } = await openHomeFull();
     expect(screen.getByTestId('practise-button')).toBeTruthy();
-    expect(tileIds()).toEqual(['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']);
-    expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
+    expect(screen.getByTestId('home-scenes')).toBeTruthy();
+    expect(screen.queryByTestId('home-tiles')).toBeNull();
     const order = treeOrder();
     for (const gone of ['#scene-row', '#home-scene-chips', '#scene-meeting', '#scene-all', '場面からえらぶ', '場面でしぼる', '場面で言う']) {
       expect([gone, order.includes(gone)]).toEqual([gone, false]);
     }
-    // After the tiles comes この7日間, the last part of home (spec 136 keeps it on one screen).
+    // After 練習する場面 comes この7日間, the last part of home.
     const children = ((screen.getByTestId('dashboard') as unknown as Instance).children[0] as Instance).children.map((c) => (c as Instance).props?.testID);
-    expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+    expect(children.slice(-2)).toEqual(['home-scenes', 'dash-week']);
     spy.mockRestore();
   });
 
-  test('質問に答える: the tile is shown and read by that name, and opens the questions of the scenes as before (spec 143)', async () => {
+  test('質問に答える: the button of 会話で使う is shown and read by that name, and opens the questions of the scenes as before (spec 143; spec 186)', async () => {
     const { spy } = await openHomeFull();
-    const tile = screen.getByTestId('say-entry');
+    await fireEvent.press(screen.getByTestId('home-scene-work'));
+    await screen.findByTestId('scene-screen');
+    const tile = screen.getByTestId('step-say');
     expect(tile.props.accessibilityLabel).toBe('質問に答える');
     expect(screen.getByRole('button', { name: '質問に答える' })).toBe(tile);
     expect(within(tile).getByText('質問に答える')).toBeTruthy();
@@ -9974,22 +9792,24 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     spy.mockRestore();
   });
 
-  test('型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes home (spec 143)', async () => {
+  test('型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)', async () => {
     const { spy } = await openHomeFull();
-    const tile = screen.getByTestId('scene-patterns');
+    await fireEvent.press(screen.getByTestId('home-scene-work'));
+    await screen.findByTestId('scene-screen');
+    const tile = screen.getByTestId('step-pattern');
     expect(tile.props.accessibilityLabel).toBe('型をえらぶ');
     await fireEvent.press(tile);
     await screen.findByTestId('pattern-list');
     expect(screen.getByRole('header', { name: '型をえらぶ' })).toBeTruthy();
     expect(screen.queryByTestId('dashboard')).toBeNull();
     expect(screen.queryByTestId('tabbar')).toBeNull();
-    // すべて first and chosen, then the scenes with their counts.
+    // すべて first and chosen, then the scenes with their counts. Spec 186: the patterns of 仕事 and its parts.
     const chips = orderUnder(screen.getByTestId('home-scene-chips') as unknown as Instance).filter((x) => /^#scene-/.test(x));
-    expect(chips).toEqual(['#scene-all', '#scene-meeting', '#scene-progress', '#scene-thoughts', '#scene-chat', '#scene-travel']);
-    expect(textsIn('scene-all')).toEqual(['すべて', String(CHUNK_SET.chunks.length)]);
+    expect(chips).toEqual(['#scene-all', '#scene-meeting', '#scene-progress', '#scene-thoughts']);
+    expect(textsIn('scene-all')).toEqual(['すべて', String(patternsIn().length)]);
     expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: true });
     expect(styleOf(screen.getByTestId('scene-all')).backgroundColor).toBe(palette.leafPale);
-    for (const s of SCENES) {
+    for (const s of SCENES.filter((x) => ['meeting', 'progress', 'thoughts'].includes(x.id))) {
       expect(screen.getByTestId(`scene-${s.id}`).props.accessibilityState).toEqual({ selected: false });
       expect(styleOf(screen.getByTestId(`scene-${s.id}`)).backgroundColor).toBe(palette.card);
     }
@@ -10004,18 +9824,21 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     expectButton('練習する', 'primary');
 
     await fireEvent.press(screen.getByTestId('back-button'));
-    await screen.findByTestId('dashboard');
+    await screen.findByTestId('scene-screen');
     expect(screen.queryByTestId('pattern-list')).toBeNull();
 
-    await openPatterns();
+    await fireEvent.press(screen.getByTestId('step-pattern'));
+    await screen.findByTestId('pattern-list');
     await fireEvent.press(screen.getByTestId('patterns-start'));
     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
     expect(within(screen.getByTestId('pattern-card')).getByText(first.pattern)).toBeTruthy();
     expect(screen.queryByTestId('pattern-list')).toBeNull();
-    // Spec 163 (#604): やめる goes back to 型をえらぶ; its back goes home.
+    // Spec 163 (#604): やめる goes back to 型をえらぶ; its back goes to the scene, and the scene's back home.
     await fireEvent.press(screen.getByLabelText('やめる'));
     await screen.findByTestId('pattern-list');
     expect(screen.queryByTestId('dashboard')).toBeNull();
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('scene-screen');
     await fireEvent.press(screen.getByTestId('back-button'));
     await screen.findByTestId('dashboard');
     spy.mockRestore();
@@ -10025,7 +9848,8 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     jest.useFakeTimers();
     fakeTimers = true;
     const { spy } = await openHomeFull();
-    await openPatterns();
+    // Spec 186: 型をえらぶ of 日常生活, whose parts are 雑談 and 旅行.
+    await openPatterns('daily');
     await fireEvent.press(screen.getByTestId('scene-chat'));
     expect(screen.getByTestId('scene-chat').props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByTestId('scene-all').props.accessibilityState).toEqual({ selected: false });
@@ -10035,13 +9859,13 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     expect(chat.map((c) => c.id)).toEqual(['came-across', 'recently-ive-been', 'looking-forward-to', 'feel-like', 'how-was']);
     expect(shownPatterns()).toEqual(chat.map((c) => c.id));
     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型（10問）を練習します');
-    // Another scene (ten patterns, practice takes five), then すべて again.
-    await fireEvent.press(screen.getByTestId('scene-meeting'));
-    expect(patternsIn('meeting')).toHaveLength(10);
-    expect(shownPatterns()).toEqual(patternsOf('meeting').map((c) => c.id));
+    // Another scene, then すべて again (the ten patterns of 日常生活, practice takes five).
+    await fireEvent.press(screen.getByTestId('scene-travel'));
+    expect(shownPatterns()).toEqual(patternsOf('travel').map((c) => c.id));
     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型（10問）を練習します');
     await fireEvent.press(screen.getByTestId('scene-all'));
-    expect(shownPatterns()).toEqual(patternsOf().map((c) => c.id));
+    expect(patternsIn(undefined, 'daily')).toHaveLength(10);
+    expect(shownPatterns()).toEqual(patternsOf(undefined, 'daily').map((c) => c.id));
     await fireEvent.press(screen.getByTestId('scene-chat'));
 
     await fireEvent.press(screen.getByTestId('patterns-start'));
@@ -10077,7 +9901,7 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     spy.mockRestore();
   });
 
-  test('the system back on 型をえらぶ goes home (spec 143)', async () => {
+  test('the system back on 型をえらぶ goes to the scene, and there home (spec 143; spec 186)', async () => {
     let handlers: (() => boolean | null | undefined)[] = [];
     const backSpy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_name: string, h: () => boolean) => {
       handlers.push(h);
@@ -10096,6 +9920,10 @@ describe('型をえらぶ with the scenes, and 質問に答える (spec 143)', (
     });
     expect(handled).toBe(true);
     expect(screen.queryByTestId('pattern-list')).toBeNull();
+    expect(screen.getByTestId('scene-screen')).toBeTruthy();
+    await act(async () => {
+      [...handlers].reverse().some((h) => h());
+    });
     expect(screen.getByTestId('dashboard')).toBeTruthy();
     backSpy.mockRestore();
     spy.mockRestore();
@@ -10141,7 +9969,7 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
     jest.useFakeTimers();
     fakeTimers = true;
     const { spy } = await openWith();
-    await openPatterns();
+    await openPatterns('daily');
     await fireEvent.press(screen.getByTestId('scene-chat'));
     const chat = firstFive('chat');
     expect(screen.getByTestId('pattern-note')).toHaveTextContent(`次の${chat.length}つの型（${chat.length * 2}問）を練習します`);
@@ -10177,7 +10005,7 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
         for (const h of [...handlers].reverse()) if (h()) break;
       });
     const { spy } = await openWith();
-    await openPatterns();
+    await openPatterns('daily');
     await fireEvent.press(screen.getByTestId('scene-travel'));
     await fireEvent.press(screen.getByTestId('patterns-start'));
     await screen.findByText(PATTERN_CARD_TEXT);
@@ -10192,7 +10020,10 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
     await systemBack();
     await screen.findByTestId('pattern-list');
     expect(chosenScene()).toEqual(['scene-travel']);
-    // The back of 型をえらぶ goes home; 練習する of home is not a practice of 型をえらぶ, so its やめる goes home.
+    // The back of 型をえらぶ goes to the scene (spec 186), and its back home; 練習する of home is not a practice of
+    // 型をえらぶ, so its やめる goes home.
+    await fireEvent.press(screen.getByTestId('back-button'));
+    await screen.findByTestId('scene-screen');
     await fireEvent.press(screen.getByTestId('back-button'));
     await screen.findByTestId('today-card');
     await fireEvent.press(screen.getByTestId('practise-button'));
@@ -10206,14 +10037,15 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
 
   test('the scene last chosen is chosen again when 型をえらぶ opens, from home and after the app starts again; すべて is kept too, and a kept id that is no scene shows すべて (spec 163)', async () => {
     const { db, spy } = await openWith();
-    await openPatterns();
+    // Spec 186: 型をえらぶ of 日常生活, whose parts are 雑談 and 旅行.
+    await openPatterns('daily');
     expect(chosenScene()).toEqual(['scene-all']);
     expect(await storedScene(db)).toEqual([]);
     await fireEvent.press(screen.getByTestId('scene-chat'));
     expect(await storedScene(db)).toEqual(['chat']);
-    await fireEvent.press(screen.getByTestId('back-button'));
+    await goHome();
     await screen.findByTestId('today-card');
-    await openPatterns();
+    await openPatterns('daily');
     expect(chosenScene()).toEqual(['scene-chat']);
     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型（10問）を練習します');
     // The app starts again on the same database.
@@ -10221,7 +10053,7 @@ describe('型をえらぶ: a pattern pressed, the count of the sentences, the wa
     jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
     await render(<App />);
     await screen.findByTestId('today-card');
-    await openPatterns();
+    await openPatterns('daily');
     await screen.findByTestId('scene-chat');
     expect(chosenScene()).toEqual(['scene-chat']);
     // すべて is kept as well.
@@ -10251,18 +10083,21 @@ describe('質問に答える names a scene as 型をえらぶ does, and says wha
     setNow(WEDNESDAY);
     await render(<App />);
     await screen.findByTestId('today-card');
-    // The name and the colour of each scene as 型をえらぶ shows them (a chip takes its colour when chosen).
-    await openPatterns();
+    // The name and the colour of each scene as 型をえらぶ shows them (a chip takes its colour when chosen). Spec 186: the
+    // chips of 仕事, then those of 日常生活.
     const chips = new Map<string, unknown>();
-    for (const scene of SCENES) {
-      const chip = screen.getByTestId(`scene-${scene.id}`);
-      expect(within(chip).getByText(scene.name)).toBeTruthy();
-      await fireEvent.press(chip);
-      chips.set(scene.name, styleOf(screen.getByTestId(`scene-${scene.id}`)).backgroundColor);
+    for (const pathScene of ['work', 'daily']) {
+      await openPatterns(pathScene);
+      for (const scene of SCENES.filter((s) => screen.queryByTestId(`scene-${s.id}`) !== null)) {
+        const chip = screen.getByTestId(`scene-${scene.id}`);
+        expect(within(chip).getByText(scene.name)).toBeTruthy();
+        await fireEvent.press(chip);
+        chips.set(scene.name, styleOf(screen.getByTestId(`scene-${scene.id}`)).backgroundColor);
+      }
+      await goHome();
     }
-    await fireEvent.press(screen.getByTestId('back-button'));
-    await screen.findByTestId('today-card');
-    await fireEvent.press(screen.getByTestId('say-entry'));
+    expect(chips.size).toBe(SCENES.length);
+    await openStep('step-say');
     expect(await screen.findByText('残り 10')).toBeTruthy();
     const seen = new Set<string>();
     for (let i = 0; i < 10; i++) {
@@ -10299,10 +10134,8 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
     await screen.findByTestId('today-card');
     return made;
   };
-  const openPick = async () => {
-    await fireEvent.press(await screen.findByTestId('scene-patterns'));
-    await screen.findByTestId('pattern-list');
-  };
+  // Spec 186: 型をえらぶ of a scene of #730, 仕事 unless another is given.
+  const openPick = (pathScene = 'work') => openPatterns(pathScene);
   // WCAG contrast of two colours #rrggbb.
   const luminance = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -10322,7 +10155,7 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
     expect(contrast(palette.text, palette.leafPale)).toBeGreaterThanOrEqual(4.5);
     // #607: a chosen scene chip is filled with the colour of its scene, so the text colour must be readable on each.
     for (const s of SCENES) expect([s.id, contrast(palette.text, SCENE_COLOURS[s.id]) >= 4.5]).toEqual([s.id, true]);
-    for (const s of SCENES) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
+    for (const s of SCENES.filter((x) => screen.queryByTestId(`scene-${x.id}`) !== null)) expect([s.id, styleOf(countOf(s.id)).color]).toEqual([s.id, palette.textSoft]);
     // A scene chosen: its count turns to the text colour, and that of すべて back to soft.
     await fireEvent.press(screen.getByTestId('scene-progress'));
     expect(styleOf(countOf('progress')).color).toBe(palette.text);
@@ -10334,8 +10167,8 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
   test('on 型をえらぶ, every chip is read 「<scene>、<n>個の型」, also a scene whose name ends in a verb, and keeps its selected state (spec 144)', async () => {
     const { spy } = await openHomeFull();
     await openPick();
-    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe(`すべて、${CHUNK_SET.chunks.length}個の型`);
-    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe('すべて、37個の型');
+    // Spec 186: すべて of 仕事 is its 27 patterns.
+    expect(screen.getByTestId('scene-all').props.accessibilityLabel).toBe('すべて、27個の型');
     expect(screen.getByTestId('scene-progress').props.accessibilityLabel).toBe('進み具合を伝える、11個の型');
     expect(screen.getByTestId('scene-meeting').props.accessibilityLabel).toBe('会議で、10個の型');
     for (const chip of screen.getAllByTestId(CHIP_IDS)) {
@@ -10356,6 +10189,8 @@ describe('型をえらぶ and この7日間 at large text, read well and cut at 
     await openPick();
     expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
     expect(screen.getByRole('header', { name: '型をえらぶ' }).props.maxFontSizeMultiplier).toBe(CAP);
+    await goHome();
+    await openPick('daily');
     await fireEvent.press(screen.getByTestId('scene-chat'));
     expect(screen.getByTestId('pattern-note')).toHaveTextContent('次の5つの型（10問）を練習します');
     expect(screen.getByTestId('pattern-note').props.maxFontSizeMultiplier).toBe(CAP);
@@ -10514,26 +10349,6 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3�
     expect(screen.queryByText('できた！')).toBeNull();
     expect(screen.queryByText(/約3分/)).toBeNull();
     again.spy.mockRestore();
-  });
-
-  test('the four tiles step back behind the hero: discs of the ground colour, soft icons, and soft names in the regular weight; their sizes and places stay (spec 146)', async () => {
-    const { spy } = await openHome();
-    for (const id of ['scene-patterns', 'say-entry', 'continue-entry', 'challenge-entry']) {
-      const tile = screen.getByTestId(id);
-      expect(styleOf(tile)).toMatchObject({ backgroundColor: palette.card, minHeight: 76 });
-      expect(styleOf(screen.getByTestId(`${id}-dot`))).toMatchObject({ width: 36, height: 36, backgroundColor: palette.ground });
-      const strokes = propsUnder(id).filter((q) => q.stroke !== undefined);
-      // #619: with no stroke at all, the check of the colour below would pass with nothing checked.
-      expect([id, strokes.length > 0]).toEqual([id, true]);
-      for (const p of strokes) expect(p.stroke).toEqual({ type: 0, payload: processColor(palette.textSoft) });
-      const name = within(tile).getAllByText(/./)[0];
-      expect(styleOf(name)).toMatchObject({ ...fonts.body, fontSize: 13, color: palette.textSoft });
-      // No sticker colour is left on a tile.
-      for (const s of [palette.sticker1, palette.sticker2, palette.sticker3, palette.sticker4]) expect(styleOf(screen.getByTestId(`${id}-dot`)).backgroundColor).not.toBe(s);
-    }
-    // After the card, as before.
-    expect(dashboardChildren().indexOf('home-tiles')).toBeGreaterThan(dashboardChildren().indexOf('today-card'));
-    spy.mockRestore();
   });
 
   test('「10問・約3分」, 「10問で終わります」 and the mark that took the place of 「できた！」 (spec 167) stop at MAX_FONT_SCALE, as the title of the card does (spec 146)', async () => {
@@ -10719,7 +10534,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     spy.mockRestore();
   });
 
-  test('the first tap on each tile opens its screen with its one line over it, once; 閉じる takes the line away, and the second tap shows none, after the first practice too (spec 153)', async () => {
+  test('the first press on each step that a tile became opens its screen with the line of that tile over it, once; 閉じる takes the line away, and the second press shows none, after the first practice too (spec 153; spec 186)', async () => {
     const { db, spy } = await install();
     await start();
     expect(await rowsOf(db)).toEqual(['onboarding=1']);
@@ -10727,20 +10542,21 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     await addAttemptRow(db, (await phraseOfSet(db, 'chunks-1')).id, 'ok', localIso(7, 1, 9));
     await screen.unmount();
     await start();
+    // Spec 186: the steps of the scene screen; the lines keep the names of the tiles they were shown on.
     const tiles = [
-      { id: 'scene-patterns', name: 'tile-patterns', line: '場面で型をしぼって、その型を練習します', screen: 'pattern-list' },
-      { id: 'say-entry', name: 'tile-say', line: '場面の質問に、自分の言葉で答えます', screen: 'say-scene-label' },
-      { id: 'continue-entry', name: 'tile-continue', line: '文の出だしに続けて、自分の言葉で言います', screen: 'continue-opening' },
-      { id: 'challenge-entry', name: 'tile-challenge', line: '日本語を見て、3秒で出だしを言います', screen: null },
+      { id: 'step-pattern', name: 'tile-patterns', line: '場面で型をしぼって、その型を練習します', screen: 'pattern-list' },
+      { id: 'step-say', name: 'tile-say', line: '場面の質問に、自分の言葉で答えます', screen: 'say-scene-label' },
+      { id: 'step-continue', name: 'tile-continue', line: '文の出だしに続けて、自分の言葉で言います', screen: 'continue-opening' },
+      { id: 'step-challenge', name: 'tile-challenge', line: '日本語を見て、3秒で出だしを言います', screen: null },
     ];
     const close = async (id: string) => {
-      if (id === 'scene-patterns') await fireEvent.press(screen.getByTestId('back-button'));
+      if (id === 'step-pattern') await goHome();
       else await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
       await screen.findByTestId('dashboard');
     };
     const seen: string[] = [];
     for (const [i, t] of tiles.entries()) {
-      await fireEvent.press(screen.getByTestId(t.id));
+      await openStep(t.id);
       if (t.screen) expect(await screen.findByTestId(t.screen)).toBeTruthy();
       else expect(await screen.findByText('3秒で、出だしを言ってみよう')).toBeTruthy();
       expect(screen.getByTestId('tile-hint-line').props.children).toBe(t.line);
@@ -10748,7 +10564,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
       expect(styleOf(screen.getByTestId('tile-hint-box')).backgroundColor).toBe(palette.flat);
       // At the top of the screen: under the back row on 型をえらぶ, above the row of やめる on the other three.
       const order = treeOrder();
-      if (t.id === 'scene-patterns') expect(order.indexOf('#tile-hint')).toBeGreaterThan(order.indexOf('#back-button'));
+      if (t.id === 'step-pattern') expect(order.indexOf('#tile-hint')).toBeGreaterThan(order.indexOf('#back-button'));
       else expect(order.indexOf('#tile-hint')).toBeLessThan(order.indexOf('やめる'));
       if (t.screen) expect(order.indexOf('#tile-hint')).toBeLessThan(order.indexOf(`#${t.screen}`));
       seen.push(`hintSeen.${t.name}=1`);
@@ -10762,7 +10578,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
         if (t.screen) expect(screen.getByTestId(t.screen)).toBeTruthy();
       }
       await close(t.id);
-      await fireEvent.press(screen.getByTestId(t.id));
+      await openStep(t.id);
       if (t.screen) await screen.findByTestId(t.screen);
       else await screen.findByText('3秒で、出だしを言ってみよう');
       expect(screen.queryByTestId('tile-hint')).toBeNull();
@@ -10783,7 +10599,7 @@ describe('first-run onboarding: one practised question with two lines, one bubbl
     expect(screen.queryByTestId('said-bubble')).toBeNull();
     await fireEvent.press(screen.getByLabelText('やめる'));
     await screen.findByTestId('dashboard');
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await openStep('step-challenge');
     await screen.findByText('3秒で、出だしを言ってみよう');
     expect(screen.queryByTestId('tile-hint')).toBeNull();
     // Kept as decided, even with every try gone.
@@ -10847,7 +10663,8 @@ describe('a new install: the answer and the three seconds wait while a first-run
 
   test('the first tap on 3秒で言える？ keeps the three seconds back under its line until 閉じる; the second tap starts them at once (spec 162)', async () => {
     const spy = await start();
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    // Spec 186: 3秒で言える？ of 実践, on the scene screen.
+    await openStep('step-challenge');
     await screen.findByText('3秒で、出だしを言ってみよう');
     expect(screen.getByTestId('tile-hint')).toBeTruthy();
     await wait(60000);
@@ -10859,7 +10676,7 @@ describe('a new install: the answer and the three seconds wait while a first-run
     expect(screen.getByText('出だしはこれ')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'やめる' }));
     await screen.findByTestId('dashboard');
-    await fireEvent.press(screen.getByTestId('challenge-entry'));
+    await openStep('step-challenge');
     await screen.findByText('3秒で、出だしを言ってみよう');
     expect(screen.queryByTestId('tile-hint')).toBeNull();
     await wait(2900);
@@ -11694,6 +11511,103 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
         const { numberOfLines, maxFontSizeMultiplier } = screen.getByTestId(`home-scene-${s.id}-${part}`).props;
         expect([part, numberOfLines, maxFontSizeMultiplier]).toEqual([part, 1, MAX_FONT_SCALE]);
       }
+    }
+    spy.mockRestore();
+  });
+});
+
+// ---- Spec 186: the four tiles leave home; the steps of the scene screen are the way in ----
+
+describe('the steps of the scene screen are the way into the practices of the tiles (spec 186)', () => {
+  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
+  const { selectContinue } = require('./practiceSelection') as typeof import('./practiceSelection');
+  const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
+  // What the selections read of an entry is its chunk; the phrase is not looked at.
+  const entriesOf = (chunkIds: string[]) => chunkIds.map((chunkId) => ({ chunkId, phrase: {} as never }));
+  const settle = async () => {
+    for (let i = 0; i < 3; i++) await act(async () => {});
+  };
+  const markOk = async () => {
+    await reveal();
+    await fireEvent.press(screen.getByText('言えた'));
+    await settle();
+  };
+  const start = async () => {
+    stubAppState();
+    const made = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    return made;
+  };
+
+  test('替えて言う of 表現を広げる takes the first 2 patterns of the scene in the order of pattern practice: the swaps of the first, then the card of the second (spec 186, #752)', async () => {
+    const { spy } = await start();
+    await render(<App />);
+    // Nothing is said yet, so pattern practice takes the patterns of the scene in the order of CHUNK_SET.
+    const [first, second] = CHUNK_SET.chunks.filter((c) => daily.chunkIds.includes(c.id));
+    await openStep('step-swap', 'daily');
+    await screen.findByText(PATTERN_CARD_TEXT);
+    expect(within(screen.getByTestId('pattern-card')).getByText(first.pattern)).toBeTruthy();
+    await passCard();
+    for (let i = 0; i < first.phrases.length; i++) await markOk();
+    const swaps = swapCardsOf(first.id);
+    expect(swaps).toHaveLength(SWAP_CARDS);
+    for (const swap of swaps) {
+      await reveal();
+      expect(screen.getByTestId('swap-label')).toBeTruthy();
+      expect(String(screen.getByTestId('native-sentence').props.children)).toBe(swap.phrase.native);
+      await fireEvent.press(screen.getByText('言えた'));
+      await settle();
+    }
+    await screen.findByText(PATTERN_CARD_TEXT);
+    expect(within(screen.getByTestId('pattern-card')).getByText(second.pattern)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    spy.mockRestore();
+  });
+
+  test('with none of the patterns of the scene on, its steps take every pattern on (spec 186, #752)', async () => {
+    const { db, spy } = await start();
+    await db.runAsync(`DELETE FROM phrases WHERE chunkId IN (${daily.chunkIds.map(() => '?').join(',')})`, daily.chunkIds);
+    const onIds = CHUNK_SET.chunks.map((c) => c.id).filter((id) => !daily.chunkIds.includes(id));
+    await render(<App />);
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+    await openStep('step-continue', 'daily');
+    expect((await screen.findByTestId('continue-opening')).props.children).toBe(selectContinue(entriesOf(onIds), () => 0)[0].opening);
+    await fireEvent.press(screen.getByLabelText('やめる'));
+    await screen.findByTestId('dashboard');
+    random.mockRestore();
+    // 型をえらぶ: すべて is every pattern on, and the chips are the scenes that have them.
+    await openPatterns('daily');
+    expect(textsIn('scene-all')).toEqual(['すべて', String(onIds.length)]);
+    expect(screen.queryByTestId('scene-chat')).toBeNull();
+    expect(screen.getByTestId('scene-meeting')).toBeTruthy();
+    spy.mockRestore();
+  });
+
+  test('a line of spec 153 seen on a tile before the tiles left is not shown again from its step (spec 186)', async () => {
+    mockOnboarding = true;
+    const { db, spy } = await start();
+    await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', ['onboarding', '1']);
+    for (const name of ['tile-patterns', 'tile-say', 'tile-continue', 'tile-challenge']) {
+      await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', [`hintSeen.${name}`, '1']);
+    }
+    await render(<App />);
+    await screen.findByTestId('dashboard');
+    await settle();
+    await openStep('step-pattern');
+    await screen.findByTestId('pattern-list');
+    expect(screen.queryByTestId('tile-hint')).toBeNull();
+    await goHome();
+    for (const [step, shown] of [
+      ['step-say', 'say-card'],
+      ['step-continue', 'continue-card'],
+      ['step-challenge', 'challenge-card'],
+    ]) {
+      await openStep(step);
+      await screen.findByTestId(shown);
+      expect([step, screen.queryByTestId('tile-hint')]).toEqual([step, null]);
+      await fireEvent.press(screen.getByLabelText('やめる'));
+      await screen.findByTestId('dashboard');
     }
     spy.mockRestore();
   });
