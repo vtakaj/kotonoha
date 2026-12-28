@@ -6,6 +6,7 @@ import ContinueIt from './ContinueIt';
 import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+import { spacing } from './design-system/tokens/spacing';
 import { heroMessage } from './heroMessage';
 import Hint from './Hint';
 import HomeHero from './HomeHero';
@@ -1985,7 +1986,7 @@ const SMALL = { ...TAPPABLE, borderRadius: PILL };
 // The small things are lower than 44; the slop keeps the place to press at 44 without taking room.
 const CHIP_SLOP = { top: 3, bottom: 3 };
 // The side padding of a screen (styles.container). Spec 144 (#602): the chips of the scenes scroll to the screen edges.
-const SCREEN_SIDE = 24;
+const SCREEN_SIDE = spacing.xl;
 // Spec 183: the circle of a day of この7日間の成長.
 const WEEK_CIRCLE = 20;
 
