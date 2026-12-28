@@ -1,7 +1,7 @@
 ---
 id: 175
 title: The scenes × steps of #730 as data — scenes 仕事 and 日常生活 made of the patterns of the scenes of 型をえらぶ, each with the four steps 基本のひとこと, 表現を広げる, 会話で使う, 実践 mapped to the practices that exist, an example for the card of 今日の練習 and a drawn icon — with no change on any screen
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/175-scene-step-data.md
 irreversible: []
 issues: [730]
