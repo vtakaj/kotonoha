@@ -1,0 +1,101 @@
+1	1
+== 2
+  ● the spacing and radius tokens of the design system (spec 189) › no file of src writes the number of a corner itself: only radius.ts has them, the key of the calendar aside (spec 189)
+  ● the spacing and radius tokens of the design system (spec 189) › no file of src writes the number of a corner itself: only radius.ts has them, the key of the calendar aside (spec 189)
+Tests:       1 failed, 1039 passed, 1040 total
+1	1
+== 3
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card, fully round for a pill and a button (spec 189)
+  ● RADIUS is 16 and PILL is fully round (spec 127)
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card, fully round for a pill and a button (spec 189)
+  ● RADIUS is 16 and PILL is fully round (spec 127)
+Tests:       2 failed, 1038 passed, 1040 total
+1	1
+== 4
+  ● RADIUS is 16 and PILL is fully round (spec 127)
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card, fully round for a pill and a button (spec 189)
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+  ● the look of the challenge
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+  ● RADIUS is 16 and PILL is fully round (spec 127)
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card, fully round for a pill and a button (spec 189)
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+  ● the look of the challenge
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+Tests:       33 failed, 1007 passed, 1040 total
+1	1
+== 5
+  ● every corner in the source is RADIUS or PILL, the key of the calendar aside (spec 127)
+  ● the spacing and radius tokens of the design system (spec 189) › no file of src writes the number of a corner itself: only radius.ts has them, the key of the calendar aside (spec 189)
+  ● every corner in the source is RADIUS or PILL, the key of the calendar aside (spec 127)
+  ● the spacing and radius tokens of the design system (spec 189) › no file of src writes the number of a corner itself: only radius.ts has them, the key of the calendar aside (spec 189)
+Tests:       2 failed, 1038 passed, 1040 total
+1	1
+== 6
+  ● the spacing and radius tokens of the design system (spec 189) › RADIUS, PILL and the side of a screen draw from the tokens (spec 189)
+  ● the spacing and radius tokens of the design system (spec 189) › RADIUS, PILL and the side of a screen draw from the tokens (spec 189)
+Tests:       1 failed, 1039 passed, 1040 total
+1	1
+== 7
+  ● the spacing and radius tokens of the design system (spec 189) › the spacing scale is 4, 8, 12, 16, 24 and 32 (spec 189)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the row of the chips runs to the screen edges: its margin takes back the side padding of the screen, and its content is padded by as much (spec 144)
+  ● the spacing and radius tokens of the design system (spec 189) › the spacing scale is 4, 8, 12, 16, 24 and 32 (spec 189)
+  ● 型をえらぶ and この7日間 at large text, read well and cut at the screen edge (spec 144) › on 型をえらぶ, the row of the chips runs to the screen edges: its margin takes back the side padding of the screen, and its content is padded by as much (spec 144)
+Tests:       2 failed, 1038 passed, 1040 total
+e0f8ae3c15ebb1e2d94d62f092c788c0a4716e27 0000000000000000000000000000000000000000
