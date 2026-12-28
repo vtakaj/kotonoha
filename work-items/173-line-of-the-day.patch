@@ -1,0 +1,400 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 2e147a1..36e7145 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4502,11 +4502,12 @@ test("home opens with today's first words", async () => {
+   expect(card.queryByTestId('today-cheer')).toBeNull();
+   expect(card.queryByText('はじめまして。出だしだけで十分だよ')).toBeNull();
+   expect(card.getByTestId('icon-play', { includeHiddenElements: true })).toBeTruthy();
+-  // It is the first thing in the dashboard.
++  // It is the first thing in the dashboard after the line of the day (spec 173, #730).
+   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+   const contents = (dashboard.children[0] as Instance).children as Instance[];
+   const indexOf = (id: string) => contents.findIndex((c) => c.props?.testID === id);
+-  expect(indexOf('today-card')).toBe(0);
++  expect(indexOf('home-hero')).toBe(0);
++  expect(indexOf('today-card')).toBe(1);
+   const order = treeOrder();
+   expect(order.indexOf('#today-card')).toBeLessThan(order.indexOf('#home-bottom'));
+   spy.mockRestore();
+@@ -4734,7 +4735,9 @@ test("the row sits under today's card", async () => {
+   expect(order.indexOf('#last-said')).toBeLessThan(order.indexOf('#home-bottom'));
+   const dashboard2 = screen.getByTestId('dashboard') as unknown as Instance;
+   const contents2 = ((dashboard2.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+-  expect(contents2.indexOf('last-said')).toBe(0);
++  // The line of the day stays on top (spec 173, #730); the row comes right after it.
++  expect(contents2.indexOf('home-hero')).toBe(0);
++  expect(contents2.indexOf('last-said')).toBe(1);
+   spy.mockRestore();
+   second.spy.mockRestore();
+ });
+@@ -9319,7 +9322,8 @@ describe('the shape of home (spec 130)', () => {
+     expect(tileIds()).toEqual(TILE_IDS);
+     expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
+     const children = dashboardChildren();
+-    expect(children.slice(0, 2)).toEqual(['today-card', 'home-tiles']);
++    // Spec 173 (#730): the line of the day is above the card.
++    expect(children.slice(0, 3)).toEqual(['home-hero', 'today-card', 'home-tiles']);
+     // 型をえらぶ: pattern practice.
+     await startPatternPractice();
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+@@ -10995,3 +10999,41 @@ describe('the end of a practice of 型をえらぶ that finishes today\'s amount
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 173 (#730): the line of the day at the top of home ----
++
++describe('the line of the day at the top of home (spec 173)', () => {
++  const lineOnHome = () => String(screen.getByTestId('home-hero-message').props.children);
++
++  test('home opens with the line of the day above the card: おかえり after a break, encouragement after a missed day; the card and 練習する stay, and the calendar has no line (spec 173)', async () => {
++    stubAppState();
++    const { HERO_LINES } = require('./heroMessage') as typeof import('./heroMessage');
++    const lines = (kind: keyof typeof HERO_LINES) => HERO_LINES[kind].map((l) => l(0));
++    // Practised on 29 June, not on 30 June (yesterday): back after a break.
++    const { db, spy } = await bothSetsDatabase();
++    await addAttemptRow(db, (await phraseOfSet(db, 'chunks-1')).id, 'ok', localIso(6, 29));
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    expect(dashboardChildren().slice(0, 2)).toEqual(['home-hero', 'today-card']);
++    expect(lines('back')).toContain(lineOnHome());
++    expect(screen.getByTestId('home-hero').props.accessibilityLabel).toBe(lineOnHome());
++    expect(within(todayCard()).getByTestId('practise-button')).toBeTruthy();
++    const order = treeOrder();
++    expect(order.indexOf('#settings-button')).toBeLessThan(order.indexOf('#home-hero'));
++    expect(order.indexOf('#home-hero')).toBeLessThan(order.indexOf('#today-card'));
++    expectEveryTextThemed();
++    await openCalendar();
++    expect(screen.queryByTestId('home-hero', { includeHiddenElements: true })).toBeNull();
++    await screen.unmount();
++    spy.mockRestore();
++
++    // Yesterday was all 言えなかった: a word of encouragement.
++    const second = await bothSetsDatabase();
++    await addAttemptRow(second.db, (await phraseOfSet(second.db, 'chunks-1')).id, 'ng', localIso(6, 30), 3);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    expect(lines('missed')).toContain(lineOnHome());
++    second.spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index f90446a..6b3d542 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -6,7 +6,9 @@ import ContinueIt from './ContinueIt';
+ import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
+ import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
+ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
++import { heroMessage } from './heroMessage';
+ import Hint from './Hint';
++import HomeHero from './HomeHero';
+ import Icon, { type IconName } from './Icon';
+ import Leaf from './Leaf';
+ import PraiseMark from './PraiseMark';
+@@ -1243,6 +1245,7 @@ export default function App() {
+         <>
+           {loaded ? (
+             <Dashboard
++              hero={heroMessage(attempts, now).text}
+               week={lastSevenDays(attempts, now)}
+               weekDays={eachOfLastSevenDays(attempts, now)}
+               daysThisWeek={daysThisWeek(attempts, now)}
+@@ -1410,6 +1413,7 @@ function PatternPick({
+ // (「10問・約3分」) and when it ends, over 練習する; once it is done (`done`) the same card has a mark at its top right (spec
+ // 167, drawn since spec 169; it said 「できた！」), keeps today's pattern and its example with 聞く, and the way to more practice is a quiet button.
+ function Dashboard({
++  hero,
+   week,
+   weekDays,
+   daysThisWeek: practisedDays,
+@@ -1423,6 +1427,7 @@ function Dashboard({
+   onContinue,
+   onSay,
+ }: {
++  hero?: string;
+   week: Study;
+   weekDays: Study[];
+   daysThisWeek: number;
+@@ -1447,6 +1452,7 @@ function Dashboard({
+ 
+   return (
+     <ScrollView testID="dashboard" style={styles.list} contentContainerStyle={dash.content}>
++      {hero ? <HomeHero message={hero} /> : null}
+       {card ? (
+         <View testID="today-card" style={dash.todayCard}>
+           <View style={dash.todayHead}>
+diff --git a/src/HomeHero.test.tsx b/src/HomeHero.test.tsx
+new file mode 100644
+index 0000000..93ef1b4
+--- /dev/null
++++ b/src/HomeHero.test.tsx
+@@ -0,0 +1,71 @@
++import { render, screen } from '@testing-library/react-native';
++import { StyleSheet } from 'react-native';
++import HomeHero, { HERO_HEIGHT } from './HomeHero';
++import { LEAF_BODY } from './Leaf';
++import { palette, RADIUS } from './theme';
++
++// react-native-svg turns colours into numbers and drops some props under Jest; plain views keep the props as written.
++jest.mock('react-native-svg', () => {
++  const { View } = require('react-native');
++  const make = (name: string) => {
++    const Part = (props: object) => <View {...props} />;
++    Part.displayName = name;
++    return Part;
++  };
++  return { __esModule: true, default: make('Svg'), Path: make('Path') };
++});
++
++type Json = { type: string; props: Record<string, unknown>; children?: (Json | string)[] | null };
++const hidden = { includeHiddenElements: true };
++const styleOf = (node: { props: Record<string, unknown> }) => (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
++function under(node: unknown): Json[] {
++  const out: Json[] = [];
++  const walk = (n: Json | string | null | undefined) => {
++    if (!n || typeof n === 'string') return;
++    out.push(n);
++    n.children?.forEach(walk);
++  };
++  [node].flat().forEach((n) => walk(n as Json));
++  return out;
++}
++const LINE = '今日も少し、口に出そう。';
++
++describe('the area at the top of home (spec 173)', () => {
++  test('with no photo it is a calm drawn ground: the flat colour, one corner radius, no line, 136 high, two pale leaves of the logo that VoiceOver skips, and the line of the day read as it is', async () => {
++    await render(<HomeHero message={LINE} />);
++    const hero = screen.getByTestId('home-hero');
++    expect(HERO_HEIGHT).toBe(136);
++    expect(styleOf(hero)).toMatchObject({ minHeight: 136, borderRadius: RADIUS, backgroundColor: palette.flat, overflow: 'hidden' });
++    // Only what can be pressed has a line (decision 011, item 8); the area is not pressed.
++    for (const key of ['borderWidth', 'borderColor']) expect(styleOf(hero)[key]).toBeUndefined();
++    expect(hero.props.onPress).toBeUndefined();
++    expect(hero.props.accessible).toBe(true);
++    expect(hero.props.accessibilityLabel).toBe(LINE);
++    const message = screen.getByTestId('home-hero-message');
++    expect(message.props.children).toBe(LINE);
++    expect(styleOf(message)).toMatchObject({ color: palette.text, fontWeight: '700', fontSize: 22, lineHeight: 32 });
++    // The drawing: hidden from VoiceOver, never takes a touch, painted in the pale green only.
++    const drawing = screen.getByTestId('home-hero-drawing', hidden);
++    expect(drawing.props.accessibilityElementsHidden).toBe(true);
++    expect(drawing.props.importantForAccessibility).toBe('no-hide-descendants');
++    expect(drawing.props.pointerEvents).toBe('none');
++    expect(screen.getAllByTestId('home-hero-leaf', hidden)).toHaveLength(2);
++    const paths = under(screen.toJSON()).filter((e) => typeof e.props.d === 'string');
++    expect(paths.map((p) => p.props.d)).toEqual([LEAF_BODY, LEAF_BODY]);
++    expect(paths.map((p) => p.props.fill)).toEqual([palette.leafPale, palette.leafPale]);
++    expect(screen.queryByTestId('home-hero-photo', hidden)).toBeNull();
++    // No text but the line.
++    expect(under(screen.toJSON()).filter((e) => e.type === 'Text')).toHaveLength(1);
++  });
++
++  test('a photo the owner adds fills the area in place of the drawing, and the line sits on a box of the ground colour', async () => {
++    await render(<HomeHero message={LINE} photo={{ uri: 'hero-test.jpg' }} />);
++    const photo = screen.getByTestId('home-hero-photo');
++    expect(photo.props.resizeMode).toBe('cover');
++    expect(styleOf(photo)).toMatchObject({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 });
++    expect(screen.queryByTestId('home-hero-drawing', hidden)).toBeNull();
++    const box = screen.getByTestId('home-hero-message').parent!;
++    expect(styleOf(box)).toMatchObject({ backgroundColor: palette.ground, borderRadius: RADIUS });
++    expect(screen.getByTestId('home-hero').props.accessibilityLabel).toBe(LINE);
++  });
++});
+diff --git a/src/HomeHero.tsx b/src/HomeHero.tsx
+new file mode 100644
+index 0000000..5499a43
+--- /dev/null
++++ b/src/HomeHero.tsx
+@@ -0,0 +1,55 @@
++import { Image, type ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
++import Svg, { Path } from 'react-native-svg';
++import { LEAF_BODY } from './Leaf';
++import { fonts, palette, RADIUS } from './theme';
++
++// Spec 173 (#730): the large area at the top of home with the quiet line of the day. With no photo it is a calm drawn
++// ground (the flat colour of what is only shown, with two large pale leaves of the logo's outline); `photo` is the place
++// for the photos the owner adds later, which then fill the area and the line sits on a box of the ground colour.
++// The height is about a sixth of a 375 x 812 screen, as the owner's mock (#730), so 練習を始める stays within easy reach below it.
++export const HERO_HEIGHT = 136;
++
++export default function HomeHero({ message, photo }: { message: string; photo?: ImageSourcePropType }) {
++  return (
++    <View testID="home-hero" accessible accessibilityRole="text" accessibilityLabel={message} style={styles.hero}>
++      {photo ? (
++        <Image testID="home-hero-photo" source={photo} resizeMode="cover" style={StyleSheet.absoluteFill} />
++      ) : (
++        <View
++          testID="home-hero-drawing"
++          accessibilityElementsHidden
++          importantForAccessibility="no-hide-descendants"
++          pointerEvents="none"
++          style={StyleSheet.absoluteFill}
++        >
++          <Svg testID="home-hero-leaf" width={136} height={136} viewBox="0 0 48 48" style={styles.leafLarge}>
++            <Path d={LEAF_BODY} fill={palette.leafPale} />
++          </Svg>
++          <Svg testID="home-hero-leaf" width={64} height={64} viewBox="0 0 48 48" style={styles.leafSmall}>
++            <Path d={LEAF_BODY} fill={palette.leafPale} />
++          </Svg>
++        </View>
++      )}
++      <View style={photo ? styles.onPhoto : null}>
++        <Text testID="home-hero-message" style={styles.message}>
++          {message}
++        </Text>
++      </View>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  hero: {
++    minHeight: HERO_HEIGHT,
++    borderRadius: RADIUS,
++    backgroundColor: palette.flat,
++    overflow: 'hidden',
++    justifyContent: 'center',
++    padding: 20,
++  },
++  leafLarge: { position: 'absolute', right: -20, top: -14, transform: [{ rotate: '24deg' }] },
++  leafSmall: { position: 'absolute', right: 104, bottom: 10, transform: [{ rotate: '-18deg' }] },
++  onPhoto: { alignSelf: 'flex-start', backgroundColor: palette.ground, borderRadius: RADIUS, paddingVertical: 8, paddingHorizontal: 12 },
++  message: { ...fonts.heavy, color: palette.text, fontSize: 22, lineHeight: 32 },
++});
+diff --git a/src/heroMessage.test.ts b/src/heroMessage.test.ts
+new file mode 100644
+index 0000000..1e8fbf3
+--- /dev/null
++++ b/src/heroMessage.test.ts
+@@ -0,0 +1,54 @@
++import { HERO_LINES, heroMessage, type HeroKind } from './heroMessage';
++
++// Local times; months from 1. The clock: Wednesday 1 July 2026, noon (the date of the home tests).
++const at = (month: number, day: number, hour = 12) => new Date(2026, month - 1, day, hour).toISOString();
++const NOW = new Date(2026, 6, 1, 12);
++const tries = (result: 'ok' | 'ng', when: string, times = 1) => Array.from({ length: times }, () => ({ result, at: when }));
++const allLines = (kind: HeroKind, days = 3) => HERO_LINES[kind].map((line) => line(days));
++
++describe('the line of the day at the top of home (spec 173)', () => {
++  test('it follows yesterday: no try before today is first, a break is おかえり, a missed day is encouraged, a run is praised with its days, one good day is steady', () => {
++    expect(heroMessage([], NOW).kind).toBe('first');
++    // Tries today only: still the first day.
++    expect(heroMessage(tries('ok', at(7, 1, 9), 4), NOW).kind).toBe('first');
++    // Practised two days ago, not yesterday.
++    const back = heroMessage([...tries('ok', at(6, 29)), ...tries('ok', at(6, 28))], NOW);
++    expect(back.kind).toBe('back');
++    expect(back.text.startsWith('おかえりなさい。')).toBe(true);
++    // Yesterday half missed (missed wins over a run).
++    expect(heroMessage([...tries('ok', at(6, 29)), ...tries('ok', at(6, 30)), ...tries('ng', at(6, 30))], NOW).kind).toBe('missed');
++    expect(heroMessage(tries('ng', at(6, 30), 3), NOW).kind).toBe('missed');
++    // Yesterday mostly said, and the day before practised too: a run of 3 days (28 to 30 June).
++    const streak = heroMessage([...tries('ok', at(6, 28)), ...tries('ng', at(6, 29)), ...tries('ok', at(6, 30), 2), ...tries('ng', at(6, 30))], NOW);
++    expect(streak.kind).toBe('streak');
++    expect(streak.text).toMatch(/^3日/);
++    expect(allLines('streak')).toContain(streak.text);
++    // Yesterday only (after a gap), mostly said.
++    expect(heroMessage([...tries('ok', at(6, 20)), ...tries('ok', at(6, 30), 3), ...tries('ng', at(6, 30))], NOW).kind).toBe('steady');
++  });
++
++  test('the line stays the same all day whatever is practised today, and the next day can give another line of the same kind', () => {
++    const before = [...tries('ok', at(6, 29)), ...tries('ok', at(6, 30))];
++    const morning = heroMessage(before, new Date(2026, 6, 1, 0, 1));
++    const night = heroMessage([...before, ...tries('ng', at(7, 1, 20), 10)], new Date(2026, 6, 1, 23, 59));
++    expect(night).toEqual(morning);
++    // Three days in a run of the same kind give the three lines of that kind, one each.
++    const texts = [1, 2, 3].map((d) => heroMessage([], new Date(2026, 6, d, 12)).text);
++    expect(new Set(texts).size).toBe(3);
++    expect([...texts].sort()).toEqual([...allLines('first')].sort());
++  });
++
++  test('every line is a quiet word: no greeting of the hour, no exclamation, no score, and never empty', () => {
++    for (const kind of Object.keys(HERO_LINES) as HeroKind[]) {
++      expect(HERO_LINES[kind]).toHaveLength(3);
++      for (const text of allLines(kind, 5)) {
++        expect(text.length).toBeGreaterThan(0);
++        expect(text.length).toBeLessThanOrEqual(24);
++        expect(text).not.toMatch(/おはよう|こんにちは|こんばんは|[!！]|点|XP|正解率|%/);
++      }
++    }
++    // おかえり only after a break, and no line of the other kinds speaks of a miss or a run.
++    for (const kind of ['first', 'missed', 'streak', 'steady'] as HeroKind[]) for (const t of allLines(kind)) expect(t).not.toMatch(/おかえり/);
++    for (const kind of ['first', 'back', 'steady'] as HeroKind[]) for (const t of allLines(kind)) expect(t).not.toMatch(/言えなかった|日続/);
++  });
++});
+diff --git a/src/heroMessage.ts b/src/heroMessage.ts
+new file mode 100644
+index 0000000..d4d7a76
+--- /dev/null
++++ b/src/heroMessage.ts
+@@ -0,0 +1,68 @@
++import { dayNumber } from './dashboard';
++import type { AttemptResult } from './storage/types';
++
++// The quiet line at the top of home (spec 173, #730). It follows yesterday, not today: practising today does not change
++// it, so it stays the same all day and changes at local midnight.
++// - first: no try before today (a new install, or only today's tries)
++// - back: tries before, none yesterday (back after a break): おかえり, never a reproach
++// - missed: yesterday at least half the tries were 言えなかった: encouragement
++// - streak: yesterday and the day before were practised: small praise with the number of days
++// - steady: yesterday was practised, the day before was not, and most of it was said
++export type HeroKind = 'first' | 'back' | 'missed' | 'streak' | 'steady';
++
++export type HeroMessage = { kind: HeroKind; text: string };
++
++// Three lines a kind; the day picks one, so the line changes from day to day. No greeting of the hour (spec 130 keeps
++// おはよう and the like off home), no exclamation mark, no score: a quiet word, not a push.
++export const HERO_LINES: Record<HeroKind, readonly ((days: number) => string)[]> = {
++  first: [
++    () => '今日も少し、口に出そう。',
++    () => 'はじめの一言から、ゆっくりいこう。',
++    () => '声に出すと、ことばは近くなる。',
++  ],
++  back: [
++    () => 'おかえりなさい。今日は一問だけでも。',
++    () => 'おかえりなさい。続きはここから。',
++    () => 'おかえりなさい。また少しずつ。',
++  ],
++  missed: [
++    () => '言えなかった文は、次に言える文です。',
++    () => '昨日の練習は、ちゃんと力になっています。',
++    () => 'むずかしい文ほど、口に出す意味があります。',
++  ],
++  streak: [
++    (days) => `${days}日続いています。今日も少しだけ。`,
++    (days) => `${days}日続けて、口に出しています。`,
++    (days) => `${days}日続いています。いいペースです。`,
++  ],
++  steady: [
++    () => '昨日も口に出せました。今日も少し。',
++    () => '昨日の続きから、いきましょう。',
++    () => '今日も少し、口に出そう。',
++  ],
++};
++
++export function heroMessage(attempts: { result: AttemptResult; at: string }[], now: Date): HeroMessage {
++  const today = dayNumber(now);
++  const yesterday = today - 1;
++  const days = new Set<number>();
++  let triedYesterday = 0;
++  let missedYesterday = 0;
++  for (const a of attempts) {
++    const n = dayNumber(new Date(a.at));
++    if (n >= today) continue;
++    days.add(n);
++    if (n === yesterday) {
++      triedYesterday++;
++      if (a.result === 'ng') missedYesterday++;
++    }
++  }
++  // The run of practised days that ends yesterday.
++  let run = 0;
++  for (let n = yesterday; days.has(n); n--) run++;
++  const kind: HeroKind =
++    days.size === 0 ? 'first' : triedYesterday === 0 ? 'back' : missedYesterday * 2 >= triedYesterday ? 'missed' : run >= 2 ? 'streak' : 'steady';
++  const lines = HERO_LINES[kind];
++  // `today` can be negative only before 1970; the double modulo keeps the index in range anyway.
++  return { kind, text: lines[((today % lines.length) + lines.length) % lines.length](run) };
++}
