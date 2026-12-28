@@ -1,0 +1,176 @@
+diff --git a/src/paths.test.ts b/src/paths.test.ts
+index 394cb1d..6e165ea 100644
+--- a/src/paths.test.ts
++++ b/src/paths.test.ts
+@@ -1,9 +1,9 @@
+-import { PATH_SCENES, PRACTICE_MODES, STEPS, exampleOf, type PracticeMode } from './paths';
++import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
+ import { patternWords } from './patternWords';
+ import { CHUNK_EXAMPLES } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { selectChallenge, selectContinue, selectPatterns, selectSceneSay } from './practiceSelection';
+-import type { Phrase } from './storage/types';
++import type { Attempt, Phrase } from './storage/types';
+ import { swapCardsOf } from './swapCards';
+ 
+ // The entries the app builds when the chunk set is on (one per sentence), for the patterns given.
+@@ -75,3 +75,55 @@ describe('scenes × steps (spec 175)', () => {
+     expect(PATH_SCENES.map((s) => exampleOf(s)?.target)).toEqual(["I'll walk you through the plan.", "I'm looking forward to the holidays."]);
+   });
+ });
++
++// Spec 176: the scene of 今日の練習. All the sentences of every pattern, as the app builds them with the chunk set on.
++const ALL = entriesOf(CHUNK_SET.chunks.map((c) => c.id));
++const WORK = PATH_SCENES[0].chunkIds;
++// One saved try for the first sentence of each pattern given.
++const tries = (chunkIds: string[], result: Attempt['result'] = 'ok'): Attempt[] =>
++  chunkIds.map((id, i) => ({ id: `t${i}`, phraseId: `${id}-0`, result, at: '2026-12-01T09:00:00.000Z' }));
++
++describe('the chosen scene, and the example of a scene (spec 176)', () => {
++  test('a pattern counts as said once one of its sentences has a saved 言えた; a miss, or a try of a phrase of no pattern, does not count', () => {
++    const [a, b, c] = WORK;
++    const attempts = [
++      ...tries([a]),
++      ...tries([b], 'ng'),
++      { id: 'x', phraseId: `${c}-1`, result: 'ng', at: '2026-12-01T09:00:00.000Z' },
++      { id: 'y', phraseId: `${c}-1`, result: 'ok', at: '2026-12-02T09:00:00.000Z' },
++      { id: 'z', phraseId: 'my-own-phrase', result: 'ok', at: '2026-12-02T09:00:00.000Z' },
++    ] satisfies Attempt[];
++    expect([...saidPatterns({ entries: ALL, attempts })].sort()).toEqual([a, c].sort());
++    expect(saidPatterns({ entries: ALL, attempts: [] }).size).toBe(0);
++  });
++
++  test('the recommended scene has the most patterns not yet said; at equal counts it is the first scene', () => {
++    const recommended = (attempts: Attempt[]) => recommendedScene({ entries: ALL, attempts }).id;
++    // 27 against 10 left.
++    expect(recommended([])).toBe('work');
++    // 10 against 10: the first.
++    expect(recommended(tries(WORK.slice(0, 17)))).toBe('work');
++    // 9 against 10.
++    expect(recommended(tries(WORK.slice(0, 18)))).toBe('daily');
++    // Misses leave a pattern not yet said.
++    expect(recommended(tries(WORK.slice(0, 18), 'ng'))).toBe('work');
++    // With the chunk set off there are no sentences, so nothing is said.
++    expect(recommendedScene({ entries: [], attempts: tries(WORK) }).id).toBe('work');
++  });
++
++  test('the current scene is the saved one when it is a scene; with nothing saved or an id that is not a scene, the recommended one', () => {
++    const said = { entries: ALL, attempts: tries(WORK.slice(0, 18)) };
++    expect(currentScene('work', said).id).toBe('work');
++    expect(currentScene('daily', { entries: ALL, attempts: [] }).id).toBe('daily');
++    expect(currentScene(null, said).id).toBe('daily');
++    expect(currentScene('travel', said).id).toBe('daily');
++    expect(currentScene(null, { entries: ALL, attempts: [] }).id).toBe('work');
++  });
++
++  test('the example of a scene is none of the sentences practised of its pattern (#736)', () => {
++    for (const scene of PATH_SCENES) {
++      const chunk = CHUNK_SET.chunks.find((c) => c.id === scene.example)!;
++      expect(chunk.phrases.map((p) => p.target)).not.toContain(exampleOf(scene)!.target);
++    }
++  });
++});
+diff --git a/src/paths.ts b/src/paths.ts
+index 47ba342..54286af 100644
+--- a/src/paths.ts
++++ b/src/paths.ts
+@@ -1,6 +1,7 @@
+ import type { IconName } from './Icon';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { SCENES } from './scenes';
++import type { AttemptResult } from './storage/types';
+ 
+ // Spec 175 (#730): the scenes × steps of the home for adults. Nothing in the app reads this yet; the next specs of #730
+ // keep the chosen scene, record the steps and start them from here.
+@@ -43,3 +44,25 @@ export const PATH_SCENES: PathScene[] = [
+ ];
+ 
+ export const exampleOf = (scene: PathScene): ChunkExample | undefined => CHUNK_EXAMPLES[scene.example];
++
++// Spec 176 (#730): the scene 今日の練習 follows. A pattern counts as said once one of its sentences has a saved 言えた, as
++// 言えた回数 and 最近言えた count; a miss alone does not count.
++type Entries = { chunkId: string; phrase: { id: string } }[];
++type Results = { phraseId: string; result: AttemptResult }[];
++
++export function saidPatterns({ entries, attempts }: { entries: Entries; attempts: Results }): Set<string> {
++  const ok = new Set(attempts.filter((a) => a.result === 'ok').map((a) => a.phraseId));
++  return new Set(entries.filter((e) => ok.has(e.phrase.id)).map((e) => e.chunkId));
++}
++
++// The scene with the most patterns not yet said; at equal counts, the first in PATH_SCENES.
++export function recommendedScene(said: { entries: Entries; attempts: Results }): PathScene {
++  const done = saidPatterns(said);
++  const left = (scene: PathScene) => scene.chunkIds.filter((id) => !done.has(id)).length;
++  return PATH_SCENES.reduce((best, scene) => (left(scene) > left(best) ? scene : best));
++}
++
++// The scene the learner chose, as saved; with nothing saved, or an id that is no longer a scene, the recommended one.
++export function currentScene(saved: string | null, said: { entries: Entries; attempts: Results }): PathScene {
++  return PATH_SCENES.find((s) => s.id === saved) ?? recommendedScene(said);
++}
+diff --git a/src/storage/settingsRepository.test.ts b/src/storage/settingsRepository.test.ts
+index cf98bf0..527f9b1 100644
+--- a/src/storage/settingsRepository.test.ts
++++ b/src/storage/settingsRepository.test.ts
+@@ -192,3 +192,31 @@ describe('the scene last chosen on 型をえらぶ (spec 163)', () => {
+     expect(await stored(db)).toEqual([{ key: 'patternScene', value: '' }]);
+   });
+ });
++
++describe('the scene of 今日の練習 (spec 176)', () => {
++  test('is null with no row, for an empty value and for a value that is not an id; a chosen scene is kept in one row of its own, beside the scene of 型をえらぶ, and a value that is not an id is refused (spec 176)', async () => {
++    const db = await createTestDatabase();
++    const repo = settingsRepository(db);
++    expect(await repo.pathScene()).toBeNull();
++    for (const value of ['', 'Work', '1', 'work!', ' daily']) {
++      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ['pathScene', value]);
++      expect(await repo.pathScene()).toBeNull();
++    }
++    await repo.setPathScene('daily');
++    expect(await repo.pathScene()).toBe('daily');
++    await repo.setPatternScene('chat');
++    await repo.setPathScene('work');
++    expect(await repo.pathScene()).toBe('work');
++    expect(await repo.patternScene()).toBe('chat');
++    expect(await stored(db)).toEqual(
++      expect.arrayContaining([
++        { key: 'pathScene', value: 'work' },
++        { key: 'patternScene', value: 'chat' },
++      ]),
++    );
++    expect(await stored(db)).toHaveLength(2);
++    for (const bad of ['', 'Work', 'work!']) await expect(repo.setPathScene(bad)).rejects.toThrow();
++    expect(await repo.pathScene()).toBe('work');
++    expect(await stored(db)).toHaveLength(2);
++  });
++});
+diff --git a/src/storage/settingsRepository.ts b/src/storage/settingsRepository.ts
+index 9f817fa..c362434 100644
+--- a/src/storage/settingsRepository.ts
++++ b/src/storage/settingsRepository.ts
+@@ -18,6 +18,9 @@ export type HintName = (typeof HINTS)[number];
+ // Spec 163 (#604): the scene last chosen on 型をえらぶ, as its id; no row or an empty value is すべて. Whether the id is still
+ // a scene with patterns on is for the screen to decide.
+ const PATTERN_SCENE_KEY = 'patternScene';
++// Spec 176 (#730): the scene of 今日の練習 the learner chose, as an id of PATH_SCENES (src/paths.ts). Like patternScene, only
++// the shape of the id is checked here; currentScene falls back to the recommended scene for an id that is not a scene.
++const PATH_SCENE_KEY = 'pathScene';
+ const isSceneId = (id: string) => /^[a-z][a-z-]*$/.test(id);
+ const isNoticeMinutes = (m: number) => Number.isInteger(m) && m >= 0 && m < 24 * 60 && m % NOTICE_STEP_MINUTES === 0;
+ 
+@@ -73,6 +76,15 @@ export function settingsRepository(db: Database) {
+       if (id !== null && !isSceneId(id)) throw new Error(`unknown scene: ${id}`);
+       await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [PATTERN_SCENE_KEY, id ?? '']);
+     },
++    async pathScene(): Promise<string | null> {
++      const rows = await db.getAllAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [PATH_SCENE_KEY]);
++      const value = rows[0]?.value ?? '';
++      return isSceneId(value) ? value : null;
++    },
++    async setPathScene(id: string): Promise<void> {
++      if (!isSceneId(id)) throw new Error(`unknown scene: ${id}`);
++      await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [PATH_SCENE_KEY, id]);
++    },
+     async hintsSeen(): Promise<HintName[]> {
+       const rows = await db.getAllAsync<{ key: string }>("SELECT key FROM settings WHERE key LIKE 'hintSeen.%' AND value = '1'", []);
+       const keys = new Set(rows.map((r) => r.key));
