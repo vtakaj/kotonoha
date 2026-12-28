@@ -6,7 +6,7 @@ The look of the app. This is a requirement: it replaces the earlier rules of the
 
 - Source: the owner's issue #769 (2026-12-28), which gives the content of "Hitokotome Design System v1.0", shared by the owner from ChatGPT: https://chatgpt.com/s/t_6b324f2768648191b16eb56de2d28f38 . This document takes the content from the issue text, not from that page
 - Values that the source does not give are not filled in here. They are marked **decided in implementation specs**
-- Points that need the owner are under [Pending](#pending-the-owner-decides)
+- What the owner settled is under [Decided by the owner](#decided-by-the-owner); points that still need the owner are under [Pending](#pending-the-owner-decides)
 
 ## Principles
 
@@ -37,7 +37,7 @@ Not defined in the source, **decided in implementation specs**: state colours (s
 
 ## Typography
 
-- Japanese: Noto Sans JP. English: Inter (bundling them is [pending](#pending-the-owner-decides))
+- Japanese: Noto Sans JP. English: Inter ([decided by the owner](#decided-by-the-owner); the new dependency is allowed)
 - Headings Semibold, body Regular. English phrases are set larger
 - Sizes (px, as a guide):
 
@@ -64,19 +64,19 @@ Not defined in the source, **decided in implementation specs**: sizes, spacing, 
 
 - Categories: 仕事 (work), 日常 (daily life), 雑談 (small talk), 旅行 (travel)
 - Natural light and muted colours. People have natural expressions and movements. No staged look like advertising photos. Not too much text over a photo
-- The sample images of the source come from outside. Before any image is brought into the repository, its right of use is checked; licensed photos go into `assets/` ([pending](#pending-the-owner-decides))
+- The images are AI-generated, photo-like, with natural light and low saturation, and go into `assets/` ([decided by the owner](#decided-by-the-owner)). The sample images of the source come from outside and are not used
 
 ## Home (application image)
 
 From the top:
 
 1. The app name
-2. A large heading 「今日も、ひとこと。」
+2. A large heading: the line of the day of R-37 ([decided by the owner](#decided-by-the-owner); the source has the fixed 「今日も、ひとこと。」)
 3. A supporting line
-4. A large hero photo with rounded corners
+4. A large hero photo (an AI-generated image) with rounded corners
 5. A white card: a pill TODAY'S PRACTICE, a heading, 「10問・約3分」 and 「練習を始める →」
 6. シーンから練習する: photo cards of the scenes in two columns
-7. A bottom bar of four icons ([pending](#pending-the-owner-decides))
+7. A bottom bar: the current tab bar with its text labels, not icons only ([decided by the owner](#decided-by-the-owner); the source has four icons)
 
 ## Implementation layout (proposal in the source)
 
@@ -108,27 +108,35 @@ Decided in implementation specs, within the principles and tokens above:
 - Sizes, spacing, corner radii and shadows of every component, and the values of `spacing` and `radius`
 - The look of screens other than home (practice, the scene screen, the calendar, settings and so on)
 
+## Decided by the owner
+
+From the owner's comments on #769.
+
+| Point | Decision | Comment |
+|---|---|---|
+| Fonts | As in the issue: Noto Sans JP for Japanese, Inter for English. Adding a new dependency for them is allowed | 2026-12-28 12:43 |
+| Images | AI-generated, not a search for licensed photos: 仕事, 日常, 雑談, 旅行, photo-like, natural light, low saturation, put into `assets/` | 2026-12-28 12:43 |
+| Bottom bar | With text labels: the current tab bar, not icons only | 2026-12-28 12:46 |
+| Heading of home | The line of the day, not the fixed 「今日も、ひとこと。」 | 2026-12-28 12:46 |
+
 ## Pending: the owner decides
 
-These are not decided here.
+This is not decided here.
 
-1. **Fonts.** Noto Sans JP and Inter need a new dependency (a font package). The owner decides on new dependencies. Until then the system typeface stays
-2. **Photos.** The photos need licensed images in `assets/`, with the rights checked before they are imported. Which images, and from where, is the owner's call. Until then no photo is added
-3. **The bottom bar.** The home sample has a bottom bar of four icons; the app has its current tab bar. Whether the tab bar changes, and to what four entries, is the owner's call
-4. **The heading of home.** The home sample has the fixed heading 「今日も、ひとこと。」 where R-37 has the quiet line of the day. The line of the day stays until the owner says otherwise
+1. **The colour of Secondary Text.** The owner decides it after seeing samples (comment on #769, 2026-12-28 12:46)
 
 ## What this replaces
 
 - The 2 pt black border on everything that can be pressed ([spec 093](../../specs/093-flat-2d.md), [spec 148](../../specs/148-warm-colours.md))
 - The palette of [spec 148](../../specs/148-warm-colours.md) (ground `#FAF7F0`, deep green `#1F5A44`, pale green `#D4EAD6`, gold `#B8892B` and the rest of `allSeason`)
-- The system typeface of each platform ([decision 003](../decisions/003-look.md), spec 102), once the fonts above are approved
+- The system typeface of each platform ([decision 003](../decisions/003-look.md), spec 102)
 - R-18 and the look of item 7 of [decision 011](../decisions/011-redesign-practice-first.md) (light ground, coloured faces with a 2 pt black border, system font)
 
 ## Notes for the implementation specs (the assistant's)
 
 These are observations, not part of the source:
 
-- Secondary Text `#7D887F` reads at about 3.4:1 on Background and 3.7:1 on Surface. Spec 148 required 4.5:1 or more for every text on its fill. Where Secondary Text may be used is decided in the implementation specs, or asked of the owner
+- Secondary Text `#7D887F` reads at about 3.4:1 on Background and 3.7:1 on Surface. Spec 148 required 4.5:1 or more for every text on its fill. The owner decides the colour after seeing samples ([pending](#pending-the-owner-decides))
 - Accent `#D9AD62` reads at about 2.1:1 on Surface, so it cannot be a colour of text, as the gold of spec 148 was not
 - White on Primary reads at about 7.9:1
 - The principle Calm ("no showy effects") and the celebration at the end of practice (R-33) are not compared here

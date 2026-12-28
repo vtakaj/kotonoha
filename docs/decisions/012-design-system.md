@@ -11,7 +11,7 @@ Status: proposed. The owner decided on issue #769 (2026-12-28) that the design s
 3. **The recommendations A, C, C are followed**, as the owner decided in a comment on #769 (2026-12-28): taste A (warm and friendly), photos C (large on home, restrained on practice screens), deliverable C (down to implementation code that can be brought into Expo). This settles the mismatch between the page's selections (1-A, 2-A, 3-B) and its recommendations
 4. **Colours and spacing come from tokens.** Components take them from the tokens and do not write them themselves, as decision 003 already asked of colours. The layout of `src/design-system/` in the source is a proposal; the implementation specs fix the files
 5. **What the source does not define is decided in the implementation specs**: state colours, the pressed state, dark mode, and the values of sizes, spacing, corner radii and shadows
-6. **Not decided here; the owner decides**: bundling Noto Sans JP and Inter (a new dependency), the licensed photos in `assets/`, and whether the bottom bar of four icons in the home sample replaces the current tab bar. Until the owner decides, the system typeface stays, no photo is added and the tab bar stays
+6. **Decided by the owner in comments on #769** (2026-12-28, 12:43 and 12:46): Noto Sans JP and Inter as in the issue, with a new dependency allowed; AI-generated images (仕事, 日常, 雑談, 旅行; photo-like, natural light, low saturation) in `assets/`, not licensed photos; the current tab bar with its text labels, not icons only; the line of the day as the heading of home. **Still open**: the colour of Secondary Text, which the owner decides after seeing samples
 
 ## What does not change
 
@@ -21,12 +21,12 @@ Status: proposed. The owner decided on issue #769 (2026-12-28) that the design s
 
 ## Order (specs)
 
-1. The tokens: the 8 colours replace the values of `allSeason`, and the 2 pt black border goes. The contrast of Secondary Text (about 3.4:1 on Background) is settled here
+1. The tokens: the 8 colours replace the values of `allSeason`, and the 2 pt black border goes. The colour of Secondary Text (about 3.4:1 on Background) follows the owner's decision
 2. The components: Primary Button, Secondary Button, Phrase Card, Progress, Scene Card
-3. Home after the image of the design system (the photos wait for the owner's decision on images)
+3. Home after the image of the design system (with AI-generated images)
 4. The other screens
 
 ## Watch for
 
 - Existing tests assert the palette of spec 148 and the 2 pt border (`expectTappable`, `expectOneFlatLook`, `src/theme.test.ts`); each spec names the tests it changes
-- The fixed heading 「今日も、ひとこと。」 of the home sample and the line of the day of R-37 sit in the same place; the line of the day stays until the owner says otherwise
+- The heading of home is the line of the day of R-37, not the fixed 「今日も、ひとこと。」 of the home sample
