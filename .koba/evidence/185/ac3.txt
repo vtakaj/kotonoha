@@ -1,0 +1,6 @@
+== name-only
+src/App.test.tsx
+== removed test/it/describe lines
+== removed lines in App.test.tsx
+-    expect(screen.getByTestId('today-title').props.children).toBe(`今日の${on}問`);
+-    expect(screen.getByTestId('today-minutes').props.children).toBe(`約${Math.max(1, Math.round((on * 3) / PRACTICE_SIZE))}分で練習できます`);
