@@ -1,19 +1,23 @@
+import { colors } from './design-system/tokens/colors';
+
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
   allSeason: {
-    // Spec 148 (#608): a warm off-white ground, deep green for what starts practice, pale green for soft fills, and a
-    // restrained gold kept for what is done or reached. Every text colour reads at 4.5:1 or more on every fill it sits on.
-    ground: '#FAF7F0',
-    card: '#FFFFFF',
-    raised: '#FFFFFF',
-    raisedEdge: '#23211C',
-    line: '#23211C',
-    text: '#23211C',
+    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the eight tokens do
+    // not cover (the leaf states and calendar levels, the stickers, the pattern words, the soft text) keep the values of
+    // spec 148. Every text colour reads at 4.5:1 or more on every fill it sits on.
+    ground: colors.background,
+    card: colors.surface,
+    raised: colors.surface,
+    raisedEdge: colors.text,
+    line: colors.text,
+    text: colors.text,
+    // Not secondaryText: that token reads under 4.5:1 on the ground, and this colour is used for small text.
     textSoft: '#5C574E',
-    accent: '#1F5A44',
-    accentEdge: '#23211C',
+    accent: colors.primary,
+    accentEdge: colors.text,
     // The label and icon on the accent (a primary button).
-    onAccent: '#FFFFFF',
+    onAccent: colors.surface,
     leafPale: '#D4EAD6',
     leafTurning: '#A8D5AE',
     leafTurned: '#5FAE7A',
@@ -24,10 +28,10 @@ export const palettes = {
     sticker4: '#BFDBEA',
     sticker5: '#D9CEEC',
     pattern: '#245F73',
-    // Never a text colour (3.16:1 on the card): a small mark only.
-    gold: '#B8892B',
-    // What is only shown, not pressed: a little darker than the ground.
-    flat: '#EFEAE0',
+    // Never a text colour (2.08:1 on the card): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
+    gold: colors.accent,
+    // What is only shown, not pressed: a pale green, a little darker than the ground.
+    flat: colors.primaryLight,
   },
 };
 
