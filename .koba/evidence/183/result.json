@@ -1,0 +1,25 @@
+{
+  "spec": "183",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-28T09:38:18.342Z",
+  "duration_ms": 38445,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/183-week-circles",
+  "head": "ef8e1cfac825e578d60cb7f432e416e9c6f5df4b",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/weekCircles.test.ts",
+    "src/weekCircles.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
