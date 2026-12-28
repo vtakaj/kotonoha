@@ -1,6 +1,7 @@
 import type { IconName } from './Icon';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { SCENES } from './scenes';
+import type { AttemptResult } from './storage/types';
 
 // Spec 175 (#730): the scenes × steps of the home for adults. Nothing in the app reads this yet; the next specs of #730
 // keep the chosen scene, record the steps and start them from here.
@@ -43,3 +44,25 @@ export const PATH_SCENES: PathScene[] = [
 ];
 
 export const exampleOf = (scene: PathScene): ChunkExample | undefined => CHUNK_EXAMPLES[scene.example];
+
+// Spec 176 (#730): the scene 今日の練習 follows. A pattern counts as said once one of its sentences has a saved 言えた, as
+// 言えた回数 and 最近言えた count; a miss alone does not count.
+type Entries = { chunkId: string; phrase: { id: string } }[];
+type Results = { phraseId: string; result: AttemptResult }[];
+
+export function saidPatterns({ entries, attempts }: { entries: Entries; attempts: Results }): Set<string> {
+  const ok = new Set(attempts.filter((a) => a.result === 'ok').map((a) => a.phraseId));
+  return new Set(entries.filter((e) => ok.has(e.phrase.id)).map((e) => e.chunkId));
+}
+
+// The scene with the most patterns not yet said; at equal counts, the first in PATH_SCENES.
+export function recommendedScene(said: { entries: Entries; attempts: Results }): PathScene {
+  const done = saidPatterns(said);
+  const left = (scene: PathScene) => scene.chunkIds.filter((id) => !done.has(id)).length;
+  return PATH_SCENES.reduce((best, scene) => (left(scene) > left(best) ? scene : best));
+}
+
+// The scene the learner chose, as saved; with nothing saved, or an id that is no longer a scene, the recommended one.
+export function currentScene(saved: string | null, said: { entries: Entries; attempts: Results }): PathScene {
+  return PATH_SCENES.find((s) => s.id === saved) ?? recommendedScene(said);
+}
