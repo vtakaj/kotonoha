@@ -1,7 +1,7 @@
 ---
 id: 186
 title: The four tiles leave home — 型をえらぶ, 質問に答える, 続きを言う and 3秒で言える？ are opened from the steps of the scene screen only, and home is the line of the day, today's card, 今日言えた, 練習する場面 and この7日間
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/186-tiles-leave-home.md
 irreversible: []
 issues: [752]
