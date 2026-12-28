@@ -1,0 +1,537 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 36e7145..a29b2b8 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4467,8 +4467,10 @@ test('the midnight timer and the AppState listener are removed on unmount', asyn
+ 
+ // ---- Spec 059: home opens with today's first words ----
+ 
+-// The chunk of WEDNESDAY (2026-07-01) with all 37 chunks on, and nothing said (spec 157; with the 32 chunks before it, it was 「I feel like ~」).
+-const lookingForward = () => CHUNK_SET.chunks.find((c) => c.id === 'looking-forward-to')!;
++// The chunk of WEDNESDAY (2026-07-01) with all 37 chunks on, and nothing said: since spec 178 it is one of the 27 patterns of
++// 仕事, the scene recommended with nothing said (with all 37 patterns it was 「I'm looking forward to ~」; with the 32
++// chunks before spec 157, 「I feel like ~」).
++const walkYouThrough = () => CHUNK_SET.chunks.find((c) => c.id === 'walk-you-through')!;
+ const feelLike = () => CHUNK_SET.chunks.find((c) => c.id === 'feel-like')!;
+ const monthDay = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
+ // The AppState listener the tests of spec 057 caught is not given back by their restore, so these tests bring their own.
+@@ -4490,12 +4492,12 @@ test("home opens with today's first words", async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('today-card');
+-  const chunk = lookingForward();
++  const chunk = walkYouThrough();
+   const card = within(todayCard());
+   expect(card.getByText('今日のひとこと目')).toBeTruthy();
+   expect(card.getByTestId('today-date').props.children).toBe('7月1日');
+-  expect(chunk.pattern).toBe("I'm looking forward to ~");
+-  expect(todayFirst()).toBe("I'm looking forward to...");
++  expect(chunk.pattern).toBe("I'll walk you through ~");
++  expect(todayFirst()).toBe("I'll walk you through...");
+   expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
+   // #462: no Japanese of an example and no cheer on the card.
+   expect(card.queryByText(chunk.phrases[0].native)).toBeNull();
+@@ -4519,9 +4521,9 @@ test("the card practises today's pattern", async () => {
+   setNow(WEDNESDAY);
+   await render(<App />);
+   await screen.findByTestId('today-card');
+-  const chunk = lookingForward();
+-  expect(todayFirst()).toBe("I'm looking forward to...");
+-  const first = "I'm looking forward to...";
++  const chunk = walkYouThrough();
++  expect(todayFirst()).toBe("I'll walk you through...");
++  const first = "I'll walk you through...";
+   // Spec 130: the card is not a button; its buttons are 練習する (decision 011, items 1 and 7) and 聞く of the example.
+   expect(todayCard().props.accessibilityRole).toBeUndefined();
+   const button = within(todayCard()).getByRole('button', { name: '練習する' });
+@@ -4625,7 +4627,7 @@ test("the look of today's card", async () => {
+   walk(screen.toJSON() as unknown as Json, false);
+   // The title, the date, the first words and the meaning first (#462: no cheer); spec 130 adds the example and 練習する after them.
+   const words = (t: Json) => (t.children ?? []).map((c) => (typeof c === 'string' ? c : '')).join('');
+-  expect(texts.slice(0, 4).map(words)).toEqual(['今日のひとこと目', '7月1日', "I'm looking forward to...", lookingForward().gloss]);
++  expect(texts.slice(0, 4).map(words)).toEqual(['今日のひとこと目', '7月1日', "I'll walk you through...", walkYouThrough().gloss]);
+   expect(texts.length).toBeGreaterThan(4);
+   for (const t of texts) {
+     expect(Object.values(palette)).toContain(styleOf(t).color);
+@@ -7719,7 +7721,7 @@ describe('the daily notification (R-35, #294)', () => {
+     setNow(EARLY);
+     await render(<App />);
+     await screen.findByTestId('today-card');
+-    expect(todayFirst()).toBe("I'm looking forward to...");
++    expect(todayFirst()).toBe("I'll walk you through...");
+     await openSettings();
+     await fireEvent.press(noticeSwitch());
+     await settle();
+@@ -7729,8 +7731,8 @@ describe('the daily notification (R-35, #294)', () => {
+     expect(await storedSettings(db)).toMatchObject({ dailyNotice: '1' });
+     expect(scheduledTimes()).toEqual([1, 2, 3, 4, 5, 6, 7].map((d) => at(d, 8)));
+     const first = mockNotices.scheduled[0];
+-    expect(first.content).toEqual({ title: '今日のひとこと目', body: "I'm looking forward to ~", data: { chunkId: 'looking-forward-to' } });
+-    expect(first.content.body).toBe(lookingForward().pattern);
++    expect(first.content).toEqual({ title: '今日のひとこと目', body: "I'll walk you through ~", data: { chunkId: 'walk-you-through' } });
++    expect(first.content.body).toBe(walkYouThrough().pattern);
+     for (const n of mockNotices.scheduled) {
+       expect(CHUNK_SET.chunks.find((c) => c.id === n.content.data.chunkId)?.pattern).toBe(n.content.body);
+     }
+@@ -8121,11 +8123,11 @@ describe("練習する starts with today's pattern (spec 124)", () => {
+ 
+ // ---- Spec 125: もう少し練習する (今日 N / M in practice until spec 161) ----
+ 
+-// Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside looking-forward-to, today's pattern on
+-// that day; returns their Japanese.
++// Saves 言えなかった yesterday (of WEDNESDAY) for `count` phrases of the chunk set outside walk-you-through, today's pattern on
++// that day (spec 178); returns their Japanese.
+ async function missedYesterday(db: TestDb, count: number): Promise<string[]> {
+   const { chunkPhrases } = require('./storage/chunkSets') as typeof import('./storage/chunkSets');
+-  const entries = (await chunkPhrases(db as never)).filter((e) => e.chunkId !== 'looking-forward-to').slice(0, count);
++  const entries = (await chunkPhrases(db as never)).filter((e) => e.chunkId !== 'walk-you-through').slice(0, count);
+   expect(entries).toHaveLength(count);
+   for (const e of entries) await addAttemptRow(db, e.phrase.id, 'ng', new Date(2026, 5, 30, 9).toISOString());
+   return entries.map((e) => e.phrase.native);
+@@ -8377,16 +8379,16 @@ describe('続きを言う and 場面で言う after 替えて言う (spec 129)',
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     // The pattern of WEDNESDAY.
+-    expect(patternOnCard().id).toBe('looking-forward-to');
++    expect(patternOnCard().id).toBe('walk-you-through');
+     await passCard();
+     for (let i = 0; i < 2 + SWAP_CARDS; i++) await markOk();
+     expect(await attemptCount(db)).toBe(2);
+     const n = countN();
+-    expect(talkNow()).toEqual(['続きを言う', "I'm looking forward to..."]);
++    expect(talkNow()).toEqual(['続きを言う', "I'll walk you through..."]);
+     expect(screen.queryByText('答えを見る')).toBeNull();
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+-    expect(talkNow()).toEqual(['質問に答える', 'Any plans for the weekend?']);
++    expect(talkNow()).toEqual(['質問に答える', 'Can you show us how it works?']);
+     expect(countN()).toBe(n);
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+@@ -8578,7 +8580,7 @@ describe('after a practice ends by itself (spec 132)', () => {
+     await fireEvent.press(screen.getByText('もう少し練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+     const chunk = CHUNK_SET.chunks.find((c) => within(screen.getByTestId('pattern-card')).queryByText(c.pattern) !== null)!;
+-    expect(chunk.id).not.toBe('looking-forward-to');
++    expect(chunk.id).not.toBe('walk-you-through');
+     await passCard();
+     await markOk();
+     await markOk();
+@@ -9274,18 +9276,18 @@ describe('the shape of home (spec 130)', () => {
+ 
+   test('the card of 今日のひとこと目 shows the first words, the meaning, an example with the pattern words in the colour of the pattern, and 練習する with no count (spec 130)', async () => {
+     const { spy } = await openHome();
+-    const chunk = lookingForward();
++    const chunk = walkYouThrough();
+     const example = CHUNK_EXAMPLES[chunk.id];
+     const card = within(todayCard());
+-    expect(card.getByTestId('today-first').props.children).toBe("I'm looking forward to...");
++    expect(card.getByTestId('today-first').props.children).toBe("I'll walk you through...");
+     expect(card.getByTestId('today-gloss').props.children).toBe(chunk.gloss);
+     expect(card.getByText('たとえば')).toBeTruthy();
+     const words = card.getByTestId('today-example-target').props.children as { props: { children: string } }[];
+     expect(words.map((w) => w.props.children).join('')).toBe(example.target);
+     expect(card.getByTestId('today-example-native').props.children).toBe(example.native);
+-    // The pattern words (I'm looking forward to) are heavy and purple; the rest is plain.
++    // The pattern words (I'll walk you through) are heavy and purple; the rest is plain.
+     const coloured = card.getAllByTestId('today-example-pattern');
+-    expect(coloured.map((t) => String(t.props.children).trim())).toEqual(["I'm", 'looking', 'forward', 'to']);
++    expect(coloured.map((t) => String(t.props.children).trim())).toEqual(["I'll", 'walk', 'you', 'through']);
+     for (const t of coloured) expect(styleOf(t)).toMatchObject({ ...fonts.heavy, color: palette.pattern });
+     // The example is not one of the sentences that practice asks (no answer shown before it is said).
+     for (const p of chunk.phrases) {
+@@ -9310,7 +9312,7 @@ describe('the shape of home (spec 130)', () => {
+     expect(said).not.toHaveBeenCalled();
+     await fireEvent.press(listen);
+     expect(said).toHaveBeenCalledTimes(1);
+-    expect(said).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['looking-forward-to'].target, 'en');
++    expect(said).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['walk-you-through'].target, 'en');
+     expect(screen.getByTestId('today-card')).toBeTruthy();
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     said.mockRestore();
+@@ -10454,14 +10456,14 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     const order = treeOrder();
+     expect(order.indexOf('#today-date')).toBeLessThan(order.indexOf('#today-done-icon'));
+     expect(order.indexOf('#today-done-icon')).toBeLessThan(order.indexOf('#today-first'));
+-    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', "I'm looking forward to..."]);
++    expect(textsIn('today-card').slice(0, 3)).toEqual(['今日のひとこと目', '7月1日', "I'll walk you through..."]);
+     // Today's pattern stays, and its example is heard again with 聞く.
+-    expect(todayFirst()).toBe("I'm looking forward to...");
+-    expect(card.getByTestId('today-gloss').props.children).toBe(lookingForward().gloss);
++    expect(todayFirst()).toBe("I'll walk you through...");
++    expect(card.getByTestId('today-gloss').props.children).toBe(walkYouThrough().gloss);
+     const speak = jest.spyOn(speech, 'speak').mockImplementation(() => {});
+     await fireEvent.press(card.getByRole('button', { name: '例文を聞く' }));
+     expect(speak).toHaveBeenCalledTimes(1);
+-    expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['looking-forward-to'].target, 'en');
++    expect(speak).toHaveBeenLastCalledWith(CHUNK_EXAMPLES['walk-you-through'].target, 'en');
+     expect(screen.queryByText(PATTERN_CARD_TEXT)).toBeNull();
+     speak.mockRestore();
+     expect(card.queryByTestId('today-plan')).toBeNull();
+@@ -10481,7 +10483,7 @@ describe('the hero of home: today\'s pattern with 練習する, 「10問・約3
+     expect(screen.queryAllByRole('button').filter((b) => styleOf(b).backgroundColor === palette.accent)).toHaveLength(0);
+     await fireEvent.press(button);
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+-    expect(within(screen.getByTestId('pattern-card')).getByText(lookingForward().pattern)).toBeTruthy();
++    expect(within(screen.getByTestId('pattern-card')).getByText(walkYouThrough().pattern)).toBeTruthy();
+     spy.mockRestore();
+   });
+ 
+@@ -10878,7 +10880,7 @@ describe('疑問形 and the question patterns (spec 157)', () => {
+     await screen.findByTestId('today-card');
+     await fireEvent.press(screen.getByText('練習する'));
+     await screen.findByText(PATTERN_CARD_TEXT);
+-    const chunk = lookingForward();
++    const chunk = walkYouThrough();
+     expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
+     await passCard();
+     await markOk();
+@@ -10890,14 +10892,14 @@ describe('疑問形 and the question patterns (spec 157)', () => {
+     for (let i = 0; i < 3; i++) await act(async () => {});
+     await reveal();
+     expect(labelNow()).toBe('替えて言う・疑問形');
+-    expect(nativeNow()).toBe('週末を楽しみにしていますか');
++    expect(nativeNow()).toBe('手順を順に説明してもらえますか');
+     // The revealed answer asks, word for word (spec 158).
+-    expect(screen.getByText('Are you looking forward to the weekend?')).toBeTruthy();
++    expect(screen.getByText('Can you walk me through the steps?')).toBeTruthy();
+     expect(within(screen.getByTestId('pattern-chip')).getByText(chunk.pattern)).toBeTruthy();
+     await fireEvent.press(screen.getByText('言えた'));
+     for (let i = 0; i < 3; i++) await act(async () => {});
+     await reveal();
+-    expect(labelNow()).toBe('替えて言う・〜の部分');
++    expect(labelNow()).toBe('替えて言う・目的語');
+     expect(await attemptCount(db)).toBe(2);
+     spy.mockRestore();
+   });
+@@ -11037,3 +11039,78 @@ describe('the line of the day at the top of home (spec 173)', () => {
+     second.spy.mockRestore();
+   });
+ });
++
++// ---- Spec 178 (#730): 今日の練習 follows the chosen scene ----
++
++describe('今日の練習 follows the chosen scene (spec 178)', () => {
++  const stepRows = (db: TestDb) => db.getAllAsync('SELECT sceneId, stepId, count FROM step_progress ORDER BY sceneId, stepId', []);
++  const markOne = async () => {
++    await reveal();
++    await fireEvent.press(screen.getByText('言えた'));
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++  const startToday = async () => {
++    await fireEvent.press(within(todayCard()).getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await passCard();
++  };
++  const quit = () => fireEvent.press(screen.getByLabelText('やめる'));
++
++  test("today's pattern is one of the scene saved, here 日常生活, and 練習する climbs it (spec 178)", async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await jest.requireActual('./storage/settingsRepository').settingsRepository(db).setPathScene('daily');
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    const chunk = CHUNK_SET.chunks.find((c) => c.id === 'first-time')!;
++    expect(todayFirst()).toBe('This is our first time...');
++    await fireEvent.press(within(todayCard()).getByText('練習する'));
++    await screen.findByText(PATTERN_CARD_TEXT);
++    expect(within(screen.getByTestId('pattern-card')).getByText(chunk.pattern)).toBeTruthy();
++    spy.mockRestore();
++  });
++
++  test('a practice of 練習する that ends with a mark counts for the first step of the scene not yet practised; one with no mark counts for nothing (spec 178)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await startToday();
++    await markOne();
++    await quit();
++    await screen.findByTestId('today-card');
++    expect(await stepRows(db)).toEqual([{ sceneId: 'work', stepId: 'basic', count: 1 }]);
++    await startToday();
++    await quit();
++    await screen.findByTestId('today-card');
++    expect(await stepRows(db)).toEqual([{ sceneId: 'work', stepId: 'basic', count: 1 }]);
++    await startToday();
++    await markOne();
++    await quit();
++    await screen.findByTestId('today-card');
++    expect(await stepRows(db)).toEqual([
++      { sceneId: 'work', stepId: 'basic', count: 1 },
++      { sceneId: 'work', stepId: 'widen', count: 1 },
++    ]);
++    spy.mockRestore();
++  });
++
++  test('a practice started anywhere else than 今日の練習 counts for no step (spec 178)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('today-card');
++    await startPatternPractice();
++    await screen.findByText(PATTERN_CARD_TEXT);
++    await passCard();
++    await markOne();
++    await quit();
++    await screen.findByTestId('pattern-list');
++    expect(await attemptCount(db)).toBe(1);
++    expect(await stepRows(db)).toEqual([]);
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 6b3d542..b4e1182 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,6 +18,7 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
++import { currentScene, entriesOfScene } from './paths';
+ import { patternWords } from './patternWords';
+ import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
+ import Practice from './Practice';
+@@ -26,8 +27,9 @@ import SceneSay from './SceneSay';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
++import { todayStep } from './stepProgress';
+ import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo } from './storage';
++import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { speak, stopSpeaking } from './speech';
+ import { SWAP_CARDS } from './swapCards';
+@@ -77,6 +79,11 @@ export default function App() {
+   const [practiceLeft, setPracticeLeft] = useState<string[]>([]);
+   // The phrases of the chunk set (spec 034); 型の練習 is shown while there are any.
+   const [chunkEntries, setChunkEntries] = useState<{ chunkId: string; phrase: Phrase }[]>([]);
++  // Spec 178 (#730): the scene of 今日の練習 as saved (spec 176) and the steps practised (spec 177), read with the rest.
++  const [savedScene, setSavedScene] = useState<string | null>(null);
++  const [stepRecords, setStepRecords] = useState<StepRecord[]>([]);
++  // The scene and step of the practice started from 今日の練習, and how many marks it has taken; null for any other.
++  const todayRun = useRef<{ sceneId: string; stepId: string; marks: number } | null>(null);
+   // Set while the practice is a pattern practice.
+   const [patterns, setPatterns] = useState<PracticePattern[] | null>(null);
+   // Spec 143: the screen of 型をえらぶ is open.
+@@ -338,7 +345,7 @@ export default function App() {
+     const id = ++reloadId.current;
+     const g = await getGateway();
+     const open = contentsRef.current;
+-    const [p, a, c, s, off, m, ids, own] = await Promise.all([
++    const [p, a, c, s, off, m, ids, own, scene, steps] = await Promise.all([
+       g.phrases.list(),
+       g.attempts.list(),
+       g.chunkPhrases(),
+@@ -347,6 +354,8 @@ export default function App() {
+       g.phraseSets.mine(),
+       open === null ? Promise.resolve(null) : g.phraseSets.phraseIds(open),
+       g.phraseSets.own(),
++      g.settings.pathScene(),
++      g.stepProgress.list(),
+     ]);
+     if (id !== reloadId.current) return;
+     setSets(s);
+@@ -357,6 +366,8 @@ export default function App() {
+     setPhrases(p);
+     setAttempts(a);
+     setChunkEntries(c);
++    setSavedScene(scene);
++    setStepRecords(steps);
+     setNow(new Date());
+     setLoaded(true);
+   }, []);
+@@ -438,6 +449,7 @@ export default function App() {
+   };
+ 
+   const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
++    if (todayRun.current) todayRun.current.marks++;
+     const g = await getGateway();
+     await g.attempts.add(phraseId, result, durationMs);
+     // The save may finish after practice has ended and the list is already shown.
+@@ -450,11 +462,28 @@ export default function App() {
+   const onPhrases = phrases.filter((p) => !offIds.has(p.id) && p.native !== '');
+   const onChunkEntries = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
+ 
++  // Spec 178 (#730): today's pattern is one of the current scene (spec 176), while any of its patterns is on; with none
++  // on, it is one of all the patterns on, as before, and the practice is not of the scene.
++  const scene = currentScene(savedScene, { entries: onChunkEntries, attempts });
++  const todayEntries = entriesOfScene(scene, onChunkEntries);
+   // Today's amount (R-33), against `now` like the rest of home; it moves to the new day with it.
+   // Spec 125: the sentences of today's pattern are counted inside it (decision 011, item 3).
+-  const today = todayPattern({ entries: onChunkEntries, attempts, now });
++  const today = todayPattern({ entries: todayEntries, attempts, now });
+   const amount = todayAmount(onPhrases, attempts, now, (today?.phrases ?? []).map((p) => p.id));
+   const amountDone = amount.left.length === 0;
++  // Spec 178: the practice of 今日の練習, with the もう少し練習する that follow it, counts once as a practice of its step
++  // (spec 177) when it ends (ホームに戻る or やめる) with at least one mark. A failed save only leaves the step not practised.
++  const endTodayRun = async () => {
++    const run = todayRun.current;
++    todayRun.current = null;
++    if (!run || run.marks === 0) return;
++    try {
++      const g = await getGateway();
++      await g.stepProgress.record(run.sceneId, run.stepId);
++    } catch {
++      // Nothing to show: the practice itself is saved.
++    }
++  };
+   // Spec 124: 練習する climbs a pattern first, its card and its sentences, then goes on to today's share; together they
+   // are PRACTICE_SIZE sentences. The phrases of today's amount not yet tried come first among the rest; the rest of the
+   // round is as spec 083 has it. Without a pattern (no chunk on) it is the round of spec 083 alone.
+@@ -484,6 +513,7 @@ export default function App() {
+     startLadder(next, true);
+   };
+   const startPractice = () => {
++    todayRun.current = today && scene.chunkIds.includes(today.chunkId) ? { sceneId: scene.id, stepId: todayStep(scene.id, stepRecords).id, marks: 0 } : null;
+     setClimbed([]);
+     startLadder(today ? { chunkId: today.chunkId, pattern: today.pattern, gloss: today.gloss, phrases: today.phrases } : undefined, true);
+   };
+@@ -510,14 +540,13 @@ export default function App() {
+   const lastSaidNow = lastSaid({ phrases: onPhrases, attempts, now });
+ 
+   // The schedule of the daily notification is replaced whenever its plan changes: on start, after practice, at
+-  // midnight, when a set is switched, and when the setting changes. Turned off, the plan is empty and clears it.
+-  const noticePlan = useMemo(
+-    () =>
+-      noticeOn && loaded
+-        ? planNotices({ entries: chunkEntries.filter((e) => !offIds.has(e.phrase.id)), attempts, now, minutes: noticeMinutes })
+-        : [],
+-    [noticeOn, loaded, chunkEntries, offIds, attempts, now, noticeMinutes],
+-  );
++  // midnight, when a set is switched, and when the setting changes. Spec 178: its patterns are those of the current
++  // scene, as on the card. Turned off, the plan is empty and clears it.
++  const noticePlan = useMemo(() => {
++    if (!noticeOn || !loaded) return [];
++    const on = chunkEntries.filter((e) => !offIds.has(e.phrase.id));
++    return planNotices({ entries: entriesOfScene(currentScene(savedScene, { entries: on, attempts }), on), attempts, now, minutes: noticeMinutes });
++  }, [noticeOn, loaded, chunkEntries, offIds, attempts, now, noticeMinutes, savedScene]);
+   const noticeKey = JSON.stringify(noticePlan);
+   useEffect(() => {
+     if (!noticeRead || !loaded) return;
+@@ -537,6 +566,7 @@ export default function App() {
+   // Spec 163 (#604): `quit` is やめる (or the system back); after a practice of 型をえらぶ it goes back to that screen.
+   // ホームに戻る of the end screen goes home.
+   const closePractice = async (quit = false) => {
++    await endTodayRun();
+     await reload();
+     if (quit && fromPick) setChoosing(true);
+     setFromPick(false);
+diff --git a/src/paths.test.ts b/src/paths.test.ts
+index 6e165ea..b075b1e 100644
+--- a/src/paths.test.ts
++++ b/src/paths.test.ts
+@@ -1,4 +1,4 @@
+-import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
++import { PATH_SCENES, PRACTICE_MODES, STEPS, currentScene, entriesOfScene, exampleOf, recommendedScene, saidPatterns, type PracticeMode } from './paths';
+ import { patternWords } from './patternWords';
+ import { CHUNK_EXAMPLES } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+@@ -127,3 +127,15 @@ describe('the chosen scene, and the example of a scene (spec 176)', () => {
+     }
+   });
+ });
++
++describe('the patterns of 今日の練習 (spec 178)', () => {
++  test('the patterns of today are those of the scene while any of them is on; with none on, every pattern on (spec 178)', () => {
++    const [work, daily] = PATH_SCENES;
++    const on = entriesOf(['about-to', 'came-across', 'walk-you-through']);
++    expect(entriesOfScene(work, on).map((e) => e.chunkId)).toEqual(['about-to', 'about-to', 'walk-you-through', 'walk-you-through']);
++    expect(entriesOfScene(daily, on).map((e) => e.phrase.id)).toEqual(['came-across-0', 'came-across-1']);
++    const workOnly = entriesOf(['about-to']);
++    expect(entriesOfScene(daily, workOnly)).toEqual(workOnly);
++    expect(entriesOfScene(work, [])).toEqual([]);
++  });
++});
+diff --git a/src/paths.ts b/src/paths.ts
+index 54286af..19c2664 100644
+--- a/src/paths.ts
++++ b/src/paths.ts
+@@ -66,3 +66,10 @@ export function recommendedScene(said: { entries: Entries; attempts: Results }):
+ export function currentScene(saved: string | null, said: { entries: Entries; attempts: Results }): PathScene {
+   return PATH_SCENES.find((s) => s.id === saved) ?? recommendedScene(said);
+ }
++
++// Spec 178 (#730): the patterns 今日の練習 takes its pattern from: those of the scene, while any of them is on; with none
++// on, every pattern on, as before spec 178.
++export function entriesOfScene<E extends { chunkId: string }>(scene: PathScene, entries: E[]): E[] {
++  const mine = entries.filter((e) => scene.chunkIds.includes(e.chunkId));
++  return mine.length > 0 ? mine : entries;
++}
+diff --git a/src/stepProgress.test.ts b/src/stepProgress.test.ts
+index f322830..1baae6e 100644
+--- a/src/stepProgress.test.ts
++++ b/src/stepProgress.test.ts
+@@ -1,5 +1,5 @@
+ import { STEPS } from './paths';
+-import { sceneProgress } from './stepProgress';
++import { sceneProgress, todayStep } from './stepProgress';
+ 
+ describe('the progress of a scene (spec 177)', () => {
+   test('with no step practised a scene is 0 of 4, with every step listed in the order of STEPS, no count and no time (spec 177)', () => {
+@@ -31,3 +31,33 @@ describe('the progress of a scene (spec 177)', () => {
+     expect(sceneProgress('daily', records).practised).toBe(1);
+   });
+ });
++
++describe("today's step (spec 178)", () => {
++  const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T09:00:00.000Z`;
++
++  test("today's step is the first of 基本のひとこと, 表現を広げる and 会話で使う not yet practised in the scene; 実践 and other scenes do not count (spec 178)", () => {
++    expect(todayStep('work', []).id).toBe('basic');
++    const basic = [{ sceneId: 'work', stepId: 'basic', count: 1, lastAt: at(1) }];
++    expect(todayStep('work', basic).id).toBe('widen');
++    expect(todayStep('daily', basic).id).toBe('basic');
++    const skipped = [...basic, { sceneId: 'work', stepId: 'talk', count: 2, lastAt: at(2) }, { sceneId: 'daily', stepId: 'widen', count: 1, lastAt: at(2) }];
++    expect(todayStep('work', skipped).id).toBe('widen');
++    const three = [...basic, { sceneId: 'work', stepId: 'widen', count: 1, lastAt: at(3) }, { sceneId: 'work', stepId: 'use', count: 0, lastAt: at(3) }];
++    expect(todayStep('work', three).id).toBe('talk');
++    expect(todayStep('work', [{ sceneId: 'work', stepId: 'use', count: 4, lastAt: at(4) }]).id).toBe('basic');
++  });
++
++  test('once the three are practised, today\'s step is the one practised longest ago, the first in STEPS at the same time (spec 178)', () => {
++    const records = (basic: number, widen: number, talk: number) => [
++      { sceneId: 'work', stepId: 'basic', count: 3, lastAt: at(basic) },
++      { sceneId: 'work', stepId: 'widen', count: 1, lastAt: at(widen) },
++      { sceneId: 'work', stepId: 'talk', count: 2, lastAt: at(talk) },
++      { sceneId: 'work', stepId: 'use', count: 1, lastAt: at(1) },
++    ];
++    expect(todayStep('work', records(5, 3, 4)).id).toBe('widen');
++    expect(todayStep('work', records(5, 6, 4)).id).toBe('talk');
++    expect(todayStep('work', records(2, 6, 4)).id).toBe('basic');
++    expect(todayStep('work', records(4, 4, 4)).id).toBe('basic');
++    expect(todayStep('work', records(5, 4, 4)).id).toBe('widen');
++  });
++});
+diff --git a/src/stepProgress.ts b/src/stepProgress.ts
+index 221c2bd..8eb01d2 100644
+--- a/src/stepProgress.ts
++++ b/src/stepProgress.ts
+@@ -1,4 +1,4 @@
+-import { STEPS, type Step } from './paths';
++import { STEPS, type Step, type StepId } from './paths';
+ import type { StepRecord } from './storage';
+ 
+ // Spec 177 (#730): the progress of a scene, from the steps practised as the gateway gives them (stepProgress.list()).
+@@ -13,3 +13,17 @@ export function sceneProgress(sceneId: string, records: StepRecord[]): SceneProg
+   });
+   return { practised: steps.filter((s) => s.count > 0).length, total: STEPS.length, steps };
+ }
++
++// Spec 178 (#730): the steps a practice of 今日の練習 runs. Its ladder (練習する, specs 124, 128 and 129) takes the pattern
++// card and the sentences (基本のひとこと), the cards of 替えて言う (表現を広げる) and the questions of 続きを言う and
++// 質問に答える (会話で使う); 実践 (3秒で言える？) runs on its own screen and is never the step of 今日の練習.
++export const TODAY_STEPS: StepId[] = ['basic', 'widen', 'talk'];
++
++// The step 今日の練習 counts as practised: the first of TODAY_STEPS not yet practised in the scene; once each of them
++// is, the one whose last practice is the oldest (at the same time, the first in STEPS).
++export function todayStep(sceneId: string, records: StepRecord[]): Step {
++  const steps = sceneProgress(sceneId, records).steps.filter((s) => TODAY_STEPS.includes(s.step.id));
++  const notYet = steps.find((s) => s.count === 0);
++  if (notYet) return notYet.step;
++  return steps.reduce((oldest, s) => (s.lastAt! < oldest.lastAt! ? s : oldest)).step;
++}
