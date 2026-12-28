@@ -1,0 +1,391 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 29b2449..0193c08 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4718,7 +4718,9 @@ test("the row sits under today's card", async () => {
+   const dashboard = screen.getByTestId('dashboard') as unknown as Instance;
+   const contents = ((dashboard.children[0] as Instance).children as Instance[]).map((c) => c.props?.testID);
+   expect(contents.indexOf('last-said')).toBe(contents.indexOf('today-card') + 1);
+-  expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('last-said') + 1);
++  // Spec 180 (#730): 練習する場面 comes between the row and the tiles.
++  expect(contents.indexOf('home-scenes')).toBe(contents.indexOf('last-said') + 1);
++  expect(contents.indexOf('home-tiles')).toBe(contents.indexOf('home-scenes') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+   expect(contents.indexOf('dash-week')).toBe(contents.indexOf('home-tiles') + 1);
+   expect(contents.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+@@ -4833,7 +4835,9 @@ test('home has the 3-second challenge', async () => {
+   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#today-card'));
+   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
+   let children = dashboardChildren();
+-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('today-card') + 1);
++  // Spec 180 (#730): 練習する場面 comes between today's card and the tiles.
++  expect(children.indexOf('home-scenes')).toBe(children.indexOf('today-card') + 1);
++  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+   expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
+   expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+@@ -4857,7 +4861,8 @@ test('home has the 3-second challenge', async () => {
+   expect(order.indexOf('#challenge-entry')).toBeGreaterThan(order.indexOf('#last-said'));
+   expect(order.indexOf('#challenge-entry')).toBeLessThan(order.indexOf('#home-bottom'));
+   children = dashboardChildren();
+-  expect(children.indexOf('home-tiles')).toBe(children.indexOf('last-said') + 1);
++  expect(children.indexOf('home-scenes')).toBe(children.indexOf('last-said') + 1);
++  expect(children.indexOf('home-tiles')).toBe(children.indexOf('home-scenes') + 1);
+   expect(tileIds()).toEqual(TILE_IDS);
+   expect(children.indexOf('dash-week')).toBe(children.indexOf('home-tiles') + 1);
+   expect(children.slice(-2)).toEqual(['home-tiles', 'dash-week']);
+@@ -9327,7 +9332,7 @@ describe('the shape of home (spec 130)', () => {
+     expect(textsIn('home-tiles')).toEqual(['型をえらぶ', '質問に答える', '続きを言う', '3秒で言える？']);
+     const children = dashboardChildren();
+     // Spec 173 (#730): the line of the day is above the card.
+-    expect(children.slice(0, 3)).toEqual(['home-hero', 'today-card', 'home-tiles']);
++    expect(children.slice(0, 4)).toEqual(['home-hero', 'today-card', 'home-scenes', 'home-tiles']);
+     // 型をえらぶ: pattern practice.
+     await startPatternPractice();
+     expect(await screen.findByText(PATTERN_CARD_TEXT)).toBeTruthy();
+@@ -11276,3 +11281,106 @@ describe('the card of 今日の練習 (spec 179)', () => {
+     spy.mockRestore();
+   });
+ });
++
++// ---- Spec 180 (#730): 練習する場面 on home ----
++
++describe('練習する場面 on home (spec 180)', () => {
++  const { PATH_SCENES } = require('./paths') as typeof import('./paths');
++  const card = (id: string) => screen.getByTestId(`home-scene-${id}`);
++  const chosen = () => PATH_SCENES.filter((s) => card(s.id).props.accessibilityState?.selected).map((s) => s.id);
++  const savedScene = async (db: TestDb) =>
++    ((await db.getAllAsync("SELECT value FROM settings WHERE key = 'pathScene'", [])) as { value: string }[]).map((r) => r.value);
++  const settle = async () => {
++    for (let i = 0; i < 3; i++) await act(async () => {});
++  };
++
++  test('練習する場面 comes after today\'s card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await db.runAsync('INSERT INTO step_progress (sceneId, stepId, count, lastAt) VALUES (?, ?, ?, ?)', ['daily', 'basic', 2, localIso(6, 30)]);
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('home-scenes');
++    const children = dashboardChildren();
++    expect(children.indexOf('home-scenes')).toBe(children.indexOf('today-card') + 1);
++    expect(screen.getByTestId('home-scenes-title').props.children).toBe('練習する場面');
++    expect(screen.queryByText('すべて見る')).toBeNull();
++    // Two scenes: one row of two halves, nothing to fill.
++    const rows = screen.getAllByTestId('home-scenes-row');
++    expect(rows).toHaveLength(1);
++    expect(styleOf(rows[0])).toMatchObject({ flexDirection: 'row', gap: 8 });
++    expect(screen.queryByTestId('home-scenes-gap')).toBeNull();
++    expect(PATH_SCENES.map((s) => [screen.getByTestId(`home-scene-${s.id}-name`).props.children, screen.getByTestId(`home-scene-${s.id}-line`).props.children])).toEqual([
++      ['仕事', '0 / 4 ステップ'],
++      ['日常生活', '1 / 4 ステップ'],
++    ]);
++    for (const s of PATH_SCENES) {
++      const picture = screen.getByTestId(`home-scene-${s.id}-picture`, { includeHiddenElements: true });
++      expect(within(picture).getByTestId(`icon-${s.icon}`, { includeHiddenElements: true })).toBeTruthy();
++      expect(card(s.id).props.accessibilityLabel).toBe(`${s.name}、${screen.getByTestId(`home-scene-${s.id}-line`).props.children}`);
++      // As easy to press as a tile (spec 136), and tapped: a face and the 2-point border, no shadow (spec 093).
++      expect(styleOf(card(s.id))).toMatchObject({ flex: 1, minHeight: 76, borderWidth: 2, borderColor: palette.text, borderRadius: RADIUS });
++    }
++    // Nothing saved: the recommended scene (spec 176), the one on today's card, has the pale green face.
++    expect(chosen()).toEqual(['work']);
++    expect(styleOf(card('work')).backgroundColor).toBe(palette.leafPale);
++    expect(styleOf(card('daily')).backgroundColor).toBe(palette.card);
++    expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
++    expect(expectOneFlatLook()).toBeGreaterThan(0);
++    expectEveryTextThemed();
++    spy.mockRestore();
++  });
++
++  test('a press on a scene card keeps it, and today\'s card follows it at once and after a restart (spec 180)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('home-scenes');
++    expect(todayFirst()).not.toBe('This is our first time...');
++    await fireEvent.press(card('daily'));
++    await settle();
++    expect(chosen()).toEqual(['daily']);
++    expect(screen.getByTestId('today-step-scene').props.children).toBe('日常生活');
++    expect(todayFirst()).toBe('This is our first time...');
++    expect(await savedScene(db)).toEqual(['daily']);
++    await screen.unmount();
++    spy.mockRestore();
++
++    const again = jest.spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase').mockImplementationOnce(async () => db);
++    await render(<App />);
++    await screen.findByTestId('home-scenes');
++    expect(chosen()).toEqual(['daily']);
++    expect(todayFirst()).toBe('This is our first time...');
++    again.mockRestore();
++  });
++
++  test('a failed save of the scene leaves the scene that is kept (spec 180)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByTestId('home-scenes');
++    const write = jest.spyOn(db, 'runAsync').mockRejectedValueOnce(new Error('disk full'));
++    await fireEvent.press(card('daily'));
++    await settle();
++    write.mockRestore();
++    expect(await savedScene(db)).toEqual([]);
++    expect(chosen()).toEqual(['work']);
++    expect(screen.getByTestId('today-step-scene').props.children).toBe('仕事');
++    spy.mockRestore();
++  });
++
++  test('with no pattern on there is no card of today and no 練習する場面 (spec 180)', async () => {
++    stubAppState();
++    const { db, spy } = await bothSetsDatabase();
++    await db.runAsync('INSERT INTO set_off (setId) VALUES (?)', ['chunks-1']);
++    setNow(WEDNESDAY);
++    await render(<App />);
++    await screen.findByText('練習を始める');
++    expect(screen.queryByTestId('today-card')).toBeNull();
++    expect(screen.queryByTestId('home-scenes')).toBeNull();
++    expect(screen.queryByText('練習する場面')).toBeNull();
++    spy.mockRestore();
++  });
++});
+diff --git a/src/App.tsx b/src/App.tsx
+index 5a00725..1573d60 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -9,6 +9,7 @@ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+ import { heroMessage } from './heroMessage';
+ import Hint from './Hint';
+ import HomeHero from './HomeHero';
++import HomeScenes, { type HomeScene } from './HomeScenes';
+ import Icon, { type IconName } from './Icon';
+ import Leaf from './Leaf';
+ import PraiseMark from './PraiseMark';
+@@ -18,7 +19,7 @@ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+ import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+-import { currentScene, entriesOfScene } from './paths';
++import { currentScene, entriesOfScene, PATH_SCENES } from './paths';
+ import { patternWords } from './patternWords';
+ import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
+ import Practice from './Practice';
+@@ -27,7 +28,7 @@ import SceneSay from './SceneSay';
+ import { SCENES, SCENE_COLOURS } from './scenes';
+ import Settings from './Settings';
+ import SetContents from './SetContents';
+-import { todayStep } from './stepProgress';
++import { sceneProgress, todayStep } from './stepProgress';
+ import { daysThisWeek, eachOfLastSevenDays, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+ import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+@@ -475,6 +476,21 @@ export default function App() {
+   // the scene, and how many sentences 練習を始める runs as startLadder takes them (the T of 「N / T」, spec 161).
+   const todayOfScene = !!today && scene.chunkIds.includes(today.chunkId);
+   const stepOfToday = todayStep(scene.id, stepRecords);
++  // Spec 180 (#730): the cards of 練習する場面, each with how many of its steps are practised (spec 177). A press keeps the
++  // scene (spec 176) and home shows it at once; a failed save reads back what is kept.
++  const homeScenes: HomeScene[] = PATH_SCENES.map((s) => {
++    const progress = sceneProgress(s.id, stepRecords);
++    return { id: s.id, name: s.name, icon: s.icon, photo: s.photo, line: `${progress.practised} / ${progress.total} ステップ`, chosen: s.id === scene.id };
++  });
++  const chooseScene = async (sceneId: string) => {
++    setSavedScene(sceneId);
++    try {
++      const g = await getGateway();
++      await g.settings.setPathScene(sceneId);
++    } catch {
++      void reload();
++    }
++  };
+   const todayLeadIds = new Set((today?.phrases ?? []).map((p) => p.id));
+   const todaySize = todayLeadIds.size + Math.min(PRACTICE_SIZE - todayLeadIds.size, onPhrases.filter((p) => !todayLeadIds.has(p.id)).length);
+   // Spec 178: the practice of 今日の練習, with the もう少し練習する that follow it, counts once as a practice of its step
+@@ -1291,6 +1307,8 @@ export default function App() {
+               minutes={Math.max(1, Math.round((todaySize * SESSION_MINUTES) / PRACTICE_SIZE))}
+               scene={todayOfScene ? { name: scene.name, icon: scene.icon, step: stepOfToday.name } : undefined}
+               onPatternPractice={showPatterns ? withTileHint('tile-patterns', () => setChoosing(true)) : undefined}
++              scenes={today ? homeScenes : undefined}
++              onScene={(id) => void chooseScene(id)}
+               today={today}
+               example={today && CHUNK_EXAMPLES[today.chunkId]}
+               practise={today && onPhrases.length > 0 ? practiseButton : undefined}
+@@ -1465,6 +1483,8 @@ function Dashboard({
+   minutes,
+   scene,
+   onPatternPractice,
++  scenes,
++  onScene,
+   today: card,
+   example,
+   practise,
+@@ -1482,6 +1502,8 @@ function Dashboard({
+   minutes: number;
+   scene?: { name: string; icon?: IconName; step: string };
+   onPatternPractice?: () => void;
++  scenes?: HomeScene[];
++  onScene: (sceneId: string) => void;
+   today?: TodayPattern;
+   example?: ChunkExample;
+   practise?: ReactNode;
+@@ -1621,6 +1643,7 @@ function Dashboard({
+           </View>
+         </View>
+       ) : null}
++      {scenes ? <HomeScenes scenes={scenes} onChoose={onScene} /> : null}
+       {tiles.length > 0 ? (
+         <View testID="home-tiles" style={dash.tiles}>
+           {tiles.map((t) => (
+diff --git a/src/HomeScenes.test.tsx b/src/HomeScenes.test.tsx
+new file mode 100644
+index 0000000..8a5490f
+--- /dev/null
++++ b/src/HomeScenes.test.tsx
+@@ -0,0 +1,36 @@
++import { render, screen } from '@testing-library/react-native';
++import { StyleSheet } from 'react-native';
++import HomeScenes, { type HomeScene } from './HomeScenes';
++import { palette } from './theme';
++
++const styleOf = (node: { props: Record<string, unknown> }) => (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
++const hidden = { includeHiddenElements: true };
++const scene = (id: string, more: Partial<HomeScene> = {}): HomeScene => ({ id, name: id, icon: 'bubble', line: '0 / 4 ステップ', chosen: false, ...more });
++
++describe('the cards of 練習する場面 (spec 180)', () => {
++  test('a third scene starts a second row and keeps half the width, with an empty place beside it', async () => {
++    await render(<HomeScenes scenes={[scene('a'), scene('b'), scene('c')]} onChoose={() => {}} />);
++    const rows = screen.getAllByTestId('home-scenes-row');
++    expect(rows).toHaveLength(2);
++    expect(rows.map((r) => (r.children as { props: { testID?: string } }[]).map((c) => c.props.testID))).toEqual([
++      ['home-scene-a', 'home-scene-b'],
++      ['home-scene-c', 'home-scenes-gap'],
++    ]);
++    expect(styleOf(screen.getByTestId('home-scenes-gap'))).toEqual({ flex: 1 });
++  });
++
++  test('with a photo, the picture fills the card, the drawn icon goes, and the name and line sit at the bottom on a band of the ground colour', async () => {
++    const photo = { uri: 'scene.jpg' };
++    await render(<HomeScenes scenes={[scene('a', { photo }), scene('b')]} onChoose={() => {}} />);
++    const image = screen.getByTestId('home-scene-a-photo');
++    expect(image.props.source).toEqual(photo);
++    expect(styleOf(image)).toMatchObject({ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 });
++    expect(screen.queryByTestId('home-scene-a-picture', hidden)).toBeNull();
++    expect(styleOf(screen.getByTestId('home-scene-a'))).toMatchObject({ justifyContent: 'flex-end', overflow: 'hidden' });
++    expect(styleOf(screen.getByTestId('home-scene-a-body'))).toMatchObject({ backgroundColor: palette.ground });
++    // Without a photo: the drawn icon on its disc, and no band.
++    expect(screen.queryByTestId('home-scene-b-photo')).toBeNull();
++    expect(screen.getByTestId('home-scene-b-picture', hidden)).toBeTruthy();
++    expect(styleOf(screen.getByTestId('home-scene-b-body')).backgroundColor).toBeUndefined();
++  });
++});
+diff --git a/src/HomeScenes.tsx b/src/HomeScenes.tsx
+new file mode 100644
+index 0000000..ff2e586
+--- /dev/null
++++ b/src/HomeScenes.tsx
+@@ -0,0 +1,82 @@
++import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
++import Icon, { type IconName } from './Icon';
++import { MAX_FONT_SCALE, type } from './textStyles';
++import { palette, PILL, RADIUS, TAPPABLE } from './theme';
++
++// Spec 180 (#730): 練習する場面 on home, the scenes of PATH_SCENES (spec 175) as cards two to a row, as in the owner's mock.
++// A card shows the drawn icon of its scene on a disc of the ground colour, its name and one short line; a press chooses
++// the scene (spec 176) and the card of 今日の練習 follows it (spec 178). The chosen card has the pale green face and is
++// read as selected. `photo` is the place of a photo the owner adds later: it then fills the card, and the name and line
++// sit on a band of the ground colour at its bottom, so they stay readable on any picture.
++export type HomeScene = { id: string; name: string; icon?: IconName; line: string; photo?: ImageSourcePropType; chosen: boolean };
++
++// Spec 136: the height of the tiles of home, so a card is as easy to press.
++export const SCENE_CARD_HEIGHT = 76;
++
++export default function HomeScenes({ scenes, onChoose }: { scenes: HomeScene[]; onChoose: (sceneId: string) => void }) {
++  const rows: HomeScene[][] = [];
++  for (let i = 0; i < scenes.length; i += 2) rows.push(scenes.slice(i, i + 2));
++  return (
++    <View testID="home-scenes" style={styles.section}>
++      <Text testID="home-scenes-title" accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.title}>
++        練習する場面
++      </Text>
++      {rows.map((row, r) => (
++        <View key={r} testID="home-scenes-row" style={styles.row}>
++          {row.map((s) => (
++            <SceneCard key={s.id} scene={s} onPress={() => onChoose(s.id)} />
++          ))}
++          {/* An odd last card keeps half the width, as in a grid. */}
++          {row.length === 1 ? <View testID="home-scenes-gap" style={styles.gap} /> : null}
++        </View>
++      ))}
++    </View>
++  );
++}
++
++function SceneCard({ scene, onPress }: { scene: HomeScene; onPress: () => void }) {
++  const id = `home-scene-${scene.id}`;
++  return (
++    <Pressable
++      testID={id}
++      accessibilityRole="button"
++      accessibilityLabel={`${scene.name}、${scene.line}`}
++      accessibilityState={{ selected: scene.chosen }}
++      onPress={onPress}
++      style={[styles.card, scene.photo ? styles.cardPhoto : null, { backgroundColor: scene.chosen ? palette.leafPale : palette.card }]}
++    >
++      {scene.photo ? <Image testID={`${id}-photo`} source={scene.photo} resizeMode="cover" style={StyleSheet.absoluteFill} /> : null}
++      <View testID={`${id}-body`} style={[styles.body, scene.photo ? styles.onPhoto : null]}>
++        {scene.photo ? null : (
++          <View testID={`${id}-picture`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.disc}>
++            <Icon name={scene.icon ?? 'bubble'} size={20} color={palette.accent} />
++          </View>
++        )}
++        <View style={styles.words}>
++          <Text testID={`${id}-name`} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.name}>
++            {scene.name}
++          </Text>
++          <Text testID={`${id}-line`} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.line}>
++            {scene.line}
++          </Text>
++        </View>
++        <Icon name="chevron" size={18} color={palette.textSoft} />
++      </View>
++    </Pressable>
++  );
++}
++
++const styles = StyleSheet.create({
++  section: { gap: 8 },
++  title: { ...type.heavy, fontSize: 15, lineHeight: 20 },
++  row: { flexDirection: 'row', gap: 8 },
++  gap: { flex: 1 },
++  card: { ...TAPPABLE, borderRadius: RADIUS, flex: 1, minHeight: SCENE_CARD_HEIGHT, overflow: 'hidden', justifyContent: 'center' },
++  cardPhoto: { justifyContent: 'flex-end' },
++  body: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 10 },
++  onPhoto: { backgroundColor: palette.ground },
++  disc: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ground },
++  words: { flex: 1 },
++  name: { ...type.heavy, fontSize: 15, lineHeight: 20 },
++  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
++});
+diff --git a/src/paths.ts b/src/paths.ts
+index 19c2664..1680354 100644
+--- a/src/paths.ts
++++ b/src/paths.ts
+@@ -1,3 +1,4 @@
++import type { ImageSourcePropType } from 'react-native';
+ import type { IconName } from './Icon';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { SCENES } from './scenes';
+@@ -33,8 +34,10 @@ export const STEPS: Step[] = [
+ ];
+ 
+ // `chunkIds` are patterns of CHUNK_SET; a pattern may sit in more than one scene. `example` is the chunk whose sentence of
+-// CHUNK_EXAMPLES the card of 今日の練習 shows (none of the sentences practised, as on the card of spec 130).
+-export type PathScene = { id: string; name: string; icon?: IconName; chunkIds: string[]; example: string };
++// CHUNK_EXAMPLES the card of 今日の練習 shows (none of the sentences practised, as on the card of spec 130). Spec 180: `photo`
++// is the picture of the scene's card on home (練習する場面); none is set until the owner adds the files, and the card
++// shows the drawn icon meanwhile.
++export type PathScene = { id: string; name: string; icon?: IconName; photo?: ImageSourcePropType; chunkIds: string[]; example: string };
+ 
+ const chunksOf = (...sceneIds: string[]) => sceneIds.flatMap((id) => SCENES.find((s) => s.id === id)?.chunkIds ?? []);
+ 
