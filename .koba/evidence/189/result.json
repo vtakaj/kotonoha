@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-28T13:05:05.593Z",
-  "duration_ms": 37882,
+  "started_at": "2026-12-28T13:07:08.836Z",
+  "duration_ms": 37079,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/189-spacing-and-radius-tokens",
-  "head": "8c847d475c5c02719484de0cc7aa9497fce1520a",
+  "head": "817c525731436059c6457ebef334c06c10d2bfcd",
   "uncommitted": [],
   "changed_files": [
     "src/App.tsx",
