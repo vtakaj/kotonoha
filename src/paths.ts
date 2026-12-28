@@ -1,3 +1,4 @@
+import type { ImageSourcePropType } from 'react-native';
 import type { IconName } from './Icon';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { SCENES } from './scenes';
@@ -33,8 +34,10 @@ export const STEPS: Step[] = [
 ];
 
 // `chunkIds` are patterns of CHUNK_SET; a pattern may sit in more than one scene. `example` is the chunk whose sentence of
-// CHUNK_EXAMPLES the card of 今日の練習 shows (none of the sentences practised, as on the card of spec 130).
-export type PathScene = { id: string; name: string; icon?: IconName; chunkIds: string[]; example: string };
+// CHUNK_EXAMPLES the card of 今日の練習 shows (none of the sentences practised, as on the card of spec 130). Spec 180: `photo`
+// is the picture of the scene's card on home (練習する場面); none is set until the owner adds the files, and the card
+// shows the drawn icon meanwhile.
+export type PathScene = { id: string; name: string; icon?: IconName; photo?: ImageSourcePropType; chunkIds: string[]; example: string };
 
 const chunksOf = (...sceneIds: string[]) => sceneIds.flatMap((id) => SCENES.find((s) => s.id === id)?.chunkIds ?? []);
 
