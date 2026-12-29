@@ -20,9 +20,11 @@ import { SWAP_LABELS, swapCardsOf } from './swapCards';
 import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
+import { spacing } from './design-system/tokens/spacing';
 import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
+import { ProgressBar } from './design-system/components/ProgressBar';
 import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
@@ -421,9 +423,13 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const top = (
     <View style={styles.top}>
       {countSentences && phrases.length > 0 ? (
-        <View testID="sentence-count" accessible accessibilityLabel={`${phrases.length}問中${sentenceNo}問目`} style={styles.pill}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`${sentenceNo} / ${phrases.length}`}</Text>
-        </View>
+        <ProgressBar
+          testID="sentence-count"
+          current={sentenceNo}
+          total={phrases.length}
+          accessibilityLabel={`${phrases.length}問中${sentenceNo}問目`}
+          style={styles.count}
+        />
       ) : (
         <View testID="remaining-pill" style={styles.pill}>
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={type.body}>{`残り ${queue.length}`}</Text>
@@ -635,6 +641,8 @@ const styles = StyleSheet.create({
   bottom: { gap: 12 },
   endButtons: { gap: 12 },
   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+  // Spec 194: the count of a ladder is the Progress of the design system; it takes the row up to やめる.
+  count: { flex: 1, marginRight: spacing.lg },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
   answerCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
   // Inside the card, a track of the card's own colour could not be seen.

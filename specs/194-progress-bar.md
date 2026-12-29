@@ -1,7 +1,7 @@
 ---
 id: 194
 title: The Progress of the design system — src/design-system/components/ProgressBar.tsx, drawn from the tokens only, a label and a count over a thin bar with the light green track (colors.primaryLight) and the deep green fill (colors.primary), held between 0 and 1, and the count at the top of a ladder of practice taken from it
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/194-progress-bar.md
 irreversible: []
 issues: []
