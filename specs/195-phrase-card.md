@@ -1,7 +1,7 @@
 ---
 id: 195
 title: The Phrase Card of the design system — src/design-system/components/PhraseCard.tsx, drawn from the tokens only, a white card (colors.surface) with the corners of a card (radius.card, 16), a small label, a large English phrase and its Japanese translation, and the pattern card of practice taken from it
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/195-phrase-card.md
 irreversible: []
 issues: []

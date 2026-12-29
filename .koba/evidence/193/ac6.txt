@@ -1,8 +1,0 @@
-## git rev-parse HEAD
-7b2843303df586755bd575fc7643f159069eab89
-## npx expo export --platform ios --output-dir dist/export193 --no-bytecode --source-maps: exit 0
-## map: dist/export193/_expo/static/js/ios/index-b354b7370929025e70b08c6356db9eb4.js.map (indexed map: sources read from .sections[].map.sources)
-node_modules/domutils 0
-node_modules/css-select 0
-node_modules/react-native-svg/src/css 0
-sources total 932
