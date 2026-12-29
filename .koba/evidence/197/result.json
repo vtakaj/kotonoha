@@ -1,0 +1,22 @@
+{
+  "spec": "197",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T17:48:05.867Z",
+  "duration_ms": 37432,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/197-follow-up-196",
+  "head": "09d12e43c0b1bd8d0e1f8e17aebf406ae2cd730e",
+  "uncommitted": [],
+  "changed_files": [
+    "src/design-system/tokens/typography.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

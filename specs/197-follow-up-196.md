@@ -1,7 +1,7 @@
 ---
 id: 197
 title: Tests only — the verifier follow-up of spec 196 — each hit sample of the font and weight rule is checked against the exact text it matches
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/197-follow-up-196.md
 irreversible: []
 issues: [799]
