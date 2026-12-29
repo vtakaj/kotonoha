@@ -109,10 +109,10 @@ export function expectOneFlatLook(): number {
   return roles;
 }
 
-// Every Text and TextInput of the rendered tree must take its colour from the palette and its weight from `fonts`, with no typeface of its own.
+// Every Text and TextInput of the rendered tree must take its colour from the palette and its font and weight, together, from `fonts` (spec 190).
 export function expectEveryTextThemed() {
   const colours = Object.values(palette);
-  const faces = [fonts.body.fontWeight, fonts.heavy.fontWeight];
+  const faces = Object.values(fonts).map((f) => `${f.fontFamily} ${f.fontWeight}`);
   let count = 0;
   const walk = (n: Json | string | null | undefined) => {
     if (!n || typeof n === 'string') return;
@@ -120,8 +120,7 @@ export function expectEveryTextThemed() {
       count++;
       const s = styleOf(n);
       expect(colours).toContain(s.color);
-      expect(faces).toContain(s.fontWeight);
-      expect(s.fontFamily).toBeUndefined();
+      expect(faces).toContain(`${s.fontFamily} ${s.fontWeight}`);
     }
     n.children?.forEach(walk);
   };
@@ -130,11 +129,11 @@ export function expectEveryTextThemed() {
 }
 
 // A text named in the tables "Text colours" and "Typeface".
-export function expectText(text: string, colour: keyof Palette, face: 'body' | 'heavy') {
+export function expectText(text: string, colour: keyof Palette, face: keyof typeof fonts) {
   const s = styleOf(screen.getByText(text));
   expect(s.color).toBe(palette[colour]);
   expect(s.fontWeight).toBe(fonts[face].fontWeight);
-  expect(s.fontFamily).toBeUndefined();
+  expect(s.fontFamily).toBe(fonts[face].fontFamily);
 }
 
 // The props of every element under (and including) the one with this testID, found through the rendered tree.

@@ -4,6 +4,7 @@ import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
 import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
+import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button } from './ui';
 
@@ -288,8 +289,8 @@ const styles = StyleSheet.create({
   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   chipOn: { ...TAPPABLE, backgroundColor: palette.leafPale },
   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
-  chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
-  chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: 15 },
+  chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: typography.size.body },
+  chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.body },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
-  smallText: { ...fonts.body, color: palette.textSoft, fontSize: 12 },
+  smallText: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.caption },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.text, opacity: 0.45 },
   avoid: { flex: 1, justifyContent: 'flex-end' },
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS,
     borderTopRightRadius: RADIUS,
   },
-  sheetTitle: { ...type.heavy, fontSize: 18 },
+  sheetTitle: { ...type.heavy, fontSize: typography.size.section },
   label: { ...type.soft, fontSize: 14 },
   field: {
     ...fonts.body,

@@ -1,0 +1,32 @@
+{
+  "spec": "190",
+  "branch": "koba/190-typography-tokens",
+  "at": "2026-12-29T12:09:15.003Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "approval of a hard-to-undo change",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  },
+  "human_check": [
+    "The look of home, practice, 場面で言う, 出だしチャレンジ, 続きを言う, the phrase sets, the settings and the licence screen on an iPhone (375 x 812): every text in Noto Sans JP, the English phrases of practice in Inter, the headings and other heavy text semibold (was bold), the body 15 (was 16); home still fits on one screen (spec 136) with the taller lines of Noto Sans JP",
+    "The launch screen stays until the fonts are loaded, and the app opens with no frame drawn in the system typeface first",
+    "Android (not verified yet, CLAUDE.md): the semibold faces draw with no fake bold over them"
+  ],
+  "via": "pull request"
+}

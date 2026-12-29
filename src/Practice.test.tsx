@@ -498,7 +498,7 @@ test('every text has a palette colour and the typeface', async () => {
   await reveal();
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'heavy');
-  expectText('Good morning', 'text', 'heavy');
+  expectText('Good morning', 'text', 'phraseHeavy');
   expectText('言えなかった', 'text', 'heavy');
   expectText('言えた', 'onAccent', 'heavy');
   // After a failed save.
@@ -599,13 +599,13 @@ test('the looks of the three kinds of word', async () => {
   words.forEach((w, i) => {
     const s = styleOf(w);
     expect(s.color).toBe(colour[kinds()[i]]);
-    expect(s.fontWeight).toBe(fonts.heavy.fontWeight);
-    expect(s.fontFamily).toBeUndefined();
+    expect(s.fontWeight).toBe(fonts.phraseHeavy.fontWeight);
+    expect(s.fontFamily).toBe(fonts.phraseHeavy.fontFamily);
   });
   const sentence = screen.getByText('Nice to meet you');
   expect(styleOf(sentence).color).toBe(palette.text);
-  expect(styleOf(sentence).fontWeight).toBe(fonts.heavy.fontWeight);
-  expect(styleOf(sentence).fontFamily).toBeUndefined();
+  expect(styleOf(sentence).fontWeight).toBe(fonts.phraseHeavy.fontWeight);
+  expect(styleOf(sentence).fontFamily).toBe(fonts.phraseHeavy.fontFamily);
   expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
   expectEveryTextThemed();
 });
@@ -2044,7 +2044,7 @@ describe('the end screen lists what was practised', () => {
     expect(heading.fontSize).toBe(26);
     expectText('3フレーズ、口に出した！', 'text', 'heavy');
     expectText('言えた 2・言えなかった 1', 'textSoft', 'body');
-    expect(styleOf(screen.getByText('言えた 2・言えなかった 1')).fontSize).toBe(16);
+    expect(styleOf(screen.getByText('言えた 2・言えなかった 1')).fontSize).toBe(15);
     expectText('練習したフレーズ', 'text', 'heavy');
     expect(styleOf(screen.getByText('練習したフレーズ')).fontSize).toBe(20);
     expectText('Good morning', 'text', 'heavy');

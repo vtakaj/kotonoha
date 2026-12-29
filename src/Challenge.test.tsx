@@ -218,8 +218,8 @@ test('the look of the challenge', async () => {
   expectEveryTextThemed();
 
   await advance(3000);
-  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
-  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.phraseHeavy, fontSize: 36, color: palette.text });
+  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.phrase, fontSize: 15, color: palette.textSoft });
   expect(Number(styleOf(screen.getByRole('button', { name: '聞く' })).minHeight)).toBeGreaterThanOrEqual(44);
   expectEveryTextThemed();
 

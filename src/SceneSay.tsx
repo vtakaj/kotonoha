@@ -7,6 +7,7 @@ import type { SceneSayItem } from './practiceSelection';
 import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
 import { SCENE_COLOURS } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
+import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
@@ -106,11 +107,11 @@ const styles = StyleSheet.create({
   disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: PILL, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 24, height: 24, borderRadius: PILL },
   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
-  question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+  question: { ...fonts.phraseHeavy, color: palette.text, fontSize: typography.size.phrase, textAlign: 'center' },
   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
-  example: { ...fonts.body, color: palette.text, fontSize: 18 },
+  example: { ...fonts.phrase, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   markButton: { flex: 1 },
   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },

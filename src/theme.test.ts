@@ -36,9 +36,13 @@ test('every palette has every role', () => {
   for (const entry of Object.values(palettes)) expect(Object.keys(entry).sort()).toEqual(roles);
 });
 
-test('the system typeface in two weights, with no font file', () => {
-  expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
-  expect(JSON.stringify(fonts)).not.toContain('fontFamily');
+test('Noto Sans JP and Inter, each in a regular and a semibold face, the weight going with the face (spec 190)', () => {
+  expect(fonts).toEqual({
+    body: { fontFamily: 'NotoSansJP_400Regular', fontWeight: '400' },
+    heavy: { fontFamily: 'NotoSansJP_600SemiBold', fontWeight: '600' },
+    phrase: { fontFamily: 'Inter_400Regular', fontWeight: '400' },
+    phraseHeavy: { fontFamily: 'Inter_600SemiBold', fontWeight: '600' },
+  });
 });
 
 // ---- Spec 148 (#608): warm off-white, deep green, pale green and a restrained gold ----

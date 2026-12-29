@@ -4619,7 +4619,7 @@ test("the look of today's card", async () => {
   expect(styleOf(todayCard()).borderWidth).toBeUndefined();
   // Spec 179: the first words beside the picture of the scene are 28 pt (were 36), the meaning 16 (was 18); no date.
   expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern });
-  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
+  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.textSoft });
   expect(screen.queryByTestId('today-date')).toBeNull();
   // The head holds no leaf.
   expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
@@ -9770,7 +9770,7 @@ describe('the settings at large text sizes (spec 142)', () => {
     expect(styleOf(label)).toMatchObject({ flex: 1, flexDirection: 'row', flexWrap: 'wrap' });
     const words = within(label).getAllByText(/./);
     expect(words.map((w) => w.props.children)).toEqual(['今日のひとこと目を、', '1日1回']);
-    for (const w of words) expect(styleOf(w)).toMatchObject({ ...fonts.body, color: palette.text, fontSize: 16 });
+    for (const w of words) expect(styleOf(w)).toMatchObject({ ...fonts.body, color: palette.text, fontSize: 15 });
     expect(label).toHaveTextContent('今日のひとこと目を、1日1回');
     // The switch is still beside the label, in the same row.
     expect(screen.getByTestId('notice-switch').parent).toBe(label.parent);

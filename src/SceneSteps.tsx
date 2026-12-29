@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Icon, { type IconName } from './Icon';
+import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { palette, PILL, RADIUS, TAPPABLE } from './theme';
 
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   numberText: { ...type.heavy, fontSize: 14, lineHeight: 18 },
   words: { flex: 1 },
   name: { ...type.heavy, fontSize: 16, lineHeight: 22 },
-  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
+  line: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
   entry: {
     ...TAPPABLE,
     minHeight: ENTRY_HEIGHT,
@@ -97,5 +98,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     gap: 8,
   },
-  entryText: { ...type.body, flex: 1, fontSize: 15, lineHeight: 20 },
+  entryText: { ...type.body, flex: 1, fontSize: typography.size.body, lineHeight: 20 },
 });
