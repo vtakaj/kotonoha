@@ -1,0 +1,15 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index cb1447b..816feb7 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -11626,8 +11626,8 @@ describe('the steps of the scene screen are the way into the practices of the ti
+     await render(<App />);
+     const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+     await openStep('step-continue', 'daily');
+-    // Spec 198 (#758): the opening is written out, not taken from the selection under test. With Math.random at 0 the shuffle
+-    // puts second the pattern first: of the patterns still on, in the order of CHUNK_SET, the second, 「I'm still working on ~」.
++    // Spec 198 (#758): the opening is written out, not taken from the selection under test. With Math.random at 0, the second
++    // pattern still on, in the order of CHUNK_SET, comes first after the shuffle: 「I'm still working on ~」.
+     expect(onIds).toContain('still-working-on');
+     expect((await screen.findByTestId('continue-opening')).props.children).toBe("I'm still working on...");
+     await fireEvent.press(screen.getByLabelText('やめる'));
