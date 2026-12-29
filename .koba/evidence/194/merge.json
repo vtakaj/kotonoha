@@ -1,0 +1,22 @@
+{
+  "spec": "194",
+  "branch": "koba/194-progress-bar",
+  "at": "2026-12-29T14:27:13.480Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the top of a ladder of practice on an iPhone (375 x 812), from 練習を始める on today's card and from もう少し練習する: in place of the white pill 「1 / 4」, the count in the semibold over a thin bar (6 high, light green track #E5EFE8, deep green fill #245B43), across the row up to やめる; the fill grows as the sentences go (a quarter at 1 / 4, full at 4 / 4) and keeps its place on the swaps and the steps of 続きを言う and 場面で言う",
+    "VoiceOver on that count: it still reads 「4問中1問目」, now as a progress bar with its value (Decisions for a human)"
+  ],
+  "via": "pull request"
+}
