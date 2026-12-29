@@ -1,0 +1,310 @@
+1	1
+== 2
+FAIL src/ui.test.tsx
+  ● every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/design-system/tokens/spacingAndRadius.test.ts
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card and a button, fully round for a pill (spec 189)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the corners are radius.button (16, not a pill) and every space inside is a step of the spacing scale (spec 192)
+FAIL src/Practice.test.tsx (18.848 s)
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (34.819 s)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● what can be tapped is raised, what is only shown is flat › on home, the card of 今日のひとこと目 is only shown, and its 練習を始める and 聞く can be tapped; no tile (spec 186)
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › the phrase sets, a set, its sheet and the delete dialog, registering, pasting and editing
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● 続きを言う › the screen of 続きを言う has one flat look; its tile and the look of the tile left home (spec 186)
+  ● 場面で言う › the screen of 質問に答える has one flat look; its tile and the look of the tile left home (spec 186)
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● study time (R-31) › home shows the last 7 days in the place of the old leaves panel: the time, cut at 60 seconds a card, and the phrases, each once
+  ● study time (R-31) › この7日間の成長: a circle a day (spec 183) and a quiet 今週○日 (spec 147) › この7日間の成長 shows a circle for each of the last 7 days between its title and its figures, under the initial of its weekday, the oldest left and today right: a day practised is filled, a day not is an open ring, never a mark of a miss (spec 183)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+  ● the card of 今日の練習 (spec 179) › the card shows TODAY'S PRACTICE, 今日の10問 and 約3分で練習できます, the scene and today's step beside a drawn picture of the scene, and 練習を始める across the card with a chevron and no microphone (spec 179)
+  ● the card of 今日の練習 (spec 179) › 今週は N日 続いています sits at the right of the title, read as one element, and is not shown at 0; この7日間 keeps its 今週○日 (spec 179)
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+FAIL src/ui.test.tsx
+  ● every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/design-system/tokens/spacingAndRadius.test.ts
+  ● the spacing and radius tokens of the design system (spec 189) › the radius tokens: 16 for a card and a button, fully round for a pill (spec 189)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the corners are radius.button (16, not a pill) and every space inside is a step of the spacing scale (spec 192)
+FAIL src/Practice.test.tsx (18.848 s)
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (34.819 s)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● what can be tapped is raised, what is only shown is flat › on home, the card of 今日のひとこと目 is only shown, and its 練習を始める and 聞く can be tapped; no tile (spec 186)
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › the phrase sets, a set, its sheet and the delete dialog, registering, pasting and editing
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● 続きを言う › the screen of 続きを言う has one flat look; its tile and the look of the tile left home (spec 186)
+  ● 場面で言う › the screen of 質問に答える has one flat look; its tile and the look of the tile left home (spec 186)
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● study time (R-31) › home shows the last 7 days in the place of the old leaves panel: the time, cut at 60 seconds a card, and the phrases, each once
+  ● study time (R-31) › この7日間の成長: a circle a day (spec 183) and a quiet 今週○日 (spec 147) › この7日間の成長 shows a circle for each of the last 7 days between its title and its figures, under the initial of its weekday, the oldest left and today right: a day practised is filled, a day not is an open ring, never a mark of a miss (spec 183)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+  ● the card of 今日の練習 (spec 179) › the card shows TODAY'S PRACTICE, 今日の10問 and 約3分で練習できます, the scene and today's step beside a drawn picture of the scene, and 練習を始める across the card with a chevron and no microphone (spec 179)
+  ● the card of 今日の練習 (spec 179) › 今週は N日 続いています sits at the right of the title, read as one element, and is not shown at 0; この7日間 keeps its 今週○日 (spec 179)
+  ● 練習する場面 on home (spec 180) › 練習する場面 comes after today's card: the scenes of PATH_SCENES two to a row, each with its drawn icon, its name and the steps practised; the scene 今日の練習 follows is chosen, and there is no すべて見る (spec 180)
+Tests:       43 failed, 1013 passed, 1056 total
+1	1
+== 3
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › Button.tsx writes no colour, font or size of type itself and does not read the palette: it draws from the tokens (spec 192)
+FAIL src/design-system/tokens/colors.test.ts
+  ● the colour tokens of the design system, and the palette drawn from them (spec 188) › no file of src writes the colour of a token itself, in any position: only colors.ts has them (spec 188; spec 191)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › Button.tsx writes no colour, font or size of type itself and does not read the palette: it draws from the tokens (spec 192)
+FAIL src/design-system/tokens/colors.test.ts
+  ● the colour tokens of the design system, and the palette drawn from them (spec 188) › no file of src writes the colour of a token itself, in any position: only colors.ts has them (spec 188; spec 191)
+Tests:       2 failed, 1054 passed, 1056 total
+1	1
+== 4
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/ui.test.tsx
+  ● every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.671 s)
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (32.521 s)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● the phrase sets screen › making a set
+  ● what can be tapped is raised, what is only shown is flat › on home, the card of 今日のひとこと目 is only shown, and its 練習を始める and 聞く can be tapped; no tile (spec 186)
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the colours of #608 on home: 練習する in deep green with a white label, and a small gold mark once today's amount is done (spec 148) › 練習する is the deep green with a white label and keeps its 2-point border, now in the deep green of its face (spec 192); once today's amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/ui.test.tsx
+  ● every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.671 s)
+  ● buttons of practice
+  ● 答えを見る shows the whole answer at once (spec 123)
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (32.521 s)
+  ● 練習する in the middle, フレーズを足す as a + button
+  ● the registration screen
+  ● the registration screen offers pasting
+  ● the paste screen
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● removing asks first
+  ● the phrase sets screen › making a set
+  ● what can be tapped is raised, what is only shown is flat › on home, the card of 今日のひとこと目 is only shown, and its 練習を始める and 聞く can be tapped; no tile (spec 186)
+  ● home is simpler › there are no lines above 練習する; the button says how many questions, in the look of its label
+  ● one flat look on every screen › home, 型をえらぶ, the calendar and the settings: what is tapped has a face and a 2-point border, what is shown is flat
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● もう少し練習する (spec 125) › the practice of today's pattern alone keeps 残り and ends with ホームに戻る only (spec 125)
+  ● today's amount (R-33) › home has no line of today's amount (#462): while some is left, the button is 練習する with the count of the round
+  ● today's amount (R-33) › 練習する gives what is left of the amount first; when a round leaves some, home still says 練習する and the end says nothing; the next round finishes it
+  ● today's amount (R-33) › when the amount is done, the button is もう少し練習する, and it practises as 練習する did
+  ● today's amount (R-33) › a set turned off is not in the amount
+  ● a phrase from the share menu (R-34, #390) › a phrase with no Japanese, among phrases that can be practised, is never a question and is not in today's amount
+  ● 型をえらぶ with the scenes, and 質問に答える (spec 143) › 型をえらぶ opens its screen: the title, すべて chosen, the five patterns practice takes next in its order, and 練習する starts them; back goes to the scene (spec 143; spec 186)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › before today's amount is done, the hero shows 「10問・約3分」 and 「10問で終わります」 right over 練習する, read as one element; no 「できた！」 (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › with no card (the chunk set off), 練習する at the bottom stays primary, also when the amount is done, and nothing says 「10問・約3分」 or 「できた！」 (spec 146)
+  ● the colours of #608 on home: 練習する in deep green with a white label, and a small gold mark once today's amount is done (spec 148) › 練習する is the deep green with a white label and keeps its 2-point border, now in the deep green of its face (spec 192); once today's amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+Tests:       36 failed, 1020 passed, 1056 total
+1	1
+== 5
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the corners are radius.button (16, not a pill) and every space inside is a step of the spacing scale (spec 192)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the corners are radius.button (16, not a pill) and every space inside is a step of the spacing scale (spec 192)
+Tests:       1 failed, 1055 passed, 1056 total
+1	1
+== 6
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the label takes the type tokens: the section size in the semibold on primary and secondary, the body size in the regular on outline (spec 192)
+  ● the Button of the design system (spec 192) › Button.tsx writes no colour, font or size of type itself and does not read the palette: it draws from the tokens (spec 192)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › the label takes the type tokens: the section size in the semibold on primary and secondary, the body size in the regular on outline (spec 192)
+  ● the Button of the design system (spec 192) › Button.tsx writes no colour, font or size of type itself and does not read the palette: it draws from the tokens (spec 192)
+Tests:       2 failed, 1054 passed, 1056 total
+1	1
+== 7
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/ui.test.tsx
+  ● the outline height is exported
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.925 s)
+  ● buttons are large enough to press
+  ● buttons of practice
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (33.807 s)
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/ui.test.tsx
+  ● the outline height is exported
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.925 s)
+  ● buttons are large enough to press
+  ● buttons of practice
+  ● 聞く comes with the whole answer
+  ● 聞く comes with the whole answer, by waiting it out
+  ● the look of 聞く
+  ● onMore: the end screen has もう少し練習する (primary) above ホームに戻る (outline) (spec 125)
+FAIL src/App.test.tsx (33.807 s)
+  ● buttons of the top, registration and paste screens
+  ● 直す opens the phrase
+  ● one flat look on every screen › practice and the 3-second challenge: 言えた and 言えなかった have one shape and differ only in colour
+  ● もう少し練習する (spec 125) › もう少し練習する climbs the next pattern, then today's share goes on (spec 125)
+  ● the hero of home: today's pattern with 練習する, 「10問・約3分」 before, 「できた！」 after; the tiles step back (spec 146) › once done, the way to more practice on the card is the quiet outline 「もう少し練習する」, and it climbs today's pattern as 練習する does (spec 146)
+  ● the end of today's amount: the praise on the end screen, a still mark on home (spec 167) › a 練習する that finishes today's amount ends with the mark and its fireworks, and ホームに戻る works while they play; home then has no 「できた！」, a still mark at the top right of the card read as 今日の分は終わり, and もう少し練習する (spec 167)
+Tests:       17 failed, 1039 passed, 1056 total
+1	1
+== 8
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.837 s)
+  ● buttons of practice
+  ● every text has a palette colour and the typeface
+FAIL src/App.test.tsx (36.461 s)
+  ● the registration screen offers pasting
+  ● buttons of the top, registration and paste screens
+  ● every text has a palette colour and the typeface
+  ● removing asks first
+  ● the look of フレーズを直す
+FAIL src/design-system/components/Button.test.tsx
+  ● the Button of the design system (spec 192) › each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)
+FAIL src/ContinueIt.test.tsx
+  ● the look: what is tapped has a face and the border, the opening and the examples are only shown
+FAIL src/SceneSay.test.tsx
+  ● the look: what is tapped has a face and the border, the scene, the question and the examples are only shown
+FAIL src/Challenge.test.tsx
+  ● the look of the challenge
+FAIL src/Practice.test.tsx (15.837 s)
+  ● buttons of practice
+  ● every text has a palette colour and the typeface
+FAIL src/App.test.tsx (36.461 s)
+  ● the registration screen offers pasting
+  ● buttons of the top, registration and paste screens
+  ● every text has a palette colour and the typeface
+  ● removing asks first
+  ● the look of フレーズを直す
+Tests:       11 failed, 1045 passed, 1056 total
+2effb4711701e3ad69d9ad2b7f1f09046e27cb64 0000000000000000000000000000000000000000
