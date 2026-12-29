@@ -208,4 +208,4 @@ These were added while planning and building. They are the assistant's proposals
 
 ## How this document changes
 
-Only through a pull request that the owner merges. A new requirement gets the next ID; IDs are not reused, and a withdrawn requirement stays in the table with its reason. A work item names the requirement it serves.
+Only through a pull request that the owner merges. A new requirement gets the next ID; IDs are not reused, and a withdrawn requirement stays in the table with its reason. A work item names the requirement it serves. A statement, a requirement or a decision that no longer holds is not deleted: a note **Superseded on (date)** or **Superseded in part on (date)**, with its source, says what no longer holds and gives the current source, and the rest is kept as the record.

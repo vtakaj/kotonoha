@@ -4,6 +4,8 @@ English | [日本語](008-home-dashboard-and-phrase-sets.ja.md)
 
 Status: the owner decided these on 2026-12-18 in comments on #200 and pull request #203 and in conversation. The assistant wrote this record from that exchange the same day; the merge of the pull request that adds this file approves it as a record. The mock is `design/dashboard.html`.
 
+**Superseded in part from 2026-12-22** (#385, decision 011, #730): the home of items 1, 2, 8 and 10 (the dashboard with the counts of the three leaf states, today's count and the days in a row, 「練習する」 and the book button, the heading 「今日、言えた」, 「型の練習」 in the patterns panel) and the leaf states of item 3 no longer describe the app. Current source: R-30, R-31 and R-37 of [the requirements](../requirements.md) and [decision 011](011-redesign-practice-first.md). Items 4 to 7 and 9 (the phrase sets, 書き出す dropped) still describe the app. The rest is kept as the record.
+
 ## Decision
 
 1. **The home screen is a dashboard.** It holds no list of phrases. From the top, and with no title on any panel:

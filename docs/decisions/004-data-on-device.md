@@ -28,6 +28,9 @@ Status: the decisions were approved by the owner through the merges of the pull 
 | 11 | 107 | the column `durationMs` of `attempts` (study time) | older attempts have no time |
 | 12 | 145 | the 70 phrases of seven more sets, each with its tags and off | get them too, off |
 | 13 | 157 | the 10 phrases of five more patterns of the chunk set | get them if the chunk set is in |
+| 14 | 177 | the table `step_progress` (the steps of a scene practised: per scene and step, how many practices and the last one) | no row until a step is practised |
+
+The current version is `SCHEMA_VERSION` in `src/storage/database.ts`; when the code is ahead of this table, the code is the source.
 
 The default set and the chunk set treat existing devices differently: pattern practice (spec 035) has no other source of patterns than the chunk set.
 
