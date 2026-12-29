@@ -1,7 +1,7 @@
 ---
 id: 199
 title: Tests only — the verifier follow-ups of spec 198 — the comment on the opening of 続きを言う says plainly which pattern comes first, and the doubled lines in the break record of spec 198 are closed with their reason
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/199-follow-ups-198.md
 irreversible: []
 issues: [805]
