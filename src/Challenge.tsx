@@ -8,7 +8,8 @@ import { fonts, palette, PILL, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
 import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
-import { Button, PracticeMiddle } from './ui';
+import { Button } from './design-system/components/Button';
+import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
 // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.

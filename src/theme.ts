@@ -47,8 +47,9 @@ export const palette: Palette = palettes.allSeason;
 export const TAPPABLE = { borderWidth: 2, borderColor: palette.text };
 
 // Corners (decision 011, item 8; spec 127): every box (card, panel, cell, field, dialog) has the one radius RADIUS,
-// and everything with round ends (button, pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully
-// round with PILL, which React Native cuts to half the shorter side. Both are radius tokens of the design system (spec 189).
+// and everything with round ends (pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully round
+// with PILL, which React Native cuts to half the shorter side. Both are radius tokens of the design system (spec 189).
+// A button is not fully round: the Button of the design system has corners of radius.button (spec 192).
 export const RADIUS = radius.card;
 export const PILL = radius.pill;
 

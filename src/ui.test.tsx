@@ -2,8 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
 import { StyleSheet, Text } from 'react-native';
 import { styleOf } from './lookHelpers.testutil';
 import { MAX_FONT_SCALE } from './textStyles';
-import { palette, PILL } from './theme';
-import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+import { palette } from './theme';
+import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
+import { PracticeMiddle } from './ui';
 
 // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
 jest.mock('react-native-svg', () => {
@@ -38,10 +39,10 @@ function iconColour(testID: string): unknown {
   return inside?.props.fill !== undefined && inside.props.fill !== 'none' ? inside.props.fill : inside?.props.stroke;
 }
 
-test('every kind of button is fully round and keeps the 2-point border (spec 127)', async () => {
+test('every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)', async () => {
   for (const kind of ['primary', 'secondary', 'outline'] as const) {
     await render(<Button kind={kind} label={kind} onPress={jest.fn()} />);
-    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
+    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: 16, borderWidth: 2, borderColor: palette.accent });
   }
 });
 
@@ -59,7 +60,7 @@ test('a button with an icon', async () => {
   expect(iconColour('icon-play')).toBe(palette.onAccent);
   const row = icon.parent as NonNullable<typeof icon.parent>;
   expect(styleOf(row).flexDirection).toBe('row');
-  expect(styleOf(row).gap).toBe(6);
+  expect(styleOf(row).gap).toBe(8);
   // The icon comes before the label text, in the same row.
   const label = screen.getByText('練習する');
   expect(label.parent).toBe(row);
@@ -69,8 +70,8 @@ test('a button with an icon', async () => {
 
   await screen.unmount();
   await render(<Button kind="outline" label="聞く" icon="play" onPress={jest.fn()} />);
-  expect(styleOf(screen.getByText('聞く')).color).toBe(palette.textSoft);
-  expect(iconColour('icon-play')).toBe(palette.textSoft);
+  expect(styleOf(screen.getByText('聞く')).color).toBe(palette.accent);
+  expect(iconColour('icon-play')).toBe(palette.accent);
 });
 
 test('a button without an icon', async () => {
@@ -105,7 +106,7 @@ describe('a lead before the label', () => {
     expect(lead.parent).toBe(row);
     expect(label.parent).toBe(row);
     expect(styleOf(row).flexDirection).toBe('row');
-    expect(styleOf(row).gap).toBe(6);
+    expect(styleOf(row).gap).toBe(8);
     const children = row.children as unknown[];
     expect(children.indexOf(icon)).toBeLessThan(children.indexOf(lead));
     expect(children.indexOf(lead)).toBeLessThan(children.indexOf(label));
@@ -122,7 +123,7 @@ describe('a lead before the label', () => {
     const row = lead.parent as NonNullable<typeof lead.parent>;
     expect(label.parent).toBe(row);
     expect(styleOf(row).flexDirection).toBe('row');
-    expect(styleOf(row).gap).toBe(6);
+    expect(styleOf(row).gap).toBe(8);
     expect((row.children as unknown[]).indexOf(lead)).toBeLessThan((row.children as unknown[]).indexOf(label));
 
     await screen.unmount();

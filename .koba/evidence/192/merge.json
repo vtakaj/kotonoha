@@ -1,0 +1,22 @@
+{
+  "spec": "192",
+  "branch": "koba/192-button",
+  "at": "2026-12-29T13:32:08.590Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the buttons on an iPhone (375 x 812): corners of 16 in place of round ends on every button; 練習を始める on today's card (and もう少し練習する once done) with its chevron 12 from the end; 言えた and 言えなかった side by side in practice, 続きを言う, 場面で言う and 出だしチャレンジ (one shape, deep green and white); the top row's やめる with the door, 例を見る and 聞く in the deep green; the registration, paste and edit screens (登録, まとめて足す, 外す, 保存, このフレーズを消す), the delete dialogs and the set editor",
+    "The labels of the secondary and outline buttons in the deep green #245B43 (were the text colour #26342D and the soft #7D887F), and the outline label at 15 (was 16) (Decisions for a human)"
+  ],
+  "via": "pull request"
+}

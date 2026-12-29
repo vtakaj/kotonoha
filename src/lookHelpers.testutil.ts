@@ -10,10 +10,11 @@ export const styleOf = (element: { props: { style?: unknown } }): Style =>
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
 
+// The Button of the design system (spec 192): the face and the label of each kind.
 const KINDS: Record<ButtonKind, { background: keyof Palette; label: keyof Palette; minHeight: number }> = {
   primary: { background: 'accent', label: 'onAccent', minHeight: 56 },
-  secondary: { background: 'raised', label: 'text', minHeight: 56 },
-  outline: { background: 'card', label: 'textSoft', minHeight: 44 },
+  secondary: { background: 'card', label: 'accent', minHeight: 56 },
+  outline: { background: 'card', label: 'accent', minHeight: 44 },
 };
 
 const SIDE_WIDTHS = ['borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth', 'borderStartWidth', 'borderEndWidth'];
@@ -28,14 +29,26 @@ export function expectTappable(style: Style) {
   [...SIDE_WIDTHS, ...SIDE_COLOURS, ...SHADOWS].forEach((key) => expect(style[key]).toBeUndefined());
 }
 
+// The look of a Button of the design system (spec 192): corners of 16, the same 2-point border in the deep green on
+// every side, no edge on one side, no shadow, and the deep green face (primary, so the border does not show) or the
+// white face (secondary and outline). The values are written out here on purpose, so that a change of the button is noticed.
+export function isButtonLook(style: Style) {
+  return (
+    style.borderRadius === 16 &&
+    style.borderWidth === 2 &&
+    style.borderColor === palette.accent &&
+    (style.backgroundColor === palette.accent || style.backgroundColor === palette.card) &&
+    [...SIDE_WIDTHS, ...SIDE_COLOURS, ...SHADOWS].every((key) => style[key] === undefined)
+  );
+}
+
 // The button is the host view with the role; its label is the Text inside. Checks the look of its kind.
 export function expectButton(name: string, kind: ButtonKind) {
   const spec = KINDS[kind];
   const style = styleOf(screen.getByRole('button', { name }));
   expect(style.backgroundColor).toBe(palette[spec.background]);
   expect(Number(style.minHeight)).toBe(spec.minHeight);
-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
-  expectTappable(style);
+  expect(isButtonLook(style)).toBe(true);
   // The name is the texts inside the button joined with a space; each has the colour of the kind.
   const button = screen.getByRole('button', { name });
   const texts = within(button).getAllByText(/./);
@@ -92,8 +105,9 @@ export function expectOneFlatLook(): number {
 
     const isField = n.json.type === 'TextInput';
     const isDay = id === 'dash-day';
-    // What has a role and a face has the look of what can be tapped (the day cells keep their own frame).
-    if (n.role && hasFace(s) && !isDay) expect([label, isTappable(s)]).toEqual([label, true]);
+    // What has a role and a face has the look of what can be tapped, or the look of a Button of the design system
+    // (spec 192); the day cells keep their own frame.
+    if (n.role && hasFace(s) && !isDay) expect([label, isTappable(s) || isButtonLook(s)]).toEqual([label, true]);
     // A border in the text colour is only on, inside or around something with a role, or on a field.
     const bordered = Number(s.borderWidth ?? 0) > 0 && s.borderColor === palette.text;
     if (bordered && !isField && id !== 'month-key-swatch') expect([label, aroundRole(n)]).toEqual([label, true]);

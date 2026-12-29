@@ -6,7 +6,7 @@ import type { PhraseSetInfo } from './storage';
 import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
 import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
-import { Button } from './ui';
+import { Button } from './design-system/components/Button';
 
 type Props = {
   sets: PhraseSetInfo[];

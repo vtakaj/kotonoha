@@ -5,7 +5,7 @@ import { TagChips } from './PhraseSets';
 import type { Phrase } from './storage';
 import { fonts, palette, RADIUS, stickerAt, TAPPABLE } from './theme';
 import { type } from './textStyles';
-import { Button } from './ui';
+import { Button } from './design-system/components/Button';
 
 type Props = {
   id: string;

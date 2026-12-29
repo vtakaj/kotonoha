@@ -1,7 +1,7 @@
 ---
 id: 192
 title: The Button of the design system — src/design-system/components/Button.tsx, drawn from the tokens only, with corners of 16 (radius.button, the owner's decision on #769), the deep green border of #769's Secondary Button in place of the black border of spec 093, the spaces inside on the spacing steps, and every button of the app taken from it
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/192-button.md
 irreversible: []
 issues: []

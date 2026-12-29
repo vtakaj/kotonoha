@@ -6,7 +6,8 @@ import type { ContinueItem } from './practiceSelection';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
-import { Button, PracticeMiddle } from './ui';
+import { Button } from './design-system/components/Button';
+import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
 // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
