@@ -1,7 +1,7 @@
 ---
 id: 190
 title: The typography tokens of the design system — src/design-system/tokens/typography.ts (page title 24, section heading 18, body 15, caption 12, English phrase 30; semibold and regular; Noto Sans JP and Inter), the two fonts loaded behind the launch screen, and the text styles of those roles drawn from the tokens
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/190-typography-tokens.md
 irreversible:
   - "Two new dependencies, @expo-google-fonts/noto-sans-jp 0.4.4 and @expo-google-fonts/inter 0.4.3 (MIT for the code, SIL Open Font License 1.1 for the fonts); the four font files add about 12.1 MB to the app"
