@@ -1,0 +1,25 @@
+{
+  "spec": "195",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T16:34:21.597Z",
+  "duration_ms": 38253,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/195-phrase-card",
+  "head": "2d2e46a08d88d6a85f421b315e40e1d06f8c0fda",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.tsx",
+    "src/design-system/components/PhraseCard.test.tsx",
+    "src/design-system/components/PhraseCard.tsx",
+    "src/radiusAndLines.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
