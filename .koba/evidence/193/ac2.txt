@@ -1,0 +1,14 @@
+## git rev-parse HEAD
+7b2843303df586755bd575fc7643f159069eab89
+## npm ls domutils --all
+kotonoha@0.0.0 /Users/takahashi/projects/kotonoha.koba/193
+`-- react-native-svg@15.16.0
+  `-- css-select@5.2.2
+    `-- domutils@4.1.2
+
+exit: 0
+## npm ls "domutils@0 - 4.0.99" --all
+kotonoha@0.0.0 /Users/takahashi/projects/kotonoha.koba/193
+`-- (empty)
+
+exit: 1
