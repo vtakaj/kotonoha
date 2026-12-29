@@ -1,0 +1,19 @@
+{
+  "spec": "189",
+  "branch": "koba/189-spacing-and-radius-tokens",
+  "at": "2026-12-29T10:07:44.123Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "auto-merge is off",
+  "eligible": true,
+  "would_auto": true,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [],
+  "via": "pull request"
+}

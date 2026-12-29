@@ -1,0 +1,26 @@
+{
+  "spec": "189",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T10:07:05.745Z",
+  "duration_ms": 38071,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/189-spacing-and-radius-tokens",
+  "head": "402580f9363899790996e4774bde96c4c025be10",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.tsx",
+    "src/design-system/tokens/radius.ts",
+    "src/design-system/tokens/spacing.ts",
+    "src/design-system/tokens/spacingAndRadius.test.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
