@@ -1,0 +1,761 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 2f3fc7c..1a81f25 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1261,11 +1261,11 @@ test('buttons of the top, registration and paste screens', async () => {
+   for (const button of screen.getAllByRole('button', { name: '外す' })) {
+     const style = styleOf(button);
+     expect(style.backgroundColor).toBe(palette.card);
+-    expect(style.borderColor).toBe(palette.text);
++    expect(style.borderColor).toBe(palette.accent);
+     expect(style.borderWidth).toBe(2);
+     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
+-    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.textSoft);
++    expect(style.borderRadius).toBe(16);
++    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.accent);
+   }
+ });
+ 
+@@ -1295,7 +1295,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('母国語', 'textSoft', 'body');
+   expectText('学習中の言語', 'textSoft', 'body');
+   expectText('登録', 'onAccent', 'heavy');
+-  expectText('まとめて足す', 'text', 'heavy');
++  expectText('まとめて足す', 'accent', 'heavy');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   await register('', '');
+   await screen.findByText('両方の欄を入力してください');
+@@ -1332,10 +1332,10 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('聞き取れなかった', 'text', 'body');
+   expectText("I didn't catch that.", 'textSoft', 'body');
+   expectText('3組を登録', 'onAccent', 'heavy');
+-  expectText('貼り直す', 'text', 'heavy');
++  expectText('貼り直す', 'accent', 'heavy');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   for (const label of screen.getAllByRole('button', { name: '外す' })) {
+-    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.textSoft);
++    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.accent);
+   }
+ 
+   // The same list with 登録できませんでした.
+@@ -1836,14 +1836,14 @@ test('the look of フレーズを直す', async () => {
+   expectText('母国語', 'textSoft', 'body');
+   expectText('学習中の言語', 'textSoft', 'body');
+   expectText('保存', 'onAccent', 'heavy');
+-  expectText('このフレーズを消す', 'textSoft', 'body');
++  expectText('このフレーズを消す', 'accent', 'body');
+   expect(screen.queryByText('閉じる')).toBeNull();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   checkScreen();
+   expectText('このフレーズを消しますか？', 'text', 'body');
+   expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
+   expectText('消さない', 'onAccent', 'heavy');
+-  expectText('消す', 'text', 'heavy');
++  expectText('消す', 'accent', 'heavy');
+ });
+ 
+ test('a failed share', async () => {
+@@ -3488,7 +3488,7 @@ describe('the phrase sets screen', () => {
+     expect(create.props.accessibilityRole).toBe('button');
+     expect(within(create).getByText('フレーズ集をつくる')).toBeTruthy();
+     expect(within(create).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
+-    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.text, borderWidth: 2 });
++    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.card, borderColor: palette.accent, borderWidth: 2 });
+     const order = treeOrder();
+     expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
+     await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+@@ -6455,7 +6455,8 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+     const card = styleOf(todayCard());
+     expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
+     for (const key of EDGES) expect(card[key]).toBeUndefined();
+-    expectTapped('practise-button', PILL, palette.accent);
++    // Spec 192: the Button of the design system, its 2-point border in the colour of its face and corners of 16.
++    expect(styleOf(screen.getByTestId('practise-button'))).toMatchObject({ borderWidth: 2, borderColor: palette.accent, borderRadius: 16, backgroundColor: palette.accent });
+     const listen = screen.getByTestId('today-example-listen');
+     expect(styleOf(listen)).toMatchObject({ width: 44, height: 44, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 2, borderColor: palette.text });
+     expect(styleOf(listen).borderBottomWidth).toBeUndefined();
+@@ -10429,10 +10430,10 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
+     return made;
+   };
+ 
+-  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
++  test('練習する is the deep green with a white label and keeps its 2-point border, now in the deep green of its face (spec 192); once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
+     const first = await openHome();
+     const button = screen.getByRole('button', { name: '練習を始める' });
+-    expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
++    expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.accent });
+     expect(styleOf(within(button).getByText('練習を始める')).color).toBe(palette.onAccent);
+     expect(screen.queryByTestId('today-done-mark')).toBeNull();
+     await screen.unmount();
+@@ -11029,10 +11030,10 @@ describe('the card of 今日の練習 (spec 179)', () => {
+     expect(card.queryByTestId('home-hero-photo')).toBeNull();
+     // The button runs across the card, in deep green, with the chevron at its end and no other icon.
+     const button = card.getByRole('button', { name: '練習を始める' });
+-    expect(styleOf(button)).toMatchObject({ flex: 1, backgroundColor: palette.accent, borderRadius: PILL });
++    expect(styleOf(button)).toMatchObject({ flex: 1, backgroundColor: palette.accent, borderRadius: 16 });
+     const trail = within(button).getByTestId('practise-button-trail', { includeHiddenElements: true });
+     expect(within(trail).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
+-    expect(styleOf(trail)).toMatchObject({ position: 'absolute', right: 18 });
++    expect(styleOf(trail)).toMatchObject({ position: 'absolute', right: 12 });
+     const icons = propsUnder('practise-button').map((q) => q.testID).filter((id) => typeof id === 'string' && id.startsWith('icon-'));
+     expect(icons).toEqual(['icon-chevron']);
+     // Calm: no shadow anywhere on the card (spec 093), and every text in the palette.
+diff --git a/src/App.tsx b/src/App.tsx
+index 402ecba..0873cd0 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -42,7 +42,7 @@ import { SWAP_CARDS } from './swapCards';
+ import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { todayPattern, type TodayPattern } from './todayPattern';
+-import { Button } from './ui';
++import { Button } from './design-system/components/Button';
+ 
+ // How long 「もうあります」 stays on home after a share (R-34).
+ const SHARE_MESSAGE_MS = 4000;
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index f3bb2e8..81be147 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -8,7 +8,8 @@ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
+ import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+-import { Button, PracticeMiddle } from './ui';
++import { Button } from './design-system/components/Button';
++import { PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+ 
+ // The 3-second challenge (spec 061): the Japanese, three seconds on a draining bar, then the first words.
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index 0930c29..6adf962 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -6,7 +6,8 @@ import type { ContinueItem } from './practiceSelection';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+-import { Button, PracticeMiddle } from './ui';
++import { Button } from './design-system/components/Button';
++import { PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+ 
+ // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index 9041c2f..55357af 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -6,7 +6,7 @@ import type { PhraseSetInfo } from './storage';
+ import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
+ import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+-import { Button } from './ui';
++import { Button } from './design-system/components/Button';
+ 
+ type Props = {
+   sets: PhraseSetInfo[];
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index f23e8bd..1a5b98e 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -10,7 +10,7 @@ import { speak, stopSpeaking } from './speech';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { type } from './textStyles';
+ import type { AttemptResult, Phrase } from './storage/types';
+-import { OUTLINE_BUTTON_HEIGHT } from './ui';
++import { OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
+ 
+ jest.mock('./speech');
+ jest.mock('./haptics');
+@@ -492,14 +492,14 @@ test('every text has a palette colour and the typeface', async () => {
+   expectEveryTextThemed();
+   expectText('残り 2', 'text', 'body');
+   expectText('おはよう', 'text', 'heavy');
+-  expectText('やめる', 'textSoft', 'body');
++  expectText('やめる', 'accent', 'body');
+   expectText('答えを見る', 'onAccent', 'heavy');
+   // After the answer.
+   await reveal();
+   expectEveryTextThemed();
+   expectText('おはよう', 'text', 'heavy');
+   expectText('Good morning', 'text', 'phraseHeavy');
+-  expectText('言えなかった', 'text', 'heavy');
++  expectText('言えなかった', 'accent', 'heavy');
+   expectText('言えた', 'onAccent', 'heavy');
+   // After a failed save.
+   await fireEvent.press(screen.getByText('言えた'));
+@@ -507,7 +507,7 @@ test('every text has a palette colour and the typeface', async () => {
+   expectEveryTextThemed();
+   expectText('記録できませんでした', 'textSoft', 'body');
+   expectText('もう一度', 'onAccent', 'heavy');
+-  expectText('次へ', 'text', 'heavy');
++  expectText('次へ', 'accent', 'heavy');
+   // The end screen.
+   await fireEvent.press(screen.getByText('もう一度'));
+   await settle(() => saves[1].resolve());
+@@ -1207,7 +1207,7 @@ test('聞く has the speaker icon', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+   await reveal();
+   const button = screen.getByRole('button', { name: '聞く' });
+-  expectIcon(button, 'speaker', palette.textSoft);
++  expectIcon(button, 'speaker', palette.accent);
+   await fireEvent.press(button);
+   expect(speak).toHaveBeenCalledWith('Nice to meet you', 'en');
+ });
+@@ -1217,7 +1217,7 @@ test('やめる has the door icon', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={onClose} />);
+   const button = screen.getByRole('button', { name: 'やめる' });
+   expect(button.props.accessibilityLabel).toBe('やめる');
+-  expectIcon(button, 'door', palette.textSoft);
++  expectIcon(button, 'door', palette.accent);
+   expect(button.parent).toBe(screen.getByTestId('remaining-pill').parent);
+   await fireEvent.press(button);
+   expect(onClose).toHaveBeenCalledTimes(1);
+@@ -1617,7 +1617,7 @@ test('every text of pattern practice has a palette colour and the typeface', asy
+   expectText(KNOW_PATTERN, 'pattern', 'heavy');
+   expectText('〜がわかったら〜する', 'textSoft', 'body');
+   expectText('残り 4', 'text', 'body');
+-  expectText('やめる', 'textSoft', 'body');
++  expectText('やめる', 'accent', 'body');
+   await advance(3000);
+   expectEveryTextThemed();
+   expectText('日程がわかったら知らせます', 'text', 'heavy');
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 93b6341..ecd5da9 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -22,7 +22,8 @@ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from
+ import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
+ import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+-import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
++import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
++import { PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+ 
+ const MAX_SHOWINGS = 3;
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index 89bd8cd..5356f0b 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -9,7 +9,8 @@ import { SCENE_COLOURS } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+-import { Button, PracticeMiddle } from './ui';
++import { Button } from './design-system/components/Button';
++import { PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+ 
+ // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on
+diff --git a/src/SetContents.tsx b/src/SetContents.tsx
+index de69541..1089e55 100644
+--- a/src/SetContents.tsx
++++ b/src/SetContents.tsx
+@@ -5,7 +5,7 @@ import { TagChips } from './PhraseSets';
+ import type { Phrase } from './storage';
+ import { fonts, palette, RADIUS, stickerAt, TAPPABLE } from './theme';
+ import { type } from './textStyles';
+-import { Button } from './ui';
++import { Button } from './design-system/components/Button';
+ 
+ type Props = {
+   id: string;
+diff --git a/src/design-system/components/Button.test.tsx b/src/design-system/components/Button.test.tsx
+new file mode 100644
+index 0000000..7a3b969
+--- /dev/null
++++ b/src/design-system/components/Button.test.tsx
+@@ -0,0 +1,101 @@
++import { render, screen } from '@testing-library/react-native';
++import { readdirSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { StyleSheet } from 'react-native';
++import { colors } from '../tokens/colors';
++import { radius } from '../tokens/radius';
++import { spacing } from '../tokens/spacing';
++import { typography } from '../tokens/typography';
++import { Button, OUTLINE_BUTTON_HEIGHT } from './Button';
++
++// react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
++jest.mock('react-native-svg', () => {
++  const { View } = require('react-native');
++  const make = (name: string) => {
++    const Part = (props: object) => <View {...props} />;
++    Part.displayName = name;
++    return Part;
++  };
++  return { __esModule: true, default: make('Svg'), Path: make('Path'), G: make('G') };
++});
++
++const styleOf = (element: { props: { style?: unknown } }) =>
++  (StyleSheet.flatten(element.props.style as never) ?? {}) as Record<string, unknown>;
++
++const SRC = join(__dirname, '..', '..');
++const BUTTON = readFileSync(join(__dirname, 'Button.tsx'), 'utf8');
++// The source files of the app (no tests, no test helpers), those in the folders under src too.
++const sources = (readdirSync(SRC, { recursive: true }) as string[])
++  .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f))
++  .map((f) => ({ file: f, text: readFileSync(join(SRC, f), 'utf8') }));
++
++// ---- Spec 192 (#769): the Button of the design system ----
++
++describe('the Button of the design system (spec 192)', () => {
++  test('each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)', async () => {
++    const looks = {
++      primary: { face: colors.primary, label: colors.surface, height: 56 },
++      secondary: { face: colors.surface, label: colors.primary, height: 56 },
++      outline: { face: colors.surface, label: colors.primary, height: OUTLINE_BUTTON_HEIGHT },
++    };
++    for (const kind of ['primary', 'secondary', 'outline'] as const) {
++      await render(<Button kind={kind} label={kind} onPress={jest.fn()} />);
++      const style = styleOf(screen.getByRole('button', { name: kind }));
++      // The border is the deep green on every kind: on the deep green face of a primary it does not show.
++      expect([kind, style.backgroundColor, style.borderColor, style.borderWidth]).toEqual([kind, looks[kind].face, colors.primary, 2]);
++      expect([kind, styleOf(screen.getByText(kind)).color]).toEqual([kind, looks[kind].label]);
++      // The hit area stays at 44 points or more: 56 for primary and secondary, 44 for outline.
++      expect([kind, style.minHeight]).toEqual([kind, looks[kind].height]);
++      expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
++      await screen.unmount();
++    }
++  });
++
++  test('the label takes the type tokens: the section size in the semibold on primary and secondary, the body size in the regular on outline (spec 192)', async () => {
++    const semibold = { fontFamily: typography.family.ja.semibold, fontWeight: typography.weight.semibold, fontSize: typography.size.section };
++    const regular = { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular, fontSize: typography.size.body };
++    const looks = { primary: semibold, secondary: semibold, outline: regular };
++    for (const kind of ['primary', 'secondary', 'outline'] as const) {
++      await render(<Button kind={kind} lead="10問" label={kind} onPress={jest.fn()} />);
++      expect([kind, styleOf(screen.getByText(kind))]).toEqual([kind, expect.objectContaining(looks[kind])]);
++      expect(styleOf(screen.getByText('10問'))).toEqual(styleOf(screen.getByText(kind)));
++      await screen.unmount();
++    }
++  });
++
++  test('the corners are radius.button (16, not a pill) and every space inside is a step of the spacing scale (spec 192)', async () => {
++    expect(radius.button).toBe(16);
++    await render(<Button kind="primary" lead="10問" label="練習を始める" trail="chevron" testID="start" onPress={jest.fn()} />);
++    const button = styleOf(screen.getByRole('button', { name: '10問 練習を始める' }));
++    expect(button.borderRadius).toBe(radius.button);
++    // With a trail, the label keeps spacing.xxl from both ends, clear of the 20-point icon spacing.md from the end.
++    expect(button.paddingHorizontal).toBe(spacing.xxl);
++    expect(styleOf(screen.getByTestId('start-trail', { includeHiddenElements: true })).right).toBe(spacing.md);
++    expect(spacing.md + 20).toBeLessThanOrEqual(spacing.xxl);
++    expect(styleOf(screen.getByText('10問').parent as never).gap).toBe(spacing.sm);
++    await screen.unmount();
++    await render(<Button kind="secondary" label="次へ" onPress={jest.fn()} />);
++    expect(styleOf(screen.getByRole('button', { name: '次へ' })).paddingHorizontal).toBe(spacing.md);
++    // Every padding, gap and place written in Button.tsx is a spacing token.
++    const spaces = [...BUTTON.matchAll(/\b(padding\w*|margin\w*|gap|right|left):\s*([^,}\n]+)/g)].map((m) => `${m[1]}: ${m[2].trim()}`);
++    expect(spaces.length).toBeGreaterThanOrEqual(4);
++    expect(spaces.filter((s) => !/: spacing\.(xs|sm|md|lg|xl|xxl)$/.test(s))).toEqual([]);
++  });
++
++  test('Button.tsx writes no colour, font or size of type itself and does not read the palette: it draws from the tokens (spec 192)', () => {
++    // A hex colour of six or eight digits, or rgb() (the #769 of an issue is not one).
++    expect(BUTTON).not.toMatch(/#[0-9a-f]{6}(?:[0-9a-f]{2})?\b|rgba?\(/i);
++    expect(BUTTON).not.toMatch(/\bpalette\b|\bTAPPABLE\b|\bPILL\b|from '\.\.\/\.\.\/theme'/);
++    expect(BUTTON).not.toMatch(/fontFamily:\s*'|fontWeight:\s*'|fontSize:\s*\d/);
++    expect(BUTTON).toMatch(/^import \{ colors \} from '\.\.\/tokens\/colors';$/m);
++    expect(BUTTON).toMatch(/^import \{ typography \} from '\.\.\/tokens\/typography';$/m);
++  });
++
++  test('every screen takes its buttons from the Button of the design system; ui.tsx has none any more (spec 192)', () => {
++    const fromUi = sources.filter(({ text }) => /import \{[^}]*\bButton\b[^}]*\} from '\.\/ui'/.test(text)).map((s) => s.file);
++    expect(fromUi).toEqual([]);
++    expect(sources.find((s) => s.file === 'ui.tsx')!.text).not.toMatch(/\bButton\b|Pressable/);
++    const users = sources.filter(({ text }) => /import \{[^}]*\bButton\b[^}]*\} from '\.\/design-system\/components\/Button'/.test(text)).map((s) => s.file);
++    expect(users.sort()).toEqual(['App.tsx', 'Challenge.tsx', 'ContinueIt.tsx', 'PhraseSets.tsx', 'Practice.tsx', 'SceneSay.tsx', 'SetContents.tsx']);
++  });
++});
+diff --git a/src/design-system/components/Button.tsx b/src/design-system/components/Button.tsx
+new file mode 100644
+index 0000000..fbff127
+--- /dev/null
++++ b/src/design-system/components/Button.tsx
+@@ -0,0 +1,109 @@
++import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
++import Icon, { type IconName } from '../../Icon';
++import { MAX_FONT_SCALE } from '../../textStyles';
++import { colors } from '../tokens/colors';
++import { radius } from '../tokens/radius';
++import { spacing } from '../tokens/spacing';
++import { typography } from '../tokens/typography';
++
++// The Button of the design system (#769; spec 192). primary is #769's Primary Button: the deep green face with a white
++// label (its border is the colour of the face, so it shows none). secondary is #769's Secondary Button: a white face
++// with a green label and a green border. outline is the smaller Secondary Button (44 points high, the label in the
++// body size) for what stands aside on a screen (やめる, 例を見る). Colour, type, spacing and corners come from the
++// tokens; the 2-point black border of spec 093 is gone from the buttons (decision 012).
++export type ButtonKind = 'primary' | 'secondary' | 'outline';
++
++// The height of an outline button; a screen that holds the place of one uses it. 44 points: the smallest hit area.
++export const OUTLINE_BUTTON_HEIGHT = 44;
++
++// The height of a primary or secondary button.
++const BUTTON_HEIGHT = 56;
++
++// The green border of every kind, as wide as the black border it replaces. On a primary it is the colour of the face,
++// so it shows no border, and every kind has the same box: 言えた and 言えなかった keep one shape (spec 093).
++const BORDER_WIDTH = 2;
++
++// The label does not grow past MAX_FONT_SCALE (spec 139), so it stays inside the button at the accessibility text sizes.
++export function Button({
++  label,
++  lead,
++  icon,
++  iconSize = 20,
++  trail,
++  kind,
++  onPress,
++  accessibilityLabel,
++  testID,
++  style,
++  disabled,
++}: {
++  testID?: string;
++  label?: string;
++  // A text of its own between the icon and the label, in the look of the label.
++  lead?: string;
++  icon?: IconName;
++  iconSize?: number;
++  // An icon at the far end of the button, apart from the label, which stays in the middle (spec 179).
++  trail?: IconName;
++  kind: ButtonKind;
++  onPress: () => void;
++  accessibilityLabel?: string;
++  style?: StyleProp<ViewStyle>;
++  disabled?: boolean;
++}) {
++  return (
++    <Pressable
++      accessibilityRole="button"
++      accessibilityLabel={accessibilityLabel}
++      testID={testID}
++      accessibilityState={disabled ? { disabled: true } : undefined}
++      disabled={disabled}
++      onPress={onPress}
++      style={[styles.button, styles[kind], trail ? styles.withTrail : null, style, disabled ? styles.disabled : null]}
++    >
++      {icon || lead !== undefined ? (
++        <View style={styles.row}>
++          {icon ? <Icon name={icon} size={iconSize} color={labels[kind].color as string} /> : null}
++          {lead !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={labels[kind]}>{lead}</Text> : null}
++          {label !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={labels[kind]}>{label}</Text> : null}
++        </View>
++      ) : label !== undefined ? (
++        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={labels[kind]}>{label}</Text>
++      ) : null}
++      {trail ? (
++        <View testID={testID ? `${testID}-trail` : undefined} pointerEvents="none" style={styles.trail}>
++          <Icon name={trail} size={iconSize} color={labels[kind].color as string} />
++        </View>
++      ) : null}
++    </Pressable>
++  );
++}
++
++const styles = StyleSheet.create({
++  button: {
++    minHeight: BUTTON_HEIGHT,
++    paddingHorizontal: spacing.md,
++    borderRadius: radius.button,
++    borderWidth: BORDER_WIDTH,
++    borderColor: colors.primary,
++    alignItems: 'center',
++    justifyContent: 'center',
++  },
++  primary: { backgroundColor: colors.primary },
++  secondary: { backgroundColor: colors.surface },
++  outline: { backgroundColor: colors.surface, minHeight: OUTLINE_BUTTON_HEIGHT },
++  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
++  disabled: { opacity: 0.35 },
++  // The trail icon (20 points at the size it is drawn) sits spacing.md from the end; the label keeps clear of it on both sides.
++  withTrail: { paddingHorizontal: spacing.xxl },
++  trail: { position: 'absolute', right: spacing.md, top: 0, bottom: 0, justifyContent: 'center' },
++});
++
++const semibold = { fontFamily: typography.family.ja.semibold, fontWeight: typography.weight.semibold };
++const regular = { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular };
++
++const labels = StyleSheet.create({
++  primary: { ...semibold, fontSize: typography.size.section, color: colors.surface },
++  secondary: { ...semibold, fontSize: typography.size.section, color: colors.primary },
++  outline: { ...regular, fontSize: typography.size.body, color: colors.primary },
++}) as Record<ButtonKind, TextStyle>;
+diff --git a/src/design-system/tokens/typography.test.ts b/src/design-system/tokens/typography.test.ts
+index 1bcd1da..f70e173 100644
+--- a/src/design-system/tokens/typography.test.ts
++++ b/src/design-system/tokens/typography.test.ts
+@@ -65,12 +65,12 @@ describe('the typography tokens of the design system (spec 190)', () => {
+     expect(missing).toEqual([]);
+   });
+ 
+-  test('no text of src is set at 16 in the regular weight: the body is 15, the label of an outline button aside (spec 190)', () => {
++  test('no text of src is set at 16 in the regular weight: the body is 15, the label of an outline button too (spec 190; spec 192)', () => {
+     const at16 = sources.flatMap(({ file, text }) =>
+       [...text.matchAll(/^\s*(\w+): \{[^}\n]*\.\.\.(?:fonts\.body|fonts\.phrase|type\.body|type\.soft)\b[^}\n]*fontSize: 16\b/gm)].map((m) => `${file} ${m[1]}`),
+     );
+-    // The label of a button belongs to the components spec of #769.
+-    expect(at16).toEqual(['ui.tsx outline']);
++    // The label of an outline button took the body size with the Button of the design system (spec 192).
++    expect(at16).toEqual([]);
+   });
+ 
+   test('no file of src names a font or writes a weight itself: only typography.ts has them (spec 190)', () => {
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index c846f47..5b70944 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -10,10 +10,11 @@ export const styleOf = (element: { props: { style?: unknown } }): Style =>
+ 
+ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+ 
++// The Button of the design system (spec 192): the face and the label of each kind.
+ const KINDS: Record<ButtonKind, { background: keyof Palette; label: keyof Palette; minHeight: number }> = {
+   primary: { background: 'accent', label: 'onAccent', minHeight: 56 },
+-  secondary: { background: 'raised', label: 'text', minHeight: 56 },
+-  outline: { background: 'card', label: 'textSoft', minHeight: 44 },
++  secondary: { background: 'card', label: 'accent', minHeight: 56 },
++  outline: { background: 'card', label: 'accent', minHeight: 44 },
+ };
+ 
+ const SIDE_WIDTHS = ['borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth', 'borderStartWidth', 'borderEndWidth'];
+@@ -28,14 +29,26 @@ export function expectTappable(style: Style) {
+   [...SIDE_WIDTHS, ...SIDE_COLOURS, ...SHADOWS].forEach((key) => expect(style[key]).toBeUndefined());
+ }
+ 
++// The look of a Button of the design system (spec 192): corners of 16, the same 2-point border in the deep green on
++// every side, no edge on one side, no shadow, and the deep green face (primary, so the border does not show) or the
++// white face (secondary and outline). The values are written out here on purpose, so that a change of the button is noticed.
++export function isButtonLook(style: Style) {
++  return (
++    style.borderRadius === 16 &&
++    style.borderWidth === 2 &&
++    style.borderColor === palette.accent &&
++    (style.backgroundColor === palette.accent || style.backgroundColor === palette.card) &&
++    [...SIDE_WIDTHS, ...SIDE_COLOURS, ...SHADOWS].every((key) => style[key] === undefined)
++  );
++}
++
+ // The button is the host view with the role; its label is the Text inside. Checks the look of its kind.
+ export function expectButton(name: string, kind: ButtonKind) {
+   const spec = KINDS[kind];
+   const style = styleOf(screen.getByRole('button', { name }));
+   expect(style.backgroundColor).toBe(palette[spec.background]);
+   expect(Number(style.minHeight)).toBe(spec.minHeight);
+-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
+-  expectTappable(style);
++  expect(isButtonLook(style)).toBe(true);
+   // The name is the texts inside the button joined with a space; each has the colour of the kind.
+   const button = screen.getByRole('button', { name });
+   const texts = within(button).getAllByText(/./);
+@@ -92,8 +105,9 @@ export function expectOneFlatLook(): number {
+ 
+     const isField = n.json.type === 'TextInput';
+     const isDay = id === 'dash-day';
+-    // What has a role and a face has the look of what can be tapped (the day cells keep their own frame).
+-    if (n.role && hasFace(s) && !isDay) expect([label, isTappable(s)]).toEqual([label, true]);
++    // What has a role and a face has the look of what can be tapped, or the look of a Button of the design system
++    // (spec 192); the day cells keep their own frame.
++    if (n.role && hasFace(s) && !isDay) expect([label, isTappable(s) || isButtonLook(s)]).toEqual([label, true]);
+     // A border in the text colour is only on, inside or around something with a role, or on a field.
+     const bordered = Number(s.borderWidth ?? 0) > 0 && s.borderColor === palette.text;
+     if (bordered && !isField && id !== 'month-key-swatch') expect([label, aroundRole(n)]).toEqual([label, true]);
+diff --git a/src/radiusAndLines.test.ts b/src/radiusAndLines.test.ts
+index 561c3d1..014a28f 100644
+--- a/src/radiusAndLines.test.ts
++++ b/src/radiusAndLines.test.ts
+@@ -29,8 +29,10 @@ test('RADIUS is 16 and PILL is fully round (spec 127)', () => {
+   expect(PILL).toBeGreaterThanOrEqual(999);
+ });
+ 
+-test('every corner in the source is RADIUS or PILL, the key of the calendar aside (spec 127)', () => {
++test('every corner in the source is RADIUS or PILL, or the radius of a button, the key of the calendar aside (spec 127; spec 192)', () => {
+   expect(corners.length).toBeGreaterThan(40);
+-  const others = corners.filter((c) => c.value !== 'RADIUS' && c.value !== 'PILL');
++  // The Button of the design system has corners of its own token, radius.button, and only it (spec 192).
++  const button = (c: { file: string; value: string }) => c.file === join('design-system', 'components', 'Button.tsx') && c.value === 'radius.button';
++  const others = corners.filter((c) => c.value !== 'RADIUS' && c.value !== 'PILL' && !button(c));
+   expect(others).toEqual(EXCEPTIONS);
+ });
+diff --git a/src/theme.ts b/src/theme.ts
+index e7994af..bfb80cb 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -47,8 +47,9 @@ export const palette: Palette = palettes.allSeason;
+ export const TAPPABLE = { borderWidth: 2, borderColor: palette.text };
+ 
+ // Corners (decision 011, item 8; spec 127): every box (card, panel, cell, field, dialog) has the one radius RADIUS,
+-// and everything with round ends (button, pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully
+-// round with PILL, which React Native cuts to half the shorter side. Both are radius tokens of the design system (spec 189).
++// and everything with round ends (pill, tag, chip, track, switch) or round as a whole (disc, badge) is fully round
++// with PILL, which React Native cuts to half the shorter side. Both are radius tokens of the design system (spec 189).
++// A button is not fully round: the Button of the design system has corners of radius.button (spec 192).
+ export const RADIUS = radius.card;
+ export const PILL = radius.pill;
+ 
+diff --git a/src/ui.test.tsx b/src/ui.test.tsx
+index ed72b2c..34e3550 100644
+--- a/src/ui.test.tsx
++++ b/src/ui.test.tsx
+@@ -2,8 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react-native
+ import { StyleSheet, Text } from 'react-native';
+ import { styleOf } from './lookHelpers.testutil';
+ import { MAX_FONT_SCALE } from './textStyles';
+-import { palette, PILL } from './theme';
+-import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
++import { palette } from './theme';
++import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
++import { PracticeMiddle } from './ui';
+ 
+ // react-native-svg turns colours into numbers under Jest; plain views keep the props as written.
+ jest.mock('react-native-svg', () => {
+@@ -38,10 +39,10 @@ function iconColour(testID: string): unknown {
+   return inside?.props.fill !== undefined && inside.props.fill !== 'none' ? inside.props.fill : inside?.props.stroke;
+ }
+ 
+-test('every kind of button is fully round and keeps the 2-point border (spec 127)', async () => {
++test('every kind of button has corners of 16 and keeps the 2-point border, now in the deep green (spec 127; spec 192)', async () => {
+   for (const kind of ['primary', 'secondary', 'outline'] as const) {
+     await render(<Button kind={kind} label={kind} onPress={jest.fn()} />);
+-    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: PILL, borderWidth: 2, borderColor: palette.text });
++    expect(styleOf(screen.getByRole('button', { name: kind }))).toMatchObject({ borderRadius: 16, borderWidth: 2, borderColor: palette.accent });
+   }
+ });
+ 
+@@ -59,7 +60,7 @@ test('a button with an icon', async () => {
+   expect(iconColour('icon-play')).toBe(palette.onAccent);
+   const row = icon.parent as NonNullable<typeof icon.parent>;
+   expect(styleOf(row).flexDirection).toBe('row');
+-  expect(styleOf(row).gap).toBe(6);
++  expect(styleOf(row).gap).toBe(8);
+   // The icon comes before the label text, in the same row.
+   const label = screen.getByText('練習する');
+   expect(label.parent).toBe(row);
+@@ -69,8 +70,8 @@ test('a button with an icon', async () => {
+ 
+   await screen.unmount();
+   await render(<Button kind="outline" label="聞く" icon="play" onPress={jest.fn()} />);
+-  expect(styleOf(screen.getByText('聞く')).color).toBe(palette.textSoft);
+-  expect(iconColour('icon-play')).toBe(palette.textSoft);
++  expect(styleOf(screen.getByText('聞く')).color).toBe(palette.accent);
++  expect(iconColour('icon-play')).toBe(palette.accent);
+ });
+ 
+ test('a button without an icon', async () => {
+@@ -105,7 +106,7 @@ describe('a lead before the label', () => {
+     expect(lead.parent).toBe(row);
+     expect(label.parent).toBe(row);
+     expect(styleOf(row).flexDirection).toBe('row');
+-    expect(styleOf(row).gap).toBe(6);
++    expect(styleOf(row).gap).toBe(8);
+     const children = row.children as unknown[];
+     expect(children.indexOf(icon)).toBeLessThan(children.indexOf(lead));
+     expect(children.indexOf(lead)).toBeLessThan(children.indexOf(label));
+@@ -122,7 +123,7 @@ describe('a lead before the label', () => {
+     const row = lead.parent as NonNullable<typeof lead.parent>;
+     expect(label.parent).toBe(row);
+     expect(styleOf(row).flexDirection).toBe('row');
+-    expect(styleOf(row).gap).toBe(6);
++    expect(styleOf(row).gap).toBe(8);
+     expect((row.children as unknown[]).indexOf(lead)).toBeLessThan((row.children as unknown[]).indexOf(label));
+ 
+     await screen.unmount();
+diff --git a/src/ui.tsx b/src/ui.tsx
+index 6d29c27..2b5e142 100644
+--- a/src/ui.tsx
++++ b/src/ui.tsx
+@@ -1,70 +1,5 @@
+ import type { ReactNode } from 'react';
+-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+-import Icon, { type IconName } from './Icon';
+-import { MAX_FONT_SCALE } from './textStyles';
+-import { fonts, palette, PILL, TAPPABLE } from './theme';
+-
+-export type ButtonKind = 'primary' | 'secondary' | 'outline';
+-
+-// The height of an outline button; a screen that holds the place of one uses it.
+-export const OUTLINE_BUTTON_HEIGHT = 44;
+-
+-// A pill. All kinds have the border of TAPPABLE; they differ in face, label and height. The label does not grow past
+-// MAX_FONT_SCALE (spec 139), so it stays inside the pill at the accessibility text sizes.
+-export function Button({
+-  label,
+-  lead,
+-  icon,
+-  iconSize = 20,
+-  trail,
+-  kind,
+-  onPress,
+-  accessibilityLabel,
+-  testID,
+-  style,
+-  disabled,
+-}: {
+-  testID?: string;
+-  label?: string;
+-  // A text of its own between the icon and the label, in the look of the label.
+-  lead?: string;
+-  icon?: IconName;
+-  iconSize?: number;
+-  // An icon at the far end of the pill, apart from the label, which stays in the middle (spec 179).
+-  trail?: IconName;
+-  kind: ButtonKind;
+-  onPress: () => void;
+-  accessibilityLabel?: string;
+-  style?: StyleProp<ViewStyle>;
+-  disabled?: boolean;
+-}) {
+-  return (
+-    <Pressable
+-      accessibilityRole="button"
+-      accessibilityLabel={accessibilityLabel}
+-      testID={testID}
+-      accessibilityState={disabled ? { disabled: true } : undefined}
+-      disabled={disabled}
+-      onPress={onPress}
+-      style={[styles.button, styles[kind], trail ? styles.withTrail : null, style, disabled ? styles.disabled : null]}
+-    >
+-      {icon || lead !== undefined ? (
+-        <View style={styles.row}>
+-          {icon ? <Icon name={icon} size={iconSize} color={labels[kind].color as string} /> : null}
+-          {lead !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{lead}</Text> : null}
+-          {label !== undefined ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text> : null}
+-        </View>
+-      ) : label !== undefined ? (
+-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, labels[kind]]}>{label}</Text>
+-      ) : null}
+-      {trail ? (
+-        <View testID={testID ? `${testID}-trail` : undefined} pointerEvents="none" style={styles.trail}>
+-          <Icon name={trail} size={iconSize} color={labels[kind].color as string} />
+-        </View>
+-      ) : null}
+-    </Pressable>
+-  );
+-}
++import { ScrollView, StyleSheet } from 'react-native';
+ 
+ // The middle of a screen of practice, between the row at the top (the pill and やめる) and the buttons at the bottom.
+ // When it fits, it is centred as a plain view was; when the text is too large for the screen (the accessibility text
+@@ -80,19 +15,4 @@ export function PracticeMiddle({ testID = 'practice-middle', children }: { testI
+ const styles = StyleSheet.create({
+   middle: { flex: 1 },
+   middleContent: { flexGrow: 1, justifyContent: 'center', gap: 16 },
+-  button: { minHeight: 56, paddingHorizontal: 12, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+-  primary: { ...TAPPABLE, backgroundColor: palette.accent },
+-  secondary: { ...TAPPABLE, backgroundColor: palette.raised },
+-  outline: { ...TAPPABLE, backgroundColor: palette.card, minHeight: OUTLINE_BUTTON_HEIGHT },
+-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+-  disabled: { opacity: 0.35 },
+-  withTrail: { paddingHorizontal: 44 },
+-  trail: { position: 'absolute', right: 18, top: 0, bottom: 0, justifyContent: 'center' },
+-  label: { fontSize: 18 },
+ });
+-
+-const labels = StyleSheet.create({
+-  primary: { ...fonts.heavy, color: palette.onAccent },
+-  secondary: { ...fonts.heavy, color: palette.text },
+-  outline: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+-}) as Record<ButtonKind, TextStyle>;
