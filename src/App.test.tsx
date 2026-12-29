@@ -11577,10 +11577,7 @@ describe('the follow-ups of specs 178, 179 and 180 (spec 185)', () => {
 
 describe('the steps of the scene screen are the way into the practices of the tiles (spec 186)', () => {
   const { PATH_SCENES } = require('./paths') as typeof import('./paths');
-  const { selectContinue } = require('./practiceSelection') as typeof import('./practiceSelection');
   const daily = PATH_SCENES.find((s) => s.id === 'daily')!;
-  // What the selections read of an entry is its chunk; the phrase is not looked at.
-  const entriesOf = (chunkIds: string[]) => chunkIds.map((chunkId) => ({ chunkId, phrase: {} as never }));
   const settle = async () => {
     for (let i = 0; i < 3; i++) await act(async () => {});
   };
@@ -11629,7 +11626,10 @@ describe('the steps of the scene screen are the way into the practices of the ti
     await render(<App />);
     const random = jest.spyOn(Math, 'random').mockReturnValue(0);
     await openStep('step-continue', 'daily');
-    expect((await screen.findByTestId('continue-opening')).props.children).toBe(selectContinue(entriesOf(onIds), () => 0)[0].opening);
+    // Spec 198 (#758): the opening is written out, not taken from the selection under test. With Math.random at 0 the shuffle
+    // puts second the pattern first: of the patterns still on, in the order of CHUNK_SET, the second, 「I'm still working on ~」.
+    expect(onIds).toContain('still-working-on');
+    expect((await screen.findByTestId('continue-opening')).props.children).toBe("I'm still working on...");
     await fireEvent.press(screen.getByLabelText('やめる'));
     await screen.findByTestId('dashboard');
     random.mockRestore();
@@ -11722,8 +11722,17 @@ describe('progress as the scenes the patterns said were used in (spec 182)', () 
     const { db, spy } = await bothSetsDatabase();
     // 8 days before WEDNESDAY: not in the last 7 days.
     await said(db, [daily.chunkIds[0]], localIso(6, 23));
-    await said(db, [work.chunkIds[0], work.chunkIds[1]], localIso(6, 25));
     setNow(WEDNESDAY);
+    // Spec 198 (#762): at 0 it says nothing, neither as a line nor in a label.
+    await render(<App />);
+    await screen.findByTestId('dash-week');
+    expect(screen.queryByTestId('week-scenes')).toBeNull();
+    expect(screen.queryByText(/場面で使えました/)).toBeNull();
+    expect(screen.queryByLabelText(/場面で使えました/)).toBeNull();
+    await screen.unmount();
+    await said(db, [work.chunkIds[0], work.chunkIds[1]], localIso(6, 25));
+    // The new App opens the same database.
+    spy.mockImplementationOnce(async () => db);
     await render(<App />);
     await screen.findByTestId('dash-week');
     const line = screen.getByTestId('week-scenes');
