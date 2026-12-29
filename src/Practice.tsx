@@ -25,6 +25,7 @@ import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
 import { ProgressBar } from './design-system/components/ProgressBar';
+import { PhraseCard } from './design-system/components/PhraseCard';
 import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
@@ -445,10 +446,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
         <PracticeMiddle>
           <EncouragementLine line={cheer.line} />
           <Text style={styles.sayHeading}>この型を1回、声に出そう</Text>
-          <View testID="pattern-card" style={styles.patternCard}>
-            <Text style={styles.patternBig}>{pattern.pattern}</Text>
-            <Text style={type.soft}>{pattern.gloss}</Text>
-          </View>
+          <PhraseCard testID="pattern-card" phrase={pattern.pattern} translation={pattern.gloss} phraseStyle={styles.patternBig} />
         </PracticeMiddle>
         <View style={styles.bottom}>
           <View accessible accessibilityRole="progressbar" testID="say-time" style={styles.track}>
@@ -656,7 +654,7 @@ const styles = StyleSheet.create({
   // A shown word of the pattern of a phrase of pattern practice.
   shownPattern: { ...fonts.phraseHeavy, color: palette.pattern },
   sayHeading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
-  patternCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+  // Spec 195: the pattern card is the Phrase Card of the design system; the pattern keeps its look (decision 003, spec 190).
   patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
   chipLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
