@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-29T12:04:30.551Z",
-  "duration_ms": 38151,
+  "started_at": "2026-12-29T12:08:36.480Z",
+  "duration_ms": 38265,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/190-typography-tokens",
-  "head": "d0bba6713c305981c5f5ac83cacc44941e0c5d80",
+  "head": "bfe2b41993066e688480857cb7acf99ba476f98a",
   "uncommitted": [],
   "changed_files": [
     "index.ts",
