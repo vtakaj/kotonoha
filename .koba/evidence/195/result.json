@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-29T16:34:21.597Z",
-  "duration_ms": 38253,
+  "started_at": "2026-12-29T16:36:40.559Z",
+  "duration_ms": 37193,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/195-phrase-card",
-  "head": "2d2e46a08d88d6a85f421b315e40e1d06f8c0fda",
+  "head": "7a1affd22389f19f9ebc8a8a96587af558c7b878",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.tsx",

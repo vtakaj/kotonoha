@@ -1,0 +1,22 @@
+{
+  "spec": "195",
+  "branch": "koba/195-phrase-card",
+  "at": "2026-12-29T16:37:18.030Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the pattern card on an iPhone (375 x 812), from 練習を始める on today's card (the first card of a ladder): under 「この型を1回、声に出そう」, the white card with corners of 16, the pattern in the teal at 32 in the middle and its gloss under it in Secondary Text, as before this spec (no visible change is meant: the card, its spaces and both texts keep their values)",
+    "VoiceOver on the pattern card: the pattern and then the gloss, each read on its own, as before"
+  ],
+  "via": "pull request"
+}
