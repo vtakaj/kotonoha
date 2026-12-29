@@ -1,7 +1,7 @@
 ---
 id: 189
 title: The spacing and radius tokens of the design system — src/design-system/tokens/spacing.ts (4, 8, 12, 16, 24, 32) and radius.ts (card and button 16, pill fully round); RADIUS, PILL and the side of a screen draw from them, and no file of src writes the number of a corner but radius.ts
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/189-spacing-and-radius-tokens.md
 irreversible: []
 issues: []
