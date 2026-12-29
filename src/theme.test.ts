@@ -10,7 +10,7 @@ test('the all-season palette, from the colour tokens where one fits (spec 188)',
     raisedEdge: '#26342D',
     line: '#26342D',
     text: '#26342D',
-    textSoft: '#5C574E',
+    textSoft: '#7D887F',
     accent: '#245B43',
     accentEdge: '#26342D',
     onAccent: '#FFFFFF',
@@ -75,12 +75,12 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     expect(palette.card).toBe('#FFFFFF');
   });
 
-  test('every text colour reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148)', () => {
+  test('every text colour but secondary text reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148; spec 191)', () => {
     const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
     // [text, fill]: the roles each text colour is drawn on somewhere in the app.
     const pairs: [keyof typeof palette, keyof typeof palette][] = [
       ...(['ground', 'card', 'flat', 'leafPale', 'leafTurning', 'leafTurned', ...stickers] as const).map((f) => ['text', f] as [keyof typeof palette, keyof typeof palette]),
-      ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['textSoft', f] as [keyof typeof palette, keyof typeof palette]),
+      // Spec 191: not textSoft, the owner's Secondary Text, with a floor of its own (src/design-system/tokens/colors.test.ts).
       ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['pattern', f] as [keyof typeof palette, keyof typeof palette]),
       ['onAccent', 'accent'],
       // The chosen day of the calendar: its number in the card colour on a disc of the line colour.
@@ -90,7 +90,6 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     expect(low).toEqual([]);
     // The ratios the spec lists.
     expect(round(contrast(palette.onAccent, palette.accent))).toBe(7.92);
-    expect(round(contrast(palette.textSoft, palette.flat))).toBe(6.09);
     expect(round(contrast(palette.text, palette.leafTurned))).toBe(4.85);
   });
 

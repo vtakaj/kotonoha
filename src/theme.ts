@@ -6,16 +6,17 @@ import { typography } from './design-system/tokens/typography';
 export const palettes = {
   allSeason: {
     // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the eight tokens do
-    // not cover (the leaf states and calendar levels, the stickers, the pattern words, the soft text) keep the values of
-    // spec 148. Every text colour reads at 4.5:1 or more on every fill it sits on.
+    // not cover (the leaf states and calendar levels, the stickers, the pattern words) keep the values of spec 148. Every
+    // text colour but the soft text reads at 4.5:1 or more on every fill it sits on.
     ground: colors.background,
     card: colors.surface,
     raised: colors.surface,
     raisedEdge: colors.text,
     line: colors.text,
     text: colors.text,
-    // Not secondaryText: that token reads under 4.5:1 on the ground, and this colour is used for small text.
-    textSoft: '#5C574E',
+    // Spec 191 (#769): the soft text is the Secondary Text of the design system, the colour the owner chose after seeing a
+    // sample: 3.43:1 on the ground, 3.68:1 on the card and 3.13:1 on the flat face, under the 4.5:1 of the other text.
+    textSoft: colors.secondaryText,
     accent: colors.primary,
     accentEdge: colors.text,
     // The label and icon on the accent (a primary button).
