@@ -1,0 +1,25 @@
+{
+  "spec": "196",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T17:16:49.128Z",
+  "duration_ms": 38010,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/196-follow-ups-190-191-194",
+  "head": "df3967b96ef59c637aaf813ff78547bfaa9588e4",
+  "uncommitted": [],
+  "changed_files": [
+    "src/Practice.test.tsx",
+    "src/design-system/components/ProgressBar.test.tsx",
+    "src/design-system/tokens/colors.test.ts",
+    "src/design-system/tokens/typography.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

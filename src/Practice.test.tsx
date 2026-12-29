@@ -11,6 +11,7 @@ import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import type { AttemptResult, Phrase } from './storage/types';
 import { OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
+import { spacing } from './design-system/tokens/spacing';
 
 jest.mock('./speech');
 jest.mock('./haptics');
@@ -2413,6 +2414,8 @@ describe('the count of the sentences at the top (spec 161)', () => {
     expect(countNow().props.accessibilityRole).toBe('progressbar');
     expect(countNow().props.accessibilityValue).toEqual({ min: 0, max: t, now: n });
     expect(styleOf(screen.getByTestId('sentence-count-fill')).width).toBe(`${(n / t) * 100}%`);
+    // Spec 196 (#793): it runs across the row up to やめる.
+    expect(styleOf(countNow())).toEqual(expect.objectContaining({ flex: 1, marginRight: spacing.lg }));
     expect(screen.queryByTestId('remaining-pill')).toBeNull();
   };
 

@@ -73,13 +73,43 @@ describe('the typography tokens of the design system (spec 190)', () => {
     expect(at16).toEqual([]);
   });
 
-  test('no file of src names a font or writes a weight itself: only typography.ts has them (spec 190)', () => {
-    const written = sources
-      .filter(({ file }) => file !== TOKENS)
-      .flatMap(({ file, text }) =>
-        [...text.matchAll(/fontWeight:\s*['"`]|fontFamily:\s*['"`]|['"`](?:NotoSansJP|Inter)_\d/g)].map((m) => `${file} ${m[0]}`),
-      );
-    expect(written).toEqual([]);
+  test('no file of src names a font or writes a weight itself: a fontFamily or fontWeight takes its value from typography or fonts, and only typography.ts writes one (spec 190; spec 196)', () => {
+    // Spec 196 (#783): what a text of a source file writes itself: a fontFamily or fontWeight (a key or a JSX prop) whose
+    // value is not one member of `typography` or `fonts` (a literal, a number, another name, a shorthand), and the name
+    // of a font file anywhere.
+    const written = (text: string) => [
+      ...[...text.matchAll(/\bfont(?:Family|Weight)(?:['"]?\]?\s*:|=(?=[{'"]))\s*\{?([^,}\n]*)/g)]
+        .filter((m) => !/^(?:typography|fonts)(?:\.\w+)+$/.test(m[1].trim()))
+        .map((m) => m[0].trim()),
+      ...[...text.matchAll(/(?<=[{,]\s*)font(?:Family|Weight)(?=\s*[,}])/g)].map((m) => m[0]),
+      ...[...text.matchAll(/['"`](?:NotoSansJP|Inter)_\d/g)].map((m) => m[0]),
+    ];
+    // Each sample beside its result, so a failure names the sample that broke (spec 155).
+    const hits = [
+      "{ fontWeight: '600' }",
+      '{ fontWeight: 600 }',
+      '{ fontFamily: `Inter` }',
+      '{ fontFamily: family }',
+      '{ fontWeight: theme.weight.semibold }',
+      '{ fontWeight: myTypography.weight.semibold }',
+      "{ fontWeight: bold ? '700' : typography.weight.regular }",
+      "{ fontWeight: typography.weight.regular ?? '700' }",
+      "{ ['fontWeight']: weight }",
+      '{ color, fontWeight }',
+      '<SvgText fontFamily={family}>',
+      '<SvgText fontWeight="bold">',
+      "const face = 'NotoSansJP_400Regular';",
+    ];
+    expect(hits.map((t) => [t, written(t).length > 0])).toEqual(hits.map((t) => [t, true]));
+    const misses = [
+      '{ fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular }',
+      '{ fontFamily: fonts.body.fontFamily }',
+      '<SvgText fontWeight={typography.weight.semibold}>',
+      '{ ...fonts.heavy, fontSize: 15 }',
+    ];
+    expect(misses.map((t) => [t, written(t)])).toEqual(misses.map((t) => [t, []]));
+    const uses = sources.filter(({ file }) => file !== TOKENS).flatMap(({ file, text }) => written(text).map((w) => `${file} ${w}`));
+    expect(uses).toEqual([]);
   });
 
   test('the fonts are Noto Sans JP and Inter in a regular and a semibold face, loaded under the names the styles use, and the licence screen has the SIL Open Font License of both (spec 190)', () => {

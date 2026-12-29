@@ -107,7 +107,7 @@ describe('the soft text in Secondary Text #7D887F, the owner\'s choice on #769 (
     }
   });
 
-  test('secondary text on the coloured fills it sits on, as measured: 2.90 on leafPale, 2.42 to 2.73 on the stickers, 3.26 or more on a tag (spec 191)', () => {
+  test('secondary text on the coloured fills it sits on, as measured: 2.90 on leafPale, 2.42 to 2.73 on the stickers, 3.26 to 3.38 on a tag (spec 191; spec 196)', () => {
     // Under 3:1, an open point for the owner (spec 191): the line and chevron of the chosen scene on home (leafPale), the
     // count and chevron of a set that is on and the answer, 「タップで答え」 and the count of a phrase card (the stickers).
     const coloured = ['leafPale', 'sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
@@ -119,9 +119,21 @@ describe('the soft text in Secondary Text #7D887F, the owner\'s choice on #769 (
       sticker4: 2.55,
       sticker5: 2.45,
     });
-    // A tag of a set: a layer of the card at 0.7 over the sticker of the set (PhraseSets, smallLayer).
-    const tagFill = (sticker: string) => `#${channels(sticker).map((c) => Math.round(0.7 * 255 + 0.3 * c).toString(16).padStart(2, '0')).join('')}`;
-    const tags = (['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const).map((role) => contrast(palette.textSoft, tagFill(palette[role])));
-    expect(Math.min(...tags)).toBeGreaterThanOrEqual(3.26);
+    // A tag of a set: a layer of the card over the sticker of the set (PhraseSets, smallLayer). Spec 196 (#786): its
+    // opacity is read from the screen, so that a change to the layer shows.
+    const screenText = readFileSync(join(__dirname, '..', '..', 'PhraseSets.tsx'), 'utf8');
+    const layer = Number(/^\s*smallLayer: \{[^}\n]*backgroundColor: palette\.card, opacity: ([\d.]+) \},$/m.exec(screenText)?.[1]);
+    expect(layer).toBe(0.7);
+    const tagFill = (sticker: string) =>
+      `#${channels(sticker).map((c, i) => Math.round(layer * channels(palette.card)[i] + (1 - layer) * c).toString(16).padStart(2, '0')).join('')}`;
+    // Spec 196 (#786): each tag's ratio, so that a change to the layer of a tag shows.
+    const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
+    expect(Object.fromEntries(stickers.map((role) => [role, contrast(palette.textSoft, tagFill(palette[role]))]))).toEqual({
+      sticker1: 3.38,
+      sticker2: 3.35,
+      sticker3: 3.26,
+      sticker4: 3.31,
+      sticker5: 3.28,
+    });
   });
 });

@@ -1,0 +1,1 @@
+{ "spec": "196", "verdict": "pass", "head": "1fa6c3c56e6a3c5e4cbe0eb89b66073c8d58140f", "at": "2026-12-29T17:20:00Z", "follow_ups": ["In `src/design-system/tokens/typography.test.ts` (spec 196), the hit samples only check that something matched (`length > 0`). Checking the expected matched text for each sample would stop a sample from passing on an unintended match."] }

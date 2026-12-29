@@ -28,7 +28,7 @@ describe('the Progress of the design system (spec 194)', () => {
     const fill = styleOf(screen.getByTestId('p-fill'));
     expect([track.backgroundColor, fill.backgroundColor]).toEqual([colors.primaryLight, colors.primary]);
     expect([track.height, fill.height]).toEqual([TRACK_HEIGHT, TRACK_HEIGHT]);
-    expect(TRACK_HEIGHT).toBeLessThanOrEqual(spacing.sm);
+    expect(TRACK_HEIGHT).toBe(6);
     expect([track.borderRadius, fill.borderRadius]).toEqual([radius.pill, radius.pill]);
     expect(track.overflow).toBe('hidden');
   });
@@ -64,6 +64,10 @@ describe('the Progress of the design system (spec 194)', () => {
     );
     for (const words of ['今日の練習', '6 / 10問']) expect([words, screen.getByText(words).props.maxFontSizeMultiplier]).toEqual([words, MAX_FONT_SCALE]);
     expect(styleOf(bar).gap).toBe(spacing.sm);
+    // Spec 196 (#793): the row of the label and the count, the label on the left and the count on the right.
+    const row = screen.getByText('今日の練習').parent!;
+    expect(screen.getByText('6 / 10問').parent).toBe(row);
+    expect(styleOf(row)).toEqual(expect.objectContaining({ flexDirection: 'row', gap: spacing.sm, justifyContent: 'space-between' }));
     await screen.unmount();
     // Without a label only the count; an accessibility label of its own is kept.
     await render(<ProgressBar testID="p" current={2} total={4} accessibilityLabel="4問中2問目" />);
