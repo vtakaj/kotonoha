@@ -1,0 +1,3369 @@
+diff --git a/index.ts b/index.ts
+index 2827ce6..6ae1a85 100644
+--- a/index.ts
++++ b/index.ts
+@@ -1,5 +1,5 @@
+ import { registerRootComponent } from 'expo';
+ 
+-import App from './src/App';
++import Root from './src/Root';
+ 
+-registerRootComponent(App);
++registerRootComponent(Root);
+diff --git a/package-lock.json b/package-lock.json
+index cea0afc..bc8ebae 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,8 @@
+       "name": "kotonoha",
+       "version": "0.0.0",
+       "dependencies": {
++        "@expo-google-fonts/inter": "^0.4.3",
++        "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+         "expo": "~58.1.1",
+         "expo-font": "~58.0.12",
+         "expo-haptics": "~58.0.8",
+@@ -1400,6 +1402,18 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/@expo-google-fonts/inter": {
++      "version": "0.4.3",
++      "resolved": "https://registry.npmjs.org/@expo-google-fonts/inter/-/inter-0.4.3.tgz",
++      "integrity": "sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw==",
++      "license": "MIT AND OFL-1.1"
++    },
++    "node_modules/@expo-google-fonts/noto-sans-jp": {
++      "version": "0.4.4",
++      "resolved": "https://registry.npmjs.org/@expo-google-fonts/noto-sans-jp/-/noto-sans-jp-0.4.4.tgz",
++      "integrity": "sha512-1vl2U7uYG5JAXGERZaLMXtfOSgyOU4Qhq30OOPrbAHjOu8AW9Pral/qN9Anta9fjd6eVRTijiNqcgy2TowzrDA==",
++      "license": "MIT AND OFL-1.1"
++    },
+     "node_modules/@expo/code-signing-certificates": {
+       "version": "0.0.7",
+       "resolved": "https://registry.npmjs.org/@expo/code-signing-certificates/-/code-signing-certificates-0.0.7.tgz",
+diff --git a/package.json b/package.json
+index 5a23e23..4342753 100644
+--- a/package.json
++++ b/package.json
+@@ -18,6 +18,8 @@
+     "node": ">=22.12"
+   },
+   "dependencies": {
++    "@expo-google-fonts/inter": "^0.4.3",
++    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
+     "expo": "~58.1.1",
+     "expo-font": "~58.0.12",
+     "expo-haptics": "~58.0.8",
+diff --git a/scripts/licenses.mjs b/scripts/licenses.mjs
+index c526376..02fea84 100644
+--- a/scripts/licenses.mjs
++++ b/scripts/licenses.mjs
+@@ -8,12 +8,14 @@ import { join } from 'node:path';
+ const root = join(import.meta.dirname, '..');
+ const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
+ 
+-const TEXT_FILE = /^(licen[cs]e|copying)(\.|-|$)/i;
++// LICENSE_FONT too: a package of fonts keeps the license of its code in LICENSE and the SIL Open Font License of the
++// fonts it bundles in LICENSE_FONT (spec 190), and the app has to show both.
++const TEXT_FILE = /^(licen[cs]e|copying)([._-]|$)/i;
+ 
+ function licenseText(dir) {
+   if (!existsSync(dir)) return null;
+-  const file = readdirSync(dir).filter((f) => TEXT_FILE.test(f)).sort()[0];
+-  return file ? readFileSync(join(dir, file), 'utf8').trim() : null;
++  const files = readdirSync(dir).filter((f) => TEXT_FILE.test(f)).sort();
++  return files.length > 0 ? files.map((f) => readFileSync(join(dir, f), 'utf8').trim()).join('\n\n') : null;
+ }
+ 
+ const byKey = new Map();
+diff --git a/src/About.tsx b/src/About.tsx
+index 443ce2c..c57499e 100644
+--- a/src/About.tsx
++++ b/src/About.tsx
+@@ -4,6 +4,7 @@ import Icon from './Icon';
+ import { licenseText } from './licenseText';
+ import licenses from './licenses.json';
+ import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+ 
+ // The pages the stores ask for (spec 117): the privacy policy and the support page, on GitHub.
+@@ -74,9 +75,9 @@ const styles = StyleSheet.create({
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+   label: { ...type.heavy, fontSize: 16 },
+   row: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
+-  rowText: { ...fonts.body, color: palette.text, fontSize: 16 },
++  rowText: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
+   list: { flex: 1 },
+   item: { backgroundColor: palette.flat, borderRadius: RADIUS, padding: 12, marginBottom: 8, gap: 4 },
+   name: { ...fonts.heavy, color: palette.text, fontSize: 14 },
+-  text: { ...fonts.body, color: palette.text, fontSize: 12 },
++  text: { ...fonts.body, color: palette.text, fontSize: typography.size.caption },
+ });
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index b1a89b0..2f3fc7c 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -4619,7 +4619,7 @@ test("the look of today's card", async () => {
+   expect(styleOf(todayCard()).borderWidth).toBeUndefined();
+   // Spec 179: the first words beside the picture of the scene are 28 pt (were 36), the meaning 16 (was 18); no date.
+   expect(styleOf(screen.getByTestId('today-first'))).toMatchObject({ ...fonts.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern });
+-  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
++  expect(styleOf(screen.getByTestId('today-gloss'))).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.textSoft });
+   expect(screen.queryByTestId('today-date')).toBeNull();
+   // The head holds no leaf.
+   expect(within(todayCard()).queryAllByTestId('leaf-mark', { includeHiddenElements: true })).toHaveLength(0);
+@@ -9770,7 +9770,7 @@ describe('the settings at large text sizes (spec 142)', () => {
+     expect(styleOf(label)).toMatchObject({ flex: 1, flexDirection: 'row', flexWrap: 'wrap' });
+     const words = within(label).getAllByText(/./);
+     expect(words.map((w) => w.props.children)).toEqual(['今日のひとこと目を、', '1日1回']);
+-    for (const w of words) expect(styleOf(w)).toMatchObject({ ...fonts.body, color: palette.text, fontSize: 16 });
++    for (const w of words) expect(styleOf(w)).toMatchObject({ ...fonts.body, color: palette.text, fontSize: 15 });
+     expect(label).toHaveTextContent('今日のひとこと目を、1日1回');
+     // The switch is still beside the label, in the same row.
+     expect(screen.getByTestId('notice-switch').parent).toBe(label.parent);
+diff --git a/src/App.tsx b/src/App.tsx
+index 28d0706..402ecba 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -7,6 +7,7 @@ import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
+ import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
+ import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
+ import { spacing } from './design-system/tokens/spacing';
++import { typography } from './design-system/tokens/typography';
+ import { heroMessage } from './heroMessage';
+ import Hint from './Hint';
+ import HomeHero from './HomeHero';
+@@ -1976,8 +1977,8 @@ const tabs = StyleSheet.create({
+   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
+   pill: { width: 56, height: 30, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   pillOn: { backgroundColor: palette.sticker1, ...TAPPABLE },
+-  label: { ...type.soft, fontSize: 12 },
+-  labelOn: { ...type.heavy, fontSize: 12 },
++  label: { ...type.soft, fontSize: typography.size.caption },
++  labelOn: { ...type.heavy, fontSize: typography.size.caption },
+ });
+ 
+ // What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
+@@ -2077,7 +2078,7 @@ const dash = StyleSheet.create({
+   todayRule: { width: 1, alignSelf: 'stretch', backgroundColor: palette.leafOff },
+   todaySide: { alignItems: 'center', gap: 4 },
+   todayWeek: { alignItems: 'center' },
+-  todayWeekSoft: { ...type.soft, fontSize: 12, lineHeight: 16 },
++  todayWeekSoft: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
+   todayWeekNumber: { ...type.heavy, fontSize: 26, lineHeight: 32 },
+   todayWeekUnit: { ...type.heavy, fontSize: 14 },
+   // Spec 167: the mark at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
+@@ -2091,7 +2092,7 @@ const dash = StyleSheet.create({
+   stepPill: { backgroundColor: palette.flat, borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
+   stepPillText: { ...type.heavy, fontSize: 13, lineHeight: 18 },
+   todayFirst: { ...type.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern },
+-  todayGloss: { ...type.soft, fontSize: 16 },
++  todayGloss: { ...type.soft, fontSize: typography.size.body },
+   example: { backgroundColor: palette.ground, borderRadius: RADIUS, paddingVertical: 12, paddingLeft: 16, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+   exampleLead: { ...type.soft, fontSize: 14 },
+   exampleTarget: { ...type.body, fontSize: 18 },
+@@ -2115,7 +2116,7 @@ const styles = StyleSheet.create({
+   content: { gap: 12 },
+   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+-  appName: { ...type.heavy, fontSize: 24 },
++  appName: { ...type.heavy, fontSize: typography.size.pageTitle },
+   top: { flexDirection: 'row', alignItems: 'center' },
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   topTitle: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+diff --git a/src/Challenge.test.tsx b/src/Challenge.test.tsx
+index 163f9a0..6a2367c 100644
+--- a/src/Challenge.test.tsx
++++ b/src/Challenge.test.tsx
+@@ -218,8 +218,8 @@ test('the look of the challenge', async () => {
+   expectEveryTextThemed();
+ 
+   await advance(3000);
+-  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
+-  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.body, fontSize: 16, color: palette.textSoft });
++  expect(styleOf(screen.getByTestId('challenge-first'))).toMatchObject({ ...fonts.phraseHeavy, fontSize: 36, color: palette.text });
++  expect(styleOf(screen.getByTestId('challenge-target'))).toMatchObject({ ...fonts.phrase, fontSize: 15, color: palette.textSoft });
+   expect(Number(styleOf(screen.getByRole('button', { name: '聞く' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectEveryTextThemed();
+ 
+diff --git a/src/Challenge.tsx b/src/Challenge.tsx
+index c51738d..f3bb2e8 100644
+--- a/src/Challenge.tsx
++++ b/src/Challenge.tsx
+@@ -6,6 +6,7 @@ import { speak, stopSpeaking } from './speech';
+ import type { Phrase } from './storage/types';
+ import { fonts, palette, PILL, RADIUS } from './theme';
+ import { firstOf } from './todayPattern';
++import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+@@ -138,11 +139,11 @@ const styles = StyleSheet.create({
+   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   quit: { minWidth: 44 },
+-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
++  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+-  first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+-  target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
++  first: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  target: { ...fonts.phrase, color: palette.textSoft, fontSize: typography.size.body, textAlign: 'center' },
+   // Inside the card, a track of the card's own colour could not be seen.
+   track: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
+   fill: { height: 24, backgroundColor: palette.accent },
+diff --git a/src/ContinueIt.test.tsx b/src/ContinueIt.test.tsx
+index 35db697..3ca92ae 100644
+--- a/src/ContinueIt.test.tsx
++++ b/src/ContinueIt.test.tsx
+@@ -172,7 +172,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+   for (const key of ['borderWidth', 'borderColor', 'borderTopWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderRightWidth']) {
+     expect(card[key]).toBeUndefined();
+   }
+-  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ ...fonts.heavy, fontSize: 36, color: palette.text });
++  expect(styleOf(screen.getByTestId('continue-opening'))).toMatchObject({ ...fonts.phraseHeavy, fontSize: 36, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectButton('例を見る', 'outline');
+   expectButton('言えなかった', 'secondary');
+@@ -187,7 +187,7 @@ test('the look: what is tapped has a face and the border, the opening and the ex
+     expect(panel[key]).toBeUndefined();
+   }
+   for (const example of screen.getAllByTestId('continue-example')) {
+-    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
++    expect(styleOf(example)).toMatchObject({ ...fonts.phrase, fontSize: 18, color: palette.text });
+   }
+   expectButton('言えなかった', 'secondary');
+   expectButton('言えた', 'primary');
+diff --git a/src/ContinueIt.tsx b/src/ContinueIt.tsx
+index 0e77932..0930c29 100644
+--- a/src/ContinueIt.tsx
++++ b/src/ContinueIt.tsx
+@@ -4,6 +4,7 @@ import EncouragementLine from './EncouragementLine';
+ import Leaf from './Leaf';
+ import type { ContinueItem } from './practiceSelection';
+ import { fonts, palette, PILL, RADIUS } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+@@ -88,11 +89,11 @@ const styles = StyleSheet.create({
+   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
+   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
+   quit: { minWidth: 44 },
+-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
++  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
+-  opening: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
++  opening: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+-  example: { ...fonts.body, color: palette.text, fontSize: 18 },
++  example: { ...fonts.phrase, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1 },
+   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },
+diff --git a/src/HomeHero.test.tsx b/src/HomeHero.test.tsx
+index 93ef1b4..c5a5f01 100644
+--- a/src/HomeHero.test.tsx
++++ b/src/HomeHero.test.tsx
+@@ -43,7 +43,7 @@ describe('the area at the top of home (spec 173)', () => {
+     expect(hero.props.accessibilityLabel).toBe(LINE);
+     const message = screen.getByTestId('home-hero-message');
+     expect(message.props.children).toBe(LINE);
+-    expect(styleOf(message)).toMatchObject({ color: palette.text, fontWeight: '700', fontSize: 22, lineHeight: 32 });
++    expect(styleOf(message)).toMatchObject({ color: palette.text, fontWeight: '600', fontSize: 22, lineHeight: 32 });
+     // The drawing: hidden from VoiceOver, never takes a touch, painted in the pale green only.
+     const drawing = screen.getByTestId('home-hero-drawing', hidden);
+     expect(drawing.props.accessibilityElementsHidden).toBe(true);
+diff --git a/src/HomeScenes.tsx b/src/HomeScenes.tsx
+index ff2e586..3f85ec6 100644
+--- a/src/HomeScenes.tsx
++++ b/src/HomeScenes.tsx
+@@ -1,5 +1,6 @@
+ import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
+ import Icon, { type IconName } from './Icon';
++import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
+ 
+@@ -78,5 +79,5 @@ const styles = StyleSheet.create({
+   disc: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ground },
+   words: { flex: 1 },
+   name: { ...type.heavy, fontSize: 15, lineHeight: 20 },
+-  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
++  line: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
+ });
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index c12dd7f..9041c2f 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -4,6 +4,7 @@ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { PhraseSetInfo } from './storage';
+ import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { Button } from './ui';
+ 
+@@ -288,8 +289,8 @@ const styles = StyleSheet.create({
+   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+   chipOn: { ...TAPPABLE, backgroundColor: palette.leafPale },
+   chipOff: { ...TAPPABLE, backgroundColor: palette.card },
+-  chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: 15 },
+-  chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: 15 },
++  chipTextOn: { ...fonts.heavy, color: palette.text, fontSize: typography.size.body },
++  chipTextOff: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.body },
+   card: {
+     flexDirection: 'row',
+     alignItems: 'center',
+@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
+   cardTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+   small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
+-  smallText: { ...fonts.body, color: palette.textSoft, fontSize: 12 },
++  smallText: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.caption },
+   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+   shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.text, opacity: 0.45 },
+   avoid: { flex: 1, justifyContent: 'flex-end' },
+@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
+     borderTopLeftRadius: RADIUS,
+     borderTopRightRadius: RADIUS,
+   },
+-  sheetTitle: { ...type.heavy, fontSize: 18 },
++  sheetTitle: { ...type.heavy, fontSize: typography.size.section },
+   label: { ...type.soft, fontSize: 14 },
+   field: {
+     ...fonts.body,
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 5989085..f23e8bd 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -498,7 +498,7 @@ test('every text has a palette colour and the typeface', async () => {
+   await reveal();
+   expectEveryTextThemed();
+   expectText('おはよう', 'text', 'heavy');
+-  expectText('Good morning', 'text', 'heavy');
++  expectText('Good morning', 'text', 'phraseHeavy');
+   expectText('言えなかった', 'text', 'heavy');
+   expectText('言えた', 'onAccent', 'heavy');
+   // After a failed save.
+@@ -599,13 +599,13 @@ test('the looks of the three kinds of word', async () => {
+   words.forEach((w, i) => {
+     const s = styleOf(w);
+     expect(s.color).toBe(colour[kinds()[i]]);
+-    expect(s.fontWeight).toBe(fonts.heavy.fontWeight);
+-    expect(s.fontFamily).toBeUndefined();
++    expect(s.fontWeight).toBe(fonts.phraseHeavy.fontWeight);
++    expect(s.fontFamily).toBe(fonts.phraseHeavy.fontFamily);
+   });
+   const sentence = screen.getByText('Nice to meet you');
+   expect(styleOf(sentence).color).toBe(palette.text);
+-  expect(styleOf(sentence).fontWeight).toBe(fonts.heavy.fontWeight);
+-  expect(styleOf(sentence).fontFamily).toBeUndefined();
++  expect(styleOf(sentence).fontWeight).toBe(fonts.phraseHeavy.fontWeight);
++  expect(styleOf(sentence).fontFamily).toBe(fonts.phraseHeavy.fontFamily);
+   expect(styleOf(screen.getByTestId('answer-card')).backgroundColor).toBe(palette.card);
+   expectEveryTextThemed();
+ });
+@@ -2044,7 +2044,7 @@ describe('the end screen lists what was practised', () => {
+     expect(heading.fontSize).toBe(26);
+     expectText('3フレーズ、口に出した！', 'text', 'heavy');
+     expectText('言えた 2・言えなかった 1', 'textSoft', 'body');
+-    expect(styleOf(screen.getByText('言えた 2・言えなかった 1')).fontSize).toBe(16);
++    expect(styleOf(screen.getByText('言えた 2・言えなかった 1')).fontSize).toBe(15);
+     expectText('練習したフレーズ', 'text', 'heavy');
+     expect(styleOf(screen.getByText('練習したフレーズ')).fontSize).toBe(20);
+     expectText('Good morning', 'text', 'heavy');
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 35f107d..93b6341 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -20,6 +20,7 @@ import { SWAP_LABELS, swapCardsOf } from './swapCards';
+ import { continueStepOf, sceneStepOf } from './talkSteps';
+ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
+ import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+@@ -638,14 +639,14 @@ const styles = StyleSheet.create({
+   // Inside the card, a track of the card's own colour could not be seen.
+   cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
+   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
+-  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
++  target: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'left' },
+   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
+-  shown: { ...fonts.heavy, color: palette.text },
+-  fresh: { ...fonts.heavy, color: palette.textSoft },
+-  hidden: { ...fonts.heavy, color: palette.card },
++  shown: { ...fonts.phraseHeavy, color: palette.text },
++  fresh: { ...fonts.phraseHeavy, color: palette.textSoft },
++  hidden: { ...fonts.phraseHeavy, color: palette.card },
+   // A shown word of the pattern of a phrase of pattern practice.
+-  shownPattern: { ...fonts.heavy, color: palette.pattern },
+-  sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
++  shownPattern: { ...fonts.phraseHeavy, color: palette.pattern },
++  sayHeading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
+   patternCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
+   patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
+   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
+@@ -659,20 +660,20 @@ const styles = StyleSheet.create({
+   swapHintLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+   swapHintText: { ...fonts.heavy, color: palette.text, fontSize: 18 },
+   // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
+-  talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
++  talkOpening: { ...fonts.phraseHeavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
+   talkScene: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8 },
+   talkSceneDot: { width: 12, height: 12, borderRadius: PILL },
+   talkSceneName: { ...type.heavy, fontSize: 18 },
+-  talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
++  talkQuestion: { ...fonts.phraseHeavy, color: palette.text, fontSize: typography.size.phrase, textAlign: 'center' },
+   talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+-  talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
++  talkExample: { ...fonts.phrase, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   mark: { flex: 1, opacity: 1 },
+   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
+   fill: { height: 24, backgroundColor: palette.accent },
+   summary: { gap: 16, paddingTop: 24 },
+   endTitle: { ...type.heavy, fontSize: 26 },
+-  endCounts: { ...type.soft, fontSize: 16 },
++  endCounts: { ...type.soft, fontSize: typography.size.body },
+   endToday: { ...type.heavy, fontSize: 18 },
+   milestone: { gap: 8, alignItems: 'flex-start' },
+   // Spec 149, gold since spec 154: the restrained gold of spec 148 (the mark under 「できた！」 on home until spec 167).
+diff --git a/src/Root.test.tsx b/src/Root.test.tsx
+new file mode 100644
+index 0000000..973b808
+--- /dev/null
++++ b/src/Root.test.tsx
+@@ -0,0 +1,47 @@
++import { render, screen } from '@testing-library/react-native';
++
++const mockUseFonts = jest.fn();
++const mockPrevent = jest.fn(() => Promise.resolve(true));
++const mockHide = jest.fn(() => Promise.resolve());
++jest.mock('expo-font', () => ({ useFonts: (map: unknown) => mockUseFonts(map) }));
++jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: () => mockPrevent(), hideAsync: () => mockHide() }));
++jest.mock('./App', () => {
++  const { Text: MockText } = jest.requireActual('react-native');
++  return () => <MockText testID="the-app">app</MockText>;
++});
++
++// Required after the mocks, so that Root keeps the launch screen when it is first loaded.
++const Root = require('./Root').default as () => React.JSX.Element;
++const { FONT_FILES } = require('./fonts') as typeof import('./fonts');
++
++// ---- Spec 190 (#769): the fonts are loaded at launch, behind the launch screen ----
++
++describe('the fonts are loaded at launch, behind the launch screen (spec 190)', () => {
++  beforeEach(() => {
++    mockUseFonts.mockReset();
++    mockHide.mockClear();
++  });
++
++  test('the launch screen stays while the four fonts load, and nothing of the app is drawn under it (spec 190)', async () => {
++    mockUseFonts.mockReturnValue([false, null]);
++    await render(<Root />);
++    expect(mockPrevent).toHaveBeenCalledTimes(1);
++    expect(mockUseFonts).toHaveBeenCalledWith(FONT_FILES);
++    expect(screen.queryByTestId('the-app')).toBeNull();
++    expect(mockHide).not.toHaveBeenCalled();
++  });
++
++  test('once the fonts are loaded, the app shows and the launch screen goes (spec 190)', async () => {
++    mockUseFonts.mockReturnValue([true, null]);
++    await render(<Root />);
++    expect(screen.getByTestId('the-app')).toBeTruthy();
++    expect(mockHide).toHaveBeenCalledTimes(1);
++  });
++
++  test('a font that cannot be loaded does not keep the app closed: the app shows in the system typeface (spec 190)', async () => {
++    mockUseFonts.mockReturnValue([false, new Error('no font')]);
++    await render(<Root />);
++    expect(screen.getByTestId('the-app')).toBeTruthy();
++    expect(mockHide).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/src/Root.tsx b/src/Root.tsx
+new file mode 100644
+index 0000000..0c2a936
+--- /dev/null
++++ b/src/Root.tsx
+@@ -0,0 +1,18 @@
++import { useFonts } from 'expo-font';
++import * as SplashScreen from 'expo-splash-screen';
++import { useEffect } from 'react';
++import App from './App';
++import { FONT_FILES } from './fonts';
++
++// The launch screen stays until the fonts are loaded (spec 190), so no text is drawn before its font is there.
++void SplashScreen.preventAutoHideAsync();
++
++export default function Root() {
++  const [loaded, error] = useFonts(FONT_FILES);
++  // A font that cannot be loaded does not keep the app closed: its text falls back to the system typeface.
++  const ready = loaded || error !== null;
++  useEffect(() => {
++    if (ready) void SplashScreen.hideAsync();
++  }, [ready]);
++  return ready ? <App /> : null;
++}
+diff --git a/src/SceneSay.test.tsx b/src/SceneSay.test.tsx
+index 6b91974..54c6c22 100644
+--- a/src/SceneSay.test.tsx
++++ b/src/SceneSay.test.tsx
+@@ -242,7 +242,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   const card = styleOf(screen.getByTestId('say-card'));
+   expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
+   for (const key of NO_BORDER) expect(card[key]).toBeUndefined();
+-  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.heavy, fontSize: 30, color: palette.text });
++  expect(styleOf(screen.getByTestId('say-question'))).toMatchObject({ ...fonts.phraseHeavy, fontSize: 30, color: palette.text });
+   expect(Number(styleOf(screen.getByRole('button', { name: 'やめる' })).minHeight)).toBeGreaterThanOrEqual(44);
+   expectButton('例を見る', 'outline');
+   expectButton('言えなかった', 'secondary');
+@@ -255,7 +255,7 @@ test('the look: what is tapped has a face and the border, the scene, the questio
+   expect(panel.backgroundColor).toBe(palette.flat);
+   for (const key of NO_BORDER) expect(panel[key]).toBeUndefined();
+   for (const example of screen.getAllByTestId('say-example')) {
+-    expect(styleOf(example)).toMatchObject({ ...fonts.body, fontSize: 18, color: palette.text });
++    expect(styleOf(example)).toMatchObject({ ...fonts.phrase, fontSize: 18, color: palette.text });
+   }
+   expectButton('言えなかった', 'secondary');
+   expectButton('言えた', 'primary');
+diff --git a/src/SceneSay.tsx b/src/SceneSay.tsx
+index 7486afd..89bd8cd 100644
+--- a/src/SceneSay.tsx
++++ b/src/SceneSay.tsx
+@@ -7,6 +7,7 @@ import type { SceneSayItem } from './practiceSelection';
+ import { SAY_HEADING, SCENE_LOOKS } from './sceneQuestions';
+ import { SCENE_COLOURS } from './scenes';
+ import { fonts, palette, PILL, RADIUS } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { type } from './textStyles';
+ import { Button, PracticeMiddle } from './ui';
+ import { useEncouragement } from './useEncouragement';
+@@ -106,11 +107,11 @@ const styles = StyleSheet.create({
+   disc: { alignSelf: 'center', width: 96, height: 96, borderRadius: PILL, borderWidth: 6, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+   dot: { width: 24, height: 24, borderRadius: PILL },
+   label: { ...type.heavy, fontSize: 20, textAlign: 'center' },
+-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
++  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
+   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
+-  question: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
++  question: { ...fonts.phraseHeavy, color: palette.text, fontSize: typography.size.phrase, textAlign: 'center' },
+   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
+-  example: { ...fonts.body, color: palette.text, fontSize: 18 },
++  example: { ...fonts.phrase, color: palette.text, fontSize: 18 },
+   row: { flexDirection: 'row', gap: 12 },
+   markButton: { flex: 1 },
+   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },
+diff --git a/src/SceneSteps.tsx b/src/SceneSteps.tsx
+index c20447a..eff6aaa 100644
+--- a/src/SceneSteps.tsx
++++ b/src/SceneSteps.tsx
+@@ -1,5 +1,6 @@
+ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import Icon, { type IconName } from './Icon';
++import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ import { palette, PILL, RADIUS, TAPPABLE } from './theme';
+ 
+@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
+   numberText: { ...type.heavy, fontSize: 14, lineHeight: 18 },
+   words: { flex: 1 },
+   name: { ...type.heavy, fontSize: 16, lineHeight: 22 },
+-  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
++  line: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
+   entry: {
+     ...TAPPABLE,
+     minHeight: ENTRY_HEIGHT,
+@@ -97,5 +98,5 @@ const styles = StyleSheet.create({
+     paddingHorizontal: 14,
+     gap: 8,
+   },
+-  entryText: { ...type.body, flex: 1, fontSize: 15, lineHeight: 20 },
++  entryText: { ...type.body, flex: 1, fontSize: typography.size.body, lineHeight: 20 },
+ });
+diff --git a/src/Settings.tsx b/src/Settings.tsx
+index f836a8a..ff36c32 100644
+--- a/src/Settings.tsx
++++ b/src/Settings.tsx
+@@ -6,6 +6,7 @@ import { noticeTimeLabel } from './noticePlan';
+ import Icon from './Icon';
+ import { DELAY_CHOICES, NOTICE_STEP_MINUTES } from './storage';
+ import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
++import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+ 
+ type Props = {
+@@ -184,14 +185,14 @@ const styles = StyleSheet.create({
+   other: { backgroundColor: palette.card },
+   chosenText: { ...fonts.heavy, color: palette.text, fontSize: 16 },
+   version: { ...type.soft, textAlign: 'center' },
+-  aboutText: { ...fonts.body, color: palette.text, fontSize: 16 },
++  aboutText: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
+   aboutRow: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
+-  otherText: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
++  otherText: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.body },
+   noticePanel: { backgroundColor: palette.card, borderRadius: RADIUS, padding: 16, gap: 8 },
+   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+-  noticeText: { ...fonts.body, color: palette.text, fontSize: 16, flex: 1 },
++  noticeText: { ...fonts.body, color: palette.text, fontSize: typography.size.body, flex: 1 },
+   noticeLabel: { flex: 1, flexDirection: 'row', flexWrap: 'wrap' },
+-  noticeWords: { ...fonts.body, color: palette.text, fontSize: 16 },
++  noticeWords: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
+   noticeTime: { ...fonts.heavy, color: palette.text, fontSize: 20, minWidth: 64, textAlign: 'center' },
+   stepper: { ...TAPPABLE, width: 48, height: 48, borderRadius: PILL, backgroundColor: palette.card, alignItems: 'center', justifyContent: 'center' },
+   stepperText: { ...fonts.heavy, color: palette.text, fontSize: 20 },
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index cf6bc75..93da35b 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -40,18 +40,19 @@ describe('app.json', () => {
+     expect(expo.android.package).toBe('com.vtakaj.kotonoha');
+   });
+ 
+-  it('no font is bundled: no font package and no expo-font plugin', () => {
++  it('the fonts are Noto Sans JP and Inter of @expo-google-fonts, loaded at launch: no expo-font plugin (spec 190)', () => {
+     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+-    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual([]);
++    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual(['@expo-google-fonts/inter', '@expo-google-fonts/noto-sans-jp']);
+     expect(expo.plugins.some((p: unknown) => p === 'expo-font' || (Array.isArray(p) && p[0] === 'expo-font'))).toBe(false);
+     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
+   });
+ 
+-  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font has font in its name', () => {
++  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font and the two font packages has font in its name (spec 190)', () => {
+     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/\.(ttf|otf)\b/i);
+     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+     const all = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
+-    expect(all.filter((d) => /font/i.test(d) && d !== 'expo-font')).toEqual([]);
++    const fontPackages = ['expo-font', '@expo-google-fonts/inter', '@expo-google-fonts/noto-sans-jp'];
++    expect(all.filter((d) => /font/i.test(d) && !fontPackages.includes(d))).toEqual([]);
+   });
+ 
+   it('the iOS release settings are set for TestFlight', () => {
+diff --git a/src/design-system/tokens/typography.test.ts b/src/design-system/tokens/typography.test.ts
+new file mode 100644
+index 0000000..1bcd1da
+--- /dev/null
++++ b/src/design-system/tokens/typography.test.ts
+@@ -0,0 +1,96 @@
++import { readdirSync, readFileSync } from 'fs';
++import { join } from 'path';
++import { FONT_FILES } from '../../fonts';
++import licenses from '../../licenses.json';
++import { type } from '../../textStyles';
++import { fonts } from '../../theme';
++import { typography } from './typography';
++
++// ---- Spec 190 (#769): the typography tokens of the design system ----
++
++const SRC = join(__dirname, '..', '..');
++// The source files of the app (no tests, no test helpers), those in the folders under src too.
++const sources = (readdirSync(SRC, { recursive: true }) as string[])
++  .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f))
++  .map((f) => ({ file: f, text: readFileSync(join(SRC, f), 'utf8') }));
++const TOKENS = join('design-system', 'tokens', 'typography.ts');
++
++// The text styles that take a size of the scale: [file, style, token].
++const ROLES: [string, string, keyof typeof typography.size][] = [
++  ['App.tsx', 'appName', 'pageTitle'],
++  ['Challenge.tsx', 'heading', 'pageTitle'],
++  ['ContinueIt.tsx', 'heading', 'pageTitle'],
++  ['SceneSay.tsx', 'heading', 'pageTitle'],
++  ['Practice.tsx', 'sayHeading', 'pageTitle'],
++  ['PhraseSets.tsx', 'sheetTitle', 'section'],
++  ['App.tsx', 'todayGloss', 'body'],
++  ['Challenge.tsx', 'target', 'body'],
++  ['Practice.tsx', 'endCounts', 'body'],
++  ['PhraseSets.tsx', 'chipTextOn', 'body'],
++  ['PhraseSets.tsx', 'chipTextOff', 'body'],
++  ['SceneSteps.tsx', 'entryText', 'body'],
++  ['About.tsx', 'rowText', 'body'],
++  ['Settings.tsx', 'aboutText', 'body'],
++  ['Settings.tsx', 'otherText', 'body'],
++  ['Settings.tsx', 'noticeText', 'body'],
++  ['Settings.tsx', 'noticeWords', 'body'],
++  ['App.tsx', 'label', 'caption'],
++  ['App.tsx', 'labelOn', 'caption'],
++  ['App.tsx', 'todayWeekSoft', 'caption'],
++  ['PhraseSets.tsx', 'smallText', 'caption'],
++  ['HomeScenes.tsx', 'line', 'caption'],
++  ['SceneSteps.tsx', 'line', 'caption'],
++  ['About.tsx', 'text', 'caption'],
++  ['SceneSay.tsx', 'question', 'phrase'],
++  ['Practice.tsx', 'talkQuestion', 'phrase'],
++];
++
++describe('the typography tokens of the design system (spec 190)', () => {
++  test('the type scale of #769: page title 24, section heading 18, body 15, caption 12, the English phrase 30; semibold and regular (spec 190)', () => {
++    expect(typography.size).toEqual({ pageTitle: 24, section: 18, body: 15, caption: 12, phrase: 30 });
++    expect(typography.weight).toEqual({ semibold: '600', regular: '400' });
++    expect(typography.family).toEqual({
++      ja: { regular: 'NotoSansJP_400Regular', semibold: 'NotoSansJP_600SemiBold' },
++      en: { regular: 'Inter_400Regular', semibold: 'Inter_600SemiBold' },
++    });
++  });
++
++  test('the body and the chosen text styles read their sizes from the tokens (spec 190)', () => {
++    expect(type.body.fontSize).toBe(typography.size.body);
++    expect(type.soft.fontSize).toBe(typography.size.body);
++    const missing = ROLES.filter(([file, style, token]) => {
++      const text = sources.find((s) => s.file === file)!.text;
++      return !new RegExp(`^\\s*${style}: \\{[^}\\n]*fontSize: typography\\.size\\.${token}\\b`, 'm').test(text);
++    });
++    expect(missing).toEqual([]);
++  });
++
++  test('no text of src is set at 16 in the regular weight: the body is 15, the label of an outline button aside (spec 190)', () => {
++    const at16 = sources.flatMap(({ file, text }) =>
++      [...text.matchAll(/^\s*(\w+): \{[^}\n]*\.\.\.(?:fonts\.body|fonts\.phrase|type\.body|type\.soft)\b[^}\n]*fontSize: 16\b/gm)].map((m) => `${file} ${m[1]}`),
++    );
++    // The label of a button belongs to the components spec of #769.
++    expect(at16).toEqual(['ui.tsx outline']);
++  });
++
++  test('no file of src names a font or writes a weight itself: only typography.ts has them (spec 190)', () => {
++    const written = sources
++      .filter(({ file }) => file !== TOKENS)
++      .flatMap(({ file, text }) =>
++        [...text.matchAll(/fontWeight:\s*['"`]|fontFamily:\s*['"`]|['"`](?:NotoSansJP|Inter)_\d/g)].map((m) => `${file} ${m[0]}`),
++      );
++    expect(written).toEqual([]);
++  });
++
++  test('the fonts are Noto Sans JP and Inter in a regular and a semibold face, loaded under the names the styles use, and the licence screen has the SIL Open Font License of both (spec 190)', () => {
++    const families = Object.values(typography.family).flatMap((f) => Object.values(f));
++    expect(Object.keys(FONT_FILES).sort()).toEqual([...families].sort());
++    for (const file of Object.values(FONT_FILES)) expect(file).toBeTruthy();
++    expect(Object.values(fonts).map((f) => f.fontFamily).sort()).toEqual([...families].sort());
++    for (const name of ['@expo-google-fonts/inter', '@expo-google-fonts/noto-sans-jp']) {
++      const entry = licenses.packages.find((p) => p.name === name)!;
++      expect(entry.license).toBe('MIT AND OFL-1.1');
++      expect(licenses.texts[entry.text!]).toContain('SIL Open Font License');
++    }
++  });
++});
+diff --git a/src/design-system/tokens/typography.ts b/src/design-system/tokens/typography.ts
+new file mode 100644
+index 0000000..19108a8
+--- /dev/null
++++ b/src/design-system/tokens/typography.ts
+@@ -0,0 +1,26 @@
++// The type of the design system (#769; spec 190): Noto Sans JP for the Japanese of the app, Inter for the English
++// phrases, each in the two weights the design system uses, and the type scale in points.
++export const typography = {
++  // The names the fonts are loaded under (src/fonts.ts). Each weight is a font of its own; a style sets the family and
++  // the weight together, so iOS picks the face of that weight and Android draws no fake bold over the semibold face.
++  family: {
++    ja: { regular: 'NotoSansJP_400Regular', semibold: 'NotoSansJP_600SemiBold' },
++    en: { regular: 'Inter_400Regular', semibold: 'Inter_600SemiBold' },
++  },
++  size: {
++    pageTitle: 24,
++    section: 18,
++    body: 15,
++    caption: 12,
++    // The English phrase of a card or a question: the top of #769's 24 to 30.
++    phrase: 30,
++  },
++  weight: {
++    // Headings and every other text that stands out.
++    semibold: '600',
++    regular: '400',
++  },
++} as const;
++
++export type TypeSizeToken = keyof typeof typography.size;
++export type TypeWeightToken = keyof typeof typography.weight;
+diff --git a/src/fonts.ts b/src/fonts.ts
+new file mode 100644
+index 0000000..4470a42
+--- /dev/null
++++ b/src/fonts.ts
+@@ -0,0 +1,14 @@
++import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
++import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
++import { NotoSansJP_400Regular } from '@expo-google-fonts/noto-sans-jp/400Regular';
++import { NotoSansJP_600SemiBold } from '@expo-google-fonts/noto-sans-jp/600SemiBold';
++import { typography } from './design-system/tokens/typography';
++
++// The four font files of the design system (spec 190), under the names the styles use. Each weight is imported on its
++// own, so only these two weights of each family are bundled.
++export const FONT_FILES = {
++  [typography.family.ja.regular]: NotoSansJP_400Regular,
++  [typography.family.ja.semibold]: NotoSansJP_600SemiBold,
++  [typography.family.en.regular]: Inter_400Regular,
++  [typography.family.en.semibold]: Inter_600SemiBold,
++};
+diff --git a/src/licenses.json b/src/licenses.json
+index 9c3225b..f8ed8da 100644
+--- a/src/licenses.json
++++ b/src/licenses.json
+@@ -396,263 +396,275 @@
+    "license": "MIT",
+    "text": 0
+   },
++  {
++   "name": "@expo-google-fonts/inter",
++   "version": "0.4.3",
++   "license": "MIT AND OFL-1.1",
++   "text": 4
++  },
++  {
++   "name": "@expo-google-fonts/noto-sans-jp",
++   "version": "0.4.4",
++   "license": "MIT AND OFL-1.1",
++   "text": 5
++  },
+   {
+    "name": "@expo/cli",
+    "version": "58.1.23",
+    "license": "MIT",
+-   "text": 4
++   "text": 6
+   },
+   {
+    "name": "@expo/code-signing-certificates",
+    "version": "0.0.7",
+    "license": "MIT",
+-   "text": 5
++   "text": 7
+   },
+   {
+    "name": "@expo/config",
+    "version": "58.0.13",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/config-plugins",
+    "version": "58.0.14",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/config-types",
+    "version": "58.0.3",
+    "license": "MIT",
+-   "text": 5
++   "text": 7
+   },
+   {
+    "name": "@expo/devcert",
+    "version": "1.2.2",
+    "license": "MIT",
+-   "text": 6
++   "text": 9
+   },
+   {
+    "name": "@expo/devtools",
+    "version": "58.0.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/dom-webview",
+    "version": "58.0.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/env",
+    "version": "2.6.0",
+    "license": "MIT",
+-   "text": 7
++   "text": 10
+   },
+   {
+    "name": "@expo/fingerprint",
+    "version": "0.22.0",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/image-utils",
+    "version": "0.12.7",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/inline-modules",
+    "version": "0.2.11",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/json-file",
+    "version": "11.2.1",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/local-build-cache-provider",
+    "version": "58.0.13",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/log-box",
+    "version": "58.0.15",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/log-box-utils",
+    "version": "58.0.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/metro",
+    "version": "58.1.0",
+    "license": "MIT",
+-   "text": 8
++   "text": 11
+   },
+   {
+    "name": "@expo/metro-config",
+    "version": "58.0.25",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/metro-file-map",
+    "version": "58.0.8",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/osascript",
+    "version": "2.8.1",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/package-manager",
+    "version": "1.14.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/platforms",
+    "version": "58.0.1",
+    "license": "MIT",
+-   "text": 7
++   "text": 10
+   },
+   {
+    "name": "@expo/plist",
+    "version": "0.10.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/prebuild-config",
+    "version": "58.0.21",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/require-utils",
+    "version": "58.0.6",
+    "license": "MIT",
+-   "text": 9
++   "text": 12
+   },
+   {
+    "name": "@expo/router-server",
+    "version": "58.0.25",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "@expo/schema-utils",
+    "version": "58.0.3",
+    "license": "MIT",
+-   "text": 9
++   "text": 12
+   },
+   {
+    "name": "@expo/sdk-runtime-versions",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 9
++   "text": 12
+   },
+   {
+    "name": "@expo/spawn-async",
+    "version": "1.8.0",
+    "license": "MIT",
+-   "text": 10
++   "text": 13
+   },
+   {
+    "name": "@expo/sudo-prompt",
+    "version": "9.3.2",
+    "license": "MIT",
+-   "text": 11
++   "text": 14
+   },
+   {
+    "name": "@expo/ws-tunnel",
+    "version": "2.1.1",
+    "license": "MIT",
+-   "text": 9
++   "text": 12
+   },
+   {
+    "name": "@expo/xcpretty",
+    "version": "4.4.7",
+    "license": "MIT",
+-   "text": 12
++   "text": 15
+   },
+   {
+    "name": "@isaacs/nonrecursive-glob-match",
+    "version": "1.1.0",
+    "license": "BlueOak-1.0.0",
+-   "text": 13
++   "text": 16
+   },
+   {
+    "name": "@isaacs/ttlcache",
+    "version": "1.4.1",
+    "license": "ISC",
+-   "text": 14
++   "text": 17
+   },
+   {
+    "name": "@jest/schemas",
+    "version": "29.6.3",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "@jest/types",
+    "version": "29.6.3",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "@jridgewell/gen-mapping",
+    "version": "0.3.13",
+    "license": "MIT",
+-   "text": 16
++   "text": 19
+   },
+   {
+    "name": "@jridgewell/remapping",
+    "version": "2.3.5",
+    "license": "MIT",
+-   "text": 16
++   "text": 19
+   },
+   {
+    "name": "@jridgewell/resolve-uri",
+    "version": "3.1.3",
+    "license": "MIT",
+-   "text": 17
++   "text": 20
+   },
+   {
+    "name": "@jridgewell/source-map",
+    "version": "0.3.11",
+    "license": "MIT",
+-   "text": 16
++   "text": 19
+   },
+   {
+    "name": "@jridgewell/sourcemap-codec",
+    "version": "1.6.0",
+    "license": "MIT",
+-   "text": 16
++   "text": 19
+   },
+   {
+    "name": "@jridgewell/trace-mapping",
+    "version": "0.3.31",
+    "license": "MIT",
+-   "text": 16
++   "text": 19
+   },
+   {
+    "name": "@oxc-project/types",
+    "version": "0.154.0",
+    "license": "MIT",
+-   "text": 18
++   "text": 21
+   },
+   {
+    "name": "@react-native/asset-utils",
+@@ -724,217 +736,217 @@
+    "name": "@sinclair/typebox",
+    "version": "0.27.12",
+    "license": "MIT",
+-   "text": 19
++   "text": 22
+   },
+   {
+    "name": "@types/babel__core",
+    "version": "7.20.5",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/babel__generator",
+    "version": "7.27.0",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/babel__template",
+    "version": "7.4.4",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/babel__traverse",
+    "version": "7.28.0",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/connect",
+    "version": "3.4.38",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/istanbul-lib-coverage",
+    "version": "2.0.6",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/istanbul-lib-report",
+    "version": "3.0.3",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/istanbul-reports",
+    "version": "3.0.4",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/node",
+    "version": "26.6.11",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/react",
+    "version": "19.3.3",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/source-map",
+    "version": "0.5.2",
+    "license": "MIT",
+-   "text": 21
++   "text": 24
+   },
+   {
+    "name": "@types/ws",
+    "version": "7.4.7",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/yargs",
+    "version": "17.0.35",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@types/yargs-parser",
+    "version": "21.0.3",
+    "license": "MIT",
+-   "text": 20
++   "text": 23
+   },
+   {
+    "name": "@ungap/structured-clone",
+    "version": "1.4.0",
+    "license": "ISC",
+-   "text": 22
++   "text": 25
+   },
+   {
+    "name": "@xmldom/xmldom",
+    "version": "0.8.15",
+    "license": "MIT",
+-   "text": 23
++   "text": 26
+   },
+   {
+    "name": "@xmldom/xmldom",
+    "version": "0.9.12",
+    "license": "MIT",
+-   "text": 23
++   "text": 26
+   },
+   {
+    "name": "2g",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 24
++   "text": 27
+   },
+   {
+    "name": "abort-controller",
+    "version": "3.0.0",
+    "license": "MIT",
+-   "text": 25
++   "text": 28
+   },
+   {
+    "name": "accepts",
+    "version": "1.3.9",
+    "license": "MIT",
+-   "text": 26
++   "text": 29
+   },
+   {
+    "name": "accepts",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 26
++   "text": 29
+   },
+   {
+    "name": "acorn",
+    "version": "8.19.0",
+    "license": "MIT",
+-   "text": 27
++   "text": 30
+   },
+   {
+    "name": "agent-base",
+    "version": "7.1.4",
+    "license": "MIT",
+-   "text": 28
++   "text": 31
+   },
+   {
+    "name": "agent-cli-detector",
+    "version": "0.1.8",
+    "license": "MIT",
+-   "text": 29
++   "text": 32
+   },
+   {
+    "name": "anser",
+    "version": "1.4.10",
+    "license": "MIT",
+-   "text": 30
++   "text": 33
+   },
+   {
+    "name": "ansi-escapes",
+    "version": "4.3.2",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "ansi-regex",
+    "version": "4.1.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "ansi-regex",
+    "version": "5.0.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "ansi-styles",
+    "version": "3.2.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "ansi-styles",
+    "version": "4.3.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "ansi-styles",
+    "version": "5.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "arg",
+    "version": "5.0.2",
+    "license": "MIT",
+-   "text": 33
++   "text": 36
+   },
+   {
+    "name": "argparse",
+    "version": "2.0.1",
+    "license": "Python-2.0",
+-   "text": 34
++   "text": 37
+   },
+   {
+    "name": "asap",
+    "version": "2.0.6",
+    "license": "MIT",
+-   "text": 35
++   "text": 38
+   },
+   {
+    "name": "await-lock",
+    "version": "2.2.2",
+    "license": "MIT",
+-   "text": 36
++   "text": 39
+   },
+   {
+    "name": "babel-plugin-polyfill-corejs2",
+@@ -964,25 +976,25 @@
+    "name": "babel-plugin-react-native-web",
+    "version": "0.21.4",
+    "license": "MIT",
+-   "text": 37
++   "text": 40
+   },
+   {
+    "name": "babel-plugin-syntax-hermes-parser",
+    "version": "0.36.1",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "babel-plugin-transform-flow-enums",
+    "version": "0.0.2",
+    "license": "MIT",
+-   "text": 38
++   "text": 41
+   },
+   {
+    "name": "babel-preset-expo",
+    "version": "58.0.28",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "badgin",
+@@ -994,25 +1006,25 @@
+    "name": "balanced-match",
+    "version": "4.0.4",
+    "license": "MIT",
+-   "text": 39
++   "text": 42
+   },
+   {
+    "name": "base64-js",
+    "version": "1.5.1",
+    "license": "MIT",
+-   "text": 40
++   "text": 43
+   },
+   {
+    "name": "baseline-browser-mapping",
+    "version": "2.11.43",
+    "license": "Apache-2.0",
+-   "text": 41
++   "text": 44
+   },
+   {
+    "name": "big-integer",
+    "version": "1.6.52",
+    "license": "Unlicense",
+-   "text": 42
++   "text": 45
+   },
+   {
+    "name": "boolbase",
+@@ -1024,7 +1036,7 @@
+    "name": "bplist-creator",
+    "version": "0.1.0",
+    "license": "MIT",
+-   "text": 43
++   "text": 46
+   },
+   {
+    "name": "bplist-parser",
+@@ -1036,481 +1048,481 @@
+    "name": "brace-expansion",
+    "version": "5.1.4",
+    "license": "MIT",
+-   "text": 44
++   "text": 47
+   },
+   {
+    "name": "browserslist",
+    "version": "4.29.6",
+    "license": "MIT",
+-   "text": 45
++   "text": 48
+   },
+   {
+    "name": "bser",
+    "version": "2.1.2",
+    "license": "MIT",
+-   "text": 46
++   "text": 49
+   },
+   {
+    "name": "buffer-from",
+    "version": "1.1.2",
+    "license": "MIT",
+-   "text": 47
++   "text": 50
+   },
+   {
+    "name": "bytes",
+    "version": "3.1.2",
+    "license": "MIT",
+-   "text": 48
++   "text": 51
+   },
+   {
+    "name": "camelcase",
+    "version": "6.3.0",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "caniuse-lite",
+    "version": "1.0.30001832",
+    "license": "CC-BY-4.0",
+-   "text": 49
++   "text": 52
+   },
+   {
+    "name": "chalk",
+    "version": "2.4.2",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "chalk",
+    "version": "4.1.2",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "ci-info",
+    "version": "3.9.0",
+    "license": "MIT",
+-   "text": 50
++   "text": 53
+   },
+   {
+    "name": "cli-cursor",
+    "version": "2.1.0",
+    "license": "MIT",
+-   "text": 51
++   "text": 54
+   },
+   {
+    "name": "cli-spinners",
+    "version": "2.9.2",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "cliui",
+    "version": "8.0.1",
+    "license": "ISC",
+-   "text": 52
++   "text": 55
+   },
+   {
+    "name": "clone",
+    "version": "1.0.4",
+    "license": "MIT",
+-   "text": 53
++   "text": 56
+   },
+   {
+    "name": "color-convert",
+    "version": "1.9.3",
+    "license": "MIT",
+-   "text": 54
++   "text": 57
+   },
+   {
+    "name": "color-convert",
+    "version": "2.0.1",
+    "license": "MIT",
+-   "text": 54
++   "text": 57
+   },
+   {
+    "name": "color-name",
+    "version": "1.1.3",
+    "license": "MIT",
+-   "text": 55
++   "text": 58
+   },
+   {
+    "name": "color-name",
+    "version": "1.1.4",
+    "license": "MIT",
+-   "text": 55
++   "text": 58
+   },
+   {
+    "name": "commander",
+    "version": "12.1.0",
+    "license": "MIT",
+-   "text": 56
++   "text": 59
+   },
+   {
+    "name": "commander",
+    "version": "2.20.3",
+    "license": "MIT",
+-   "text": 56
++   "text": 59
+   },
+   {
+    "name": "commander",
+    "version": "7.2.0",
+    "license": "MIT",
+-   "text": 56
++   "text": 59
+   },
+   {
+    "name": "compressible",
+    "version": "2.0.18",
+    "license": "MIT",
+-   "text": 57
++   "text": 60
+   },
+   {
+    "name": "compression",
+    "version": "1.8.2",
+    "license": "MIT",
+-   "text": 58
++   "text": 61
+   },
+   {
+    "name": "connect",
+    "version": "3.7.0",
+    "license": "MIT",
+-   "text": 59
++   "text": 62
+   },
+   {
+    "name": "content-type",
+    "version": "2.1.0",
+    "license": "MIT",
+-   "text": 60
++   "text": 63
+   },
+   {
+    "name": "convert-source-map",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 61
++   "text": 64
+   },
+   {
+    "name": "core-js-compat",
+    "version": "3.51.0",
+    "license": "MIT",
+-   "text": 62
++   "text": 65
+   },
+   {
+    "name": "cross-spawn",
+    "version": "7.1.2",
+    "license": "MIT",
+-   "text": 63
++   "text": 66
+   },
+   {
+    "name": "css-select",
+    "version": "5.2.2",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "css-tree",
+    "version": "1.1.3",
+    "license": "MIT",
+-   "text": 65
++   "text": 68
+   },
+   {
+    "name": "css-what",
+    "version": "8.1.0",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "csstype",
+    "version": "3.2.4",
+    "license": "MIT",
+-   "text": 66
++   "text": 69
+   },
+   {
+    "name": "debug",
+    "version": "2.6.9",
+    "license": "MIT",
+-   "text": 67
++   "text": 70
+   },
+   {
+    "name": "debug",
+    "version": "3.2.7",
+    "license": "MIT",
+-   "text": 67
++   "text": 70
+   },
+   {
+    "name": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+-   "text": 68
++   "text": 71
+   },
+   {
+    "name": "defaults",
+    "version": "1.0.4",
+    "license": "MIT",
+-   "text": 69
++   "text": 72
+   },
+   {
+    "name": "define-lazy-prop",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "depd",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 70
++   "text": 73
+   },
+   {
+    "name": "destroy",
+    "version": "1.2.0",
+    "license": "MIT",
+-   "text": 71
++   "text": 74
+   },
+   {
+    "name": "detect-libc",
+    "version": "2.1.2",
+    "license": "Apache-2.0",
+-   "text": 72
++   "text": 75
+   },
+   {
+    "name": "dnssd-advertise",
+    "version": "1.1.6",
+    "license": "MIT",
+-   "text": 24
++   "text": 27
+   },
+   {
+    "name": "dom-serializer",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 73
++   "text": 76
+   },
+   {
+    "name": "domelementtype",
+    "version": "2.3.0",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "domhandler",
+    "version": "5.0.3",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "domutils",
+    "version": "3.2.2",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "ee-first",
+    "version": "1.1.1",
+    "license": "MIT",
+-   "text": 74
++   "text": 77
+   },
+   {
+    "name": "electron-to-chromium",
+    "version": "1.5.502",
+    "license": "ISC",
+-   "text": 75
++   "text": 78
+   },
+   {
+    "name": "emoji-regex",
+    "version": "8.0.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "encodeurl",
+    "version": "1.0.4",
+    "license": "MIT",
+-   "text": 77
++   "text": 80
+   },
+   {
+    "name": "encodeurl",
+    "version": "2.0.3",
+    "license": "MIT",
+-   "text": 77
++   "text": 80
+   },
+   {
+    "name": "entities",
+    "version": "4.5.0",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "error-stack-parser",
+    "version": "2.1.4",
+    "license": "MIT",
+-   "text": 78
++   "text": 81
+   },
+   {
+    "name": "es-errors",
+    "version": "1.3.0",
+    "license": "MIT",
+-   "text": 79
++   "text": 82
+   },
+   {
+    "name": "escalade",
+    "version": "3.2.0",
+    "license": "MIT",
+-   "text": 80
++   "text": 83
+   },
+   {
+    "name": "escape-html",
+    "version": "1.0.3",
+    "license": "MIT",
+-   "text": 81
++   "text": 84
+   },
+   {
+    "name": "escape-string-regexp",
+    "version": "1.0.5",
+    "license": "MIT",
+-   "text": 51
++   "text": 54
+   },
+   {
+    "name": "etag",
+    "version": "1.8.1",
+    "license": "MIT",
+-   "text": 82
++   "text": 85
+   },
+   {
+    "name": "event-target-shim",
+    "version": "5.0.1",
+    "license": "MIT",
+-   "text": 83
++   "text": 86
+   },
+   {
+    "name": "expo",
+    "version": "58.1.1",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-application",
+    "version": "58.1.2",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-asset",
+    "version": "58.0.21",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-constants",
+    "version": "58.0.16",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-file-system",
+    "version": "58.0.16",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-font",
+    "version": "58.0.12",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-haptics",
+    "version": "58.0.8",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-keep-awake",
+    "version": "58.0.4",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-linking",
+    "version": "58.0.17",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-modules-autolinking",
+    "version": "58.1.0",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-modules-cli",
+    "version": "0.5.0",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-modules-core",
+    "version": "58.2.1",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-modules-jsi",
+    "version": "58.0.24",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-modules-macros",
+    "version": "0.33.0",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-notifications",
+    "version": "58.1.12",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-server",
+    "version": "58.1.1",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-share-intent",
+    "version": "9.0.0",
+    "license": "MIT",
+-   "text": 84
++   "text": 87
+   },
+   {
+    "name": "expo-speech",
+    "version": "58.0.4",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-splash-screen",
+    "version": "58.0.15",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-sqlite",
+    "version": "58.0.18",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "expo-status-bar",
+    "version": "58.0.5",
+    "license": "MIT",
+-   "text": 4
++   "text": 8
+   },
+   {
+    "name": "exponential-backoff",
+    "version": "3.1.3",
+    "license": "Apache-2.0",
+-   "text": 85
++   "text": 88
+   },
+   {
+    "name": "fb-dotslash",
+@@ -1522,31 +1534,31 @@
+    "name": "fb-watchman",
+    "version": "2.0.4",
+    "license": "MIT",
+-   "text": 46
++   "text": 49
+   },
+   {
+    "name": "fdir",
+    "version": "6.5.0",
+    "license": "MIT",
+-   "text": 86
++   "text": 89
+   },
+   {
+    "name": "fetch-nodeshim",
+    "version": "0.4.11",
+    "license": "MIT",
+-   "text": 87
++   "text": 90
+   },
+   {
+    "name": "finalhandler",
+    "version": "1.1.2",
+    "license": "MIT",
+-   "text": 88
++   "text": 91
+   },
+   {
+    "name": "flow-enums-runtime",
+    "version": "0.0.6",
+    "license": "MIT",
+-   "text": 38
++   "text": 41
+   },
+   {
+    "name": "flow-estree",
+@@ -1588,49 +1600,49 @@
+    "name": "fresh",
+    "version": "0.5.2",
+    "license": "MIT",
+-   "text": 89
++   "text": 92
+   },
+   {
+    "name": "function-bind",
+    "version": "1.1.2",
+    "license": "MIT",
+-   "text": 90
++   "text": 93
+   },
+   {
+    "name": "gensync",
+    "version": "1.0.0-beta.2",
+    "license": "MIT",
+-   "text": 91
++   "text": 94
+   },
+   {
+    "name": "get-caller-file",
+    "version": "2.0.5",
+    "license": "ISC",
+-   "text": 92
++   "text": 95
+   },
+   {
+    "name": "graceful-fs",
+    "version": "4.2.12",
+    "license": "BlueOak-1.0.0",
+-   "text": 13
++   "text": 16
+   },
+   {
+    "name": "has-flag",
+    "version": "3.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "has-flag",
+    "version": "4.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "hasown",
+    "version": "2.0.4",
+    "license": "MIT",
+-   "text": 93
++   "text": 96
+   },
+   {
+    "name": "hermes-compiler",
+@@ -1642,103 +1654,103 @@
+    "name": "hermes-estree",
+    "version": "0.36.1",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "hermes-parser",
+    "version": "0.36.1",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "hosted-git-info",
+    "version": "7.0.2",
+    "license": "ISC",
+-   "text": 94
++   "text": 97
+   },
+   {
+    "name": "http-errors",
+    "version": "2.0.1",
+    "license": "MIT",
+-   "text": 95
++   "text": 98
+   },
+   {
+    "name": "https-proxy-agent",
+    "version": "7.0.6",
+    "license": "MIT",
+-   "text": 28
++   "text": 31
+   },
+   {
+    "name": "ignore",
+    "version": "5.3.2",
+    "license": "MIT",
+-   "text": 96
++   "text": 99
+   },
+   {
+    "name": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+-   "text": 97
++   "text": 100
+   },
+   {
+    "name": "invariant",
+    "version": "2.2.4",
+    "license": "MIT",
+-   "text": 98
++   "text": 101
+   },
+   {
+    "name": "is-core-module",
+    "version": "2.18.0",
+    "license": "MIT",
+-   "text": 99
++   "text": 102
+   },
+   {
+    "name": "is-docker",
+    "version": "2.2.1",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "is-fullwidth-code-point",
+    "version": "3.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "is-wsl",
+    "version": "2.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "isexe",
+    "version": "2.0.0",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "jest-get-type",
+    "version": "29.6.3",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "jest-util",
+    "version": "29.7.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "jest-validate",
+    "version": "29.7.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "jest-worker",
+    "version": "29.7.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "jimp-compact",
+@@ -1750,109 +1762,109 @@
+    "name": "js-tokens",
+    "version": "4.0.0",
+    "license": "MIT",
+-   "text": 101
++   "text": 104
+   },
+   {
+    "name": "js-yaml",
+    "version": "4.3.3",
+    "license": "MIT",
+-   "text": 102
++   "text": 105
+   },
+   {
+    "name": "jsc-safe-url",
+    "version": "0.2.4",
+    "license": "0BSD",
+-   "text": 103
++   "text": 106
+   },
+   {
+    "name": "jsesc",
+    "version": "3.1.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "json5",
+    "version": "2.2.3",
+    "license": "MIT",
+-   "text": 104
++   "text": 107
+   },
+   {
+    "name": "kleur",
+    "version": "3.0.3",
+    "license": "MIT",
+-   "text": 105
++   "text": 108
+   },
+   {
+    "name": "lan-network",
+    "version": "0.2.1",
+    "license": "MIT",
+-   "text": 106
++   "text": 109
+   },
+   {
+    "name": "leven",
+    "version": "3.1.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "lightningcss",
+    "version": "1.33.0",
+    "license": "MPL-2.0",
+-   "text": 107
++   "text": 110
+   },
+   {
+    "name": "lodash.debounce",
+    "version": "4.0.8",
+    "license": "MIT",
+-   "text": 108
++   "text": 111
+   },
+   {
+    "name": "lodash.throttle",
+    "version": "4.1.1",
+    "license": "MIT",
+-   "text": 108
++   "text": 111
+   },
+   {
+    "name": "log-symbols",
+    "version": "2.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "loose-envify",
+    "version": "1.4.0",
+    "license": "MIT",
+-   "text": 109
++   "text": 112
+   },
+   {
+    "name": "lru-cache",
+    "version": "10.4.3",
+    "license": "ISC",
+-   "text": 110
++   "text": 113
+   },
+   {
+    "name": "lru-cache",
+    "version": "5.1.1",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "mdn-data",
+    "version": "2.0.14",
+    "license": "CC0-1.0",
+-   "text": 111
++   "text": 114
+   },
+   {
+    "name": "memoize-one",
+    "version": "5.2.1",
+    "license": "MIT",
+-   "text": 112
++   "text": 115
+   },
+   {
+    "name": "merge-stream",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 113
++   "text": 116
+   },
+   {
+    "name": "metro",
+@@ -2026,121 +2038,121 @@
+    "name": "mime",
+    "version": "1.6.0",
+    "license": "MIT",
+-   "text": 114
++   "text": 117
+   },
+   {
+    "name": "mime-db",
+    "version": "1.52.0",
+    "license": "MIT",
+-   "text": 115
++   "text": 118
+   },
+   {
+    "name": "mime-db",
+    "version": "1.54.0",
+    "license": "MIT",
+-   "text": 115
++   "text": 118
+   },
+   {
+    "name": "mime-types",
+    "version": "2.1.35",
+    "license": "MIT",
+-   "text": 26
++   "text": 29
+   },
+   {
+    "name": "mime-types",
+    "version": "3.0.2",
+    "license": "MIT",
+-   "text": 26
++   "text": 29
+   },
+   {
+    "name": "mimic-fn",
+    "version": "1.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "minimatch",
+    "version": "11.0.13",
+    "license": "BlueOak-1.0.0",
+-   "text": 116
++   "text": 119
+   },
+   {
+    "name": "ms",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 117
++   "text": 120
+   },
+   {
+    "name": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+-   "text": 118
++   "text": 121
+   },
+   {
+    "name": "multitars",
+    "version": "1.0.3",
+    "license": "MIT",
+-   "text": 24
++   "text": 27
+   },
+   {
+    "name": "nanoid",
+    "version": "3.3.20",
+    "license": "MIT",
+-   "text": 119
++   "text": 122
+   },
+   {
+    "name": "negotiator",
+    "version": "0.6.5",
+    "license": "MIT",
+-   "text": 120
++   "text": 123
+   },
+   {
+    "name": "negotiator",
+    "version": "1.1.0",
+    "license": "MIT",
+-   "text": 120
++   "text": 123
+   },
+   {
+    "name": "node-forge",
+    "version": "1.5.0",
+    "license": "(BSD-3-Clause OR GPL-2.0)",
+-   "text": 121
++   "text": 124
+   },
+   {
+    "name": "node-int64",
+    "version": "0.4.0",
+    "license": "MIT",
+-   "text": 122
++   "text": 125
+   },
+   {
+    "name": "node-releases",
+    "version": "2.0.67",
+    "license": "MIT",
+-   "text": 123
++   "text": 126
+   },
+   {
+    "name": "noxcturnal",
+    "version": "0.2.2",
+    "license": "MIT",
+-   "text": 124
++   "text": 127
+   },
+   {
+    "name": "npm-package-arg",
+    "version": "11.0.3",
+    "license": "ISC",
+-   "text": 125
++   "text": 128
+   },
+   {
+    "name": "nth-check",
+    "version": "2.1.1",
+    "license": "BSD-2-Clause",
+-   "text": 64
++   "text": 67
+   },
+   {
+    "name": "nullthrows",
+    "version": "1.1.1",
+    "license": "MIT",
+-   "text": 126
++   "text": 129
+   },
+   {
+    "name": "ob1",
+@@ -2158,139 +2170,139 @@
+    "name": "on-finished",
+    "version": "2.3.0",
+    "license": "MIT",
+-   "text": 127
++   "text": 130
+   },
+   {
+    "name": "on-finished",
+    "version": "2.4.2",
+    "license": "MIT",
+-   "text": 127
++   "text": 130
+   },
+   {
+    "name": "on-headers",
+    "version": "1.1.0",
+    "license": "MIT",
+-   "text": 128
++   "text": 131
+   },
+   {
+    "name": "onetime",
+    "version": "2.0.1",
+    "license": "MIT",
+-   "text": 51
++   "text": 54
+   },
+   {
+    "name": "open",
+    "version": "8.4.2",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "ora",
+    "version": "3.4.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "parse-png",
+    "version": "2.1.0",
+    "license": "MIT",
+-   "text": 129
++   "text": 132
+   },
+   {
+    "name": "parseurl",
+    "version": "1.3.3",
+    "license": "MIT",
+-   "text": 130
++   "text": 133
+   },
+   {
+    "name": "path-key",
+    "version": "3.1.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "path-parse",
+    "version": "1.0.7",
+    "license": "MIT",
+-   "text": 131
++   "text": 134
+   },
+   {
+    "name": "picocolors",
+    "version": "1.1.1",
+    "license": "ISC",
+-   "text": 132
++   "text": 135
+   },
+   {
+    "name": "picomatch",
+    "version": "2.3.2",
+    "license": "MIT",
+-   "text": 133
++   "text": 136
+   },
+   {
+    "name": "picomatch",
+    "version": "4.0.7",
+    "license": "MIT",
+-   "text": 133
++   "text": 136
+   },
+   {
+    "name": "plist",
+    "version": "5.2.2",
+    "license": "MIT",
+-   "text": 134
++   "text": 137
+   },
+   {
+    "name": "pngjs",
+    "version": "3.4.0",
+    "license": "MIT",
+-   "text": 135
++   "text": 138
+   },
+   {
+    "name": "postcss",
+    "version": "8.5.34",
+    "license": "MIT",
+-   "text": 136
++   "text": 139
+   },
+   {
+    "name": "pretty-format",
+    "version": "29.7.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "proc-log",
+    "version": "4.2.0",
+    "license": "ISC",
+-   "text": 137
++   "text": 140
+   },
+   {
+    "name": "progress",
+    "version": "2.0.3",
+    "license": "MIT",
+-   "text": 138
++   "text": 141
+   },
+   {
+    "name": "promise",
+    "version": "8.3.0",
+    "license": "MIT",
+-   "text": 139
++   "text": 142
+   },
+   {
+    "name": "prompts",
+    "version": "2.4.2",
+    "license": "MIT",
+-   "text": 140
++   "text": 143
+   },
+   {
+    "name": "range-parser",
+    "version": "1.2.1",
+    "license": "MIT",
+-   "text": 141
++   "text": 144
+   },
+   {
+    "name": "react",
+    "version": "19.3.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "react-devtools-core",
+@@ -2302,241 +2314,241 @@
+    "name": "react-is",
+    "version": "18.3.1",
+    "license": "MIT",
+-   "text": 38
++   "text": 41
+   },
+   {
+    "name": "react-native",
+    "version": "0.88.1",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "react-native-svg",
+    "version": "15.16.0",
+    "license": "MIT",
+-   "text": 142
++   "text": 145
+   },
+   {
+    "name": "react-refresh",
+    "version": "0.14.2",
+    "license": "MIT",
+-   "text": 38
++   "text": 41
+   },
+   {
+    "name": "regenerate",
+    "version": "1.5.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "regenerate-unicode-properties",
+    "version": "10.3.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "regenerator-runtime",
+    "version": "0.13.11",
+    "license": "MIT",
+-   "text": 143
++   "text": 146
+   },
+   {
+    "name": "regexpu-core",
+    "version": "6.5.5",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "regjsgen",
+    "version": "0.8.0",
+    "license": "MIT",
+-   "text": 144
++   "text": 147
+   },
+   {
+    "name": "regjsparser",
+    "version": "1.0.1",
+    "license": "BSD-2-Clause",
+-   "text": 145
++   "text": 148
+   },
+   {
+    "name": "require-directory",
+    "version": "2.1.1",
+    "license": "MIT",
+-   "text": 146
++   "text": 149
+   },
+   {
+    "name": "resolve",
+    "version": "1.22.14",
+    "license": "MIT",
+-   "text": 147
++   "text": 150
+   },
+   {
+    "name": "resolve-from",
+    "version": "5.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "resolve-workspace-root",
+    "version": "2.0.1",
+    "license": "MIT",
+-   "text": 148
++   "text": 151
+   },
+   {
+    "name": "restore-cursor",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 51
++   "text": 54
+   },
+   {
+    "name": "safe-buffer",
+    "version": "5.2.1",
+    "license": "MIT",
+-   "text": 149
++   "text": 152
+   },
+   {
+    "name": "sandbox-cli-detector",
+    "version": "0.2.0",
+    "license": "MIT",
+-   "text": 29
++   "text": 32
+   },
+   {
+    "name": "sax",
+    "version": "1.6.1",
+    "license": "BlueOak-1.0.0",
+-   "text": 13
++   "text": 16
+   },
+   {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "license": "MIT",
+-   "text": 15
++   "text": 18
+   },
+   {
+    "name": "semver",
+    "version": "6.3.2",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "semver",
+    "version": "7.8.6",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "send",
+    "version": "0.19.2",
+    "license": "MIT",
+-   "text": 150
++   "text": 153
+   },
+   {
+    "name": "serialize-error",
+    "version": "2.1.0",
+    "license": "MIT",
+-   "text": 51
++   "text": 54
+   },
+   {
+    "name": "serve-static",
+    "version": "1.16.3",
+    "license": "MIT",
+-   "text": 151
++   "text": 154
+   },
+   {
+    "name": "setprototypeof",
+    "version": "1.2.0",
+    "license": "ISC",
+-   "text": 152
++   "text": 155
+   },
+   {
+    "name": "shebang-command",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 129
++   "text": 132
+   },
+   {
+    "name": "shebang-regex",
+    "version": "3.0.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "shell-quote",
+    "version": "1.12.0",
+    "license": "MIT",
+-   "text": 153
++   "text": 156
+   },
+   {
+    "name": "signal-exit",
+    "version": "3.0.7",
+    "license": "ISC",
+-   "text": 154
++   "text": 157
+   },
+   {
+    "name": "simple-plist",
+    "version": "1.3.1",
+    "license": "MIT",
+-   "text": 155
++   "text": 158
+   },
+   {
+    "name": "sisteransi",
+    "version": "1.0.5",
+    "license": "MIT",
+-   "text": 140
++   "text": 143
+   },
+   {
+    "name": "slugify",
+    "version": "1.6.9",
+    "license": "MIT",
+-   "text": 156
++   "text": 159
+   },
+   {
+    "name": "source-map",
+    "version": "0.5.7",
+    "license": "BSD-3-Clause",
+-   "text": 157
++   "text": 160
+   },
+   {
+    "name": "source-map",
+    "version": "0.6.1",
+    "license": "BSD-3-Clause",
+-   "text": 157
++   "text": 160
+   },
+   {
+    "name": "source-map-js",
+    "version": "1.3.0",
+    "license": "BSD-3-Clause",
+-   "text": 157
++   "text": 160
+   },
+   {
+    "name": "source-map-support",
+    "version": "0.5.21",
+    "license": "MIT",
+-   "text": 158
++   "text": 161
+   },
+   {
+    "name": "stackframe",
+    "version": "1.3.4",
+    "license": "MIT",
+-   "text": 78
++   "text": 81
+   },
+   {
+    "name": "stacktrace-parser",
+    "version": "0.1.11",
+    "license": "MIT",
+-   "text": 159
++   "text": 162
+   },
+   {
+    "name": "statuses",
+    "version": "1.5.0",
+    "license": "MIT",
+-   "text": 160
++   "text": 163
+   },
+   {
+    "name": "statuses",
+    "version": "2.0.2",
+    "license": "MIT",
+-   "text": 160
++   "text": 163
+   },
+   {
+    "name": "stream-buffers",
+@@ -2548,19 +2560,19 @@
+    "name": "string-width",
+    "version": "4.2.3",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "strip-ansi",
+    "version": "5.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "strip-ansi",
+    "version": "6.0.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "structured-headers",
+@@ -2572,241 +2584,241 @@
+    "name": "supports-color",
+    "version": "5.5.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "supports-color",
+    "version": "7.2.0",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "supports-color",
+    "version": "8.1.1",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "supports-hyperlinks",
+    "version": "2.3.0",
+    "license": "MIT",
+-   "text": 161
++   "text": 164
+   },
+   {
+    "name": "supports-preserve-symlinks-flag",
+    "version": "1.0.0",
+    "license": "MIT",
+-   "text": 162
++   "text": 165
+   },
+   {
+    "name": "terminal-link",
+    "version": "2.1.1",
+    "license": "MIT",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "terser",
+    "version": "5.51.4",
+    "license": "BSD-2-Clause",
+-   "text": 163
++   "text": 166
+   },
+   {
+    "name": "throat",
+    "version": "5.0.0",
+    "license": "MIT",
+-   "text": 164
++   "text": 167
+   },
+   {
+    "name": "tinyglobby",
+    "version": "0.2.17",
+    "license": "MIT",
+-   "text": 165
++   "text": 168
+   },
+   {
+    "name": "toidentifier",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 166
++   "text": 169
+   },
+   {
+    "name": "toqr",
+    "version": "0.1.1",
+    "license": "MIT",
+-   "text": 24
++   "text": 27
+   },
+   {
+    "name": "type-fest",
+    "version": "0.21.3",
+    "license": "(MIT OR CC0-1.0)",
+-   "text": 167
++   "text": 170
+   },
+   {
+    "name": "type-fest",
+    "version": "0.7.1",
+    "license": "(MIT OR CC0-1.0)",
+-   "text": 32
++   "text": 35
+   },
+   {
+    "name": "typescript",
+    "version": "6.0.3",
+    "license": "Apache-2.0",
+-   "text": 168
++   "text": 171
+   },
+   {
+    "name": "undici-types",
+    "version": "8.9.0",
+    "license": "MIT",
+-   "text": 169
++   "text": 172
+   },
+   {
+    "name": "unicode-canonical-property-names-ecmascript",
+    "version": "2.0.1",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "unicode-match-property-ecmascript",
+    "version": "2.0.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "unicode-match-property-value-ecmascript",
+    "version": "2.2.1",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "unicode-property-aliases-ecmascript",
+    "version": "2.2.0",
+    "license": "MIT",
+-   "text": 76
++   "text": 79
+   },
+   {
+    "name": "unpipe",
+    "version": "1.0.0",
+    "license": "MIT",
+-   "text": 170
++   "text": 173
+   },
+   {
+    "name": "update-browserslist-db",
+    "version": "1.4.0",
+    "license": "MIT",
+-   "text": 171
++   "text": 174
+   },
+   {
+    "name": "utils-merge",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 172
++   "text": 175
+   },
+   {
+    "name": "validate-npm-package-name",
+    "version": "5.0.1",
+    "license": "ISC",
+-   "text": 173
++   "text": 176
+   },
+   {
+    "name": "vary",
+    "version": "1.1.2",
+    "license": "MIT",
+-   "text": 174
++   "text": 177
+   },
+   {
+    "name": "vlq",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 175
++   "text": 178
+   },
+   {
+    "name": "wcwidth",
+    "version": "1.0.1",
+    "license": "MIT",
+-   "text": 176
++   "text": 179
+   },
+   {
+    "name": "whatwg-fetch",
+    "version": "3.6.20",
+    "license": "MIT",
+-   "text": 177
++   "text": 180
+   },
+   {
+    "name": "whatwg-url-minimum",
+    "version": "0.2.0",
+    "license": "MIT",
+-   "text": 178
++   "text": 181
+   },
+   {
+    "name": "which",
+    "version": "2.0.2",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "wrap-ansi",
+    "version": "7.0.0",
+    "license": "MIT",
+-   "text": 31
++   "text": 34
+   },
+   {
+    "name": "ws",
+    "version": "7.5.14",
+    "license": "MIT",
+-   "text": 179
++   "text": 182
+   },
+   {
+    "name": "ws",
+    "version": "8.23.1",
+    "license": "MIT",
+-   "text": 180
++   "text": 183
+   },
+   {
+    "name": "xcode",
+    "version": "4.0.0",
+    "license": "Apache-2.0",
+-   "text": 41
++   "text": 44
+   },
+   {
+    "name": "xml2js",
+    "version": "0.6.0",
+    "license": "MIT",
+-   "text": 181
++   "text": 184
+   },
+   {
+    "name": "xmlbuilder",
+    "version": "11.0.1",
+    "license": "MIT",
+-   "text": 182
++   "text": 185
+   },
+   {
+    "name": "xmlbuilder",
+    "version": "15.1.1",
+    "license": "MIT",
+-   "text": 182
++   "text": 185
+   },
+   {
+    "name": "y18n",
+    "version": "5.0.8",
+    "license": "ISC",
+-   "text": 183
++   "text": 186
+   },
+   {
+    "name": "yallist",
+    "version": "3.1.1",
+    "license": "ISC",
+-   "text": 100
++   "text": 103
+   },
+   {
+    "name": "yargs",
+    "version": "17.7.3",
+    "license": "MIT",
+-   "text": 184
++   "text": 187
+   },
+   {
+    "name": "yargs-parser",
+    "version": "21.1.1",
+    "license": "ISC",
+-   "text": 185
++   "text": 188
+   }
+  ],
+  "texts": [
+@@ -2814,8 +2826,11 @@
+   "MIT License\n\nCopyright (c) 2014-present Nicolò Ribaudo and other contributors\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\nNONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\nLIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\nWITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+   "MIT License\n\nCopyright (c) 2014-present Sebastian McKenzie and other contributors\nCopyright (c) 2014-present, Facebook, Inc. (ONLY ./src/helpers/regenerator* files)\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\nNONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\nLIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\nWITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+   "Copyright (C) 2012-2014 by various contributors (see AUTHORS)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",
+-  "The MIT License (MIT)\n\nCopyright (c) 2015-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
++  "MIT License\n\nCopyright (c) 2020 Expo\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nCopyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.",
++  "MIT License\n\nCopyright (c) 2020 Expo\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nCopyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.",
++  "The MIT License (MIT)\n\nCopyright (c) 2015-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\nThe MIT License (MIT)\n\nCopyright (c) 2018 Drifty Co\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\nof the Software, and to permit persons to whom the Software is furnished to do\nso, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+   "The MIT License (MIT)\n\nCopyright (c) 2020-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
++  "The MIT License (MIT)\n\nCopyright (c) 2015-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+   "The MIT License (MIT)\n\nCopyright (c) 2017 Dave Wasmer\nCopyright (c) 2021-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+   "The MIT License (MIT)\n\nCopyright (c) 2023-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+   "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\nCopyright (c) 2015-present 650 Industries, Inc. (aka Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+diff --git a/src/lookHelpers.testutil.ts b/src/lookHelpers.testutil.ts
+index 00ca404..c846f47 100644
+--- a/src/lookHelpers.testutil.ts
++++ b/src/lookHelpers.testutil.ts
+@@ -109,10 +109,10 @@ export function expectOneFlatLook(): number {
+   return roles;
+ }
+ 
+-// Every Text and TextInput of the rendered tree must take its colour from the palette and its weight from `fonts`, with no typeface of its own.
++// Every Text and TextInput of the rendered tree must take its colour from the palette and its font and weight, together, from `fonts` (spec 190).
+ export function expectEveryTextThemed() {
+   const colours = Object.values(palette);
+-  const faces = [fonts.body.fontWeight, fonts.heavy.fontWeight];
++  const faces = Object.values(fonts).map((f) => `${f.fontFamily} ${f.fontWeight}`);
+   let count = 0;
+   const walk = (n: Json | string | null | undefined) => {
+     if (!n || typeof n === 'string') return;
+@@ -120,8 +120,7 @@ export function expectEveryTextThemed() {
+       count++;
+       const s = styleOf(n);
+       expect(colours).toContain(s.color);
+-      expect(faces).toContain(s.fontWeight);
+-      expect(s.fontFamily).toBeUndefined();
++      expect(faces).toContain(`${s.fontFamily} ${s.fontWeight}`);
+     }
+     n.children?.forEach(walk);
+   };
+@@ -130,11 +129,11 @@ export function expectEveryTextThemed() {
+ }
+ 
+ // A text named in the tables "Text colours" and "Typeface".
+-export function expectText(text: string, colour: keyof Palette, face: 'body' | 'heavy') {
++export function expectText(text: string, colour: keyof Palette, face: keyof typeof fonts) {
+   const s = styleOf(screen.getByText(text));
+   expect(s.color).toBe(palette[colour]);
+   expect(s.fontWeight).toBe(fonts[face].fontWeight);
+-  expect(s.fontFamily).toBeUndefined();
++  expect(s.fontFamily).toBe(fonts[face].fontFamily);
+ }
+ 
+ // The props of every element under (and including) the one with this testID, found through the rendered tree.
+diff --git a/src/textStyles.ts b/src/textStyles.ts
+index a75e1f5..dcf5004 100644
+--- a/src/textStyles.ts
++++ b/src/textStyles.ts
+@@ -1,10 +1,12 @@
+ import { StyleSheet } from 'react-native';
++import { typography } from './design-system/tokens/typography';
+ import { fonts, palette } from './theme';
+ 
+-// Every text takes its colour from the palette and its weight from `fonts`; the typeface is the system one.
++// Every text takes its colour from the palette and its font and weight from `fonts`. The body is the body size of the
++// typography tokens (spec 190).
+ export const type = StyleSheet.create({
+-  body: { ...fonts.body, color: palette.text, fontSize: 16 },
+-  soft: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
++  body: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
++  soft: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.body },
+   heavy: { ...fonts.heavy, color: palette.text },
+ });
+ 
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index 92f5da3..74d37b0 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -36,9 +36,13 @@ test('every palette has every role', () => {
+   for (const entry of Object.values(palettes)) expect(Object.keys(entry).sort()).toEqual(roles);
+ });
+ 
+-test('the system typeface in two weights, with no font file', () => {
+-  expect(fonts).toEqual({ body: { fontWeight: '400' }, heavy: { fontWeight: '700' } });
+-  expect(JSON.stringify(fonts)).not.toContain('fontFamily');
++test('Noto Sans JP and Inter, each in a regular and a semibold face, the weight going with the face (spec 190)', () => {
++  expect(fonts).toEqual({
++    body: { fontFamily: 'NotoSansJP_400Regular', fontWeight: '400' },
++    heavy: { fontFamily: 'NotoSansJP_600SemiBold', fontWeight: '600' },
++    phrase: { fontFamily: 'Inter_400Regular', fontWeight: '400' },
++    phraseHeavy: { fontFamily: 'Inter_600SemiBold', fontWeight: '600' },
++  });
+ });
+ 
+ // ---- Spec 148 (#608): warm off-white, deep green, pale green and a restrained gold ----
+diff --git a/src/theme.ts b/src/theme.ts
+index 8ad31fd..d0ae888 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -1,5 +1,6 @@
+ import { colors } from './design-system/tokens/colors';
+ import { radius } from './design-system/tokens/radius';
++import { typography } from './design-system/tokens/typography';
+ 
+ // A seasonal palette is one more entry here; nothing chooses between palettes yet.
+ export const palettes = {
+@@ -59,9 +60,12 @@ export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
+ // step back; the pills of their steps in a ladder take it, so a step is told apart from 替えて言う (sticker1).
+ export const PRACTICE_COLOURS = { continue: palette.sticker2, say: palette.sticker3 } as const;
+ 
+-// The system typeface of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK).
+-// No font file is bundled and no fontFamily is set; the two faces differ only in weight.
++// The fonts of the design system (#769; spec 190): Noto Sans JP for the app's own words, Inter for the English
++// phrases, each in a regular and a semibold face. Each face is a family of its own (loaded in src/fonts.ts); the
++// weight goes with it.
+ export const fonts = {
+-  body: { fontWeight: '400' },
+-  heavy: { fontWeight: '700' },
++  body: { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular },
++  heavy: { fontFamily: typography.family.ja.semibold, fontWeight: typography.weight.semibold },
++  phrase: { fontFamily: typography.family.en.regular, fontWeight: typography.weight.regular },
++  phraseHeavy: { fontFamily: typography.family.en.semibold, fontWeight: typography.weight.semibold },
+ } as const;
