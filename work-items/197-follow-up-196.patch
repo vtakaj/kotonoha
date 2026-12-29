@@ -1,0 +1,45 @@
+diff --git a/src/design-system/tokens/typography.test.ts b/src/design-system/tokens/typography.test.ts
+index 540371b..477beee 100644
+--- a/src/design-system/tokens/typography.test.ts
++++ b/src/design-system/tokens/typography.test.ts
+@@ -84,23 +84,24 @@ describe('the typography tokens of the design system (spec 190)', () => {
+       ...[...text.matchAll(/(?<=[{,]\s*)font(?:Family|Weight)(?=\s*[,}])/g)].map((m) => m[0]),
+       ...[...text.matchAll(/['"`](?:NotoSansJP|Inter)_\d/g)].map((m) => m[0]),
+     ];
+-    // Each sample beside its result, so a failure names the sample that broke (spec 155).
+-    const hits = [
+-      "{ fontWeight: '600' }",
+-      '{ fontWeight: 600 }',
+-      '{ fontFamily: `Inter` }',
+-      '{ fontFamily: family }',
+-      '{ fontWeight: theme.weight.semibold }',
+-      '{ fontWeight: myTypography.weight.semibold }',
+-      "{ fontWeight: bold ? '700' : typography.weight.regular }",
+-      "{ fontWeight: typography.weight.regular ?? '700' }",
+-      "{ ['fontWeight']: weight }",
+-      '{ color, fontWeight }',
+-      '<SvgText fontFamily={family}>',
+-      '<SvgText fontWeight="bold">',
+-      "const face = 'NotoSansJP_400Regular';",
++    // Each sample beside its result, so a failure names the sample that broke (spec 155). The result of a hit is the exact
++    // text matched, so a sample cannot pass on a match it was not written for (spec 197, #799).
++    const hits: [string, string[]][] = [
++      ["{ fontWeight: '600' }", ["fontWeight: '600'"]],
++      ['{ fontWeight: 600 }', ['fontWeight: 600']],
++      ['{ fontFamily: `Inter` }', ['fontFamily: `Inter`']],
++      ['{ fontFamily: family }', ['fontFamily: family']],
++      ['{ fontWeight: theme.weight.semibold }', ['fontWeight: theme.weight.semibold']],
++      ['{ fontWeight: myTypography.weight.semibold }', ['fontWeight: myTypography.weight.semibold']],
++      ["{ fontWeight: bold ? '700' : typography.weight.regular }", ["fontWeight: bold ? '700' : typography.weight.regular"]],
++      ["{ fontWeight: typography.weight.regular ?? '700' }", ["fontWeight: typography.weight.regular ?? '700'"]],
++      ["{ ['fontWeight']: weight }", ["fontWeight']: weight"]],
++      ['{ color, fontWeight }', ['fontWeight']],
++      ['<SvgText fontFamily={family}>', ['fontFamily={family']],
++      ['<SvgText fontWeight="bold">', ['fontWeight="bold">']],
++      ["const face = 'NotoSansJP_400Regular';", ["'NotoSansJP_4"]],
+     ];
+-    expect(hits.map((t) => [t, written(t).length > 0])).toEqual(hits.map((t) => [t, true]));
++    expect(hits.map(([t]) => [t, written(t)])).toEqual(hits);
+     const misses = [
+       '{ fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular }',
+       '{ fontFamily: fonts.body.fontFamily }',
