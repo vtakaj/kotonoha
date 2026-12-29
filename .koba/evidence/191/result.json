@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-29T12:32:56.544Z",
-  "duration_ms": 37430,
+  "started_at": "2026-12-29T12:35:06.764Z",
+  "duration_ms": 37324,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/191-secondary-text",
-  "head": "9a48da6b4fdf4c108f81282cefb6e828dad0dab6",
+  "head": "1359a88a4ff02e32665c59a619c8403078c32881",
   "uncommitted": [],
   "changed_files": [
     "src/design-system/tokens/colors.test.ts",
