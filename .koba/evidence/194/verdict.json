@@ -1,0 +1,11 @@
+{
+  "spec": "194",
+  "verdict": "pass",
+  "head": "24a61e7360d78322f4f8a5add6dcc9b05d750ef9",
+  "at": "2026-12-29T14:26:00Z",
+  "follow_ups": [
+    "`src/design-system/components/ProgressBar.test.tsx`, \"the track is the light green …\": assert `TRACK_HEIGHT` equals 6, as the spec fixes it, instead of `<= spacing.sm`.",
+    "`src/design-system/components/ProgressBar.test.tsx`, \"the label and the count …\": assert that the row between the label and the count has `gap: spacing.sm` and `justifyContent: 'space-between'`.",
+    "`src/Practice.test.tsx` (spec 161 group): assert that the count at the top of a ladder has `flex: 1` and `marginRight: spacing.lg`, so it keeps running across the row up to やめる."
+  ]
+}

@@ -1,0 +1,62 @@
+1	1
+== 2
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)
+Tests:       1 failed, 1060 passed, 1061 total
+1	1
+== 3
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › ProgressBar.tsx writes no colour, font, size of type or spacing itself and does not read the palette: it draws from the tokens (spec 194)
+FAIL src/design-system/tokens/colors.test.ts
+  ● the colour tokens of the design system, and the palette drawn from them (spec 188) › no file of src writes the colour of a token itself, in any position: only colors.ts has them (spec 188; spec 191)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › ProgressBar.tsx writes no colour, font, size of type or spacing itself and does not read the palette: it draws from the tokens (spec 194)
+FAIL src/design-system/tokens/colors.test.ts
+  ● the colour tokens of the design system, and the palette drawn from them (spec 188) › no file of src writes the colour of a token itself, in any position: only colors.ts has them (spec 188; spec 191)
+Tests:       2 failed, 1059 passed, 1061 total
+1	1
+== 4
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the fill follows current / total and is held between 0 and 1; the value read out follows it (spec 194)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the fill follows current / total and is held between 0 and 1; the value read out follows it (spec 194)
+Tests:       1 failed, 1060 passed, 1061 total
+1	1
+== 5
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+  ● the Progress of the design system (spec 194) › ProgressBar.tsx writes no colour, font, size of type or spacing itself and does not read the palette: it draws from the tokens (spec 194)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+  ● the Progress of the design system (spec 194) › ProgressBar.tsx writes no colour, font, size of type or spacing itself and does not read the palette: it draws from the tokens (spec 194)
+Tests:       2 failed, 1059 passed, 1061 total
+1	1
+== 6
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+Tests:       1 failed, 1060 passed, 1061 total
+1	1
+== 7
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)
+Tests:       1 failed, 1060 passed, 1061 total
+1	1
+== 8
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+FAIL src/Practice.test.tsx (15.416 s)
+  ● the count of the sentences at the top (spec 161) › countSentences: the top shows N / T in place of 残り; T counts the sentences, N the one in front; the swaps, the steps after them and a sentence that comes back keep N (spec 161)
+  ● the count of the sentences at the top (spec 161) › without countSentences the top shows 残り, and with no sentence it shows no count (spec 161)
+FAIL src/design-system/components/ProgressBar.test.tsx
+  ● the Progress of the design system (spec 194) › the label and the count: 「今日の練習」 in the caption size of Secondary Text, 「6 / 10問」 in the body size, semibold, in the text colour; a progressbar read by its label (spec 194)
+FAIL src/Practice.test.tsx (15.416 s)
+  ● the count of the sentences at the top (spec 161) › countSentences: the top shows N / T in place of 残り; T counts the sentences, N the one in front; the swaps, the steps after them and a sentence that comes back keep N (spec 161)
+  ● the count of the sentences at the top (spec 161) › without countSentences the top shows 残り, and with no sentence it shows no count (spec 161)
+Tests:       3 failed, 1058 passed, 1061 total
+d145fd7e2562728f3ac775eddeb758ccd3ac9684 0000000000000000000000000000000000000000

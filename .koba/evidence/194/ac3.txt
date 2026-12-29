@@ -1,0 +1,20 @@
+== names
+src/Practice.test.tsx
+src/Practice.tsx
+src/design-system/components/ProgressBar.test.tsx
+src/design-system/components/ProgressBar.tsx
+src/radiusAndLines.test.ts
+== removed test lines
+1
+== added test lines
+7
+== src/Practice.tsx
+3
+== src/radiusAndLines.test.ts
+2
+== src/Practice.test.tsx
+0
+== src/design-system/components/ProgressBar.tsx
+0
+== src/design-system/components/ProgressBar.test.tsx
+0
