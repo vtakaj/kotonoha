@@ -1,0 +1,22 @@
+{
+  "spec": "191",
+  "branch": "koba/191-secondary-text",
+  "at": "2026-12-29T12:35:44.370Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of the soft text on an iPhone (375 x 812) in #7D887F, a paler green-grey in place of the warm grey #5C574E: the notes and messages of the settings, the phrase sets, the editors and the licence screen; on home the minutes, 今週, the gloss of today's first words, the line and chevron of each scene card; the calendar's weekdays, key and future days; the hint lines' 閉じる, 残り N in practice, the step lines of a scene; the inactive labels and icons of the bottom bar; the gear at the top of home; the placeholders of the set editor; the label of an outline button (外す and the like)",
+    "The soft text on the coloured fills, under 3:1 (Decisions for a human): the line and chevron of the chosen scene card on home (leafPale, 2.90:1), and on the sticker colours the count and chevron of a set that is on and the answer, 「タップで答え」 and the count of a phrase card (2.42 to 2.73:1)"
+  ],
+  "via": "pull request"
+}

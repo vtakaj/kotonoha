@@ -1,7 +1,7 @@
 ---
 id: 191
 title: The soft text in the Secondary Text token of the design system — the palette's textSoft takes colors.secondaryText (#7D887F, was #5C574E), as the owner chose on #769 after seeing a sample; secondary text gets a contrast floor of its own (3:1 on the ground, the card and the flat face), every other text keeps 4.5:1; and the token scan of spec 188 catches a hex in any position (#773, first point)
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/191-secondary-text.md
 irreversible: []
 issues: []
