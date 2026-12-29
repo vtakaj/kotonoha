@@ -1,0 +1,61 @@
+{
+  "spec": "190",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T12:04:30.551Z",
+  "duration_ms": 38151,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/190-typography-tokens",
+  "head": "d0bba6713c305981c5f5ac83cacc44941e0c5d80",
+  "uncommitted": [],
+  "changed_files": [
+    "index.ts",
+    "package-lock.json",
+    "package.json",
+    "scripts/licenses.mjs",
+    "src/About.tsx",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Challenge.test.tsx",
+    "src/Challenge.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/HomeHero.test.tsx",
+    "src/HomeScenes.tsx",
+    "src/PhraseSets.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/Root.test.tsx",
+    "src/Root.tsx",
+    "src/SceneSay.test.tsx",
+    "src/SceneSay.tsx",
+    "src/SceneSteps.tsx",
+    "src/Settings.tsx",
+    "src/appConfig.test.ts",
+    "src/design-system/tokens/typography.test.ts",
+    "src/design-system/tokens/typography.ts",
+    "src/fonts.ts",
+    "src/licenses.json",
+    "src/lookHelpers.testutil.ts",
+    "src/textStyles.ts",
+    "src/theme.test.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}
