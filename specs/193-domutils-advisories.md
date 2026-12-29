@@ -1,7 +1,7 @@
 ---
 id: 193
 title: Dependencies only — domutils is held at 4.1.0 or later with overrides, out of the reach of its six advisories (two High), and src/licenses.json follows the lockfile
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/193-domutils-advisories.md
 irreversible: []
 issues: [778]

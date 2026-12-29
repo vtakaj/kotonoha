@@ -1,0 +1,14 @@
+## git rev-parse HEAD
+7b2843303df586755bd575fc7643f159069eab89
+npm audit --omit=dev --json | jq '.vulnerabilities["domutils"]': null
+npm audit --omit=dev --json | jq '.vulnerabilities["css-select"]': null
+npm audit --omit=dev --json | jq '.vulnerabilities["react-native-svg"]': null
+npm audit --json | jq '.vulnerabilities["domutils"]': null
+npm audit --json | jq '.vulnerabilities["css-select"]': null
+npm audit --json | jq '.vulnerabilities["react-native-svg"]': null
+## npm audit --omit=dev --json | jq -c .metadata.vulnerabilities
+{"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+## npm audit --json | jq -c .metadata.vulnerabilities (for reference)
+{"info":0,"low":0,"moderate":0,"high":6,"critical":0,"total":6}
+## npm audit --json entries (for reference)
+@jest/environment-jsdom-abstract, @types/jsdom, jest-environment-jsdom, jest-expo, jsdom, parse5

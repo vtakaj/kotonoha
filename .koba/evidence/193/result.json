@@ -1,0 +1,33 @@
+{
+  "spec": "193",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T13:48:51.344Z",
+  "duration_ms": 37288,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/193-domutils-advisories",
+  "head": "6ea9e7c690ef7839f51bfe0b1cd0cfc04528c6e5",
+  "uncommitted": [],
+  "changed_files": [
+    "package-lock.json",
+    "package.json",
+    "src/licenses.json"
+  ],
+  "risk": {
+    "human_review": true,
+    "reasons": [
+      {
+        "path": "package-lock.json",
+        "rule": "package-lock.json"
+      },
+      {
+        "path": "package.json",
+        "rule": "package.json"
+      }
+    ]
+  }
+}
