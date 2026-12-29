@@ -42,7 +42,7 @@ import { SWAP_CARDS } from './swapCards';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { todayPattern, type TodayPattern } from './todayPattern';
-import { Button } from './ui';
+import { Button } from './design-system/components/Button';
 
 // How long 「もうあります」 stays on home after a share (R-34).
 const SHARE_MESSAGE_MS = 4000;

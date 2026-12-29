@@ -65,12 +65,12 @@ describe('the typography tokens of the design system (spec 190)', () => {
     expect(missing).toEqual([]);
   });
 
-  test('no text of src is set at 16 in the regular weight: the body is 15, the label of an outline button aside (spec 190)', () => {
+  test('no text of src is set at 16 in the regular weight: the body is 15, the label of an outline button too (spec 190; spec 192)', () => {
     const at16 = sources.flatMap(({ file, text }) =>
       [...text.matchAll(/^\s*(\w+): \{[^}\n]*\.\.\.(?:fonts\.body|fonts\.phrase|type\.body|type\.soft)\b[^}\n]*fontSize: 16\b/gm)].map((m) => `${file} ${m[1]}`),
     );
-    // The label of a button belongs to the components spec of #769.
-    expect(at16).toEqual(['ui.tsx outline']);
+    // The label of an outline button took the body size with the Button of the design system (spec 192).
+    expect(at16).toEqual([]);
   });
 
   test('no file of src names a font or writes a weight itself: only typography.ts has them (spec 190)', () => {

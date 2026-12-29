@@ -1261,11 +1261,11 @@ test('buttons of the top, registration and paste screens', async () => {
   for (const button of screen.getAllByRole('button', { name: '外す' })) {
     const style = styleOf(button);
     expect(style.backgroundColor).toBe(palette.card);
-    expect(style.borderColor).toBe(palette.text);
+    expect(style.borderColor).toBe(palette.accent);
     expect(style.borderWidth).toBe(2);
     expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(Number(style.minHeight) / 2);
-    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.textSoft);
+    expect(style.borderRadius).toBe(16);
+    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.accent);
   }
 });
 
@@ -1295,7 +1295,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('母国語', 'textSoft', 'body');
   expectText('学習中の言語', 'textSoft', 'body');
   expectText('登録', 'onAccent', 'heavy');
-  expectText('まとめて足す', 'text', 'heavy');
+  expectText('まとめて足す', 'accent', 'heavy');
   expect(screen.queryByText('閉じる')).toBeNull();
   await register('', '');
   await screen.findByText('両方の欄を入力してください');
@@ -1332,10 +1332,10 @@ test('every text has a palette colour and the typeface', async () => {
   expectText('聞き取れなかった', 'text', 'body');
   expectText("I didn't catch that.", 'textSoft', 'body');
   expectText('3組を登録', 'onAccent', 'heavy');
-  expectText('貼り直す', 'text', 'heavy');
+  expectText('貼り直す', 'accent', 'heavy');
   expect(screen.queryByText('閉じる')).toBeNull();
   for (const label of screen.getAllByRole('button', { name: '外す' })) {
-    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.textSoft);
+    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.accent);
   }
 
   // The same list with 登録できませんでした.
@@ -1836,14 +1836,14 @@ test('the look of フレーズを直す', async () => {
   expectText('母国語', 'textSoft', 'body');
   expectText('学習中の言語', 'textSoft', 'body');
   expectText('保存', 'onAccent', 'heavy');
-  expectText('このフレーズを消す', 'textSoft', 'body');
+  expectText('このフレーズを消す', 'accent', 'body');
   expect(screen.queryByText('閉じる')).toBeNull();
   await fireEvent.press(screen.getByText('このフレーズを消す'));
   checkScreen();
   expectText('このフレーズを消しますか？', 'text', 'body');
   expectText('練習の記録も消えます。元に戻せません。', 'textSoft', 'body');
   expectText('消さない', 'onAccent', 'heavy');
-  expectText('消す', 'text', 'heavy');
+  expectText('消す', 'accent', 'heavy');
 });
 
 test('a failed share', async () => {
@@ -3488,7 +3488,7 @@ describe('the phrase sets screen', () => {
     expect(create.props.accessibilityRole).toBe('button');
     expect(within(create).getByText('フレーズ集をつくる')).toBeTruthy();
     expect(within(create).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
-    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.raised, borderColor: palette.text, borderWidth: 2 });
+    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.card, borderColor: palette.accent, borderWidth: 2 });
     const order = treeOrder();
     expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
     await fireEvent.press(screen.getByTestId('tag-filter-会議'));
@@ -6455,7 +6455,8 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
     const card = styleOf(todayCard());
     expect(card).toMatchObject({ backgroundColor: palette.card, borderRadius: RADIUS });
     for (const key of EDGES) expect(card[key]).toBeUndefined();
-    expectTapped('practise-button', PILL, palette.accent);
+    // Spec 192: the Button of the design system, its 2-point border in the colour of its face and corners of 16.
+    expect(styleOf(screen.getByTestId('practise-button'))).toMatchObject({ borderWidth: 2, borderColor: palette.accent, borderRadius: 16, backgroundColor: palette.accent });
     const listen = screen.getByTestId('today-example-listen');
     expect(styleOf(listen)).toMatchObject({ width: 44, height: 44, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 2, borderColor: palette.text });
     expect(styleOf(listen).borderBottomWidth).toBeUndefined();
@@ -10429,10 +10430,10 @@ describe('the colours of #608 on home: 練習する in deep green with a white l
     return made;
   };
 
-  test('練習する is the deep green with a white label and keeps its 2-point border; once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
+  test('練習する is the deep green with a white label and keeps its 2-point border, now in the deep green of its face (spec 192); once today\'s amount is done, the small gold mark went with 「できた！」 (spec 167) and the card has the mark only (spec 148)', async () => {
     const first = await openHome();
     const button = screen.getByRole('button', { name: '練習を始める' });
-    expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.text });
+    expect(styleOf(button)).toMatchObject({ backgroundColor: palette.accent, borderWidth: 2, borderColor: palette.accent });
     expect(styleOf(within(button).getByText('練習を始める')).color).toBe(palette.onAccent);
     expect(screen.queryByTestId('today-done-mark')).toBeNull();
     await screen.unmount();
@@ -11029,10 +11030,10 @@ describe('the card of 今日の練習 (spec 179)', () => {
     expect(card.queryByTestId('home-hero-photo')).toBeNull();
     // The button runs across the card, in deep green, with the chevron at its end and no other icon.
     const button = card.getByRole('button', { name: '練習を始める' });
-    expect(styleOf(button)).toMatchObject({ flex: 1, backgroundColor: palette.accent, borderRadius: PILL });
+    expect(styleOf(button)).toMatchObject({ flex: 1, backgroundColor: palette.accent, borderRadius: 16 });
     const trail = within(button).getByTestId('practise-button-trail', { includeHiddenElements: true });
     expect(within(trail).getByTestId('icon-chevron', { includeHiddenElements: true })).toBeTruthy();
-    expect(styleOf(trail)).toMatchObject({ position: 'absolute', right: 18 });
+    expect(styleOf(trail)).toMatchObject({ position: 'absolute', right: 12 });
     const icons = propsUnder('practise-button').map((q) => q.testID).filter((id) => typeof id === 'string' && id.startsWith('icon-'));
     expect(icons).toEqual(['icon-chevron']);
     // Calm: no shadow anywhere on the card (spec 093), and every text in the palette.

@@ -9,7 +9,8 @@ import { SCENE_COLOURS } from './scenes';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
-import { Button, PracticeMiddle } from './ui';
+import { Button } from './design-system/components/Button';
+import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
 // 場面で言う (spec 101): a scene and an English question only, answered aloud in the learner's own words; two examples on

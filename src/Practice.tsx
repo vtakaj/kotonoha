@@ -22,7 +22,8 @@ import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from 
 import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
 import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
-import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
+import { Button, OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
+import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
 const MAX_SHOWINGS = 3;

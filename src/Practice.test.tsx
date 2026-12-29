@@ -10,7 +10,7 @@ import { speak, stopSpeaking } from './speech';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { type } from './textStyles';
 import type { AttemptResult, Phrase } from './storage/types';
-import { OUTLINE_BUTTON_HEIGHT } from './ui';
+import { OUTLINE_BUTTON_HEIGHT } from './design-system/components/Button';
 
 jest.mock('./speech');
 jest.mock('./haptics');
@@ -492,14 +492,14 @@ test('every text has a palette colour and the typeface', async () => {
   expectEveryTextThemed();
   expectText('残り 2', 'text', 'body');
   expectText('おはよう', 'text', 'heavy');
-  expectText('やめる', 'textSoft', 'body');
+  expectText('やめる', 'accent', 'body');
   expectText('答えを見る', 'onAccent', 'heavy');
   // After the answer.
   await reveal();
   expectEveryTextThemed();
   expectText('おはよう', 'text', 'heavy');
   expectText('Good morning', 'text', 'phraseHeavy');
-  expectText('言えなかった', 'text', 'heavy');
+  expectText('言えなかった', 'accent', 'heavy');
   expectText('言えた', 'onAccent', 'heavy');
   // After a failed save.
   await fireEvent.press(screen.getByText('言えた'));
@@ -507,7 +507,7 @@ test('every text has a palette colour and the typeface', async () => {
   expectEveryTextThemed();
   expectText('記録できませんでした', 'textSoft', 'body');
   expectText('もう一度', 'onAccent', 'heavy');
-  expectText('次へ', 'text', 'heavy');
+  expectText('次へ', 'accent', 'heavy');
   // The end screen.
   await fireEvent.press(screen.getByText('もう一度'));
   await settle(() => saves[1].resolve());
@@ -1207,7 +1207,7 @@ test('聞く has the speaker icon', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
   await reveal();
   const button = screen.getByRole('button', { name: '聞く' });
-  expectIcon(button, 'speaker', palette.textSoft);
+  expectIcon(button, 'speaker', palette.accent);
   await fireEvent.press(button);
   expect(speak).toHaveBeenCalledWith('Nice to meet you', 'en');
 });
@@ -1217,7 +1217,7 @@ test('やめる has the door icon', async () => {
   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={onClose} />);
   const button = screen.getByRole('button', { name: 'やめる' });
   expect(button.props.accessibilityLabel).toBe('やめる');
-  expectIcon(button, 'door', palette.textSoft);
+  expectIcon(button, 'door', palette.accent);
   expect(button.parent).toBe(screen.getByTestId('remaining-pill').parent);
   await fireEvent.press(button);
   expect(onClose).toHaveBeenCalledTimes(1);
@@ -1617,7 +1617,7 @@ test('every text of pattern practice has a palette colour and the typeface', asy
   expectText(KNOW_PATTERN, 'pattern', 'heavy');
   expectText('〜がわかったら〜する', 'textSoft', 'body');
   expectText('残り 4', 'text', 'body');
-  expectText('やめる', 'textSoft', 'body');
+  expectText('やめる', 'accent', 'body');
   await advance(3000);
   expectEveryTextThemed();
   expectText('日程がわかったら知らせます', 'text', 'heavy');
