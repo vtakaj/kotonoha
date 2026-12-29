@@ -1,7 +1,7 @@
 ---
 id: 189
 title: The spacing and radius tokens of the design system — src/design-system/tokens/spacing.ts (4, 8, 12, 16, 24, 32) and radius.ts (card and button 16, pill fully round); RADIUS, PILL and the side of a screen draw from them, and no file of src writes the number of a corner but radius.ts
-status: done                      # draft / approved / done (only a human can set approved)
+status: approved                  # draft / approved / done (only a human can set approved)
 work_item: work-items/189-spacing-and-radius-tokens.md
 irreversible: []
 issues: []
@@ -60,7 +60,7 @@ None. No existing test is renamed or changed; spec 127's tests in `src/radiusAnd
 
 | ID | Criterion | How to verify |
 |---|---|---|
-| AC-1 | The change is the patch | `git apply --check -R work-items/189-spacing-and-radius-tokens.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src` piped to `git patch-id --stable` prints the same id as `git patch-id --stable < work-items/189-spacing-and-radius-tokens.patch` (`e0f8ae3c15ebb1e2d94d62f092c788c0a4716e27` when this spec was written) |
+| AC-1 | The change is the patch | `git apply --check -R work-items/189-spacing-and-radius-tokens.patch` succeeds on the branch, and `git diff origin/main...HEAD -- src` piped to `git patch-id --stable` prints the same id as `git patch-id --stable < work-items/189-spacing-and-radius-tokens.patch` (`d12fa40c684d3a4629d5e442bb17f6630af54dcd` when this spec was written, with `button` at 16 as the owner asked on the PR of this spec) |
 | AC-2 | The new tests pass | The commands of "The tests (AC-2)": `ac2.txt` counts `4 passed` and no `failed` |
 | AC-3 | Only the files in Scope change, and no existing test changes | `git diff --name-only origin/main...HEAD` prints only `src/design-system/tokens/spacing.ts`, `src/design-system/tokens/radius.ts`, `src/design-system/tokens/spacingAndRadius.test.ts`, `src/theme.ts`, `src/App.tsx`, `specs/189-spacing-and-radius-tokens.md`, `work-items/189-spacing-and-radius-tokens.md`, `work-items/189-spacing-and-radius-tokens.patch` and files under `.koba/evidence/189/`. `git diff origin/main...HEAD -- ':(glob)src/**/*.test.ts*' \| grep -cE '^-\s*(test\|it\|describe)\('` prints `0` and the same with `^\+` prints `5` (the 4 new tests and their group). For each file, `git diff origin/main...HEAD -- <file> \| grep -E '^-' \| grep -vc '^---'` prints `3` for `src/theme.ts` and `1` for `src/App.tsx`, and `git diff origin/main...HEAD -- <file> \| grep -E '^\+' \| grep -vc '^+++'` prints `4` for `src/theme.ts` and `2` for `src/App.tsx` |
 | AC-4 | The tests catch `RADIUS` written as a number again, a card radius of another value, pills that are no longer round, a screen that writes the number of a corner, `SCREEN_SIDE` written as a number again, and a spacing step of another value | The steps of "Breaking the app (AC-4)" |

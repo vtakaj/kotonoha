@@ -6,7 +6,7 @@ The look of the app. This is a requirement: it replaces the earlier rules of the
 
 - Source: the owner's issue #769 (2026-12-28), which gives the content of "Hitokotome Design System v1.0", shared by the owner from ChatGPT: https://chatgpt.com/s/t_6b324f2768648191b16eb56de2d28f38 . This document takes the content from the issue text, not from that page
 - Values that the source does not give are not filled in here. They are marked **decided in implementation specs**
-- What the owner settled is under [Decided by the owner](#decided-by-the-owner); points that still need the owner are under [Pending](#pending-the-owner-decides)
+- What the owner settled is under [Decided by the owner](#decided-by-the-owner)
 
 ## Principles
 
@@ -118,12 +118,7 @@ From the owner's comments on #769.
 | Images | AI-generated, not a search for licensed photos: 仕事, 日常, 雑談, 旅行, photo-like, natural light, low saturation, put into `assets/` | 2026-12-28 12:43 |
 | Bottom bar | With text labels: the current tab bar, not icons only | 2026-12-28 12:46 |
 | Heading of home | The line of the day, not the fixed 「今日も、ひとこと。」 | 2026-12-28 12:46 |
-
-## Pending: the owner decides
-
-This is not decided here.
-
-1. **The colour of Secondary Text.** The owner decides it after seeing samples (comment on #769, 2026-12-28 12:46)
+| Secondary Text | `#7D887F` on Background `#F8F7F2`, as in the issue. Its contrast is about 3.4:1, below the 4.5:1 of WCAG AA for body text; the owner accepted it after checking how pale it looks in a sample | 2026-12-28 12:50 |
 
 ## What this replaces
 
@@ -136,7 +131,7 @@ This is not decided here.
 
 These are observations, not part of the source:
 
-- Secondary Text `#7D887F` reads at about 3.4:1 on Background and 3.7:1 on Surface. Spec 148 required 4.5:1 or more for every text on its fill. The owner decides the colour after seeing samples ([pending](#pending-the-owner-decides))
+- Secondary Text `#7D887F` reads at about 3.4:1 on Background and 3.7:1 on Surface. Spec 148 required 4.5:1 or more for every text on its fill. 3.4:1 is also below the 4.5:1 of WCAG AA for body text; the owner accepted the colour after seeing a sample ([decided by the owner](#decided-by-the-owner))
 - Accent `#D9AD62` reads at about 2.1:1 on Surface, so it cannot be a colour of text, as the gold of spec 148 was not
 - White on Primary reads at about 7.9:1
 - The principle Calm ("no showy effects") and the celebration at the end of practice (R-33) are not compared here
