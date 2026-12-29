@@ -58,7 +58,7 @@ Not defined in the source, **decided in implementation specs**: state colours (s
 | Phrase Card | A white card with a small label, a large English phrase and its Japanese translation |
 | Progress | 「今日の練習」 and 「6 / 10問」 with a thin progress bar: a pale green track and a deep green fill |
 
-Not defined in the source, **decided in implementation specs**: sizes, spacing, corner radii and shadows.
+Not defined in the source, **decided in implementation specs**: sizes, spacing, corner radii and shadows. The spacing scale, the corners of buttons and the Progress without a label were then [decided by the owner](#decided-by-the-owner).
 
 ## Photos
 
@@ -105,12 +105,12 @@ Because of 3-C, the work goes as far as the code of the tokens and components (s
 Decided in implementation specs, within the principles and tokens above:
 
 - State colours (success, error and so on), the pressed state, dark mode
-- Sizes, spacing, corner radii and shadows of every component, and the values of `spacing` and `radius`
+- Sizes, spacing, corner radii and shadows of every component, and the values of `spacing` and `radius` (the scale of `spacing` and the corner of buttons were then [decided by the owner](#decided-by-the-owner))
 - The look of screens other than home (practice, the scene screen, the calendar, settings and so on)
 
 ## Decided by the owner
 
-From the owner's comments on #769.
+From the owner's comments on #769 and on the pull requests of its implementation specs.
 
 | Point | Decision | Comment |
 |---|---|---|
@@ -119,6 +119,10 @@ From the owner's comments on #769.
 | Bottom bar | With text labels: the current tab bar, not icons only | 2026-12-28 12:46 |
 | Heading of home | The line of the day, not the fixed 「今日も、ひとこと。」 | 2026-12-28 12:46 |
 | Secondary Text | `#7D887F` on Background `#F8F7F2`, as in the issue. Its contrast is about 3.4:1, below the 4.5:1 of WCAG AA for body text; the owner accepted it after checking how pale it looks in a sample | 2026-12-28 12:50 |
+| Spacing | The scale of spec 189: 4, 8, 12, 16, 24, 32, with no more steps; the spaces of the screens are moved onto it. Spaces inside a component move to the tokens step by step, in the spec of each component. The token names stay as in spec 189 (`xs` to `xxl`; `card`, `pill`, `button`) | [2026-12-28 13:11](https://github.com/vtakaj/kotonoha/issues/769#issuecomment-8151372777) (spec 189) |
+| Corners of buttons | 16 pt, not a pill (`radius.button` = 16) | [2026-12-28 13:11](https://github.com/vtakaj/kotonoha/issues/769#issuecomment-8151372777), [pull request #776](https://github.com/vtakaj/kotonoha/pull/776#issuecomment-8151713366) (spec 189, #779) |
+| Secondary Text on coloured surfaces | Text on the coloured fills (the chosen scene card, the sticker colours of the sets and phrase cards) also stays `#7D887F`, though it reads under 3:1 there; the owner checked it in an image | [pull request #784](https://github.com/vtakaj/kotonoha/pull/784#issuecomment-8185465798) (spec 191) |
+| Progress | The count at the top of a practice has no label 「今日の練習」: the label stays in the component and is not used in the app | [pull request #791](https://github.com/vtakaj/kotonoha/pull/791#issuecomment-8192078850) (spec 194) |
 
 ## What this replaces
 
