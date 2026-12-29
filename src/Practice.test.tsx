@@ -2409,6 +2409,10 @@ describe('the count of the sentences at the top (spec 161)', () => {
   const expectCount = (n: number, t: number) => {
     expect(countNow()).toHaveTextContent(`${n} / ${t}`);
     expect(countNow().props.accessibilityLabel).toBe(`${t}問中${n}問目`);
+    // Spec 194: the count is the Progress of the design system, a progressbar whose value and fill follow N.
+    expect(countNow().props.accessibilityRole).toBe('progressbar');
+    expect(countNow().props.accessibilityValue).toEqual({ min: 0, max: t, now: n });
+    expect(styleOf(screen.getByTestId('sentence-count-fill')).width).toBe(`${(n / t) * 100}%`);
     expect(screen.queryByTestId('remaining-pill')).toBeNull();
   };
 

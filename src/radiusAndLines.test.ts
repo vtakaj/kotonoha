@@ -29,10 +29,11 @@ test('RADIUS is 16 and PILL is fully round (spec 127)', () => {
   expect(PILL).toBeGreaterThanOrEqual(999);
 });
 
-test('every corner in the source is RADIUS or PILL, or the radius of a button, the key of the calendar aside (spec 127; spec 192)', () => {
+test('every corner in the source is RADIUS or PILL (or radius.pill, the token PILL is), or the radius of a button, the key of the calendar aside (spec 127; spec 192; spec 194)', () => {
   expect(corners.length).toBeGreaterThan(40);
   // The Button of the design system has corners of its own token, radius.button, and only it (spec 192).
   const button = (c: { file: string; value: string }) => c.file === join('design-system', 'components', 'Button.tsx') && c.value === 'radius.button';
-  const others = corners.filter((c) => c.value !== 'RADIUS' && c.value !== 'PILL' && !button(c));
+  // The Progress of the design system takes the round ends of its bar from the token PILL is drawn from (spec 194).
+  const others = corners.filter((c) => c.value !== 'RADIUS' && c.value !== 'PILL' && c.value !== 'radius.pill' && !button(c));
   expect(others).toEqual(EXCEPTIONS);
 });
