@@ -1,0 +1,10 @@
+{
+  "spec": "198",
+  "verdict": "pass",
+  "head": "3617aceb0d85a175fa4316ff814570fcca520ea8",
+  "at": "2026-12-29T18:20:00Z",
+  "follow_ups": [
+    "`.koba/evidence/198/ac4.txt` (spec 198, AC-4): every `FAIL` and `●` line of steps 2 to 4 appears twice. The `run` helper writes them with `tee -a`, and they seem to be captured into the file a second time. The `Tests:` counts are right, but a reader may think the failures are doubled.",
+    "`src/App.test.tsx`, test \"(spec 186, #752)\": the new comment \"the shuffle puts second the pattern first: …\" is hard to read. It should say plainly that `Math.random` at 0 makes the second pattern still on, in the order of `CHUNK_SET`, come first."
+  ]
+}
