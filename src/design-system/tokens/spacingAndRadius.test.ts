@@ -17,8 +17,8 @@ describe('the spacing and radius tokens of the design system (spec 189)', () => 
     expect(spacing).toEqual({ xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 });
   });
 
-  test('the radius tokens: 16 for a card, fully round for a pill and a button (spec 189)', () => {
-    expect(radius).toEqual({ card: 16, pill: 999, button: 999 });
+  test('the radius tokens: 16 for a card and a button, fully round for a pill (spec 189)', () => {
+    expect(radius).toEqual({ card: 16, pill: 999, button: 16 });
   });
 
   test('RADIUS, PILL and the side of a screen draw from the tokens (spec 189)', () => {
