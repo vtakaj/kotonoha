@@ -1,5 +1,0 @@
-## git rev-parse HEAD
-7b2843303df586755bd575fc7643f159069eab89
-## node -e (AC-5 command)
-1
-exit: 0
