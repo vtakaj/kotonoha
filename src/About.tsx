@@ -4,6 +4,7 @@ import Icon from './Icon';
 import { licenseText } from './licenseText';
 import licenses from './licenses.json';
 import { fonts, palette, PILL, RADIUS, TAPPABLE } from './theme';
+import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
 
 // The pages the stores ask for (spec 117): the privacy policy and the support page, on GitHub.
@@ -74,9 +75,9 @@ const styles = StyleSheet.create({
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
   label: { ...type.heavy, fontSize: 16 },
   row: { ...TAPPABLE, height: 48, borderRadius: PILL, backgroundColor: palette.card, justifyContent: 'center', paddingHorizontal: 20 },
-  rowText: { ...fonts.body, color: palette.text, fontSize: 16 },
+  rowText: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
   list: { flex: 1 },
   item: { backgroundColor: palette.flat, borderRadius: RADIUS, padding: 12, marginBottom: 8, gap: 4 },
   name: { ...fonts.heavy, color: palette.text, fontSize: 14 },
-  text: { ...fonts.body, color: palette.text, fontSize: 12 },
+  text: { ...fonts.body, color: palette.text, fontSize: typography.size.caption },
 });

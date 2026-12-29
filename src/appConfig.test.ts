@@ -40,18 +40,19 @@ describe('app.json', () => {
     expect(expo.android.package).toBe('com.vtakaj.kotonoha');
   });
 
-  it('no font is bundled: no font package and no expo-font plugin', () => {
+  it('the fonts are Noto Sans JP and Inter of @expo-google-fonts, loaded at launch: no expo-font plugin (spec 190)', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual([]);
+    expect(Object.keys(pkg.dependencies).filter((d) => d.startsWith('@expo-google-fonts/'))).toEqual(['@expo-google-fonts/inter', '@expo-google-fonts/noto-sans-jp']);
     expect(expo.plugins.some((p: unknown) => p === 'expo-font' || (Array.isArray(p) && p[0] === 'expo-font'))).toBe(false);
     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/m-plus-rounded|zen-maru-gothic/);
   });
 
-  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font has font in its name', () => {
+  it('no font file and no other font package: app.json names no .ttf or .otf, and no dependency but expo-font and the two font packages has font in its name (spec 190)', () => {
     expect(readFileSync(join(root, 'app.json'), 'utf8')).not.toMatch(/\.(ttf|otf)\b/i);
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const all = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
-    expect(all.filter((d) => /font/i.test(d) && d !== 'expo-font')).toEqual([]);
+    const fontPackages = ['expo-font', '@expo-google-fonts/inter', '@expo-google-fonts/noto-sans-jp'];
+    expect(all.filter((d) => /font/i.test(d) && !fontPackages.includes(d))).toEqual([]);
   });
 
   it('the iOS release settings are set for TestFlight', () => {

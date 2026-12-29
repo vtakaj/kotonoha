@@ -4,6 +4,7 @@ import EncouragementLine from './EncouragementLine';
 import Leaf from './Leaf';
 import type { ContinueItem } from './practiceSelection';
 import { fonts, palette, PILL, RADIUS } from './theme';
+import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
@@ -88,11 +89,11 @@ const styles = StyleSheet.create({
   middle: { flex: 1, justifyContent: 'center', alignItems: 'stretch', gap: 16 },
   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
   quit: { minWidth: 44 },
-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24 },
-  opening: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+  opening: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'center' },
   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
-  example: { ...fonts.body, color: palette.text, fontSize: 18 },
+  example: { ...fonts.phrase, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1 },
   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },

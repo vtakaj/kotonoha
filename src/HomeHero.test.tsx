@@ -43,7 +43,7 @@ describe('the area at the top of home (spec 173)', () => {
     expect(hero.props.accessibilityLabel).toBe(LINE);
     const message = screen.getByTestId('home-hero-message');
     expect(message.props.children).toBe(LINE);
-    expect(styleOf(message)).toMatchObject({ color: palette.text, fontWeight: '700', fontSize: 22, lineHeight: 32 });
+    expect(styleOf(message)).toMatchObject({ color: palette.text, fontWeight: '600', fontSize: 22, lineHeight: 32 });
     // The drawing: hidden from VoiceOver, never takes a touch, painted in the pale green only.
     const drawing = screen.getByTestId('home-hero-drawing', hidden);
     expect(drawing.props.accessibilityElementsHidden).toBe(true);

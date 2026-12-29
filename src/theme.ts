@@ -1,5 +1,6 @@
 import { colors } from './design-system/tokens/colors';
 import { radius } from './design-system/tokens/radius';
+import { typography } from './design-system/tokens/typography';
 
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
@@ -59,9 +60,12 @@ export const stickerAt = (index: number) => STICKERS[index % STICKERS.length];
 // step back; the pills of their steps in a ladder take it, so a step is told apart from 替えて言う (sticker1).
 export const PRACTICE_COLOURS = { continue: palette.sticker2, say: palette.sticker3 } as const;
 
-// The system typeface of each platform (iOS: SF Pro and Hiragino Sans; Android: Roboto and Noto Sans CJK).
-// No font file is bundled and no fontFamily is set; the two faces differ only in weight.
+// The fonts of the design system (#769; spec 190): Noto Sans JP for the app's own words, Inter for the English
+// phrases, each in a regular and a semibold face. Each face is a family of its own (loaded in src/fonts.ts); the
+// weight goes with it.
 export const fonts = {
-  body: { fontWeight: '400' },
-  heavy: { fontWeight: '700' },
+  body: { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular },
+  heavy: { fontFamily: typography.family.ja.semibold, fontWeight: typography.weight.semibold },
+  phrase: { fontFamily: typography.family.en.regular, fontWeight: typography.weight.regular },
+  phraseHeavy: { fontFamily: typography.family.en.semibold, fontWeight: typography.weight.semibold },
 } as const;

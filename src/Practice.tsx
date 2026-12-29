@@ -20,6 +20,7 @@ import { SWAP_LABELS, swapCardsOf } from './swapCards';
 import { continueStepOf, sceneStepOf } from './talkSteps';
 import { DEFAULT_DELAY_MS, type Attempt, type AttemptResult, type Phrase } from './storage';
 import { fonts, palette, PILL, PRACTICE_COLOURS, RADIUS } from './theme';
+import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { Button, OUTLINE_BUTTON_HEIGHT, PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
@@ -638,14 +639,14 @@ const styles = StyleSheet.create({
   // Inside the card, a track of the card's own colour could not be seen.
   cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
-  target: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'left' },
+  target: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'left' },
   // A hidden word has the colour of the card it stands on, so it keeps its place in the line and cannot be seen.
-  shown: { ...fonts.heavy, color: palette.text },
-  fresh: { ...fonts.heavy, color: palette.textSoft },
-  hidden: { ...fonts.heavy, color: palette.card },
+  shown: { ...fonts.phraseHeavy, color: palette.text },
+  fresh: { ...fonts.phraseHeavy, color: palette.textSoft },
+  hidden: { ...fonts.phraseHeavy, color: palette.card },
   // A shown word of the pattern of a phrase of pattern practice.
-  shownPattern: { ...fonts.heavy, color: palette.pattern },
-  sayHeading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+  shownPattern: { ...fonts.phraseHeavy, color: palette.pattern },
+  sayHeading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
   patternCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, alignItems: 'center', gap: 8 },
   patternBig: { ...fonts.heavy, color: palette.pattern, fontSize: 32, textAlign: 'center' },
   chip: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8, backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 6, paddingHorizontal: 14 },
@@ -659,20 +660,20 @@ const styles = StyleSheet.create({
   swapHintLabel: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
   swapHintText: { ...fonts.heavy, color: palette.text, fontSize: 18 },
   // Spec 129: as on the screens of 続きを言う and 場面で言う; the opening in the colour of the pattern, as the mock has it.
-  talkOpening: { ...fonts.heavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
+  talkOpening: { ...fonts.phraseHeavy, color: palette.pattern, fontSize: 36, textAlign: 'center' },
   talkScene: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 8 },
   talkSceneDot: { width: 12, height: 12, borderRadius: PILL },
   talkSceneName: { ...type.heavy, fontSize: 18 },
-  talkQuestion: { ...fonts.heavy, color: palette.text, fontSize: 30, textAlign: 'center' },
+  talkQuestion: { ...fonts.phraseHeavy, color: palette.text, fontSize: typography.size.phrase, textAlign: 'center' },
   talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
-  talkExample: { ...fonts.body, color: palette.text, fontSize: 18 },
+  talkExample: { ...fonts.phrase, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },
   summary: { gap: 16, paddingTop: 24 },
   endTitle: { ...type.heavy, fontSize: 26 },
-  endCounts: { ...type.soft, fontSize: 16 },
+  endCounts: { ...type.soft, fontSize: typography.size.body },
   endToday: { ...type.heavy, fontSize: 18 },
   milestone: { gap: 8, alignItems: 'flex-start' },
   // Spec 149, gold since spec 154: the restrained gold of spec 148 (the mark under 「できた！」 on home until spec 167).

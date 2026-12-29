@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
+import { typography } from './design-system/tokens/typography';
 import { fonts, palette } from './theme';
 
-// Every text takes its colour from the palette and its weight from `fonts`; the typeface is the system one.
+// Every text takes its colour from the palette and its font and weight from `fonts`. The body is the body size of the
+// typography tokens (spec 190).
 export const type = StyleSheet.create({
-  body: { ...fonts.body, color: palette.text, fontSize: 16 },
-  soft: { ...fonts.body, color: palette.textSoft, fontSize: 16 },
+  body: { ...fonts.body, color: palette.text, fontSize: typography.size.body },
+  soft: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.body },
   heavy: { ...fonts.heavy, color: palette.text },
 });
 

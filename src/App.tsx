@@ -7,6 +7,7 @@ import { dayOf, firstMonthOf, monthIndex, monthOf } from './calendarMonth';
 import { askNoticePermission, chunkIdOf, clearLastNoticeResponse, scheduleNotices, useLastNoticeResponse } from './dailyNotice';
 import { dashboardOf, dateKey, type Dashboard as Figures } from './dashboard';
 import { spacing } from './design-system/tokens/spacing';
+import { typography } from './design-system/tokens/typography';
 import { heroMessage } from './heroMessage';
 import Hint from './Hint';
 import HomeHero from './HomeHero';
@@ -1976,8 +1977,8 @@ const tabs = StyleSheet.create({
   tab: { flex: 1, minHeight: 44, alignItems: 'center', gap: 2 },
   pill: { width: 56, height: 30, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
   pillOn: { backgroundColor: palette.sticker1, ...TAPPABLE },
-  label: { ...type.soft, fontSize: 12 },
-  labelOn: { ...type.heavy, fontSize: 12 },
+  label: { ...type.soft, fontSize: typography.size.caption },
+  labelOn: { ...type.heavy, fontSize: typography.size.caption },
 });
 
 // What can be tapped has the border of TAPPABLE; what is only shown is flat, with no border (spec 093).
@@ -2077,7 +2078,7 @@ const dash = StyleSheet.create({
   todayRule: { width: 1, alignSelf: 'stretch', backgroundColor: palette.leafOff },
   todaySide: { alignItems: 'center', gap: 4 },
   todayWeek: { alignItems: 'center' },
-  todayWeekSoft: { ...type.soft, fontSize: 12, lineHeight: 16 },
+  todayWeekSoft: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
   todayWeekNumber: { ...type.heavy, fontSize: 26, lineHeight: 32 },
   todayWeekUnit: { ...type.heavy, fontSize: 14 },
   // Spec 167: the mark at the top right of the card once today's amount is done (it replaced 「できた！」 of spec 146).
@@ -2091,7 +2092,7 @@ const dash = StyleSheet.create({
   stepPill: { backgroundColor: palette.flat, borderRadius: PILL, paddingVertical: 2, paddingHorizontal: 10 },
   stepPillText: { ...type.heavy, fontSize: 13, lineHeight: 18 },
   todayFirst: { ...type.heavy, fontSize: 28, lineHeight: 34, color: palette.pattern },
-  todayGloss: { ...type.soft, fontSize: 16 },
+  todayGloss: { ...type.soft, fontSize: typography.size.body },
   example: { backgroundColor: palette.ground, borderRadius: RADIUS, paddingVertical: 12, paddingLeft: 16, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   exampleLead: { ...type.soft, fontSize: 14 },
   exampleTarget: { ...type.body, fontSize: 18 },
@@ -2115,7 +2116,7 @@ const styles = StyleSheet.create({
   content: { gap: 12 },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   gear: { position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  appName: { ...type.heavy, fontSize: 24 },
+  appName: { ...type.heavy, fontSize: typography.size.pageTitle },
   top: { flexDirection: 'row', alignItems: 'center' },
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topTitle: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },

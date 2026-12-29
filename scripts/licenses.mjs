@@ -8,12 +8,14 @@ import { join } from 'node:path';
 const root = join(import.meta.dirname, '..');
 const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 
-const TEXT_FILE = /^(licen[cs]e|copying)(\.|-|$)/i;
+// LICENSE_FONT too: a package of fonts keeps the license of its code in LICENSE and the SIL Open Font License of the
+// fonts it bundles in LICENSE_FONT (spec 190), and the app has to show both.
+const TEXT_FILE = /^(licen[cs]e|copying)([._-]|$)/i;
 
 function licenseText(dir) {
   if (!existsSync(dir)) return null;
-  const file = readdirSync(dir).filter((f) => TEXT_FILE.test(f)).sort()[0];
-  return file ? readFileSync(join(dir, file), 'utf8').trim() : null;
+  const files = readdirSync(dir).filter((f) => TEXT_FILE.test(f)).sort();
+  return files.length > 0 ? files.map((f) => readFileSync(join(dir, f), 'utf8').trim()).join('\n\n') : null;
 }
 
 const byKey = new Map();

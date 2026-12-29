@@ -6,6 +6,7 @@ import { speak, stopSpeaking } from './speech';
 import type { Phrase } from './storage/types';
 import { fonts, palette, PILL, RADIUS } from './theme';
 import { firstOf } from './todayPattern';
+import { typography } from './design-system/tokens/typography';
 import { type } from './textStyles';
 import { Button, PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
@@ -138,11 +139,11 @@ const styles = StyleSheet.create({
   topEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
   pill: { backgroundColor: palette.card, borderRadius: PILL, paddingVertical: 8, paddingHorizontal: 16 },
   quit: { minWidth: 44 },
-  heading: { ...type.heavy, fontSize: 24, textAlign: 'center' },
+  heading: { ...type.heavy, fontSize: typography.size.pageTitle, textAlign: 'center' },
   card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
-  first: { ...fonts.heavy, color: palette.text, fontSize: 36, textAlign: 'center' },
-  target: { ...fonts.body, color: palette.textSoft, fontSize: 16, textAlign: 'center' },
+  first: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'center' },
+  target: { ...fonts.phrase, color: palette.textSoft, fontSize: typography.size.body, textAlign: 'center' },
   // Inside the card, a track of the card's own colour could not be seen.
   track: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
   fill: { height: 24, backgroundColor: palette.accent },

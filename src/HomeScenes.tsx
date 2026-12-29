@@ -1,5 +1,6 @@
 import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon, { type IconName } from './Icon';
+import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
 import { palette, PILL, RADIUS, TAPPABLE } from './theme';
 
@@ -78,5 +79,5 @@ const styles = StyleSheet.create({
   disc: { width: 36, height: 36, borderRadius: PILL, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.ground },
   words: { flex: 1 },
   name: { ...type.heavy, fontSize: 15, lineHeight: 20 },
-  line: { ...type.soft, fontSize: 12, lineHeight: 16 },
+  line: { ...type.soft, fontSize: typography.size.caption, lineHeight: 16 },
 });
