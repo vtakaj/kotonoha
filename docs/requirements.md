@@ -18,6 +18,8 @@ Principles of practice (2026-12-20, issue #355). When a feature is added, it is 
 - Does it take time away from output? Is it practice of saying chunks aloud?
 - Writing sentences from scratch is not the main practice. It is used only a little, to repair what could not be said
 - 言えた (said) is not graduation; it means "I can say it now"
+- The opening is not a preamble or a filler but the core of subject and verb (an SV chunk). Step 1 is about saying a short core aloud (2026-12-30, #806)
+- Practice that makes a sentence longer does not ask the learner to add on by themselves. It practises, between steps, the finished sentence of a short core with one chunk added after it. The delayed display (#43) splits into two blocks by default: the core (SVO) and the chunk added after it (2026-12-30, #806)
 
 ## The owner's statement
 
@@ -113,6 +115,16 @@ Not decided yet (the owner left the first five to #202 and #392; the last is ope
 - Deletion: deleting an account and its data
 - Costs: what is paid for, and the limits
 - Free or paid: the price of the app (open in the [store listing](store-listing.md#not-decided-yet)) and of the sets (R-21)
+
+### The opening and the longer sentence (2026-12-30)
+
+On the opening and the longer sentence (issue #806, 2026-12-30). After a review, the owner decided this change. It is not a new feature but a written design rule: no new R number is added, and two points are added to the principles of practice above:
+
+- The opening is not a preamble or a filler but the core of subject and verb (an SV chunk). Step 1 is about saying a short core aloud
+- Practice that makes a sentence longer is not adding on by oneself, but the finished sentence of a short core with one chunk added after it, practised between steps
+- The delayed display (#43) splits into two blocks by default: the core SVO and the chunk added after it
+
+Making content takes more work: each core needs its matching extension.
 
 ## Requirements
 
