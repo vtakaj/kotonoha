@@ -1,6 +1,7 @@
 // One extension of each pattern of the chunk set (spec 202, #806): a short core of the pattern (subject and verb, with
 // what the verb needs) and exactly one chunk after it (when, where, how, why, with whom or for whom), the finished
-// sentence the learner practises between steps of a longer sentence. Nothing reads this file yet: the next spec uses it.
+// sentence the learner practises between steps of a longer sentence. `extensionCard.ts` and
+// `answerBlocks.ts` read it (spec 204).
 //
 // - `target` is `${core} ${chunk}` and the end mark of the pattern's phrases: `?` for a pattern whose phrases are
 //   questions, `.` for the others. `core` and `chunk` carry no end mark. The chunk is one to four words.
