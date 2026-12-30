@@ -1,0 +1,146 @@
+{
+  "spec": "210",
+  "exit_code": 0,
+  "wall_ms": 497159,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "duration_api_ms": 170323,
+  "stop_reason": "end_turn",
+  "session_id": "4aaad6a9-0b9d-47ac-8068-10ab91638c19",
+  "total_cost_usd": 1.3742471,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 52692,
+    "cache_read_input_tokens": 1299581,
+    "output_tokens": 9681,
+    "output_tokens_details": {
+      "thinking_tokens": 607
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 52692,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 58,
+      "outputTokens": 14437,
+      "cacheReadInputTokens": 1475513,
+      "cacheCreationInputTokens": 91918,
+      "webSearchRequests": 0,
+      "costUSD": 1.2017406,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 1480,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1830,
+      "cacheReadInputTokens": 240175,
+      "cacheCreationInputTokens": 52066,
+      "webSearchRequests": 0,
+      "costUSD": 0.1725065,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 33,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PNXCjSyvuB7TonMmvJBSBt",
+      "tool_input": {
+        "command": "zsh -c '\nmkdir -p .bak/s210/phraseSets .koba/evidence/210\n: > .koba/evidence/210/ac4.txt\nF=\"phraseSets/chunkSet.ts\"\nfor f in ${=F}; do command cp -f \"src/$f\" \".bak/s210/$f.orig\"; done\nput_back() { for f in ${=F}; do command cp -f \".bak/s210/$f.orig\" \"src/$f\"; done; }\nrun() { echo \"== $1\" >> .koba/evidence/210/ac4.txt; npx jest 2>&1 | awk \"/^Summary of all failing tests/{s=1} /^Tests:/{s=0} !s\" | grep -e \"^FAIL\" -e \"  ● \" -e \"Tests:\" | grep -v \"● Console\" | tee -a .koba/evidence/210/ac4.txt; }\nst() { git diff --no-index --numstat \".bak/s210/$1.orig\" \"src/$1\" | cut -f1,2 | tee -a .koba/evidence/210/ac4.txt; }\nP=phraseSets/chunkSet.ts\nsed -i \"\" \"s/chunks: \\[\\\"I'\"'\"'m about to\\\", '\"'\"'make a call.'\"'\"'\\] },\\$/chunks: [\\\"I'\"'\"'m about to\\\", '\"'\"'make the call.'\"'\"'] },/\" src/$P\nst $P; run 2; put_back\nsed -i \"\" \"s/chunks: \\['\"'\"'How was your'\"'\"', '\"'\"'business trip?'\"'\"'\\] },\\$/chunks: ['\"'\"'How was your business trip?'\"'\"'] },/\" src/$P\nst $P; run 3; put_back\nsed -i \"\" \"s/chunks: \\[\\\"Recently, I'\"'\"'ve been running\\\", '\"'\"'a lot.'\"'\"'\\] },\\$/chunks: [\\\"Recently, I'\"'\"'ve been\\\", '\"'\"'running a lot.'\"'\"'] },/\" src/$P\nst $P; run 4; put_back\nsed -i \"\" \"s/chunks: \\[\\\"Recently, I'\"'\"'ve been\\\", '\"'\"'making an English app.'\"'\"'\\] },\\$/chunks: ['\"'\"'Recently,'\"'\"', \\\"I'\"'\"'ve been making an English app.\\\"] },/\" src/$P\nst $P; run 5; put_back\nsed -i \"\" \"s/target: '\"'\"'Where is the ticket office?'\"'\"', chunks: \\['\"'\"'Where is'\"'\"', '\"'\"'the ticket office?'\"'\"'\\] },\\$/target: '\"'\"'Where is the ticket office?'\"'\"' },/\" src/$P\nst $P; run 6; put_back\ngit diff origin/main...HEAD -- src | git patch-id --stable | tee -a .koba/evidence/210/ac4.txt\ncommand rm .bak/s210/phraseSets/*.orig && rmdir .bak/s210/phraseSets .bak/s210 .bak\ngit status --short -- . \":!.koba\"\n'",
+        "timeout": 600000,
+        "description": "Run the AC-4 data-breaking steps"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 2612,
+  "type": "result",
+  "duration_ms": 494286,
+  "uuid": "e884bd39-66b9-435a-ad33-73c802091b55",
+  "ttft_stream_ms": 2020,
+  "time_to_request_ms": 57,
+  "time_to_request_phases_ms": {
+    "other": 9,
+    "system_prompt": 7,
+    "resume_other": 2,
+    "process_user_input": 0,
+    "input_command": 13,
+    "input_hooks": 0,
+    "transcript_persist": 8,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
+    "message_prep": 1,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "query_setup": 0,
+    "model_gates": 0,
+    "tool_schema_build": 6,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 7,
+  "time_to_request_cpu_ms": 79,
+  "time_to_request_major_faults": 209,
+  "first_content_frame_ms": 2021,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
