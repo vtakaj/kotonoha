@@ -1,7 +1,7 @@
 ---
 id: 211
 title: No way in to make or change one's own phrases — the registration and paste screens, the pencil and 直す of a phrase, フレーズを足す, フレーズ集をつくる, and the sheet and delete dialog of a set of one's own leave the app; the phrases and sets of one's own a device has stay listed read-only with their switch and are practised as before, a new install shows no card of its own, nothing stored is deleted or changed, and the share sheet with its 意味を足す stays until its own spec
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/211-own-phrases-ways-in.md
 irreversible: []
 issues: []
