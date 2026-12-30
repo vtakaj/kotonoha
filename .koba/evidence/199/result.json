@@ -1,0 +1,22 @@
+{
+  "spec": "199",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-29T18:50:23.019Z",
+  "duration_ms": 37322,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/199-follow-ups-198",
+  "head": "0ab9a074cb3a0987710ac27354c1936a9f074cb5",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
