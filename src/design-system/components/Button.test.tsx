@@ -96,6 +96,7 @@ describe('the Button of the design system (spec 192)', () => {
     expect(fromUi).toEqual([]);
     expect(sources.find((s) => s.file === 'ui.tsx')!.text).not.toMatch(/\bButton\b|Pressable/);
     const users = sources.filter(({ text }) => /import \{[^}]*\bButton\b[^}]*\} from '\.\/design-system\/components\/Button'/.test(text)).map((s) => s.file);
-    expect(users.sort()).toEqual(['App.tsx', 'Challenge.tsx', 'ContinueIt.tsx', 'PhraseSets.tsx', 'Practice.tsx', 'SceneSay.tsx', 'SetContents.tsx']);
+    // Spec 211 (#837): PhraseSets.tsx has no button any more (つくる and the sheet of a set are gone).
+    expect(users.sort()).toEqual(['App.tsx', 'Challenge.tsx', 'ContinueIt.tsx', 'Practice.tsx', 'SceneSay.tsx', 'SetContents.tsx']);
   });
 });

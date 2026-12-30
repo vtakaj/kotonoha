@@ -2,7 +2,12 @@
 # Maestro cannot advance time, so this only waits for the answer. That the answer is hidden at first, and the
 # 2-second delay, are unit tests (src/Practice.test.tsx): on a slow machine more than 2 seconds pass between
 # the tap and the next step, so "not visible yet" cannot be asserted here (record 2026-12-09-04).
+# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
+# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
+# out) and is to be written again on a phrase set of the app by a later spec.
 appId: com.vtakaj.kotonoha
+tags:
+  - blocked-211
 ---
 - launchApp:
     clearState: true

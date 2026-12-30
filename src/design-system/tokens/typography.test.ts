@@ -22,7 +22,6 @@ const ROLES: [string, string, keyof typeof typography.size][] = [
   ['ContinueIt.tsx', 'heading', 'pageTitle'],
   ['SceneSay.tsx', 'heading', 'pageTitle'],
   ['Practice.tsx', 'sayHeading', 'pageTitle'],
-  ['PhraseSets.tsx', 'sheetTitle', 'section'],
   ['App.tsx', 'todayGloss', 'body'],
   ['Challenge.tsx', 'target', 'body'],
   ['Practice.tsx', 'endCounts', 'body'],

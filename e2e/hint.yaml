@@ -1,7 +1,12 @@
 # The answer appears a word at a time (spec 014). The sentence has 16 words, so it is whole after 5.84 seconds (spec 029).
 # Maestro cannot advance time: the flow waits for 聞く, which comes with the whole answer; the time bar stays in the card
 # with opacity 0, so it is no longer a sign of the hints.
+# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
+# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
+# out) and is to be written again on a phrase set of the app by a later spec.
 appId: com.vtakaj.kotonoha
+tags:
+  - blocked-211
 ---
 - launchApp:
     clearState: true

@@ -1,6 +1,11 @@
 # The button 聞く under the answer. The flow cannot hear; it checks that the button is there and that pressing it breaks nothing.
-# ASCII only, as in e2e/register.yaml. It waits for 聞く, which comes with the whole answer (spec 029).
+# ASCII only, as e2e/register.yaml was (removed in spec 211). It waits for 聞く, which comes with the whole answer (spec 029).
+# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
+# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
+# out) and is to be written again on a phrase set of the app by a later spec.
 appId: com.vtakaj.kotonoha
+tags:
+  - blocked-211
 ---
 - launchApp:
     clearState: true

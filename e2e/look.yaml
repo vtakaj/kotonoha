@@ -1,7 +1,12 @@
 # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
 # the answer, 自分のフレーズ with the count of 言えた of the phrase said, and the end screen with 練習したフレーズ.
 # The cards show no leaf (R-30); the leaf beside the app name is the logo.
+# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
+# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
+# out) and is to be written again on a phrase set of the app by a later spec.
 appId: com.vtakaj.kotonoha
+tags:
+  - blocked-211
 ---
 - launchApp:
     clearState: true
