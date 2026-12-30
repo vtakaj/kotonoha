@@ -1,0 +1,19 @@
+# Work item 211: no way in to make or change one's own phrases
+
+## Request
+
+#837 (filed by the owner, 2026-12-30; docs/requirements.md, "Chunks as the unit of saying, and own phrases retired (2026-12-30)"): remove the feature that lets the learner make and edit phrases of their own, and keep the phrase sets of the app, their on and off, practice, the records, the calendar and the spaced repetition. R-1, R-5 and R-34 are withdrawn and R-20 is changed (the sets of one's own of spec 049 go); what is built stays in the app until a spec removes it. What happens to the phrases of one's own already on a device is an open point of #837. This first step removes only the ways in inside the app: the screens and buttons to register, paste, correct and remove a phrase, and to make, change and delete a set of one's own, with their strings. The share sheet (expo-share-intent, `app.json`, `package.json`), the stored data, the schema and the repository functions stay for later specs.
+
+## Decisions
+
+1. The spec is written as approved. `issues` is []: #837 stays open for the later steps (Refs #837). `irreversible` is []: nothing stored is deleted or changed.
+2. Removed from `src/App.tsx`: the registration screen (フレーズを足す, 登録, 足しました), the paste screen and its list of pairs (まとめて足す, 読み取る, N組を登録, 貼り直す, 外す), the correction of a phrase opened by the pencil (フレーズを直す), the sheet that makes or changes a set of one's own and the dialog before it is deleted, with their state, their handlers and their branches of the Android back. From `src/PhraseSets.tsx`: 「フレーズ集をつくる」, `SetSheet` and `DeleteDialog`. From `src/SetContents.tsx`: the pencil of a set, the pencil (直す) of a phrase, 「フレーズを足す」, 「最初の1枚から。」 and the line 「アプリに入っているフレーズ集は、直したりフレーズを足したりできません。」.
+3. What a device has stays and is shown as it is: 自分のフレーズ and the sets of one's own stay listed after the sets of the app, with their size, tags and switch, open read-only, and are practised as before (practice reads every phrase that is on). 自分のフレーズ is listed only while it holds a phrase, so a new install shows no card of its own; a set of one's own is listed even when empty (it was made on that device). The first default phrases of a device used since version 1, kept with no set (spec 032), keep their place in 自分のフレーズ and their switch.
+4. The share sheet stays as it was (R-34, specs 110, 115, 121): a share still adds the English to 自分のフレーズ and opens 意味を足す, which keeps 保存 and 「このフレーズを消す」. A phrase whose Japanese is still empty gets 「意味を足す」 on its card in the contents (in place of the pencil it had), so a share left without its meaning is not stranded; no other phrase has a button. 意味を足す goes with the share sheet in its own spec.
+5. No stored data is deleted or moved and the schema stays at 14. No repository function is deleted; `src/pastePairs.ts` (still read by `src/exportText.ts`), `src/exportText.ts` and `src/shareIntake.ts` stay.
+6. Tests: the helper `addPhrase` of `src/App.test.tsx` writes the phrase into the database of the App shown and mounts the App again on it, in place of typing it on the registration screen; the tests that used it test what they tested before. 50 tests of the removed screens are removed, 8 are renamed and changed, 30 are changed, and 5 are added. The tests go from 1091 to 1046.
+7. e2e: `e2e/register.yaml`, `e2e/paste.yaml` and `e2e/edit.yaml` (flows of the removed screens) are removed; `practice`, `attempts`, `hint`, `listen` and `look`, which made their phrase on the registration screen, are tagged `blocked-211` with a note, to be written again on a set of the app. They could not be run here.
+8. Not changed: `src/Practice.tsx`, `src/Practice.test.tsx`, `app.json`, `package.json`, `package-lock.json`, `docs/`, `store-listing/`, the privacy texts, `.koba/`.
+9. The patch covers `src` and `e2e` and is made on `origin/main` at `fd13cd8`. If it no longer applies, it is made again and not merged by hand.
+
+Refs #837.
