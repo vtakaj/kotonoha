@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-30T15:02:53.262Z",
-  "duration_ms": 47043,
+  "started_at": "2026-12-30T15:07:34.009Z",
+  "duration_ms": 37416,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/213-v2-light-colours",
-  "head": "6a9fe5da8f6e9ace797958e913d89f63210e4eee",
+  "head": "eeb0b2838b5d7bfaf1adaed0efb1e7014b368c91",
   "uncommitted": [],
   "changed_files": [
     "src/App.test.tsx",
