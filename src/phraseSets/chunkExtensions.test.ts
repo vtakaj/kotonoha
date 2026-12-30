@@ -52,6 +52,8 @@ describe('the extensions of the chunk set (spec 202)', () => {
         reused.push(c.id);
       } else {
         expect([c.id, c.phrases.some((p) => plain(p.target) === plain(said))]).toEqual([c.id, false]);
+        // Nor is it a core the pattern's phrases are split at (spec 200): that core is not new (spec 203).
+        expect([c.id, c.phrases.some((p) => p.core !== undefined && plain(p.core) === plain(x.core))]).toEqual([c.id, false]);
       }
     }
     expect(reused).toHaveLength(33);
