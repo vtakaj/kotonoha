@@ -1,7 +1,7 @@
 ---
 id: 202
 title: The extensions data of the chunk set — for each of the 37 patterns of CHUNK_SET, one extension, a short core of the pattern with exactly one chunk after it, and its Japanese (a proposal for the owner to check); 33 build on a sentence of the pattern said in one block, 4 have a new core; nothing in the app reads it yet, so nothing visible changes
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/202-extensions.md
 irreversible: []
 issues: []
