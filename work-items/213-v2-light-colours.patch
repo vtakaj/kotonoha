@@ -1,0 +1,787 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index ee5809e..4154d91 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -3186,7 +3186,8 @@ test('the look of the dashboard', async () => {
+   const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
+   const base = { height: 44, borderRadius: RADIUS };
+   // 0 tries.
+-  expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
++  // Spec 213: a day with no try is white, the ground, not the card of v2.
++  expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.ground, borderColor: palette.leafOff });
+   // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
+   expect(cell('6月9日 1回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
+   expect(cell('6月11日 4回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
+@@ -4895,7 +4896,8 @@ describe('the month view of the calendar', () => {
+     expect(blanks[0].parent!.parent!.children).toHaveLength(5);
+ 
+     const base = { flex: 1, height: 44, borderRadius: RADIUS, borderWidth: 1.5 };
+-    expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.card, borderColor: palette.leafOff });
++    // Spec 213: a day with no try is white, the ground, not the card of v2.
++    expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.ground, borderColor: palette.leafOff });
+     expect(styleOf(dayByLabel('7月3日 1回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+     expect(styleOf(dayByLabel('7月12日 2回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
+     expect(styleOf(dayByLabel('7月10日 6回'))).toMatchObject({ ...base, backgroundColor: palette.leafTurning, borderColor: palette.line });
+@@ -4925,7 +4927,7 @@ describe('the month view of the calendar', () => {
+     const swatches = screen.getAllByTestId('month-key-swatch');
+     expect(swatches).toHaveLength(5);
+     const looks = [
+-      { backgroundColor: palette.card, borderColor: palette.leafOff, borderWidth: 1.5 },
++      { backgroundColor: palette.ground, borderColor: palette.leafOff, borderWidth: 1.5 },
+       { backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 },
+       { backgroundColor: palette.leafTurning, borderColor: palette.line, borderWidth: 1.5 },
+       { backgroundColor: palette.leafTurned, borderColor: palette.line, borderWidth: 1.5 },
+@@ -5288,8 +5290,9 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
+   };
+ 
+   test('a new palette colour for what is only shown, a little darker than the ground', () => {
+-    expect(palette.flat).toBe('#E5EFE8');
+-    expect(Object.keys(palette)).toHaveLength(22);
++    expect(palette.flat).toBe('#EFF6FF');
++    // Spec 213: leafDeep is the 23rd.
++    expect(Object.keys(palette)).toHaveLength(23);
+     expect(brightness(palette.flat)).toBeLessThan(brightness(palette.ground));
+     expect(palette.flat).not.toBe(palette.leafPale);
+     expect(palette.flat).not.toBe(palette.leafOff);
+diff --git a/src/App.tsx b/src/App.tsx
+index ffc964f..0587795 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1119,9 +1119,10 @@ export default function App() {
+ 
+ const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
+ 
+-// The fill of a day on the calendar by the number of tries (spec 051).
++// The fill of a day on the calendar by the number of tries (spec 051). Spec 213 (#847): a day with no try is white (the
++// ground), as it was; the card of v2 (the Surface token) is 1.21:1 from leafPale, under the step of 1.25:1 (spec 148).
+ const dayFill = (tries: number) =>
+-  tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
++  tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.ground;
+ 
+ // Spec 146 (#608): about how many minutes one press takes when it runs PRACTICE_SIZE sentences. Spec 179: the card
+ // shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
+@@ -1582,11 +1583,11 @@ function Calendar({
+         </View>
+         <View testID="month-key" style={dash.key}>
+           {[
+-            { label: '0回', fill: palette.card, border: palette.leafOff, width: 1.5 },
++            { label: '0回', fill: palette.ground, border: palette.leafOff, width: 1.5 },
+             { label: '1〜4回', fill: palette.leafPale, border: palette.line, width: 1.5 },
+             { label: '5〜9回', fill: palette.leafTurning, border: palette.line, width: 1.5 },
+             { label: '10回〜', fill: palette.leafTurned, border: palette.line, width: 1.5 },
+-            { label: '今日', fill: palette.card, border: palette.accent, width: 2.5 },
++            { label: '今日', fill: palette.ground, border: palette.accent, width: 2.5 },
+           ].map((k) => (
+             <View key={k.label} style={dash.keyItem}>
+               <View testID="month-key-swatch" style={[dash.swatch, { backgroundColor: k.fill, borderColor: k.border, borderWidth: k.width }]} />
+diff --git a/src/Celebration.tsx b/src/Celebration.tsx
+index a31f6ff..7045e18 100644
+--- a/src/Celebration.tsx
++++ b/src/Celebration.tsx
+@@ -21,7 +21,7 @@ import { palette } from './theme';
+ // green leaf. 12 and 16 pieces are whole rounds, so a burst is half sparkles and half leaves.
+ const PIECES: { kind: PieceKind; colour: string }[] = [
+   { kind: 'sparkle', colour: palette.gold },
+-  { kind: 'leaf', colour: palette.accent },
++  { kind: 'leaf', colour: palette.leafDeep },
+   { kind: 'sparkle', colour: palette.gold },
+   { kind: 'leaf', colour: palette.leafTurning },
+ ];
+diff --git a/src/LeafBuddy.test.tsx b/src/LeafBuddy.test.tsx
+index 6bf68a7..5c1a5dc 100644
+--- a/src/LeafBuddy.test.tsx
++++ b/src/LeafBuddy.test.tsx
+@@ -37,7 +37,7 @@ const paints = (node: unknown) =>
+     .filter((c): c is string => typeof c === 'string' && c !== 'none');
+ 
+ // #717: the palette of spec 148 only (deep green, pale green, gold, off-white); the pink of the cheeks is not used.
+-const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
++const ALLOWED = [palette.leafDeep, palette.leafTurning, palette.gold, palette.ground];
+ 
+ // The transform of a moving part as numbers (degrees for a turn); a part with no transform is at rest.
+ function pose(testID: string) {
+@@ -89,11 +89,11 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
+     expect(buddy.props.accessibilityElementsHidden).toBe(true);
+     expect(buddy.props.importantForAccessibility).toBe('no-hide-descendants');
+     const leaf = screen.getByTestId('praise-buddy-leaf', hidden);
+-    expect([leaf.props.d, leaf.props.fill, leaf.props.stroke]).toEqual([LEAF_BODY, palette.leafTurning, palette.accent]);
++    expect([leaf.props.d, leaf.props.fill, leaf.props.stroke]).toEqual([LEAF_BODY, palette.leafTurning, palette.leafDeep]);
+     const mouth = screen.getByTestId('praise-buddy-mouth', hidden);
+-    expect([mouth.props.d, mouth.props.fill]).toEqual([LEAF_HAPPY_MOUTH, palette.accent]);
++    expect([mouth.props.d, mouth.props.fill]).toEqual([LEAF_HAPPY_MOUTH, palette.leafDeep]);
+     const eyes = screen.getAllByTestId('praise-buddy-eye', hidden);
+-    expect(eyes.map((e) => e.props.fill)).toEqual([palette.accent, palette.accent]);
++    expect(eyes.map((e) => e.props.fill)).toEqual([palette.leafDeep, palette.leafDeep]);
+     const cheeks = screen.getAllByTestId('praise-buddy-cheek', hidden);
+     expect(cheeks).toHaveLength(2);
+     for (const c of cheeks) {
+@@ -102,8 +102,8 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
+     }
+     const hands = screen.getAllByTestId('praise-buddy-hand', hidden);
+     expect(hands.map((h) => [h.props.d, h.props.fill])).toEqual([
+-      [LEAF_BODY, palette.accent],
+-      [LEAF_BODY, palette.accent],
++      [LEAF_BODY, palette.leafDeep],
++      [LEAF_BODY, palette.leafDeep],
+     ]);
+     const used = paints(screen.toJSON());
+     expect(used.length).toBeGreaterThan(8);
+diff --git a/src/LeafBuddy.tsx b/src/LeafBuddy.tsx
+index 43069d7..5e9071a 100644
+--- a/src/LeafBuddy.tsx
++++ b/src/LeafBuddy.tsx
+@@ -66,17 +66,17 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
+       <Animated.View testID="praise-buddy-body" style={[StyleSheet.absoluteFill, body ? { transform: body } : null]}>
+         <Svg testID="praise-buddy-drawing" width={size} height={size} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
+           {/* The feet: the stem of the leaf. */}
+-          <Path d="M32 52V58" stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
++          <Path d="M32 52V58" stroke={palette.leafDeep} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+           {/* The left hand, a small leaf hanging down and out. */}
+           <G transform="translate(17 41) rotate(-140) scale(0.3) translate(-24 -43)">
+-            <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
++            <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.leafDeep} />
+           </G>
+           {/* The body: the leaf of the logo standing up, pale green with a deep green line, its vein at the tip. */}
+           <G transform="translate(32 33) scale(0.95) translate(-24 -23)">
+-            <Path testID="praise-buddy-leaf" d={LEAF_BODY} fill={palette.leafTurning} stroke={palette.accent} strokeWidth={2.4} strokeLinejoin="round" />
+-            <Path d="M24 6V11" stroke={palette.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} fill="none" />
++            <Path testID="praise-buddy-leaf" d={LEAF_BODY} fill={palette.leafTurning} stroke={palette.leafDeep} strokeWidth={2.4} strokeLinejoin="round" />
++            <Path d="M24 6V11" stroke={palette.leafDeep} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} fill="none" />
+             <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
+-              <Path testID="praise-buddy-mouth" d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
++              <Path testID="praise-buddy-mouth" d={LEAF_HAPPY_MOUTH} fill={palette.leafDeep} />
+             </G>
+           </G>
+           {/* The cheeks: a thin gold, not pink (pink is not in the palette of spec 148). */}
+@@ -88,7 +88,7 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
+           <Svg width={size} height={size} viewBox="0 0 64 64">
+             {EYE_X.map((x) => (
+               <G key={x}>
+-                <Path testID="praise-buddy-eye" d={`M${x - 2.4} 32a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0Z`} fill={palette.accent} />
++                <Path testID="praise-buddy-eye" d={`M${x - 2.4} 32a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0Z`} fill={palette.leafDeep} />
+                 <Circle cx={x + 0.8} cy={30.9} r={0.9} fill={palette.ground} />
+               </G>
+             ))}
+@@ -98,7 +98,7 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
+         <Animated.View testID="praise-buddy-arm" style={[styles.layer, box, at(SHOULDER.x, SHOULDER.y), arm ? { transform: arm } : null]}>
+           <Svg width={size} height={size} viewBox="0 0 64 64">
+             <G transform="translate(32 32) rotate(40) scale(0.3) translate(-24 -43)">
+-              <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
++              <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.leafDeep} />
+             </G>
+           </Svg>
+         </Animated.View>
+diff --git a/src/PraiseMark.test.tsx b/src/PraiseMark.test.tsx
+index 651eeb7..cd59ae1 100644
+--- a/src/PraiseMark.test.tsx
++++ b/src/PraiseMark.test.tsx
+@@ -38,7 +38,7 @@ const paints = (node: unknown) =>
+     .filter((c): c is string => typeof c === 'string' && c !== 'none');
+ 
+ // #709: deep green, pale green, gold and the warm off-white, as the owner asked; the ink and the sticker colours are not used.
+-const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
++const ALLOWED = [palette.leafDeep, palette.leafTurning, palette.gold, palette.ground];
+ 
+ describe('the drawn mark of a finished day and its fireworks (spec 169)', () => {
+   test('the mark is the leaf of the app icon, off-white with its happy face, on a deep green disc with three gold sparkles; only palette colours, no emoji, and hidden from VoiceOver (spec 169)', async () => {
+@@ -52,13 +52,13 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () =>
+     expect(leaf.props.d).toBe(LEAF_BODY);
+     expect(leaf.props.fill).toBe(palette.ground);
+     const disc = screen.getByTestId('praise-disc', hidden);
+-    expect([disc.props.r, disc.props.fill]).toEqual([17, palette.accent]);
++    expect([disc.props.r, disc.props.fill]).toEqual([17, palette.leafDeep]);
+     const all = under(screen.toJSON());
+     // The stem at the foot of the leaf and the vein at its tip: each in its own colour, though both are allowed ones.
+     expect(all.find((e) => e.props.d === 'M24 43V47.5')?.props.stroke).toBe(palette.ground);
+     expect(all.find((e) => e.props.d === 'M24 6V11')?.props.stroke).toBe(palette.leafTurning);
+-    expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.accent);
+-    expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.accent);
++    expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.leafDeep);
++    expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.leafDeep);
+     const sparkles = screen.getAllByTestId('praise-sparkle', hidden);
+     expect(sparkles).toHaveLength(3);
+     for (const s of sparkles) expect(s.props.fill).toBe(palette.gold);
+@@ -99,7 +99,7 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () =>
+         } else kinds.sparkle.push(colours[0]);
+       }
+       expect(kinds.sparkle).toEqual(Array(16).fill(palette.gold));
+-      expect(kinds.leaf.filter((c) => c === palette.accent)).toHaveLength(8);
++      expect(kinds.leaf.filter((c) => c === palette.leafDeep)).toHaveLength(8);
+       expect(kinds.leaf.filter((c) => c === palette.leafTurning)).toHaveLength(8);
+       // 800 ms in, both bursts fly: a leaf has turned, half of them one way and half the other; a sparkle has not.
+       await act(async () => {
+diff --git a/src/PraiseMark.tsx b/src/PraiseMark.tsx
+index 721b89f..778fcce 100644
+--- a/src/PraiseMark.tsx
++++ b/src/PraiseMark.tsx
+@@ -24,7 +24,7 @@ export default function PraiseMark({ size }: { size: number }) {
+       accessibilityElementsHidden
+       importantForAccessibility="no-hide-descendants"
+     >
+-      <Circle testID="praise-disc" cx={24} cy={26} r={17} fill={palette.accent} />
++      <Circle testID="praise-disc" cx={24} cy={26} r={17} fill={palette.leafDeep} />
+       {/* The leaf of the logo, a little over half its size, so it sits inside the disc as it sits on the icon. */}
+       <G transform="translate(24 26) scale(0.6) translate(-24 -25)">
+         <G transform="rotate(28 24 26)">
+@@ -33,8 +33,8 @@ export default function PraiseMark({ size }: { size: number }) {
+           <Path d="M24 6V11" stroke={palette.leafTurning} strokeWidth={2} strokeLinecap="round" fill="none" />
+         </G>
+         <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
+-          <Path d={LEAF_HAPPY_EYES} stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+-          <Path d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
++          <Path d={LEAF_HAPPY_EYES} stroke={palette.leafDeep} strokeWidth={2.4} strokeLinecap="round" fill="none" />
++          <Path d={LEAF_HAPPY_MOUTH} fill={palette.leafDeep} />
+         </G>
+       </G>
+       <Path testID="praise-sparkle" d={sparklePath(40.5, 8.5, 6.5)} fill={palette.gold} />
+diff --git a/src/appConfig.test.ts b/src/appConfig.test.ts
+index 93da35b..d13d6ba 100644
+--- a/src/appConfig.test.ts
++++ b/src/appConfig.test.ts
+@@ -13,9 +13,10 @@ const SHARE_PLUGIN = [
+   },
+ ];
+ 
+-// Spec 188: no channel of the green is more than 8 away from the accent of the palette (the primary of the design system).
+-const nearPrimary = (hex: string) =>
+-  [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(palette.accent.slice(i, i + 2), 16)) <= 8);
++// Spec 188: no channel of the green is more than 8 away from the deep green of v1.0. Spec 213 (#847): the accent is the
++// blue of v2, so the green is held to leafDeep, the deep green the leaf keeps; the icon spec of #847 redraws them.
++const nearLeafDeep = (hex: string) =>
++  [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(palette.leafDeep.slice(i, i + 2), 16)) <= 8);
+ const splashGreen = () =>
+   expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].backgroundColor;
+ 
+@@ -28,9 +29,9 @@ describe('app.json', () => {
+       'expo-splash-screen',
+       { backgroundColor: '#1F5A44', image: './assets/splash-icon.png', imageWidth: 160 },
+     ]);
+-    // Spec 156: the launch screen stands on the deep green of the icon (decision 003). Spec 188: the accent of the palette
+-    // is now the primary of the design system, a hair apart; the icon images and app.json keep the green of spec 156.
+-    expect(nearPrimary(splash[1].backgroundColor)).toBe(true);
++    // Spec 156: the launch screen stands on the deep green of the icon (decision 003). Spec 188: the icon images and
++    // app.json keep the green of spec 156. Spec 213: it is no longer the accent (blue) but the deep green of the leaf.
++    expect(nearLeafDeep(splash[1].backgroundColor)).toBe(true);
+   });
+ 
+   it('the app is called Hitokotome', () => {
+@@ -138,9 +139,10 @@ describe('app.json', () => {
+     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
+     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
+     expect(adaptive.backgroundColor).toBe('#1F5A44');
+-    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen (spec 188: near the accent).
++    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen (spec 188: near the
++    // accent; spec 213: near leafDeep, as the accent is blue).
+     expect(adaptive.backgroundColor).toBe(splashGreen());
+-    expect(nearPrimary(adaptive.backgroundColor)).toBe(true);
++    expect(nearLeafDeep(adaptive.backgroundColor)).toBe(true);
+     for (const path of [
+       expo.icon,
+       adaptive.foregroundImage,
+diff --git a/src/design-system/components/Button.test.tsx b/src/design-system/components/Button.test.tsx
+index 766dc2a..db1db84 100644
+--- a/src/design-system/components/Button.test.tsx
++++ b/src/design-system/components/Button.test.tsx
+@@ -32,9 +32,9 @@ const sources = (readdirSync(SRC, { recursive: true }) as string[])
+ // ---- Spec 192 (#769): the Button of the design system ----
+ 
+ describe('the Button of the design system (spec 192)', () => {
+-  test('each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)', async () => {
++  test('each kind takes its face, label and border from the colour tokens: the Primary Button the primary with a white label, the Secondary Button and outline the surface with a primary label and border (spec 192; spec 213)', async () => {
+     const looks = {
+-      primary: { face: colors.primary, label: colors.surface, height: 56 },
++      primary: { face: colors.primary, label: colors.background, height: 56 },
+       secondary: { face: colors.surface, label: colors.primary, height: 56 },
+       outline: { face: colors.surface, label: colors.primary, height: OUTLINE_BUTTON_HEIGHT },
+     };
+diff --git a/src/design-system/components/Button.tsx b/src/design-system/components/Button.tsx
+index fbff127..e95b0d9 100644
+--- a/src/design-system/components/Button.tsx
++++ b/src/design-system/components/Button.tsx
+@@ -6,9 +6,9 @@ import { radius } from '../tokens/radius';
+ import { spacing } from '../tokens/spacing';
+ import { typography } from '../tokens/typography';
+ 
+-// The Button of the design system (#769; spec 192). primary is #769's Primary Button: the deep green face with a white
+-// label (its border is the colour of the face, so it shows none). secondary is #769's Secondary Button: a white face
+-// with a green label and a green border. outline is the smaller Secondary Button (44 points high, the label in the
++// The Button of the design system (#769; spec 192). primary is #769's Primary Button: the primary face with a white
++// label (its border is the colour of the face, so it shows none). secondary is #769's Secondary Button: a surface face
++// with a primary label and a primary border (spec 213: the blue of #847 in place of the green of v1.0). outline is the smaller Secondary Button (44 points high, the label in the
+ // body size) for what stands aside on a screen (やめる, 例を見る). Colour, type, spacing and corners come from the
+ // tokens; the 2-point black border of spec 093 is gone from the buttons (decision 012).
+ export type ButtonKind = 'primary' | 'secondary' | 'outline';
+@@ -103,7 +103,8 @@ const semibold = { fontFamily: typography.family.ja.semibold, fontWeight: typogr
+ const regular = { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular };
+ 
+ const labels = StyleSheet.create({
+-  primary: { ...semibold, fontSize: typography.size.section, color: colors.surface },
++  // Spec 213: white (the Background token, 6.70:1 on the primary), as the surface is no longer white.
++  primary: { ...semibold, fontSize: typography.size.section, color: colors.background },
+   secondary: { ...semibold, fontSize: typography.size.section, color: colors.primary },
+   outline: { ...regular, fontSize: typography.size.body, color: colors.primary },
+ }) as Record<ButtonKind, TextStyle>;
+diff --git a/src/design-system/components/PhraseCard.test.tsx b/src/design-system/components/PhraseCard.test.tsx
+index ae50c2f..6ef1a86 100644
+--- a/src/design-system/components/PhraseCard.test.tsx
++++ b/src/design-system/components/PhraseCard.test.tsx
+@@ -23,7 +23,7 @@ const SAMPLE = { label: '今日のひとこと', phrase: "Let's grab a coffee.",
+ // ---- Spec 195 (#769): the Phrase Card of the design system ----
+ 
+ describe('the Phrase Card of the design system (spec 195)', () => {
+-  test('the card is the white of the Surface token with the corners of a card (radius.card, 16), flat with no border and no shadow, and the spaces inside are steps (spec 195)', async () => {
++  test('the card is the Surface token with the corners of a card (radius.card, 16), flat with no border and no shadow, and the spaces inside are steps (spec 195; spec 213)', async () => {
+     await render(<PhraseCard testID="c" {...SAMPLE} />);
+     const card = styleOf(screen.getByTestId('c'));
+     expect(card.backgroundColor).toBe(colors.surface);
+diff --git a/src/design-system/components/PhraseCard.tsx b/src/design-system/components/PhraseCard.tsx
+index 103a3e0..06def9c 100644
+--- a/src/design-system/components/PhraseCard.tsx
++++ b/src/design-system/components/PhraseCard.tsx
+@@ -4,7 +4,7 @@ import { radius } from '../tokens/radius';
+ import { spacing } from '../tokens/spacing';
+ import { typography } from '../tokens/typography';
+ 
+-// The Phrase Card of the design system (#769; spec 195): a white card (colors.surface, corners of radius.card) with a
++// The Phrase Card of the design system (#769; spec 195): a card of the surface colour (colors.surface, corners of radius.card) with a
+ // small label, a large English phrase and its Japanese translation, one under the other in the middle. Colour, type,
+ // spacing and corners come from the tokens. It is only shown: flat, no border and no shadow (spec 093).
+ // The texts are not capped at MAX_FONT_SCALE: they wrap, as the sentence and the answer of practice do (spec 139).
+diff --git a/src/design-system/components/ProgressBar.test.tsx b/src/design-system/components/ProgressBar.test.tsx
+index be75581..e7920e3 100644
+--- a/src/design-system/components/ProgressBar.test.tsx
++++ b/src/design-system/components/ProgressBar.test.tsx
+@@ -22,7 +22,7 @@ const sources = (readdirSync(SRC, { recursive: true }) as string[])
+ // ---- Spec 194 (#769): the Progress of the design system ----
+ 
+ describe('the Progress of the design system (spec 194)', () => {
+-  test('the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)', async () => {
++  test('the track is the Primary Light and the fill the Primary of the colour tokens; the bar is thin, with round ends (spec 194; spec 213)', async () => {
+     await render(<ProgressBar testID="p" label="今日の練習" current={6} total={10} unit="問" />);
+     const track = styleOf(screen.getByTestId('p-track'));
+     const fill = styleOf(screen.getByTestId('p-fill'));
+diff --git a/src/design-system/components/ProgressBar.tsx b/src/design-system/components/ProgressBar.tsx
+index fb3809d..c2d2b09 100644
+--- a/src/design-system/components/ProgressBar.tsx
++++ b/src/design-system/components/ProgressBar.tsx
+@@ -6,7 +6,7 @@ import { spacing } from '../tokens/spacing';
+ import { typography } from '../tokens/typography';
+ 
+ // The Progress of the design system (#769; spec 194): a label (「今日の練習」), a count (「6 / 10問」) and a thin bar under
+-// them, the light green track (colors.primaryLight) with the deep green fill (colors.primary). Colour, type, spacing and
++// them, the light track (colors.primaryLight) with the primary fill (colors.primary). Colour, type, spacing and
+ // corners come from the tokens. The fill is current / total, held between 0 and 1; with no total it is empty.
+ 
+ // The height of the bar: thin, a size and not a spacing (#769 leaves it to the implementation).
+diff --git a/src/design-system/tokens/colors.test.ts b/src/design-system/tokens/colors.test.ts
+index 7462979..20c7ad4 100644
+--- a/src/design-system/tokens/colors.test.ts
++++ b/src/design-system/tokens/colors.test.ts
+@@ -3,7 +3,7 @@ import { join } from 'path';
+ import { palette } from '../../theme';
+ import { colors } from './colors';
+ 
+-// ---- Spec 188 (#769): the colour tokens of the design system, and the palette drawn from them ----
++// ---- Spec 188 (#769): the colour tokens of the design system, and the palette drawn from them; spec 213 (#847): v2 ----
+ 
+ const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+ // WCAG relative luminance and contrast of two colours #rrggbb.
+@@ -17,57 +17,69 @@ const contrast = (a: string, b: string) => {
+ };
+ 
+ describe('the colour tokens of the design system, and the palette drawn from them (spec 188)', () => {
+-  test('the eight colour tokens of #769 (spec 188)', () => {
++  test('the eight light colour tokens of v2, Calm Professional (#847): no gold, a success green (spec 188; spec 213)', () => {
+     expect(colors).toEqual({
+-      primary: '#245B43',
+-      primaryLight: '#E5EFE8',
+-      background: '#F8F7F2',
+-      surface: '#FFFFFF',
+-      accent: '#D9AD62',
+-      text: '#26342D',
+-      secondaryText: '#7D887F',
+-      border: '#E8E9E2',
++      primary: '#1D4ED8',
++      primaryLight: '#EFF6FF',
++      background: '#FFFFFF',
++      surface: '#F8FAFC',
++      text: '#0F172A',
++      secondaryText: '#64748B',
++      border: '#E2E8F0',
++      success: '#15803D',
+     });
+   });
+ 
+-  test('each role of the palette a token covers takes that token; the soft text takes secondary text, border is not taken yet (spec 188; spec 191)', () => {
++  test('each role of the palette a token covers takes that token; the soft text takes secondary text, border and success are not taken yet (spec 188; spec 191; spec 213)', () => {
+     const taken = {
+       ground: colors.background,
+       card: colors.surface,
+-      raised: colors.surface,
+-      onAccent: colors.surface,
++      // Spec 213: white, now the Background token (the surface is #F8FAFC).
++      raised: colors.background,
++      onAccent: colors.background,
+       text: colors.text,
+       line: colors.text,
+       raisedEdge: colors.text,
+       accentEdge: colors.text,
+       accent: colors.primary,
+       flat: colors.primaryLight,
+-      gold: colors.accent,
+       // Spec 191: the owner's Secondary Text.
+       textSoft: colors.secondaryText,
+     };
+     expect(Object.fromEntries(Object.keys(taken).map((role) => [role, palette[role as keyof typeof palette]]))).toEqual(taken);
+-    // The other roles keep a value of their own, none of them a token.
++    // The other roles keep a value of their own, none of them a token. Spec 213: the gold and the deep green of v1.0 stay
++    // with the leaf until the spec that retires it.
+     const kept = Object.keys(palette).filter((role) => !(role in taken));
+     expect(kept.sort()).toEqual(
+-      ['leafOff', 'leafPale', 'leafTurned', 'leafTurning', 'pattern', 'sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'].sort(),
++      ['gold', 'leafDeep', 'leafOff', 'leafPale', 'leafTurned', 'leafTurning', 'pattern', 'sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'].sort(),
+     );
+     const values = Object.values(colors);
+     expect(kept.filter((role) => values.includes(palette[role as keyof typeof palette]))).toEqual([]);
+   });
+ 
+-  test('text reads at 12.15:1 on the background and 13.03:1 on the surface, white at 7.92:1 on the primary; secondary text at 3.43:1 and 3.68:1, under 4.5:1 (spec 188; spec 191)', () => {
+-    expect(contrast(colors.text, colors.background)).toBe(12.15);
+-    expect(contrast(colors.text, colors.surface)).toBe(13.03);
+-    expect(contrast(colors.surface, colors.primary)).toBe(7.92);
+-    expect(contrast(colors.secondaryText, colors.background)).toBe(3.43);
+-    expect(contrast(colors.secondaryText, colors.surface)).toBe(3.68);
+-    // Under 4.5:1 (AA for small text) and 3:1 or more (AA for large text, icons and marks); the owner took it for the soft
+-    // text after seeing a sample (spec 191).
++  test('text reads at 17.85:1 on the background and 17.06:1 on the surface, white at 6.70:1 on the primary, secondary text at 4.76:1 and 4.55:1; the primary, success and the 2-point border reach 3:1 as parts of the screen (spec 188; spec 191; spec 213)', () => {
++    expect(contrast(colors.text, colors.background)).toBe(17.85);
++    expect(contrast(colors.text, colors.surface)).toBe(17.06);
++    expect(contrast(colors.background, colors.primary)).toBe(6.7);
++    expect(contrast(colors.secondaryText, colors.background)).toBe(4.76);
++    expect(contrast(colors.secondaryText, colors.surface)).toBe(4.55);
++    // Spec 213 (#847): every text token reads at 4.5:1 or more (AA for small text) on the background and the surface, the
++    // white label on the primary too.
+     for (const fill of [colors.background, colors.surface]) {
+-      expect(contrast(colors.secondaryText, fill)).toBeLessThan(4.5);
+-      expect(contrast(colors.secondaryText, fill)).toBeGreaterThanOrEqual(3);
++      for (const ink of [colors.text, colors.secondaryText, colors.primary]) expect(contrast(ink, fill)).toBeGreaterThanOrEqual(4.5);
+     }
++    expect(contrast(colors.background, colors.primary)).toBeGreaterThanOrEqual(4.5);
++    // Parts of the screen (WCAG 1.4.11, 3:1): the primary (buttons, bars, today), the mark of success, and the 2-point
++    // border of what is tapped (TAPPABLE, in the Text token), on the background and the surface.
++    expect(
++      [colors.primary, colors.success, colors.text].map((part) => [contrast(part, colors.background), contrast(part, colors.surface)]),
++    ).toEqual([
++      [6.7, 6.41],
++      [5.02, 4.79],
++      [17.85, 17.06],
++    ]);
++    // The border token is a hairline (1.23:1 on the background), never the edge of a control.
++    expect(contrast(colors.border, colors.background)).toBe(1.23);
+   });
+ 
+   test('no file of src writes the colour of a token itself, in any position: only colors.ts has them (spec 188; spec 191)', () => {
+@@ -77,9 +89,10 @@ describe('the colour tokens of the design system, and the palette drawn from the
+     // case and with or without an alpha pair after it; a longer hex that only starts with it does not count.
+     const written = (text: string) => Object.values(colors).some((h) => new RegExp(`${h}([0-9a-f]{2})?(?![0-9a-f])`, 'i').test(text));
+     // Each sample beside its result, so a failure names the sample that broke (spec 155).
+-    const hits = ["'#7D887F'", '"#7d887f"', '`#7D887F`', 'fill=#7D887F', 'border: `1px solid #E8E9E2`', "'#26342D80'", '// #245b43'];
++    const hits = ["'#64748B'", '"#64748b"', '`#64748B`', 'fill=#64748B', 'border: `1px solid #E2E8F0`', "'#0F172A80'", '// #1d4ed8'];
+     expect(hits.map((t) => [t, written(t)])).toEqual(hits.map((t) => [t, true]));
+-    const misses = ["'#7D887F0'", "'#245B4'", 'palette.textSoft', "'#5C574E'"];
++    // Spec 213: the colours of v1.0 are no longer tokens.
++    const misses = ["'#64748B0'", "'#1D4ED'", 'palette.textSoft', "'#5C574E'", "'#7D887F'", "'#245B43'"];
+     expect(misses.map((t) => [t, written(t)])).toEqual(misses.map((t) => [t, false]));
+     const uses = sources.filter((f) => written(readFileSync(join(dir, f), 'utf8')));
+     expect(uses).toEqual([join('design-system', 'tokens', 'colors.ts')]);
+@@ -88,36 +101,38 @@ describe('the colour tokens of the design system, and the palette drawn from the
+ 
+ // ---- Spec 191 (#769): the soft text in Secondary Text, the colour the owner chose after seeing a sample ----
+ 
+-describe('the soft text in Secondary Text #7D887F, the owner\'s choice on #769 (spec 191)', () => {
+-  test('the soft text of the palette is Secondary Text, and the warm grey it had (#5C574E) is gone from src (spec 191)', () => {
++describe('the soft text in Secondary Text, the owner\'s choice on #769, #64748B in v2 (spec 191; spec 213)', () => {
++  test('the soft text of the palette is Secondary Text, and the warm grey it had (#5C574E) is gone from src (spec 191; spec 213)', () => {
+     expect(palette.textSoft).toBe(colors.secondaryText);
+-    expect(palette.textSoft).toBe('#7D887F');
++    expect(palette.textSoft).toBe('#64748B');
+     const dir = join(__dirname, '..', '..');
+     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
+     expect(sources.filter((f) => /#5c574e/i.test(readFileSync(join(dir, f), 'utf8')))).toEqual([]);
+   });
+ 
+-  test('secondary text reads at 3:1 or more on the ground, the card and the flat face (3.43, 3.68, 3.13), under the 4.5:1 of the other text (spec 191)', () => {
++  test('secondary text reads at 4.5:1 or more on the ground and the card (4.76, 4.55), and at 3:1 or more on the flat face (4.37) (spec 191; spec 213)', () => {
+     const fills = { ground: palette.ground, card: palette.card, flat: palette.flat };
+     const ratios = Object.fromEntries(Object.entries(fills).map(([role, fill]) => [role, contrast(palette.textSoft, fill)]));
+-    expect(ratios).toEqual({ ground: 3.43, card: 3.68, flat: 3.13 });
+-    for (const r of Object.values(ratios)) {
+-      expect(r).toBeGreaterThanOrEqual(3);
+-      expect(r).toBeLessThan(4.5);
+-    }
++    expect(ratios).toEqual({ ground: 4.76, card: 4.55, flat: 4.37 });
++    expect(ratios.ground).toBeGreaterThanOrEqual(4.5);
++    expect(ratios.card).toBeGreaterThanOrEqual(4.5);
++    // Spec 213: on the pale blue of the flat face, under 4.5:1; the floor of spec 191 holds there, an open point.
++    expect(ratios.flat).toBeGreaterThanOrEqual(3);
++    expect(ratios.flat).toBeLessThan(4.5);
+   });
+ 
+-  test('secondary text on the coloured fills it sits on, as measured: 2.90 on leafPale, 2.42 to 2.73 on the stickers, 3.26 to 3.38 on a tag (spec 191; spec 196)', () => {
+-    // Under 3:1, an open point for the owner (spec 191): the line and chevron of the chosen scene on home (leafPale), the
+-    // count and chevron of a set that is on and the answer, 「タップで答え」 and the count of a phrase card (the stickers).
++  test('secondary text on the coloured fills it sits on, as measured: 3.75 on leafPale, 3.12 to 3.52 on the stickers, 4.08 to 4.21 on a tag (spec 191; spec 196; spec 213)', () => {
++    // Under 3:1 in v1.0, an open point for the owner (spec 191); 3:1 or more and under 4.5:1 with the v2 secondary text
++    // (spec 213): the line and chevron of the chosen scene on home (leafPale), the count and chevron of a set that is on
++    // and the answer, 「タップで答え」 and the count of a phrase card (the stickers).
+     const coloured = ['leafPale', 'sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
+     expect(Object.fromEntries(coloured.map((role) => [role, contrast(palette.textSoft, palette[role])]))).toEqual({
+-      leafPale: 2.9,
+-      sticker1: 2.73,
+-      sticker2: 2.64,
+-      sticker3: 2.42,
+-      sticker4: 2.55,
+-      sticker5: 2.45,
++      leafPale: 3.75,
++      sticker1: 3.52,
++      sticker2: 3.41,
++      sticker3: 3.12,
++      sticker4: 3.29,
++      sticker5: 3.17,
+     });
+     // A tag of a set: a layer of the card over the sticker of the set (PhraseSets, smallLayer). Spec 196 (#786): its
+     // opacity is read from the screen, so that a change to the layer shows.
+@@ -129,11 +144,11 @@ describe('the soft text in Secondary Text #7D887F, the owner\'s choice on #769 (
+     // Spec 196 (#786): each tag's ratio, so that a change to the layer of a tag shows.
+     const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
+     expect(Object.fromEntries(stickers.map((role) => [role, contrast(palette.textSoft, tagFill(palette[role]))]))).toEqual({
+-      sticker1: 3.38,
+-      sticker2: 3.35,
+-      sticker3: 3.26,
+-      sticker4: 3.31,
+-      sticker5: 3.28,
++      sticker1: 4.21,
++      sticker2: 4.18,
++      sticker3: 4.08,
++      sticker4: 4.15,
++      sticker5: 4.11,
+     });
+   });
+ });
+diff --git a/src/design-system/tokens/colors.ts b/src/design-system/tokens/colors.ts
+index 9ab2f27..41b2209 100644
+--- a/src/design-system/tokens/colors.ts
++++ b/src/design-system/tokens/colors.ts
+@@ -1,16 +1,17 @@
+-// The eight colour tokens of the design system (#769, Hitokotome Design System v1.0). The palette of src/theme.ts takes
+-// its colours from here; a role the tokens do not cover keeps its own value there.
++// The eight light colour tokens of the design system v2, Calm Professional (#847, palette A Calm Blue; spec 213), in
++// place of the greens, off-white and gold of v1.0 (#769). The palette of src/theme.ts takes its colours from here; a
++// role the tokens do not cover keeps its own value there. The dark tokens of #847 are a later spec.
+ export const colors = {
+-  primary: '#245B43',
+-  primaryLight: '#E5EFE8',
+-  background: '#F8F7F2',
+-  surface: '#FFFFFF',
+-  accent: '#D9AD62',
+-  text: '#26342D',
+-  // 3.43:1 on background and 3.68:1 on surface, under 4.5:1: the owner chose it for the soft text after seeing a sample
+-  // (#769; spec 191), so that text has a floor of 3:1 and the other text keeps 4.5:1.
+-  secondaryText: '#7D887F',
+-  border: '#E8E9E2',
++  primary: '#1D4ED8',
++  primaryLight: '#EFF6FF',
++  background: '#FFFFFF',
++  surface: '#F8FAFC',
++  text: '#0F172A',
++  // 4.76:1 on background and 4.55:1 on surface: small text reads at 4.5:1 or more (spec 213; it was 3.43:1 in v1.0).
++  secondaryText: '#64748B',
++  border: '#E2E8F0',
++  // Only the small mark of what is done, never a fill (#847).
++  success: '#15803D',
+ };
+ 
+ export type ColorToken = keyof typeof colors;
+diff --git a/src/theme.test.ts b/src/theme.test.ts
+index d3f9433..f359db2 100644
+--- a/src/theme.test.ts
++++ b/src/theme.test.ts
+@@ -2,22 +2,23 @@ import { readdirSync, readFileSync } from 'fs';
+ import { join } from 'path';
+ import { fonts, palette, palettes } from './theme';
+ 
+-test('the all-season palette, from the colour tokens where one fits (spec 188)', () => {
++test('the all-season palette, from the light colour tokens of v2 where one fits (spec 188; spec 213)', () => {
+   expect(palettes.allSeason).toEqual({
+-    ground: '#F8F7F2',
+-    card: '#FFFFFF',
++    ground: '#FFFFFF',
++    card: '#F8FAFC',
+     raised: '#FFFFFF',
+-    raisedEdge: '#26342D',
+-    line: '#26342D',
+-    text: '#26342D',
+-    textSoft: '#7D887F',
+-    accent: '#245B43',
+-    accentEdge: '#26342D',
++    raisedEdge: '#0F172A',
++    line: '#0F172A',
++    text: '#0F172A',
++    textSoft: '#64748B',
++    accent: '#1D4ED8',
++    accentEdge: '#0F172A',
+     onAccent: '#FFFFFF',
+     leafPale: '#D4EAD6',
+     leafTurning: '#A8D5AE',
+     leafTurned: '#5FAE7A',
+     leafOff: '#D9D3C7',
++    leafDeep: '#245B43',
+     sticker1: '#F7DC86',
+     sticker2: '#BFE3C9',
+     sticker3: '#F6C7B8',
+@@ -25,9 +26,9 @@ test('the all-season palette, from the colour tokens where one fits (spec 188)',
+     sticker5: '#D9CEEC',
+     pattern: '#245F73',
+     gold: '#D9AD62',
+-    flat: '#E5EFE8',
++    flat: '#EFF6FF',
+   });
+-  expect(Object.keys(palettes.allSeason)).toHaveLength(22);
++  expect(Object.keys(palettes.allSeason)).toHaveLength(23);
+   expect(palette).toBe(palettes.allSeason);
+ });
+ 
+@@ -60,27 +61,32 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+   };
+   const round = (n: number) => Math.round(n * 100) / 100;
+ 
+-  test('the ground is a warm off-white, the accent a deep green, the soft fills pale greens and the gold a soft gold (spec 148; spec 188)', () => {
+-    const [gr, gg, gb] = channels(palette.ground);
+-    expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
++  test('the ground is white, the accent a deep blue, the flat face a pale blue, the leaf a deep and a pale green and the gold a soft gold (spec 148; spec 188; spec 213)', () => {
++    // Spec 213 (#847): a white ground and a card a hair darker (#F8FAFC); the blue of v2 in place of the deep green.
++    expect(palette.ground).toBe('#FFFFFF');
++    expect(luminance(palette.card)).toBeLessThan(luminance(palette.ground));
+     const [ar, ag, ab] = channels(palette.accent);
+-    expect(ag > ar && ag > ab && luminance(palette.accent) < 0.1).toBe(true);
++    expect(ab > ag && ab > ar && luminance(palette.accent) < 0.15).toBe(true);
++    const [fr, fg, fb] = channels(palette.flat);
++    expect(fb > fr && fb >= fg && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
++    // The leaf keeps its greens until the spec that retires it (spec 213).
++    const [dr, dg, db] = channels(palette.leafDeep);
++    expect(dg > dr && dg > db && luminance(palette.leafDeep) < 0.1).toBe(true);
+     const [pr, pg, pb] = channels(palette.leafPale);
+     expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
+     const [or, og, ob] = channels(palette.gold);
+     expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.5).toBe(true);
+-    // Spec 188: the flat face is the pale green of the design system, a little darker than the ground; the card is white.
+-    const [fr, fg, fb] = channels(palette.flat);
+-    expect(fg > fr && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
+-    expect(palette.card).toBe('#FFFFFF');
+   });
+ 
+-  test('every text colour but secondary text reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148; spec 191)', () => {
++  test('every text colour reads at 4.5:1 or more on every fill it sits on, secondary text on the ground and the card, the white label on the blue included (spec 148; spec 191; spec 213)', () => {
+     const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
+     // [text, fill]: the roles each text colour is drawn on somewhere in the app.
+     const pairs: [keyof typeof palette, keyof typeof palette][] = [
+       ...(['ground', 'card', 'flat', 'leafPale', 'leafTurning', 'leafTurned', ...stickers] as const).map((f) => ['text', f] as [keyof typeof palette, keyof typeof palette]),
+-      // Spec 191: not textSoft, the owner's Secondary Text, with a floor of its own (src/design-system/tokens/colors.test.ts).
++      // Spec 213: secondary text on the ground and the card; on the other fills it has the floor of spec 191
++      // (src/design-system/tokens/colors.test.ts).
++      ['textSoft', 'ground'],
++      ['textSoft', 'card'],
+       ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['pattern', f] as [keyof typeof palette, keyof typeof palette]),
+       ['onAccent', 'accent'],
+       // The chosen day of the calendar: its number in the card colour on a disc of the line colour.
+@@ -89,14 +95,16 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
+     expect(low).toEqual([]);
+     // The ratios the spec lists.
+-    expect(round(contrast(palette.onAccent, palette.accent))).toBe(7.92);
+-    expect(round(contrast(palette.text, palette.leafTurned))).toBe(4.85);
++    expect(round(contrast(palette.onAccent, palette.accent))).toBe(6.7);
++    expect(round(contrast(palette.text, palette.leafTurned))).toBe(6.65);
++    expect(round(contrast(palette.textSoft, palette.ground))).toBe(4.76);
++    expect(round(contrast(palette.textSoft, palette.card))).toBe(4.55);
+   });
+ 
+-  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188)', () => {
+-    expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
+-    // Spec 188: the accent of the design system, 2.08:1 on the card; spec 148 kept it at 3:1 or more.
+-    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(2);
++  test('the gold is never a colour of text: under 4.5:1 on the ground, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188; spec 213)', () => {
++    expect(contrast(palette.gold, palette.ground)).toBeLessThan(4.5);
++    // Spec 188: 2.08:1 on white; spec 148 kept it at 3:1 or more. Spec 213: white is the ground now (1.99:1 on the card).
++    expect(contrast(palette.gold, palette.ground)).toBeGreaterThanOrEqual(2);
+     const dir = __dirname;
+     // Every source file under src, subfolders included.
+     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
+@@ -114,8 +122,9 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
+     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
+   });
+ 
+-  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148)', () => {
+-    const levels = [palette.card, palette.leafPale, palette.leafTurning, palette.leafTurned];
++  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148; spec 213)', () => {
++    // Spec 213: a day with no try is white, the ground (the card of v2 is 1.21:1 from leafPale).
++    const levels = [palette.ground, palette.leafPale, palette.leafTurning, palette.leafTurned];
+     for (let i = 1; i < levels.length; i++) {
+       expect(luminance(levels[i])).toBeLessThan(luminance(levels[i - 1]));
+       expect(contrast(levels[i], levels[i - 1])).toBeGreaterThanOrEqual(1.25);
+diff --git a/src/theme.ts b/src/theme.ts
+index bfb80cb..6e06460 100644
+--- a/src/theme.ts
++++ b/src/theme.ts
+@@ -5,35 +5,40 @@ import { typography } from './design-system/tokens/typography';
+ // A seasonal palette is one more entry here; nothing chooses between palettes yet.
+ export const palettes = {
+   allSeason: {
+-    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the eight tokens do
+-    // not cover (the leaf states and calendar levels, the stickers, the pattern words) keep the values of spec 148. Every
+-    // text colour but the soft text reads at 4.5:1 or more on every fill it sits on.
++    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the tokens do not
++    // cover (the leaf states and calendar levels, the stickers, the pattern words) keep the values of spec 148. Every
++    // text colour reads at 4.5:1 or more on the ground and the card. Spec 213 (#847): the tokens are the light colours
++    // of v2: a white ground, cards of the surface colour with no line (spec 093), blue in place of the deep green.
+     ground: colors.background,
+     card: colors.surface,
+-    raised: colors.surface,
++    raised: colors.background,
+     raisedEdge: colors.text,
+     line: colors.text,
+     text: colors.text,
+-    // Spec 191 (#769): the soft text is the Secondary Text of the design system, the colour the owner chose after seeing a
+-    // sample: 3.43:1 on the ground, 3.68:1 on the card and 3.13:1 on the flat face, under the 4.5:1 of the other text.
++    // Spec 191 (#769): the soft text is the Secondary Text of the design system. Spec 213 (#847): 4.76:1 on the ground
++    // and 4.55:1 on the card, 4.37:1 on the flat face.
+     textSoft: colors.secondaryText,
+     accent: colors.primary,
+     accentEdge: colors.text,
+-    // The label and icon on the accent (a primary button).
+-    onAccent: colors.surface,
++    // The label and icon on the accent (a primary button): white, 6.70:1 on the primary.
++    onAccent: colors.background,
+     leafPale: '#D4EAD6',
+     leafTurning: '#A8D5AE',
+     leafTurned: '#5FAE7A',
+     leafOff: '#D9D3C7',
++    // Spec 213 (#847): the deep green of v1.0 the leaf character, its mark and the leaves of a burst keep until the spec
++    // that retires the leaf; nothing else takes it.
++    leafDeep: '#245B43',
+     sticker1: '#F7DC86',
+     sticker2: '#BFE3C9',
+     sticker3: '#F6C7B8',
+     sticker4: '#BFDBEA',
+     sticker5: '#D9CEEC',
+     pattern: '#245F73',
+-    // Never a text colour (2.08:1 on the card): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
+-    gold: colors.accent,
+-    // What is only shown, not pressed: a pale green, a little darker than the ground.
++    // Never a text colour (2.08:1 on the ground): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
++    // Spec 213 (#847): v2 has no gold; it keeps the gold of v1.0 until the spec that retires the leaf and its sparkles.
++    gold: '#D9AD62',
++    // What is only shown, not pressed: the pale blue of the primary (spec 213; a pale green before).
+     flat: colors.primaryLight,
+   },
+ };
