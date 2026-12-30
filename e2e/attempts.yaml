@@ -1,7 +1,12 @@
 # A phrase marked as not said comes back; marking it as said ends practice with the phrase under 練習したフレーズ, and
 # its card in 自分のフレーズ counts one 言えた, which survives stopping and starting the app. That the answer is hidden when
 # the phrase comes back is a unit test.
+# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
+# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
+# out) and is to be written again on a phrase set of the app by a later spec.
 appId: com.vtakaj.kotonoha
+tags:
+  - blocked-211
 ---
 - launchApp:
     clearState: true

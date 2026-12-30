@@ -1,18 +1,16 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from './Icon';
 import Leaf from './Leaf';
 import type { PhraseSetInfo } from './storage';
 import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
 import { typography } from './design-system/tokens/typography';
 import { MAX_FONT_SCALE, type } from './textStyles';
-import { Button } from './design-system/components/Button';
 
 type Props = {
   sets: PhraseSetInfo[];
-  // The sets of one's own (spec 049), after the sets of the app.
+  // The sets of one's own (spec 049), after the sets of the app. Spec 211 (#837): none is made any more; those a device
+  // has are listed to be opened and turned on and off.
   own: PhraseSetInfo[];
-  onCreate: () => void;
   // 自分のフレーズ: the phrases with no set.
   mine: { count: number; on: boolean };
   onOpen: (id: string) => void;
@@ -100,7 +98,7 @@ function Switch({ set, onPress }: { set: PhraseSetInfo; onPress: () => void }) {
   );
 }
 
-export default function PhraseSets({ sets, own, onCreate, mine, message, filter, onFilter, onSwitch, onOpen }: Props) {
+export default function PhraseSets({ sets, own, mine, message, filter, onFilter, onSwitch, onOpen }: Props) {
   const everySet = [...sets, ...own];
   const tags = allTagsOf(everySet);
   // A tag that no set has any more narrows nothing.
@@ -111,9 +109,10 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
     const i = own.findIndex((s) => s.id === id);
     return i >= 0 ? stickerAt(1 + (i % 4)) : (STICKER[id] ?? palette.sticker1);
   };
-  // 自分のフレーズ has no tag, so a tag hides it.
+  // 自分のフレーズ has no tag, so a tag hides it. Spec 211 (#837): nothing adds to it from the app any more, so it shows
+  // only while it holds a phrase (a device that had some, or a share, R-34).
   const mineInfo: PhraseSetInfo = { id: 'mine', name: '自分のフレーズ', size: `${mine.count}フレーズ`, on: mine.on, tags: [] };
-  const shown = active === null ? [...narrowed, mineInfo] : narrowed;
+  const shown = active === null && mine.count > 0 ? [...narrowed, mineInfo] : narrowed;
   return (
     <>
       <View style={styles.top}>
@@ -157,125 +156,8 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
           </Pressable>
         </View>
       ))}
-      <Button kind="secondary" icon="plus" label="フレーズ集をつくる" testID="set-create" onPress={onCreate} />
       {message ? <Text style={type.soft}>{message}</Text> : null}
     </>
-  );
-}
-
-type SheetProps = {
-  title: string;
-  submitLabel: string;
-  initialName: string;
-  initialTags: string[];
-  // Every tag some set has, in the order of the tag row.
-  knownTags: string[];
-  error: '' | 'taken' | 'failed';
-  onSubmit: (name: string, tags: string[]) => void;
-  onCancel: () => void;
-  // Only when editing.
-  onDelete?: () => void;
-};
-
-// The sheet that makes or edits a set of one's own (spec 049). The screen mounts it anew each time, so it starts clean.
-export function SetSheet({ title, submitLabel, initialName, initialTags, knownTags, error, onSubmit, onCancel, onDelete }: SheetProps) {
-  const [name, setName] = useState(initialName);
-  const [on, setOn] = useState<string[]>(initialTags);
-  const [added, setAdded] = useState<string[]>([]);
-  const [draft, setDraft] = useState('');
-  const chips = [...knownTags, ...added];
-  const toggle = (t: string) => setOn((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
-  const addDraft = () => {
-    const t = draft.trim();
-    if (t === '') return;
-    if (!chips.includes(t)) setAdded((cur) => [...cur, t]);
-    setOn((cur) => (cur.includes(t) ? cur : [...cur, t]));
-    setDraft('');
-  };
-  return (
-    <View style={styles.overlay}>
-      <View testID="set-shade" style={styles.shade} />
-      <KeyboardAvoidingView behavior="padding" style={styles.avoid} testID="set-avoid">
-        <View testID="set-sheet" style={styles.sheet}>
-          <Text style={styles.sheetTitle}>{title}</Text>
-          <Text style={styles.label}>名前</Text>
-          <TextInput
-            testID="set-name-input"
-            accessibilityLabel="名前"
-            placeholder="名前（例：旅行で使う）"
-            placeholderTextColor={palette.textSoft}
-            autoFocus
-            value={name}
-            onChangeText={setName}
-            style={styles.field}
-          />
-          <Text style={styles.label}>タグ</Text>
-          <View style={styles.chips}>
-            {chips.map((t) => {
-              const checked = on.includes(t);
-              return (
-                <Pressable
-                  key={t}
-                  testID={`tag-choice-${t}`}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked }}
-                  onPress={() => toggle(t)}
-                  style={[styles.chip, checked ? styles.chipOn : styles.chipOff]}
-                >
-                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <TextInput
-            testID="new-tag-input"
-            accessibilityLabel="新しいタグ"
-            placeholder="タグの名前（例：旅行）"
-            placeholderTextColor={palette.textSoft}
-            value={draft}
-            onChangeText={setDraft}
-            style={styles.field}
-          />
-          <Pressable testID="new-tag-add" accessibilityRole="button" onPress={addDraft} style={[styles.chip, styles.chipOff, styles.chipAdd]}>
-            <Icon name="plus" size={16} color={palette.textSoft} />
-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipTextOff}>新しいタグ</Text>
-          </Pressable>
-          {error === 'taken' ? <Text style={type.soft}>同じ名前のフレーズ集があります</Text> : null}
-          {error === 'failed' ? <Text style={type.soft}>保存できませんでした</Text> : null}
-          <View style={styles.row}>
-            <Button kind="secondary" label="やめる" onPress={onCancel} style={styles.grow} />
-            <Button
-              kind="primary"
-              label={submitLabel}
-              disabled={name.trim() === ''}
-              onPress={() => onSubmit(name, chips.filter((t) => on.includes(t)))}
-              style={styles.grow}
-            />
-          </View>
-          {onDelete ? (
-            <Pressable testID="set-delete" accessibilityRole="button" onPress={onDelete} style={styles.deleteHit}>
-              <Text style={styles.deleteText}>このフレーズ集を消す</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </KeyboardAvoidingView>
-    </View>
-  );
-}
-
-// Asked over the sheet before a set of one's own is deleted.
-export function DeleteDialog({ name, count, failed, onCancel, onConfirm }: { name: string; count: number; failed: boolean; onCancel: () => void; onConfirm: () => void }) {
-  return (
-    <View style={[styles.overlay, styles.dialogOverlay]}>
-      <View testID="set-delete-shade" style={styles.shade} />
-      <View testID="set-delete-dialog" style={styles.dialog}>
-        <Text style={styles.sheetTitle}>{`「${name}」を消しますか？`}</Text>
-        <Text style={type.soft}>{`${count}フレーズと、言えた回数も消えます。元に戻せません。`}</Text>
-        {failed ? <Text style={type.soft}>消せませんでした</Text> : null}
-        <Button kind="secondary" label="やめる" onPress={onCancel} />
-        <Button kind="primary" label="消す" testID="set-delete-confirm" onPress={onConfirm} />
-      </View>
-    </View>
   );
 }
 
@@ -283,7 +165,6 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center' },
   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
@@ -317,37 +198,6 @@ const styles = StyleSheet.create({
   small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
   smallText: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.caption },
-  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.text, opacity: 0.45 },
-  avoid: { flex: 1, justifyContent: 'flex-end' },
-  sheet: {
-    gap: 14,
-    padding: 24,
-    paddingBottom: 40,
-    backgroundColor: palette.ground,
-    borderTopLeftRadius: RADIUS,
-    borderTopRightRadius: RADIUS,
-  },
-  sheetTitle: { ...type.heavy, fontSize: typography.size.section },
-  label: { ...type.soft, fontSize: 14 },
-  field: {
-    ...fonts.body,
-    color: palette.text,
-    fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    backgroundColor: palette.card,
-    borderWidth: 2,
-    borderColor: palette.line,
-    borderRadius: PILL,
-  },
-  chipAdd: { flexDirection: 'row', gap: 6, alignSelf: 'flex-start', borderStyle: 'dashed' },
-  row: { flexDirection: 'row', gap: 12 },
-  grow: { flex: 1 },
-  deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  deleteText: { ...fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
-  dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
-  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: RADIUS },
   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
   knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },

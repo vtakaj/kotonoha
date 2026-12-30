@@ -1,0 +1,61 @@
+1	1	src/PhraseSets.tsx
+== 2
+FAIL src/App.test.tsx (32.02 s)
+  ● the phrase sets screen › the switches look themed
+  ● the phrase sets screen › a set of one's own on the sets screen
+  ● the phrases of one's own, read-only (spec 211) › there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)
+  ● the sets of spec 094 › the phrase sets show the eight sets after the two, off, with their sizes and tags
+  ● text that keeps its place at large text sizes (spec 139) › on フレーズ集, the title, the filters and the tags stop at MAX_FONT_SCALE; the names and sizes of the sets do not (spec 139)
+Tests:       5 failed, 1045 passed, 1050 total
+1	1	src/PhraseSets.tsx
+== 3
+FAIL src/App.test.tsx (34.433 s)
+  ● the phrase sets screen › no set
+  ● the phrase sets screen › an empty 自分のフレーズ
+  ● the phrase sets screen › a set of one's own on the sets screen
+  ● the sets of spec 094 › the phrase sets show the eight sets after the two, off, with their sizes and tags
+  ● the sets of spec 096 › a new install shows 体調が悪いとき after the eight, off, with its size and tag
+  ● the sets of spec 096 › an existing device upgraded from version 9 shows 体調が悪いとき after the eight, off, with its size and tag
+Tests:       6 failed, 1044 passed, 1050 total
+1	1	src/PhraseSets.tsx
+== 4
+FAIL src/App.test.tsx (34.422 s)
+  ● the phrase sets screen › a set of one's own on the sets screen
+  ● the phrase sets screen › turning a set of one's own off
+  ● the phrases of one's own, read-only (spec 211) › there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › a device with phrases of its own and a set of its own lists both after the sets of the app, with their sizes and switches, and opens them read-only (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › the phrases of one's own and of a set of one's own are practised as before, and the set off leaves its phrases out (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › nothing stored is deleted or changed by using the app: the phrases, sets, tags, switches and results of one's own stay, and the schema stays at 14 (spec 211)
+  ● one flat look on every screen › the phrase sets, 自分のフレーズ, a set of one's own and 意味を足す
+Tests:       7 failed, 1043 passed, 1050 total
+1	1	src/SetContents.tsx
+== 5
+FAIL src/App.test.tsx (34.582 s)
+  ● a card shows the Japanese over the English, and no pencil
+  ● the count at the bottom of the side of a card, and no pencil
+  ● the phrase sets screen › the contents of a set of the app
+  ● the phrase sets screen › the contents of 自分のフレーズ
+  ● the phrases of one's own, read-only (spec 211) › there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)
+  ● the answers in the list › a tap shows the answer of that card only, and a second tap hides it
+  ● a phrase from the share menu (R-34, #390) › on 意味を足す the meaning is added and the English is corrected, and the phrase can then be practised
+Tests:       7 failed, 1043 passed, 1050 total
+1	1	src/SetContents.tsx
+== 6
+FAIL src/App.test.tsx (34.769 s)
+  ● the phrase sets screen › the contents of 自分のフレーズ
+  ● the phrases of one's own, read-only (spec 211) › there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › a phrase shared with no Japanese keeps 「意味を足す」 on its card, which opens 意味を足す; a phrase with its Japanese and a phrase of the app have none (spec 211)
+  ● a phrase from the share menu (R-34, #390) › on 意味を足す the meaning is added and the English is corrected, and the phrase can then be practised
+Tests:       4 failed, 1046 passed, 1050 total
+1	1	src/App.tsx
+== 7
+FAIL src/App.test.tsx (34.926 s)
+  ● the phrase sets screen › a set of one's own on the sets screen
+  ● the phrase sets screen › turning a set of one's own off
+  ● the phrases of one's own, read-only (spec 211) › there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › a device with phrases of its own and a set of its own lists both after the sets of the app, with their sizes and switches, and opens them read-only (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › the phrases of one's own and of a set of one's own are practised as before, and the set off leaves its phrases out (spec 211)
+  ● the phrases of one's own, read-only (spec 211) › nothing stored is deleted or changed by using the app: the phrases, sets, tags, switches and results of one's own stay, and the schema stays at 14 (spec 211)
+  ● one flat look on every screen › the phrase sets, 自分のフレーズ, a set of one's own and 意味を足す
+Tests:       7 failed, 1043 passed, 1050 total
+46e3cdafc602b00171bb26ccad6117d20cc18ea7 0000000000000000000000000000000000000000

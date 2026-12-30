@@ -15,15 +15,12 @@ type Props = {
   phrases: Phrase[];
   saidCount: (phraseId: string) => number;
   onBack: () => void;
-  // Only 自分のフレーズ and the sets of one's own can be changed.
-  onEdit: (phrase: Phrase) => void;
-  onAdd: () => void;
-  // Set when the set is one of one's own (spec 049): the pencil at the top right edits the set itself.
-  onEditSet?: () => void;
+  // Spec 211 (#837): no set is changed from the app any more; only a phrase shared with no Japanese yet (R-34), in
+  // 自分のフレーズ or a set of one's own, still opens 意味を足す. Not set for the sets of the app.
+  onAddMeaning?: (phrase: Phrase) => void;
 };
 
-export default function SetContents({ id, name, tags, phrases, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
-  const mine = id === 'mine' || onEditSet !== undefined;
+export default function SetContents({ id, name, tags, phrases, saidCount, onBack, onAddMeaning }: Props) {
   // Not saved: the contents open with every answer hidden.
   const [shown, setShown] = useState<Set<string>>(new Set());
   const toggle = (phraseId: string) =>
@@ -41,13 +38,7 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
         <Text accessibilityRole="header" style={styles.title}>
           {name}
         </Text>
-        {onEditSet ? (
-          <Pressable testID="set-edit" accessibilityRole="button" accessibilityLabel="フレーズ集を直す" onPress={onEditSet} style={styles.side}>
-            <Icon name="pencil" size={22} color={palette.text} />
-          </Pressable>
-        ) : (
-          <View style={styles.side} />
-        )}
+        <View style={styles.side} />
       </View>
       {tags.length > 0 ? (
         <View style={styles.tags}>
@@ -55,7 +46,6 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
         </View>
       ) : null}
       <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-        {mine && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
         {phrases.map((p, i) => (
           <View key={p.id} testID="phrase-card" style={[styles.card, { backgroundColor: stickerAt(i) }]}>
             <Pressable
@@ -82,10 +72,8 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
               </View>
             </Pressable>
             <View testID="card-side" style={styles.cardSide}>
-              {mine ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => onEdit(p)} style={styles.pencil}>
-                  <Icon name="pencil" size={22} color={palette.text} />
-                </Pressable>
+              {onAddMeaning && p.native === '' ? (
+                <Button kind="outline" label="意味を足す" testID="phrase-add-meaning" onPress={() => onAddMeaning(p)} />
               ) : (
                 <View style={styles.pencil} />
               )}
@@ -97,11 +85,6 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
             </View>
           </View>
         ))}
-        {mine ? (
-          <Button kind="secondary" icon="plus" label="フレーズを足す" testID="set-add-phrase" onPress={onAdd} />
-        ) : (
-          <Text style={type.soft}>アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</Text>
-        )}
       </ScrollView>
     </>
   );

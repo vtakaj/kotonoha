@@ -1,0 +1,25 @@
+{
+  "spec": "211",
+  "branch": "koba/211-own-phrases-ways-in",
+  "at": "2026-12-30T14:24:09.182Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "A fresh install (delete the app, install the build): home, フレーズ集 and the contents of 会議のひとこと, 型で言う and the other sets of the app show no 登録, まとめて足す, フレーズを足す, 直す, pencil, フレーズ集をつくる or 「アプリに入っているフレーズ集は、直したりフレーズを足したりできません。」; フレーズ集 ends with the sets of the app (no 自分のフレーズ card); 練習を始める, the scenes, the calendar and the switches work as before",
+    "A device that has phrases of its own and a set of its own (install this build over the current one, without deleting the app): on フレーズ集, the sets of one's own and 自分のフレーズ are still after the sets of the app with their sizes, tags and switches; each opens read-only, with its phrases newest first, タップで答え and the count of 言えた; turning one off leaves its phrases out of 練習を始める and turning it on brings them back; nothing that was there is missing (a device used since version 1 still has its first default phrases in 自分のフレーズ). Is read-only with on/off the right way to keep them until the owner decides on the existing data (see \\\"Decisions for a human\\\")?",
+    "The contents of a set (of the app, of one's own, and 自分のフレーズ): the cards keep their look and place, the side of a card shows only the count of 言えた, the top has only the back arrow, and nothing is at the bottom of the list",
+    "The share sheet, as before until its own spec: share an English sentence from Safari or Notes to the app; 意味を足す opens on it, 保存 and 「このフレーズを消す」 work; the same sentence again says 「もうあります」. Back without a meaning: in 自分のフレーズ its card has 「意味を足す」, which opens 意味を足す again; is that button right for a shared phrase left without its meaning (see \\\"Decisions for a human\\\")?",
+    "The Android back on フレーズ集, a set's contents, 意味を足す and its question 「このフレーズを消しますか？」 does what the back arrow does, as before"
+  ],
+  "via": "pull request"
+}

@@ -18,12 +18,11 @@ import PraiseMark from './PraiseMark';
 import { lastSaid } from './lastSaid';
 import { planNotices } from './noticePlan';
 import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
-import { readPairs, type Pair } from './pastePairs';
 import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { currentScene, entriesOfScene, PATH_SCENES, PRACTICE_MODES, type PracticeMode } from './paths';
 import { patternWords } from './patternWords';
-import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
+import PhraseSets from './PhraseSets';
 import Practice from './Practice';
 import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
 import SceneSay from './SceneSay';
@@ -35,7 +34,7 @@ import SetContents from './SetContents';
 import { sceneProgress, todayStep } from './stepProgress';
 import { daysThisWeek, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
 import { weekCircles, weekCirclesText, type WeekCircle } from './weekCircles';
-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
+import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
 import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
 import { speak, stopSpeaking } from './speech';
 import { SWAP_CARDS } from './swapCards';
@@ -66,11 +65,6 @@ export default function App() {
   const gateway = useRef<Promise<Gateway> | null>(null);
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [native, setNative] = useState('');
-  const [target, setTarget] = useState('');
-  const [error, setError] = useState(false);
-  const [added, setAdded] = useState(false);
-  const [registering, setRegistering] = useState(false);
   const [practising, setPractising] = useState(false);
   const [selection, setSelection] = useState<Phrase[]>([]);
   // Spec 124: the practice opened from the notice starts without the pattern card.
@@ -112,13 +106,7 @@ export default function App() {
   const [saying, setSaying] = useState<SceneSayItem[] | null>(null);
   // The time of the last read; the figures of home are worked out against it.
   const [now, setNow] = useState(() => new Date());
-  const [pasting, setPasting] = useState(false);
-  const [pasteText, setPasteText] = useState('');
-  const [pairs, setPairs] = useState<Pair[] | null>(null);
-  const [pasteCounts, setPasteCounts] = useState({ unpaired: 0, duplicates: 0 });
-  const [nothingRead, setNothingRead] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const savingPairs = useRef(false);
+  // Spec 211 (#837): the only phrase that is still edited is one shared with no Japanese yet (R-34), on 意味を足す.
   const [editing, setEditing] = useState<Phrase | null>(null);
   const [editNative, setEditNative] = useState('');
   const [editTarget, setEditTarget] = useState('');
@@ -127,8 +115,6 @@ export default function App() {
   const [asking, setAsking] = useState(false);
   const [removeFailed, setRemoveFailed] = useState(false);
   const editBusy = useRef(false);
-  // The phrase being edited came from a share and has no Japanese yet (R-34): the screen is 意味を足す.
-  const addingMeaning = editing !== null && editing.native === '';
 
   const getGateway = () => (gateway.current ??= openGateway());
 
@@ -299,14 +285,9 @@ export default function App() {
   const [contentIds, setContentIds] = useState<string[]>([]);
   const contentsRef = useRef<string | null>(null);
 
-  // The sets of one's own (spec 049), and the sheet that makes or edits one.
+  // The sets of one's own (spec 049). Spec 211 (#837): those a device already has stay listed, to be turned on and off,
+  // opened and practised; none is made, edited or deleted any more.
   const [ownSets, setOwnSets] = useState<PhraseSetInfo[]>([]);
-  const [sheet, setSheet] = useState<{ mode: 'make' } | { mode: 'edit'; id: string } | null>(null);
-  const [sheetError, setSheetError] = useState<'' | 'taken' | 'failed'>('');
-  const sheetBusy = useRef(false);
-  // The question before a set is deleted.
-  const [askingDelete, setAskingDelete] = useState(false);
-  const [deleteFailed, setDeleteFailed] = useState(false);
   // Spec 153 (#631): the first-run notes. Whether this install gets them is decided once, on the first start that reads
   // it: yes when no try is saved yet, no for an update with tries. Until it is read, none shows.
   const [hints, setHints] = useState<{ on: boolean; seen: HintName[] }>({ on: false, seen: [] });
@@ -347,8 +328,6 @@ export default function App() {
   };
   const tileHintLine = (name: TileHint) =>
     tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} closeLabel={CLOSE_LABELS.tile} onClose={() => setTileHint(null)} /> : null;
-
-  const deleteBusy = useRef(false);
 
   const reloadId = useRef(0);
 
@@ -441,24 +420,6 @@ export default function App() {
     });
     return () => subscription.remove();
   }, []);
-
-  // A phrase added from the contents of a set of one's own goes into that set; anywhere else it has no set.
-  const addSetId = contentsId !== null && ownSets.some((s) => s.id === contentsId) ? contentsId : undefined;
-
-  const register = async () => {
-    if (!native.trim() || !target.trim()) {
-      setError(true);
-      setAdded(false);
-      return;
-    }
-    setError(false);
-    const g = await getGateway();
-    await g.phrases.add({ native, target }, addSetId);
-    setNative('');
-    setTarget('');
-    await reload();
-    setAdded(true);
-  };
 
   const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
     if (todayRun.current) todayRun.current.marks++;
@@ -665,7 +626,7 @@ export default function App() {
   // A tapped notification starts practice of its chunk, as the ▶ of 今日のひとこと目 does. Where something is being
   // written or practised, the app only opens.
   const noticeResponse = useLastNoticeResponse();
-  const busy = editing !== null || pasting || registering || sheet !== null || practising || challenge !== null || continuing !== null || saying !== null;
+  const busy = editing !== null || practising || challenge !== null || continuing !== null || saying !== null;
   const startNoticePractice = (chunkId: string) => {
     const chunk = CHUNK_SET.chunks.find((c) => c.id === chunkId);
     const own = onChunkEntries.filter((e) => e.chunkId === chunkId).map((e) => e.phrase);
@@ -693,53 +654,6 @@ export default function App() {
   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
   const saidCount = (phraseId: string) => resultsOf(phraseId).filter((a) => a.result === 'ok').length;
 
-  const openRegister = () => {
-    setNative('');
-    setTarget('');
-    setError(false);
-    setAdded(false);
-    setRegistering(true);
-  };
-
-  const openPaste = () => {
-    setPasteText('');
-    setPairs(null);
-    setPasteCounts({ unpaired: 0, duplicates: 0 });
-    setNothingRead(false);
-    setSaveFailed(false);
-    setPasting(true);
-  };
-
-  const readPasted = () => {
-    const result = readPairs(pasteText, phrases);
-    setPasteCounts({ unpaired: result.unpaired, duplicates: result.duplicates });
-    setSaveFailed(false);
-    if (result.pairs.length === 0) {
-      setNothingRead(true);
-    } else {
-      setNothingRead(false);
-      setPairs(result.pairs);
-    }
-  };
-
-  const savePairs = async () => {
-    // Set before the first await, so a second press before the next render does not save again.
-    if (!pairs || pairs.length === 0 || savingPairs.current) return;
-    savingPairs.current = true;
-    setSaveFailed(false);
-    try {
-      const g = await getGateway();
-      await g.phrases.addMany(pairs, addSetId);
-      await reload();
-      setPasting(false);
-      setRegistering(false);
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      savingPairs.current = false;
-    }
-  };
-
   const openEdit = (p: Phrase) => {
     setEditNative(p.native);
     setEditTarget(p.target);
@@ -753,7 +667,7 @@ export default function App() {
   const saveEdit = async () => {
     if (!editing || editBusy.current) return;
     // A shared phrase (R-34) came with no Japanese, and may be saved still without it; the English is always needed.
-    if ((!editNative.trim() && !addingMeaning) || !editTarget.trim()) {
+    if (!editTarget.trim()) {
       setEditEmpty(true);
       return;
     }
@@ -846,83 +760,12 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [shareMessage]);
 
-  const openSheet = (next: { mode: 'make' } | { mode: 'edit'; id: string }) => {
-    setSheetError('');
-    setAskingDelete(false);
-    setDeleteFailed(false);
-    setSheet(next);
-  };
-
-  // 「つくる」 or 「保存」. A second press before the first save finishes does nothing.
-  const saveSheet = async (name: string, tags: string[]) => {
-    if (!sheet || sheetBusy.current) return;
-    sheetBusy.current = true;
-    setSheetError('');
-    try {
-      const g = await getGateway();
-      if (sheet.mode === 'make') {
-        const id = await g.phraseSets.create(name, tags);
-        setSheet(null);
-        try {
-          await reload();
-        } catch {
-          // The screen keeps what it showed.
-        }
-        await openContents(id);
-      } else {
-        await g.phraseSets.update(sheet.id, name, tags);
-        setSheet(null);
-        await reload();
-      }
-    } catch (e) {
-      setSheetError(e instanceof NameTakenError ? 'taken' : 'failed');
-    } finally {
-      sheetBusy.current = false;
-    }
-  };
-
-  const deleteOwnSet = async () => {
-    if (sheet?.mode !== 'edit' || deleteBusy.current) return;
-    deleteBusy.current = true;
-    setDeleteFailed(false);
-    try {
-      const g = await getGateway();
-      await g.phraseSets.delete(sheet.id);
-      // The contents close first, so that the read after it does not ask for the phrases of a set that is gone.
-      closeContents();
-      setSheet(null);
-      setAskingDelete(false);
-      try {
-        await reload();
-      } catch {
-        // The screen keeps what it showed.
-      }
-    } catch {
-      setDeleteFailed(true);
-    } finally {
-      deleteBusy.current = false;
-    }
-  };
-
   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
   useEffect(() => {
     const onBack = () => {
-      if (sheet) {
-        if (askingDelete) setAskingDelete(false);
-        else setSheet(null);
-        return true;
-      }
       if (editing) {
         if (asking) setAsking(false);
         else setEditing(null);
-        return true;
-      }
-      if (pasting) {
-        setPasting(false);
-        return true;
-      }
-      if (registering) {
-        setRegistering(false);
         return true;
       }
       if (contentsId !== null) {
@@ -973,47 +816,7 @@ export default function App() {
     return () => subscription.remove();
     // closePractice only reads reload, which is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
-
-  const countLines = (
-    <>
-      {pasteCounts.unpaired > 0 ? <Text style={type.soft}>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
-      {pasteCounts.duplicates > 0 ? <Text style={type.soft}>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
-    </>
-  );
-
-  // The sheet of spec 049, and over it the question before a delete. Over the sets screen it makes; over the contents it edits.
-  const renderSheet = () => {
-    const editedId = sheet?.mode === 'edit' ? sheet.id : null;
-    const edited = editedId === null ? undefined : ownSets.find((s) => s.id === editedId);
-    return (
-      <>
-        <SetSheet
-          title={sheet?.mode === 'edit' ? 'フレーズ集を直す' : '新しいフレーズ集'}
-          submitLabel={sheet?.mode === 'edit' ? '保存' : 'つくる'}
-          initialName={edited?.name ?? ''}
-          initialTags={edited?.tags ?? []}
-          knownTags={[...new Set([...sets, ...ownSets].flatMap((s) => s.tags))]}
-          error={sheetError}
-          onSubmit={(name, tags) => void saveSheet(name, tags)}
-          onCancel={() => setSheet(null)}
-          onDelete={edited ? () => {
-            setDeleteFailed(false);
-            setAskingDelete(true);
-          } : undefined}
-        />
-        {askingDelete && edited ? (
-          <DeleteDialog
-            name={edited.name}
-            count={contentIds.length}
-            failed={deleteFailed}
-            onCancel={() => setAskingDelete(false)}
-            onConfirm={() => void deleteOwnSet()}
-          />
-        ) : null}
-      </>
-    );
-  };
+  }, [contentsId, setsOpen, settingsOpen, editing, asking, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
 
   // Spec 130 (decision 011, items 7 and 8): the one main button of home, with no count. It sits on the card of 今日の練習
   // when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's amount is done, it
@@ -1042,7 +845,7 @@ export default function App() {
   if (editing) {
     return (
       <View style={styles.container}>
-        <BackTop title={addingMeaning ? '意味を足す' : 'フレーズを直す'} onBack={() => (asking ? setAsking(false) : setEditing(null))} />
+        <BackTop title="意味を足す" onBack={() => (asking ? setAsking(false) : setEditing(null))} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={type.soft}>母国語</Text>
           <TextInput
@@ -1077,7 +880,7 @@ export default function App() {
           ) : (
             <>
               <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
-              {editEmpty ? <Text style={type.soft}>{addingMeaning ? '学習中の言語を入力してください' : '両方の欄を入力してください'}</Text> : null}
+              {editEmpty ? <Text style={type.soft}>学習中の言語を入力してください</Text> : null}
               {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
               {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps. */}
               <Button
@@ -1091,110 +894,6 @@ export default function App() {
               />
             </>
           )}
-        </ScrollView>
-        <StatusBar style="dark" />
-      </View>
-    );
-  }
-
-  if (pasting && pairs) {
-    return (
-      <View style={styles.container}>
-        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
-        <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-          {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
-          {countLines}
-          {pairs.map((p, i) => (
-            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard]}>
-              <View style={styles.itemText}>
-                <Text style={styles.native}>{p.native}</Text>
-                <Text style={styles.target}>{p.target}</Text>
-              </View>
-              <Button
-                kind="outline"
-                label="外す"
-                accessibilityLabel="外す"
-                onPress={() => setPairs(pairs.filter((_, j) => j !== i))}
-              />
-            </View>
-          ))}
-        </ScrollView>
-        <View style={styles.footer}>
-          {saveFailed ? <Text style={type.soft}>登録できませんでした</Text> : null}
-          {pairs.length > 0 ? (
-            <Button kind="primary" label={`${pairs.length}組を登録`} onPress={() => void savePairs()} />
-          ) : (
-            <Text style={type.soft}>登録する組がありません</Text>
-          )}
-          <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
-        </View>
-        <StatusBar style="dark" />
-      </View>
-    );
-  }
-
-  if (pasting) {
-    return (
-      <View style={styles.container}>
-        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={type.soft}>日本語と英語を貼り付ける</Text>
-          <TextInput
-            accessibilityLabel="日本語と英語を貼り付ける"
-            testID="paste-input"
-            multiline
-            value={pasteText}
-            onChangeText={(t) => {
-              setNothingRead(false);
-              setPasteText(t);
-            }}
-            style={[styles.input, styles.pasteInput]}
-          />
-          <Button kind="primary" label="読み取る" onPress={readPasted} />
-          {nothingRead ? (
-            <>
-              <Text style={type.soft}>組を読み取れませんでした</Text>
-              {countLines}
-            </>
-          ) : null}
-        </ScrollView>
-        <StatusBar style="dark" />
-      </View>
-    );
-  }
-
-  if (registering) {
-    return (
-      <View style={styles.container}>
-        <BackTop title="フレーズを足す" onBack={() => setRegistering(false)} />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={type.soft}>母国語</Text>
-          <TextInput
-            accessibilityLabel="母国語"
-            testID="native-input"
-            value={native}
-            onChangeText={(t) => {
-              setAdded(false);
-              setNative(t);
-            }}
-            style={styles.input}
-          />
-          <Text style={type.soft}>学習中の言語</Text>
-          <TextInput
-            accessibilityLabel="学習中の言語"
-            testID="target-input"
-            value={target}
-            onChangeText={(t) => {
-              setAdded(false);
-              setTarget(t);
-            }}
-            style={styles.input}
-          />
-          <Button kind="primary" label="登録" onPress={() => void register()} />
-          {error ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
-          {added ? <Text style={type.soft}>足しました</Text> : null}
-          {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
-          <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
         </ScrollView>
         <StatusBar style="dark" />
       </View>
@@ -1215,11 +914,8 @@ export default function App() {
           phrases={shown}
           saidCount={saidCount}
           onBack={closeContents}
-          onEdit={openEdit}
-          onAdd={openRegister}
-          onEditSet={own ? () => openSheet({ mode: 'edit', id: own.id }) : undefined}
+          onAddMeaning={own || contentsId === 'mine' ? openEdit : undefined}
         />
-        {sheet && own ? renderSheet() : null}
         <StatusBar style="dark" />
       </View>
     );
@@ -1232,7 +928,6 @@ export default function App() {
           <PhraseSets
             sets={sets}
             own={ownSets}
-            onCreate={() => openSheet({ mode: 'make' })}
             mine={mine}
             message={setsMessage}
             filter={tagFilter}
@@ -1253,7 +948,6 @@ export default function App() {
           }}
           onSets={() => {}}
         />
-        {sheet?.mode === 'make' ? renderSheet() : null}
         <StatusBar style="dark" />
       </View>
     );
@@ -2130,7 +1824,6 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: palette.card,
   },
-  pasteInput: { height: 140, textAlignVertical: 'top' },
   pasteApart: { marginTop: 60 },
   footer: { gap: 12, paddingBottom: 24 },
   list: { flex: 1 },
@@ -2141,9 +1834,5 @@ const styles = StyleSheet.create({
   practiseButton: { flex: 1 },
   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
-  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
-  phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  itemText: { flex: 1, gap: 2 },
   native: { ...fonts.body, color: palette.text, fontSize: 18 },
-  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
 });
