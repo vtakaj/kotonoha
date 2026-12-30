@@ -1,0 +1,23 @@
+{
+  "spec": "200",
+  "branch": "koba/200-two-blocks",
+  "at": "2026-12-30T02:25:28.231Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The 74 splits of \\\"The splits\\\" (a proposal, like the swaps of spec 126 and the examples of spec 130): that the 14 cores and their chunks are where the owner would cut, and that the 60 sentences kept in one block have no chunk to cut off (in particular the questions of \\\"Decisions for a human\\\": Once we know ~, I'm wondering if he knows about this., This is our first time here., Why don't we talk again next week?, Recently, I've been running a lot.)",
+    "The timing on a device, with 練習する or 練習を始める and the delay of the settings (7 s by default): on I'll be out all day on Friday. (型 I'll be out ~) the core I'll be out comes alone at the end of the wait, all day on Friday. half a second later, and the marks a quarter of a second after that; on a sentence of the chunk set with no core (I'm about to make a call.) the whole sentence comes at once at the end of the wait; one's own phrase still comes a word at a time, with the half-second pause after its first words. Is half a second between the blocks right?",
+    "The look of the two blocks: the core in the soft grey of a fresh word, then black when the chunk comes in grey after it; the pattern words of the core turn to the colour of the pattern as before. Nothing else on the screen moves"
+  ],
+  "via": "pull request"
+}

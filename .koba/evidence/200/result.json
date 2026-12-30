@@ -1,0 +1,28 @@
+{
+  "spec": "200",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T02:24:50.821Z",
+  "duration_ms": 37118,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/200-two-blocks",
+  "head": "ae606f6b202f86bfa3097ff504805481647a4bb7",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/answerBlocks.test.ts",
+    "src/answerBlocks.ts",
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

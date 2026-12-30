@@ -1,0 +1,85 @@
+1	1
+== 2
+FAIL src/answerBlocks.test.ts
+  ● the blocks of the delayed display (spec 200) › a sentence of the chunk set with a core is two blocks, the core and then the whole; one with no core is one block (spec 200)
+FAIL src/Practice.test.tsx (15.776 s)
+  ● a sentence of the chunk set comes in two blocks: the core at the end of the wait, the chunk after it 500 ms later (spec 200)
+  ● in pattern practice the pattern words come with the core and take the colour of the pattern when the chunk comes (spec 200)
+Tests:       3 failed, 1072 passed, 1075 total
+1	1
+== 3
+FAIL src/Practice.test.tsx (16.374 s)
+  ● a sentence of the chunk set comes in two blocks: the core at the end of the wait, the chunk after it 500 ms later (spec 200)
+  ● in pattern practice the pattern words come with the core and take the colour of the pattern when the chunk comes (spec 200)
+Tests:       2 failed, 1073 passed, 1075 total
+1	1
+== 4
+FAIL src/Practice.test.tsx (16.611 s)
+  ● first-words mode › a sentence of the chunk set with a core still flows in a word at a time up to its first words; no blocks in first-words mode (spec 080; spec 200)
+Tests:       1 failed, 1074 passed, 1075 total
+1	1
+== 5
+FAIL src/answerBlocks.test.ts
+  ● the blocks of the delayed display (spec 200) › a sentence of the chunk set with a core is two blocks, the core and then the whole; one with no core is one block (spec 200)
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the core and the chunk after it (spec 200) › every sentence of the chunk set has a valid split: a core is its first words, at least one and fewer than all, and holds every fixed word of its pattern (spec 200)
+  ● the core and the chunk after it (spec 200) › 14 of the 74 sentences are split into a core and a chunk; the other 60 are one block (spec 200)
+FAIL src/Practice.test.tsx (16.11 s)
+  ● a sentence of the chunk set comes in two blocks: the core at the end of the wait, the chunk after it 500 ms later (spec 200)
+Tests:       5 failed, 1070 passed, 1075 total
+1	1
+== 6
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the core and the chunk after it (spec 200) › every sentence of the chunk set has a valid split: a core is its first words, at least one and fewer than all, and holds every fixed word of its pattern (spec 200)
+  ● the core and the chunk after it (spec 200) › 14 of the 74 sentences are split into a core and a chunk; the other 60 are one block (spec 200)
+Tests:       3 failed, 1072 passed, 1075 total
+1	1
+== 7
+FAIL src/answerBlocks.test.ts
+  ● the blocks of the delayed display (spec 200) › any other sentence has no blocks and keeps the word at a time: the learner's own, another set, a swap, a sentence of the chunk set changed by a word (spec 200)
+FAIL src/firstRunWait.test.tsx
+  ● the answer waits while the two lines of the first practice show (spec 162) › with the two lines over the first sentence, no word of the answer comes and the bar does not drain; 閉じる starts the 7 seconds from then (spec 162)
+  ● the answer waits while the two lines of the first practice show (spec 162) › 答えを見る under the lines shows the whole answer at once; the lines stay to the first mark, and the next sentence waits 7 seconds as before (spec 162)
+  ● the answer waits while the two lines of the first practice show (spec 162) › without the lines (none given, seen, or only the bubble due) the answer comes after 7 seconds as before (spec 162)
+FAIL src/Practice.test.tsx (16.13 s)
+  ● the answer appears after 7 seconds
+  ● the answer waits for the delay given
+  ● a delay of three seconds
+  ● mark buttons appear with the answer
+  ● one press saves and shows the next phrase
+  ● a phrase that could not be said comes back at the end
+  ● the time-left bar is seen only while the answer is hidden
+  ● the answer flows in one word at a time
+  ● the looks of the three kinds of word
+  ● the label holds only the words that are visible
+  ● a screen reader cannot read the answer while it is hidden (#507)
+  ● the rest of the answer comes 500 ms after the first words (spec 123)
+  ● a sentence that is not word for word one of the chunk set keeps the word at a time and the pause after its first words (spec 123; spec 200)
+  ● no pause when the first words are the whole answer
+  ● the screen while the words appear
+  ● the marks are usable with the whole answer
+  ● whitespace does not make words
+  ● every showing starts with no hint
+  ● every showing starts with no hint, after a mark and after 次へ
+  ● the pattern words flow in like the others
+  ● 聞く comes with the whole answer
+  ● the marks wait for the whole answer
+  ● 聞く keeps its place
+  ● 答えを見る stays until the answer is whole (spec 123)
+  ● every showing starts on the card with nothing shown
+  ● the answer card is white, with no border
+  ● the timers are cleared when the view is closed
+  ● 答えを見る › while the answer flows in, it shows the rest
+  ● a phrase said four times waits three seconds, and says so while waiting
+  ● a phrase said less than twice waits the time of the settings, with no note
+  ● the settings stay the longest time
+  ● a phrase said six times waits two seconds, from three in the settings
+  ● 言えなかった goes on at once (spec 133) › once 言えなかった is saved, the next phrase comes at once with a fresh wait, and the missed one comes back at the end; no 言い直した or 次へ (spec 133)
+FAIL src/App.test.tsx (33.86 s)
+  ● the chosen delay is used and kept
+  ● a practice started before the stored delay is read uses 7000
+  ● a failed save of the delay
+Tests:       40 failed, 1035 passed, 1075 total
+91b97c39c1b57e7efd456d897211064f655b32e1 0000000000000000000000000000000000000000

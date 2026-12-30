@@ -1,4 +1,4 @@
-import { chunks } from '../chunks';
+import { chunks, splitWords } from '../chunks';
 import { patternWords } from '../patternWords';
 import { CHUNK_SET } from './chunkSet';
 import { DEFAULT_SET } from './defaultSet';
@@ -45,11 +45,30 @@ const EXPECTED: Row[] = [
   ['how-was', 'How was ~', '〜はどうでしたか', [['休暇はどうでしたか', 'How was your vacation?'], ['出張はどうでしたか', 'How was your business trip?']]],
 ];
 
+// Spec 200 (#806): the core of each sentence that has one chunk after it, a proposal for the owner to check. Every other
+// sentence is one block.
+const CORES: Record<string, string> = {
+  "I'm planning to release it next week.": "I'm planning to release it",
+  "I'll be out all day on Friday.": "I'll be out",
+  "I'll be out on vacation next week.": "I'll be out",
+  "I'll keep testing it today.": "I'll keep testing it",
+  "Ideally, we'd finish it this month.": "Ideally, we'd finish it",
+  "Ideally, we'd have one more person on the team.": "Ideally, we'd have one more person",
+  "Looks like there's a problem with the connection.": "Looks like there's a problem",
+  "Looks like there's a conflict in the schedule.": "Looks like there's a conflict",
+  "Recently, I've been running a lot.": "Recently, I've been running",
+  'I feel like going to bed early today.': 'I feel like going to bed',
+  'It takes about 10 minutes to get to the station.': 'It takes about 10 minutes',
+  'It takes about 20 minutes by train.': 'It takes about 20 minutes',
+  'This is our first time here.': 'This is our first time',
+  "Why don't we talk again next week?": "Why don't we talk again",
+};
+
 const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
   id,
   pattern,
   gloss,
-  phrases: phrases.map(([native, target]) => ({ native, target })),
+  phrases: phrases.map(([native, target]) => (CORES[target] === undefined ? { native, target } : { native, target, core: CORES[target] })),
 }));
 
 const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
@@ -60,7 +79,7 @@ describe('chunk set', () => {
     expect(CHUNK_SET.chunks).toEqual(literal);
     for (const c of CHUNK_SET.chunks) {
       expect(Object.keys(c).sort()).toEqual(['gloss', 'id', 'pattern', 'phrases']);
-      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(['native', 'target']);
+      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(p.core === undefined ? ['native', 'target'] : ['core', 'native', 'target']);
     }
   });
 
@@ -93,7 +112,7 @@ describe('chunk set', () => {
       const c = CHUNK_SET.chunks[i];
       expect(c.pattern).toBe(old.pattern);
       expect(c.gloss).toBe(old.gloss);
-      expect(c.phrases).toEqual(old.examples.slice(0, 2));
+      expect(c.phrases.map(({ native, target }) => ({ native, target }))).toEqual(old.examples.slice(0, 2));
     });
   });
 
@@ -106,7 +125,35 @@ describe('chunk set', () => {
   });
 });
 
+describe('the core and the chunk after it (spec 200)', () => {
+  it('every sentence of the chunk set has a valid split: a core is its first words, at least one and fewer than all, and holds every fixed word of its pattern (spec 200)', () => {
+    for (const c of CHUNK_SET.chunks) {
+      for (const p of c.phrases) {
+        if (p.core === undefined) continue;
+        const words = splitWords(p.target);
+        const core = splitWords(p.core);
+        expect([p.target, core.length > 0, core.length < words.length]).toEqual([p.target, true, true]);
+        expect(words.slice(0, core.length)).toEqual(core);
+        expect(p.target.startsWith(`${p.core} `)).toBe(true);
+        expect(p.core).toBe(p.core.trim());
+        // Not cut inside the pattern: its fixed words are all in the core.
+        const fixed = patternWords(c.pattern, p.target) ?? [];
+        expect([p.target, fixed.every((i) => i < core.length)]).toEqual([p.target, true]);
+      }
+    }
+  });
+
+  it('14 of the 74 sentences are split into a core and a chunk; the other 60 are one block (spec 200)', () => {
+    const all = CHUNK_SET.chunks.flatMap((c) => c.phrases);
+    expect(all).toHaveLength(74);
+    const split = all.filter((p) => p.core !== undefined);
+    expect(split.map((p) => [p.target, p.core])).toEqual(Object.entries(CORES));
+    expect(all.length - split.length).toBe(60);
+  });
+});
+
 describe('the question patterns of spec 157', () => {
+
   it('the five patterns of spec 157 ask with What, Why, When, Where and How, and come after the 32 (spec 157)', () => {
     const asked = CHUNK_SET.chunks.slice(32);
     expect(asked.map((c) => c.pattern)).toEqual(['What do you think about ~', "Why don't we ~", 'When can you ~', 'Where is ~', 'How was ~']);

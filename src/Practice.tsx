@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { splitWords } from './chunks';
+import { answerBlocks } from './answerBlocks';
 import { answerDelayFor } from './answerDelay';
 import Celebration from './Celebration';
 import { celebrationOf } from './celebrationSizes';
@@ -37,16 +38,51 @@ const STEP_MS = 240;
 // Decision 009, item 5 (spec 123): after the first words of the answer, the rest waits this long. Provisional.
 const FIRST_WORDS_PAUSE_MS = 500;
 
+// Spec 200 (#806): a sentence of the chunk set shows in blocks, its core and then the chunk after it (answerBlocks); the
+// chunk comes this long after the core, as long as the pause of spec 123. Provisional.
+const CHUNK_PAUSE_MS = 500;
+
 // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
 const PATTERN_CARD_MS = 3000;
 
 // First-words mode: how long the whole answer shows after the mark, before the next phrase.
 const WHOLE_ANSWER_MS = 1500;
 
-// The look of the i-th word (from 1) at `at`, the place of the answer. 0 is waiting; at k the k-th word is fresh and the
-// words before it are shown; at k + 0.5 the words up to the k-th are shown and none is fresh; the last place is the whole
-// answer.
-const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
+// The steps of the answer: `stops[k - 1]` words are out after step k, which comes `at[k - 1]` ms after the wait; the
+// whole answer comes STEP_MS after the last step.
+// Spec 200: a sentence of the chunk set comes in its blocks, CHUNK_PAUSE_MS apart (the core and then the chunk, or the
+// whole in one block). Any other sentence, and every sentence in first-words mode, comes a word at a time, STEP_MS
+// apart, with one more step after the first words when words follow them (spec 123): the pause, with the first words
+// shown and none fresh, which takes FIRST_WORDS_PAUSE_MS in place of STEP_MS.
+const scheduleOf = (target: string, wordCount: number, firstCount: number, firstOnly: boolean) => {
+  const blocks = firstOnly || wordCount === 0 ? undefined : answerBlocks(target);
+  if (blocks) return { stops: blocks, at: blocks.map((_, k) => CHUNK_PAUSE_MS * k) };
+  const shownCount = firstOnly ? firstCount : wordCount;
+  const stops: number[] = [];
+  const at: number[] = [];
+  for (let i = 1; i <= firstCount; i++) {
+    stops.push(i);
+    at.push(STEP_MS * (i - 1));
+  }
+  if (firstCount < shownCount) {
+    stops.push(firstCount);
+    at.push(STEP_MS * firstCount);
+    for (let i = firstCount + 1; i <= shownCount; i++) {
+      stops.push(i);
+      at.push(STEP_MS * (i - 1) + FIRST_WORDS_PAUSE_MS);
+    }
+  }
+  return { stops, at };
+};
+
+// The look of the i-th word (from 1) at step `step`. 0 is waiting; at step k the words out since step k - 1 are fresh and
+// those before them shown (none is fresh at the pause of spec 123); after the last step all of them are shown.
+const wordLook = (i: number, step: number, stops: number[]) => {
+  if (step === 0) return 'hidden';
+  const upTo = stops[Math.min(step, stops.length) - 1] ?? 0;
+  const before = step > stops.length ? upTo : (stops[step - 2] ?? 0);
+  return i <= before ? 'shown' : i <= upTo ? 'fresh' : 'hidden';
+};
 
 // 'off': a card of 替えて言う was marked; it is not recorded (spec 128).
 type SaveState = 'none' | 'saving' | 'failed' | 'off';
@@ -147,7 +183,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   ]);
   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
   const [showKey, setShowKey] = useState(0);
-  // 0 while waiting, then one more for each word that becomes fresh; the last step is the whole answer.
+  // 0 while waiting, then one more for each word or block that becomes fresh (and the pause of spec 123); the last step
+  // is the whole answer.
   const [step, setStep] = useState(0);
   const [save, setSave] = useState<SaveState>('none');
   const [result, setResult] = useState<AttemptResult | null>(null);
@@ -171,12 +208,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const words = finished || carding || talking || !head ? [] : splitWords(head.phrase.target);
   const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
   const shownCount = firstOnly ? firstCount : words.length;
-  // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
-  const paused = firstCount < shownCount;
-  const answeredAt = shownCount + (paused ? 2 : 1);
-  const placeOf = (s: number) => (!paused || s <= firstCount ? s : s === firstCount + 1 ? firstCount + 0.5 : s - 1);
+  const target = head?.phrase.target ?? '';
+  const schedule = useMemo(() => scheduleOf(target, words.length, firstCount, firstOnly), [target, words.length, firstCount, firstOnly]);
+  const answeredAt = schedule.stops.length + 1;
   // Before the mark only the first words can show; after it, all of them.
-  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
+  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step, schedule.stops));
   // Counted from `before` only, so a phrase keeps its time through one practice.
   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
   const delayMs = answerDelayFor(settingMs, saidCount);
@@ -267,12 +303,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   useEffect(() => {
     if (finished || carding || talking || answered || held) return;
     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
-    // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
-    const timeOf = (s: number) =>
-      paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
+    const { at } = schedule;
+    const timeOf = (s: number) => delayMs + (s <= at.length ? at[s - 1] : (at[at.length - 1] ?? -STEP_MS) + STEP_MS);
     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
     return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, paused, firstCount]);
+  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, schedule]);
 
   useEffect(() => {
     if (finished || carding || talking || !waiting) return;
