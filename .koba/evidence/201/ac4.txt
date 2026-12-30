@@ -1,0 +1,27 @@
+1	1
+== 2
+FAIL src/answerBlocks.test.ts
+  ● the blocks of the delayed display (spec 200) › a sentence of the chunk set with a core is two blocks, the core and then the whole; one with no core is one block (spec 200)
+FAIL src/Practice.test.tsx (17.355 s)
+  ● a sentence of the chunk set with no core comes whole in one block (spec 200)
+  ● a phrase of a pattern shows its answer like any phrase
+  ● pattern practice shortens the time too, after the pattern card
+FAIL src/App.test.tsx (32.14 s)
+  ● a new install: the answer and the three seconds wait while a first-run note shows (spec 162) › the first sentence of 練習する keeps its answer back under the two lines until 閉じる, and the next sentence waits 7 seconds as before (spec 162)
+Tests:       5 failed, 1070 passed, 1075 total
+1	1
+== 3
+FAIL src/phraseSets/chunkSwaps.test.ts
+  ● swaps keep the fixed part of their pattern (spec 137) › every swap but a 疑問形 swap follows its pattern: the fixed part of the 型 chip stays (spec 137)
+  ● 疑問形 and the question patterns (spec 157) › only a 疑問形 swap leaves its pattern; the patterns that already ask and the five of spec 157 have none (spec 157)
+FAIL src/swapCards.test.ts
+  ● each swap card carries the sentence it is built on; it is not the answer, and starts like it only with words the 型 chip shows (spec 131)
+FAIL src/phraseSets/chunkExamples.test.ts
+  ● every pattern of the chunk set has one example that follows it and is none of its phrases or swaps (spec 130)
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● chunk set › the first ten chunks come from spec 015
+  ● chunk set › every phrase follows its pattern
+  ● the core and the chunk after it (spec 200) › every sentence of the chunk set has a valid split: a core is its first words, at least one and fewer than all, and holds every fixed word of its pattern (spec 200)
+Tests:       8 failed, 1067 passed, 1075 total
+0410975010a3024d52dff6b23d89cbf3937cd3b6 0000000000000000000000000000000000000000
