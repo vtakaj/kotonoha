@@ -379,7 +379,8 @@ describe('the questions of 続きを言う', () => {
     }
     const one = selectContinue(allEntries().filter((e) => e.chunkId === 'about-to'), seeded(1));
     expect(one).toEqual([
-      { chunkId: 'about-to', opening: "I'm about to...", examples: ["I'm about to make a call.", "I'm about to join a meeting."] },
+      // Spec 206: with the extension of the pattern as its model.
+      { chunkId: 'about-to', opening: "I'm about to...", examples: ["I'm about to make a call.", "I'm about to join a meeting."], model: "I'm about to join a meeting with the client." },
     ]);
   });
 

@@ -7386,6 +7386,23 @@ describe('続きを言う', () => {
     expect(expectOneFlatLook()).toBeGreaterThan(0);
     spy.mockRestore();
   });
+
+  test('例を見る on the screen of 続きを言う shows the extension of the pattern of the opening first (spec 206)', async () => {
+    stubAppState();
+    const { spy } = await bothSetsDatabase();
+    setNow(WEDNESDAY);
+    await render(<App />);
+    await screen.findByTestId('home-scenes');
+    await openStep('step-continue');
+    await screen.findByTestId('continue-card');
+    expect(screen.queryByTestId('continue-model')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '例を見る' }));
+    const chunk = chunkOfExamples(shownExamples());
+    expect(screen.getByTestId('continue-opening').props.children).toBe(firstOf(chunk.pattern));
+    expect(screen.getByTestId('continue-model').props.children).toBe(CHUNK_EXTENSIONS[chunk.id].target);
+    expect(japaneseOutsideFixed()).toEqual([]);
+    spy.mockRestore();
+  });
 });
 
 // ---- Spec 101: 場面で言う ----

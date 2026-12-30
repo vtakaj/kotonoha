@@ -3689,3 +3689,26 @@ describe('the praise at the end of a practice (spec 167)', () => {
     listen.mockRestore();
   });
 });
+
+// ---- Spec 206: the model of 続きを言う (#806) ----
+
+describe('the model of a step of 続きを言う (spec 206)', () => {
+  test('例を見る on a step of 続きを言う shows the extension of the pattern first, in heavy type, then its two sentences; a step of 質問に答える has no model (spec 206)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    expect(screen.queryByTestId('talk-model')).toBeNull();
+    await fireEvent.press(screen.getByText('例を見る'));
+    const panel = screen.getByTestId('talk-examples');
+    const model = within(panel).getByTestId('talk-model');
+    expect(model.props.children).toBe(CHUNK_EXTENSIONS['once-we-know'].target);
+    expect(placeIn(panel as unknown as TreeNode, model)).toBeLessThan(placeIn(panel as unknown as TreeNode, within(panel).getAllByTestId('talk-example')[0]));
+    expect(styleOf(model)).toMatchObject({ ...fonts.phraseHeavy, fontSize: 18, color: palette.text });
+    expect(within(panel).getAllByTestId('talk-example').map((e) => e.props.children)).toEqual(CHUNK_SET.chunks.find((c) => c.id === 'once-we-know')!.phrases.map((p) => p.target));
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+    await fireEvent.press(screen.getByText('例を見る'));
+    expect(screen.queryByTestId('talk-model')).toBeNull();
+  });
+});

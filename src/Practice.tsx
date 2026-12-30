@@ -551,6 +551,12 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           </View>
           {examples ? (
             <View testID="talk-examples" style={styles.talkExamples}>
+              {/* Spec 206 (#806): 続きを言う shows its model first, as on its own screen. */}
+              {talk.kind === 'continue' && talk.item.model ? (
+                <Text testID="talk-model" style={styles.talkModel}>
+                  {talk.item.model}
+                </Text>
+              ) : null}
               {talk.item.examples.map((example) => (
                 <Text key={example} testID="talk-example" style={styles.talkExample}>
                   {example}
@@ -725,6 +731,7 @@ const styles = StyleSheet.create({
   talkQuestion: { ...fonts.phraseHeavy, color: palette.text, fontSize: typography.size.phrase, textAlign: 'center' },
   talkExamples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
   talkExample: { ...fonts.phrase, color: palette.text, fontSize: 18 },
+  talkModel: { ...fonts.phraseHeavy, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1, opacity: 1 },
   track: { height: 24, borderRadius: PILL, backgroundColor: palette.card, overflow: 'hidden' },
