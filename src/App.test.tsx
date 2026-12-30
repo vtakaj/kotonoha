@@ -10696,8 +10696,9 @@ describe('a new install: the answer and the three seconds wait while a first-run
     await wait(6900);
     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
     await wait(100);
-    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
-    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+    // The first block of a sentence of the chunk set, in place of its first word (spec 200). Spec 201 (#813): its exact
+    // length. 「I'll walk you through the steps.」 has no core, so the block is its six words.
+    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(6);
     await wait(11500);
     await fireEvent.press(screen.getByText('言えた'));
     await settle();
@@ -10706,8 +10707,9 @@ describe('a new install: the answer and the three seconds wait while a first-run
     await wait(6900);
     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
     await wait(100);
-    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
-    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+    // The first block of a sentence of the chunk set, in place of its first word (spec 200). Spec 201 (#813): the next
+    // sentence, 「I'll walk you through the changes.」, has no core either.
+    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(6);
     spy.mockRestore();
   });
 

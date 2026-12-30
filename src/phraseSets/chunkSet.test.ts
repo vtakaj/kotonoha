@@ -137,8 +137,10 @@ describe('the core and the chunk after it (spec 200)', () => {
         expect(p.target.startsWith(`${p.core} `)).toBe(true);
         expect(p.core).toBe(p.core.trim());
         // Not cut inside the pattern: its fixed words are all in the core.
-        const fixed = patternWords(c.pattern, p.target) ?? [];
-        expect([p.target, fixed.every((i) => i < core.length)]).toEqual([p.target, true]);
+        // Spec 201 (#813): the fixed words must be found; with none found, the check below would pass whatever the core is.
+        const fixed = patternWords(c.pattern, p.target);
+        expect([p.target, fixed === undefined]).toEqual([p.target, false]);
+        expect([p.target, fixed?.every((i) => i < core.length)]).toEqual([p.target, true]);
       }
     }
   });
