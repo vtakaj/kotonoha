@@ -5,7 +5,7 @@ English | [日本語](design-system.ja.md)
 The look of the app. This is a requirement ([R-18](../requirements.md)); the UI is redone to follow it.
 
 - Source: the owner's issue #847 (2026-12-30). What the issue does not give is not filled in here; it is marked **decided in implementation specs**
-- Open points are under [Open points](#open-points)
+- What the owner decided is under [Decided](#decided-formerly-open-points)
 
 ## What this replaces
 
@@ -37,7 +37,7 @@ Cautions:
 | Primary Light | `#EFF6FF` | `#172554` | A pale ground of the main colour |
 | Surface | `#F8FAFC` | `#1E293B` | Cards |
 | Border | `#E2E8F0` | `#334155` | Lines between things |
-| Success | `#15803D` | `#4ADE80` | Only a small "done" mark. Never a fill |
+| Success | `#15803D` | `#4ADE80` | Only a small "done" mark. Never a fill (kept by the owner, #849) |
 
 - The tokens are held for two themes. Components do not write colour codes; they take them from the tokens
 - The issue gives no accent colour, no error colour and no pressed state: **decided in implementation specs**, within the direction and the contrast rules
@@ -68,7 +68,7 @@ Computed with the WCAG formula:
 ## The mark, the icon, the launch screen and the end of practice
 
 - **The leaf motif is retired completely**: in the icon, the launch screen, the celebration and the decoration of home
-- The new mark: a speech mark (吹き出し) is the first candidate, as it connects with the meaning of 「ひとことめ」. The icon and the launch screen are made again with it. Its shape is open ([Open points](#open-points))
+- The new mark: a speech mark (吹き出し) is the first candidate, as it connects with the meaning of 「ひとことめ」. The icon and the launch screen are made again with it. Its shape is candidate A ([Decided](#decided-formerly-open-points))
 - The launch screen: a white background, the logo and a short line of type
 - The end of practice: restrained, about a check mark and a short message
 
@@ -104,7 +104,7 @@ Computed with the WCAG formula:
 - Scene cards keep photos, small, so that a scene is understood at a glance
 - Corners 12–16 px. No text over a photo. One tone and brightness across the photos
 - In dark mode the photos themselves are not darkened
-- Categories 仕事 (work), 日常 (daily life), 雑談 (small talk), 旅行 (travel): AI-generated, photo-like, natural light and low saturation, in `assets/`. Whether the 4 generated photos are adopted with this palette is open
+- Categories 仕事 (work), 日常 (daily life), 雑談 (small talk), 旅行 (travel): AI-generated, photo-like, natural light and low saturation, in `assets/`. The 4 generated photos are adopted (the owner, #849)
 
 ## Home
 
@@ -129,15 +129,14 @@ src/design-system/
 
 `colors` holds a light and a dark set. The deliverable goes down to code for Expo, written in the implementation specs; this document holds the rules only.
 
-## Open points
+## Decided (formerly open points)
 
-From #847:
+The owner decided them in a comment on #849 (2026-12-30):
 
-- The shape of the speech mark: several icon candidates are made, and the owner picks one
-- Whether the green of Success stays (the owner is checking)
-- Whether the 4 scene photos (仕事, 日常, 雑談, 旅行; generated, not approved) are adopted with this palette
-
-Also: the impact on the store listing and the screenshots (#501) is to be checked.
+- The speech mark is candidate A: a white speech mark with three dots on a blue ground (`#1D4ED8`), so that it is easy to find on the home screen
+- The green of Success stays, only for small marks such as a check mark, never as a fill
+- The 4 scene photos (仕事, 日常, 雑談, 旅行) are adopted, placed small, with one tone and brightness
+- The store listing and the screenshots (#501) do not change now; they are replaced together once the screens of v2 are made
 
 ## Notes for the implementation specs (the assistant's)
 
