@@ -1,7 +1,7 @@
 ---
 id: 201
 title: Tests only — the verifier follow-ups of spec 200 — the test of the first sentence of 練習する counts the exact words of its first block, and the test of the split of every sentence of the chunk set checks that the fixed words of its pattern are found
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/201-follow-ups-200.md
 irreversible: []
 issues: [813]
