@@ -173,6 +173,8 @@ test('practice: the line shows also on the pattern card, when that is what comes
 test('practice: on the steps of 続きを言う and 場面で言う, 言えなかった shows a line and 言えた none (spec 150)', async () => {
   await render(<Practice patterns={patterns} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
   await mark('言えた');
+  // The extension of the pattern comes between the sentence and the steps (spec 204).
+  await mark('言えた');
   expect(screen.getByTestId('talk-label')).toBeTruthy();
   await press('言えなかった');
   expect(screen.getByTestId('talk-label')).toBeTruthy();
