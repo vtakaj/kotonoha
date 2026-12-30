@@ -1,7 +1,7 @@
 ---
 id: 205
 title: Tests and one comment — the verifier follow-ups of spec 204 — the test of the extension card and the test of the blocks of an extension each check one case written out, and the comment of chunkExtensions.ts says who reads it
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/205-follow-ups-204.md
 irreversible: []
 issues: [823]
