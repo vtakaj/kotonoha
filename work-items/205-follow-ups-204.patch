@@ -1,0 +1,39 @@
+diff --git a/src/answerBlocks.test.ts b/src/answerBlocks.test.ts
+index 7881939..9c96b6b 100644
+--- a/src/answerBlocks.test.ts
++++ b/src/answerBlocks.test.ts
+@@ -34,6 +34,8 @@ describe('the blocks of an extension (spec 204)', () => {
+     for (const x of extensions) {
+       expect([x.target, answerBlocks(x.target)]).toEqual([x.target, [splitWords(x.core).length, splitWords(x.target).length]]);
+     }
++    // Spec 205 (#823): one extension with its blocks written out, not counted from its core and target as above.
++    expect(answerBlocks("I'll walk you through the steps after lunch.")).toEqual([6, 8]);
+     // Its end mark changed, it is not word for word the extension.
+     for (const x of extensions) expect([x.target, answerBlocks(x.target.replace(/[.?]$/, '!'))]).toEqual([x.target, undefined]);
+   });
+diff --git a/src/extensionCard.test.ts b/src/extensionCard.test.ts
+index d410c8b..9ad07da 100644
+--- a/src/extensionCard.test.ts
++++ b/src/extensionCard.test.ts
+@@ -8,6 +8,8 @@ describe('the extension card of a pattern (spec 204)', () => {
+       const x = CHUNK_EXTENSIONS[c.id];
+       expect(extensionCardOf(c.id)).toEqual({ id: `extension:${c.id}`, native: x.native, target: x.target, nativeLang: 'ja', targetLang: 'en', createdAt: '' });
+     }
++    // Spec 205 (#823): one card written out, not built from the data as the loop above is.
++    expect(extensionCardOf('walk-you-through')).toEqual({ id: 'extension:walk-you-through', native: '昼食のあとで手順を順に説明します', target: "I'll walk you through the steps after lunch.", nativeLang: 'ja', targetLang: 'en', createdAt: '' });
+     expect(extensionCardOf('own-pattern')).toBeUndefined();
+     expect(extensionCardOf('toString')).toBeUndefined();
+     expect(extensionCardOf('')).toBeUndefined();
+diff --git a/src/phraseSets/chunkExtensions.ts b/src/phraseSets/chunkExtensions.ts
+index 934eee1..9f916d1 100644
+--- a/src/phraseSets/chunkExtensions.ts
++++ b/src/phraseSets/chunkExtensions.ts
+@@ -1,6 +1,7 @@
+ // One extension of each pattern of the chunk set (spec 202, #806): a short core of the pattern (subject and verb, with
+ // what the verb needs) and exactly one chunk after it (when, where, how, why, with whom or for whom), the finished
+-// sentence the learner practises between steps of a longer sentence. Nothing reads this file yet: the next spec uses it.
++// sentence the learner practises between steps of a longer sentence. `extensionCard.ts` and
++// `answerBlocks.ts` read it (spec 204).
+ //
+ // - `target` is `${core} ${chunk}` and the end mark of the pattern's phrases: `?` for a pattern whose phrases are
+ //   questions, `.` for the others. `core` and `chunk` carry no end mark. The chunk is one to four words.
