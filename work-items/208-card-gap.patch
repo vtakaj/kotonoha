@@ -1,0 +1,201 @@
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 3122a06..0a7a691 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -1217,7 +1217,8 @@ const hidden = (n: number) => Array.from({ length: n }, () => 'hidden' as Kind);
+ 
+ test('the question and the place of the answer on one card', async () => {
+   await render(<Practice phrases={[nice]} onMark={jest.fn()} onClose={jest.fn()} />);
+-  expect(cardOrder()).toEqual(['native-sentence', 'time-left', 'words']);
++  // Spec 208 (#832): the Japanese and the answer are together, the answer right under it; the bar is under them.
++  expect(cardOrder()).toEqual(['answer-pair', 'time-left']);
+   expect(kinds()).toEqual(hidden(4));
+   expect(within(screen.getByTestId('answer-card')).getAllByTestId('answer-word-hidden')).toHaveLength(4);
+   // The native sentence is on the card only.
+@@ -3712,3 +3713,112 @@ describe('the model of a step of 続きを言う (spec 206)', () => {
+     expect(screen.queryByTestId('talk-model')).toBeNull();
+   });
+ });
++
++// ---- Spec 208: the answer right under the Japanese (#832) ----
++
++describe('the answer right under the Japanese (spec 208)', () => {
++  // What the pair holds, in order, as cardOrder does for the card.
++  const pairOrder = () =>
++    (findNode('answer-pair').children as Node[]).map((c) => (c.props.testID !== undefined ? String(c.props.testID) : c.type === 'Text' ? 'words' : '?'));
++  // The answer: the text of the words, which has no testID of its own.
++  const answerNode = () => (findNode('answer-pair').children as Node[])[1];
++  // The place of the Japanese in the tree: the index of each node on the way from the root to it.
++  const pathOf = (testID: string) => {
++    const walk = (n: Node | string | null | undefined, path: number[]): number[] | null => {
++      if (!n || typeof n === 'string') return null;
++      if (n.props.testID === testID) return path;
++      for (const [i, c] of (n.children ?? []).entries()) {
++        const found = walk(c, [...path, i]);
++        if (found) return found;
++      }
++      return null;
++    };
++    const roots = [screen.toJSON()].flat() as Node[];
++    for (const [i, r] of roots.entries()) {
++      const found = walk(r, [i]);
++      if (found) return found;
++    }
++    throw new Error(`no ${testID}`);
++  };
++  const LAYOUT_KEYS = ['height', 'maxHeight', 'minHeight', 'flex', 'flexGrow', 'flexBasis', 'justifyContent', 'overflow', 'position', 'marginTop', 'marginBottom', 'paddingTop', 'paddingBottom'];
++
++  test('the answer is in the same container as the Japanese, directly after it, spacing.sm apart; the time bar and the note come under them (spec 208)', async () => {
++    await render(<Practice phrases={phrases} attempts={sayings('a', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
++    expect(pairOrder()).toEqual(['native-sentence', 'words']);
++    // Nothing but the gap: no space-between, no flex spacer, no height, no margin between the two.
++    expect(styleOf(screen.getByTestId('answer-pair'))).toEqual({ gap: spacing.sm });
++    expect(Object.values(spacing)).toContain(styleOf(screen.getByTestId('answer-pair')).gap);
++    for (const key of LAYOUT_KEYS) {
++      expect([key, styleOf(screen.getByTestId('native-sentence'))[key]]).toEqual([key, undefined]);
++      expect([key, styleOf(answerNode() as never)[key]]).toEqual([key, undefined]);
++    }
++    expect(cardOrder()).toEqual(['answer-pair', 'time-left', 'delay-note']);
++    // The card around them keeps its look (spec 029).
++    expect(styleOf(screen.getByTestId('answer-card'))).toEqual({ backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 });
++  });
++
++  test('from the wait to the whole answer, through the two blocks and 答えを見る, the Japanese keeps its place and the answer its words; the bar and the note keep their place, unseen (spec 208)', async () => {
++    await render(<Practice phrases={[friday, other]} attempts={sayings('n', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
++    const at = pathOf('native-sentence');
++    const expectSame = () => {
++      expect(pathOf('native-sentence')).toEqual(at);
++      expect(pairOrder()).toEqual(['native-sentence', 'words']);
++      expect(wordElements()).toHaveLength(7);
++      expect(cardOrder()).toEqual(['answer-pair', 'time-left', 'delay-note']);
++    };
++    expectSame();
++    expect(kinds()).toEqual(hidden(7));
++    // The delay of 3 seconds (said four times, spec 077), then the core and the chunk 500 ms later (spec 200).
++    await advance(3000);
++    expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden'));
++    expectSame();
++    expect(styleOf(screen.getByTestId('time-left')).opacity).toBe(0);
++    expect(styleOf(screen.getByTestId('delay-note')).opacity).toBe(0);
++    await advance(500);
++    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh', 'fresh', 'fresh', 'fresh'));
++    expectSame();
++    await advance(240);
++    expect(kinds()).toEqual(hidden(7).map(() => 'shown'));
++    expectSame();
++    // The next sentence, answered at once with 答えを見る.
++    await fireEvent.press(screen.getByText('言えた'));
++    await act(async () => {});
++    expect(pathOf('native-sentence')).toEqual(at);
++    expect(wordElements()).toHaveLength(2);
++    expect(kinds()).toEqual(hidden(2));
++    await fireEvent.press(screen.getByText('答えを見る'));
++    expect(pathOf('native-sentence')).toEqual(at);
++    expect(pairOrder()).toEqual(['native-sentence', 'words']);
++    expect(kinds()).toEqual(['shown', 'shown']);
++  });
++
++  test('the extension of a pattern has the same pair: its Japanese with its answer right under it (spec 208; spec 204)', async () => {
++    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
++    const at = pathOf('native-sentence');
++    await passTo(2);
++    expect(nativeNow()).toBe(CHUNK_EXTENSIONS['once-we-know'].native);
++    expect(pathOf('native-sentence')).toEqual(at);
++    expect(pairOrder()).toEqual(['native-sentence', 'words']);
++    expect(styleOf(screen.getByTestId('answer-pair'))).toEqual({ gap: spacing.sm });
++    expect(cardOrder()).toEqual(['answer-pair', 'time-left']);
++  });
++
++  test('nothing fixes a height that could cut the Japanese or the answer at a large text size: they wrap, grow with the text size and the middle scrolls (spec 208)', async () => {
++    await render(<Practice phrases={[friday]} onMark={jest.fn()} onClose={jest.fn()} />);
++    for (const testID of ['answer-card', 'answer-pair']) {
++      const s = styleOf(findNode(testID) as never);
++      for (const key of ['height', 'maxHeight', 'minHeight', 'flex', 'aspectRatio', 'overflow']) expect([testID, key, s[key]]).toEqual([testID, key, undefined]);
++    }
++    for (const node of [findNode('native-sentence'), answerNode()]) {
++      const s = styleOf(node as never);
++      for (const key of ['height', 'maxHeight', 'lineHeight']) expect([key, s[key]]).toEqual([key, undefined]);
++      expect(node.props.numberOfLines).toBeUndefined();
++      expect(node.props.adjustsFontSizeToFit).toBeUndefined();
++      expect(node.props.allowFontScaling).not.toBe(false);
++      expect(node.props.maxFontSizeMultiplier).toBeUndefined();
++    }
++    // The card is in the middle of practice, which scrolls (PracticeMiddle).
++    expect(screen.getByTestId('practice-middle').type).toBe('RCTScrollView');
++    expect(within(screen.getByTestId('practice-middle')).getByTestId('answer-card')).toBeTruthy();
++  });
++});
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 4c3cca5..0a9acc6 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -618,12 +618,33 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+           </View>
+         ) : null}
+         <View testID="answer-card" accessible={false} style={styles.answerCard}>
+-          {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
+-              alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
+-              limit and no smaller font, so the sentence is never cut. */}
+-          <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
+-            {phrase.native}
+-          </Text>
++          {/* Spec 208 (#832): the answer comes right under the Japanese, one small step of the scale apart (spacing.sm, as
++              in the Phrase Card of spec 195), so the two read as one question. The answer keeps its lines while it is
++              hidden (its words in the colour of the card), so it moves nothing when it shows; the time bar and the note
++              go under it and keep their place when they fade (opacity 0). No height is fixed: the card grows with the
++              text size and the middle scrolls (spec 140). */}
++          <View testID="answer-pair" style={styles.answerPair}>
++            {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
++                alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
++                limit and no smaller font, so the sentence is never cut. */}
++            <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
++              {phrase.native}
++            </Text>
++            <Text
++              style={styles.target}
++              accessibilityLabel={visibleWords.join(' ')}
++              accessible={!answerHidden}
++            >
++              {words.map((word, i) => (
++                <Fragment key={i}>
++                  {i > 0 ? ' ' : null}
++                  <Text testID={`answer-word-${lookOf(i + 1)}`} style={wordStyleOf(i)}>
++                    {word}
++                  </Text>
++                </Fragment>
++              ))}
++            </Text>
++          </View>
+           <View
+             accessible
+             accessibilityRole="progressbar"
+@@ -640,20 +661,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+               {`${delayMs / 1000}秒に短縮`}
+             </Text>
+           ) : null}
+-          <Text
+-            style={styles.target}
+-            accessibilityLabel={visibleWords.join(' ')}
+-            accessible={!answerHidden}
+-          >
+-            {words.map((word, i) => (
+-              <Fragment key={i}>
+-                {i > 0 ? ' ' : null}
+-                <Text testID={`answer-word-${lookOf(i + 1)}`} style={wordStyleOf(i)}>
+-                  {word}
+-                </Text>
+-              </Fragment>
+-            ))}
+-          </Text>
+         </View>
+         {answered && (!firstOnly || revealing) ? (
+           <Button
+@@ -700,6 +707,8 @@ const styles = StyleSheet.create({
+   count: { flex: 1, marginRight: spacing.lg },
+   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
+   answerCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
++  // Spec 208: the Japanese and the answer under it.
++  answerPair: { gap: spacing.sm },
+   // Inside the card, a track of the card's own colour could not be seen.
+   cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
+   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },
