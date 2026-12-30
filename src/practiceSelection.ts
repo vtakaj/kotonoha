@@ -1,5 +1,6 @@
 import { isDue, leafState } from './leafState';
-import { CHUNK_SET } from './phraseSets/chunkSet';
+import { extensionCardOf } from './extensionCard';
+import { CHUNK_SET, type ChunkSetChunk } from './phraseSets/chunkSet';
 import { SCENE_QUESTIONS } from './sceneQuestions';
 import type { Attempt, Phrase } from './storage/types';
 import { firstOf } from './todayPattern';
@@ -125,7 +126,14 @@ export function selectChallenge(
 
 export const CONTINUE_SIZE = 10;
 
-export type ContinueItem = { chunkId: string; opening: string; examples: string[] };
+// `model` (spec 206, #806): the extension of the pattern (spec 202), the finished sentence of a short core with one chunk
+// after it, shown first when the examples are shown.
+export type ContinueItem = { chunkId: string; opening: string; examples: string[]; model?: string };
+
+// The question of 続きを言う for a chunk of the chunk set, on its screen and as a step of a ladder (spec 129).
+export function continueItemOf(chunk: ChunkSetChunk): ContinueItem {
+  return { chunkId: chunk.id, opening: firstOf(chunk.pattern), examples: chunk.phrases.map((p) => p.target), model: extensionCardOf(chunk.id)?.target };
+}
 
 // The questions of 続きを言う (spec 099): one per chunk that has a phrase on, in a random order. A pattern that starts with
 // ~ has no English to start from, so it is left out.
@@ -133,7 +141,7 @@ export function selectContinue(entries: { chunkId: string; phrase: Phrase }[], r
   const on = new Set(entries.map((e) => e.chunkId));
   const items = CHUNK_SET.chunks
     .filter((c) => on.has(c.id) && !c.pattern.trim().startsWith('~'))
-    .map((c) => ({ chunkId: c.id, opening: firstOf(c.pattern), examples: c.phrases.map((p) => p.target) }));
+    .map((c) => continueItemOf(c));
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [items[i], items[j]] = [items[j], items[i]];

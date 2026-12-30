@@ -223,3 +223,27 @@ test('the card and the examples scroll; 残り and やめる stay above them and
   expect(screen.getByTestId('continue-score')).toBeTruthy();
   expect(screen.queryByTestId('practice-middle')).toBeNull();
 });
+
+// ---- Spec 206: the model, the finished sentence of a short core with one chunk after it (#806) ----
+
+describe('the model of 続きを言う (spec 206)', () => {
+  const { continueItemOf } = require('./practiceSelection') as typeof import('./practiceSelection');
+  const { CHUNK_EXTENSIONS } = require('./phraseSets/chunkExtensions') as typeof import('./phraseSets/chunkExtensions');
+
+  test('例を見る shows the model first, in heavy type, then the two sentences; an item with no model shows the two sentences only (spec 206)', async () => {
+    const withModel = usable.slice(0, 2).map((c) => continueItemOf(c));
+    await render(<ContinueIt items={[withModel[0], items(2)[1]]} onClose={jest.fn()} />);
+    expect(screen.queryByTestId('continue-model')).toBeNull();
+    expect(screen.queryByText(withModel[0].model!)).toBeNull();
+    await press('例を見る');
+    const model = screen.getByTestId('continue-model');
+    expect(model.props.children).toBe(CHUNK_EXTENSIONS[usable[0].id].target);
+    expect(styleOf(model)).toMatchObject({ ...fonts.phraseHeavy, fontSize: 18, color: palette.text });
+    expect(texts().filter((t) => /[.?]$/.test(t) && !t.endsWith('...'))).toEqual([withModel[0].model, ...withModel[0].examples]);
+    expect(japaneseOutsideFixed()).toEqual([]);
+    await press('言えた');
+    await press('例を見る');
+    expect(screen.queryByTestId('continue-model')).toBeNull();
+    expect(screen.getAllByTestId('continue-example')).toHaveLength(2);
+  });
+});

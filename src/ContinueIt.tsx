@@ -11,6 +11,7 @@ import { PracticeMiddle } from './ui';
 import { useEncouragement } from './useEncouragement';
 
 // 続きを言う (spec 099): an English opening only, continued aloud in the learner's own words; two examples on request.
+// Spec 206 (#806): the examples start with the model, the finished sentence of a short core with one chunk after it.
 // Nothing is kept except the count for the end screen, so the screen has no callback for a mark.
 export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; onClose: () => void }) {
   // Fixed when the screen opens.
@@ -39,7 +40,7 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
     );
   }
 
-  const { opening, examples } = list[index];
+  const { opening, examples, model } = list[index];
   const mark = (ok: boolean) => {
     if (ok) setSaid((n) => n + 1);
     cheer.goOn(!ok);
@@ -65,6 +66,11 @@ export default function ContinueIt({ items, onClose }: { items: ContinueItem[]; 
         </View>
         {shown ? (
           <View testID="continue-examples" style={styles.examples}>
+            {model ? (
+              <Text testID="continue-model" style={styles.model}>
+                {model}
+              </Text>
+            ) : null}
             {examples.map((example) => (
               <Text key={example} testID="continue-example" style={styles.example}>
                 {example}
@@ -95,6 +101,7 @@ const styles = StyleSheet.create({
   opening: { ...fonts.phraseHeavy, color: palette.text, fontSize: 36, textAlign: 'center' },
   examples: { backgroundColor: palette.flat, borderRadius: RADIUS, paddingVertical: 16, paddingHorizontal: 20, gap: 12 },
   example: { ...fonts.phrase, color: palette.text, fontSize: 18 },
+  model: { ...fonts.phraseHeavy, color: palette.text, fontSize: 18 },
   row: { flexDirection: 'row', gap: 12 },
   mark: { flex: 1 },
   endHeading: { ...type.heavy, fontSize: 34, textAlign: 'center' },

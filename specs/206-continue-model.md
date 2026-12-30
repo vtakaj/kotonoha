@@ -1,7 +1,7 @@
 ---
 id: 206
 title: The model of 続きを言う — 例を見る on the screen of 続きを言う and on its step in a ladder shows first the extension of the pattern (spec 202), the finished sentence of a short core with one chunk after it, then the two sentences of the pattern as before; the opening, the heading, the marks and 質問に答える are as before, and the openings that start with a preamble are left to the owner
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/206-continue-model.md
 irreversible: []
 issues: []

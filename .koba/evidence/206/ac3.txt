@@ -1,0 +1,25 @@
+== name-only
+src/App.test.tsx
+src/ContinueIt.test.tsx
+src/ContinueIt.tsx
+src/Practice.test.tsx
+src/Practice.tsx
+src/practiceSelection.test.ts
+src/practiceSelection.ts
+src/talkSteps.test.ts
+src/talkSteps.ts
+== phraseSets diff (expect empty)
+== removed test/it/describe
+0
+== added test/it/describe
+7
+== removed lines per file
+src/practiceSelection.ts 3
+src/talkSteps.ts 4
+src/ContinueIt.tsx 1
+src/practiceSelection.test.ts 1
+src/talkSteps.test.ts 1
+src/Practice.tsx 0
+src/ContinueIt.test.tsx 0
+src/Practice.test.tsx 0
+src/App.test.tsx 0

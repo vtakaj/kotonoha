@@ -1,0 +1,24 @@
+{
+  "spec": "206",
+  "branch": "koba/206-continue-model",
+  "at": "2026-12-30T05:37:22.597Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "On a device, 練習する on the screen of a scene → 会話で使う → 続きを言う: the opening (e.g. I'm about to...) and 「自分の言葉で続けよう」 as before; after 例を見る the panel shows first, in heavy type, the extension of the pattern (I'm about to join a meeting with the client.), then the two sentences of the pattern in the usual type. Does the first line read as the model to aim for, with no label (see \\\"Decisions for a human\\\")?",
+    "The same in a ladder: 練習を始める on home, after the sentences, the extension (spec 204) and the swaps, the step 続きを言う shows the same model first after 例を見る; the step 質問に答える after it shows its examples only, as before",
+    "With the largest text size, the panel of three sentences still scrolls with the card, and やめる and the marks stay on the screen (spec 140)",
+    "The openings of \\\"Decisions for a human\\\" (Ideally, we'd..., Recently, I've been..., Once we know..., Please..., Looks like there's..., ~ turned out to be...): are they preambles or fillers that #806 wants replaced, and by what?"
+  ],
+  "via": "pull request"
+}
