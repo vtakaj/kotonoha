@@ -1,0 +1,24 @@
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 0a7a691..f8d9895 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -3760,7 +3760,11 @@ describe('the answer right under the Japanese (spec 208)', () => {
+   test('from the wait to the whole answer, through the two blocks and 答えを見る, the Japanese keeps its place and the answer its words; the bar and the note keep their place, unseen (spec 208)', async () => {
+     await render(<Practice phrases={[friday, other]} attempts={sayings('n', 4)} onMark={jest.fn()} onClose={jest.fn()} />);
+     const at = pathOf('native-sentence');
++    // The styles of the card and the pair while it waits: nothing of them may depend on the wait (spec 209).
++    const looks = () => ['answer-card', 'answer-pair'].map((testID) => styleOf(screen.getByTestId(testID)));
++    const waitingLooks = looks();
+     const expectSame = () => {
++      expect(looks()).toEqual(waitingLooks);
+       expect(pathOf('native-sentence')).toEqual(at);
+       expect(pairOrder()).toEqual(['native-sentence', 'words']);
+       expect(wordElements()).toHaveLength(7);
+@@ -3790,6 +3794,7 @@ describe('the answer right under the Japanese (spec 208)', () => {
+     expect(pathOf('native-sentence')).toEqual(at);
+     expect(pairOrder()).toEqual(['native-sentence', 'words']);
+     expect(kinds()).toEqual(['shown', 'shown']);
++    expect(looks()).toEqual(waitingLooks);
+   });
+ 
+   test('the extension of a pattern has the same pair: its Japanese with its answer right under it (spec 208; spec 204)', async () => {
