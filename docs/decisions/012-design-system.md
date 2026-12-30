@@ -2,6 +2,8 @@ English | [日本語](012-design-system.ja.md)
 
 # Decision 012: The look follows the Hitokotome Design System v1.0
 
+**Superseded on 2026-12-30** (#847): the look follows the [Hitokotome Design System v2 (Calm Professional)](../design/design-system.md), which overrides v1.0. The rest is kept as the record.
+
 Status: proposed. The owner decided on issue #769 (2026-12-28) that the design system is renewed, that it is a requirement that overrides the existing ones, and that the UI is redone to follow it. This file records that decision; the merge of the pull request that adds it approves it as a record.
 
 ## Decision
