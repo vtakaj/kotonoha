@@ -1,0 +1,153 @@
+{
+  "spec": "209",
+  "exit_code": 0,
+  "wall_ms": 461241,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "duration_api_ms": 129688,
+  "stop_reason": "end_turn",
+  "session_id": "fb13ecde-16fc-4d18-b1e1-20352deecd33",
+  "total_cost_usd": 1.0181659,
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 40552,
+    "cache_read_input_tokens": 857036,
+    "output_tokens": 6840,
+    "output_tokens_details": {
+      "thinking_tokens": 190
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 40552,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 54,
+      "outputTokens": 10965,
+      "cacheReadInputTokens": 1066004,
+      "cacheCreationInputTokens": 64974,
+      "webSearchRequests": 0,
+      "costUSD": 0.8792428000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 719,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+      "inputTokens": 10,
+      "outputTokens": 1244,
+      "cacheReadInputTokens": 165056,
+      "cacheCreationInputTokens": 43983,
+      "webSearchRequests": 0,
+      "costUSD": 0.1389231,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 38,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01PN5fof3JyaJgP4bU8PEf2J",
+      "tool_input": {
+        "command": "zsh -c '\nmkdir -p .bak/s209 .koba/evidence/209\n: > .koba/evidence/209/ac4.txt\nP=Practice.tsx\nT=Practice.test.tsx\ncommand cp -f \"src/$P\" \".bak/s209/$P.orig\"\ncommand cp -f \"src/$T\" \".bak/s209/$T.orig\"\nput_back() { command cp -f \".bak/s209/$P.orig\" \"src/$P\"; command cp -f \".bak/s209/$T.orig\" \"src/$T\"; }\nrun() { echo \"== $1\" >> .koba/evidence/209/ac4.txt; npx jest 2>&1 | awk \"/^Summary of all failing tests/{s=1} /^Tests:/{s=0} !s\" | grep -e \"^FAIL\" -e \"  ● \" -e \"Tests:\" | grep -v \"● Console\" | tee -a .koba/evidence/209/ac4.txt; }\nst() { git diff --no-index --numstat \".bak/s209/$P.orig\" \"src/$P\" | cut -f1,2 | tee -a .koba/evidence/209/ac4.txt; }\nold_tests() { git show \"$(git merge-base origin/main HEAD):src/$T\" > \"src/$T\"; }\nbrk_card() { sed -i \"\" \"s/^\\(        <View testID=\\\"answer-card\\\" accessible={false} style=\\){styles\\.answerCard}>\\$/\\1{[styles.answerCard, !waiting \\&\\& { paddingVertical: 8 }]}>/\" src/$P; }\nbrk_pair() { sed -i \"\" \"s/^\\(          <View testID=\\\"answer-pair\\\" style=\\){styles\\.answerPair}>\\$/\\1{[styles.answerPair, !waiting \\&\\& { gap: 0 }]}>/\" src/$P; }\nbrk_card; st; run 2; put_back\nbrk_card; old_tests; st; run \"2, tests before this spec\"; put_back\nbrk_pair; st; run 3; put_back\nbrk_pair; old_tests; st; run \"3, tests before this spec\"; put_back\ngit diff origin/main...HEAD -- src | git patch-id --stable | tee -a .koba/evidence/209/ac4.txt\ncommand rm .bak/s209/*.orig && rmdir .bak/s209 .bak\ngit status --short -- . \":!.koba\"\necho status-done\n'",
+        "timeout": 600000,
+        "description": "Run the AC-4 break steps"
+      }
+    },
+    {
+      "tool_name": "Read",
+      "tool_use_id": "toolu_01VcPqZnLUv1a3qiWyVQYNfV",
+      "tool_input": {
+        "file_path": "/..${TMPDIR}/v.txt"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "koba:implementer": 1,
+      "koba:verifier": 1
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 19,
+  "subtype": "success",
+  "api_error_status": null,
+  "ttft_ms": 5670,
+  "type": "result",
+  "duration_ms": 458198,
+  "uuid": "db27adb9-872c-43d9-b901-35cb3d2fa47a",
+  "ttft_stream_ms": 5026,
+  "time_to_request_ms": 46,
+  "time_to_request_phases_ms": {
+    "other": 8,
+    "system_prompt": 4,
+    "resume_other": 2,
+    "process_user_input": 0,
+    "input_command": 9,
+    "input_hooks": 0,
+    "transcript_persist": 6,
+    "tool_pool_refresh": 1,
+    "init_message": 2,
+    "engine_pickup": 0,
+    "message_prep": 1,
+    "model_config_wait": 0,
+    "autocompact": 1,
+    "query_setup": 1,
+    "model_gates": 0,
+    "tool_schema_build": 5,
+    "message_normalization": 1,
+    "client_creation": 2,
+    "request_build": 3
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 0,
+  "time_to_request_cpu_ms": 69,
+  "time_to_request_major_faults": 0,
+  "first_content_frame_ms": 5026,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
