@@ -1,0 +1,23 @@
+{
+  "spec": "210",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T13:29:28.311Z",
+  "duration_ms": 38017,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/210-chunks-data",
+  "head": "30fa774bdb965eb00e2af81900e132dce2f87a67",
+  "uncommitted": [],
+  "changed_files": [
+    "src/phraseSets/chunkSet.test.ts",
+    "src/phraseSets/chunkSet.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

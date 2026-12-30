@@ -1,0 +1,34 @@
+1	1
+== 2
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the chunks of each sentence (spec 210) › every one of the 74 sentences has chunks that, joined with one space, are its target exactly; each chunk is trimmed words, and only the last ends in the end mark (spec 210)
+  ● the chunks of each sentence (spec 210) › the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)
+Tests:       3 failed, 1091 passed, 1094 total
+1	1
+== 3
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the chunks of each sentence (spec 210) › the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)
+Tests:       2 failed, 1092 passed, 1094 total
+1	1
+== 4
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the chunks of each sentence (spec 210) › the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)
+  ● the chunks of each sentence (spec 210) › where a sentence has a core (spec 200), the core is its first chunks joined: a chunk ends where the core ends, and at least one chunk follows it (spec 210)
+Tests:       3 failed, 1091 passed, 1094 total
+1	1
+== 5
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the chunks of each sentence (spec 210) › the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)
+Tests:       2 failed, 1092 passed, 1094 total
+1	1
+== 6
+FAIL src/phraseSets/chunkSet.test.ts
+  ● chunk set › the chunk set is the 37 patterns of specs 034, 045 and 157
+  ● the chunks of each sentence (spec 210) › every one of the 74 sentences has chunks that, joined with one space, are its target exactly; each chunk is trimmed words, and only the last ends in the end mark (spec 210)
+  ● the chunks of each sentence (spec 210) › the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)
+Tests:       3 failed, 1091 passed, 1094 total
+53f7b55cfb923465b1786c939fb1f4e30fddb36a 0000000000000000000000000000000000000000

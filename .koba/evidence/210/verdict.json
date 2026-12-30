@@ -1,0 +1,1 @@
+{ "spec": "210", "verdict": "pass", "head": "30fa774bdb965eb00e2af81900e132dce2f87a67", "at": "2026-12-30T13:35:00Z", "follow_ups": ["`src/phraseSets/chunkSet.test.ts`, spec-210 test \"every one of the 74 sentences has chunks…\": add a direct assertion that the last chunk ends in `.` or `?`, so the rule does not rest only on every target ending in an end mark."] }
