@@ -1,0 +1,39 @@
+{
+  "spec": "213",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T15:02:53.262Z",
+  "duration_ms": 47043,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/213-v2-light-colours",
+  "head": "6a9fe5da8f6e9ace797958e913d89f63210e4eee",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/Celebration.tsx",
+    "src/LeafBuddy.test.tsx",
+    "src/LeafBuddy.tsx",
+    "src/PraiseMark.test.tsx",
+    "src/PraiseMark.tsx",
+    "src/appConfig.test.ts",
+    "src/design-system/components/Button.test.tsx",
+    "src/design-system/components/Button.tsx",
+    "src/design-system/components/PhraseCard.test.tsx",
+    "src/design-system/components/PhraseCard.tsx",
+    "src/design-system/components/ProgressBar.test.tsx",
+    "src/design-system/components/ProgressBar.tsx",
+    "src/design-system/tokens/colors.test.ts",
+    "src/design-system/tokens/colors.ts",
+    "src/theme.test.ts",
+    "src/theme.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
