@@ -7,7 +7,7 @@ import { PRIVACY_URL, SUPPORT_URL } from './About';
 import { reflow } from './licenseText';
 import licenses from './licenses.json';
 import { versionLabel } from './appVersion';
-import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, propsUnder, rootBackground, styleOf } from './lookHelpers.testutil';
+import { expectButton, expectEveryTextThemed, expectOneFlatLook, expectText, placeIn, propsUnder, rootBackground, styleOf, type TreeNode } from './lookHelpers.testutil';
 import { CHUNK_EXTENSIONS } from './phraseSets/chunkExtensions';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
@@ -7400,6 +7400,9 @@ describe('続きを言う', () => {
     const chunk = chunkOfExamples(shownExamples());
     expect(screen.getByTestId('continue-opening').props.children).toBe(firstOf(chunk.pattern));
     expect(screen.getByTestId('continue-model').props.children).toBe(CHUNK_EXTENSIONS[chunk.id].target);
+    // Spec 207 (#828): the model comes before the first of the two sentences.
+    const panel = screen.getByTestId('continue-examples') as unknown as TreeNode;
+    expect(placeIn(panel, screen.getByTestId('continue-model'))).toBeLessThan(placeIn(panel, screen.getAllByTestId('continue-example')[0]));
     expect(japaneseOutsideFixed()).toEqual([]);
     spy.mockRestore();
   });
