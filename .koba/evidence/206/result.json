@@ -1,0 +1,30 @@
+{
+  "spec": "206",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T05:34:08.091Z",
+  "duration_ms": 39223,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/206-continue-model",
+  "head": "97ac8abb7aba7cd60a5058633239d36ed3ca9146",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/ContinueIt.test.tsx",
+    "src/ContinueIt.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/practiceSelection.test.ts",
+    "src/practiceSelection.ts",
+    "src/talkSteps.test.ts",
+    "src/talkSteps.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
