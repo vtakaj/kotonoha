@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-30T14:32:00.200Z",
-  "duration_ms": 38540,
+  "started_at": "2026-12-30T14:34:04.293Z",
+  "duration_ms": 38746,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/209-follow-ups-208",
-  "head": "4905679383510de90f2215843a4dcf278799733e",
+  "head": "3bd176bafa183a49e8e62af791ab0a9fe0442edd",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.test.tsx"
