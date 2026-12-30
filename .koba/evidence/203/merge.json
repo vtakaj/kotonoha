@@ -1,0 +1,21 @@
+{
+  "spec": "203",
+  "branch": "koba/203-follow-ups-202",
+  "at": "2026-12-30T04:11:32.178Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The changed extension of I'll be out ~ (a proposal, like the other extensions of spec 202): I'll be out of the office next Monday. (core I'll be out of the office, chunk next Monday, 来週の月曜は会社にいません), in place of I'll be out tomorrow morning. — that it is natural, that the Japanese says the same, and that I'll be out of the office is a core the owner counts as new (\\\"Decisions for a human\\\")"
+  ],
+  "via": "pull request"
+}
