@@ -1,7 +1,7 @@
 ---
 id: 209
 title: Tests only — the verifier follow-up of spec 208 — the test from the wait to the whole answer also checks that the styles of the card and of the pair are the same before and after the answer shows
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/209-follow-ups-208.md
 irreversible: []
 issues: [835]
