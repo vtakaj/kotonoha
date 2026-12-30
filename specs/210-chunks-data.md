@@ -1,7 +1,7 @@
 ---
 id: 210
 title: The chunks data of the chunk set — every one of the 74 sentences of CHUNK_SET gets `chunks`, the units for saying and recalling the English aloud (the first an opening one can say on its own; a proposal for the owner to check); joined with one space they are the sentence exactly, and where a sentence has a core (spec 200) the core ends where a chunk ends; the core, the extensions and every screen stay as they are, and nothing reads the chunks yet, so nothing visible changes
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/210-chunks-data.md
 irreversible: []
 issues: []
