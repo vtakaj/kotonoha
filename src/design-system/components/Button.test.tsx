@@ -32,9 +32,9 @@ const sources = (readdirSync(SRC, { recursive: true }) as string[])
 // ---- Spec 192 (#769): the Button of the design system ----
 
 describe('the Button of the design system (spec 192)', () => {
-  test('each kind takes its face, label and border from the colour tokens: the Primary Button deep green with a white label, the Secondary Button and outline white with a green label and border (spec 192)', async () => {
+  test('each kind takes its face, label and border from the colour tokens: the Primary Button the primary with a white label, the Secondary Button and outline the surface with a primary label and border (spec 192; spec 213)', async () => {
     const looks = {
-      primary: { face: colors.primary, label: colors.surface, height: 56 },
+      primary: { face: colors.primary, label: colors.background, height: 56 },
       secondary: { face: colors.surface, label: colors.primary, height: 56 },
       outline: { face: colors.surface, label: colors.primary, height: OUTLINE_BUTTON_HEIGHT },
     };

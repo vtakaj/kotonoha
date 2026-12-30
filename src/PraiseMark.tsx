@@ -24,7 +24,7 @@ export default function PraiseMark({ size }: { size: number }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Circle testID="praise-disc" cx={24} cy={26} r={17} fill={palette.accent} />
+      <Circle testID="praise-disc" cx={24} cy={26} r={17} fill={palette.leafDeep} />
       {/* The leaf of the logo, a little over half its size, so it sits inside the disc as it sits on the icon. */}
       <G transform="translate(24 26) scale(0.6) translate(-24 -25)">
         <G transform="rotate(28 24 26)">
@@ -33,8 +33,8 @@ export default function PraiseMark({ size }: { size: number }) {
           <Path d="M24 6V11" stroke={palette.leafTurning} strokeWidth={2} strokeLinecap="round" fill="none" />
         </G>
         <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
-          <Path d={LEAF_HAPPY_EYES} stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
-          <Path d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
+          <Path d={LEAF_HAPPY_EYES} stroke={palette.leafDeep} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <Path d={LEAF_HAPPY_MOUTH} fill={palette.leafDeep} />
         </G>
       </G>
       <Path testID="praise-sparkle" d={sparklePath(40.5, 8.5, 6.5)} fill={palette.gold} />

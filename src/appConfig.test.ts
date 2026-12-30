@@ -13,9 +13,10 @@ const SHARE_PLUGIN = [
   },
 ];
 
-// Spec 188: no channel of the green is more than 8 away from the accent of the palette (the primary of the design system).
-const nearPrimary = (hex: string) =>
-  [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(palette.accent.slice(i, i + 2), 16)) <= 8);
+// Spec 188: no channel of the green is more than 8 away from the deep green of v1.0. Spec 213 (#847): the accent is the
+// blue of v2, so the green is held to leafDeep, the deep green the leaf keeps; the icon spec of #847 redraws them.
+const nearLeafDeep = (hex: string) =>
+  [1, 3, 5].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(palette.leafDeep.slice(i, i + 2), 16)) <= 8);
 const splashGreen = () =>
   expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-splash-screen')[1].backgroundColor;
 
@@ -28,9 +29,9 @@ describe('app.json', () => {
       'expo-splash-screen',
       { backgroundColor: '#1F5A44', image: './assets/splash-icon.png', imageWidth: 160 },
     ]);
-    // Spec 156: the launch screen stands on the deep green of the icon (decision 003). Spec 188: the accent of the palette
-    // is now the primary of the design system, a hair apart; the icon images and app.json keep the green of spec 156.
-    expect(nearPrimary(splash[1].backgroundColor)).toBe(true);
+    // Spec 156: the launch screen stands on the deep green of the icon (decision 003). Spec 188: the icon images and
+    // app.json keep the green of spec 156. Spec 213: it is no longer the accent (blue) but the deep green of the leaf.
+    expect(nearLeafDeep(splash[1].backgroundColor)).toBe(true);
   });
 
   it('the app is called Hitokotome', () => {
@@ -138,9 +139,10 @@ describe('app.json', () => {
     expect(adaptive.backgroundImage).toBe('./assets/android-icon-background.png');
     expect(adaptive.monochromeImage).toBe('./assets/android-icon-monochrome.png');
     expect(adaptive.backgroundColor).toBe('#1F5A44');
-    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen (spec 188: near the accent).
+    // Spec 156: the Android icon stands on the same deep green as the icon and the launch screen (spec 188: near the
+    // accent; spec 213: near leafDeep, as the accent is blue).
     expect(adaptive.backgroundColor).toBe(splashGreen());
-    expect(nearPrimary(adaptive.backgroundColor)).toBe(true);
+    expect(nearLeafDeep(adaptive.backgroundColor)).toBe(true);
     for (const path of [
       expo.icon,
       adaptive.foregroundImage,

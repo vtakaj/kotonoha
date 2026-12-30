@@ -1,16 +1,17 @@
-// The eight colour tokens of the design system (#769, Hitokotome Design System v1.0). The palette of src/theme.ts takes
-// its colours from here; a role the tokens do not cover keeps its own value there.
+// The eight light colour tokens of the design system v2, Calm Professional (#847, palette A Calm Blue; spec 213), in
+// place of the greens, off-white and gold of v1.0 (#769). The palette of src/theme.ts takes its colours from here; a
+// role the tokens do not cover keeps its own value there. The dark tokens of #847 are a later spec.
 export const colors = {
-  primary: '#245B43',
-  primaryLight: '#E5EFE8',
-  background: '#F8F7F2',
-  surface: '#FFFFFF',
-  accent: '#D9AD62',
-  text: '#26342D',
-  // 3.43:1 on background and 3.68:1 on surface, under 4.5:1: the owner chose it for the soft text after seeing a sample
-  // (#769; spec 191), so that text has a floor of 3:1 and the other text keeps 4.5:1.
-  secondaryText: '#7D887F',
-  border: '#E8E9E2',
+  primary: '#1D4ED8',
+  primaryLight: '#EFF6FF',
+  background: '#FFFFFF',
+  surface: '#F8FAFC',
+  text: '#0F172A',
+  // 4.76:1 on background and 4.55:1 on surface: small text reads at 4.5:1 or more (spec 213; it was 3.43:1 in v1.0).
+  secondaryText: '#64748B',
+  border: '#E2E8F0',
+  // Only the small mark of what is done, never a fill (#847).
+  success: '#15803D',
 };
 
 export type ColorToken = keyof typeof colors;

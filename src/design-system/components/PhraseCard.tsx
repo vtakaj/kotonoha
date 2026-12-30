@@ -4,7 +4,7 @@ import { radius } from '../tokens/radius';
 import { spacing } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 
-// The Phrase Card of the design system (#769; spec 195): a white card (colors.surface, corners of radius.card) with a
+// The Phrase Card of the design system (#769; spec 195): a card of the surface colour (colors.surface, corners of radius.card) with a
 // small label, a large English phrase and its Japanese translation, one under the other in the middle. Colour, type,
 // spacing and corners come from the tokens. It is only shown: flat, no border and no shadow (spec 093).
 // The texts are not capped at MAX_FONT_SCALE: they wrap, as the sentence and the answer of practice do (spec 139).

@@ -6,7 +6,7 @@ import { spacing } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 
 // The Progress of the design system (#769; spec 194): a label (「今日の練習」), a count (「6 / 10問」) and a thin bar under
-// them, the light green track (colors.primaryLight) with the deep green fill (colors.primary). Colour, type, spacing and
+// them, the light track (colors.primaryLight) with the primary fill (colors.primary). Colour, type, spacing and
 // corners come from the tokens. The fill is current / total, held between 0 and 1; with no total it is empty.
 
 // The height of the bar: thin, a size and not a spacing (#769 leaves it to the implementation).

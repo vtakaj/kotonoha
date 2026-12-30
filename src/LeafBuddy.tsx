@@ -66,17 +66,17 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
       <Animated.View testID="praise-buddy-body" style={[StyleSheet.absoluteFill, body ? { transform: body } : null]}>
         <Svg testID="praise-buddy-drawing" width={size} height={size} viewBox="0 0 64 64" style={StyleSheet.absoluteFill}>
           {/* The feet: the stem of the leaf. */}
-          <Path d="M32 52V58" stroke={palette.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <Path d="M32 52V58" stroke={palette.leafDeep} strokeWidth={2.4} strokeLinecap="round" fill="none" />
           {/* The left hand, a small leaf hanging down and out. */}
           <G transform="translate(17 41) rotate(-140) scale(0.3) translate(-24 -43)">
-            <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
+            <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.leafDeep} />
           </G>
           {/* The body: the leaf of the logo standing up, pale green with a deep green line, its vein at the tip. */}
           <G transform="translate(32 33) scale(0.95) translate(-24 -23)">
-            <Path testID="praise-buddy-leaf" d={LEAF_BODY} fill={palette.leafTurning} stroke={palette.accent} strokeWidth={2.4} strokeLinejoin="round" />
-            <Path d="M24 6V11" stroke={palette.accent} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} fill="none" />
+            <Path testID="praise-buddy-leaf" d={LEAF_BODY} fill={palette.leafTurning} stroke={palette.leafDeep} strokeWidth={2.4} strokeLinejoin="round" />
+            <Path d="M24 6V11" stroke={palette.leafDeep} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} fill="none" />
             <G transform="translate(24 29) scale(0.82) translate(-24 -28)">
-              <Path testID="praise-buddy-mouth" d={LEAF_HAPPY_MOUTH} fill={palette.accent} />
+              <Path testID="praise-buddy-mouth" d={LEAF_HAPPY_MOUTH} fill={palette.leafDeep} />
             </G>
           </G>
           {/* The cheeks: a thin gold, not pink (pink is not in the palette of spec 148). */}
@@ -88,7 +88,7 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
           <Svg width={size} height={size} viewBox="0 0 64 64">
             {EYE_X.map((x) => (
               <G key={x}>
-                <Path testID="praise-buddy-eye" d={`M${x - 2.4} 32a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0Z`} fill={palette.accent} />
+                <Path testID="praise-buddy-eye" d={`M${x - 2.4} 32a2.4 3.1 0 1 0 4.8 0a2.4 3.1 0 1 0 -4.8 0Z`} fill={palette.leafDeep} />
                 <Circle cx={x + 0.8} cy={30.9} r={0.9} fill={palette.ground} />
               </G>
             ))}
@@ -98,7 +98,7 @@ export default function LeafBuddy({ size, motion }: { size: number; motion?: Bud
         <Animated.View testID="praise-buddy-arm" style={[styles.layer, box, at(SHOULDER.x, SHOULDER.y), arm ? { transform: arm } : null]}>
           <Svg width={size} height={size} viewBox="0 0 64 64">
             <G transform="translate(32 32) rotate(40) scale(0.3) translate(-24 -43)">
-              <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.accent} />
+              <Path testID="praise-buddy-hand" d={LEAF_BODY} fill={palette.leafDeep} />
             </G>
           </Svg>
         </Animated.View>

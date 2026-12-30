@@ -6,9 +6,9 @@ import { radius } from '../tokens/radius';
 import { spacing } from '../tokens/spacing';
 import { typography } from '../tokens/typography';
 
-// The Button of the design system (#769; spec 192). primary is #769's Primary Button: the deep green face with a white
-// label (its border is the colour of the face, so it shows none). secondary is #769's Secondary Button: a white face
-// with a green label and a green border. outline is the smaller Secondary Button (44 points high, the label in the
+// The Button of the design system (#769; spec 192). primary is #769's Primary Button: the primary face with a white
+// label (its border is the colour of the face, so it shows none). secondary is #769's Secondary Button: a surface face
+// with a primary label and a primary border (spec 213: the blue of #847 in place of the green of v1.0). outline is the smaller Secondary Button (44 points high, the label in the
 // body size) for what stands aside on a screen (やめる, 例を見る). Colour, type, spacing and corners come from the
 // tokens; the 2-point black border of spec 093 is gone from the buttons (decision 012).
 export type ButtonKind = 'primary' | 'secondary' | 'outline';
@@ -103,7 +103,8 @@ const semibold = { fontFamily: typography.family.ja.semibold, fontWeight: typogr
 const regular = { fontFamily: typography.family.ja.regular, fontWeight: typography.weight.regular };
 
 const labels = StyleSheet.create({
-  primary: { ...semibold, fontSize: typography.size.section, color: colors.surface },
+  // Spec 213: white (the Background token, 6.70:1 on the primary), as the surface is no longer white.
+  primary: { ...semibold, fontSize: typography.size.section, color: colors.background },
   secondary: { ...semibold, fontSize: typography.size.section, color: colors.primary },
   outline: { ...regular, fontSize: typography.size.body, color: colors.primary },
 }) as Record<ButtonKind, TextStyle>;

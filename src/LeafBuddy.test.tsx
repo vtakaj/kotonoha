@@ -37,7 +37,7 @@ const paints = (node: unknown) =>
     .filter((c): c is string => typeof c === 'string' && c !== 'none');
 
 // #717: the palette of spec 148 only (deep green, pale green, gold, off-white); the pink of the cheeks is not used.
-const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
+const ALLOWED = [palette.leafDeep, palette.leafTurning, palette.gold, palette.ground];
 
 // The transform of a moving part as numbers (degrees for a turn); a part with no transform is at rest.
 function pose(testID: string) {
@@ -89,11 +89,11 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
     expect(buddy.props.accessibilityElementsHidden).toBe(true);
     expect(buddy.props.importantForAccessibility).toBe('no-hide-descendants');
     const leaf = screen.getByTestId('praise-buddy-leaf', hidden);
-    expect([leaf.props.d, leaf.props.fill, leaf.props.stroke]).toEqual([LEAF_BODY, palette.leafTurning, palette.accent]);
+    expect([leaf.props.d, leaf.props.fill, leaf.props.stroke]).toEqual([LEAF_BODY, palette.leafTurning, palette.leafDeep]);
     const mouth = screen.getByTestId('praise-buddy-mouth', hidden);
-    expect([mouth.props.d, mouth.props.fill]).toEqual([LEAF_HAPPY_MOUTH, palette.accent]);
+    expect([mouth.props.d, mouth.props.fill]).toEqual([LEAF_HAPPY_MOUTH, palette.leafDeep]);
     const eyes = screen.getAllByTestId('praise-buddy-eye', hidden);
-    expect(eyes.map((e) => e.props.fill)).toEqual([palette.accent, palette.accent]);
+    expect(eyes.map((e) => e.props.fill)).toEqual([palette.leafDeep, palette.leafDeep]);
     const cheeks = screen.getAllByTestId('praise-buddy-cheek', hidden);
     expect(cheeks).toHaveLength(2);
     for (const c of cheeks) {
@@ -102,8 +102,8 @@ describe('the leaf character at the end of a practice (spec 171)', () => {
     }
     const hands = screen.getAllByTestId('praise-buddy-hand', hidden);
     expect(hands.map((h) => [h.props.d, h.props.fill])).toEqual([
-      [LEAF_BODY, palette.accent],
-      [LEAF_BODY, palette.accent],
+      [LEAF_BODY, palette.leafDeep],
+      [LEAF_BODY, palette.leafDeep],
     ]);
     const used = paints(screen.toJSON());
     expect(used.length).toBeGreaterThan(8);

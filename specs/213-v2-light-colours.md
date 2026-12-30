@@ -1,7 +1,7 @@
 ---
 id: 213
 title: The light colours of design system v2, Calm Professional — src/design-system/tokens/colors.ts holds the eight light tokens of #847 (white ground, #F8FAFC surface, blue #1D4ED8 primary, #64748B secondary text that now reads at 4.5:1, a success green, no gold), the palette follows them, and the leaf, its gold and its deep green stay as they are until the spec that retires the leaf
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/213-v2-light-colours.md
 irreversible: []
 issues: []

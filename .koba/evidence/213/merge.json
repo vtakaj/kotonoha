@@ -1,0 +1,22 @@
+{
+  "spec": "213",
+  "branch": "koba/213-v2-light-colours",
+  "at": "2026-12-30T15:08:11.700Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The look of home, a scene, practice, the calendar, フレーズ集 and the settings on an iPhone (375 x 812) in the v2 light colours: a white ground, cards and the faces of what is tapped a hair greyer (#F8FAFC) with no line, the panels that are only shown (hints, steps, examples, the hero with no photo, the tracks) pale blue (#EFF6FF), text and the 2-point border of what is tapped a blue-black (#0F172A), the soft text a cool grey (#64748B), 練習する and the other primary buttons, the progress bars and today on the calendar blue (#1D4ED8). Can the cards be told from the white ground without a line (see \\\"Decisions for a human\\\")?",
+    "What keeps the colours of v1.0 for now: the leaf mark at the top right of today's card once done, the leaf character and the fireworks of the end screen (deep green, pale green, gold), the calendar levels and the week circles (greens), the chosen scene card (pale green), the switches, the five sticker colours and the teal of the pattern words. Is the mix of the blue with these greens acceptable until their own specs?"
+  ],
+  "via": "pull request"
+}
