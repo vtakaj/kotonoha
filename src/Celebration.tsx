@@ -21,7 +21,7 @@ import { palette } from './theme';
 // green leaf. 12 and 16 pieces are whole rounds, so a burst is half sparkles and half leaves.
 const PIECES: { kind: PieceKind; colour: string }[] = [
   { kind: 'sparkle', colour: palette.gold },
-  { kind: 'leaf', colour: palette.accent },
+  { kind: 'leaf', colour: palette.leafDeep },
   { kind: 'sparkle', colour: palette.gold },
   { kind: 'leaf', colour: palette.leafTurning },
 ];

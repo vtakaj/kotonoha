@@ -23,7 +23,7 @@ const SAMPLE = { label: '今日のひとこと', phrase: "Let's grab a coffee.",
 // ---- Spec 195 (#769): the Phrase Card of the design system ----
 
 describe('the Phrase Card of the design system (spec 195)', () => {
-  test('the card is the white of the Surface token with the corners of a card (radius.card, 16), flat with no border and no shadow, and the spaces inside are steps (spec 195)', async () => {
+  test('the card is the Surface token with the corners of a card (radius.card, 16), flat with no border and no shadow, and the spaces inside are steps (spec 195; spec 213)', async () => {
     await render(<PhraseCard testID="c" {...SAMPLE} />);
     const card = styleOf(screen.getByTestId('c'));
     expect(card.backgroundColor).toBe(colors.surface);

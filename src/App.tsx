@@ -1119,9 +1119,10 @@ export default function App() {
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 
-// The fill of a day on the calendar by the number of tries (spec 051).
+// The fill of a day on the calendar by the number of tries (spec 051). Spec 213 (#847): a day with no try is white (the
+// ground), as it was; the card of v2 (the Surface token) is 1.21:1 from leafPale, under the step of 1.25:1 (spec 148).
 const dayFill = (tries: number) =>
-  tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.card;
+  tries >= 10 ? palette.leafTurned : tries >= 5 ? palette.leafTurning : tries >= 1 ? palette.leafPale : palette.ground;
 
 // Spec 146 (#608): about how many minutes one press takes when it runs PRACTICE_SIZE sentences. Spec 179: the card
 // shows a press of fewer sentences as its share of these minutes, rounded, and at least 1.
@@ -1582,11 +1583,11 @@ function Calendar({
         </View>
         <View testID="month-key" style={dash.key}>
           {[
-            { label: '0回', fill: palette.card, border: palette.leafOff, width: 1.5 },
+            { label: '0回', fill: palette.ground, border: palette.leafOff, width: 1.5 },
             { label: '1〜4回', fill: palette.leafPale, border: palette.line, width: 1.5 },
             { label: '5〜9回', fill: palette.leafTurning, border: palette.line, width: 1.5 },
             { label: '10回〜', fill: palette.leafTurned, border: palette.line, width: 1.5 },
-            { label: '今日', fill: palette.card, border: palette.accent, width: 2.5 },
+            { label: '今日', fill: palette.ground, border: palette.accent, width: 2.5 },
           ].map((k) => (
             <View key={k.label} style={dash.keyItem}>
               <View testID="month-key-swatch" style={[dash.swatch, { backgroundColor: k.fill, borderColor: k.border, borderWidth: k.width }]} />

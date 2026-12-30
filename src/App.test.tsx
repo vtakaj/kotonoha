@@ -3186,7 +3186,8 @@ test('the look of the dashboard', async () => {
   const cell = (label: string) => styleOf(cells.find((c) => c.props.accessibilityLabel === label)!);
   const base = { height: 44, borderRadius: RADIUS };
   // 0 tries.
-  expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.card, borderColor: palette.leafOff });
+  // Spec 213: a day with no try is white, the ground, not the card of v2.
+  expect(cell('6月15日 0回')).toMatchObject({ ...base, borderWidth: 1.5, backgroundColor: palette.ground, borderColor: palette.leafOff });
   // 1 and 4 tries: pale; 5 and 9: turning; 10: turned. The edge of a cell with tries is the line colour.
   expect(cell('6月9日 1回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
   expect(cell('6月11日 4回')).toMatchObject({ backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 });
@@ -4895,7 +4896,8 @@ describe('the month view of the calendar', () => {
     expect(blanks[0].parent!.parent!.children).toHaveLength(5);
 
     const base = { flex: 1, height: 44, borderRadius: RADIUS, borderWidth: 1.5 };
-    expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.card, borderColor: palette.leafOff });
+    // Spec 213: a day with no try is white, the ground, not the card of v2.
+    expect(styleOf(dayByLabel('7月1日 0回'))).toMatchObject({ ...base, backgroundColor: palette.ground, borderColor: palette.leafOff });
     expect(styleOf(dayByLabel('7月3日 1回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
     expect(styleOf(dayByLabel('7月12日 2回'))).toMatchObject({ ...base, backgroundColor: palette.leafPale, borderColor: palette.line });
     expect(styleOf(dayByLabel('7月10日 6回'))).toMatchObject({ ...base, backgroundColor: palette.leafTurning, borderColor: palette.line });
@@ -4925,7 +4927,7 @@ describe('the month view of the calendar', () => {
     const swatches = screen.getAllByTestId('month-key-swatch');
     expect(swatches).toHaveLength(5);
     const looks = [
-      { backgroundColor: palette.card, borderColor: palette.leafOff, borderWidth: 1.5 },
+      { backgroundColor: palette.ground, borderColor: palette.leafOff, borderWidth: 1.5 },
       { backgroundColor: palette.leafPale, borderColor: palette.line, borderWidth: 1.5 },
       { backgroundColor: palette.leafTurning, borderColor: palette.line, borderWidth: 1.5 },
       { backgroundColor: palette.leafTurned, borderColor: palette.line, borderWidth: 1.5 },
@@ -5288,8 +5290,9 @@ describe('what can be tapped is raised, what is only shown is flat', () => {
   };
 
   test('a new palette colour for what is only shown, a little darker than the ground', () => {
-    expect(palette.flat).toBe('#E5EFE8');
-    expect(Object.keys(palette)).toHaveLength(22);
+    expect(palette.flat).toBe('#EFF6FF');
+    // Spec 213: leafDeep is the 23rd.
+    expect(Object.keys(palette)).toHaveLength(23);
     expect(brightness(palette.flat)).toBeLessThan(brightness(palette.ground));
     expect(palette.flat).not.toBe(palette.leafPale);
     expect(palette.flat).not.toBe(palette.leafOff);

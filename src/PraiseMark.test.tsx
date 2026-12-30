@@ -38,7 +38,7 @@ const paints = (node: unknown) =>
     .filter((c): c is string => typeof c === 'string' && c !== 'none');
 
 // #709: deep green, pale green, gold and the warm off-white, as the owner asked; the ink and the sticker colours are not used.
-const ALLOWED = [palette.accent, palette.leafTurning, palette.gold, palette.ground];
+const ALLOWED = [palette.leafDeep, palette.leafTurning, palette.gold, palette.ground];
 
 describe('the drawn mark of a finished day and its fireworks (spec 169)', () => {
   test('the mark is the leaf of the app icon, off-white with its happy face, on a deep green disc with three gold sparkles; only palette colours, no emoji, and hidden from VoiceOver (spec 169)', async () => {
@@ -52,13 +52,13 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () => 
     expect(leaf.props.d).toBe(LEAF_BODY);
     expect(leaf.props.fill).toBe(palette.ground);
     const disc = screen.getByTestId('praise-disc', hidden);
-    expect([disc.props.r, disc.props.fill]).toEqual([17, palette.accent]);
+    expect([disc.props.r, disc.props.fill]).toEqual([17, palette.leafDeep]);
     const all = under(screen.toJSON());
     // The stem at the foot of the leaf and the vein at its tip: each in its own colour, though both are allowed ones.
     expect(all.find((e) => e.props.d === 'M24 43V47.5')?.props.stroke).toBe(palette.ground);
     expect(all.find((e) => e.props.d === 'M24 6V11')?.props.stroke).toBe(palette.leafTurning);
-    expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.accent);
-    expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.accent);
+    expect(all.find((e) => e.props.d === LEAF_HAPPY_EYES)?.props.stroke).toBe(palette.leafDeep);
+    expect(all.find((e) => e.props.d === LEAF_HAPPY_MOUTH)?.props.fill).toBe(palette.leafDeep);
     const sparkles = screen.getAllByTestId('praise-sparkle', hidden);
     expect(sparkles).toHaveLength(3);
     for (const s of sparkles) expect(s.props.fill).toBe(palette.gold);
@@ -99,7 +99,7 @@ describe('the drawn mark of a finished day and its fireworks (spec 169)', () => 
         } else kinds.sparkle.push(colours[0]);
       }
       expect(kinds.sparkle).toEqual(Array(16).fill(palette.gold));
-      expect(kinds.leaf.filter((c) => c === palette.accent)).toHaveLength(8);
+      expect(kinds.leaf.filter((c) => c === palette.leafDeep)).toHaveLength(8);
       expect(kinds.leaf.filter((c) => c === palette.leafTurning)).toHaveLength(8);
       // 800 ms in, both bursts fly: a leaf has turned, half of them one way and half the other; a sparkle has not.
       await act(async () => {

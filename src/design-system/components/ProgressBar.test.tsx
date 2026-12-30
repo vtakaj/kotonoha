@@ -22,7 +22,7 @@ const sources = (readdirSync(SRC, { recursive: true }) as string[])
 // ---- Spec 194 (#769): the Progress of the design system ----
 
 describe('the Progress of the design system (spec 194)', () => {
-  test('the track is the light green and the fill the deep green of the colour tokens; the bar is thin, with round ends (spec 194)', async () => {
+  test('the track is the Primary Light and the fill the Primary of the colour tokens; the bar is thin, with round ends (spec 194; spec 213)', async () => {
     await render(<ProgressBar testID="p" label="今日の練習" current={6} total={10} unit="問" />);
     const track = styleOf(screen.getByTestId('p-track'));
     const fill = styleOf(screen.getByTestId('p-fill'));

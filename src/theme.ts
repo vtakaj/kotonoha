@@ -5,35 +5,40 @@ import { typography } from './design-system/tokens/typography';
 // A seasonal palette is one more entry here; nothing chooses between palettes yet.
 export const palettes = {
   allSeason: {
-    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the eight tokens do
-    // not cover (the leaf states and calendar levels, the stickers, the pattern words) keep the values of spec 148. Every
-    // text colour but the soft text reads at 4.5:1 or more on every fill it sits on.
+    // Spec 188 (#769): each role takes a colour token of the design system where one fits; the roles the tokens do not
+    // cover (the leaf states and calendar levels, the stickers, the pattern words) keep the values of spec 148. Every
+    // text colour reads at 4.5:1 or more on the ground and the card. Spec 213 (#847): the tokens are the light colours
+    // of v2: a white ground, cards of the surface colour with no line (spec 093), blue in place of the deep green.
     ground: colors.background,
     card: colors.surface,
-    raised: colors.surface,
+    raised: colors.background,
     raisedEdge: colors.text,
     line: colors.text,
     text: colors.text,
-    // Spec 191 (#769): the soft text is the Secondary Text of the design system, the colour the owner chose after seeing a
-    // sample: 3.43:1 on the ground, 3.68:1 on the card and 3.13:1 on the flat face, under the 4.5:1 of the other text.
+    // Spec 191 (#769): the soft text is the Secondary Text of the design system. Spec 213 (#847): 4.76:1 on the ground
+    // and 4.55:1 on the card, 4.37:1 on the flat face.
     textSoft: colors.secondaryText,
     accent: colors.primary,
     accentEdge: colors.text,
-    // The label and icon on the accent (a primary button).
-    onAccent: colors.surface,
+    // The label and icon on the accent (a primary button): white, 6.70:1 on the primary.
+    onAccent: colors.background,
     leafPale: '#D4EAD6',
     leafTurning: '#A8D5AE',
     leafTurned: '#5FAE7A',
     leafOff: '#D9D3C7',
+    // Spec 213 (#847): the deep green of v1.0 the leaf character, its mark and the leaves of a burst keep until the spec
+    // that retires the leaf; nothing else takes it.
+    leafDeep: '#245B43',
     sticker1: '#F7DC86',
     sticker2: '#BFE3C9',
     sticker3: '#F6C7B8',
     sticker4: '#BFDBEA',
     sticker5: '#D9CEEC',
     pattern: '#245F73',
-    // Never a text colour (2.08:1 on the card): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
-    gold: colors.accent,
-    // What is only shown, not pressed: a pale green, a little darker than the ground.
+    // Never a text colour (2.08:1 on the ground): a small mark that only adorns (sparkles, cheeks, the bar under 「できた！」).
+    // Spec 213 (#847): v2 has no gold; it keeps the gold of v1.0 until the spec that retires the leaf and its sparkles.
+    gold: '#D9AD62',
+    // What is only shown, not pressed: the pale blue of the primary (spec 213; a pale green before).
     flat: colors.primaryLight,
   },
 };

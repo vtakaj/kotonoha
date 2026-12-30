@@ -2,22 +2,23 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { fonts, palette, palettes } from './theme';
 
-test('the all-season palette, from the colour tokens where one fits (spec 188)', () => {
+test('the all-season palette, from the light colour tokens of v2 where one fits (spec 188; spec 213)', () => {
   expect(palettes.allSeason).toEqual({
-    ground: '#F8F7F2',
-    card: '#FFFFFF',
+    ground: '#FFFFFF',
+    card: '#F8FAFC',
     raised: '#FFFFFF',
-    raisedEdge: '#26342D',
-    line: '#26342D',
-    text: '#26342D',
-    textSoft: '#7D887F',
-    accent: '#245B43',
-    accentEdge: '#26342D',
+    raisedEdge: '#0F172A',
+    line: '#0F172A',
+    text: '#0F172A',
+    textSoft: '#64748B',
+    accent: '#1D4ED8',
+    accentEdge: '#0F172A',
     onAccent: '#FFFFFF',
     leafPale: '#D4EAD6',
     leafTurning: '#A8D5AE',
     leafTurned: '#5FAE7A',
     leafOff: '#D9D3C7',
+    leafDeep: '#245B43',
     sticker1: '#F7DC86',
     sticker2: '#BFE3C9',
     sticker3: '#F6C7B8',
@@ -25,9 +26,9 @@ test('the all-season palette, from the colour tokens where one fits (spec 188)',
     sticker5: '#D9CEEC',
     pattern: '#245F73',
     gold: '#D9AD62',
-    flat: '#E5EFE8',
+    flat: '#EFF6FF',
   });
-  expect(Object.keys(palettes.allSeason)).toHaveLength(22);
+  expect(Object.keys(palettes.allSeason)).toHaveLength(23);
   expect(palette).toBe(palettes.allSeason);
 });
 
@@ -60,27 +61,32 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
   };
   const round = (n: number) => Math.round(n * 100) / 100;
 
-  test('the ground is a warm off-white, the accent a deep green, the soft fills pale greens and the gold a soft gold (spec 148; spec 188)', () => {
-    const [gr, gg, gb] = channels(palette.ground);
-    expect(gr >= gg && gg > gb && gb >= 0xe8).toBe(true);
+  test('the ground is white, the accent a deep blue, the flat face a pale blue, the leaf a deep and a pale green and the gold a soft gold (spec 148; spec 188; spec 213)', () => {
+    // Spec 213 (#847): a white ground and a card a hair darker (#F8FAFC); the blue of v2 in place of the deep green.
+    expect(palette.ground).toBe('#FFFFFF');
+    expect(luminance(palette.card)).toBeLessThan(luminance(palette.ground));
     const [ar, ag, ab] = channels(palette.accent);
-    expect(ag > ar && ag > ab && luminance(palette.accent) < 0.1).toBe(true);
+    expect(ab > ag && ab > ar && luminance(palette.accent) < 0.15).toBe(true);
+    const [fr, fg, fb] = channels(palette.flat);
+    expect(fb > fr && fb >= fg && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
+    // The leaf keeps its greens until the spec that retires it (spec 213).
+    const [dr, dg, db] = channels(palette.leafDeep);
+    expect(dg > dr && dg > db && luminance(palette.leafDeep) < 0.1).toBe(true);
     const [pr, pg, pb] = channels(palette.leafPale);
     expect(pg > pr && pg > pb && luminance(palette.leafPale) > 0.7).toBe(true);
     const [or, og, ob] = channels(palette.gold);
     expect(or > og && og > ob && luminance(palette.gold) > 0.2 && luminance(palette.gold) < 0.5).toBe(true);
-    // Spec 188: the flat face is the pale green of the design system, a little darker than the ground; the card is white.
-    const [fr, fg, fb] = channels(palette.flat);
-    expect(fg > fr && fg > fb && luminance(palette.flat) < luminance(palette.ground)).toBe(true);
-    expect(palette.card).toBe('#FFFFFF');
   });
 
-  test('every text colour but secondary text reads at 4.5:1 or more on every fill it sits on, the white label on the deep green included (spec 148; spec 191)', () => {
+  test('every text colour reads at 4.5:1 or more on every fill it sits on, secondary text on the ground and the card, the white label on the blue included (spec 148; spec 191; spec 213)', () => {
     const stickers = ['sticker1', 'sticker2', 'sticker3', 'sticker4', 'sticker5'] as const;
     // [text, fill]: the roles each text colour is drawn on somewhere in the app.
     const pairs: [keyof typeof palette, keyof typeof palette][] = [
       ...(['ground', 'card', 'flat', 'leafPale', 'leafTurning', 'leafTurned', ...stickers] as const).map((f) => ['text', f] as [keyof typeof palette, keyof typeof palette]),
-      // Spec 191: not textSoft, the owner's Secondary Text, with a floor of its own (src/design-system/tokens/colors.test.ts).
+      // Spec 213: secondary text on the ground and the card; on the other fills it has the floor of spec 191
+      // (src/design-system/tokens/colors.test.ts).
+      ['textSoft', 'ground'],
+      ['textSoft', 'card'],
       ...(['ground', 'card', 'flat', 'leafPale', ...stickers] as const).map((f) => ['pattern', f] as [keyof typeof palette, keyof typeof palette]),
       ['onAccent', 'accent'],
       // The chosen day of the calendar: its number in the card colour on a disc of the line colour.
@@ -89,14 +95,16 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     const low = pairs.map(([t, f]) => [t, f, round(contrast(palette[t], palette[f]))] as const).filter(([, , r]) => r < 4.5);
     expect(low).toEqual([]);
     // The ratios the spec lists.
-    expect(round(contrast(palette.onAccent, palette.accent))).toBe(7.92);
-    expect(round(contrast(palette.text, palette.leafTurned))).toBe(4.85);
+    expect(round(contrast(palette.onAccent, palette.accent))).toBe(6.7);
+    expect(round(contrast(palette.text, palette.leafTurned))).toBe(6.65);
+    expect(round(contrast(palette.textSoft, palette.ground))).toBe(4.76);
+    expect(round(contrast(palette.textSoft, palette.card))).toBe(4.55);
   });
 
-  test('the gold is never a colour of text: under 4.5:1 on the card, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188)', () => {
-    expect(contrast(palette.gold, palette.card)).toBeLessThan(4.5);
-    // Spec 188: the accent of the design system, 2.08:1 on the card; spec 148 kept it at 3:1 or more.
-    expect(contrast(palette.gold, palette.card)).toBeGreaterThanOrEqual(2);
+  test('the gold is never a colour of text: under 4.5:1 on the ground, it is a mark that only adorns, and no style in src draws text in it (spec 148; spec 188; spec 213)', () => {
+    expect(contrast(palette.gold, palette.ground)).toBeLessThan(4.5);
+    // Spec 188: 2.08:1 on white; spec 148 kept it at 3:1 or more. Spec 213: white is the ground now (1.99:1 on the card).
+    expect(contrast(palette.gold, palette.ground)).toBeGreaterThanOrEqual(2);
     const dir = __dirname;
     // Every source file under src, subfolders included.
     const sources = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testutil/.test(f));
@@ -114,8 +122,9 @@ describe('the colours of #608: a warm off-white ground, deep green to start, pal
     expect(sources.some((f) => readFileSync(join(dir, f), 'utf8').includes('backgroundColor: palette.gold'))).toBe(true);
   });
 
-  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148)', () => {
-    const levels = [palette.card, palette.leafPale, palette.leafTurning, palette.leafTurned];
+  test('the calendar levels 0, 1–4, 5–9 and 10+ still go from light to dark, each a step apart, and the five stickers stay five colours (spec 148; spec 213)', () => {
+    // Spec 213: a day with no try is white, the ground (the card of v2 is 1.21:1 from leafPale).
+    const levels = [palette.ground, palette.leafPale, palette.leafTurning, palette.leafTurned];
     for (let i = 1; i < levels.length; i++) {
       expect(luminance(levels[i])).toBeLessThan(luminance(levels[i - 1]));
       expect(contrast(levels[i], levels[i - 1])).toBeGreaterThanOrEqual(1.25);
