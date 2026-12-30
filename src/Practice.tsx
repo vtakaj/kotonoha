@@ -618,12 +618,33 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
           </View>
         ) : null}
         <View testID="answer-card" accessible={false} style={styles.answerCard}>
-          {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
-              alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
-              limit and no smaller font, so the sentence is never cut. */}
-          <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
-            {phrase.native}
-          </Text>
+          {/* Spec 208 (#832): the answer comes right under the Japanese, one small step of the scale apart (spacing.sm, as
+              in the Phrase Card of spec 195), so the two read as one question. The answer keeps its lines while it is
+              hidden (its words in the colour of the card), so it moves nothing when it shows; the time bar and the note
+              go under it and keep their place when they fade (opacity 0). No height is fixed: the card grows with the
+              text size and the middle scrolls (spec 140). */}
+          <View testID="answer-pair" style={styles.answerPair}>
+            {/* Spec 135 (#551): a long sentence may take two or three lines, but the last line does not hold one character
+                alone: iOS pushes a character down from the line before (push-out), Android balances the lines. No line
+                limit and no smaller font, so the sentence is never cut. */}
+            <Text testID="native-sentence" lineBreakStrategyIOS="push-out" textBreakStrategy="balanced" style={styles.native}>
+              {phrase.native}
+            </Text>
+            <Text
+              style={styles.target}
+              accessibilityLabel={visibleWords.join(' ')}
+              accessible={!answerHidden}
+            >
+              {words.map((word, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? ' ' : null}
+                  <Text testID={`answer-word-${lookOf(i + 1)}`} style={wordStyleOf(i)}>
+                    {word}
+                  </Text>
+                </Fragment>
+              ))}
+            </Text>
+          </View>
           <View
             accessible
             accessibilityRole="progressbar"
@@ -640,20 +661,6 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
               {`${delayMs / 1000}秒に短縮`}
             </Text>
           ) : null}
-          <Text
-            style={styles.target}
-            accessibilityLabel={visibleWords.join(' ')}
-            accessible={!answerHidden}
-          >
-            {words.map((word, i) => (
-              <Fragment key={i}>
-                {i > 0 ? ' ' : null}
-                <Text testID={`answer-word-${lookOf(i + 1)}`} style={wordStyleOf(i)}>
-                  {word}
-                </Text>
-              </Fragment>
-            ))}
-          </Text>
         </View>
         {answered && (!firstOnly || revealing) ? (
           <Button
@@ -700,6 +707,8 @@ const styles = StyleSheet.create({
   count: { flex: 1, marginRight: spacing.lg },
   native: { ...fonts.heavy, color: palette.text, fontSize: 24, textAlign: 'center' },
   answerCard: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 24, paddingHorizontal: 24, gap: 16 },
+  // Spec 208: the Japanese and the answer under it.
+  answerPair: { gap: spacing.sm },
   // Inside the card, a track of the card's own colour could not be seen.
   cardTrack: { height: 24, borderRadius: PILL, backgroundColor: palette.flat, overflow: 'hidden' },
   delayNote: { ...type.soft, fontSize: 14, textAlign: 'center' },

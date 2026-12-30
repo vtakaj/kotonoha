@@ -1,7 +1,7 @@
 ---
 id: 208
 title: The answer right under the Japanese — on the card of practice the English answer comes directly under the Japanese sentence, spacing.sm apart, in one container with it; the time bar and the note of the shortened wait move under the answer and keep their place when they fade, so nothing jumps before or after the answer shows or between its two blocks; no height is fixed, so the card grows with the text size and the middle scrolls; the buttons, the marks, the timer, the 型 chip and every practice are as before
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/208-card-gap.md
 irreversible: []
 issues: [832]
