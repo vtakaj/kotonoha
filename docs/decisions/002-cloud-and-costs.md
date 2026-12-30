@@ -4,6 +4,8 @@ English | [日本語](002-cloud-and-costs.ja.md)
 
 Status: proposed by the assistant on 2026-12-09. Merging the pull request that adds this file is the owner's approval.
 
+**Superseded in part on 2026-12-27** ([#54](https://github.com/vtakaj/kotonoha/issues/54#issuecomment-8105522238), [#202](https://github.com/vtakaj/kotonoha/issues/202#issuecomment-8105520154), [#392](https://github.com/vtakaj/kotonoha/issues/392#issuecomment-8105518190)): the premise that 1.0 runs with no cloud no longer holds. 1.0 includes the cloud: serving phrase sets and syncing the user's data (one's own phrases, the practice records and the settings), so the records (R-3) are no longer "No" in the table below. Supabase's free plan (item 2) is not decided again: the method, accounts, privacy, deletion and costs are decided on #202. Current source: [the cloud in 1.0](../requirements.md#the-cloud-in-10-2026-12-27). The rest is kept as the record.
+
 The owner's condition: 「最初はなるべくお金かけたくない」 (spend as little as possible at first).
 
 ## Decision

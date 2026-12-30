@@ -4,7 +4,7 @@ English | [日本語](003-look.ja.md)
 
 Status: the decisions were approved by the owner through the merges of the pull requests of specs 013, 030 and 031. The assistant wrote this record from those specs on 2026-12-16; the merge of the pull request that adds this file approves it as a record.
 
-Replaced on 2026-12-28 (#769) by [decision 012](012-design-system.md): the look follows the [Hitokotome Design System v1.0](../design/design-system.md). What follows is kept as the record of the earlier look.
+**Superseded on 2026-12-28** (#769): the look of this decision no longer holds; the look follows the Hitokotome Design System v1.0. Current source: [decision 012](012-design-system.md) and [the design system](../design/design-system.md). What follows is kept as the record of the earlier look.
 
 ## Decision
 
