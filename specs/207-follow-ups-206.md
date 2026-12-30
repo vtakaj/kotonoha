@@ -1,7 +1,7 @@
 ---
 id: 207
 title: Tests only — the verifier follow-up of spec 206 — the app-level test of 例を見る on the screen of 続きを言う also checks that the model comes before the first of the two sentences
-status: approved                      # draft / approved / done (only a human can set approved)
+status: done                          # draft / approved / done (only a human can set approved)
 work_item: work-items/207-follow-ups-206.md
 irreversible: []
 issues: [828]
