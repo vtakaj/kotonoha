@@ -1,0 +1,562 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 816feb7..4caef8d 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10696,7 +10696,8 @@ describe('a new install: the answer and the three seconds wait while a first-run
+     await wait(6900);
+     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+     await wait(100);
+-    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
++    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
++    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+     await wait(11500);
+     await fireEvent.press(screen.getByText('言えた'));
+     await settle();
+@@ -10705,7 +10706,8 @@ describe('a new install: the answer and the three seconds wait while a first-run
+     await wait(6900);
+     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+     await wait(100);
+-    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
++    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
++    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
+     spy.mockRestore();
+   });
+ 
+diff --git a/src/Practice.test.tsx b/src/Practice.test.tsx
+index 32f62f3..cb27f9e 100644
+--- a/src/Practice.test.tsx
++++ b/src/Practice.test.tsx
+@@ -541,6 +541,8 @@ const phraseOf = (target: string, id = 'n'): Phrase => ({
+   createdAt: '2026-12-09T00:00:00.000Z',
+ });
+ const nice = phraseOf('Nice to meet you');
++// Spec 200: a sentence of the chunk set with a core, I'll be out, and the chunk after it, all day on Friday.
++const friday = phraseOf("I'll be out all day on Friday.");
+ 
+ type Kind = 'shown' | 'fresh' | 'hidden';
+ const wordElements = () => screen.queryAllByTestId(/^answer-word-/);
+@@ -658,6 +660,91 @@ test('the rest of the answer comes 500 ms after the first words (spec 123)', asy
+   expect(marksShown()).toBe(true);
+ });
+ 
++// Spec 200 (#806): a sentence of the chunk set comes in blocks; any other sentence keeps the word at a time above.
++test('a sentence of the chunk set comes in two blocks: the core at the end of the wait, the chunk after it 500 ms later (spec 200)', async () => {
++  await render(<Practice phrases={[friday]} onMark={jest.fn()} onClose={jest.fn()} />);
++  expect(within(screen.getByTestId('answer-card')).getAllByTestId(/^answer-word-/)).toHaveLength(7);
++  const label = () => screen.getByText("I'll be out all day on Friday.").props.accessibilityLabel;
++  const core = (k: Kind) => mark(k, k, k);
++  const chunk = (k: Kind) => mark(k, k, k, k);
++  const steps: [number, Kind[], string][] = [
++    [6999, [...core('hidden'), ...chunk('hidden')], ''],
++    // The core, I'll be out, at once, where the first word comes in a word at a time.
++    [7000, [...core('fresh'), ...chunk('hidden')], "I'll be out"],
++    [7499, [...core('fresh'), ...chunk('hidden')], "I'll be out"],
++    // The chunk after it, all day on Friday., 500 ms later.
++    [7500, [...core('shown'), ...chunk('fresh')], "I'll be out all day on Friday."],
++    [7739, [...core('shown'), ...chunk('fresh')], "I'll be out all day on Friday."],
++    // Whole one step (240 ms) after the chunk.
++    [7740, [...core('shown'), ...chunk('shown')], "I'll be out all day on Friday."],
++  ];
++  let now = 0;
++  for (const [at, expected, words] of steps) {
++    await advance(at - now);
++    now = at;
++    expect(kinds()).toEqual(expected);
++    expect(label()).toBe(words);
++    expect(wordColours()).toEqual(expected.map((k) => ({ shown: palette.text, fresh: palette.textSoft, hidden: palette.card })[k]));
++    if (at < 7740) expect(screen.queryByText('聞く')).toBeNull();
++    if (at < 7740) expect(marksGone()).toBe(true);
++  }
++  expect(screen.getByText('聞く')).toBeTruthy();
++  expect(marksShown()).toBe(true);
++});
++
++test('a sentence of the chunk set with no core comes whole in one block (spec 200)', async () => {
++  // I'm about to make a call. has no chunk after its core: all of it at 7000, whole at 7000 + 240.
++  await render(<Practice phrases={[phraseOf("I'm about to make a call.")]} onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(6999);
++  expect(kinds()).toEqual(hidden(6));
++  await advance(1);
++  expect(kinds()).toEqual(Array(6).fill('fresh'));
++  await advance(239);
++  expect(marksGone()).toBe(true);
++  await advance(1);
++  expect(kinds()).toEqual(Array(6).fill('shown'));
++  expect(marksShown()).toBe(true);
++});
++
++test('in pattern practice the pattern words come with the core and take the colour of the pattern when the chunk comes (spec 200)', async () => {
++  const planning = [
++    {
++      chunkId: 'planning-to',
++      pattern: "I'm planning to ~",
++      gloss: '〜するつもり',
++      phrases: [targetOf('o1', '来週それを公開するつもりです', "I'm planning to release it next week.")],
++    },
++  ];
++  await render(<Practice patterns={planning} onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(3000);
++  expect(onCard()).toBe(false);
++  await advance(7000);
++  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'fresh', 'fresh', 'hidden', 'hidden'));
++  await advance(500);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown', 'shown', 'fresh', 'fresh'));
++  expect(wordColours()).toEqual([palette.pattern, palette.pattern, palette.pattern, palette.text, palette.text, palette.textSoft, palette.textSoft]);
++  await advance(240);
++  expect(kinds()).toEqual(Array(7).fill('shown'));
++  expect(marksShown()).toBe(true);
++});
++
++test('a sentence that is not word for word one of the chunk set keeps the word at a time and the pause after its first words (spec 123; spec 200)', async () => {
++  // I'll be out all day on Monday. is the sentence above with one word changed, as the learner may edit it.
++  await render(<Practice phrases={[phraseOf("I'll be out all day on Monday.")]} onMark={jest.fn()} onClose={jest.fn()} />);
++  await advance(7000);
++  expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
++  await advance(720);
++  // I'll be out are its first words: they stand alone for 500 ms.
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
++  await advance(500);
++  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh', 'hidden', 'hidden', 'hidden'));
++  await advance(240 * 3 - 1);
++  expect(marksGone()).toBe(true);
++  await advance(241);
++  expect(kinds()).toEqual(Array(7).fill('shown'));
++  expect(marksShown()).toBe(true);
++});
++
+ test('no pause when the first words are the whole answer', async () => {
+   // Thank you is all first words: whole at 7000 + 240 * 2, as before spec 123.
+   await render(<Practice phrases={[phraseOf('Thank you')]} onMark={jest.fn()} onClose={jest.fn()} />);
+@@ -1453,8 +1540,9 @@ test('a phrase of a pattern shows its answer like any phrase', async () => {
+   await advance(6999);
+   expect(kinds()).toEqual(hidden(9));
+   await advance(1);
+-  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
+-  await advance(240 * 9 + 500 - 1);
++  // Once we know the date, I'll let you know. is a sentence of the chunk set with no core: one block (spec 200).
++  expect(kinds()).toEqual(Array(9).fill('fresh'));
++  await advance(239);
+   expect(marksGone()).toBe(true);
+   await advance(1);
+   expect(marksShown()).toBe(true);
+@@ -1761,7 +1849,8 @@ test('pattern practice shortens the time too, after the pattern card', async ()
+   await advance(2999);
+   expect(kinds()).toEqual(hidden(9));
+   await advance(1);
+-  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
++  // One block (spec 200).
++  expect(kinds()).toEqual(Array(9).fill('fresh'));
+ });
+ 
+ test('a phrase said less than twice waits the time of the settings, with no note', async () => {
+@@ -1820,9 +1909,27 @@ describe('first-words mode', () => {
+     expect(listenShown()).toBe(false);
+   });
+ 
++  test('a sentence of the chunk set with a core still flows in a word at a time up to its first words; no blocks in first-words mode (spec 080; spec 200)', async () => {
++    await render(firstWordsOnlyView({ phrases: [friday] }));
++    await advance(7000);
++    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
++    await advance(240);
++    expect(kinds()).toEqual(mark('shown', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
++    await advance(479);
++    expect(kinds()).toEqual(mark('shown', 'shown', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden'));
++    expect(marksGone()).toBe(true);
++    await advance(1);
++    // The chunk after the core never shows before the mark.
++    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
++    expect(marksShown()).toBe(true);
++    await advance(10000);
++    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
++  });
++
+   test('after the mark the whole answer shows for 1500 ms, then the next phrase', async () => {
+     const onMark = jest.fn();
+     await render(firstWordsOnlyView({ onMark }));
++
+     await advance(7720);
+     await fireEvent.press(screen.getByText('言えた'));
+     expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));
+diff --git a/src/Practice.tsx b/src/Practice.tsx
+index 646f7b8..591bc2e 100644
+--- a/src/Practice.tsx
++++ b/src/Practice.tsx
+@@ -1,6 +1,7 @@
+-import { Fragment, useEffect, useRef, useState } from 'react';
++import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+ import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import { splitWords } from './chunks';
++import { answerBlocks } from './answerBlocks';
+ import { answerDelayFor } from './answerDelay';
+ import Celebration from './Celebration';
+ import { celebrationOf } from './celebrationSizes';
+@@ -37,16 +38,51 @@ const STEP_MS = 240;
+ // Decision 009, item 5 (spec 123): after the first words of the answer, the rest waits this long. Provisional.
+ const FIRST_WORDS_PAUSE_MS = 500;
+ 
++// Spec 200 (#806): a sentence of the chunk set shows in blocks, its core and then the chunk after it (answerBlocks); the
++// chunk comes this long after the core, as long as the pause of spec 123. Provisional.
++const CHUNK_PAUSE_MS = 500;
++
+ // The pattern card of pattern practice (spec 035): the pattern is shown once before its first phrase.
+ const PATTERN_CARD_MS = 3000;
+ 
+ // First-words mode: how long the whole answer shows after the mark, before the next phrase.
+ const WHOLE_ANSWER_MS = 1500;
+ 
+-// The look of the i-th word (from 1) at `at`, the place of the answer. 0 is waiting; at k the k-th word is fresh and the
+-// words before it are shown; at k + 0.5 the words up to the k-th are shown and none is fresh; the last place is the whole
+-// answer.
+-const wordLook = (i: number, at: number) => (i < at ? 'shown' : i === at ? 'fresh' : 'hidden');
++// The steps of the answer: `stops[k - 1]` words are out after step k, which comes `at[k - 1]` ms after the wait; the
++// whole answer comes STEP_MS after the last step.
++// Spec 200: a sentence of the chunk set comes in its blocks, CHUNK_PAUSE_MS apart (the core and then the chunk, or the
++// whole in one block). Any other sentence, and every sentence in first-words mode, comes a word at a time, STEP_MS
++// apart, with one more step after the first words when words follow them (spec 123): the pause, with the first words
++// shown and none fresh, which takes FIRST_WORDS_PAUSE_MS in place of STEP_MS.
++const scheduleOf = (target: string, wordCount: number, firstCount: number, firstOnly: boolean) => {
++  const blocks = firstOnly || wordCount === 0 ? undefined : answerBlocks(target);
++  if (blocks) return { stops: blocks, at: blocks.map((_, k) => CHUNK_PAUSE_MS * k) };
++  const shownCount = firstOnly ? firstCount : wordCount;
++  const stops: number[] = [];
++  const at: number[] = [];
++  for (let i = 1; i <= firstCount; i++) {
++    stops.push(i);
++    at.push(STEP_MS * (i - 1));
++  }
++  if (firstCount < shownCount) {
++    stops.push(firstCount);
++    at.push(STEP_MS * firstCount);
++    for (let i = firstCount + 1; i <= shownCount; i++) {
++      stops.push(i);
++      at.push(STEP_MS * (i - 1) + FIRST_WORDS_PAUSE_MS);
++    }
++  }
++  return { stops, at };
++};
++
++// The look of the i-th word (from 1) at step `step`. 0 is waiting; at step k the words out since step k - 1 are fresh and
++// those before them shown (none is fresh at the pause of spec 123); after the last step all of them are shown.
++const wordLook = (i: number, step: number, stops: number[]) => {
++  if (step === 0) return 'hidden';
++  const upTo = stops[Math.min(step, stops.length) - 1] ?? 0;
++  const before = step > stops.length ? upTo : (stops[step - 2] ?? 0);
++  return i <= before ? 'shown' : i <= upTo ? 'fresh' : 'hidden';
++};
+ 
+ // 'off': a card of 替えて言う was marked; it is not recorded (spec 128).
+ type SaveState = 'none' | 'saving' | 'failed' | 'off';
+@@ -147,7 +183,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   ]);
+   // Changes each time a phrase is shown, so a phrase that comes back gets a fresh 5 seconds.
+   const [showKey, setShowKey] = useState(0);
+-  // 0 while waiting, then one more for each word that becomes fresh; the last step is the whole answer.
++  // 0 while waiting, then one more for each word or block that becomes fresh (and the pause of spec 123); the last step
++  // is the whole answer.
+   const [step, setStep] = useState(0);
+   const [save, setSave] = useState<SaveState>('none');
+   const [result, setResult] = useState<AttemptResult | null>(null);
+@@ -171,12 +208,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   const words = finished || carding || talking || !head ? [] : splitWords(head.phrase.target);
+   const firstCount = head && words.length > 0 ? firstWordCount(head.phrase.target, head.pattern?.pattern) : 0;
+   const shownCount = firstOnly ? firstCount : words.length;
+-  // Spec 123: when words follow the first words, one more step comes after them, the pause, with the first words shown.
+-  const paused = firstCount < shownCount;
+-  const answeredAt = shownCount + (paused ? 2 : 1);
+-  const placeOf = (s: number) => (!paused || s <= firstCount ? s : s === firstCount + 1 ? firstCount + 0.5 : s - 1);
++  const target = head?.phrase.target ?? '';
++  const schedule = useMemo(() => scheduleOf(target, words.length, firstCount, firstOnly), [target, words.length, firstCount, firstOnly]);
++  const answeredAt = schedule.stops.length + 1;
+   // Before the mark only the first words can show; after it, all of them.
+-  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, placeOf(step)));
++  const lookOf = (i: number) => (revealing ? 'shown' : i > shownCount ? 'hidden' : wordLook(i, step, schedule.stops));
+   // Counted from `before` only, so a phrase keeps its time through one practice.
+   const saidCount = head ? before.filter((a) => a.phraseId === head.phrase.id && a.result === 'ok').length : 0;
+   const delayMs = answerDelayFor(settingMs, saidCount);
+@@ -267,12 +303,11 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
+   useEffect(() => {
+     if (finished || carding || talking || answered || held) return;
+     // All steps are scheduled at once, from the moment the phrase is shown, so no step depends on a render.
+-    // The pause takes the place of one step: the steps after it come FIRST_WORDS_PAUSE_MS instead of STEP_MS later.
+-    const timeOf = (s: number) =>
+-      paused && s > firstCount + 1 ? delayMs + STEP_MS * (s - 2) + FIRST_WORDS_PAUSE_MS : delayMs + STEP_MS * (s - 1);
++    const { at } = schedule;
++    const timeOf = (s: number) => delayMs + (s <= at.length ? at[s - 1] : (at[at.length - 1] ?? -STEP_MS) + STEP_MS);
+     const timers = Array.from({ length: answeredAt }, (_, i) => setTimeout(() => setStep(i + 1), timeOf(i + 1)));
+     return () => timers.forEach((timer) => clearTimeout(timer));
+-  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, paused, firstCount]);
++  }, [showKey, finished, carding, talking, answered, held, answeredAt, delayMs, schedule]);
+ 
+   useEffect(() => {
+     if (finished || carding || talking || !waiting) return;
+diff --git a/src/answerBlocks.test.ts b/src/answerBlocks.test.ts
+new file mode 100644
+index 0000000..e57518b
+--- /dev/null
++++ b/src/answerBlocks.test.ts
+@@ -0,0 +1,27 @@
++import { answerBlocks } from './answerBlocks';
++import { splitWords } from './chunks';
++import { CHUNK_SET } from './phraseSets/chunkSet';
++import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
++import { DEFAULT_SET } from './phraseSets/defaultSet';
++
++describe('the blocks of the delayed display (spec 200)', () => {
++  it('a sentence of the chunk set with a core is two blocks, the core and then the whole; one with no core is one block (spec 200)', () => {
++    for (const p of CHUNK_SET.chunks.flatMap((c) => c.phrases)) {
++      const n = splitWords(p.target).length;
++      const expected = p.core === undefined ? [n] : [splitWords(p.core).length, n];
++      expect([p.target, answerBlocks(p.target)]).toEqual([p.target, expected]);
++    }
++    expect(answerBlocks("I'll be out all day on Friday.")).toEqual([3, 7]);
++    expect(answerBlocks("I'm about to make a call.")).toEqual([6]);
++  });
++
++  it("any other sentence has no blocks and keeps the word at a time: the learner's own, another set, a swap, a sentence of the chunk set changed by a word (spec 200)", () => {
++    expect(answerBlocks('Nice to meet you')).toBeUndefined();
++    expect(answerBlocks('Hello')).toBeUndefined();
++    expect(answerBlocks("I'll be out all day on Monday.")).toBeUndefined();
++    expect(answerBlocks("  I'll be out all day on Friday.")).toBeUndefined();
++    for (const p of [...DEFAULT_SET.phrases, ...Object.values(CHUNK_SWAPS).flat()]) {
++      expect([p.target, answerBlocks(p.target)]).toEqual([p.target, undefined]);
++    }
++  });
++});
+diff --git a/src/answerBlocks.ts b/src/answerBlocks.ts
+new file mode 100644
+index 0000000..c75994a
+--- /dev/null
++++ b/src/answerBlocks.ts
+@@ -0,0 +1,17 @@
++import { splitWords } from './chunks';
++import { CHUNK_SET } from './phraseSets/chunkSet';
++
++// Spec 200 (#806): each sentence of the chunk set, with its core when one chunk follows it.
++const CORES = new Map(CHUNK_SET.chunks.flatMap((c) => c.phrases.map((p) => [p.target, p.core] as const)));
++
++// The blocks the delayed display shows a sentence of the chunk set in, each as the number of words out once it is shown:
++// the core and then the whole sentence when it has a core, else the whole sentence in one block. A sentence that is not
++// word for word one of the chunk set (the learner's own, another set, a swap, an edited one) has no blocks: undefined,
++// and it keeps the word at a time of specs 014 and 123.
++export function answerBlocks(target: string): number[] | undefined {
++  if (!CORES.has(target)) return undefined;
++  const n = splitWords(target).length;
++  const core = CORES.get(target);
++  const c = core === undefined ? n : splitWords(core).length;
++  return c > 0 && c < n ? [c, n] : [n];
++}
+diff --git a/src/phraseSets/chunkSet.test.ts b/src/phraseSets/chunkSet.test.ts
+index 3088cc5..c2217ca 100644
+--- a/src/phraseSets/chunkSet.test.ts
++++ b/src/phraseSets/chunkSet.test.ts
+@@ -1,4 +1,4 @@
+-import { chunks } from '../chunks';
++import { chunks, splitWords } from '../chunks';
+ import { patternWords } from '../patternWords';
+ import { CHUNK_SET } from './chunkSet';
+ import { DEFAULT_SET } from './defaultSet';
+@@ -45,11 +45,30 @@ const EXPECTED: Row[] = [
+   ['how-was', 'How was ~', '〜はどうでしたか', [['休暇はどうでしたか', 'How was your vacation?'], ['出張はどうでしたか', 'How was your business trip?']]],
+ ];
+ 
++// Spec 200 (#806): the core of each sentence that has one chunk after it, a proposal for the owner to check. Every other
++// sentence is one block.
++const CORES: Record<string, string> = {
++  "I'm planning to release it next week.": "I'm planning to release it",
++  "I'll be out all day on Friday.": "I'll be out",
++  "I'll be out on vacation next week.": "I'll be out",
++  "I'll keep testing it today.": "I'll keep testing it",
++  "Ideally, we'd finish it this month.": "Ideally, we'd finish it",
++  "Ideally, we'd have one more person on the team.": "Ideally, we'd have one more person",
++  "Looks like there's a problem with the connection.": "Looks like there's a problem",
++  "Looks like there's a conflict in the schedule.": "Looks like there's a conflict",
++  "Recently, I've been running a lot.": "Recently, I've been running",
++  'I feel like going to bed early today.': 'I feel like going to bed',
++  'It takes about 10 minutes to get to the station.': 'It takes about 10 minutes',
++  'It takes about 20 minutes by train.': 'It takes about 20 minutes',
++  'This is our first time here.': 'This is our first time',
++  "Why don't we talk again next week?": "Why don't we talk again",
++};
++
+ const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
+   id,
+   pattern,
+   gloss,
+-  phrases: phrases.map(([native, target]) => ({ native, target })),
++  phrases: phrases.map(([native, target]) => (CORES[target] === undefined ? { native, target } : { native, target, core: CORES[target] })),
+ }));
+ 
+ const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
+@@ -60,7 +79,7 @@ describe('chunk set', () => {
+     expect(CHUNK_SET.chunks).toEqual(literal);
+     for (const c of CHUNK_SET.chunks) {
+       expect(Object.keys(c).sort()).toEqual(['gloss', 'id', 'pattern', 'phrases']);
+-      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(['native', 'target']);
++      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(p.core === undefined ? ['native', 'target'] : ['core', 'native', 'target']);
+     }
+   });
+ 
+@@ -93,7 +112,7 @@ describe('chunk set', () => {
+       const c = CHUNK_SET.chunks[i];
+       expect(c.pattern).toBe(old.pattern);
+       expect(c.gloss).toBe(old.gloss);
+-      expect(c.phrases).toEqual(old.examples.slice(0, 2));
++      expect(c.phrases.map(({ native, target }) => ({ native, target }))).toEqual(old.examples.slice(0, 2));
+     });
+   });
+ 
+@@ -106,7 +125,35 @@ describe('chunk set', () => {
+   });
+ });
+ 
++describe('the core and the chunk after it (spec 200)', () => {
++  it('every sentence of the chunk set has a valid split: a core is its first words, at least one and fewer than all, and holds every fixed word of its pattern (spec 200)', () => {
++    for (const c of CHUNK_SET.chunks) {
++      for (const p of c.phrases) {
++        if (p.core === undefined) continue;
++        const words = splitWords(p.target);
++        const core = splitWords(p.core);
++        expect([p.target, core.length > 0, core.length < words.length]).toEqual([p.target, true, true]);
++        expect(words.slice(0, core.length)).toEqual(core);
++        expect(p.target.startsWith(`${p.core} `)).toBe(true);
++        expect(p.core).toBe(p.core.trim());
++        // Not cut inside the pattern: its fixed words are all in the core.
++        const fixed = patternWords(c.pattern, p.target) ?? [];
++        expect([p.target, fixed.every((i) => i < core.length)]).toEqual([p.target, true]);
++      }
++    }
++  });
++
++  it('14 of the 74 sentences are split into a core and a chunk; the other 60 are one block (spec 200)', () => {
++    const all = CHUNK_SET.chunks.flatMap((c) => c.phrases);
++    expect(all).toHaveLength(74);
++    const split = all.filter((p) => p.core !== undefined);
++    expect(split.map((p) => [p.target, p.core])).toEqual(Object.entries(CORES));
++    expect(all.length - split.length).toBe(60);
++  });
++});
++
+ describe('the question patterns of spec 157', () => {
++
+   it('the five patterns of spec 157 ask with What, Why, When, Where and How, and come after the 32 (spec 157)', () => {
+     const asked = CHUNK_SET.chunks.slice(32);
+     expect(asked.map((c) => c.pattern)).toEqual(['What do you think about ~', "Why don't we ~", 'When can you ~', 'Where is ~', 'How was ~']);
+diff --git a/src/phraseSets/chunkSet.ts b/src/phraseSets/chunkSet.ts
+index 50c03a3..ed58909 100644
+--- a/src/phraseSets/chunkSet.ts
++++ b/src/phraseSets/chunkSet.ts
+@@ -2,10 +2,14 @@ export type ChunkSetChunk = {
+   id: string;
+   pattern: string;
+   gloss: string;
+-  phrases: { native: string; target: string }[];
++  // `core` (spec 200, #806): the core the sentence starts with (subject and verb, with its object or complement), when
++  // one chunk follows it; the delayed display shows the core first and the chunk after it. It is the first words of
++  // `target`, never cut inside the fixed words of the pattern or between a verb and its object. Without it the sentence
++  // is one block. The splits are a proposal for the owner to check, as the swaps of spec 126 were.
++  phrases: { native: string; target: string; core?: string }[];
+ };
+ 
+-// 20 patterns with two phrases each (spec 034). Chunks 1 to 10 are the patterns of src/chunks.ts.
++// 37 patterns with two phrases each (specs 034, 045 and 157). Chunks 1 to 10 are the patterns of src/chunks.ts.
+ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+   id: 'chunks-1',
+   chunks: [
+@@ -41,7 +45,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: "I'm planning to ~",
+       gloss: '〜するつもり',
+       phrases: [
+-        { native: '来週それを公開するつもりです', target: "I'm planning to release it next week." },
++        { native: '来週それを公開するつもりです', target: "I'm planning to release it next week.", core: "I'm planning to release it" },
+         { native: '金曜は休むつもりです', target: "I'm planning to take Friday off." },
+       ],
+     },
+@@ -104,8 +108,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: "I'll be out ~",
+       gloss: '〜は不在です',
+       phrases: [
+-        { native: '金曜日は一日いません', target: "I'll be out all day on Friday." },
+-        { native: '来週は休暇でいません', target: "I'll be out on vacation next week." },
++        { native: '金曜日は一日いません', target: "I'll be out all day on Friday.", core: "I'll be out" },
++        { native: '来週は休暇でいません', target: "I'll be out on vacation next week.", core: "I'll be out" },
+       ],
+     },
+     {
+@@ -113,7 +117,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: "I'll keep ~",
+       gloss: '引き続き〜する',
+       phrases: [
+-        { native: '今日も引き続きテストします', target: "I'll keep testing it today." },
++        { native: '今日も引き続きテストします', target: "I'll keep testing it today.", core: "I'll keep testing it" },
+         { native: '引き続き様子を見ます', target: "I'll keep an eye on it." },
+       ],
+     },
+@@ -122,8 +126,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: "Ideally, we'd ~",
+       gloss: '理想を言えば〜したい',
+       phrases: [
+-        { native: '理想を言えば、今月中に終わらせたいです', target: "Ideally, we'd finish it this month." },
+-        { native: '理想を言えば、チームにもう一人ほしいです', target: "Ideally, we'd have one more person on the team." },
++        { native: '理想を言えば、今月中に終わらせたいです', target: "Ideally, we'd finish it this month.", core: "Ideally, we'd finish it" },
++        { native: '理想を言えば、チームにもう一人ほしいです', target: "Ideally, we'd have one more person on the team.", core: "Ideally, we'd have one more person" },
+       ],
+     },
+     {
+@@ -167,8 +171,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: "Looks like there's ~",
+       gloss: '〜があるようです',
+       phrases: [
+-        { native: '接続に問題があるようです', target: "Looks like there's a problem with the connection." },
+-        { native: '予定が重なっているようです', target: "Looks like there's a conflict in the schedule." },
++        { native: '接続に問題があるようです', target: "Looks like there's a problem with the connection.", core: "Looks like there's a problem" },
++        { native: '予定が重なっているようです', target: "Looks like there's a conflict in the schedule.", core: "Looks like there's a conflict" },
+       ],
+     },
+     {
+@@ -240,7 +244,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       gloss: '最近〜しています',
+       phrases: [
+         { native: '最近、英語のアプリを作っています', target: "Recently, I've been making an English app." },
+-        { native: '最近、よく走っています', target: "Recently, I've been running a lot." },
++        { native: '最近、よく走っています', target: "Recently, I've been running a lot.", core: "Recently, I've been running" },
+       ],
+     },
+     {
+@@ -258,7 +262,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       gloss: '〜したい気分です',
+       phrases: [
+         { native: 'ビールが飲みたい気分です', target: 'I feel like having a beer.' },
+-        { native: '今日は早く寝たい気分です', target: 'I feel like going to bed early today.' },
++        { native: '今日は早く寝たい気分です', target: 'I feel like going to bed early today.', core: 'I feel like going to bed' },
+       ],
+     },
+     {
+@@ -266,8 +270,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       pattern: 'It takes about ~',
+       gloss: '約〜かかります',
+       phrases: [
+-        { native: '駅まで約10分かかります', target: 'It takes about 10 minutes to get to the station.' },
+-        { native: '電車で約20分かかります', target: 'It takes about 20 minutes by train.' },
++        { native: '駅まで約10分かかります', target: 'It takes about 10 minutes to get to the station.', core: 'It takes about 10 minutes' },
++        { native: '電車で約20分かかります', target: 'It takes about 20 minutes by train.', core: 'It takes about 20 minutes' },
+       ],
+     },
+     {
+@@ -276,7 +280,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       gloss: '〜は初めてです',
+       phrases: [
+         { native: 'スキーは初めてです', target: 'This is our first time skiing.' },
+-        { native: 'ここに来るのは初めてです', target: 'This is our first time here.' },
++        { native: 'ここに来るのは初めてです', target: 'This is our first time here.', core: 'This is our first time' },
+       ],
+     },
+     {
+@@ -312,7 +316,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
+       gloss: '〜しませんか',
+       phrases: [
+         { native: '少し休憩しませんか', target: "Why don't we take a short break?" },
+-        { native: '来週また話しませんか', target: "Why don't we talk again next week?" },
++        { native: '来週また話しませんか', target: "Why don't we talk again next week?", core: "Why don't we talk again" },
+       ],
+     },
+     {
