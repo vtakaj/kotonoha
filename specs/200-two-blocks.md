@@ -1,7 +1,7 @@
 ---
 id: 200
 title: The delayed display in two blocks for the chunk set — each sentence of the chunk set that has a chunk after its core gets that core (14 of the 74, a proposal for the owner to check); practice shows such a sentence's core at the end of the wait and the chunk 500 ms after it, and the other 60 whole in one block; the learner's own phrases, the other sets and first-words mode keep the word at a time
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/200-two-blocks.md
 irreversible: []
 issues: []
