@@ -1,0 +1,21 @@
+{
+  "spec": "202",
+  "branch": "koba/202-extensions",
+  "at": "2026-12-30T03:47:32.282Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The 37 extensions of \\\"The extensions\\\" (a proposal, like the swaps of spec 126, the examples of spec 130 and the splits of spec 200): that each core is a short sentence of its pattern, that the chunk after it is one natural chunk the owner would add, that the Japanese says the same, and in particular the questions of \\\"Decisions for a human\\\" (the 4 new cores; I haven't read the document yet this week.; Once we know the cause, I'll fix it right away.; Let's wrap up the demo and move on to questions now.; What do you mean by that number exactly?; Please speak more slowly for the new members.)"
+  ],
+  "via": "pull request"
+}
