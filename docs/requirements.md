@@ -105,12 +105,12 @@ On the design system (issue #769, 2026-12-28):
 
 On the design system v2 (issue #847, 2026-12-30). The owner reviewed v1.0 and asked: no longer bound to the leaf, a white background, colours for business, no character, dark mode, no pale green and no off-white. After the owner's review the direction is Calm Professional: simple, clean and intelligent, with the trust of a tool for work and a mood in which the learner feels safe to speak; encouragement comes from words and interaction, not from colour or characters. The colour tokens for light and dark, the theme setting (system, light, dark; the system by default), the retirement of the leaf motif, the speech mark as the first candidate for the mark, small scene photos and the contrast rules (4.5:1 for normal text, 3:1 for large text and UI parts; no state told by colour alone) are in [the design system v2](design/design-system.md). The fonts, the button corners of 16 pt, the bottom bar with text labels and the line of the day as the heading of home are kept. This overrides #769 (v1.0): R-18, R-30, R-33 and R-37 change, and R-38 is added.
 
-Not decided yet (open in #847; nothing here decides them):
+The owner decided the open points of #847 in a comment on #849 (2026-12-30):
 
-- The shape of the speech mark: several icon candidates are made, and the owner picks one
-- Whether the green of Success stays (the owner is checking)
-- Whether the 4 generated scene photos (仕事, 日常, 雑談, 旅行) are adopted with this palette
-- The impact on the store listing and the screenshots (#501)
+- The speech mark is candidate A: a white speech mark with three dots on a blue ground (`#1D4ED8`), so that it is easy to find on the home screen
+- The green of Success stays, only for small marks such as a check mark, never as a fill
+- The 4 generated scene photos (仕事, 日常, 雑談, 旅行) are adopted, placed small, with one tone and brightness
+- The store listing and the screenshots (#501) do not change now; they are replaced together once the screens of v2 are made
 
 ### The cloud in 1.0 (2026-12-27)
 
@@ -227,7 +227,7 @@ Done:
 Left before 1.0:
 
 - The design system v2 (R-18, R-38, #847), in progress. It overrides v1.0 (#769)
-- The store listing: the screenshots and the feature graphic (#501), and the store name and the price, which are open in [the store listing](store-listing.md#not-decided-yet). The impact of the design system v2 on the listing and the screenshots is to be checked (#847)
+- The store listing: the screenshots and the feature graphic (#501), and the store name and the price, which are open in [the store listing](store-listing.md#not-decided-yet). The listing and the screenshots are replaced together once the screens of the design system v2 are made (the owner, #849)
 - On Google Play, the closed test that comes before production (the comment of 2026-12-16 on #63)
 - The review and the release in both stores. Nothing in the repository shows that either has started (unconfirmed)
 - The cloud of 2026-12-27: serving phrase sets and syncing the user's data (R-24). Its open questions are listed under [the cloud in 1.0](#the-cloud-in-10-2026-12-27)
