@@ -1,0 +1,26 @@
+{
+  "spec": "208",
+  "branch": "koba/208-card-gap",
+  "at": "2026-12-30T12:59:18.399Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "On a device, 練習を始める on home, a normal sentence (e.g. 出張はどうでしたか / How was your business trip?): the English answer sits right under the Japanese, close enough to read as one question; the time bar drains under the place of the answer while it waits. Is the gap of spacing.sm (8 pt) right, or should it be spacing.md (12 pt) (see \\\"Decisions for a human\\\")?",
+    "Before and after 答えを見る, and when the answer flows in by itself: the Japanese does not move, the card keeps its height, and the bar (and 「N秒に短縮」 on a sentence said often) fade where they are, leaving the space under the answer",
+    "A sentence of the chunk set (spec 200), e.g. I'll be out all day on Friday.: the core, then the chunk 500 ms later, come in their place under the Japanese with no jump between the two blocks",
+    "A sentence whose English takes two lines, and the extension card of a pattern (spec 204, e.g. Once we know the cause, I'll fix it right away.): the answer wraps under the Japanese and nothing overlaps",
+    "With the largest text size (iOS: Settings > Accessibility > Display & Text Size > Larger Text; Android: font size at the largest): the Japanese and the English are not cut or overlapped, the card grows, the middle scrolls, and やめる and the marks stay on the screen (spec 140)",
+    "First-words mode (設定): only the first words come under the Japanese, then the whole answer for 1500 ms after the mark, as before"
+  ],
+  "via": "pull request"
+}

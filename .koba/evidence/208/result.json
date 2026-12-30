@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-30T12:55:06.486Z",
-  "duration_ms": 38602,
+  "started_at": "2026-12-30T12:58:34.406Z",
+  "duration_ms": 43689,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/208-card-gap",
-  "head": "d1e15c88363aa5d75c51697364f69847c1c6bc12",
+  "head": "e18df1bb3a278cfceaeee39bfc33aaf94356bc61",
   "uncommitted": [],
   "changed_files": [
     "src/Practice.test.tsx",
