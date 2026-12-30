@@ -1,0 +1,3598 @@
+diff --git a/e2e/attempts.yaml b/e2e/attempts.yaml
+index f7c59e3..5b8193e 100644
+--- a/e2e/attempts.yaml
++++ b/e2e/attempts.yaml
+@@ -1,7 +1,12 @@
+ # A phrase marked as not said comes back; marking it as said ends practice with the phrase under 練習したフレーズ, and
+ # its card in 自分のフレーズ counts one 言えた, which survives stopping and starting the app. That the answer is hidden when
+ # the phrase comes back is a unit test.
++# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
++# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
++# out) and is to be written again on a phrase set of the app by a later spec.
+ appId: com.vtakaj.kotonoha
++tags:
++  - blocked-211
+ ---
+ - launchApp:
+     clearState: true
+diff --git a/e2e/edit.yaml b/e2e/edit.yaml
+deleted file mode 100644
+index 8c622d0..0000000
+--- a/e2e/edit.yaml
++++ /dev/null
+@@ -1,58 +0,0 @@
+-# Correcting a phrase and removing it; both stay after the app is stopped and started again.
+-# ASCII only, as in e2e/register.yaml.
+-appId: com.vtakaj.kotonoha
+----
+-- launchApp:
+-    clearState: true
+-    arguments:
+-      '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- tapOn:
+-    id: 'set-add-phrase'
+-- tapOn:
+-    id: 'native-input'
+-- inputText: 'Hello-ja'
+-- tapOn:
+-    id: 'target-input'
+-- inputText: 'Hello-en'
+-- hideKeyboard
+-- tapOn: '登録'
+-- assertVisible: '足しました'
+-- tapOn: '戻る'
+-- tapOn: 'Hello-jaの答えを見る'
+-- assertVisible: '.*Hello-en.*'
+-- takeScreenshot: 018-home
+-- tapOn: '直す'
+-- assertVisible: 'フレーズを直す'
+-- takeScreenshot: 018-edit
+-- tapOn:
+-    id: 'edit-target-input'
+-- eraseText: 30
+-- inputText: 'Hi-en'
+-- hideKeyboard
+-- tapOn: '保存'
+-- tapOn: 'Hello-jaの答えを見る'
+-- assertVisible: '.*Hi-en.*'
+-- assertNotVisible: '.*Hello-en.*'
+-- stopApp
+-- launchApp
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- tapOn: 'Hello-jaの答えを見る'
+-- assertVisible: '.*Hi-en.*'
+-- tapOn: '直す'
+-- tapOn: 'このフレーズを消す'
+-- assertVisible: 'このフレーズを消しますか？'
+-- takeScreenshot: 018-confirm
+-- tapOn: '消さない'
+-- assertVisible: '保存'
+-- tapOn: 'このフレーズを消す'
+-- tapOn: '消す'
+-- assertVisible: '最初の1枚から。'
+-- assertNotVisible: '.*Hello-ja.*'
+-- stopApp
+-- launchApp
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- assertVisible: '最初の1枚から。'
+diff --git a/e2e/hint.yaml b/e2e/hint.yaml
+index c22111a..745f5bb 100644
+--- a/e2e/hint.yaml
++++ b/e2e/hint.yaml
+@@ -1,7 +1,12 @@
+ # The answer appears a word at a time (spec 014). The sentence has 16 words, so it is whole after 5.84 seconds (spec 029).
+ # Maestro cannot advance time: the flow waits for 聞く, which comes with the whole answer; the time bar stays in the card
+ # with opacity 0, so it is no longer a sign of the hints.
++# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
++# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
++# out) and is to be written again on a phrase set of the app by a later spec.
+ appId: com.vtakaj.kotonoha
++tags:
++  - blocked-211
+ ---
+ - launchApp:
+     clearState: true
+diff --git a/e2e/listen.yaml b/e2e/listen.yaml
+index e0b75ab..c8aa3f3 100644
+--- a/e2e/listen.yaml
++++ b/e2e/listen.yaml
+@@ -1,6 +1,11 @@
+ # The button 聞く under the answer. The flow cannot hear; it checks that the button is there and that pressing it breaks nothing.
+-# ASCII only, as in e2e/register.yaml. It waits for 聞く, which comes with the whole answer (spec 029).
++# ASCII only, as e2e/register.yaml was (removed in spec 211). It waits for 聞く, which comes with the whole answer (spec 029).
++# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
++# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
++# out) and is to be written again on a phrase set of the app by a later spec.
+ appId: com.vtakaj.kotonoha
++tags:
++  - blocked-211
+ ---
+ - launchApp:
+     clearState: true
+diff --git a/e2e/look.yaml b/e2e/look.yaml
+index 8e964f2..8dd308b 100644
+--- a/e2e/look.yaml
++++ b/e2e/look.yaml
+@@ -1,7 +1,12 @@
+ # Six screenshots of the new look (spec 013): the registration screen, the list of pairs, practice before and after
+ # the answer, 自分のフレーズ with the count of 言えた of the phrase said, and the end screen with 練習したフレーズ.
+ # The cards show no leaf (R-30); the leaf beside the app name is the logo.
++# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
++# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
++# out) and is to be written again on a phrase set of the app by a later spec.
+ appId: com.vtakaj.kotonoha
++tags:
++  - blocked-211
+ ---
+ - launchApp:
+     clearState: true
+diff --git a/e2e/paste.yaml b/e2e/paste.yaml
+deleted file mode 100644
+index dcfd674..0000000
+--- a/e2e/paste.yaml
++++ /dev/null
+@@ -1,41 +0,0 @@
+-# Pasting one line that holds several pairs: the app reads two pairs, counts one duplicate and one piece without a
+-# partner, registers the two with one press, and they are still listed after the app is stopped and started again.
+-# The text is typed on one line because it is not known whether inputText can enter a line break; several lines are unit tests.
+-appId: com.vtakaj.kotonoha
+----
+-- launchApp:
+-    clearState: true
+-    arguments:
+-      '-kotonohaE2eNoDefaultSet': true
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- assertVisible: '最初の1枚から。'
+-- tapOn:
+-    id: 'set-add-phrase'
+-- takeScreenshot: 012-register
+-- tapOn: 'まとめて足す'
+-- tapOn:
+-    id: 'paste-input'
+-- inputText: "聞き取れなかった | I didn't catch that. | もう一度お願いします | Could you say that again? | 聞き取れなかった | I didn't catch that. | ありがとう"
+-- takeScreenshot: 012-typed
+-# The keyboard is still up: 読み取る must be reachable without hiding it.
+-- tapOn: '読み取る'
+-- assertVisible: '2組を読み取りました'
+-- assertVisible: '組にできなかったもの 1件'
+-- assertVisible: '重複していたもの 1組'
+-- takeScreenshot: 012-preview
+-- tapOn: '2組を登録'
+-- assertVisible: '聞き取れなかった'
+-- assertVisible: 'もう一度お願いします'
+-- assertNotVisible: '最初の1枚から。'
+-- takeScreenshot: 012-set
+-- tapOn: '戻る'
+-- tapOn: 'ホーム'
+-- assertVisible:
+-    id: 'practise-button'
+-- stopApp
+-- launchApp
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- assertVisible: '聞き取れなかった'
+-- assertVisible: 'もう一度お願いします'
+diff --git a/e2e/practice.yaml b/e2e/practice.yaml
+index 7603c69..67d1572 100644
+--- a/e2e/practice.yaml
++++ b/e2e/practice.yaml
+@@ -2,7 +2,12 @@
+ # Maestro cannot advance time, so this only waits for the answer. That the answer is hidden at first, and the
+ # 2-second delay, are unit tests (src/Practice.test.tsx): on a slow machine more than 2 seconds pass between
+ # the tap and the next step, so "not visible yet" cannot be asserted here (record 2026-12-09-04).
++# Spec 211 (#837): BLOCKED. This flow made its phrase on the registration screen (フレーズを足す, 登録), which spec 211
++# removed, so it cannot pass as it is. It is tagged blocked-211 (maestro test --exclude-tags blocked-211 leaves it
++# out) and is to be written again on a phrase set of the app by a later spec.
+ appId: com.vtakaj.kotonoha
++tags:
++  - blocked-211
+ ---
+ - launchApp:
+     clearState: true
+diff --git a/e2e/register.yaml b/e2e/register.yaml
+deleted file mode 100644
+index 69b9ad2..0000000
+--- a/e2e/register.yaml
++++ /dev/null
+@@ -1,44 +0,0 @@
+-# Registering a phrase on its own screen, and it is still there after the app is stopped and started again.
+-# Maestro types Japanese on the simulator (see e2e/paste.yaml); this flow keeps its ASCII data.
+-appId: com.vtakaj.kotonoha
+----
+-- launchApp:
+-    clearState: true
+-    arguments:
+-      '-kotonohaE2eNoDefaultSet': true
+-- assertVisible: 'Hitokotome'
+-- assertNotVisible:
+-    id: 'practise-button'
+-- takeScreenshot: 009-home-empty
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- assertVisible: '最初の1枚から。'
+-- tapOn:
+-    id: 'set-add-phrase'
+-- tapOn:
+-    id: 'native-input'
+-- inputText: 'Hello-ja'
+-- tapOn:
+-    id: 'target-input'
+-- inputText: 'Hello-en'
+-- hideKeyboard
+-- tapOn: '登録'
+-- assertVisible: '足しました'
+-- takeScreenshot: 009-register
+-- tapOn: '戻る'
+-- assertVisible: '.*Hello-ja.*'
+-- tapOn: 'Hello-jaの答えを見る'
+-- assertVisible: '.*Hello-en.*'
+-- assertNotVisible: '最初の1枚から。'
+-- takeScreenshot: 011-set
+-- tapOn: '戻る'
+-- tapOn: 'ホーム'
+-- assertVisible:
+-    id: 'practise-button'
+-- stopApp
+-- launchApp
+-- tapOn: 'フレーズ集'
+-- tapOn: '自分のフレーズを開く'
+-- assertVisible: '.*Hello-ja.*'
+-- tapOn: 'Hello-jaの答えを見る'
+-- assertVisible: '.*Hello-en.*'
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 66b26e9..ee5809e 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -1,7 +1,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+-import { Alert, BackHandler, Keyboard, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
++import { Alert, BackHandler, Linking, Platform, processColor, ScrollView, Share } from 'react-native';
+ import App from './App';
+ import { PRIVACY_URL, SUPPORT_URL } from './About';
+ import { reflow } from './licenseText';
+@@ -24,9 +24,19 @@ jest.mock('expo-status-bar', () => {
+   return { StatusBar: (props: { style?: string }) => <View testID="status-bar" barStyle={props.style} /> };
+ });
+ 
+-// Each App gets its own empty in-memory database; the real one needs the native module.
++// Each App gets its own empty in-memory database; the real one needs the native module. Spec 211: the latest one is
++// kept, so that addPhrase can write a phrase of one's own into it and mount the App again on it.
++let mockLastDb: Promise<unknown> | null = null;
++let mockReuseDb = false;
+ jest.mock('./storage/openDatabase', () => ({
+-  openDatabase: () => require('./storage/testDatabase').createTestDatabase(),
++  openDatabase: () => {
++    if (mockReuseDb && mockLastDb) {
++      mockReuseDb = false;
++      return mockLastDb;
++    }
++    mockLastDb = require('./storage/testDatabase').createTestDatabase();
++    return mockLastDb;
++  },
+ }));
+ 
+ // A test that needs a state with no scene chip sets this; every chunk is in a scene, so a seed cannot give it (#362).
+@@ -95,9 +105,6 @@ jest.mock('./storage/settingsRepository', () => {
+   };
+ });
+ 
+-// The batch save goes to the real repository unless a test puts something in front of it; the calls are counted.
+-let mockBeforeAddMany: (() => Promise<void>) | null = null;
+-let mockAddManyCalls = 0;
+ // The correction and the removal are counted the same way; the ids of added phrases are kept for the assertions.
+ let mockBeforeUpdate: (() => Promise<void>) | null = null;
+ let mockBeforeRemove: (() => Promise<void>) | null = null;
+@@ -119,11 +126,6 @@ jest.mock('./storage/phraseRepository', () => {
+           mockAddedIds.push(phrase.id);
+           return phrase;
+         },
+-        addMany: async (...args: unknown[]) => {
+-          mockAddManyCalls++;
+-          if (mockBeforeAddMany) await mockBeforeAddMany();
+-          return repo.addMany(...args);
+-        },
+         update: async (...args: unknown[]) => {
+           mockUpdateCalls.push(args);
+           if (mockBeforeUpdate) await mockBeforeUpdate();
+@@ -242,9 +244,9 @@ afterEach(() => {
+ });
+ 
+ afterEach(() => {
++  mockLastDb = null;
++  mockReuseDb = false;
+   mockNoScenes = false;
+-  mockBeforeAddMany = null;
+-  mockAddManyCalls = 0;
+   mockBeforeUpdate = null;
+   mockBeforeRemove = null;
+   mockUpdateCalls = [];
+@@ -282,13 +284,6 @@ async function reveal() {
+   });
+ }
+ 
+-// Fills the registration screen and presses 登録.
+-async function register(native: string, target: string) {
+-  await fireEvent.changeText(screen.getByTestId('native-input'), native);
+-  await fireEvent.changeText(screen.getByTestId('target-input'), target);
+-  await fireEvent.press(screen.getByText('登録'));
+-}
+-
+ // From home: opens the contents of a set through the フレーズ集 tab, and waits for them.
+ async function openSet(id: string) {
+   await fireEvent.press(screen.getByTestId('tab-sets'));
+@@ -342,14 +337,18 @@ async function goHome() {
+   await screen.findByTestId('dashboard');
+ }
+ 
+-// From home: opens the registration screen from the contents of 自分のフレーズ, registers one phrase and closes it again,
+-// which ends on the contents. From the contents, it adds from there.
+-async function addPhrase(native: string, target: string) {
+-  if (screen.queryByTestId('dashboard')) await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register(native, target);
+-  await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByTestId('back-button'));
++// Spec 211 (#837): the app has no way in to register a phrase any more. A phrase of one's own, as a device that had
++// them keeps, is written into the database of the App shown (into 自分のフレーズ, or into the set of one's own given),
++// and the App is mounted again on that database; it ends on the contents of that set, as the registration did.
++let seededApps = 0;
++async function addPhrase(native: string, target: string, setId?: string) {
++  if (!mockLastDb) throw new Error('addPhrase needs an App shown');
++  const db = await mockLastDb;
++  await require('./storage/phraseRepository').phraseRepository(db).add({ native, target }, setId);
++  mockReuseDb = true;
++  await screen.rerender(<App key={`seeded-${++seededApps}`} />);
++  await screen.findByTestId('dashboard');
++  await openSet(setId ?? 'mine');
+ }
+ 
+ // Texts and testIDs of the whole tree, in tree order.
+@@ -476,143 +475,6 @@ test('the home screen has no tagline', async () => {
+   expect(fs.readFileSync(path.join(__dirname, 'App.tsx'), 'utf8')).not.toContain('言えるまで');
+ });
+ 
+-test('the empty top screen', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByText('まだフレーズがありません')).toBeNull();
+-  await addPhrase('おはよう', 'Good morning');
+-  await screen.findByText('Good morning');
+-  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+-  expect(screen.queryByText('まだフレーズがありません')).toBeNull();
+-});
+-
+-test('the registration screen', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  expect(screen.getByText('母国語')).toBeTruthy();
+-  expect(screen.getByText('学習中の言語')).toBeTruthy();
+-  expect(screen.getByTestId('native-input')).toBeTruthy();
+-  expect(screen.getByTestId('target-input')).toBeTruthy();
+-  expect(screen.getByText('登録')).toBeTruthy();
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  expect(screen.getByTestId('back-button')).toBeTruthy();
+-  const order = treeOrder();
+-  expect(order.indexOf('母国語')).toBeLessThan(order.indexOf('#native-input'));
+-  expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#target-input'));
+-  expect(screen.queryByText('Hitokotome')).toBeNull();
+-  expect(screen.queryByText('言えるまで、口に出す。')).toBeNull();
+-  expect(screen.queryByTestId('tab-sets')).toBeNull();
+-  expect(screen.queryByText('練習を始める')).toBeNull();
+-  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+-  expectButton('登録', 'primary');
+-});
+-
+-test('a phrase is registered and the screen stays open', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register('おはよう', 'Good morning');
+-  expect(await screen.findByText('足しました')).toBeTruthy();
+-  expect(screen.getByTestId('native-input').props.value).toBe('');
+-  expect(screen.getByTestId('target-input').props.value).toBe('');
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.changeText(screen.getByTestId('native-input'), 'a');
+-  expect(screen.queryByText('足しました')).toBeNull();
+-  await fireEvent.changeText(screen.getByTestId('native-input'), '');
+-  await register('ありがとう', 'Thank you');
+-  await screen.findByText('足しました');
+-  await fireEvent.changeText(screen.getByTestId('target-input'), 'b');
+-  expect(screen.queryByText('足しました')).toBeNull();
+-  await fireEvent.changeText(screen.getByTestId('native-input'), '未登録の文');
+-  await fireEvent.changeText(screen.getByTestId('target-input'), 'not registered');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await screen.findByText('Thank you');
+-  expect(screen.getByText('ありがとう')).toBeTruthy();
+-  expect(screen.getByText('Good morning')).toBeTruthy();
+-  expect(screen.getByText('おはよう')).toBeTruthy();
+-  expect(screen.queryByText('未登録の文')).toBeNull();
+-  expect(screen.queryByText('not registered')).toBeNull();
+-});
+-
+-test('the registration screen hides the list', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await addPhrase('おはよう', 'Good morning');
+-  await screen.findByText('Good morning');
+-  expect(screen.getAllByTestId('phrase-native').length).toBeGreaterThan(0);
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-});
+-
+-test('several phrases in a row', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register('おはよう', 'Good morning');
+-  await screen.findByText('足しました');
+-  await fireEvent.changeText(screen.getByTestId('native-input'), 'ありがとう');
+-  await fireEvent.changeText(screen.getByTestId('target-input'), 'Thank you');
+-  await fireEvent.press(screen.getByText('登録'));
+-  await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await screen.findByText('Thank you');
+-  expect(screen.getByText('Good morning')).toBeTruthy();
+-  const natives = screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+-  expect(natives).toEqual(['ありがとう', 'おはよう']);
+-  // R-30: a card has no leaf.
+-  expect(screen.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+-});
+-
+-test('nothing is registered when a field is empty', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register('おはよう', '   ');
+-  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
+-  expect(screen.queryByText('足しました')).toBeNull();
+-  await register('', 'Good morning');
+-  expect(screen.getByText('両方の欄を入力してください')).toBeTruthy();
+-  expect(screen.queryByText('足しました')).toBeNull();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-  await goHome();
+-  expect(screen.queryByText('練習を始める')).toBeNull();
+-});
+-
+-test('the registration screen starts clean', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register('', '');
+-  await screen.findByText('両方の欄を入力してください');
+-  await fireEvent.changeText(screen.getByTestId('native-input'), 'draft');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await goHome();
+-  expect(screen.getByText('Hitokotome')).toBeTruthy();
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(screen.getByTestId('native-input').props.value).toBe('');
+-  expect(screen.getByTestId('target-input').props.value).toBe('');
+-  expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
+-  expect(screen.queryByText('足しました')).toBeNull();
+-  await register('おはよう', 'Good morning');
+-  await screen.findByText('足しました');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(screen.queryByText('足しました')).toBeNull();
+-});
+-
+ test('newer phrases appear at the top', async () => {
+   await render(<App />);
+   await screen.findByTestId('dashboard');
+@@ -624,23 +486,6 @@ test('newer phrases appear at the top', async () => {
+   expect(natives).toEqual(['ありがとう', 'おはよう']);
+ });
+ 
+-test('a registered phrase is listed with both sentences and the fields are emptied', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await register('  おはよう ', ' Good morning ');
+-  await screen.findByText('足しました');
+-  expect(screen.getByTestId('native-input').props.value).toBe('');
+-  expect(screen.getByTestId('target-input').props.value).toBe('');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(await screen.findByText('Good morning')).toBeTruthy();
+-  expect(screen.getByText('おはよう')).toBeTruthy();
+-  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+-  await goHome();
+-  expect(screen.getByText('練習を始める')).toBeTruthy();
+-});
+-
+ async function startPractice() {
+   // Fake timers from the start, so the timers of the practice screen are the fake ones.
+   jest.useFakeTimers();
+@@ -872,7 +717,7 @@ test('the list shows a result whose save finished after practice ended', async (
+   expect(await screen.findByTestId('said-count')).toBeTruthy();
+ });
+ 
+-// Pasting several phrases at once (spec 012).
++// Pressing twice before React re-renders (spec 012; the paste screen itself went in spec 211).
+ 
+ // A double press must land before React re-renders; the handler is found the way fireEvent finds it.
+ type Fiber = { memoizedProps?: { onPress?: unknown }; return: Fiber | null };
+@@ -889,233 +734,8 @@ const pressTwice = async (element: unknown) => {
+   });
+ };
+ 
+-const THREE = [
+-  "聞き取れなかった / I didn't catch that.",
+-  'もう一度お願いします / Could you say that again?',
+-  '助かります / That helps.',
+-].join('\n');
+-
+-async function openPaste() {
+-  if (screen.queryByTestId('dashboard')) await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-}
+-
+-async function readText(text: string) {
+-  await fireEvent.changeText(screen.getByTestId('paste-input'), text);
+-  await fireEvent.press(screen.getByText('読み取る'));
+-}
+-
+-// From a fresh app: opens the paste screen and reads the text, which shows the list of pairs.
+-async function previewOf(text: string) {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openPaste();
+-  await readText(text);
+-}
+-
+ const nativesOnTop = () => screen.getAllByTestId('phrase-native').map((n) => n.props.children);
+ 
+-test('the registration screen offers pasting', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expectButton('まとめて足す', 'secondary');
+-  const order = treeOrder();
+-  expect(order.indexOf('登録')).toBeGreaterThanOrEqual(0);
+-  expect(order.indexOf('登録')).toBeLessThan(order.indexOf('まとめて足す'));
+-  expect(order.indexOf('閉じる')).toBe(-1);
+-});
+-
+-test('the paste screen', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openPaste();
+-  expect(screen.getByRole('header', { name: 'まとめて足す' })).toBeTruthy();
+-  expect(screen.getByText('日本語と英語を貼り付ける')).toBeTruthy();
+-  const input = screen.getByTestId('paste-input');
+-  expect(input.props.multiline).toBe(true);
+-  const style = styleOf(input);
+-  expect(Number(style.maxHeight ?? style.height)).toBeLessThanOrEqual(160);
+-  expectButton('読み取る', 'primary');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  const order = treeOrder();
+-  expect(order.indexOf('日本語と英語を貼り付ける')).toBeLessThan(order.indexOf('#paste-input'));
+-  expect(order.indexOf('#paste-input')).toBeLessThan(order.indexOf('読み取る'));
+-  expect(screen.queryByTestId('native-input')).toBeNull();
+-  expect(screen.queryByTestId('target-input')).toBeNull();
+-  expect(screen.queryByText('Hitokotome')).toBeNull();
+-  expect(screen.queryByText('最初の1枚から。')).toBeNull();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-});
+-
+-test('the pairs are shown before saving', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await addPhrase('了解です', 'Got it.');
+-  await screen.findByText('Got it.');
+-  await openPaste();
+-  await readText(['今日のフレーズ', THREE, '了解です / Got it.'].join('\n'));
+-  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+-  expect(screen.getByText('組にできなかったもの 1件')).toBeTruthy();
+-  expect(screen.getByText('重複していたもの 1組')).toBeTruthy();
+-  expect(screen.getAllByLabelText('外す')).toHaveLength(3);
+-  const order = treeOrder();
+-  const sentences = ['聞き取れなかった', "I didn't catch that.", 'もう一度お願いします', 'Could you say that again?', '助かります', 'That helps.'];
+-  const at = sentences.map((s) => order.indexOf(s));
+-  expect(at.every((i) => i >= 0)).toBe(true);
+-  expect([...at].sort((a, b) => a - b)).toEqual(at);
+-  expect(screen.getByText('3組を登録')).toBeTruthy();
+-  expect(screen.getByText('貼り直す')).toBeTruthy();
+-  expect(screen.queryByTestId('paste-input')).toBeNull();
+-  expect(screen.queryByText('読み取る')).toBeNull();
+-});
+-
+-test('no count line without a count', async () => {
+-  await previewOf(THREE);
+-  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+-  expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+-  expect(screen.queryByText(/重複していたもの/)).toBeNull();
+-});
+-
+-test('the register button is outside the scrolling list', async () => {
+-  const lines = Array.from({ length: 30 }, (_, i) => `日本語${i} / English ${i}`).join('\n');
+-  await previewOf(lines);
+-  expect(screen.getByText('30組を読み取りました')).toBeTruthy();
+-  type Node = { type: unknown; parent: Node | null };
+-  const insideScroll = (node: Node) => {
+-    for (let n = node.parent; n; n = n.parent) if (n.type === ScrollView || n.type === 'RCTScrollView') return true;
+-    return false;
+-  };
+-  expect(insideScroll(screen.getByText('日本語0') as never)).toBe(true);
+-  for (const name of ['30組を登録', '貼り直す']) {
+-    const button = screen.getByRole('button', { name });
+-    expect(insideScroll(button as never)).toBe(false);
+-    const style = styleOf(button);
+-    expect(Number(style.minHeight ?? style.height)).toBeGreaterThanOrEqual(56);
+-  }
+-});
+-
+-test('a pair can be removed', async () => {
+-  await previewOf(THREE);
+-  await fireEvent.press(screen.getAllByLabelText('外す')[1]);
+-  expect(screen.getByText('2組を読み取りました')).toBeTruthy();
+-  expect(screen.getByText('2組を登録')).toBeTruthy();
+-  expect(screen.queryByText('もう一度お願いします')).toBeNull();
+-  expect(screen.getByText('聞き取れなかった')).toBeTruthy();
+-  expect(screen.getByText('助かります')).toBeTruthy();
+-  await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+-  await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+-  expect(screen.getByText('登録する組がありません')).toBeTruthy();
+-  expect(screen.queryByText(/組を登録/)).toBeNull();
+-});
+-
+-test('the pairs are registered in pasted order', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await addPhrase('了解です', 'Got it.');
+-  await screen.findByText('Got it.');
+-  await openPaste();
+-  await readText(THREE);
+-  await fireEvent.press(screen.getAllByLabelText('外す')[1]);
+-  await fireEvent.press(screen.getByText('2組を登録'));
+-  expect(await screen.findByText('That helps.')).toBeTruthy();
+-  expect(nativesOnTop()).toEqual(['聞き取れなかった', '助かります', '了解です']);
+-  expect(screen.getAllByTestId('phrase-card')).toHaveLength(3);
+-  await goHome();
+-  await screen.findByText('練習を始める');
+-  expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+-  expect(screen.queryByText('足しました')).toBeNull();
+-});
+-
+-test('asks for one save of the batch', async () => {
+-  await previewOf(THREE);
+-  await pressTwice(screen.getByText('3組を登録'));
+-  await screen.findByText('That helps.');
+-  expect(mockAddManyCalls).toBe(1);
+-  expect(nativesOnTop()).toEqual(['聞き取れなかった', 'もう一度お願いします', '助かります']);
+-});
+-
+-test('a failed save of the batch can be tried again', async () => {
+-  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+-  await previewOf(THREE);
+-  await fireEvent.press(screen.getByText('3組を登録'));
+-  expect(await screen.findByText('登録できませんでした')).toBeTruthy();
+-  expect(screen.getByText('3組を登録')).toBeTruthy();
+-  expect(screen.getByText('聞き取れなかった')).toBeTruthy();
+-  expect(screen.getByText('助かります')).toBeTruthy();
+-  mockBeforeAddMany = null;
+-  await fireEvent.press(screen.getByText('3組を登録'));
+-  expect(screen.queryByText('登録できませんでした')).toBeNull();
+-  await screen.findByText('That helps.');
+-  expect(nativesOnTop()).toEqual(['聞き取れなかった', 'もう一度お願いします', '助かります']);
+-});
+-
+-test('a failed save of the batch saves nothing', async () => {
+-  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+-  await previewOf(THREE);
+-  await fireEvent.press(screen.getByText('3組を登録'));
+-  await screen.findByText('登録できませんでした');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-});
+-
+-describe('nothing was read', () => {
+-  const cases: [string, string, string[]][] = [
+-    ['an empty field', '', []],
+-    ['English only', 'Hello.\nThanks!', ['組にできなかったもの 2件']],
+-    ['duplicates only', '了解です / Got it.', ['重複していたもの 1組']],
+-  ];
+-  test.each(cases)('%s', async (_name, text, countLines) => {
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await addPhrase('了解です', 'Got it.');
+-    await screen.findByText('Got it.');
+-    await openPaste();
+-    await readText(text);
+-    expect(screen.getByText('組を読み取れませんでした')).toBeTruthy();
+-    expect(screen.getByTestId('paste-input').props.value).toBe(text);
+-    expect(screen.queryByText(/組を登録/)).toBeNull();
+-    for (const line of countLines) expect(screen.getByText(line)).toBeTruthy();
+-    if (countLines.length === 0) {
+-      expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+-      expect(screen.queryByText(/重複していたもの/)).toBeNull();
+-    }
+-    await fireEvent.changeText(screen.getByTestId('paste-input'), text + 'x');
+-    expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
+-    expect(screen.queryByText(/組にできなかったもの/)).toBeNull();
+-    expect(screen.queryByText(/重複していたもの/)).toBeNull();
+-  });
+-});
+-
+-test('back to the text, and closing', async () => {
+-  await previewOf(THREE);
+-  await fireEvent.press(screen.getByText('貼り直す'));
+-  expect(screen.getByTestId('paste-input').props.value).toBe(THREE);
+-  expect(screen.queryByText(/読み取りました/)).toBeNull();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-  await openPaste();
+-  expect(screen.getByTestId('paste-input').props.value).toBe('');
+-  expect(screen.queryByText('組を読み取れませんでした')).toBeNull();
+-  await readText(THREE);
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByTestId('phrase-native')).toBeNull();
+-  expect(mockAddManyCalls).toBe(0);
+-  await openPaste();
+-  expect(screen.getByTestId('paste-input').props.value).toBe('');
+-});
+-
+ test('a failed save leaves no count of 言えた', async () => {
+   mockBeforeAdd = () => Promise.reject(new Error('disk full'));
+   await startPractice();
+@@ -1188,54 +808,7 @@ test('a phrase is a card', async () => {
+   expect(inside.getByText('Good morning').props.numberOfLines).toBeUndefined();
+ });
+ 
+-test('the registration screen has the new look', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(rootBackground()).toBe(palette.ground);
+-  for (const id of ['native-input', 'target-input']) {
+-    const style = styleOf(screen.getByTestId(id));
+-    expect(style.backgroundColor).toBe(palette.card);
+-    expect(style.borderColor).toBe(palette.line);
+-    expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+-    expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+-  }
+-  expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
+-  // The gap keeps まとめて足す off the middle of the screen, where Maestro's hideKeyboard taps.
+-  expect(styleOf(screen.getByRole('button', { name: 'まとめて足す' })).marginTop).toBe(60);
+-});
+-
+-test('the paste screen has the new look', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openPaste();
+-  expect(rootBackground()).toBe(palette.ground);
+-  const style = styleOf(screen.getByTestId('paste-input'));
+-  expect(style.backgroundColor).toBe(palette.card);
+-  expect(style.borderColor).toBe(palette.line);
+-  expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+-  expect(Number(style.borderRadius)).toBeGreaterThanOrEqual(12);
+-});
+-
+-test('a pair is a card', async () => {
+-  await previewOf(THREE);
+-  expect(rootBackground()).toBe(palette.ground);
+-  const cards = screen.getAllByTestId('pair-card');
+-  expect(cards).toHaveLength(3);
+-  for (const card of cards) {
+-    const style = styleOf(card);
+-    expect(style.backgroundColor).toBe(palette.card);
+-    expect(Number(style.borderRadius)).toBe(RADIUS);
+-    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(72);
+-    expect(style.height).toBeUndefined();
+-    expect(within(card).queryByTestId('leaf-pale')).toBeNull();
+-    expect(within(card).getByLabelText('外す')).toBeTruthy();
+-  }
+-  expect(within(cards[0]).getByText('聞き取れなかった')).toBeTruthy();
+-  expect(within(cards[0]).getByText("I didn't catch that.")).toBeTruthy();
+-});
+-
++// Spec 211 (#837): the registration and paste screens are gone; the buttons of the top screen stay.
+ test('buttons of the top, registration and paste screens', async () => {
+   await render(<App />);
+   await screen.findByTestId('dashboard');
+@@ -1245,29 +818,6 @@ test('buttons of the top, registration and paste screens', async () => {
+   await goHome();
+   expectBookButton();
+   expectButton('練習を始める', 'primary');
+-
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expectButton('登録', 'primary');
+-  expectButton('まとめて足す', 'secondary');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  expectButton('読み取る', 'primary');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  await readText(THREE);
+-  expectButton('3組を登録', 'primary');
+-  expectButton('貼り直す', 'secondary');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  for (const button of screen.getAllByRole('button', { name: '外す' })) {
+-    const style = styleOf(button);
+-    expect(style.backgroundColor).toBe(palette.card);
+-    expect(style.borderColor).toBe(palette.accent);
+-    expect(style.borderWidth).toBe(2);
+-    expect(Number(style.minHeight)).toBeGreaterThanOrEqual(44);
+-    expect(style.borderRadius).toBe(16);
+-    expect(styleOf(within(button).getByText('外す')).color).toBe(palette.accent);
+-  }
+ });
+ 
+ test('every text has a palette colour and the typeface', async () => {
+@@ -1276,10 +826,8 @@ test('every text has a palette colour and the typeface', async () => {
+   await screen.findByTestId('dashboard');
+   expectEveryTextThemed();
+   expectText('Hitokotome', 'text', 'heavy');
+-  await openMine();
+-  expectText('最初の1枚から。', 'textSoft', 'body');
+ 
+-  // The top screen with phrases.
++  // The top screen with phrases. Spec 211 (#837): the registration and paste screens, and their texts, are gone.
+   await addPhrase('おはよう', 'Good morning');
+   await screen.findByText('Good morning');
+   expectEveryTextThemed();
+@@ -1287,69 +835,6 @@ test('every text has a palette colour and the typeface', async () => {
+   expectText('Good morning', 'textSoft', 'body');
+   await goHome();
+   expectText('練習を始める', 'onAccent', 'heavy');
+-
+-  // The registration screen with each of its two messages.
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expectEveryTextThemed();
+-  expectText('フレーズを足す', 'text', 'heavy');
+-  expectText('母国語', 'textSoft', 'body');
+-  expectText('学習中の言語', 'textSoft', 'body');
+-  expectText('登録', 'onAccent', 'heavy');
+-  expectText('まとめて足す', 'accent', 'heavy');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  await register('', '');
+-  await screen.findByText('両方の欄を入力してください');
+-  expectEveryTextThemed();
+-  expectText('両方の欄を入力してください', 'textSoft', 'body');
+-  await fireEvent.changeText(screen.getByTestId('native-input'), '入力した文');
+-  expectEveryTextThemed();
+-  expect(styleOf(screen.getByTestId('native-input')).color).toBe(palette.text);
+-  await register('ありがとう', 'Thank you');
+-  await screen.findByText('足しました');
+-  expectEveryTextThemed();
+-  expectText('足しました', 'textSoft', 'body');
+-
+-  // The paste screen with 組を読み取れませんでした.
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  expectEveryTextThemed();
+-  expectText('まとめて足す', 'text', 'heavy');
+-  expectText('日本語と英語を貼り付ける', 'textSoft', 'body');
+-  expectText('読み取る', 'onAccent', 'heavy');
+-  await readText('English only.');
+-  await screen.findByText('組を読み取れませんでした');
+-  expectEveryTextThemed();
+-  expectText('組を読み取れませんでした', 'textSoft', 'body');
+-  expectText('組にできなかったもの 1件', 'textSoft', 'body');
+-
+-  // The list of pairs, with both count lines.
+-  await fireEvent.changeText(screen.getByTestId('paste-input'), `${THREE}\nただの文\nありがとう / Thank you`);
+-  await fireEvent.press(screen.getByText('読み取る'));
+-  expect(screen.getByText('3組を読み取りました')).toBeTruthy();
+-  expectEveryTextThemed();
+-  expectText('3組を読み取りました', 'textSoft', 'body');
+-  expectText('組にできなかったもの 1件', 'textSoft', 'body');
+-  expectText('重複していたもの 1組', 'textSoft', 'body');
+-  expectText('聞き取れなかった', 'text', 'body');
+-  expectText("I didn't catch that.", 'textSoft', 'body');
+-  expectText('3組を登録', 'onAccent', 'heavy');
+-  expectText('貼り直す', 'accent', 'heavy');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  for (const label of screen.getAllByRole('button', { name: '外す' })) {
+-    expect(styleOf(within(label).getByText('外す')).color).toBe(palette.accent);
+-  }
+-
+-  // The same list with 登録できませんでした.
+-  mockBeforeAddMany = () => Promise.reject(new Error('disk full'));
+-  await fireEvent.press(screen.getByText('3組を登録'));
+-  await screen.findByText('登録できませんでした');
+-  expectEveryTextThemed();
+-  expectText('登録できませんでした', 'textSoft', 'body');
+-
+-  // The list with no pair left.
+-  for (let i = 0; i < 3; i++) await fireEvent.press(screen.getAllByLabelText('外す')[0]);
+-  expectEveryTextThemed();
+-  expectText('登録する組がありません', 'textSoft', 'body');
+ });
+ 
+ test('the status bar is dark', async () => {
+@@ -1357,15 +842,9 @@ test('the status bar is dark', async () => {
+   await screen.findByTestId('dashboard');
+   const bar = () => screen.getByTestId('status-bar').props.barStyle;
+   expect(bar()).toBe('dark');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(bar()).toBe('dark');
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  expect(bar()).toBe('dark');
+-  await readText(THREE);
+-  expect(bar()).toBe('dark');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
++  // Spec 211 (#837): the registration and paste screens are gone; 意味を足す of a share (R-34) stays.
++  await mockShare('Good evening');
++  await screen.findByRole('header', { name: '意味を足す' });
+   expect(bar()).toBe('dark');
+   await fireEvent.press(screen.getByTestId('back-button'));
+   await addPhraseAndPractice();
+@@ -1391,39 +870,6 @@ test('phrases are stickers', async () => {
+   });
+ });
+ 
+-test('closing まとめて足す shows フレーズを足す as it was left', async () => {
+-  await render(<App />);
+-  await screen.findByTestId('dashboard');
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  await fireEvent.changeText(screen.getByTestId('native-input'), '書きかけ');
+-  await fireEvent.changeText(screen.getByTestId('target-input'), 'Half done');
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-  expect(screen.getByTestId('native-input').props.value).toBe('書きかけ');
+-  expect(screen.getByTestId('target-input').props.value).toBe('Half done');
+-  expect(screen.queryByTestId('paste-input')).toBeNull();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByTestId('set-contents')).toBeTruthy();
+-  expect(mockAddManyCalls).toBe(0);
+-  expect(screen.queryByText('書きかけ')).toBeNull();
+-});
+-
+-test('pairs are white cards, with no border', async () => {
+-  const seven = Array.from({ length: 7 }, (_, i) => `日本語${i + 1} / English ${i + 1}`).join('\n');
+-  await previewOf(seven);
+-  const cards = screen.getAllByTestId('pair-card');
+-  expect(cards).toHaveLength(7);
+-  cards.forEach((card) => {
+-    const style = styleOf(card);
+-    expect(style.backgroundColor).toBe(palette.card);
+-    expect(style.borderWidth).toBeUndefined();
+-    expect(style.borderColor).toBeUndefined();
+-    expect(Number(style.borderRadius)).toBe(RADIUS);
+-  });
+-});
+-
+ test('the fields', async () => {
+   await render(<App />);
+   await screen.findByTestId('dashboard');
+@@ -1433,21 +879,14 @@ test('the fields', async () => {
+     expect(style.borderColor).toBe(palette.line);
+     expect(Number(style.borderWidth)).toBeGreaterThanOrEqual(2);
+   };
+-  await addPhrase('おはよう', 'Good morning');
+-  await screen.findByText('Good morning');
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  check('native-input');
+-  check('target-input');
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  check('paste-input');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await fireEvent.press(screen.getByRole('button', { name: '直す' }));
++  // Spec 211 (#837): the fields of registering and pasting are gone; those of 意味を足す (R-34) stay.
++  await mockShare('Good morning');
++  await screen.findByRole('header', { name: '意味を足す' });
+   check('edit-native-input');
+   check('edit-target-input');
+ });
+ 
+-// Correcting and removing a phrase (spec 018).
++// Correcting and removing a phrase (spec 018); spec 211 (#837) leaves only 意味を足す of a share (R-34).
+ 
+ type Instance = { props: Record<string, unknown>; children: (Instance | string)[]; parent: Instance | null };
+ 
+@@ -1463,7 +902,6 @@ function orderUnder(node: Instance | string, out: string[] = []): string[] {
+ }
+ 
+ const cardAt = (i: number) => screen.getAllByTestId('phrase-card')[i];
+-const fixButtonOf = (i: number) => within(cardAt(i)).getByRole('button', { name: '直す' });
+ 
+ // A save or removal that finishes when the test says so.
+ function held() {
+@@ -1496,32 +934,15 @@ async function onePhrase() {
+   await screen.findByText('Good morning');
+ }
+ 
+-test('a card is corrected with the pencil', async () => {
++// Spec 211 (#837): the pencil of a card is gone; a phrase of one's own is not corrected any more.
++test('a card shows the Japanese over the English, and no pencil', async () => {
+   await twoPhrases();
+-  const buttons = screen.getAllByRole('button', { name: '直す' });
+-  expect(buttons).toHaveLength(2);
++  expect(screen.queryAllByRole('button', { name: '直す' })).toHaveLength(0);
+   for (let i = 0; i < 2; i++) {
+     const card = cardAt(i);
+     const inside = within(card);
+     expect(inside.queryByText('直す')).toBeNull();
+-    expect(inside.getAllByRole('button', { name: '直す' })).toHaveLength(1);
+-    const button = fixButtonOf(i);
+-    const style = styleOf(button);
+-    expect(Math.max(Number(style.width ?? 0), Number(style.minWidth ?? 0))).toBeGreaterThanOrEqual(44);
+-    expect(Math.max(Number(style.height ?? 0), Number(style.minHeight ?? 0))).toBeGreaterThanOrEqual(44);
+-    const pencil = within(button).getByTestId('icon-pencil', { includeHiddenElements: true });
+-    expect(pencil.props.width).toBe(22);
+-    expect(pencil.props.height).toBe(22);
+-    // react-native-svg turns a colour into { type: 0, payload: <number> } under Jest.
+-    const strokes: unknown[] = [];
+-    const collect = (n: Instance | string) => {
+-      if (typeof n === 'string') return;
+-      if (n.props?.stroke !== undefined) strokes.push(n.props.stroke);
+-      n.children.forEach(collect);
+-    };
+-    collect(pencil as unknown as Instance);
+-    expect(strokes.length).toBeGreaterThan(0);
+-    for (const stroke of strokes) expect(stroke).toEqual({ type: 0, payload: processColor(palette.text) });
++    expect(inside.queryByTestId('icon-pencil', { includeHiddenElements: true })).toBeNull();
+     expect(card.props.accessibilityRole).toBeUndefined();
+     expect(card.props.accessible).toBeFalsy();
+     expect(inside.queryAllByTestId(/^leaf-/, { includeHiddenElements: true })).toHaveLength(0);
+@@ -1531,18 +952,8 @@ test('a card is corrected with the pencil', async () => {
+     expect(inside.getByTestId('phrase-native').props.children).toBe(native);
+     expect(order.indexOf('#phrase-native')).toBeGreaterThanOrEqual(0);
+     expect(order.indexOf('#phrase-native')).toBeLessThan(order.indexOf(target));
+-    expect(order.indexOf(target)).toBeLessThan(order.indexOf('#icon-pencil'));
++    expect(order.indexOf(target)).toBeLessThan(order.indexOf('#card-side'));
+   }
+-  // The pencil of the second card opens that phrase, and a correction comes back to the same card.
+-  await fireEvent.press(fixButtonOf(1));
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
+-  expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+-  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Good day');
+-  await fireEvent.press(screen.getByText('保存'));
+-  await screen.findByText('Good day');
+-  expect(within(cardAt(1)).getByText('Good day')).toBeTruthy();
+-  expect(within(cardAt(0)).getByText('Thank you')).toBeTruthy();
+ });
+ 
+ // The home screen over a database that already holds phrases and their results: [target, results], oldest first.
+@@ -1568,7 +979,7 @@ async function appWith(seed: [string, ('ok' | 'ng')[]][]) {
+ 
+ const sideOf = (i: number) => within(cardAt(i)).getByTestId('card-side');
+ 
+-test('the pencil at the top, the count at the bottom', async () => {
++test('the count at the bottom of the side of a card, and no pencil', async () => {
+   await appWith([
+     ['third', []],
+     ['second', ['ng']],
+@@ -1579,11 +990,12 @@ test('the pencil at the top, the count at the bottom', async () => {
+     expect(style.alignSelf).toBe('stretch');
+     expect(style.justifyContent).toBe('space-between');
+     expect(style.alignItems).toBe('flex-end');
+-    expect(within(sideOf(i)).getAllByRole('button', { name: '直す' })).toHaveLength(1);
++    // Spec 211 (#837): no pencil any more.
++    expect(within(sideOf(i)).queryAllByRole('button', { name: '直す' })).toHaveLength(0);
+   }
+   const order = orderUnder(sideOf(0) as unknown as Instance);
+-  expect(order.indexOf('#icon-pencil')).toBeGreaterThanOrEqual(0);
+-  expect(order.indexOf('#icon-pencil')).toBeLessThan(order.indexOf('#said-count'));
++  expect(order).not.toContain('#icon-pencil');
++  expect(order.indexOf('#said-count')).toBeGreaterThanOrEqual(0);
+   expect(orderUnder(sideOf(1) as unknown as Instance)).not.toContain('#said-count');
+ });
+ 
+@@ -1601,7 +1013,8 @@ test('the times said, as a number', async () => {
+   expect(style.color).toBe(palette.textSoft);
+   expect(style.fontSize).toBe(14);
+   const ids = orderUnder(sideOf(0) as unknown as Instance).filter((x) => x.startsWith('#icon-'));
+-  expect(ids).toEqual(['#icon-pencil']);
++  // Spec 211 (#837): no pencil any more.
++  expect(ids).toEqual([]);
+   expect(within(cardAt(1)).queryByTestId('said-count')).toBeNull();
+   expect(within(cardAt(2)).queryByTestId('said-count')).toBeNull();
+ });
+@@ -1627,94 +1040,17 @@ test('the count follows a practice', async () => {
+   expect(count.props.children).toBe('1回');
+ });
+ 
+-test('直す opens the phrase', async () => {
+-  await twoPhrases();
+-  await fireEvent.press(fixButtonOf(1));
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-  expect(screen.getByText('母国語')).toBeTruthy();
+-  expect(screen.getByText('学習中の言語')).toBeTruthy();
+-  const native = screen.getByTestId('edit-native-input');
+-  const target = screen.getByTestId('edit-target-input');
+-  expect(native.props.accessibilityLabel).toBe('母国語');
+-  expect(native.props.value).toBe('おはよう');
+-  expect(target.props.accessibilityLabel).toBe('学習中の言語');
+-  expect(target.props.value).toBe('Good morning');
+-  const order = treeOrder();
+-  expect(order.indexOf('母国語')).toBeLessThan(order.indexOf('#edit-native-input'));
+-  expect(order.indexOf('学習中の言語')).toBeLessThan(order.indexOf('#edit-target-input'));
+-  expectButton('保存', 'primary');
+-  expectButton('このフレーズを消す', 'outline');
+-  expect(screen.queryByText('閉じる')).toBeNull();
+-  expect(styleOf(screen.getByRole('button', { name: 'このフレーズを消す' })).marginTop).toBe(60);
+-  expect(order.indexOf('保存')).toBeLessThan(order.indexOf('このフレーズを消す'));
+-  expect(screen.queryByTestId('phrase-card')).toBeNull();
+-  expect(screen.queryByText('練習を始める')).toBeNull();
+-});
+-
+-test('a corrected phrase keeps its place and its count', async () => {
+-  await twoPhrases();
+-  // おはよう, the older one, is said once, so its card counts one 言えた.
+-  await goHome();
+-  await fireEvent.press(screen.getByText('練習を始める'));
+-  await reveal();
+-  await fireEvent.press(screen.getByText('言えた'));
+-  await reveal();
+-  await fireEvent.press(screen.getByLabelText('やめる'));
+-  await openMine();
+-  await screen.findByTestId('said-count');
+-  expect(within(cardAt(1)).getByTestId('said-count')).toBeTruthy();
+-
+-  await fireEvent.press(fixButtonOf(1));
+-  await fireEvent.changeText(screen.getByTestId('edit-native-input'), ' おはよう！ ');
+-  await fireEvent.changeText(screen.getByTestId('edit-target-input'), ' Morning! ');
+-  await fireEvent.press(screen.getByText('保存'));
+-  await screen.findByText('Morning!');
+-  expect(mockUpdateCalls).toEqual([[mockAddedIds[0], { native: 'おはよう！', target: 'Morning!' }]]);
+-  expect(screen.queryByTestId('edit-native-input')).toBeNull();
+-  expect(nativesOnTop()).toEqual(['ありがとう', 'おはよう！']);
+-  expect(within(cardAt(1)).getByText('Morning!')).toBeTruthy();
+-  expect(within(cardAt(1)).getByTestId('said-count')).toBeTruthy();
+-  expect(within(cardAt(0)).queryByTestId('said-count')).toBeNull();
+-  expect(screen.queryByText('Good morning')).toBeNull();
+-});
+-
+-test('both fields are needed to save', async () => {
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
+-  await fireEvent.changeText(screen.getByTestId('edit-target-input'), '   ');
+-  await fireEvent.press(screen.getByText('保存'));
+-  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
+-  expect(mockUpdateCalls).toHaveLength(0);
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Good evening');
+-  expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
+-  await fireEvent.changeText(screen.getByTestId('edit-native-input'), '   ');
+-  await fireEvent.press(screen.getByText('保存'));
+-  expect(await screen.findByText('両方の欄を入力してください')).toBeTruthy();
+-  expect(mockUpdateCalls).toHaveLength(0);
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-  await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'こんばんは');
+-  expect(screen.queryByText('両方の欄を入力してください')).toBeNull();
+-});
+-
+-test('closing saves nothing', async () => {
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
+-  await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+-  await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'draft');
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByText('おはよう')).toBeTruthy();
+-  expect(screen.getByText('Good morning')).toBeTruthy();
+-  expect(screen.queryByText('書きかけ')).toBeNull();
+-  expect(mockUpdateCalls).toHaveLength(0);
+-  await fireEvent.press(fixButtonOf(0));
+-  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
+-  expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+-});
++// Spec 211 (#837): a phrase is not corrected or removed from the contents any more. Only 意味を足す, which a share
++// opens on its new phrase (R-34), still saves or removes a phrase, so these tests reach it through a share.
++async function sharedOpen(english = 'Good morning') {
++  await render(<App />);
++  await screen.findByTestId('dashboard');
++  await mockShare(english);
++  await screen.findByRole('header', { name: '意味を足す' });
++}
+ 
+ test('removing asks first', async () => {
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++  await sharedOpen();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   expect(mockRemoveCalls).toHaveLength(0);
+   expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+@@ -1726,7 +1062,7 @@ test('removing asks first', async () => {
+   expect(screen.queryByText('保存')).toBeNull();
+   expect(screen.queryByText('このフレーズを消す')).toBeNull();
+   expect(screen.queryByText('閉じる')).toBeNull();
+-  expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
++  expect(screen.getByTestId('edit-native-input').props.value).toBe('');
+   expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+   await fireEvent.press(screen.getByText('消さない'));
+   expect(screen.getByText('保存')).toBeTruthy();
+@@ -1739,53 +1075,46 @@ test('removing asks first', async () => {
+ });
+ 
+ test('a removed phrase leaves the list', async () => {
+-  await twoPhrases();
+-  await fireEvent.press(fixButtonOf(1));
++  setClock(0);
++  await render(<App />);
++  await screen.findByTestId('dashboard');
++  await addPhrase('ありがとう', 'Thank you');
++  await goHome();
++  setClock(1);
++  await mockShare('Good morning');
++  await screen.findByRole('header', { name: '意味を足す' });
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   await fireEvent.press(screen.getByText('消す'));
+-  await goHome();
+   await screen.findByText('練習を始める');
+   await openMine();
+-  expect(mockRemoveCalls).toEqual([[mockAddedIds[0]]]);
++  expect(mockRemoveCalls).toEqual([[mockAddedIds[1]]]);
+   expect(nativesOnTop()).toEqual(['ありがとう']);
+   expect(screen.queryByText('Good morning')).toBeNull();
+   expect(screen.getByText('Thank you')).toBeTruthy();
+ });
+ 
+-test('removing the last phrase', async () => {
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
+-  await fireEvent.press(screen.getByText('このフレーズを消す'));
+-  await fireEvent.press(screen.getByText('消す'));
+-  expect(await screen.findByText('最初の1枚から。')).toBeTruthy();
+-  expect(screen.queryByText('練習を始める')).toBeNull();
+-  expect(screen.queryByTestId('phrase-card')).toBeNull();
+-});
+-
+ test('a failed save of a correction', async () => {
+   mockBeforeUpdate = () => Promise.reject(new Error('disk full'));
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++  await sharedOpen();
+   await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'おはよう！');
+   await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'Morning!');
+   await fireEvent.press(screen.getByText('保存'));
+   expect(await screen.findByText('保存できませんでした')).toBeTruthy();
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
++  expect(screen.getByRole('header', { name: '意味を足す' })).toBeTruthy();
+   expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう！');
+   expect(screen.getByTestId('edit-target-input').props.value).toBe('Morning!');
+ });
+ 
+ test('a failed removal', async () => {
+   mockBeforeRemove = () => Promise.reject(new Error('disk full'));
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++  await sharedOpen();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   await fireEvent.press(screen.getByText('消す'));
+   expect(await screen.findByText('消せませんでした')).toBeTruthy();
+   expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+   await fireEvent.press(screen.getByText('消さない'));
+   await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.getByText('おはよう')).toBeTruthy();
++  await openMine();
+   expect(screen.getByText('Good morning')).toBeTruthy();
+   expect(screen.getAllByTestId('phrase-card')).toHaveLength(1);
+ });
+@@ -1793,34 +1122,31 @@ test('a failed removal', async () => {
+ test('two presses save once', async () => {
+   const save = held();
+   mockBeforeUpdate = save.wait;
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++  await sharedOpen();
+   await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'おはよう！');
+   await pressTwice(screen.getByText('保存'));
+   await act(async () => {
+     save.release();
+   });
+-  await screen.findByText('おはよう！');
++  await screen.findByTestId('dashboard');
+   expect(mockUpdateCalls).toHaveLength(1);
+ });
+ 
+ test('two presses remove once', async () => {
+   const removal = held();
+   mockBeforeRemove = removal.wait;
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++  await sharedOpen();
+   await fireEvent.press(screen.getByText('このフレーズを消す'));
+   await pressTwice(screen.getByText('消す'));
+   await act(async () => {
+     removal.release();
+   });
+-  await screen.findByText('最初の1枚から。');
++  await screen.findByTestId('dashboard');
+   expect(mockRemoveCalls).toHaveLength(1);
+ });
+ 
+-test('the look of フレーズを直す', async () => {
+-  await onePhrase();
+-  await fireEvent.press(fixButtonOf(0));
++test('the look of 意味を足す', async () => {
++  await sharedOpen();
+   const checkScreen = () => {
+     expect(rootBackground()).toBe(palette.ground);
+     expectEveryTextThemed();
+@@ -1833,7 +1159,8 @@ test('the look of フレーズを直す', async () => {
+     }
+   };
+   checkScreen();
+-  expectText('フレーズを直す', 'text', 'heavy');
++  expectText('意味を足す', 'text', 'heavy');
++  expect(screen.queryByText('フレーズを直す')).toBeNull();
+   expectText('母国語', 'textSoft', 'body');
+   expectText('学習中の言語', 'textSoft', 'body');
+   expectText('保存', 'onAccent', 'heavy');
+@@ -1896,83 +1223,39 @@ describe('the system back on Android', () => {
+     return handled;
+   }
+ 
+-  // The list is now in the contents of 自分のフレーズ; home is the dashboard.
+-  const expectList = () => {
+-    expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-  };
++  // Home is the dashboard.
+   const expectHome = () => {
+     expect(screen.getByTestId('dashboard')).toBeTruthy();
+     expect(screen.getByRole('header', { name: 'Hitokotome' })).toBeTruthy();
+     expect(screen.getByTestId('tab-sets')).toBeTruthy();
+   };
+ 
+-  test('back on フレーズを足す shows the list', async () => {
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expectList();
+-    expect(screen.queryByTestId('native-input')).toBeNull();
+-  });
+-
+-  test('back on まとめて足す, the text step, shows フレーズを足す, and back again the list', async () => {
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openPaste();
+-    await fireEvent.changeText(screen.getByTestId('paste-input'), THREE);
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expectList();
+-    expect(mockAddManyCalls).toBe(0);
+-    expect(screen.queryByTestId('phrase-card')).toBeNull();
+-    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-  });
+-
+-  test('back on まとめて足す, the preview step, shows フレーズを足す, and back again the list', async () => {
+-    await previewOf(THREE);
+-    expect(screen.getByText('3組を登録')).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expectList();
+-    expect(mockAddManyCalls).toBe(0);
+-    expect(screen.queryByTestId('phrase-card')).toBeNull();
+-    expect(screen.queryByTestId('pair-card')).toBeNull();
+-    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-  });
+-
+-  test('back on フレーズを直す shows the list with the phrase as before', async () => {
+-    await onePhrase();
+-    await fireEvent.press(fixButtonOf(0));
++  // Spec 211 (#837): 意味を足す, opened by a share (R-34), is the only screen that still edits a phrase.
++  test('back on 意味を足す goes home, saving nothing', async () => {
++    await sharedOpen();
+     await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+     await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'draft');
+     expect(await pressBack()).toBe(true);
+-    expectList();
+-    expect(screen.getByText('おはよう')).toBeTruthy();
++    expectHome();
++    expect(mockUpdateCalls).toHaveLength(0);
++    await openMine();
+     expect(screen.getByText('Good morning')).toBeTruthy();
+     expect(screen.queryByText('書きかけ')).toBeNull();
+-    expect(mockUpdateCalls).toHaveLength(0);
+   });
+ 
+   test('back on the question about removal closes the question', async () => {
+-    await onePhrase();
+-    await fireEvent.press(fixButtonOf(0));
++    await sharedOpen();
+     await fireEvent.press(screen.getByText('このフレーズを消す'));
+     expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+     expect(await pressBack()).toBe(true);
+     expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
++    expect(screen.getByRole('header', { name: '意味を足す' })).toBeTruthy();
+     expect(screen.getByText('保存')).toBeTruthy();
+-    expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
++    expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
+     expect(mockRemoveCalls).toHaveLength(0);
+     // The form is back, so the next back leaves it.
+     expect(await pressBack()).toBe(true);
+-    expectList();
+-    expect(screen.getByText('Good morning')).toBeTruthy();
++    expectHome();
+   });
+ 
+   test('back during practice shows the list and keeps the marked result', async () => {
+@@ -2148,6 +1431,7 @@ test('pattern practice ends with the end screen', async () => {
+ // One database for every App rendered in the test, so that a reload of the app can be checked.
+ async function sharedDatabase() {
+   const db = await require('./storage/testDatabase').createTestDatabase();
++  mockLastDb = Promise.resolve(db);
+   const spy = jest
+     .spyOn(jest.requireMock('./storage/openDatabase'), 'openDatabase')
+     .mockImplementation(async () => db);
+@@ -2182,27 +1466,15 @@ test('the gear opens the settings', async () => {
+   expect(propsUnder('icon-gear').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+   expect(within(row).getByTestId('leaf-mark', { includeHiddenElements: true })).toBeTruthy();
+ 
+-  // Registering, pasting and editing do not have it.
++  // 意味を足す of a share (R-34) does not have it. Spec 211 (#837): registering, pasting and editing are gone.
+   await addPhrase('おはよう', 'Good morning');
+   await screen.findByText('Good morning');
+   await goHome();
+   expect(screen.getByTestId('settings-button')).toBeTruthy();
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.changeText(screen.getByTestId('paste-input'), 'こんにちは\nHello');
+-  await fireEvent.press(screen.getByText('読み取る'));
+-  expect(screen.getByText('1組を登録')).toBeTruthy();
+-  expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  expect(screen.queryByTestId('settings-button')).toBeNull();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  await fireEvent.press(screen.getByLabelText('直す'));
++  await mockShare('Good evening');
++  await screen.findByRole('header', { name: '意味を足す' });
+   expect(screen.queryByTestId('settings-button')).toBeNull();
+   await fireEvent.press(screen.getByTestId('back-button'));
+-  await goHome();
+   expect(screen.getByTestId('settings-button')).toBeTruthy();
+ 
+   // Practising.
+@@ -2717,7 +1989,12 @@ describe('the phrase sets screen', () => {
+   const hasMask = (card: Parameters<typeof within>[0]) => within(card).queryByTestId('leaf-mask', { includeHiddenElements: true }) !== null;
+ 
+   test('the sets in the app', async () => {
+-    const { spy } = await openedSets();
++    // Spec 211 (#837): 自分のフレーズ is listed only while it holds a phrase, as on a device that has phrases of its own.
++    const { db, spy } = await preparedDatabase();
++    await jest.requireActual('./storage/phraseRepository').phraseRepository(db).add({ native: 'おはよう', target: 'Good morning' });
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await openSets();
+     for (const [id, name, size, colour] of SETS) {
+       const card = screen.getByTestId(`set-${id}`);
+       expect(styleOf(card)).toMatchObject({ backgroundColor: colour, borderColor: palette.text, borderWidth: 2, borderRadius: RADIUS });
+@@ -2883,11 +2160,10 @@ describe('the phrase sets screen', () => {
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     await openSets();
+-    // 自分のフレーズ is always there, so there is no 「ありません」.
++    // There is no 「ありません」. Spec 211 (#837): 自分のフレーズ with no phrase is not listed any more.
+     expect(screen.queryByText('ありません')).toBeNull();
+-    expect(within(screen.getByTestId('set-mine')).getByText('0フレーズ')).toBeTruthy();
+-    expect(screen.getAllByRole('switch')).toHaveLength(1);
+-    expect(screen.getByTestId('set-switch-mine')).toBeTruthy();
++    expect(screen.queryByTestId('set-mine')).toBeNull();
++    expect(screen.queryAllByRole('switch')).toHaveLength(0);
+     expect(screen.queryByTestId('set-default')).toBeNull();
+     expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+     spy.mockRestore();
+@@ -3184,8 +2460,8 @@ describe('the phrase sets screen', () => {
+     expect(screen.queryByRole('button', { name: '直す' })).toBeNull();
+     expect(screen.queryByTestId('set-add-phrase')).toBeNull();
+     expect(screen.queryByRole('switch')).toBeNull();
+-    expect(screen.getByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeTruthy();
+-    expect(styleOf(screen.getByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。'))).toMatchObject(type.soft);
++    // Spec 211 (#837): no set is changed from the app any more, so the line that said so of the sets of the app is gone.
++    expect(screen.queryByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeNull();
+     // The phrases of one's own are not here.
+     expect(screen.queryByText('ありがとう')).toBeNull();
+ 
+@@ -3205,10 +2481,11 @@ describe('the phrase sets screen', () => {
+     expect(screen.queryByTestId('set-tags-mine')).toBeNull();
+     // Newest first.
+     expect(contentsNatives()).toEqual(['ありがとう', 'おはよう']);
+-    expect(screen.getAllByRole('button', { name: '直す' })).toHaveLength(2);
+-    expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
+-    expect(screen.getByText('フレーズを足す')).toBeTruthy();
+-    expect(within(screen.getByTestId('set-add-phrase')).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
++    // Spec 211 (#837): the phrases of one's own are shown as they are; nothing corrects or adds one.
++    expect(screen.queryAllByRole('button', { name: '直す' })).toHaveLength(0);
++    expect(screen.queryByTestId('set-add-phrase')).toBeNull();
++    expect(screen.queryByText('フレーズを足す')).toBeNull();
++    expect(screen.queryByTestId('phrase-add-meaning')).toBeNull();
+     expect(screen.queryByRole('switch')).toBeNull();
+     expect(screen.queryByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeNull();
+     expect(screen.queryByText('最初の1枚から。')).toBeNull();
+@@ -3222,52 +2499,16 @@ describe('the phrase sets screen', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('adding, editing and deleting from 自分のフレーズ', async () => {
+-    const { spy } = await openedMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    await register('駅はどこですか', 'Where is the station?');
+-    await screen.findByText('足しました');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['駅はどこですか', 'ありがとう', 'おはよう']);
+-
+-    await fireEvent.press(within(screen.getAllByTestId('phrase-card')[0]).getByRole('button', { name: '直す' }));
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-    await fireEvent.changeText(screen.getByTestId('edit-target-input'), "Where's the station?");
+-    await fireEvent.press(screen.getByText('保存'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(screen.getByText("Where's the station?")).toBeTruthy();
+-    expect(screen.queryByText('Where is the station?')).toBeNull();
+-
+-    await fireEvent.press(within(screen.getAllByTestId('phrase-card')[0]).getByRole('button', { name: '直す' }));
+-    await fireEvent.press(screen.getByText('このフレーズを消す'));
+-    await fireEvent.press(screen.getByText('消す'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['ありがとう', 'おはよう']);
+-    spy.mockRestore();
+-  });
+-
+-  test('adding several from 自分のフレーズ', async () => {
+-    const { spy } = await openedMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    await readText('駅はどこですか / Where is the station?\nいくらですか / How much is it?');
+-    await fireEvent.press(screen.getByText('2組を登録'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['駅はどこですか', 'いくらですか', 'ありがとう', 'おはよう']);
+-    spy.mockRestore();
+-  });
+-
++  // Spec 211 (#837): nothing adds to 自分のフレーズ from the app any more, so with no phrase it is not listed.
+   test('an empty 自分のフレーズ', async () => {
+     const { spy } = await preparedDatabase();
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     await openSets();
+-    await fireEvent.press(screen.getByTestId('set-open-mine'));
+-    expect(styleOf(screen.getByText('最初の1枚から。'))).toMatchObject(type.soft);
+-    expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
+-    expect(screen.queryByTestId('phrase-card')).toBeNull();
++    expect(screen.getByTestId('set-default')).toBeTruthy();
++    expect(screen.queryByTestId('set-mine')).toBeNull();
++    expect(screen.queryByTestId('set-open-mine')).toBeNull();
++    expect(screen.queryByText('最初の1枚から。')).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -3292,38 +2533,18 @@ describe('the phrase sets screen', () => {
+   test('back from the contents', async () => {
+     const { spy } = await withOwn();
+     await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openSets();
+-    await fireEvent.press(screen.getByTestId('set-open-default'));
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    await fireEvent.press(screen.getByRole('button', { name: '戻る' }));
+-    expect(screen.queryByTestId('set-contents')).toBeNull();
+-    expect(screen.getByTestId('set-default')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('set-open-mine'));
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.queryByTestId('set-contents')).toBeNull();
+-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+-    expect(screen.getByTestId('set-mine')).toBeTruthy();
+-    spy.mockRestore();
+-  });
+-
+-  test('back to the contents', async () => {
+-    const { spy } = await openedMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
++    await screen.findByTestId('dashboard');
++    await openSets();
++    await fireEvent.press(screen.getByTestId('set-open-default'));
+     expect(screen.getByTestId('set-contents')).toBeTruthy();
+-
+-    await fireEvent.press(within(screen.getAllByTestId('phrase-card')[0]).getByRole('button', { name: '直す' }));
++    await fireEvent.press(screen.getByRole('button', { name: '戻る' }));
++    expect(screen.queryByTestId('set-contents')).toBeNull();
++    expect(screen.getByTestId('set-default')).toBeTruthy();
++    await fireEvent.press(screen.getByTestId('set-open-mine'));
+     expect(await pressBack()).toBe(true);
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['ありがとう', 'おはよう']);
++    expect(screen.queryByTestId('set-contents')).toBeNull();
++    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
++    expect(screen.getByTestId('set-mine')).toBeTruthy();
+     spy.mockRestore();
+   });
+ 
+@@ -3427,212 +2648,6 @@ describe('the phrase sets screen', () => {
+     ['ふたつ', 'two'],
+     ['みっつ', 'three'],
+   ];
+-  // Newest first.
+-  const THREE_NATIVES = ['みっつ', 'ふたつ', 'ひとつ'];
+-  const sheet = () => screen.getByTestId('set-sheet');
+-  const inSheet = () => within(sheet());
+-  const dialog = () => screen.getByTestId('set-delete-dialog');
+-  const choice = (tag: string) => screen.getByTestId(`tag-choice-${tag}`);
+-  const choiceIds = () => screen.getAllByTestId(/^tag-choice-/).map((n) => n.props.testID as string);
+-  const isOn = (tag: string) => choice(tag).props.accessibilityState?.checked;
+-  const typeName = (value: string) => fireEvent.changeText(screen.getByTestId('set-name-input'), value);
+-  const addTag = async (value: string) => {
+-    await fireEvent.changeText(screen.getByTestId('new-tag-input'), value);
+-    await fireEvent.press(screen.getByTestId('new-tag-add'));
+-  };
+-  const primary = (label: string) => inSheet().getByRole('button', { name: label });
+-  const isDisabled = (button: { props: { accessibilityState?: { disabled?: boolean } } }) => button.props.accessibilityState?.disabled === true;
+-  const phraseSetRows = async (db: { getAllAsync: (s: string, p: (string | number)[]) => Promise<unknown[]> }) =>
+-    (await db.getAllAsync('SELECT id, name FROM phrase_sets ORDER BY rowid', [])) as { id: string; name: string }[];
+-  const expectField = (testID: string) => {
+-    expect(styleOf(screen.getByTestId(testID))).toMatchObject({
+-      ...fonts.body,
+-      fontSize: 16,
+-      color: palette.text,
+-      minHeight: 48,
+-      paddingHorizontal: 16,
+-      backgroundColor: palette.card,
+-      borderWidth: 2,
+-      borderColor: palette.line,
+-      borderRadius: PILL,
+-    });
+-  };
+-  const expectChoice = (tag: string, on: boolean) => {
+-    const chip = choice(tag);
+-    expect(chip.props.accessibilityRole).toBe('checkbox');
+-    expect(chip.props.accessibilityState).toMatchObject({ checked: on });
+-    expect(styleOf(chip)).toMatchObject({ height: 40, borderRadius: PILL, paddingHorizontal: 16 });
+-    if (on) {
+-      expect(styleOf(chip)).toMatchObject({ backgroundColor: palette.leafPale, borderWidth: 2, borderColor: palette.text });
+-      expect(chipText(chip, tag)).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.text });
+-    } else {
+-      expect(styleOf(chip)).toMatchObject({ borderWidth: 2, borderColor: palette.text });
+-      expect(styleOf(chip).backgroundColor).toBe(palette.card);
+-      expect(chipText(chip, tag)).toMatchObject({ ...fonts.body, fontSize: 15, color: palette.textSoft });
+-    }
+-  };
+-  // The contents of a set of one's own, from the top screen.
+-  const openedOwn = async (name = '旅行で使う', tags: string[] = ['日常'], phrases: [string, string][] = THREE_PHRASES) => {
+-    const made = await preparedDatabase();
+-    const id = await seedSet(made.db, name, tags, phrases);
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openSets();
+-    await fireEvent.press(screen.getByTestId(`set-open-${id}`));
+-    return { ...made, id };
+-  };
+-
+-  test('making a set', async () => {
+-    const { db, spy } = await openedSets();
+-    // 「フレーズ集をつくる」 is under the cards, with or without a tag.
+-    const create = screen.getByTestId('set-create');
+-    expect(create.props.accessibilityRole).toBe('button');
+-    expect(within(create).getByText('フレーズ集をつくる')).toBeTruthy();
+-    expect(within(create).getByTestId('icon-plus', { includeHiddenElements: true })).toBeTruthy();
+-    expect(styleOf(create)).toMatchObject({ backgroundColor: palette.card, borderColor: palette.accent, borderWidth: 2 });
+-    const order = treeOrder();
+-    expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
+-    await fireEvent.press(screen.getByTestId('tag-filter-会議'));
+-    expect(screen.queryByTestId('set-mine')).toBeNull();
+-    expect(screen.getByTestId('set-create')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('tag-filter-all'));
+-
+-    // The sheet.
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    const s = styleOf(sheet());
+-    expect(s).toMatchObject({
+-      backgroundColor: palette.ground,
+-      borderTopLeftRadius: RADIUS,
+-      borderTopRightRadius: RADIUS,
+-      gap: 14,
+-      padding: 24,
+-      paddingBottom: 40,
+-    });
+-    expect(s.borderTopWidth).toBeUndefined();
+-    expect(s.borderTopColor).toBeUndefined();
+-    expect(styleOf(screen.getByTestId('set-shade'))).toMatchObject({ backgroundColor: palette.text, opacity: 0.45, position: 'absolute' });
+-    expect(styleOf(inSheet().getByText('新しいフレーズ集'))).toMatchObject({ ...fonts.heavy, fontSize: 18 });
+-    expect(inSheet().queryByText('フレーズ集を直す')).toBeNull();
+-    expect(styleOf(inSheet().getByText('名前'))).toMatchObject({ ...type.soft, fontSize: 14 });
+-    expect(styleOf(inSheet().getByText('タグ'))).toMatchObject({ ...type.soft, fontSize: 14 });
+-    const name = screen.getByTestId('set-name-input');
+-    expect(name.props.accessibilityLabel).toBe('名前');
+-    expect(name.props.placeholder).toBe('名前（例：旅行で使う）');
+-    expect(name.props.placeholderTextColor).toBe(palette.textSoft);
+-    expect(name.props.autoFocus).toBe(true);
+-    expect(name.props.value ?? '').toBe('');
+-    expectField('set-name-input');
+-    expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常']);
+-    for (const t of ['ビジネス', '会議', '日常']) expectChoice(t, false);
+-    const tagInput = screen.getByTestId('new-tag-input');
+-    expect(tagInput.props.accessibilityLabel).toBe('新しいタグ');
+-    expect(tagInput.props.placeholder).toBe('タグの名前（例：旅行）');
+-    expect(tagInput.props.placeholderTextColor).toBe(palette.textSoft);
+-    expectField('new-tag-input');
+-    const add = screen.getByTestId('new-tag-add');
+-    expect(add.props.accessibilityRole).toBe('button');
+-    expect(styleOf(add)).toMatchObject({ height: 40, borderRadius: PILL, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.text });
+-    expect(styleOf(within(add).getByText('新しいタグ'))).toMatchObject({ color: palette.textSoft });
+-    expect(within(add).getByTestId('icon-plus', { includeHiddenElements: true }).props.width).toBe(16);
+-    expect(propsUnder('new-tag-add').map((p) => p.stroke)).toContainEqual({ type: 0, payload: processColor(palette.textSoft) });
+-    const make = primary('つくる');
+-    expect(isDisabled(make)).toBe(true);
+-    expect(styleOf(make)).toMatchObject({ backgroundColor: palette.accent, flex: 1 });
+-    expect(styleOf(primary('やめる'))).toMatchObject({ backgroundColor: palette.raised, flex: 1 });
+-    expect(inSheet().queryByTestId('set-delete')).toBeNull();
+-    expect(screen.queryByTestId('set-delete')).toBeNull();
+-    const sheetOrder = treeOrder();
+-    const at = (x: string) => sheetOrder.indexOf(x);
+-    expect(at('新しいフレーズ集')).toBeLessThan(at('名前'));
+-    expect(at('名前')).toBeLessThan(at('#set-name-input'));
+-    expect(at('#set-name-input')).toBeLessThan(at('タグ'));
+-    expect(at('タグ')).toBeLessThan(at('#tag-choice-ビジネス'));
+-    expect(at('#tag-choice-日常')).toBeLessThan(at('#new-tag-input'));
+-    expect(at('#new-tag-input')).toBeLessThan(at('#new-tag-add'));
+-    expect(at('#new-tag-add')).toBeLessThan(at('やめる'));
+-    expect(at('やめる')).toBeLessThan(at('つくる'));
+-
+-    // A new tag is added on, once.
+-    await addTag('旅行');
+-    expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常', 'tag-choice-旅行']);
+-    expectChoice('旅行', true);
+-    expect(screen.getByTestId('new-tag-input').props.value ?? '').toBe('');
+-    await addTag('旅行');
+-    expect(screen.getAllByTestId('tag-choice-旅行')).toHaveLength(1);
+-    expect(isOn('旅行')).toBe(true);
+-    // Empty text adds nothing; a tag in the row is turned on, not added again.
+-    await addTag('');
+-    await addTag('   ');
+-    expect(choiceIds()).toHaveLength(4);
+-    await fireEvent.press(choice('旅行'));
+-    expectChoice('旅行', false);
+-    await addTag(' 旅行 ');
+-    expect(choiceIds()).toHaveLength(4);
+-    expect(isOn('旅行')).toBe(true);
+-    await addTag('日常');
+-    expect(choiceIds()).toHaveLength(4);
+-    expectChoice('日常', true);
+-    await fireEvent.press(choice('日常'));
+-    expectChoice('日常', false);
+-
+-    // 「やめる」 saves nothing, and the sheet starts clean again.
+-    await fireEvent.press(inSheet().getByText('やめる'));
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(mockCreateCalls).toHaveLength(0);
+-    expect(await phraseSetRows(db)).toEqual([]);
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    expect(screen.getByTestId('set-name-input').props.value ?? '').toBe('');
+-    expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常']);
+-    for (const t of ['ビジネス', '会議', '日常']) expectChoice(t, false);
+-    await typeName('旅行で使う');
+-    expect(isDisabled(primary('つくる'))).toBe(false);
+-    await typeName('   ');
+-    expect(isDisabled(primary('つくる'))).toBe(true);
+-    await typeName('旅行で使う');
+-
+-    // A save that fails keeps the sheet, with the message.
+-    mockCreateError = new Error('disk full');
+-    await fireEvent.press(inSheet().getByText('つくる'));
+-    expect(await screen.findByText('保存できませんでした')).toBeTruthy();
+-    expect(styleOf(screen.getByText('保存できませんでした'))).toMatchObject(type.soft);
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(screen.queryByTestId('set-contents')).toBeNull();
+-    expect(screen.getByTestId('set-name-input').props.value).toBe('旅行で使う');
+-    expect(await phraseSetRows(db)).toEqual([]);
+-    mockCreateError = null;
+-
+-    // A name that is used.
+-    await typeName('型で言う');
+-    await fireEvent.press(inSheet().getByText('つくる'));
+-    expect(await screen.findByText('同じ名前のフレーズ集があります')).toBeTruthy();
+-    expect(styleOf(screen.getByText('同じ名前のフレーズ集があります'))).toMatchObject(type.soft);
+-    expect(screen.queryByText('保存できませんでした')).toBeNull();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(await phraseSetRows(db)).toEqual([]);
+-
+-    // Two presses make one set, and its contents open.
+-    await typeName('旅行で使う');
+-    await fireEvent.press(choice('日常'));
+-    expectChoice('日常', true);
+-    mockCreateCalls = [];
+-    await pressTwice(inSheet().getByText('つくる'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(mockCreateCalls).toEqual([['旅行で使う', ['日常']]]);
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    const rows = await phraseSetRows(db);
+-    expect(rows).toHaveLength(1);
+-    expect(rows[0].name).toBe('旅行で使う');
+-    const id = rows[0].id;
+-    expect(screen.getByRole('header', { name: '旅行で使う' })).toBeTruthy();
+-    expect(within(screen.getByTestId(`set-tags-${id}`)).getByText('日常')).toBeTruthy();
+-    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-    expect(screen.getByTestId('set-add-phrase')).toBeTruthy();
+-    expect(screen.getByTestId('set-edit')).toBeTruthy();
+-    expect(screen.queryByTestId('phrase-card')).toBeNull();
+-    spy.mockRestore();
+-  });
+-
+   test('a set of one\'s own on the sets screen', async () => {
+     const { db, spy } = await preparedDatabase();
+     const names = ['旅行で使う', '会話', '仕事', '買い物', '食事'];
+@@ -3642,7 +2657,10 @@ describe('the phrase sets screen', () => {
+     await screen.findByTestId('dashboard');
+     await openSets();
+     const order = treeOrder();
+-    const positions = ['#set-default', '#set-chunks-1', ...ids.map((id) => `#set-${id}`), '#set-mine', '#set-create'].map((x) => order.indexOf(x));
++    // Spec 211 (#837): 自分のフレーズ is empty here, so it is not listed, and つくる is gone.
++    const positions = ['#set-default', '#set-chunks-1', ...ids.map((id) => `#set-${id}`)].map((x) => order.indexOf(x));
++    expect(order).not.toContain('#set-mine');
++    expect(order).not.toContain('#set-create');
+     expect(positions.every((p) => p >= 0)).toBe(true);
+     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+     const colours = [palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2];
+@@ -3661,7 +2679,6 @@ describe('the phrase sets screen', () => {
+       expect(open.props.accessibilityLabel).toBe(`${names[i]}を開く`);
+       expect(within(card).getByTestId('icon-chevron', { includeHiddenElements: true }).props.width).toBe(22);
+     });
+-    expect(styleOf(screen.getByTestId('set-mine')).backgroundColor).toBe(palette.sticker1);
+     expect(within(screen.getByTestId(`set-${ids[0]}`)).getByText('日常')).toBeTruthy();
+     expect(within(screen.getByTestId(`set-${ids[1]}`)).queryByTestId(`set-tags-${ids[1]}`)).toBeNull();
+ 
+@@ -3672,7 +2689,7 @@ describe('the phrase sets screen', () => {
+     expect(screen.queryByTestId(`set-${ids[1]}`)).toBeNull();
+     expect(screen.queryByTestId('set-default')).toBeNull();
+     expect(screen.getByText('「日常」のフレーズ集 2つ')).toBeTruthy();
+-    expect(screen.getByTestId('set-create')).toBeTruthy();
++    expect(screen.queryByTestId('set-create')).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -3721,242 +2738,6 @@ describe('the phrase sets screen', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('adding into a set of one\'s own', async () => {
+-    const { db, spy, id } = await openedOwn('旅行で使う', [], []);
+-    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    await register('駅はどこですか', 'Where is the station?');
+-    await screen.findByText('足しました');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['駅はどこですか']);
+-
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    await readText('いくらですか / How much is it?\nトイレはどこですか / Where is the restroom?');
+-    await fireEvent.press(screen.getByText('2組を登録'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['いくらですか', 'トイレはどこですか', '駅はどこですか']);
+-    expect(screen.queryByText('最初の1枚から。')).toBeNull();
+-    const setIds = await db.getAllAsync('SELECT setId FROM phrases WHERE native IN (?, ?, ?)', ['駅はどこですか', 'いくらですか', 'トイレはどこですか']);
+-    expect(setIds).toEqual([{ setId: id }, { setId: id }, { setId: id }]);
+-    expect(await db.getAllAsync('SELECT id FROM phrases WHERE setId IS NULL', [])).toEqual([]);
+-
+-    // Not in 自分のフレーズ.
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(within(screen.getByTestId(`set-${id}`)).getByText('3フレーズ')).toBeTruthy();
+-    expect(within(screen.getByTestId('set-mine')).getByText('0フレーズ')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('set-open-mine'));
+-    expect(contentsNatives()).toEqual([]);
+-    expect(screen.getByText('最初の1枚から。')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-
+-    // 直す keeps the phrase in the set.
+-    await fireEvent.press(screen.getByTestId(`set-open-${id}`));
+-    await fireEvent.press(within(screen.getAllByTestId('phrase-card')[0]).getByRole('button', { name: '直す' }));
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-    await fireEvent.changeText(screen.getByTestId('edit-target-input'), 'How much?');
+-    await fireEvent.press(screen.getByText('保存'));
+-    expect(await screen.findByTestId('set-contents')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(['いくらですか', 'トイレはどこですか', '駅はどこですか']);
+-    expect(screen.getByText('How much?')).toBeTruthy();
+-    expect(await db.getAllAsync('SELECT setId FROM phrases WHERE native = ?', ['いくらですか'])).toEqual([{ setId: id }]);
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(within(screen.getByTestId('set-mine')).getByText('0フレーズ')).toBeTruthy();
+-    spy.mockRestore();
+-  });
+-
+-  test('editing a set', async () => {
+-    const { db, spy, id } = await openedOwn();
+-    const edit = screen.getByTestId('set-edit');
+-    expect(edit.props.accessibilityRole).toBe('button');
+-    expect(edit.props.accessibilityLabel).toBe('フレーズ集を直す');
+-    expect(within(edit).getByTestId('icon-pencil', { includeHiddenElements: true }).props.width).toBe(22);
+-    expect(styleOf(edit)).toMatchObject({ width: 44, height: 44 });
+-    expect(contentsNatives()).toEqual(THREE_NATIVES);
+-    expect(screen.getAllByRole('button', { name: '直す' })).toHaveLength(3);
+-
+-    await fireEvent.press(edit);
+-    expect(styleOf(inSheet().getByText('フレーズ集を直す'))).toMatchObject({ ...fonts.heavy, fontSize: 18 });
+-    expect(inSheet().queryByText('新しいフレーズ集')).toBeNull();
+-    expect(screen.getByTestId('set-name-input').props.value).toBe('旅行で使う');
+-    expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常']);
+-    expectChoice('日常', true);
+-    expectChoice('ビジネス', false);
+-    expectChoice('会議', false);
+-    expect(inSheet().queryByText('つくる')).toBeNull();
+-    expect(isDisabled(primary('保存'))).toBe(false);
+-    expect(styleOf(primary('保存'))).toMatchObject({ backgroundColor: palette.accent, flex: 1 });
+-    const del = screen.getByTestId('set-delete');
+-    expect(del.props.accessibilityRole).toBe('button');
+-    expect(styleOf(within(del).getByText('このフレーズ集を消す'))).toMatchObject({ ...fonts.heavy, fontSize: 15, color: palette.accentEdge });
+-    const order = treeOrder();
+-    expect(order.indexOf('保存')).toBeLessThan(order.indexOf('#set-delete'));
+-
+-    // An empty name cannot be saved.
+-    await typeName('');
+-    expect(isDisabled(primary('保存'))).toBe(true);
+-    await typeName('   ');
+-    expect(isDisabled(primary('保存'))).toBe(true);
+-
+-    // A used name keeps the sheet open.
+-    await typeName('型で言う');
+-    await fireEvent.press(inSheet().getByText('保存'));
+-    expect(await screen.findByText('同じ名前のフレーズ集があります')).toBeTruthy();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(screen.getByRole('header', { name: '旅行で使う' })).toBeTruthy();
+-    // Its own name is not a used name.
+-    await typeName('旅行で使う');
+-
+-    // A new name and a new tag, two presses.
+-    await typeName('旅行');
+-    await addTag('会話');
+-    expect(choiceIds()).toEqual(['tag-choice-ビジネス', 'tag-choice-会議', 'tag-choice-日常', 'tag-choice-会話']);
+-    expectChoice('会話', true);
+-    mockSetUpdateCalls = [];
+-    await pressTwice(inSheet().getByText('保存'));
+-    expect(await screen.findByRole('header', { name: '旅行' })).toBeTruthy();
+-    expect(mockSetUpdateCalls).toEqual([[id, '旅行', ['日常', '会話']]]);
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    const chips = within(screen.getByTestId(`set-tags-${id}`));
+-    expect(chips.getByText('日常')).toBeTruthy();
+-    expect(chips.getByText('会話')).toBeTruthy();
+-    expect(contentsNatives()).toEqual(THREE_NATIVES);
+-    expect(await db.getAllAsync('SELECT name FROM phrase_sets', [])).toEqual([{ name: '旅行' }]);
+-
+-    // The sheet again shows the new tag on.
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    expect(screen.getByTestId('set-name-input').props.value).toBe('旅行');
+-    expectChoice('会話', true);
+-    expectChoice('日常', true);
+-    await fireEvent.press(inSheet().getByText('やめる'));
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(mockSetUpdateCalls).toHaveLength(1);
+-
+-    // The tag row of the sets screen has 会話, and narrowing by it shows only this set.
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(filterIds()).toEqual(['tag-filter-all', 'tag-filter-ビジネス', 'tag-filter-会議', 'tag-filter-日常', 'tag-filter-会話']);
+-    expect(within(screen.getByTestId(`set-${id}`)).getByText('旅行')).toBeTruthy();
+-    await fireEvent.press(screen.getByTestId('tag-filter-会話'));
+-    expect(screen.getByTestId(`set-${id}`)).toBeTruthy();
+-    expect(screen.queryByTestId('set-default')).toBeNull();
+-    expect(screen.queryByTestId('set-chunks-1')).toBeNull();
+-    expect(screen.getByText('「会話」のフレーズ集 1つ')).toBeTruthy();
+-    spy.mockRestore();
+-  });
+-
+-  test('a failed edit of a set', async () => {
+-    const { db, spy, id } = await openedOwn();
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    await typeName('旅行');
+-    mockSetUpdateError = new Error('disk full');
+-    await fireEvent.press(inSheet().getByText('保存'));
+-    expect(await screen.findByText('保存できませんでした')).toBeTruthy();
+-    expect(styleOf(screen.getByText('保存できませんでした'))).toMatchObject(type.soft);
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(screen.getByTestId('set-name-input').props.value).toBe('旅行');
+-    expect(screen.getByRole('header', { name: '旅行で使う' })).toBeTruthy();
+-    expect(await db.getAllAsync('SELECT name FROM phrase_sets WHERE id = ?', [id])).toEqual([{ name: '旅行で使う' }]);
+-    // It can be tried again.
+-    mockSetUpdateError = null;
+-    await fireEvent.press(inSheet().getByText('保存'));
+-    expect(await screen.findByRole('header', { name: '旅行' })).toBeTruthy();
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(screen.queryByText('保存できませんでした')).toBeNull();
+-    spy.mockRestore();
+-  });
+-
+-  test('deleting a set', async () => {
+-    const { db, spy, id } = await openedOwn('旅行');
+-    const phraseId = ((await db.getAllAsync('SELECT id FROM phrases WHERE setId = ? LIMIT 1', [id])) as { id: string }[])[0].id;
+-    await db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-a', phraseId, 'ok', new Date().toISOString()]);
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    const d = styleOf(dialog());
+-    expect(d).toMatchObject({ backgroundColor: palette.ground, borderRadius: RADIUS, gap: 14, padding: 24 });
+-    expect(d.borderWidth).toBeUndefined();
+-    expect(d.borderColor).toBeUndefined();
+-    expect(d.width).toBe('100%');
+-    expect(within(dialog()).getByText('「旅行」を消しますか？')).toBeTruthy();
+-    expect(within(dialog()).getByText('3フレーズと、言えた回数も消えます。元に戻せません。')).toBeTruthy();
+-    expect(within(dialog()).getByTestId('set-delete-confirm')).toBeTruthy();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    const order = treeOrder();
+-    expect(order.indexOf('#set-sheet')).toBeLessThan(order.indexOf('#set-delete-dialog'));
+-
+-    // 「やめる」 goes back to the sheet.
+-    await fireEvent.press(within(dialog()).getByText('やめる'));
+-    expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(mockSetDeleteCalls).toHaveLength(0);
+-
+-    // Two presses delete once.
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    await pressTwice(screen.getByTestId('set-delete-confirm'));
+-    expect(await screen.findByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+-    expect(mockSetDeleteCalls).toEqual([[id]]);
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
+-    expect(screen.queryByTestId('set-contents')).toBeNull();
+-    expect(screen.queryByTestId(`set-${id}`)).toBeNull();
+-    expect(screen.getByTestId('set-default')).toBeTruthy();
+-    expect(screen.getByTestId('set-mine')).toBeTruthy();
+-    expect(await phraseSetRows(db)).toEqual([]);
+-    expect(await setCount(db, id)).toBe(0);
+-    expect(await db.getAllAsync('SELECT id FROM attempts WHERE id = ?', ['seed-a'])).toEqual([]);
+-    expect(await setCount(db, 'default')).toBe(30);
+-    spy.mockRestore();
+-  });
+-
+-  test('a failed delete of a set', async () => {
+-    const { db, spy, id } = await openedOwn('旅行');
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    mockSetDeleteError = new Error('disk full');
+-    await fireEvent.press(screen.getByTestId('set-delete-confirm'));
+-    expect(await within(dialog()).findByText('消せませんでした')).toBeTruthy();
+-    expect(screen.getByTestId('set-delete-dialog')).toBeTruthy();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(await setCount(db, id)).toBe(3);
+-    expect(await phraseSetRows(db)).toHaveLength(1);
+-    // It can be tried again.
+-    mockSetDeleteError = null;
+-    await fireEvent.press(screen.getByTestId('set-delete-confirm'));
+-    expect(await screen.findByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+-    expect(screen.queryByText('消せませんでした')).toBeNull();
+-    expect(await phraseSetRows(db)).toEqual([]);
+-    spy.mockRestore();
+-  });
+-
+-  test('back from the sheet', async () => {
+-    const { spy } = await openedOwn('旅行');
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    expect(screen.getByTestId('set-delete-dialog')).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.queryByTestId('set-delete-dialog')).toBeNull();
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(mockSetDeleteCalls).toHaveLength(0);
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    expect(mockSetUpdateCalls).toHaveLength(0);
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.queryByTestId('set-contents')).toBeNull();
+-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+-
+-    // The sheet that makes a set closes the same way.
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    expect(screen.getByTestId('set-sheet')).toBeTruthy();
+-    expect(await pressBack()).toBe(true);
+-    expect(screen.queryByTestId('set-sheet')).toBeNull();
+-    expect(mockCreateCalls).toHaveLength(0);
+-    expect(screen.getByRole('header', { name: 'フレーズ集' })).toBeTruthy();
+-    spy.mockRestore();
+-  });
+-
+   test('no pencil on the sets of the app', async () => {
+     const { db, spy } = await withOwn();
+     await seedSet(db, '旅行で使う');
+@@ -3973,30 +2754,6 @@ describe('the phrase sets screen', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('the sheet looks themed', async () => {
+-    const { spy, id } = await openedOwn('旅行');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    // Making.
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    await addTag('旅行');
+-    await typeName('旅行で使う');
+-    mockCreateError = new Error('disk full');
+-    await fireEvent.press(inSheet().getByText('つくる'));
+-    await screen.findByText('保存できませんでした');
+-    expectEveryTextThemed();
+-    await fireEvent.press(inSheet().getByText('やめる'));
+-    // Editing, and the dialog.
+-    await fireEvent.press(screen.getByTestId(`set-open-${id}`));
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    expectEveryTextThemed();
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    expectEveryTextThemed();
+-    mockSetDeleteError = new Error('disk full');
+-    await fireEvent.press(screen.getByTestId('set-delete-confirm'));
+-    await within(dialog()).findByText('消せませんでした');
+-    expectEveryTextThemed();
+-    spy.mockRestore();
+-  });
+ });
+ 
+ test('no screen shows kotonoha', async () => {
+@@ -4012,21 +2769,9 @@ test('no screen shows kotonoha', async () => {
+   await openSets();
+   noOldName();
+   await fireEvent.press(screen.getByTestId('tab-home'));
+-  // Registering and pasting.
+-  await openMine();
+-  await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-  noOldName();
+-  await fireEvent.press(screen.getByText('まとめて足す'));
+-  noOldName();
+-  await readText('こんにちは\nHello');
+-  noOldName();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  noOldName();
+-  await fireEvent.press(screen.getByTestId('back-button'));
+-  // Editing.
+-  await screen.findByText('Good morning');
+-  await fireEvent.press(fixButtonOf(0));
+-  expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
++  // 意味を足す of a share (R-34). Spec 211 (#837): registering, pasting and editing are gone.
++  await mockShare('Good evening');
++  expect(await screen.findByRole('header', { name: '意味を足す' })).toBeTruthy();
+   noOldName();
+   await fireEvent.press(screen.getByTestId('back-button'));
+   // Practice.
+@@ -4038,6 +2783,204 @@ test('no screen shows kotonoha', async () => {
+   noOldName();
+ });
+ 
++// ---- Spec 211 (#837): no way in to make or change one's own phrases; what a device has stays ----
++
++describe('the phrases of one\'s own, read-only (spec 211)', () => {
++  // A device that has, besides the sets of the app, two phrases of 自分のフレーズ (one as the first default phrases of
++  // version 1 are kept, with no set) and a set of its own with two phrases, a tag, one 言えた and its switch off.
++  async function deviceWithOwn() {
++    const made = await preparedDatabase();
++    const phrases = jest.requireActual('./storage/phraseRepository').phraseRepository(made.db);
++    const sets = jest.requireActual('./storage/phraseSetRepository').phraseSetRepository(made.db);
++    setClock(0);
++    const mine1 = await phrases.add({ native: 'おはよう', target: 'Good morning' });
++    setClock(1);
++    await phrases.add({ native: 'ありがとう', target: 'Thank you' });
++    const own = (await sets.create('旅行で使う', ['旅行'])) as string;
++    setClock(2);
++    await phrases.add({ native: '駅はどこですか', target: 'Where is the station?' }, own);
++    setClock(3);
++    await phrases.add({ native: 'いくらですか', target: 'How much is it?' }, own);
++    await made.db.runAsync('INSERT INTO attempts (id, phraseId, result, at) VALUES (?, ?, ?, ?)', ['seed-1', mine1.id, 'ok', '2026-06-01T00:00:00.000Z']);
++    await sets.setOn(own, false);
++    setClock(30);
++    return { ...made, own };
++  }
++  const WAY_IN_TEXTS = ['登録', 'まとめて足す', 'フレーズを足す', 'フレーズ集をつくる', '直す', 'フレーズ集を直す', '新しいフレーズ集', 'このフレーズ集を消す', 'フレーズを直す'];
++  const WAY_IN_IDS = ['set-create', 'set-add-phrase', 'set-edit', 'set-sheet', 'set-delete', 'native-input', 'target-input', 'paste-input', 'edit-native-input'];
++  const expectNoWayIn = () => {
++    for (const text of WAY_IN_TEXTS) {
++      expect([text, screen.queryByText(text)]).toEqual([text, null]);
++      expect([text, screen.queryByLabelText(text)]).toEqual([text, null]);
++    }
++    for (const id of WAY_IN_IDS) expect([id, screen.queryByTestId(id)]).toEqual([id, null]);
++    expect(screen.queryAllByTestId('icon-pencil', { includeHiddenElements: true })).toHaveLength(0);
++    expect(screen.queryAllByTestId('icon-plus', { includeHiddenElements: true })).toHaveLength(0);
++  };
++  const switchOf = (id: string) => screen.getByTestId(`set-switch-${id}`);
++  const offRows = async (db: TestDb) => ((await db.getAllAsync('SELECT setId FROM set_off ORDER BY setId', [])) as { setId: string }[]).map((r) => r.setId);
++  const natives = () => screen.getAllByTestId('phrase-native').map((n) => n.props.children);
++
++  test('there is no way in to make or change a phrase or a set: no 登録, まとめて足す, 直す, フレーズ集をつくる or pencil on home, the sets or any contents (spec 211)', async () => {
++    const { spy, own } = await deviceWithOwn();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    expectNoWayIn();
++    await openSets();
++    expect(screen.getByTestId('set-mine')).toBeTruthy();
++    expectNoWayIn();
++    for (const id of ['default', 'chunks-1', own, 'mine']) {
++      await fireEvent.press(screen.getByTestId(`set-open-${id}`));
++      await screen.findByTestId('set-contents');
++      expect(screen.getAllByTestId('phrase-card').length).toBeGreaterThan(0);
++      expectNoWayIn();
++      expect(screen.queryByText('アプリに入っているフレーズ集は、直したりフレーズを足したりできません。')).toBeNull();
++      expect(screen.queryByTestId('phrase-add-meaning')).toBeNull();
++      await fireEvent.press(screen.getByTestId('back-button'));
++    }
++    spy.mockRestore();
++  });
++
++  test('a device with phrases of its own and a set of its own lists both after the sets of the app, with their sizes and switches, and opens them read-only (spec 211)', async () => {
++    const { db, spy, own } = await deviceWithOwn();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await openSets();
++    const order = treeOrder();
++    const at = ['#set-default', '#set-chunks-1', `#set-${own}`, '#set-mine'].map((x) => order.indexOf(x));
++    expect(at.every((i) => i >= 0)).toBe(true);
++    expect([...at].sort((a, b) => a - b)).toEqual(at);
++    expect(within(screen.getByTestId('set-mine')).getByText('2フレーズ')).toBeTruthy();
++    expect(within(screen.getByTestId(`set-${own}`)).getByText('2フレーズ')).toBeTruthy();
++    expect(within(screen.getByTestId(`set-${own}`)).getByText('旅行')).toBeTruthy();
++    expect(switchOf('mine').props.accessibilityState).toMatchObject({ checked: true });
++    expect(switchOf(own).props.accessibilityState).toMatchObject({ checked: false });
++
++    // Turned off and on, as before; only the switch is kept.
++    await fireEvent.press(switchOf('mine'));
++    await act(async () => {});
++    expect(switchOf('mine').props.accessibilityState).toMatchObject({ checked: false });
++    expect(await offRows(db)).toEqual(['mine', own].sort());
++    await fireEvent.press(switchOf(own));
++    await act(async () => {});
++    expect(switchOf(own).props.accessibilityState).toMatchObject({ checked: true });
++    expect(await offRows(db)).toEqual(['mine']);
++    await fireEvent.press(switchOf('mine'));
++    await act(async () => {});
++    expect(await offRows(db)).toEqual([]);
++
++    // The contents, newest first, with their counts and nothing to change.
++    await fireEvent.press(screen.getByTestId('set-open-mine'));
++    expect(screen.getByRole('header', { name: '自分のフレーズ' })).toBeTruthy();
++    expect(natives()).toEqual(['ありがとう', 'おはよう']);
++    expect(within(screen.getAllByTestId('phrase-card')[1]).getByTestId('said-count').props.children).toBe('1回');
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await fireEvent.press(screen.getByTestId(`set-open-${own}`));
++    expect(screen.getByRole('header', { name: '旅行で使う' })).toBeTruthy();
++    expect(screen.getByTestId(`set-tags-${own}`)).toBeTruthy();
++    expect(natives()).toEqual(['いくらですか', '駅はどこですか']);
++    spy.mockRestore();
++  });
++
++  test('the phrases of one\'s own and of a set of one\'s own are practised as before, and the set off leaves its phrases out (spec 211)', async () => {
++    const { db, spy, own } = await deviceWithOwn();
++    // Only the phrases of one's own, so that practice can only take them.
++    await db.runAsync('DELETE FROM phrases WHERE setId IN (?, ?)', ['default', 'chunks-1']);
++    await jest.requireActual('./storage/phraseSetRepository').phraseSetRepository(db).setOn(own, true);
++    await render(<App />);
++    await screen.findByText('練習を始める');
++    await fireEvent.press(screen.getByText('練習を始める'));
++    const asked: string[] = [];
++    for (let i = 0; i < 4; i++) {
++      await reveal();
++      asked.push(String(screen.getByTestId('native-sentence').props.children));
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    expect(await screen.findByText('4フレーズ、口に出した！')).toBeTruthy();
++    expect([...asked].sort()).toEqual(['いくらですか', 'おはよう', 'ありがとう', '駅はどこですか'].sort());
++    await fireEvent.press(screen.getByText('ホームに戻る'));
++    await screen.findByTestId('dashboard');
++    await openSet(own);
++    expect(screen.getAllByTestId('said-count').map((c) => c.props.children)).toEqual(['1回', '1回']);
++    await goHome();
++
++    // With the set of one's own off, practice takes only 自分のフレーズ.
++    await openSets();
++    await fireEvent.press(switchOf(own));
++    await act(async () => {});
++    await fireEvent.press(screen.getByTestId('tab-home'));
++    await fireEvent.press(await screen.findByText('もう少し練習する'));
++    const again: string[] = [];
++    for (let i = 0; i < 2; i++) {
++      await reveal();
++      again.push(String(screen.getByTestId('native-sentence').props.children));
++      await fireEvent.press(screen.getByText('言えた'));
++    }
++    expect(await screen.findByText('2フレーズ、口に出した！')).toBeTruthy();
++    expect([...again].sort()).toEqual(['おはよう', 'ありがとう'].sort());
++    spy.mockRestore();
++  });
++
++  test('nothing stored is deleted or changed by using the app: the phrases, sets, tags, switches and results of one\'s own stay, and the schema stays at 14 (spec 211)', async () => {
++    const { db, spy, own } = await deviceWithOwn();
++    const snapshot = async () => ({
++      phrases: await db.getAllAsync('SELECT * FROM phrases ORDER BY id', []),
++      sets: await db.getAllAsync('SELECT * FROM phrase_sets ORDER BY id', []),
++      tags: await db.getAllAsync('SELECT * FROM set_tags ORDER BY setId, tag', []),
++      off: await db.getAllAsync('SELECT * FROM set_off ORDER BY setId', []),
++      attempts: await db.getAllAsync('SELECT * FROM attempts ORDER BY id', []),
++      version: await db.getAllAsync('PRAGMA user_version', []),
++    });
++    const before = await snapshot();
++    expect((before.phrases as { setId: string | null }[]).filter((p) => p.setId === null)).toHaveLength(2);
++    expect(before.sets).toHaveLength(1);
++    expect(before.version).toEqual([{ user_version: 14 }]);
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await openSets();
++    for (const id of ['mine', own]) {
++      await fireEvent.press(screen.getByTestId(`set-open-${id}`));
++      await screen.findByTestId('set-contents');
++      for (const reveal of screen.getAllByTestId('phrase-reveal')) await fireEvent.press(reveal);
++      await fireEvent.press(screen.getByTestId('back-button'));
++      // Off and on again (or on and off again): the same as before.
++      await fireEvent.press(switchOf(id));
++      await act(async () => {});
++      await fireEvent.press(switchOf(id));
++      await act(async () => {});
++    }
++    await fireEvent.press(screen.getByTestId('tab-home'));
++    await screen.findByTestId('dashboard');
++    expect(await snapshot()).toEqual(before);
++    expect(mockRemoveCalls).toEqual([]);
++    expect(mockUpdateCalls).toEqual([]);
++    spy.mockRestore();
++  });
++
++  test('a phrase shared with no Japanese keeps 「意味を足す」 on its card, which opens 意味を足す; a phrase with its Japanese and a phrase of the app have none (spec 211)', async () => {
++    const { spy } = await deviceWithOwn();
++    await render(<App />);
++    await screen.findByTestId('dashboard');
++    await mockShare('Hold on a second.');
++    await screen.findByRole('header', { name: '意味を足す' });
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await openMine();
++    const buttons = screen.getAllByTestId('phrase-add-meaning');
++    expect(buttons).toHaveLength(1);
++    const card = screen.getAllByTestId('phrase-card').find((c) => within(c).queryByText('Hold on a second.') !== null)!;
++    expect(within(card).getByTestId('phrase-add-meaning')).toBe(buttons[0]);
++    expectButton('意味を足す', 'outline');
++    await fireEvent.press(buttons[0]);
++    expect(screen.getByRole('header', { name: '意味を足す' })).toBeTruthy();
++    expect(screen.getByTestId('edit-target-input').props.value).toBe('Hold on a second.');
++    await fireEvent.press(screen.getByTestId('back-button'));
++    await goHome();
++    await openSet('default');
++    expect(screen.queryByTestId('phrase-add-meaning')).toBeNull();
++    spy.mockRestore();
++  });
++});
++
+ // ---- Spec 051: home is a dashboard ----
+ 
+ type TestDb = Awaited<ReturnType<typeof preparedDatabase>>['db'];
+@@ -5133,8 +4076,8 @@ describe('the answers in the list', () => {
+     expect(mockUpdateCalls).toEqual([]);
+     expect(mockRemoveCalls).toEqual([]);
+ 
+-    await fireEvent.press(within(cardOf(0)).getByRole('button', { name: '直す' }));
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
++    // Spec 211 (#837): a phrase of one's own has no 直す any more.
++    expect(within(cardOf(0)).queryByRole('button', { name: '直す' })).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -5186,54 +4129,19 @@ describe('the back arrow on the screens under another', () => {
+     expectEveryTextThemed();
+   };
+ 
+-  test('フレーズを足す: the arrow shows the contents', async () => {
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(screen.getByTestId('native-input')).toBeTruthy();
+-    expectTop('フレーズを足す');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
+-    expect(screen.queryByTestId('native-input')).toBeNull();
+-  });
+-
+-  test('まとめて足す: the arrow on both steps shows フレーズを足す, and saves nothing', async () => {
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openPaste();
+-    expect(screen.getByTestId('paste-input')).toBeTruthy();
+-    expectTop('まとめて足す');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(screen.queryByTestId('paste-input')).toBeNull();
+-
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    expect(screen.getByTestId('paste-input')).toBeTruthy();
+-    expect(screen.queryByTestId('pair-card')).toBeNull();
+-    await readText(THREE);
+-    expect(screen.getAllByTestId('pair-card')).toHaveLength(3);
+-    expectTop('まとめて足す');
+-    await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByRole('header', { name: 'フレーズを足す' })).toBeTruthy();
+-    expect(screen.queryByTestId('pair-card')).toBeNull();
+-    expect(screen.queryByTestId('paste-input')).toBeNull();
+-    expect(mockAddManyCalls).toBe(0);
+-  });
+-
+-  test('フレーズを直す: the arrow closes the question first, then the screen, saving nothing', async () => {
+-    await onePhrase();
+-    await fireEvent.press(fixButtonOf(0));
+-    expectTop('フレーズを直す');
++  // Spec 211 (#837): 意味を足す of a share (R-34) is the only screen that still edits a phrase; it opens over home.
++  test('意味を足す: the arrow closes the question first, then the screen, saving nothing', async () => {
++    await sharedOpen();
++    expectTop('意味を足す');
+     await fireEvent.changeText(screen.getByTestId('edit-native-input'), '書きかけ');
+     await fireEvent.press(screen.getByText('このフレーズを消す'));
+     expect(screen.getByText('このフレーズを消しますか？')).toBeTruthy();
+     await fireEvent.press(screen.getByTestId('back-button'));
+     expect(screen.queryByText('このフレーズを消しますか？')).toBeNull();
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-    expectTop('フレーズを直す');
++    expect(screen.getByRole('header', { name: '意味を足す' })).toBeTruthy();
++    expectTop('意味を足す');
+     await fireEvent.press(screen.getByTestId('back-button'));
+-    expect(screen.getByTestId('set-contents')).toBeTruthy();
++    expect(screen.getByTestId('dashboard')).toBeTruthy();
+     expect(screen.queryByTestId('edit-native-input')).toBeNull();
+     expect(mockRemoveCalls).toEqual([]);
+     expect(mockUpdateCalls).toEqual([]);
+@@ -5254,69 +4162,6 @@ test('the settings say the time gets shorter as a phrase is said', async () => {
+   expectEveryTextThemed();
+ });
+ 
+-// ---- Spec 081: the set sheet rises above the keyboard on Android too ----
+-describe('the keyboard and the set sheet', () => {
+-  let listeners: Record<string, ((e: unknown) => void)[]> = {};
+-  let addSpy: jest.SpyInstance;
+-  let dbSpy: jest.SpyInstance;
+-  beforeEach(() => {
+-    listeners = {};
+-    const realAdd = Keyboard.addListener.bind(Keyboard);
+-    addSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, cb: (e: unknown) => void) => {
+-      (listeners[name] ??= []).push(cb);
+-      return realAdd(name as never, cb as never);
+-    }) as never);
+-  });
+-  afterEach(() => {
+-    addSpy.mockRestore();
+-    dbSpy?.mockRestore();
+-    jest.restoreAllMocks();
+-  });
+-
+-  const paddingOf = () => {
+-    const style = styleOf(screen.getByTestId('set-avoid')) as { paddingBottom?: number };
+-    return style.paddingBottom ?? 0;
+-  };
+-  const openSheet = async () => {
+-    const made = await preparedDatabase();
+-    dbSpy = made.spy;
+-    await render(<App />);
+-    await screen.findByTestId('dashboard');
+-    await openSets();
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-  };
+-  const liftWith = async (eventName: string) => {
+-    await act(async () => {
+-      screen.getByTestId('set-avoid').props.onLayout({
+-        nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+-        persist: () => {},
+-      });
+-    });
+-    await act(async () => {
+-      for (const cb of listeners[eventName] ?? []) cb({ endCoordinates: { screenY: 500, height: 300, screenX: 0, width: 400 }, duration: 0 });
+-    });
+-  };
+-
+-  test('on Android the sheet is lifted above the keyboard', async () => {
+-    jest.replaceProperty(Platform, 'OS', 'android');
+-    await openSheet();
+-    const avoid = screen.getByTestId('set-avoid');
+-    expect(within(avoid).getByTestId('set-sheet')).toBeTruthy();
+-    expect(within(avoid).getByTestId('set-name-input')).toBeTruthy();
+-    expect(paddingOf()).toBe(0);
+-    await liftWith('keyboardDidShow');
+-    expect(paddingOf()).toBe(300);
+-  });
+-
+-  test('on iOS the sheet is lifted as before', async () => {
+-    jest.replaceProperty(Platform, 'OS', 'ios');
+-    await openSheet();
+-    expect(paddingOf()).toBe(0);
+-    await liftWith('keyboardWillShow');
+-    expect(paddingOf()).toBe(300);
+-  });
+-});
+-
+ // Spec 080: first-words mode, chosen in the settings.
+ describe('first-words mode in the settings', () => {
+   const FIRST_NOTE = 'ひと言目だけ：答えは文の書き出しだけが出ます。判定のあとに全文が出ます。';
+@@ -6836,52 +5681,35 @@ describe('one flat look on every screen', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('the phrase sets, a set, its sheet and the delete dialog, registering, pasting and editing', async () => {
+-    const { spy } = await preparedDatabase();
++  // Spec 211 (#837): the sheet, the delete dialog, registering, pasting and editing are gone; 自分のフレーズ, a set of one's
++  // own that a device has, and 意味を足す of a share (R-34) stay.
++  test('the phrase sets, 自分のフレーズ, a set of one\'s own and 意味を足す', async () => {
++    const { db, spy } = await preparedDatabase();
++    const own = (await jest.requireActual('./storage/phraseSetRepository').phraseSetRepository(db).create('旅行で使う', [])) as string;
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+ 
+-    // The contents of 自分のフレーズ, registering, pasting, the pairs read, and editing a phrase.
++    // The contents of 自分のフレーズ and of a set of one's own.
+     await addPhrase('おはよう', 'Good morning');
+     await screen.findByText('Good morning');
+     expect(screen.getAllByTestId('phrase-card').length).toBeGreaterThan(0);
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await readText(THREE);
+-    expect(screen.getAllByTestId('pair-card')).toHaveLength(3);
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+     await goHome();
+-    await openMine();
+-    await fireEvent.press(screen.getByRole('button', { name: '直す' }));
++    await addPhrase('ひとつ', 'one', own);
++    await screen.findByTestId('phrase-card');
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+     await goHome();
+ 
+-    // The phrase sets, the sheet that makes a set, and the set made.
+-    await openSets();
+-    expect(screen.getByTestId('set-mine')).toBeTruthy();
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    await screen.findByTestId('set-sheet');
++    // 意味を足す, opened by a share.
++    await mockShare('Good evening');
++    await screen.findByRole('header', { name: '意味を足す' });
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await fireEvent.changeText(screen.getByTestId('set-name-input'), '旅行で使う');
+-    await fireEvent.press(within(screen.getByTestId('set-sheet')).getByRole('button', { name: 'つくる' }));
+-    await screen.findByTestId('set-contents');
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await register('ひとつ', 'one');
+-    await screen.findByText('足しました');
+     await fireEvent.press(screen.getByTestId('back-button'));
+-    await screen.findByTestId('phrase-card');
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+ 
+-    // The delete dialog over the sheet that changes the set.
+-    await fireEvent.press(screen.getByTestId('set-edit'));
+-    await screen.findByTestId('set-sheet');
+-    expect(expectOneFlatLook()).toBeGreaterThan(0);
+-    await fireEvent.press(screen.getByTestId('set-delete'));
+-    await screen.findByTestId('set-delete-dialog');
++    // The phrase sets.
++    await openSets();
++    expect(screen.getByTestId('set-mine')).toBeTruthy();
++    expect(screen.getByTestId(`set-${own}`)).toBeTruthy();
+     expect(expectOneFlatLook()).toBeGreaterThan(0);
+     spy.mockRestore();
+   });
+@@ -6981,13 +5809,15 @@ describe('the sets of spec 094', () => {
+     expect(list.type).toBe('RCTScrollView');
+     expect(within(list).queryByTestId('tabbar')).toBeNull();
+     const order = treeOrder();
+-    const ids = ['default', 'chunks-1', ...MORE_SETS.map((s) => s.id), 'feeling-unwell', 'mine'];
++    // Spec 211 (#837): a new install has no phrase of its own, so 自分のフレーズ is not listed, and つくる is gone.
++    const ids = ['default', 'chunks-1', ...MORE_SETS.map((s) => s.id), 'feeling-unwell'];
+     const at = ids.map((id) => order.indexOf(`#set-${id}`));
+     expect(at.every((i) => i >= 0)).toBe(true);
+     expect([...at].sort((a, b) => a - b)).toEqual(at);
+-    expect(order.indexOf('#set-mine')).toBeLessThan(order.indexOf('#set-create'));
+-    expect(order.indexOf('#set-create')).toBeLessThan(order.indexOf('#tabbar'));
+-    for (const id of [...ids, 'create']) expect(within(list).getByTestId(`set-${id}`)).toBeTruthy();
++    expect(order.indexOf('#set-feeling-unwell')).toBeLessThan(order.indexOf('#tabbar'));
++    expect(order).not.toContain('#set-mine');
++    expect(order).not.toContain('#set-create');
++    for (const id of ids) expect(within(list).getByTestId(`set-${id}`)).toBeTruthy();
+ 
+     for (const s of MORE_SETS) {
+       const card = within(list).getByTestId(`set-${s.id}`);
+@@ -7094,7 +5924,9 @@ describe('the sets of spec 096', () => {
+     await fireEvent.press(screen.getByTestId('tab-sets'));
+     await screen.findByTestId('set-default');
+     const order = treeOrder();
+-    const at = ['prepositions', 'feeling-unwell', 'mine'].map((id) => order.indexOf(`#set-${id}`));
++    // Spec 211 (#837): with no phrase of its own, 自分のフレーズ is not listed.
++    const at = ['prepositions', 'feeling-unwell'].map((id) => order.indexOf(`#set-${id}`));
++    expect(order).not.toContain('#set-mine');
+     expect(at.every((i) => i >= 0)).toBe(true);
+     expect([...at].sort((a, b) => a - b)).toEqual(at);
+     const card = screen.getByTestId('set-feeling-unwell');
+@@ -7172,7 +6004,9 @@ describe('the sets of spec 145', () => {
+   const STICKERS = [palette.sticker3, palette.sticker4, palette.sticker5, palette.sticker2, palette.sticker3, palette.sticker4, palette.sticker5];
+ 
+   test('the phrase sets show the seven sets after 体調が悪いとき and before 自分のフレーズ, off, with their sizes and tags (spec 145)', async () => {
+-    const { spy } = await bothSetsDatabase();
++    const { db, spy } = await bothSetsDatabase();
++    // Spec 211 (#837): 自分のフレーズ is listed only while it holds a phrase, as on a device that has phrases of its own.
++    await jest.requireActual('./storage/phraseRepository').phraseRepository(db).add({ native: 'おはよう', target: 'Good morning' });
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     await fireEvent.press(screen.getByTestId('tab-sets'));
+@@ -9009,11 +7843,11 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     expect(mockUpdateCalls).toEqual([[mockAddedIds[0], { native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.' }]]);
+     expect(await rows(db)).toEqual([{ native: 'この件はまた後で話しましょう', target: 'Let’s circle back on this.', setId: null }]);
+     expect(screen.getByTestId('practise-button')).toBeTruthy();
+-    // With its Japanese, it is an ordinary phrase: the pencil opens フレーズを直す (#461).
++    // With its Japanese, it is an ordinary phrase (#461). Spec 211 (#837): it is no longer corrected from the contents.
+     await openMine();
+-    await fireEvent.press(fixButtonOf(0));
+-    expect(screen.getByRole('header', { name: 'フレーズを直す' })).toBeTruthy();
+-    expect(screen.queryByRole('header', { name: '意味を足す' })).toBeNull();
++    expect(screen.getByText('この件はまた後で話しましょう')).toBeTruthy();
++    expect(screen.queryByTestId('phrase-add-meaning')).toBeNull();
++    expect(screen.queryByRole('button', { name: '直す' })).toBeNull();
+     spy.mockRestore();
+   });
+ 
+@@ -9034,9 +7868,10 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     expect(await rows(db)).toEqual([{ native: '', target: 'Hold on a sec.', setId: null }]);
+     // Nothing to show as the question: no 練習する while it is the only phrase.
+     expect(screen.queryByTestId('practise-button')).toBeNull();
+-    // Opened again with the pencil, it is still 意味を足す.
++    // Opened again from its card, it is still 意味を足す. Spec 211 (#837): by 「意味を足す」 on the card, not the pencil.
+     await openMine();
+-    await fireEvent.press(fixButtonOf(0));
++    expect(screen.queryByRole('button', { name: '直す' })).toBeNull();
++    await fireEvent.press(screen.getByTestId('phrase-add-meaning'));
+     expect(meaningScreen()).toBeTruthy();
+     spy.mockRestore();
+   });
+@@ -9133,20 +7968,22 @@ describe('a phrase from the share menu (R-34, #390)', () => {
+     expect(mockAddedIds).toHaveLength(2);
+   });
+ 
++  // Spec 211 (#837): the registration screen is gone; the meaning typed on 意味を足す is what a second share must not cut.
+   test('a share while a phrase is being typed waits, so what is typed is kept', async () => {
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+-    await openMine();
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await fireEvent.changeText(screen.getByTestId('native-input'), 'おはよう');
++    await mockShare('Good morning');
++    await screen.findByRole('header', { name: '意味を足す' });
++    await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'おはよう');
+     await mockShare('Hold on a second.');
+     await settle();
+-    expect(screen.getByTestId('native-input').props.value).toBe('おはよう');
+-    expect(mockAddedIds).toHaveLength(0);
++    expect(screen.getByTestId('edit-native-input').props.value).toBe('おはよう');
++    expect(screen.getByTestId('edit-target-input').props.value).toBe('Good morning');
++    expect(mockAddedIds).toHaveLength(1);
+     await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByRole('header', { name: '意味を足す' });
+-    expect(mockAddedIds).toHaveLength(1);
+-    // From the contents of a set, the share goes home, and back comes back to it.
++    expect(screen.getByTestId('edit-target-input').props.value).toBe('Hold on a second.');
++    expect(mockAddedIds).toHaveLength(2);
+     await fireEvent.press(screen.getByTestId('back-button'));
+     await screen.findByTestId('dashboard');
+   });
+@@ -9674,8 +8511,9 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     spy.mockRestore();
+   });
+ 
+-  test('on フレーズ集, the title, the filters, the tags and つくる stop at MAX_FONT_SCALE, and so does the title of a screen opened over it; the names and sizes of the sets do not (spec 139)', async () => {
+-    const { db, spy } = await preparedDatabase();
++  // Spec 211 (#837): つくる, the sheet of a new set and フレーズを足す are gone.
++  test('on フレーズ集, the title, the filters and the tags stop at MAX_FONT_SCALE; the names and sizes of the sets do not (spec 139)', async () => {
++    const { spy } = await preparedDatabase();
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     await openSets();
+@@ -9684,19 +8522,7 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+     const tagRows = screen.getAllByTestId(/^set-tags-/);
+     expect(tagRows.length).toBeGreaterThan(0);
+     for (const row of tagRows) allCapped(row.props.testID);
+-    allCapped('set-create');
+-    // The sheet of a new set: its tag choices and 新しいタグ are chips.
+-    await fireEvent.press(screen.getByTestId('set-create'));
+-    const choices = screen.getAllByTestId(/^tag-choice-/);
+-    // #585: one choice for every tag of the seeded sets, no more and no fewer.
+-    const seeded = ((await db.getAllAsync('SELECT DISTINCT tag FROM set_tags', [])) as { tag: string }[]).map((r) => `tag-choice-${r.tag}`);
+-    expect(seeded.length).toBeGreaterThan(0);
+-    expect(choices).toHaveLength(seeded.length);
+-    expect(choices.map((c) => String(c.props.testID)).sort()).toEqual([...seeded].sort());
+-    for (const choice of choices) allCapped(choice.props.testID);
+-    allCapped('new-tag-add');
+-    expect(capsIn('new-tag-add').map((t) => t.words)).toEqual(['新しいタグ']);
+-    await fireEvent.press(within(screen.getByTestId('set-sheet')).getByText('やめる'));
++    expect(screen.queryByTestId('set-create')).toBeNull();
+     for (const open of screen.getAllByTestId(/^set-open-/)) {
+       const id = String(open.props.testID).replace('set-open-', '');
+       const tags = screen.queryByTestId(`set-tags-${id}`) ? capsIn(`set-tags-${id}`) : [];
+@@ -9706,38 +8532,24 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
+       expect(names.length).toBe(2);
+       for (const t of names) expect([t.words, t.cap]).toEqual([t.words, undefined]);
+     }
+-    // A screen opened over another (BackTop): its title stands in a row of 44 between the back arrow and the other side.
+-    await fireEvent.press(await screen.findByTestId('set-open-mine'));
+-    await screen.findByTestId('set-contents');
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    expect(capOf(await screen.findByRole('header', { name: 'フレーズを足す' }))).toBe(CAP);
+     spy.mockRestore();
+   });
+ 
+-  test('the titles 意味を足す, フレーズを直す and, on both steps, まとめて足す stop at MAX_FONT_SCALE (spec 141)', async () => {
++  // Spec 211 (#837): フレーズを直す and まとめて足す are gone; 意味を足す of a share (R-34) stays.
++  test('the title 意味を足す stops at MAX_FONT_SCALE (spec 141)', async () => {
+     const { spy } = await preparedDatabase();
+     await render(<App />);
+     await screen.findByTestId('dashboard');
+     const expectTitleCapped = async (name: string) => {
+       expect([name, capOf(await screen.findByRole('header', { name }))]).toEqual([name, CAP]);
+     };
+-    // A share opens 意味を足す; once saved, the phrase is in 自分のフレーズ, where 直す opens フレーズを直す.
++    // A share opens 意味を足す, and so does 「意味を足す」 on its card while it has no Japanese.
+     await mockShare('Circle back on this.');
+     await expectTitleCapped('意味を足す');
+-    await fireEvent.changeText(screen.getByTestId('edit-native-input'), 'また後で話しましょう');
+-    await fireEvent.press(screen.getByText('保存'));
+-    await screen.findByTestId('dashboard');
+-    await openMine();
+-    await fireEvent.press(within(screen.getByTestId('phrase-card')).getByRole('button', { name: '直す' }));
+-    await expectTitleCapped('フレーズを直す');
+     await fireEvent.press(screen.getByTestId('back-button'));
+-    await fireEvent.press(screen.getByTestId('set-add-phrase'));
+-    await fireEvent.press(screen.getByText('まとめて足す'));
+-    expect(screen.getByTestId('paste-input')).toBeTruthy();
+-    await expectTitleCapped('まとめて足す');
+-    await readText('おはよう\nGood morning');
+-    expect(screen.getAllByTestId('pair-card')).toHaveLength(1);
+-    await expectTitleCapped('まとめて足す');
++    await openMine();
++    await fireEvent.press(screen.getByTestId('phrase-add-meaning'));
++    await expectTitleCapped('意味を足す');
+     spy.mockRestore();
+   });
+ });
+diff --git a/src/App.tsx b/src/App.tsx
+index 0873cd0..ffc964f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,12 +18,11 @@ import PraiseMark from './PraiseMark';
+ import { lastSaid } from './lastSaid';
+ import { planNotices } from './noticePlan';
+ import { CLOSE_LABELS, TILE_LINES, type TileHint } from './onboarding';
+-import { readPairs, type Pair } from './pastePairs';
+ import { CHUNK_EXAMPLES, type ChunkExample } from './phraseSets/chunkExamples';
+ import { CHUNK_SET } from './phraseSets/chunkSet';
+ import { currentScene, entriesOfScene, PATH_SCENES, PRACTICE_MODES, type PracticeMode } from './paths';
+ import { patternWords } from './patternWords';
+-import PhraseSets, { DeleteDialog, SetSheet } from './PhraseSets';
++import PhraseSets from './PhraseSets';
+ import Practice from './Practice';
+ import { PRACTICE_SIZE, selectChallenge, selectContinue, selectPatterns, selectPractice, selectSceneSay, todayAmount, type ContinueItem, type PracticePattern, type SceneSayItem } from './practiceSelection';
+ import SceneSay from './SceneSay';
+@@ -35,7 +34,7 @@ import SetContents from './SetContents';
+ import { sceneProgress, todayStep } from './stepProgress';
+ import { daysThisWeek, lastSevenDays, studyOfDay, studyOfMonth, studyOfYear, studyTimeText, type Study } from './studyTime';
+ import { weekCircles, weekCirclesText, type WeekCircle } from './weekCircles';
+-import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, NameTakenError, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
++import { DEFAULT_DELAY_MS, DEFAULT_NOTICE_MINUTES, openGateway, type Attempt, type AttemptResult, type Gateway, type HintName, type Phrase, type PhraseSetInfo, type StepRecord } from './storage';
+ import { alreadyThere, sharedEnglish, useSharedText } from './shareIntake';
+ import { speak, stopSpeaking } from './speech';
+ import { SWAP_CARDS } from './swapCards';
+@@ -66,11 +65,6 @@ export default function App() {
+   const gateway = useRef<Promise<Gateway> | null>(null);
+   const [phrases, setPhrases] = useState<Phrase[]>([]);
+   const [attempts, setAttempts] = useState<Attempt[]>([]);
+-  const [native, setNative] = useState('');
+-  const [target, setTarget] = useState('');
+-  const [error, setError] = useState(false);
+-  const [added, setAdded] = useState(false);
+-  const [registering, setRegistering] = useState(false);
+   const [practising, setPractising] = useState(false);
+   const [selection, setSelection] = useState<Phrase[]>([]);
+   // Spec 124: the practice opened from the notice starts without the pattern card.
+@@ -112,13 +106,7 @@ export default function App() {
+   const [saying, setSaying] = useState<SceneSayItem[] | null>(null);
+   // The time of the last read; the figures of home are worked out against it.
+   const [now, setNow] = useState(() => new Date());
+-  const [pasting, setPasting] = useState(false);
+-  const [pasteText, setPasteText] = useState('');
+-  const [pairs, setPairs] = useState<Pair[] | null>(null);
+-  const [pasteCounts, setPasteCounts] = useState({ unpaired: 0, duplicates: 0 });
+-  const [nothingRead, setNothingRead] = useState(false);
+-  const [saveFailed, setSaveFailed] = useState(false);
+-  const savingPairs = useRef(false);
++  // Spec 211 (#837): the only phrase that is still edited is one shared with no Japanese yet (R-34), on 意味を足す.
+   const [editing, setEditing] = useState<Phrase | null>(null);
+   const [editNative, setEditNative] = useState('');
+   const [editTarget, setEditTarget] = useState('');
+@@ -127,8 +115,6 @@ export default function App() {
+   const [asking, setAsking] = useState(false);
+   const [removeFailed, setRemoveFailed] = useState(false);
+   const editBusy = useRef(false);
+-  // The phrase being edited came from a share and has no Japanese yet (R-34): the screen is 意味を足す.
+-  const addingMeaning = editing !== null && editing.native === '';
+ 
+   const getGateway = () => (gateway.current ??= openGateway());
+ 
+@@ -299,14 +285,9 @@ export default function App() {
+   const [contentIds, setContentIds] = useState<string[]>([]);
+   const contentsRef = useRef<string | null>(null);
+ 
+-  // The sets of one's own (spec 049), and the sheet that makes or edits one.
++  // The sets of one's own (spec 049). Spec 211 (#837): those a device already has stay listed, to be turned on and off,
++  // opened and practised; none is made, edited or deleted any more.
+   const [ownSets, setOwnSets] = useState<PhraseSetInfo[]>([]);
+-  const [sheet, setSheet] = useState<{ mode: 'make' } | { mode: 'edit'; id: string } | null>(null);
+-  const [sheetError, setSheetError] = useState<'' | 'taken' | 'failed'>('');
+-  const sheetBusy = useRef(false);
+-  // The question before a set is deleted.
+-  const [askingDelete, setAskingDelete] = useState(false);
+-  const [deleteFailed, setDeleteFailed] = useState(false);
+   // Spec 153 (#631): the first-run notes. Whether this install gets them is decided once, on the first start that reads
+   // it: yes when no try is saved yet, no for an update with tries. Until it is read, none shows.
+   const [hints, setHints] = useState<{ on: boolean; seen: HintName[] }>({ on: false, seen: [] });
+@@ -348,8 +329,6 @@ export default function App() {
+   const tileHintLine = (name: TileHint) =>
+     tileHint === name ? <Hint testID="tile-hint" lines={[TILE_LINES[name]]} closeLabel={CLOSE_LABELS.tile} onClose={() => setTileHint(null)} /> : null;
+ 
+-  const deleteBusy = useRef(false);
+-
+   const reloadId = useRef(0);
+ 
+   const reload = useCallback(async () => {
+@@ -442,24 +421,6 @@ export default function App() {
+     return () => subscription.remove();
+   }, []);
+ 
+-  // A phrase added from the contents of a set of one's own goes into that set; anywhere else it has no set.
+-  const addSetId = contentsId !== null && ownSets.some((s) => s.id === contentsId) ? contentsId : undefined;
+-
+-  const register = async () => {
+-    if (!native.trim() || !target.trim()) {
+-      setError(true);
+-      setAdded(false);
+-      return;
+-    }
+-    setError(false);
+-    const g = await getGateway();
+-    await g.phrases.add({ native, target }, addSetId);
+-    setNative('');
+-    setTarget('');
+-    await reload();
+-    setAdded(true);
+-  };
+-
+   const mark = async (phraseId: string, result: AttemptResult, durationMs: number) => {
+     if (todayRun.current) todayRun.current.marks++;
+     const g = await getGateway();
+@@ -665,7 +626,7 @@ export default function App() {
+   // A tapped notification starts practice of its chunk, as the ▶ of 今日のひとこと目 does. Where something is being
+   // written or practised, the app only opens.
+   const noticeResponse = useLastNoticeResponse();
+-  const busy = editing !== null || pasting || registering || sheet !== null || practising || challenge !== null || continuing !== null || saying !== null;
++  const busy = editing !== null || practising || challenge !== null || continuing !== null || saying !== null;
+   const startNoticePractice = (chunkId: string) => {
+     const chunk = CHUNK_SET.chunks.find((c) => c.id === chunkId);
+     const own = onChunkEntries.filter((e) => e.chunkId === chunkId).map((e) => e.phrase);
+@@ -693,53 +654,6 @@ export default function App() {
+   const resultsOf = (phraseId: string) => attempts.filter((a) => a.phraseId === phraseId);
+   const saidCount = (phraseId: string) => resultsOf(phraseId).filter((a) => a.result === 'ok').length;
+ 
+-  const openRegister = () => {
+-    setNative('');
+-    setTarget('');
+-    setError(false);
+-    setAdded(false);
+-    setRegistering(true);
+-  };
+-
+-  const openPaste = () => {
+-    setPasteText('');
+-    setPairs(null);
+-    setPasteCounts({ unpaired: 0, duplicates: 0 });
+-    setNothingRead(false);
+-    setSaveFailed(false);
+-    setPasting(true);
+-  };
+-
+-  const readPasted = () => {
+-    const result = readPairs(pasteText, phrases);
+-    setPasteCounts({ unpaired: result.unpaired, duplicates: result.duplicates });
+-    setSaveFailed(false);
+-    if (result.pairs.length === 0) {
+-      setNothingRead(true);
+-    } else {
+-      setNothingRead(false);
+-      setPairs(result.pairs);
+-    }
+-  };
+-
+-  const savePairs = async () => {
+-    // Set before the first await, so a second press before the next render does not save again.
+-    if (!pairs || pairs.length === 0 || savingPairs.current) return;
+-    savingPairs.current = true;
+-    setSaveFailed(false);
+-    try {
+-      const g = await getGateway();
+-      await g.phrases.addMany(pairs, addSetId);
+-      await reload();
+-      setPasting(false);
+-      setRegistering(false);
+-    } catch {
+-      setSaveFailed(true);
+-    } finally {
+-      savingPairs.current = false;
+-    }
+-  };
+-
+   const openEdit = (p: Phrase) => {
+     setEditNative(p.native);
+     setEditTarget(p.target);
+@@ -753,7 +667,7 @@ export default function App() {
+   const saveEdit = async () => {
+     if (!editing || editBusy.current) return;
+     // A shared phrase (R-34) came with no Japanese, and may be saved still without it; the English is always needed.
+-    if ((!editNative.trim() && !addingMeaning) || !editTarget.trim()) {
++    if (!editTarget.trim()) {
+       setEditEmpty(true);
+       return;
+     }
+@@ -846,85 +760,14 @@ export default function App() {
+     return () => clearTimeout(timer);
+   }, [shareMessage]);
+ 
+-  const openSheet = (next: { mode: 'make' } | { mode: 'edit'; id: string }) => {
+-    setSheetError('');
+-    setAskingDelete(false);
+-    setDeleteFailed(false);
+-    setSheet(next);
+-  };
+-
+-  // 「つくる」 or 「保存」. A second press before the first save finishes does nothing.
+-  const saveSheet = async (name: string, tags: string[]) => {
+-    if (!sheet || sheetBusy.current) return;
+-    sheetBusy.current = true;
+-    setSheetError('');
+-    try {
+-      const g = await getGateway();
+-      if (sheet.mode === 'make') {
+-        const id = await g.phraseSets.create(name, tags);
+-        setSheet(null);
+-        try {
+-          await reload();
+-        } catch {
+-          // The screen keeps what it showed.
+-        }
+-        await openContents(id);
+-      } else {
+-        await g.phraseSets.update(sheet.id, name, tags);
+-        setSheet(null);
+-        await reload();
+-      }
+-    } catch (e) {
+-      setSheetError(e instanceof NameTakenError ? 'taken' : 'failed');
+-    } finally {
+-      sheetBusy.current = false;
+-    }
+-  };
+-
+-  const deleteOwnSet = async () => {
+-    if (sheet?.mode !== 'edit' || deleteBusy.current) return;
+-    deleteBusy.current = true;
+-    setDeleteFailed(false);
+-    try {
+-      const g = await getGateway();
+-      await g.phraseSets.delete(sheet.id);
+-      // The contents close first, so that the read after it does not ask for the phrases of a set that is gone.
+-      closeContents();
+-      setSheet(null);
+-      setAskingDelete(false);
+-      try {
+-        await reload();
+-      } catch {
+-        // The screen keeps what it showed.
+-      }
+-    } catch {
+-      setDeleteFailed(true);
+-    } finally {
+-      deleteBusy.current = false;
+-    }
+-  };
+-
+   // The system back on Android does what the screen's own way out does; on the list it is left to the system.
+   useEffect(() => {
+     const onBack = () => {
+-      if (sheet) {
+-        if (askingDelete) setAskingDelete(false);
+-        else setSheet(null);
+-        return true;
+-      }
+       if (editing) {
+         if (asking) setAsking(false);
+         else setEditing(null);
+         return true;
+       }
+-      if (pasting) {
+-        setPasting(false);
+-        return true;
+-      }
+-      if (registering) {
+-        setRegistering(false);
+-        return true;
+-      }
+       if (contentsId !== null) {
+         closeContents();
+         return true;
+@@ -973,47 +816,7 @@ export default function App() {
+     return () => subscription.remove();
+     // closePractice only reads reload, which is stable.
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [sheet, askingDelete, contentsId, setsOpen, settingsOpen, editing, asking, pasting, registering, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
+-
+-  const countLines = (
+-    <>
+-      {pasteCounts.unpaired > 0 ? <Text style={type.soft}>{`組にできなかったもの ${pasteCounts.unpaired}件`}</Text> : null}
+-      {pasteCounts.duplicates > 0 ? <Text style={type.soft}>{`重複していたもの ${pasteCounts.duplicates}組`}</Text> : null}
+-    </>
+-  );
+-
+-  // The sheet of spec 049, and over it the question before a delete. Over the sets screen it makes; over the contents it edits.
+-  const renderSheet = () => {
+-    const editedId = sheet?.mode === 'edit' ? sheet.id : null;
+-    const edited = editedId === null ? undefined : ownSets.find((s) => s.id === editedId);
+-    return (
+-      <>
+-        <SetSheet
+-          title={sheet?.mode === 'edit' ? 'フレーズ集を直す' : '新しいフレーズ集'}
+-          submitLabel={sheet?.mode === 'edit' ? '保存' : 'つくる'}
+-          initialName={edited?.name ?? ''}
+-          initialTags={edited?.tags ?? []}
+-          knownTags={[...new Set([...sets, ...ownSets].flatMap((s) => s.tags))]}
+-          error={sheetError}
+-          onSubmit={(name, tags) => void saveSheet(name, tags)}
+-          onCancel={() => setSheet(null)}
+-          onDelete={edited ? () => {
+-            setDeleteFailed(false);
+-            setAskingDelete(true);
+-          } : undefined}
+-        />
+-        {askingDelete && edited ? (
+-          <DeleteDialog
+-            name={edited.name}
+-            count={contentIds.length}
+-            failed={deleteFailed}
+-            onCancel={() => setAskingDelete(false)}
+-            onConfirm={() => void deleteOwnSet()}
+-          />
+-        ) : null}
+-      </>
+-    );
+-  };
++  }, [contentsId, setsOpen, settingsOpen, editing, asking, choosing, practising, fromPick, challenge, continuing, saying, openScene, tab]);
+ 
+   // Spec 130 (decision 011, items 7 and 8): the one main button of home, with no count. It sits on the card of 今日の練習
+   // when there is one, and at the bottom of home otherwise. Spec 146 (#608): on the card, once today's amount is done, it
+@@ -1042,7 +845,7 @@ export default function App() {
+   if (editing) {
+     return (
+       <View style={styles.container}>
+-        <BackTop title={addingMeaning ? '意味を足す' : 'フレーズを直す'} onBack={() => (asking ? setAsking(false) : setEditing(null))} />
++        <BackTop title="意味を足す" onBack={() => (asking ? setAsking(false) : setEditing(null))} />
+         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+           <Text style={type.soft}>母国語</Text>
+           <TextInput
+@@ -1077,7 +880,7 @@ export default function App() {
+           ) : (
+             <>
+               <Button kind="primary" label="保存" onPress={() => void saveEdit()} />
+-              {editEmpty ? <Text style={type.soft}>{addingMeaning ? '学習中の言語を入力してください' : '両方の欄を入力してください'}</Text> : null}
++              {editEmpty ? <Text style={type.soft}>学習中の言語を入力してください</Text> : null}
+               {editSaveFailed ? <Text style={type.soft}>保存できませんでした</Text> : null}
+               {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps. */}
+               <Button
+@@ -1097,110 +900,6 @@ export default function App() {
+     );
+   }
+ 
+-  if (pasting && pairs) {
+-    return (
+-      <View style={styles.container}>
+-        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
+-        <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+-          {pairs.length > 0 ? <Text style={type.soft}>{`${pairs.length}組を読み取りました`}</Text> : null}
+-          {countLines}
+-          {pairs.map((p, i) => (
+-            <View key={i} testID="pair-card" style={[styles.card, styles.phraseCard]}>
+-              <View style={styles.itemText}>
+-                <Text style={styles.native}>{p.native}</Text>
+-                <Text style={styles.target}>{p.target}</Text>
+-              </View>
+-              <Button
+-                kind="outline"
+-                label="外す"
+-                accessibilityLabel="外す"
+-                onPress={() => setPairs(pairs.filter((_, j) => j !== i))}
+-              />
+-            </View>
+-          ))}
+-        </ScrollView>
+-        <View style={styles.footer}>
+-          {saveFailed ? <Text style={type.soft}>登録できませんでした</Text> : null}
+-          {pairs.length > 0 ? (
+-            <Button kind="primary" label={`${pairs.length}組を登録`} onPress={() => void savePairs()} />
+-          ) : (
+-            <Text style={type.soft}>登録する組がありません</Text>
+-          )}
+-          <Button kind="secondary" label="貼り直す" onPress={() => setPairs(null)} />
+-        </View>
+-        <StatusBar style="dark" />
+-      </View>
+-    );
+-  }
+-
+-  if (pasting) {
+-    return (
+-      <View style={styles.container}>
+-        <BackTop title="まとめて足す" onBack={() => setPasting(false)} />
+-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+-          <Text style={type.soft}>日本語と英語を貼り付ける</Text>
+-          <TextInput
+-            accessibilityLabel="日本語と英語を貼り付ける"
+-            testID="paste-input"
+-            multiline
+-            value={pasteText}
+-            onChangeText={(t) => {
+-              setNothingRead(false);
+-              setPasteText(t);
+-            }}
+-            style={[styles.input, styles.pasteInput]}
+-          />
+-          <Button kind="primary" label="読み取る" onPress={readPasted} />
+-          {nothingRead ? (
+-            <>
+-              <Text style={type.soft}>組を読み取れませんでした</Text>
+-              {countLines}
+-            </>
+-          ) : null}
+-        </ScrollView>
+-        <StatusBar style="dark" />
+-      </View>
+-    );
+-  }
+-
+-  if (registering) {
+-    return (
+-      <View style={styles.container}>
+-        <BackTop title="フレーズを足す" onBack={() => setRegistering(false)} />
+-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+-          <Text style={type.soft}>母国語</Text>
+-          <TextInput
+-            accessibilityLabel="母国語"
+-            testID="native-input"
+-            value={native}
+-            onChangeText={(t) => {
+-              setAdded(false);
+-              setNative(t);
+-            }}
+-            style={styles.input}
+-          />
+-          <Text style={type.soft}>学習中の言語</Text>
+-          <TextInput
+-            accessibilityLabel="学習中の言語"
+-            testID="target-input"
+-            value={target}
+-            onChangeText={(t) => {
+-              setAdded(false);
+-              setTarget(t);
+-            }}
+-            style={styles.input}
+-          />
+-          <Button kind="primary" label="登録" onPress={() => void register()} />
+-          {error ? <Text style={type.soft}>両方の欄を入力してください</Text> : null}
+-          {added ? <Text style={type.soft}>足しました</Text> : null}
+-          {/* The gap keeps a button off the middle of the screen, where Maestro's hideKeyboard taps (e2e/register.yaml). */}
+-          <Button kind="secondary" label="まとめて足す" onPress={openPaste} style={styles.pasteApart} />
+-        </ScrollView>
+-        <StatusBar style="dark" />
+-      </View>
+-    );
+-  }
+-
+   if (setsOpen && contentsId !== null) {
+     const byId = new Map(phrases.map((p) => [p.id, p]));
+     const shown = contentIds.flatMap((id) => byId.get(id) ?? []);
+@@ -1215,11 +914,8 @@ export default function App() {
+           phrases={shown}
+           saidCount={saidCount}
+           onBack={closeContents}
+-          onEdit={openEdit}
+-          onAdd={openRegister}
+-          onEditSet={own ? () => openSheet({ mode: 'edit', id: own.id }) : undefined}
++          onAddMeaning={own || contentsId === 'mine' ? openEdit : undefined}
+         />
+-        {sheet && own ? renderSheet() : null}
+         <StatusBar style="dark" />
+       </View>
+     );
+@@ -1232,7 +928,6 @@ export default function App() {
+           <PhraseSets
+             sets={sets}
+             own={ownSets}
+-            onCreate={() => openSheet({ mode: 'make' })}
+             mine={mine}
+             message={setsMessage}
+             filter={tagFilter}
+@@ -1253,7 +948,6 @@ export default function App() {
+           }}
+           onSets={() => {}}
+         />
+-        {sheet?.mode === 'make' ? renderSheet() : null}
+         <StatusBar style="dark" />
+       </View>
+     );
+@@ -2130,7 +1824,6 @@ const styles = StyleSheet.create({
+     padding: 12,
+     backgroundColor: palette.card,
+   },
+-  pasteInput: { height: 140, textAlignVertical: 'top' },
+   pasteApart: { marginTop: 60 },
+   footer: { gap: 12, paddingBottom: 24 },
+   list: { flex: 1 },
+@@ -2141,9 +1834,5 @@ const styles = StyleSheet.create({
+   practiseButton: { flex: 1 },
+   calendarTop: { height: 44, alignItems: 'center', justifyContent: 'center' },
+   calendarTitle: { ...type.heavy, fontSize: 22, textAlign: 'center' },
+-  card: { backgroundColor: palette.card, borderRadius: RADIUS, paddingVertical: 14, paddingHorizontal: 18, minHeight: 72 },
+-  phraseCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+-  itemText: { flex: 1, gap: 2 },
+   native: { ...fonts.body, color: palette.text, fontSize: 18 },
+-  target: { ...fonts.body, color: palette.textSoft, fontSize: 14 },
+ });
+diff --git a/src/PhraseSets.tsx b/src/PhraseSets.tsx
+index 55357af..5279249 100644
+--- a/src/PhraseSets.tsx
++++ b/src/PhraseSets.tsx
+@@ -1,18 +1,16 @@
+-import { useState } from 'react';
+-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
++import { Pressable, StyleSheet, Text, View } from 'react-native';
+ import Icon from './Icon';
+ import Leaf from './Leaf';
+ import type { PhraseSetInfo } from './storage';
+ import { fonts, palette, PILL, RADIUS, stickerAt, TAPPABLE } from './theme';
+ import { typography } from './design-system/tokens/typography';
+ import { MAX_FONT_SCALE, type } from './textStyles';
+-import { Button } from './design-system/components/Button';
+ 
+ type Props = {
+   sets: PhraseSetInfo[];
+-  // The sets of one's own (spec 049), after the sets of the app.
++  // The sets of one's own (spec 049), after the sets of the app. Spec 211 (#837): none is made any more; those a device
++  // has are listed to be opened and turned on and off.
+   own: PhraseSetInfo[];
+-  onCreate: () => void;
+   // 自分のフレーズ: the phrases with no set.
+   mine: { count: number; on: boolean };
+   onOpen: (id: string) => void;
+@@ -100,7 +98,7 @@ function Switch({ set, onPress }: { set: PhraseSetInfo; onPress: () => void }) {
+   );
+ }
+ 
+-export default function PhraseSets({ sets, own, onCreate, mine, message, filter, onFilter, onSwitch, onOpen }: Props) {
++export default function PhraseSets({ sets, own, mine, message, filter, onFilter, onSwitch, onOpen }: Props) {
+   const everySet = [...sets, ...own];
+   const tags = allTagsOf(everySet);
+   // A tag that no set has any more narrows nothing.
+@@ -111,9 +109,10 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
+     const i = own.findIndex((s) => s.id === id);
+     return i >= 0 ? stickerAt(1 + (i % 4)) : (STICKER[id] ?? palette.sticker1);
+   };
+-  // 自分のフレーズ has no tag, so a tag hides it.
++  // 自分のフレーズ has no tag, so a tag hides it. Spec 211 (#837): nothing adds to it from the app any more, so it shows
++  // only while it holds a phrase (a device that had some, or a share, R-34).
+   const mineInfo: PhraseSetInfo = { id: 'mine', name: '自分のフレーズ', size: `${mine.count}フレーズ`, on: mine.on, tags: [] };
+-  const shown = active === null ? [...narrowed, mineInfo] : narrowed;
++  const shown = active === null && mine.count > 0 ? [...narrowed, mineInfo] : narrowed;
+   return (
+     <>
+       <View style={styles.top}>
+@@ -157,133 +156,15 @@ export default function PhraseSets({ sets, own, onCreate, mine, message, filter,
+           </Pressable>
+         </View>
+       ))}
+-      <Button kind="secondary" icon="plus" label="フレーズ集をつくる" testID="set-create" onPress={onCreate} />
+       {message ? <Text style={type.soft}>{message}</Text> : null}
+     </>
+   );
+ }
+ 
+-type SheetProps = {
+-  title: string;
+-  submitLabel: string;
+-  initialName: string;
+-  initialTags: string[];
+-  // Every tag some set has, in the order of the tag row.
+-  knownTags: string[];
+-  error: '' | 'taken' | 'failed';
+-  onSubmit: (name: string, tags: string[]) => void;
+-  onCancel: () => void;
+-  // Only when editing.
+-  onDelete?: () => void;
+-};
+-
+-// The sheet that makes or edits a set of one's own (spec 049). The screen mounts it anew each time, so it starts clean.
+-export function SetSheet({ title, submitLabel, initialName, initialTags, knownTags, error, onSubmit, onCancel, onDelete }: SheetProps) {
+-  const [name, setName] = useState(initialName);
+-  const [on, setOn] = useState<string[]>(initialTags);
+-  const [added, setAdded] = useState<string[]>([]);
+-  const [draft, setDraft] = useState('');
+-  const chips = [...knownTags, ...added];
+-  const toggle = (t: string) => setOn((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
+-  const addDraft = () => {
+-    const t = draft.trim();
+-    if (t === '') return;
+-    if (!chips.includes(t)) setAdded((cur) => [...cur, t]);
+-    setOn((cur) => (cur.includes(t) ? cur : [...cur, t]));
+-    setDraft('');
+-  };
+-  return (
+-    <View style={styles.overlay}>
+-      <View testID="set-shade" style={styles.shade} />
+-      <KeyboardAvoidingView behavior="padding" style={styles.avoid} testID="set-avoid">
+-        <View testID="set-sheet" style={styles.sheet}>
+-          <Text style={styles.sheetTitle}>{title}</Text>
+-          <Text style={styles.label}>名前</Text>
+-          <TextInput
+-            testID="set-name-input"
+-            accessibilityLabel="名前"
+-            placeholder="名前（例：旅行で使う）"
+-            placeholderTextColor={palette.textSoft}
+-            autoFocus
+-            value={name}
+-            onChangeText={setName}
+-            style={styles.field}
+-          />
+-          <Text style={styles.label}>タグ</Text>
+-          <View style={styles.chips}>
+-            {chips.map((t) => {
+-              const checked = on.includes(t);
+-              return (
+-                <Pressable
+-                  key={t}
+-                  testID={`tag-choice-${t}`}
+-                  accessibilityRole="checkbox"
+-                  accessibilityState={{ checked }}
+-                  onPress={() => toggle(t)}
+-                  style={[styles.chip, checked ? styles.chipOn : styles.chipOff]}
+-                >
+-                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={checked ? styles.chipTextOn : styles.chipTextOff}>{t}</Text>
+-                </Pressable>
+-              );
+-            })}
+-          </View>
+-          <TextInput
+-            testID="new-tag-input"
+-            accessibilityLabel="新しいタグ"
+-            placeholder="タグの名前（例：旅行）"
+-            placeholderTextColor={palette.textSoft}
+-            value={draft}
+-            onChangeText={setDraft}
+-            style={styles.field}
+-          />
+-          <Pressable testID="new-tag-add" accessibilityRole="button" onPress={addDraft} style={[styles.chip, styles.chipOff, styles.chipAdd]}>
+-            <Icon name="plus" size={16} color={palette.textSoft} />
+-            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.chipTextOff}>新しいタグ</Text>
+-          </Pressable>
+-          {error === 'taken' ? <Text style={type.soft}>同じ名前のフレーズ集があります</Text> : null}
+-          {error === 'failed' ? <Text style={type.soft}>保存できませんでした</Text> : null}
+-          <View style={styles.row}>
+-            <Button kind="secondary" label="やめる" onPress={onCancel} style={styles.grow} />
+-            <Button
+-              kind="primary"
+-              label={submitLabel}
+-              disabled={name.trim() === ''}
+-              onPress={() => onSubmit(name, chips.filter((t) => on.includes(t)))}
+-              style={styles.grow}
+-            />
+-          </View>
+-          {onDelete ? (
+-            <Pressable testID="set-delete" accessibilityRole="button" onPress={onDelete} style={styles.deleteHit}>
+-              <Text style={styles.deleteText}>このフレーズ集を消す</Text>
+-            </Pressable>
+-          ) : null}
+-        </View>
+-      </KeyboardAvoidingView>
+-    </View>
+-  );
+-}
+-
+-// Asked over the sheet before a set of one's own is deleted.
+-export function DeleteDialog({ name, count, failed, onCancel, onConfirm }: { name: string; count: number; failed: boolean; onCancel: () => void; onConfirm: () => void }) {
+-  return (
+-    <View style={[styles.overlay, styles.dialogOverlay]}>
+-      <View testID="set-delete-shade" style={styles.shade} />
+-      <View testID="set-delete-dialog" style={styles.dialog}>
+-        <Text style={styles.sheetTitle}>{`「${name}」を消しますか？`}</Text>
+-        <Text style={type.soft}>{`${count}フレーズと、言えた回数も消えます。元に戻せません。`}</Text>
+-        {failed ? <Text style={type.soft}>消せませんでした</Text> : null}
+-        <Button kind="secondary" label="やめる" onPress={onCancel} />
+-        <Button kind="primary" label="消す" testID="set-delete-confirm" onPress={onConfirm} />
+-      </View>
+-    </View>
+-  );
+-}
+-
+ const styles = StyleSheet.create({
+   top: { flexDirection: 'row', alignItems: 'center' },
+   side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+   title: { ...type.heavy, fontSize: 20, flex: 1, textAlign: 'center' },
+-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+   // A hit slop never reaches past the view that holds it, so the row is as high as the slop and pulled back by as much.
+   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: FILTER_SLOP.top, marginVertical: -FILTER_SLOP.top },
+   chip: { height: 40, paddingHorizontal: 16, borderRadius: PILL, alignItems: 'center', justifyContent: 'center' },
+@@ -317,37 +198,6 @@ const styles = StyleSheet.create({
+   small: { borderRadius: PILL, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+   smallLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.card, opacity: 0.7 },
+   smallText: { ...fonts.body, color: palette.textSoft, fontSize: typography.size.caption },
+-  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+-  shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.text, opacity: 0.45 },
+-  avoid: { flex: 1, justifyContent: 'flex-end' },
+-  sheet: {
+-    gap: 14,
+-    padding: 24,
+-    paddingBottom: 40,
+-    backgroundColor: palette.ground,
+-    borderTopLeftRadius: RADIUS,
+-    borderTopRightRadius: RADIUS,
+-  },
+-  sheetTitle: { ...type.heavy, fontSize: typography.size.section },
+-  label: { ...type.soft, fontSize: 14 },
+-  field: {
+-    ...fonts.body,
+-    color: palette.text,
+-    fontSize: 16,
+-    minHeight: 48,
+-    paddingHorizontal: 16,
+-    backgroundColor: palette.card,
+-    borderWidth: 2,
+-    borderColor: palette.line,
+-    borderRadius: PILL,
+-  },
+-  chipAdd: { flexDirection: 'row', gap: 6, alignSelf: 'flex-start', borderStyle: 'dashed' },
+-  row: { flexDirection: 'row', gap: 12 },
+-  grow: { flex: 1 },
+-  deleteHit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+-  deleteText: { ...fonts.heavy, fontSize: 15, color: palette.accentEdge, textAlign: 'center' },
+-  dialogOverlay: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+-  dialog: { width: '100%', gap: 14, padding: 24, backgroundColor: palette.ground, borderRadius: RADIUS },
+   switchHit: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+   track: { width: 48, height: 28, borderRadius: PILL, borderWidth: 2, borderColor: palette.line, justifyContent: 'center', paddingHorizontal: 2 },
+   knob: { width: 20, height: 20, borderRadius: PILL, backgroundColor: palette.card, borderWidth: 1.5, borderColor: palette.line },
+diff --git a/src/SetContents.tsx b/src/SetContents.tsx
+index 1089e55..dd6d732 100644
+--- a/src/SetContents.tsx
++++ b/src/SetContents.tsx
+@@ -15,15 +15,12 @@ type Props = {
+   phrases: Phrase[];
+   saidCount: (phraseId: string) => number;
+   onBack: () => void;
+-  // Only 自分のフレーズ and the sets of one's own can be changed.
+-  onEdit: (phrase: Phrase) => void;
+-  onAdd: () => void;
+-  // Set when the set is one of one's own (spec 049): the pencil at the top right edits the set itself.
+-  onEditSet?: () => void;
++  // Spec 211 (#837): no set is changed from the app any more; only a phrase shared with no Japanese yet (R-34), in
++  // 自分のフレーズ or a set of one's own, still opens 意味を足す. Not set for the sets of the app.
++  onAddMeaning?: (phrase: Phrase) => void;
+ };
+ 
+-export default function SetContents({ id, name, tags, phrases, saidCount, onBack, onEdit, onAdd, onEditSet }: Props) {
+-  const mine = id === 'mine' || onEditSet !== undefined;
++export default function SetContents({ id, name, tags, phrases, saidCount, onBack, onAddMeaning }: Props) {
+   // Not saved: the contents open with every answer hidden.
+   const [shown, setShown] = useState<Set<string>>(new Set());
+   const toggle = (phraseId: string) =>
+@@ -41,13 +38,7 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
+         <Text accessibilityRole="header" style={styles.title}>
+           {name}
+         </Text>
+-        {onEditSet ? (
+-          <Pressable testID="set-edit" accessibilityRole="button" accessibilityLabel="フレーズ集を直す" onPress={onEditSet} style={styles.side}>
+-            <Icon name="pencil" size={22} color={palette.text} />
+-          </Pressable>
+-        ) : (
+-          <View style={styles.side} />
+-        )}
++        <View style={styles.side} />
+       </View>
+       {tags.length > 0 ? (
+         <View style={styles.tags}>
+@@ -55,7 +46,6 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
+         </View>
+       ) : null}
+       <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+-        {mine && phrases.length === 0 ? <Text style={type.soft}>最初の1枚から。</Text> : null}
+         {phrases.map((p, i) => (
+           <View key={p.id} testID="phrase-card" style={[styles.card, { backgroundColor: stickerAt(i) }]}>
+             <Pressable
+@@ -82,10 +72,8 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
+               </View>
+             </Pressable>
+             <View testID="card-side" style={styles.cardSide}>
+-              {mine ? (
+-                <Pressable accessibilityRole="button" accessibilityLabel="直す" onPress={() => onEdit(p)} style={styles.pencil}>
+-                  <Icon name="pencil" size={22} color={palette.text} />
+-                </Pressable>
++              {onAddMeaning && p.native === '' ? (
++                <Button kind="outline" label="意味を足す" testID="phrase-add-meaning" onPress={() => onAddMeaning(p)} />
+               ) : (
+                 <View style={styles.pencil} />
+               )}
+@@ -97,11 +85,6 @@ export default function SetContents({ id, name, tags, phrases, saidCount, onBack
+             </View>
+           </View>
+         ))}
+-        {mine ? (
+-          <Button kind="secondary" icon="plus" label="フレーズを足す" testID="set-add-phrase" onPress={onAdd} />
+-        ) : (
+-          <Text style={type.soft}>アプリに入っているフレーズ集は、直したりフレーズを足したりできません。</Text>
+-        )}
+       </ScrollView>
+     </>
+   );
+diff --git a/src/design-system/components/Button.test.tsx b/src/design-system/components/Button.test.tsx
+index 7a3b969..766dc2a 100644
+--- a/src/design-system/components/Button.test.tsx
++++ b/src/design-system/components/Button.test.tsx
+@@ -96,6 +96,7 @@ describe('the Button of the design system (spec 192)', () => {
+     expect(fromUi).toEqual([]);
+     expect(sources.find((s) => s.file === 'ui.tsx')!.text).not.toMatch(/\bButton\b|Pressable/);
+     const users = sources.filter(({ text }) => /import \{[^}]*\bButton\b[^}]*\} from '\.\/design-system\/components\/Button'/.test(text)).map((s) => s.file);
+-    expect(users.sort()).toEqual(['App.tsx', 'Challenge.tsx', 'ContinueIt.tsx', 'PhraseSets.tsx', 'Practice.tsx', 'SceneSay.tsx', 'SetContents.tsx']);
++    // Spec 211 (#837): PhraseSets.tsx has no button any more (つくる and the sheet of a set are gone).
++    expect(users.sort()).toEqual(['App.tsx', 'Challenge.tsx', 'ContinueIt.tsx', 'Practice.tsx', 'SceneSay.tsx', 'SetContents.tsx']);
+   });
+ });
+diff --git a/src/design-system/tokens/typography.test.ts b/src/design-system/tokens/typography.test.ts
+index 477beee..3bcd9cb 100644
+--- a/src/design-system/tokens/typography.test.ts
++++ b/src/design-system/tokens/typography.test.ts
+@@ -22,7 +22,6 @@ const ROLES: [string, string, keyof typeof typography.size][] = [
+   ['ContinueIt.tsx', 'heading', 'pageTitle'],
+   ['SceneSay.tsx', 'heading', 'pageTitle'],
+   ['Practice.tsx', 'sayHeading', 'pageTitle'],
+-  ['PhraseSets.tsx', 'sheetTitle', 'section'],
+   ['App.tsx', 'todayGloss', 'body'],
+   ['Challenge.tsx', 'target', 'body'],
+   ['Practice.tsx', 'endCounts', 'body'],
