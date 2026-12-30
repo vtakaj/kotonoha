@@ -34,6 +34,8 @@ describe('the blocks of an extension (spec 204)', () => {
     for (const x of extensions) {
       expect([x.target, answerBlocks(x.target)]).toEqual([x.target, [splitWords(x.core).length, splitWords(x.target).length]]);
     }
+    // Spec 205 (#823): one extension with its blocks written out, not counted from its core and target as above.
+    expect(answerBlocks("I'll walk you through the steps after lunch.")).toEqual([6, 8]);
     // Its end mark changed, it is not word for word the extension.
     for (const x of extensions) expect([x.target, answerBlocks(x.target.replace(/[.?]$/, '!'))]).toEqual([x.target, undefined]);
   });
