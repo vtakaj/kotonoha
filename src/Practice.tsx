@@ -6,6 +6,7 @@ import { answerDelayFor } from './answerDelay';
 import Celebration from './Celebration';
 import { celebrationOf } from './celebrationSizes';
 import EncouragementLine from './EncouragementLine';
+import { extensionCardOf } from './extensionCard';
 import { firstWordCount } from './firstWords';
 import { doneTap, saidTap } from './haptics';
 import Hint from './Hint';
@@ -91,7 +92,17 @@ type SaveState = 'none' | 'saving' | 'failed' | 'off';
 // `talk`: a step of 続きを言う or 場面で言う (spec 129), answered in one's own words; not recorded and not repeated.
 type Talk = { kind: 'continue'; item: ContinueItem } | { kind: 'scene'; item: SceneSayItem };
 // `swapBase` (spec 131): the sentence a card of 替えて言う is built on; when a missed card comes back, it is shown as a hint.
-type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; swapBase?: string; talk?: Talk };
+// `extension` (spec 204): the longer sentence of the pattern, between its sentences and the next step; shown like a
+// phrase and, like a card of 替えて言う, not recorded.
+type Entry = { phrase: Phrase; shown: number; pattern?: PracticePattern; first: boolean; swap?: SwapKind; swapBase?: string; talk?: Talk; extension?: boolean };
+
+// Spec 204 (#806): the extension of a pattern, after its sentences, when a step follows them in the ladder (替えて言う, or
+// 続きを言う and 場面で言う): the practice that makes a sentence longer comes between steps. None for a pattern with no
+// extension or no sentence in the practice, and none in a practice of the sentences alone (型をえらぶ).
+const extensionEntries = (pattern: PracticePattern, nextStep: boolean): Entry[] => {
+  const phrase = nextStep && pattern.phrases.length > 0 ? extensionCardOf(pattern.chunkId) : undefined;
+  return phrase ? [{ phrase, shown: 1, pattern, first: false, extension: true }] : [];
+};
 
 // Spec 129: the steps of 続きを言う and 場面で言う of a pattern, each with a phrase that only keeps its place in the queue.
 const talkEntries = (pattern: PracticePattern): Entry[] => {
@@ -121,6 +132,8 @@ type Props = {
   countSentences?: boolean;
   // Spec 125: given, the end screen has 「もう少し練習する」, which calls it.
   onMore?: () => void;
+  // Spec 204: with swapCards above 0 or talkSteps, the sentences of a pattern of the chunk set are followed first by its
+  // extension (spec 202), the longer sentence, shown like a phrase and not recorded.
   // Spec 128: given above 0, the sentences of each pattern are followed by that many cards of 替えて言う (its swaps,
   // spec 126). They are marked like a phrase but not recorded, and a missed one comes back like a phrase, with one hint
   // added: the sentence it is built on (spec 131).
@@ -174,6 +187,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   const [queue, setQueue] = useState<Entry[]>(() => [
     ...(patterns ?? []).flatMap((pattern) => [
       ...pattern.phrases.map((phrase, i) => ({ phrase, shown: 1, pattern, first: i === 0 && !noCard })),
+      ...extensionEntries(pattern, swapCards > 0 || talkSteps),
       ...(swapCards > 0 && pattern.phrases.length > 0
         ? swapCardsOf(pattern.chunkId, swapCards).map((s) => ({ phrase: s.phrase, shown: 1, pattern, first: false, swap: s.kind, swapBase: s.base }))
         : []),
@@ -397,7 +411,7 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     );
   }
 
-  const { phrase, pattern, swap, swapBase, talk, shown } = queue[0];
+  const { phrase, pattern, swap, swapBase, talk, extension, shown } = queue[0];
   const wordStyles = { shown: styles.shown, fresh: styles.fresh, hidden: styles.hidden };
   // undefined when the phrase no longer follows its pattern (the user corrected it).
   const inPattern = pattern ? patternWords(pattern.pattern, phrase.target) : undefined;
@@ -436,8 +450,8 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
     closeBubble();
     if (r === 'ok') saidTap();
     markedMs.current = Math.max(0, Date.now() - shownAt.current);
-    if (swap) {
-      // Spec 128: a card of 替えて言う is not recorded; it goes on as a saved mark does.
+    if (swap || extension) {
+      // Spec 128: a card of 替えて言う is not recorded; it goes on as a saved mark does. Spec 204: nor is the extension.
       busy.current = true;
       stopSpeaking();
       setResult(r);
@@ -453,8 +467,10 @@ export default function Practice({ phrases: given = [], patterns, noCard = false
   };
 
   // Spec 161: the sentences not yet shown are those after the one in front that were never shown; the one in front is
-  // the next after the others.
-  const notShown = new Set(queue.filter((e, i) => i > 0 && e.shown === 1 && e.swap === undefined && e.talk === undefined).map((e) => e.phrase.id)).size;
+  // the next after the others. Spec 204: the extension, like a card of 替えて言う, keeps the number of the sentence before it.
+  const notShown = new Set(
+    queue.filter((e, i) => i > 0 && e.shown === 1 && e.swap === undefined && e.talk === undefined && !e.extension).map((e) => e.phrase.id),
+  ).size;
   const sentenceNo = phrases.length - notShown;
   const top = (
     <View style={styles.top}>

@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { AccessibilityInfo, Animated, processColor, ScrollView, StyleSheet } from 'react-native';
 import { type TreeNode, expectButton, expectEveryTextThemed, expectText, placeIn, styleOf } from './lookHelpers.testutil';
 import Practice from './Practice';
+import { CHUNK_EXTENSIONS } from './phraseSets/chunkExtensions';
 import { CHUNK_SET } from './phraseSets/chunkSet';
 import { CHUNK_SWAPS } from './phraseSets/chunkSwaps';
 import { doneTap, saidTap } from './haptics';
@@ -2320,7 +2321,8 @@ describe('言えなかった goes on at once (spec 133)', () => {
   test('a card of 替えて言う and a step of 続きを言う or 場面で言う: 言えなかった goes on at once, with no examples shown and no 言い直した (spec 133)', async () => {
     const onMark = jest.fn();
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} talkSteps onMark={onMark} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     const knowSwaps = CHUNK_SWAPS['once-we-know'];
     expect(nativeNow()).toBe(knowSwaps[0].native);
     await fireEvent.press(screen.getByText('答えを見る'));
@@ -2539,7 +2541,11 @@ describe('the count of the sentences at the top (spec 161)', () => {
     expect(nativeNow()).toBe(know2.native);
     expectCount(2, 4);
     await passTo(1);
-    // The three swaps and the steps of 続きを言う and 場面で言う keep the number of the sentence before them.
+    // The extension (spec 204), the three swaps and the steps of 続きを言う and 場面で言う keep the number of the sentence
+    // before them.
+    expect(nativeNow()).toBe(CHUNK_EXTENSIONS['once-we-know'].native);
+    expectCount(2, 4);
+    await passTo(1);
     for (let i = 0; i < 3; i++) {
       expect(screen.getByTestId('swap-label')).toBeTruthy();
       expectCount(2, 4);
@@ -2621,6 +2627,10 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
     expect(swapLabel()).toBeNull();
     const labels = ['替えて言う・目的語', '替えて言う・動詞', '替えて言う・〜の部分'];
     await passTo(1);
+    // The extension of the pattern comes first, with no label (spec 204).
+    expect(nativeNow()).toBe(CHUNK_EXTENSIONS['once-we-know'].native);
+    expect(swapLabel()).toBeNull();
+    await passTo(1);
     for (let i = 0; i < 3; i++) {
       expect(nativeNow()).toBe(knowSwaps[i].native);
       expect(within(screen.getByTestId('swap-label')).getByText(labels[i])).toBeTruthy();
@@ -2641,7 +2651,8 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
   test('a card of 替えて言う is not recorded, not in the end list, and a missed one comes back once more at the end (spec 128)', async () => {
     const onMark = jest.fn();
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     // The first swap: 言えなかった goes on at once, as a sentence does (spec 133), and saves nothing.
     expect(nativeNow()).toBe(knowSwaps[0].native);
     await fireEvent.press(screen.getByText('答えを見る'));
@@ -2667,12 +2678,13 @@ describe('swapCards: 替えて言う after the sentences of a pattern (spec 128)
   test('swapCards 2 shows the subject and the tense only, and a pattern with no swaps skips the step (spec 128)', async () => {
     const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
     await render(<Practice patterns={[twoPatterns[0], own]} noCard swapCards={2} onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     expect(nativeNow()).toBe(knowSwaps[0].native);
     await passTo(1);
     expect(nativeNow()).toBe(knowSwaps[1].native);
     await passTo(1);
-    // The pattern with no swaps goes straight to its sentence, and nothing follows it.
+    // The pattern with no swaps goes straight to its sentence, and nothing follows it (nor an extension: spec 204).
     expect(nativeNow()).toBe('ありがとう');
     expect(swapLabel()).toBeNull();
     await passTo(1);
@@ -2700,7 +2712,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
 
   test('the swaps of a pattern are followed by its opening of 続きを言う, then its question of 場面で言う, then the phrases (spec 129)', async () => {
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     for (let i = 0; i < 3; i++) {
       expect(nativeNow()).toBe(knowSwaps[i].native);
       expect(talkLabel()).toBeNull();
@@ -2733,8 +2746,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
   test('a step of 続きを言う or 場面で言う is not recorded, not in the end list, and a missed one does not come back (spec 129)', async () => {
     const onMark = jest.fn();
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={onMark} onClose={jest.fn()} />);
-    // Without swaps, the steps follow the sentences.
-    await passTo(2);
+    // Without swaps, the steps follow the sentences and the extension (spec 204).
+    await passTo(3);
     expect(prompt()).toBe('Once we know...');
     // 言えなかった goes on at once (spec 133).
     await fireEvent.press(screen.getByText('言えなかった'));
@@ -2751,7 +2764,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
 
   test('the step of a question is labelled 質問に答える, the name of its tile on home; its question and examples are as before (spec 143)', async () => {
     await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
     // #594: named by what is done, as the tile 質問に答える; the old name is gone.
@@ -2767,7 +2781,8 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
     const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
     await render(<Practice patterns={[turned, own]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(1);
+    // The sentence, then the extension of the pattern (spec 204).
+    await passTo(2);
     // A pattern that starts with ~ has no opening: straight to its question.
     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     expect(prompt()).toBe("How's it going so far?");
@@ -2778,7 +2793,7 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
     await fireEvent.press(screen.getByText('例を見る'));
     expect(styleOf(screen.getByTestId('talk-examples')).borderWidth).toBeUndefined();
     await fireEvent.press(screen.getByText('言えた'));
-    // A pattern of one's own has neither.
+    // A pattern of one's own has neither, and no extension (spec 204).
     expect(nativeNow()).toBe('ありがとう');
     await passTo(1);
     expect(talkLabel()).toBeNull();
@@ -2787,9 +2802,147 @@ describe('talkSteps: 続きを言う and 場面で言う after the swaps of a pa
 
   test('without talkSteps the swaps are followed by the phrases, as before (spec 129)', async () => {
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(5);
+    // The two sentences, the extension (spec 204) and the three swaps.
+    await passTo(6);
     expect(talkLabel()).toBeNull();
     expect(nativeNow()).toBe('おはよう');
+  });
+});
+
+// ---- Spec 204: the extension of a pattern between the steps of a ladder ----
+
+describe('the extension between the steps of a ladder (spec 204)', () => {
+  const knowExtension = CHUNK_EXTENSIONS['once-we-know'];
+  const knowSwaps = CHUNK_SWAPS['once-we-know'];
+  const onExtension = () => screen.queryByTestId('native-sentence')?.props.children === knowExtension.native;
+
+  test('the extension of a pattern comes after its sentences and before the next step, like a sentence, with the chip of the pattern and no label; it keeps the number of the sentence before it (spec 204)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={1} talkSteps countSentences onMark={jest.fn()} onClose={jest.fn()} />);
+    // T counts the three sentences only, not the extension.
+    expect(screen.getByTestId('sentence-count')).toHaveTextContent('1 / 3');
+    await passTo(1);
+    expect(screen.getByTestId('sentence-count')).toHaveTextContent('2 / 3');
+    await passTo(1);
+    // The Japanese of the extension, the chip of the pattern, the bar of the wait and 答えを見る, as on a sentence.
+    expect(nativeNow()).toBe(knowExtension.native);
+    expectChip(KNOW_PATTERN);
+    expect(screen.queryByTestId('swap-label')).toBeNull();
+    expect(screen.queryByTestId('swap-hint')).toBeNull();
+    expect(screen.queryByTestId('talk-label')).toBeNull();
+    expect(screen.getByTestId('time-left')).toBeTruthy();
+    expect(screen.getByText('答えを見る')).toBeTruthy();
+    expect(screen.getByTestId('sentence-count')).toHaveTextContent('2 / 3');
+    await fireEvent.press(screen.getByText('答えを見る'));
+    expect(screen.getAllByTestId(/^answer-word-/).map((w) => w.props.children).join(' ')).toBe(knowExtension.target);
+    await fireEvent.press(screen.getByText('言えた'));
+    await act(async () => {});
+    // Then the swap, the steps of 続きを言う and 場面で言う, and the phrases.
+    expect(nativeNow()).toBe(knowSwaps[0].native);
+    expect(screen.getByTestId('swap-label')).toBeTruthy();
+    await passTo(1);
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(nativeNow()).toBe('おはよう');
+    expect(screen.getByTestId('sentence-count')).toHaveTextContent('3 / 3');
+  });
+
+  test('the extension comes in two blocks: its core at the end of the wait, the chunk after it 500 ms later; the pattern words take the colour of the pattern (spec 200; spec 204)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(nativeNow()).toBe(knowExtension.native);
+    // Once we know the cause, I'll fix it | right away.
+    expect(knowExtension.target).toBe("Once we know the cause, I'll fix it right away.");
+    const label = () => screen.getByText(knowExtension.target).props.accessibilityLabel;
+    const core = (k: Kind) => Array<Kind>(8).fill(k);
+    const chunk = (k: Kind) => mark(k, k);
+    await advance(6999);
+    expect(kinds()).toEqual([...core('hidden'), ...chunk('hidden')]);
+    await advance(1);
+    expect(kinds()).toEqual([...core('fresh'), ...chunk('hidden')]);
+    expect(label()).toBe("Once we know the cause, I'll fix it");
+    await advance(499);
+    expect(kinds()).toEqual([...core('fresh'), ...chunk('hidden')]);
+    await advance(1);
+    expect(kinds()).toEqual([...core('shown'), ...chunk('fresh')]);
+    expect(label()).toBe(knowExtension.target);
+    // Once, we, know and I'll are the words of the pattern.
+    const P = palette.pattern;
+    const T = palette.text;
+    expect(wordColours()).toEqual([P, P, P, T, T, P, T, T, palette.textSoft, palette.textSoft]);
+    await advance(239);
+    expect(marksGone()).toBe(true);
+    await advance(1);
+    expect(kinds()).toEqual([...core('shown'), ...chunk('shown')]);
+    expect(marksShown()).toBe(true);
+  });
+
+  test('the extension is not recorded and not in the end list; a missed one comes back at the end, at most three showings in all (spec 204)', async () => {
+    const onMark = jest.fn();
+    await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={onMark} onClose={jest.fn()} />);
+    await passTo(2);
+    expect(onExtension()).toBe(true);
+    // 言えなかった goes on at once (spec 133) and saves nothing.
+    await fireEvent.press(screen.getByText('答えを見る'));
+    await fireEvent.press(screen.getByText('言えなかった'));
+    await act(async () => {});
+    expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
+    await fireEvent.press(screen.getByText('言えた'));
+    await fireEvent.press(screen.getByText('言えた'));
+    expect(nativeNow()).toBe('おはよう');
+    await passTo(1);
+    for (let showing = 2; showing <= 3; showing++) {
+      expect(onExtension()).toBe(true);
+      expectChip(KNOW_PATTERN);
+      await fireEvent.press(screen.getByText('答えを見る'));
+      await fireEvent.press(screen.getByText('言えなかった'));
+      await act(async () => {});
+    }
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    expect(onMark.mock.calls.map((c) => c[0])).toEqual([know1.id, know2.id, 'a']);
+    expect(screen.queryByText(knowExtension.target)).toBeNull();
+    expect(screen.queryByText(knowExtension.native)).toBeNull();
+  });
+
+  test('no extension in a practice of the sentences alone (型をえらぶ), nor for a pattern not in the chunk set (spec 204)', async () => {
+    const own = { chunkId: 'own-pattern', pattern: "Let's ~", gloss: '〜しよう', phrases: [phrases[1]] };
+    await render(<Practice patterns={[twoPatterns[0], own]} onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByText('残り 3')).toBeTruthy();
+    await advance(3000);
+    await passTo(2);
+    // The card of the second pattern follows the two sentences at once.
+    expect(onCard()).toBe(true);
+    await advance(3000);
+    await passTo(1);
+    expect(screen.getByText('3フレーズ、口に出した！')).toBeTruthy();
+    await screen.unmount();
+
+    // With swaps and the steps, a pattern of one's own goes from its sentence to the phrases, as before.
+    await render(<Practice patterns={[own]} phrases={[phrases[0]]} noCard swapCards={3} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByText('残り 2')).toBeTruthy();
+    expect(nativeNow()).toBe('ありがとう');
+    await passTo(1);
+    expect(nativeNow()).toBe('おはよう');
+  });
+
+  test('in first-words mode the extension flows in a word at a time up to its first words, with no blocks (spec 080; spec 204)', async () => {
+    await render(<Practice patterns={[twoPatterns[0]]} noCard talkSteps firstWordsOnly onMark={jest.fn()} onClose={jest.fn()} />);
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.press(screen.getByText('答えを見る'));
+      await fireEvent.press(screen.getByText('言えた'));
+      await act(async () => {});
+      await advance(1500);
+    }
+    expect(nativeNow()).toBe(knowExtension.native);
+    await advance(7000);
+    expect(kinds()).toEqual(mark('fresh', ...hidden(9)));
+    await advance(240);
+    expect(kinds()).toEqual(mark('shown', 'fresh', ...hidden(8)));
+    // The chunk after the core never shows before the mark.
+    await advance(10000);
+    expect(kinds().slice(8)).toEqual(hidden(2));
+    expect(marksShown()).toBe(true);
   });
 });
 
@@ -2808,7 +2961,8 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
   test('a missed card of 替えて言う comes back at the end with the sentence it is built on, as long as it comes back; nothing is recorded (spec 131)', async () => {
     const onMark = jest.fn();
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     // The first showing has no hint.
     expect(nativeNow()).toBe(knowSwaps[0].native);
     expect(hint()).toBeNull();
@@ -2853,7 +3007,8 @@ describe('a missed card of 替えて言う comes back with one hint (spec 131)',
     const onMark = jest.fn();
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={onMark} onClose={jest.fn()} />);
     await missNow();
-    await passTo(4);
+    // The second sentence, the extension (spec 204) and the three swaps.
+    await passTo(5);
     expect(nativeNow()).toBe('おはよう');
     await missNow();
     // The sentence of the pattern, then the phrase, each as it was shown the first time.
@@ -2903,7 +3058,8 @@ describe('no lone last character on the card (spec 135)', () => {
   test('every card of a pattern breaks the same way: its sentences and its cards of 替えて言う (spec 135)', async () => {
     const knowSwaps = CHUNK_SWAPS['once-we-know'];
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard swapCards={3} onMark={jest.fn()} onClose={jest.fn()} />);
-    for (const native of [know1.native, know2.native, ...knowSwaps.map((s) => s.native), phrases[0].native]) {
+    // The extension of the pattern (spec 204) comes after its sentences.
+    for (const native of [know1.native, know2.native, CHUNK_EXTENSIONS['once-we-know'].native, ...knowSwaps.map((s) => s.native), phrases[0].native]) {
       expectWholeSentence(native);
       await passTo(1);
     }
@@ -2951,7 +3107,8 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
     expect(capOf(screen.getByText('言えなかった'))).toBe(CAP);
     await fireEvent.press(screen.getByText('言えた'));
     await act(async () => {});
-    await passTo(1);
+    // The second sentence, then the extension of the pattern (spec 204).
+    await passTo(2);
     expectCaps('swap-label', CAP);
     expect(capOf(screen.getByTestId('native-sentence'))).toBeUndefined();
   });
@@ -2965,7 +3122,8 @@ describe('text that keeps its place at large text sizes (spec 139)', () => {
 
   test('on a step of 続きを言う or 場面で言う the label stops at MAX_FONT_SCALE, and the prompt and the examples do not; on the end, the marks of the phrases stop and the phrases do not (spec 139)', async () => {
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     expectCaps('talk-label', CAP);
     expect(capOf(screen.getByTestId('talk-heading'))).toBeUndefined();
     expect(capOf(screen.getByTestId('talk-prompt'))).toBeUndefined();
@@ -3017,7 +3175,8 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () => 
     expectFrame('sentence-count', ['answer-card', 'native-sentence'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
     await fireEvent.press(screen.getByText('言えた'));
     await act(async () => {});
-    await passTo(1);
+    // The second sentence, then the extension of the pattern (spec 204).
+    await passTo(2);
     // A card of 替えて言う: its label scrolls with the card.
     expectFrame('sentence-count', ['swap-label', 'answer-card'], [screen.getByText('答えを見る')]);
   });
@@ -3029,7 +3188,8 @@ describe('the middle of practice scrolls at large text sizes (spec 140)', () => 
     await screen.unmount();
 
     await render(<Practice patterns={[twoPatterns[0]]} phrases={[phrases[0]]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     for (const label of ['続きを言う', '質問に答える']) {
       expect(within(screen.getByTestId('talk-label')).getByText(label)).toBeTruthy();
       expectFrame('remaining-pill', ['talk-label', 'talk-heading', 'talk-card'], [screen.getByText('言えなかった'), screen.getByText('言えた')]);
@@ -3080,26 +3240,30 @@ describe('haptics and the end of a milestone (spec 149)', () => {
     await fireEvent.press(screen.getByText('言えなかった'));
     await act(async () => {});
     expect(tap).toHaveBeenCalledTimes(1);
+    // The extension of the pattern (spec 204).
+    expect(nativeNow()).toBe(CHUNK_EXTENSIONS['once-we-know'].native);
+    await passTo(1);
+    expect(tap).toHaveBeenCalledTimes(2);
     // A card of 替えて言う.
     expect(screen.getByTestId('swap-label')).toBeTruthy();
     await passTo(1);
-    expect(tap).toHaveBeenCalledTimes(2);
+    expect(tap).toHaveBeenCalledTimes(3);
     // 続きを言う missed, 質問に答える said.
     expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えなかった'));
-    expect(tap).toHaveBeenCalledTimes(2);
+    expect(tap).toHaveBeenCalledTimes(3);
     expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
     await fireEvent.press(screen.getByText('言えた'));
-    expect(tap).toHaveBeenCalledTimes(3);
+    expect(tap).toHaveBeenCalledTimes(4);
     // A double press is one mark and one tap.
     expect(nativeNow()).toBe('おはよう');
     await fireEvent.press(screen.getByText('答えを見る'));
     await pressTwice(screen.getByText('言えた'));
     await act(async () => {});
-    expect(tap).toHaveBeenCalledTimes(4);
+    expect(tap).toHaveBeenCalledTimes(5);
     expect(nativeNow()).toBe(know2.native);
     await passTo(1);
-    expect(tap).toHaveBeenCalledTimes(5);
+    expect(tap).toHaveBeenCalledTimes(6);
     expect(tap.mock.calls.every((c) => c.length === 0)).toBe(true);
     // No amount was given and no milestone is reached (the first day with no amount done): no success.
     expect(screen.getByText('ホームに戻る')).toBeTruthy();
@@ -3344,7 +3508,8 @@ describe('onQuit and the colours of the steps of a ladder (spec 163)', () => {
 
   test('the pill of a step takes the colour of its practice: 続きを言う sticker2, 質問に答える sticker3; 替えて言う keeps sticker1 (spec 163)', async () => {
     await render(<Practice patterns={[twoPatterns[0]]} noCard swapCards={1} talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     expect(styleOf(screen.getByTestId('swap-label')).backgroundColor).toBe(palette.sticker1);
     await passTo(1);
     expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
@@ -3364,7 +3529,8 @@ describe('the scene and the heading of a step of 質問に答える (spec 164)',
     const english = ['At a meeting', 'Giving an update', 'Sharing your thoughts', 'Small talk', 'Traveling'];
     const turned = { chunkId: 'turned-out-to-be', pattern: '~ turned out to be ~', gloss: '〜は〜だとわかった', phrases: [phrases[0]] };
     await render(<Practice patterns={[twoPatterns[0], turned]} noCard talkSteps onMark={jest.fn()} onClose={jest.fn()} />);
-    await passTo(2);
+    // The two sentences, then the extension of the pattern (spec 204).
+    await passTo(3);
     expect(within(screen.getByTestId('talk-label')).getByText('続きを言う')).toBeTruthy();
     expect(screen.queryByTestId('talk-scene')).toBeNull();
     expect(screen.getByTestId('talk-heading').props.children).toBe('自分の言葉で続けよう');
@@ -3374,7 +3540,8 @@ describe('the scene and the heading of a step of 質問に答える (spec 164)',
       { name: '考えを伝える', colour: palette.sticker5, question: "How's it going so far?" },
     ];
     for (const [i, want] of sceneAt.entries()) {
-      if (i === 1) await passTo(1);
+      // The sentence of the second pattern, then its extension (spec 204).
+      if (i === 1) await passTo(2);
       expect(within(screen.getByTestId('talk-label')).getByText('質問に答える')).toBeTruthy();
       const name = screen.getByTestId('talk-scene-name');
       expect(name.props.children).toBe(want.name);

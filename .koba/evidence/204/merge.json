@@ -1,0 +1,24 @@
+{
+  "spec": "204",
+  "branch": "koba/204-extensions-between-steps",
+  "at": "2026-12-30T04:41:08.624Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "On a device, 練習を始める on home: after the two sentences of today's pattern (and before its first card of 替えて言う) comes one more card, the extension of the pattern (on Wednesday 1 July 2026 in the tests, 昼食のあとで手順を順に説明します → I'll walk you through the steps after lunch.), with the 型 chip and no label. Does it read as the next step (the sentence just said, one chunk longer) without a label, or should it have one (see \\\"Decisions for a human\\\")?",
+    "The timing of the extension, with the delay of the settings (7 s by default): the core (I'll walk you through the steps) comes alone at the end of the wait, after lunch. half a second later, the marks a quarter of a second after that; in first-words mode (設定) only its first words come, a word at a time, as before",
+    "Marked and not recorded: 言えた and 言えなかった go on at once; the extension is not in 練習したフレーズ of the end screen, 「N / 10」 at the top keeps the number of the sentence before it, and a missed extension comes back at the end of the practice. The same in 表現を広げる (a step of a scene) and after a tapped notification; 型をえらぶ (基本のひとこと) shows no extension",
+    "The 37 extensions of spec 202 as they are practised here (each one after the sentences of its own pattern)"
+  ],
+  "via": "pull request"
+}

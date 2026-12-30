@@ -1,7 +1,7 @@
 ---
 id: 204
 title: The extension between the steps of a ladder — after the sentences of a pattern of the chunk set and before the next step (替えて言う, or 続きを言う and 場面で言う), 練習する and 表現を広げる practise the extension of spec 202, the short core with one chunk after it, shown like a sentence in two blocks (the core, then the chunk 500 ms later) and, like a card of 替えて言う, marked but not recorded; 型をえらぶ, one's own patterns and first-words mode are as before
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/204-extensions-between-steps.md
 irreversible: []
 issues: []
