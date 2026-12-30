@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-30T05:19:30.814Z",
-  "duration_ms": 41731,
+  "started_at": "2026-12-30T05:21:23.748Z",
+  "duration_ms": 40978,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/205-follow-ups-204",
-  "head": "bd9f501655f796be4177e7a5df864542798de3f2",
+  "head": "e33fc792e2a7918c9fab0b4e9002c12ef34476c0",
   "uncommitted": [],
   "changed_files": [
     "src/answerBlocks.test.ts",
