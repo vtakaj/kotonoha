@@ -1,0 +1,10 @@
+{
+  "spec": "200",
+  "verdict": "pass",
+  "head": "c6ff1b4994b01f2448582bc63dbabc0a1a1b17e7",
+  "at": "2026-12-30T02:26:00Z",
+  "follow_ups": [
+    "In the spec 162 test of `src/App.test.tsx` (\"the first sentence of 練習する keeps its answer back under the two lines…\"), assert the exact length of the first block of that sentence instead of `toBeGreaterThan(0)`, which also passes with one word.",
+    "In \"every sentence of the chunk set has a valid split\" (`src/phraseSets/chunkSet.test.ts`), assert that `patternWords(c.pattern, p.target)` is defined for each sentence with a core, instead of falling back to `[]`."
+  ]
+}
