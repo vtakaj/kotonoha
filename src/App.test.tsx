@@ -10696,7 +10696,8 @@ describe('a new install: the answer and the three seconds wait while a first-run
     await wait(6900);
     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
     await wait(100);
-    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
+    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
+    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
     await wait(11500);
     await fireEvent.press(screen.getByText('言えた'));
     await settle();
@@ -10705,7 +10706,8 @@ describe('a new install: the answer and the three seconds wait while a first-run
     await wait(6900);
     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
     await wait(100);
-    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(1);
+    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
+    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
     spy.mockRestore();
   });
 

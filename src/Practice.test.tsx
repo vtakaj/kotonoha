@@ -541,6 +541,8 @@ const phraseOf = (target: string, id = 'n'): Phrase => ({
   createdAt: '2026-12-09T00:00:00.000Z',
 });
 const nice = phraseOf('Nice to meet you');
+// Spec 200: a sentence of the chunk set with a core, I'll be out, and the chunk after it, all day on Friday.
+const friday = phraseOf("I'll be out all day on Friday.");
 
 type Kind = 'shown' | 'fresh' | 'hidden';
 const wordElements = () => screen.queryAllByTestId(/^answer-word-/);
@@ -655,6 +657,91 @@ test('the rest of the answer comes 500 ms after the first words (spec 123)', asy
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh'));
   await advance(240);
   expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown'));
+  expect(marksShown()).toBe(true);
+});
+
+// Spec 200 (#806): a sentence of the chunk set comes in blocks; any other sentence keeps the word at a time above.
+test('a sentence of the chunk set comes in two blocks: the core at the end of the wait, the chunk after it 500 ms later (spec 200)', async () => {
+  await render(<Practice phrases={[friday]} onMark={jest.fn()} onClose={jest.fn()} />);
+  expect(within(screen.getByTestId('answer-card')).getAllByTestId(/^answer-word-/)).toHaveLength(7);
+  const label = () => screen.getByText("I'll be out all day on Friday.").props.accessibilityLabel;
+  const core = (k: Kind) => mark(k, k, k);
+  const chunk = (k: Kind) => mark(k, k, k, k);
+  const steps: [number, Kind[], string][] = [
+    [6999, [...core('hidden'), ...chunk('hidden')], ''],
+    // The core, I'll be out, at once, where the first word comes in a word at a time.
+    [7000, [...core('fresh'), ...chunk('hidden')], "I'll be out"],
+    [7499, [...core('fresh'), ...chunk('hidden')], "I'll be out"],
+    // The chunk after it, all day on Friday., 500 ms later.
+    [7500, [...core('shown'), ...chunk('fresh')], "I'll be out all day on Friday."],
+    [7739, [...core('shown'), ...chunk('fresh')], "I'll be out all day on Friday."],
+    // Whole one step (240 ms) after the chunk.
+    [7740, [...core('shown'), ...chunk('shown')], "I'll be out all day on Friday."],
+  ];
+  let now = 0;
+  for (const [at, expected, words] of steps) {
+    await advance(at - now);
+    now = at;
+    expect(kinds()).toEqual(expected);
+    expect(label()).toBe(words);
+    expect(wordColours()).toEqual(expected.map((k) => ({ shown: palette.text, fresh: palette.textSoft, hidden: palette.card })[k]));
+    if (at < 7740) expect(screen.queryByText('聞く')).toBeNull();
+    if (at < 7740) expect(marksGone()).toBe(true);
+  }
+  expect(screen.getByText('聞く')).toBeTruthy();
+  expect(marksShown()).toBe(true);
+});
+
+test('a sentence of the chunk set with no core comes whole in one block (spec 200)', async () => {
+  // I'm about to make a call. has no chunk after its core: all of it at 7000, whole at 7000 + 240.
+  await render(<Practice phrases={[phraseOf("I'm about to make a call.")]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(6999);
+  expect(kinds()).toEqual(hidden(6));
+  await advance(1);
+  expect(kinds()).toEqual(Array(6).fill('fresh'));
+  await advance(239);
+  expect(marksGone()).toBe(true);
+  await advance(1);
+  expect(kinds()).toEqual(Array(6).fill('shown'));
+  expect(marksShown()).toBe(true);
+});
+
+test('in pattern practice the pattern words come with the core and take the colour of the pattern when the chunk comes (spec 200)', async () => {
+  const planning = [
+    {
+      chunkId: 'planning-to',
+      pattern: "I'm planning to ~",
+      gloss: '〜するつもり',
+      phrases: [targetOf('o1', '来週それを公開するつもりです', "I'm planning to release it next week.")],
+    },
+  ];
+  await render(<Practice patterns={planning} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(3000);
+  expect(onCard()).toBe(false);
+  await advance(7000);
+  expect(kinds()).toEqual(mark('fresh', 'fresh', 'fresh', 'fresh', 'fresh', 'hidden', 'hidden'));
+  await advance(500);
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'shown', 'shown', 'fresh', 'fresh'));
+  expect(wordColours()).toEqual([palette.pattern, palette.pattern, palette.pattern, palette.text, palette.text, palette.textSoft, palette.textSoft]);
+  await advance(240);
+  expect(kinds()).toEqual(Array(7).fill('shown'));
+  expect(marksShown()).toBe(true);
+});
+
+test('a sentence that is not word for word one of the chunk set keeps the word at a time and the pause after its first words (spec 123; spec 200)', async () => {
+  // I'll be out all day on Monday. is the sentence above with one word changed, as the learner may edit it.
+  await render(<Practice phrases={[phraseOf("I'll be out all day on Monday.")]} onMark={jest.fn()} onClose={jest.fn()} />);
+  await advance(7000);
+  expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
+  await advance(720);
+  // I'll be out are its first words: they stand alone for 500 ms.
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
+  await advance(500);
+  expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'fresh', 'hidden', 'hidden', 'hidden'));
+  await advance(240 * 3 - 1);
+  expect(marksGone()).toBe(true);
+  await advance(241);
+  expect(kinds()).toEqual(Array(7).fill('shown'));
   expect(marksShown()).toBe(true);
 });
 
@@ -1453,8 +1540,9 @@ test('a phrase of a pattern shows its answer like any phrase', async () => {
   await advance(6999);
   expect(kinds()).toEqual(hidden(9));
   await advance(1);
-  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
-  await advance(240 * 9 + 500 - 1);
+  // Once we know the date, I'll let you know. is a sentence of the chunk set with no core: one block (spec 200).
+  expect(kinds()).toEqual(Array(9).fill('fresh'));
+  await advance(239);
   expect(marksGone()).toBe(true);
   await advance(1);
   expect(marksShown()).toBe(true);
@@ -1761,7 +1849,8 @@ test('pattern practice shortens the time too, after the pattern card', async () 
   await advance(2999);
   expect(kinds()).toEqual(hidden(9));
   await advance(1);
-  expect(kinds()).toEqual(['fresh', ...hidden(8)]);
+  // One block (spec 200).
+  expect(kinds()).toEqual(Array(9).fill('fresh'));
 });
 
 test('a phrase said less than twice waits the time of the settings, with no note', async () => {
@@ -1820,9 +1909,27 @@ describe('first-words mode', () => {
     expect(listenShown()).toBe(false);
   });
 
+  test('a sentence of the chunk set with a core still flows in a word at a time up to its first words; no blocks in first-words mode (spec 080; spec 200)', async () => {
+    await render(firstWordsOnlyView({ phrases: [friday] }));
+    await advance(7000);
+    expect(kinds()).toEqual(mark('fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
+    await advance(240);
+    expect(kinds()).toEqual(mark('shown', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden', 'hidden'));
+    await advance(479);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'fresh', 'hidden', 'hidden', 'hidden', 'hidden'));
+    expect(marksGone()).toBe(true);
+    await advance(1);
+    // The chunk after the core never shows before the mark.
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
+    expect(marksShown()).toBe(true);
+    await advance(10000);
+    expect(kinds()).toEqual(mark('shown', 'shown', 'shown', 'hidden', 'hidden', 'hidden', 'hidden'));
+  });
+
   test('after the mark the whole answer shows for 1500 ms, then the next phrase', async () => {
     const onMark = jest.fn();
     await render(firstWordsOnlyView({ onMark }));
+
     await advance(7720);
     await fireEvent.press(screen.getByText('言えた'));
     expect(onMark).toHaveBeenCalledWith('n', 'ok', expect.any(Number));

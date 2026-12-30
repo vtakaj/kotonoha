@@ -2,10 +2,14 @@ export type ChunkSetChunk = {
   id: string;
   pattern: string;
   gloss: string;
-  phrases: { native: string; target: string }[];
+  // `core` (spec 200, #806): the core the sentence starts with (subject and verb, with its object or complement), when
+  // one chunk follows it; the delayed display shows the core first and the chunk after it. It is the first words of
+  // `target`, never cut inside the fixed words of the pattern or between a verb and its object. Without it the sentence
+  // is one block. The splits are a proposal for the owner to check, as the swaps of spec 126 were.
+  phrases: { native: string; target: string; core?: string }[];
 };
 
-// 20 patterns with two phrases each (spec 034). Chunks 1 to 10 are the patterns of src/chunks.ts.
+// 37 patterns with two phrases each (specs 034, 045 and 157). Chunks 1 to 10 are the patterns of src/chunks.ts.
 export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
   id: 'chunks-1',
   chunks: [
@@ -41,7 +45,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: "I'm planning to ~",
       gloss: '〜するつもり',
       phrases: [
-        { native: '来週それを公開するつもりです', target: "I'm planning to release it next week." },
+        { native: '来週それを公開するつもりです', target: "I'm planning to release it next week.", core: "I'm planning to release it" },
         { native: '金曜は休むつもりです', target: "I'm planning to take Friday off." },
       ],
     },
@@ -104,8 +108,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: "I'll be out ~",
       gloss: '〜は不在です',
       phrases: [
-        { native: '金曜日は一日いません', target: "I'll be out all day on Friday." },
-        { native: '来週は休暇でいません', target: "I'll be out on vacation next week." },
+        { native: '金曜日は一日いません', target: "I'll be out all day on Friday.", core: "I'll be out" },
+        { native: '来週は休暇でいません', target: "I'll be out on vacation next week.", core: "I'll be out" },
       ],
     },
     {
@@ -113,7 +117,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: "I'll keep ~",
       gloss: '引き続き〜する',
       phrases: [
-        { native: '今日も引き続きテストします', target: "I'll keep testing it today." },
+        { native: '今日も引き続きテストします', target: "I'll keep testing it today.", core: "I'll keep testing it" },
         { native: '引き続き様子を見ます', target: "I'll keep an eye on it." },
       ],
     },
@@ -122,8 +126,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: "Ideally, we'd ~",
       gloss: '理想を言えば〜したい',
       phrases: [
-        { native: '理想を言えば、今月中に終わらせたいです', target: "Ideally, we'd finish it this month." },
-        { native: '理想を言えば、チームにもう一人ほしいです', target: "Ideally, we'd have one more person on the team." },
+        { native: '理想を言えば、今月中に終わらせたいです', target: "Ideally, we'd finish it this month.", core: "Ideally, we'd finish it" },
+        { native: '理想を言えば、チームにもう一人ほしいです', target: "Ideally, we'd have one more person on the team.", core: "Ideally, we'd have one more person" },
       ],
     },
     {
@@ -167,8 +171,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: "Looks like there's ~",
       gloss: '〜があるようです',
       phrases: [
-        { native: '接続に問題があるようです', target: "Looks like there's a problem with the connection." },
-        { native: '予定が重なっているようです', target: "Looks like there's a conflict in the schedule." },
+        { native: '接続に問題があるようです', target: "Looks like there's a problem with the connection.", core: "Looks like there's a problem" },
+        { native: '予定が重なっているようです', target: "Looks like there's a conflict in the schedule.", core: "Looks like there's a conflict" },
       ],
     },
     {
@@ -240,7 +244,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       gloss: '最近〜しています',
       phrases: [
         { native: '最近、英語のアプリを作っています', target: "Recently, I've been making an English app." },
-        { native: '最近、よく走っています', target: "Recently, I've been running a lot." },
+        { native: '最近、よく走っています', target: "Recently, I've been running a lot.", core: "Recently, I've been running" },
       ],
     },
     {
@@ -258,7 +262,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       gloss: '〜したい気分です',
       phrases: [
         { native: 'ビールが飲みたい気分です', target: 'I feel like having a beer.' },
-        { native: '今日は早く寝たい気分です', target: 'I feel like going to bed early today.' },
+        { native: '今日は早く寝たい気分です', target: 'I feel like going to bed early today.', core: 'I feel like going to bed' },
       ],
     },
     {
@@ -266,8 +270,8 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       pattern: 'It takes about ~',
       gloss: '約〜かかります',
       phrases: [
-        { native: '駅まで約10分かかります', target: 'It takes about 10 minutes to get to the station.' },
-        { native: '電車で約20分かかります', target: 'It takes about 20 minutes by train.' },
+        { native: '駅まで約10分かかります', target: 'It takes about 10 minutes to get to the station.', core: 'It takes about 10 minutes' },
+        { native: '電車で約20分かかります', target: 'It takes about 20 minutes by train.', core: 'It takes about 20 minutes' },
       ],
     },
     {
@@ -276,7 +280,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       gloss: '〜は初めてです',
       phrases: [
         { native: 'スキーは初めてです', target: 'This is our first time skiing.' },
-        { native: 'ここに来るのは初めてです', target: 'This is our first time here.' },
+        { native: 'ここに来るのは初めてです', target: 'This is our first time here.', core: 'This is our first time' },
       ],
     },
     {
@@ -312,7 +316,7 @@ export const CHUNK_SET: { id: 'chunks-1'; chunks: ChunkSetChunk[] } = {
       gloss: '〜しませんか',
       phrases: [
         { native: '少し休憩しませんか', target: "Why don't we take a short break?" },
-        { native: '来週また話しませんか', target: "Why don't we talk again next week?" },
+        { native: '来週また話しませんか', target: "Why don't we talk again next week?", core: "Why don't we talk again" },
       ],
     },
     {
