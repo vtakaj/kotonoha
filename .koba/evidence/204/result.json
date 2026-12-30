@@ -1,0 +1,29 @@
+{
+  "spec": "204",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T04:36:22.014Z",
+  "duration_ms": 38963,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/204-extensions-between-steps",
+  "head": "ccbb24419c5d61072dee04f97d9ac53b754c7b42",
+  "uncommitted": [],
+  "changed_files": [
+    "src/App.test.tsx",
+    "src/Practice.test.tsx",
+    "src/Practice.tsx",
+    "src/answerBlocks.test.ts",
+    "src/answerBlocks.ts",
+    "src/extensionCard.test.ts",
+    "src/extensionCard.ts",
+    "src/useEncouragement.test.tsx"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
