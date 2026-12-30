@@ -7,7 +7,8 @@
 // - `from` (optional) is the index, in the pattern's phrases, of the sentence whose core this is: that sentence is
 //   `${core}` and the end mark, and it is one of the 60 sentences of the chunk set said in one block (no `core` in
 //   spec 200). The learner moves from a sentence already said to the same core and one chunk. Without `from`, the core
-//   is new (the pattern has no sentence in one block that takes a chunk well).
+//   is new (the pattern has no sentence in one block that takes a chunk well), and is not the `core` of a phrase of the
+//   pattern either (spec 203).
 // - The extension is none of the pattern's phrases, swaps (spec 126) or examples (spec 130).
 //
 // The sentences are a proposal for the owner to check, as the swaps of spec 126 and the examples of spec 130 were.
@@ -24,7 +25,7 @@ export const CHUNK_EXTENSIONS: Record<string, ChunkExtension> = {
   'walk-you-through': { from: 0, core: "I'll walk you through the steps", chunk: 'after lunch', native: '昼食のあとで手順を順に説明します', target: "I'll walk you through the steps after lunch." },
   'came-across': { from: 1, core: 'I came across an old note', chunk: 'in a drawer', native: 'たまたま引き出しで古いメモを見つけました', target: 'I came across an old note in a drawer.' },
   'still-looking-for': { from: 1, core: "We're still looking for a venue", chunk: 'for the party', native: '引き続きパーティーの会場を探しています', target: "We're still looking for a venue for the party." },
-  'be-out': { core: "I'll be out", chunk: 'tomorrow morning', native: '明日の午前はいません', target: "I'll be out tomorrow morning." },
+  'be-out': { core: "I'll be out of the office", chunk: 'next Monday', native: '来週の月曜は会社にいません', target: "I'll be out of the office next Monday." },
   'keep-doing': { from: 1, core: "I'll keep an eye on it", chunk: 'for a while', native: 'しばらく様子を見ます', target: "I'll keep an eye on it for a while." },
   ideally: { core: "Ideally, we'd meet", chunk: 'in person', native: '理想を言えば、直接会いたいです', target: "Ideally, we'd meet in person." },
   'nothing-has-changed-on': { from: 0, core: 'Nothing has changed on that issue', chunk: 'since Monday', native: '例の件は月曜から変わりありません', target: 'Nothing has changed on that issue since Monday.' },

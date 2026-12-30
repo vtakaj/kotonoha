@@ -1,0 +1,23 @@
+{
+  "spec": "203",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T04:10:46.402Z",
+  "duration_ms": 45447,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/203-follow-ups-202",
+  "head": "bbb3c61813a8b0adccec9c83261c3582c4bc4e43",
+  "uncommitted": [],
+  "changed_files": [
+    "src/phraseSets/chunkExtensions.test.ts",
+    "src/phraseSets/chunkExtensions.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

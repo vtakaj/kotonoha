@@ -1,7 +1,7 @@
 ---
 id: 203
 title: Tests and one extension — the verifier follow-up of spec 202 — the test of the new cores also checks that a new core is none of the split cores of the pattern's phrases, and the extension of I'll be out ~ gets a core that passes it (I'll be out of the office next Monday.)
-status: approved                  # draft / approved / done (only a human can set approved)
+status: done                      # draft / approved / done (only a human can set approved)
 work_item: work-items/203-follow-ups-202.md
 irreversible: []
 issues: [818]
