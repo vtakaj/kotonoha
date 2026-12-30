@@ -1,0 +1,24 @@
+{
+  "spec": "205",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T05:19:30.814Z",
+  "duration_ms": 41731,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/205-follow-ups-204",
+  "head": "bd9f501655f796be4177e7a5df864542798de3f2",
+  "uncommitted": [],
+  "changed_files": [
+    "src/answerBlocks.test.ts",
+    "src/extensionCard.test.ts",
+    "src/phraseSets/chunkExtensions.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}

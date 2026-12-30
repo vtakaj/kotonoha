@@ -1,0 +1,19 @@
+1	1
+== 2
+FAIL src/extensionCard.test.ts
+  ● the extension card of a pattern (spec 204) › every pattern of the chunk set has its extension as a phrase shown like one and never stored; any other pattern has none (spec 204)
+FAIL src/answerBlocks.test.ts
+  ● the blocks of an extension (spec 204) › the extension of every pattern is two blocks, its core and then the whole; a sentence that is not word for word an extension gets the word at a time (spec 204)
+Tests:       2 failed, 1085 passed, 1087 total
+1	1
+== 2, tests before this spec
+Tests:       1087 passed, 1087 total
+1	1
+== 3
+FAIL src/extensionCard.test.ts
+  ● the extension card of a pattern (spec 204) › every pattern of the chunk set has its extension as a phrase shown like one and never stored; any other pattern has none (spec 204)
+Tests:       1 failed, 1086 passed, 1087 total
+1	1
+== 3, tests before this spec
+Tests:       1087 passed, 1087 total
+406f52206e65f09775f64057256317b0de372641 0000000000000000000000000000000000000000
