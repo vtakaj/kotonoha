@@ -1,0 +1,45 @@
+diff --git a/src/App.test.tsx b/src/App.test.tsx
+index 4caef8d..49b12e3 100644
+--- a/src/App.test.tsx
++++ b/src/App.test.tsx
+@@ -10696,8 +10696,9 @@ describe('a new install: the answer and the three seconds wait while a first-run
+     await wait(6900);
+     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+     await wait(100);
+-    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
+-    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
++    // The first block of a sentence of the chunk set, in place of its first word (spec 200). Spec 201 (#813): its exact
++    // length. 「I'll walk you through the steps.」 has no core, so the block is its six words.
++    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(6);
+     await wait(11500);
+     await fireEvent.press(screen.getByText('言えた'));
+     await settle();
+@@ -10706,8 +10707,9 @@ describe('a new install: the answer and the three seconds wait while a first-run
+     await wait(6900);
+     expect(screen.queryAllByTestId('answer-word-fresh')).toHaveLength(0);
+     await wait(100);
+-    // The first block of a sentence of the chunk set, in place of its first word (spec 200).
+-    expect(screen.getAllByTestId('answer-word-fresh').length).toBeGreaterThan(0);
++    // The first block of a sentence of the chunk set, in place of its first word (spec 200). Spec 201 (#813): the next
++    // sentence, 「I'll walk you through the changes.」, has no core either.
++    expect(screen.getAllByTestId('answer-word-fresh')).toHaveLength(6);
+     spy.mockRestore();
+   });
+ 
+diff --git a/src/phraseSets/chunkSet.test.ts b/src/phraseSets/chunkSet.test.ts
+index c2217ca..ad7abf3 100644
+--- a/src/phraseSets/chunkSet.test.ts
++++ b/src/phraseSets/chunkSet.test.ts
+@@ -137,8 +137,10 @@ describe('the core and the chunk after it (spec 200)', () => {
+         expect(p.target.startsWith(`${p.core} `)).toBe(true);
+         expect(p.core).toBe(p.core.trim());
+         // Not cut inside the pattern: its fixed words are all in the core.
+-        const fixed = patternWords(c.pattern, p.target) ?? [];
+-        expect([p.target, fixed.every((i) => i < core.length)]).toEqual([p.target, true]);
++        // Spec 201 (#813): the fixed words must be found; with none found, the check below would pass whatever the core is.
++        const fixed = patternWords(c.pattern, p.target);
++        expect([p.target, fixed === undefined]).toEqual([p.target, false]);
++        expect([p.target, fixed?.every((i) => i < core.length)]).toEqual([p.target, true]);
+       }
+     }
+   });
