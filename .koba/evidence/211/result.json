@@ -3,14 +3,14 @@
   "ok": true,
   "stage": "finished",
   "exit_code": 0,
-  "started_at": "2026-12-30T14:19:21.082Z",
-  "duration_ms": 38490,
+  "started_at": "2026-12-30T14:23:31.324Z",
+  "duration_ms": 37614,
   "koba": {
     "version": "0.22.0",
     "rev": "v0.11.0-30-gd0edfb5"
   },
   "branch": "koba/211-own-phrases-ways-in",
-  "head": "024ad148e6047ccbe91165224536a50ba8e4558e",
+  "head": "ba0340491cc38a4491f8af3e4d93ba0ff8947c03",
   "uncommitted": [],
   "changed_files": [
     "e2e/attempts.yaml",
