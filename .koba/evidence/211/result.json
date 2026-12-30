@@ -1,0 +1,35 @@
+{
+  "spec": "211",
+  "ok": true,
+  "stage": "finished",
+  "exit_code": 0,
+  "started_at": "2026-12-30T14:19:21.082Z",
+  "duration_ms": 38490,
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "branch": "koba/211-own-phrases-ways-in",
+  "head": "024ad148e6047ccbe91165224536a50ba8e4558e",
+  "uncommitted": [],
+  "changed_files": [
+    "e2e/attempts.yaml",
+    "e2e/edit.yaml",
+    "e2e/hint.yaml",
+    "e2e/listen.yaml",
+    "e2e/look.yaml",
+    "e2e/paste.yaml",
+    "e2e/practice.yaml",
+    "e2e/register.yaml",
+    "src/App.test.tsx",
+    "src/App.tsx",
+    "src/PhraseSets.tsx",
+    "src/SetContents.tsx",
+    "src/design-system/components/Button.test.tsx",
+    "src/design-system/tokens/typography.test.ts"
+  ],
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  }
+}
