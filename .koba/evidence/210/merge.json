@@ -1,0 +1,22 @@
+{
+  "spec": "210",
+  "branch": "koba/210-chunks-data",
+  "at": "2026-12-30T13:32:27.918Z",
+  "koba": {
+    "version": "0.22.0",
+    "rev": "v0.11.0-30-gd0edfb5"
+  },
+  "decision": "waiting",
+  "waiting_for": "the spec leaves a point for a human to look at",
+  "eligible": true,
+  "would_auto": false,
+  "risk": {
+    "human_review": false,
+    "reasons": []
+  },
+  "human_check": [
+    "The 74 chunk lists of \\\"The chunks\\\" (a proposal, like the splits of spec 200 and the extensions of spec 202): that each first chunk is an opening the owner would say aloud on its own, that each cut is where the owner would pause when saying the English (a unit of English meaning, not of Japanese word order), and in particular the doubtful ones of \\\"Decisions for a human\\\": I'm figuring out / how to test it. and I'm figuring out / how to cut the cost.; I couldn't make it / to yesterday's meeting. and … / to the stand-up.; Nothing has changed / on that issue. and … / on the budget.; Do you have a recommendation / for lunch? and … / for a ski school?; I'll keep / an eye on it.; Could you say / that again?; I haven't / replied yet.; Recently, I've been running / a lot.; The bug turned out to be / a setting mistake.; Let's wrap up / this topic / and move on to / the next one.; Once we know the date, / I'll let you know.",
+    "The relation with the core of spec 200 (\\\"Decisions for a human\\\"): the core of each of the 14 sentences that have one is its first chunk or chunks, so the two blocks of today's display can later be read from the chunks; and the extensions of spec 202 get no chunks in this spec (a later point)"
+  ],
+  "via": "pull request"
+}

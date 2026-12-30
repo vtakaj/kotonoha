@@ -64,11 +64,90 @@ const CORES: Record<string, string> = {
   "Why don't we talk again next week?": "Why don't we talk again",
 };
 
+// Spec 210 (#836): the chunks of each of the 74 sentences, in the order of the set, a proposal for the owner to check.
+const CHUNKS: string[][] = [
+  ["I'm about to", 'make a call.'],
+  ["I'm about to", 'join a meeting.'],
+  ["I'm still working on", 'the slides.'],
+  ["I'm still working on", 'that bug.'],
+  ["I'm figuring out", 'how to test it.'],
+  ["I'm figuring out", 'how to cut the cost.'],
+  ["I'm planning to", 'release it', 'next week.'],
+  ["I'm planning to", 'take Friday off.'],
+  ['It depends on', 'the budget.'],
+  ['It depends on', 'the weather.'],
+  ['The hard part is', 'finding the time.'],
+  ['The hard part is', 'the first step.'],
+  ["I couldn't make it", "to yesterday's meeting."],
+  ["I couldn't make it", 'to the stand-up.'],
+  ["I'll walk you through", 'the steps.'],
+  ["I'll walk you through", 'the changes.'],
+  ['I came across', 'a useful tool.'],
+  ['I came across', 'an old note.'],
+  ["We're still looking for", 'the cause.'],
+  ["We're still looking for", 'a venue.'],
+  ["I'll be out", 'all day', 'on Friday.'],
+  ["I'll be out", 'on vacation', 'next week.'],
+  ["I'll keep", 'testing it', 'today.'],
+  ["I'll keep", 'an eye on it.'],
+  ["Ideally, we'd", 'finish it', 'this month.'],
+  ["Ideally, we'd", 'have one more person', 'on the team.'],
+  ['Nothing has changed', 'on that issue.'],
+  ['Nothing has changed', 'on the budget.'],
+  ["I haven't", 'replied yet.'],
+  ["I haven't", 'read the document yet.'],
+  ['Once we know the date,', "I'll let you know."],
+  ['Once we know the cause,', "I'll fix it."],
+  ["I'm wondering if", 'we can make the deadline.'],
+  ["I'm wondering if", 'he knows about this.'],
+  ["Looks like there's", 'a problem', 'with the connection.'],
+  ["Looks like there's", 'a conflict', 'in the schedule.'],
+  ['The bug turned out to be', 'a setting mistake.'],
+  ['The meeting turned out to be', 'really useful.'],
+  ["Let's wrap up", 'this topic', 'and move on to', 'the next one.'],
+  ["Let's wrap up", 'the demo', 'and move on to', 'questions.'],
+  ["I'm waiting for", "the client's reply."],
+  ["I'm waiting for", 'the review.'],
+  ['Let me confirm', 'one thing.'],
+  ['Let me confirm', 'the schedule.'],
+  ['What do you mean by', '"shift left"?'],
+  ['What do you mean by', 'that number?'],
+  ["I'll check the schedule", 'and get back to you.'],
+  ["I'll check with the team", 'and get back to you.'],
+  ['Could you say', 'that again?'],
+  ['Could you say', 'the last part again?'],
+  ["Recently, I've been", 'making an English app.'],
+  ["Recently, I've been running", 'a lot.'],
+  ["I'm looking forward to", 'the ski trip.'],
+  ["I'm looking forward to", 'the weekend.'],
+  ['I feel like', 'having a beer.'],
+  ['I feel like', 'going to bed', 'early today.'],
+  ['It takes about', '10 minutes', 'to get to the station.'],
+  ['It takes about', '20 minutes', 'by train.'],
+  ['This is our first time', 'skiing.'],
+  ['This is our first time', 'here.'],
+  ['Do you have a recommendation', 'for lunch?'],
+  ['Do you have a recommendation', 'for a ski school?'],
+  ['Please speak', 'more slowly.'],
+  ['Please say it', 'more slowly.'],
+  ['What do you think about', 'the new plan?'],
+  ['What do you think about', 'this design?'],
+  ["Why don't we", 'take a short break?'],
+  ["Why don't we", 'talk again', 'next week?'],
+  ['When can you', 'send me the slides?'],
+  ['When can you', 'take a look?'],
+  ['Where is', 'the ticket office?'],
+  ['Where is', 'the nearest restroom?'],
+  ['How was your', 'vacation?'],
+  ['How was your', 'business trip?'],
+];
+const chunksOf = new Map(CHUNKS.map((c) => [c.join(' '), c]));
+
 const literal = EXPECTED.map(([id, pattern, gloss, phrases]) => ({
   id,
   pattern,
   gloss,
-  phrases: phrases.map(([native, target]) => (CORES[target] === undefined ? { native, target } : { native, target, core: CORES[target] })),
+  phrases: phrases.map(([native, target]) => ({ ...(CORES[target] === undefined ? { native, target } : { native, target, core: CORES[target] }), chunks: chunksOf.get(target) })),
 }));
 
 const allPhrases = CHUNK_SET.chunks.flatMap((c) => c.phrases);
@@ -79,7 +158,7 @@ describe('chunk set', () => {
     expect(CHUNK_SET.chunks).toEqual(literal);
     for (const c of CHUNK_SET.chunks) {
       expect(Object.keys(c).sort()).toEqual(['gloss', 'id', 'pattern', 'phrases']);
-      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(p.core === undefined ? ['native', 'target'] : ['core', 'native', 'target']);
+      for (const p of c.phrases) expect(Object.keys(p).sort()).toEqual(p.core === undefined ? ['chunks', 'native', 'target'] : ['chunks', 'core', 'native', 'target']);
     }
   });
 
@@ -151,6 +230,39 @@ describe('the core and the chunk after it (spec 200)', () => {
     const split = all.filter((p) => p.core !== undefined);
     expect(split.map((p) => [p.target, p.core])).toEqual(Object.entries(CORES));
     expect(all.length - split.length).toBe(60);
+  });
+});
+
+describe('the chunks of each sentence (spec 210)', () => {
+  it('every one of the 74 sentences has chunks that, joined with one space, are its target exactly; each chunk is trimmed words, and only the last ends in the end mark (spec 210)', () => {
+    expect(allPhrases).toHaveLength(74);
+    for (const p of allPhrases) {
+      expect([p.target, Array.isArray(p.chunks)]).toEqual([p.target, true]);
+      expect(p.chunks.join(' ')).toBe(p.target);
+      for (const chunk of p.chunks) {
+        expect([p.target, chunk.length > 0, chunk === chunk.trim(), /\s\s/.test(chunk)]).toEqual([p.target, true, true, false]);
+      }
+      expect([p.target, p.chunks.slice(0, -1).filter((chunk) => /[.?!]$/.test(chunk))]).toEqual([p.target, []]);
+    }
+  });
+
+  it('the 74 sentences are in two to four chunks (60 in two, 12 in three, 2 in four), none in one; the first chunk is an opening of two words or more, and no chunk is longer than six words (spec 210)', () => {
+    expect(allPhrases.map((p) => p.chunks)).toEqual(CHUNKS);
+    const byCount = (n: number) => allPhrases.filter((p) => p.chunks.length === n).length;
+    expect([1, 2, 3, 4, 5].map(byCount)).toEqual([0, 60, 12, 2, 0]);
+    for (const p of allPhrases) {
+      expect([p.target, splitWords(p.chunks[0]).length >= 2]).toEqual([p.target, true]);
+      expect([p.target, p.chunks.filter((chunk) => splitWords(chunk).length > 6)]).toEqual([p.target, []]);
+    }
+  });
+
+  it('where a sentence has a core (spec 200), the core is its first chunks joined: a chunk ends where the core ends, and at least one chunk follows it (spec 210)', () => {
+    const cored = allPhrases.filter((p) => p.core !== undefined);
+    expect(cored).toHaveLength(14);
+    for (const p of cored) {
+      const k = p.chunks.findIndex((_, i) => p.chunks.slice(0, i + 1).join(' ') === p.core);
+      expect([p.target, k >= 0, k < p.chunks.length - 1]).toEqual([p.target, true, true]);
+    }
   });
 });
 
